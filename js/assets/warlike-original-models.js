@@ -4339,7 +4339,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4883,
    1,
@@ -4350,11 +4350,57 @@ warlikeOriginalModels3d.push(...[
    412,
    201
   ],
-  "triangles": 124,
+  "triangles": 260,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/pine-tree.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/pine-tree.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-pine-tree-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/pine-tree.glb",
+   "triangles": 881
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/pine-tree.glb",
+   "triangles": 361,
+   "bytes": 26176,
+   "sha256": "cc1b93754e92c33dcf3fbab02bc7826efadd768f9eeecb3cadff0168896b3abf"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/pine-tree.glb",
+    "sha256": "a8d21ae4519e4624d85591e5a5f63f2250e8bc281262d50d23a21c996e215f07",
+    "triangles": 260
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/pine-tree.glb",
+    "sha256": "cc1b93754e92c33dcf3fbab02bc7826efadd768f9eeecb3cadff0168896b3abf",
+    "bytes": 26176,
+    "triangles": 361
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/pine-tree.glb",
+    "sha256": "b2e8f98b9f8d2b47791f3fefdddbb34519e749ed2bfd7d748c9189dc35f55f9d",
+    "bytes": 70212,
+    "triangles": 881
+   }
+  },
+  "rebuiltFrom": "pine-tree",
+  "formerRecipe": "./assets/procedural/warlike/pine-tree.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/pine-tree.glb",
+   "bytes": 11252,
+   "sha256": "ff949a3a3d862b1f8199bb2493ddf4789d36439ae6757577d581e25bfba995c8"
+  },
+  "bytes": 15844,
+  "sha256": "a8d21ae4519e4624d85591e5a5f63f2250e8bc281262d50d23a21c996e215f07"
  },
  {
   "id": "warlike-kit2-oak-tree",
@@ -4368,9 +4414,9 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.9462,
+   0.9463,
    1,
    0.7721
   ],
@@ -4379,11 +4425,57 @@ warlikeOriginalModels3d.push(...[
    322,
    248
   ],
-  "triangles": 300,
+  "triangles": 404,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/oak-tree.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/oak-tree.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-oak-tree-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/oak-tree.glb",
+   "triangles": 1422
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/oak-tree.glb",
+   "triangles": 975,
+   "bytes": 71688,
+   "sha256": "80df6597a86cfa94182e1c54dae16662b19b0ff515ff0199e5566eb3845420a5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/oak-tree.glb",
+    "sha256": "c55e72c72b9aeea277f1f613027a3556e9cf63844d76b28a35d526ff7d424d2e",
+    "triangles": 404
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/oak-tree.glb",
+    "sha256": "80df6597a86cfa94182e1c54dae16662b19b0ff515ff0199e5566eb3845420a5",
+    "bytes": 71688,
+    "triangles": 975
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/oak-tree.glb",
+    "sha256": "e8c5a5704d6e7b0bee04e5d879b6e6c00b21b74339fb1f7843e321c92ccdc145",
+    "bytes": 109676,
+    "triangles": 1422
+   }
+  },
+  "rebuiltFrom": "oak-tree",
+  "formerRecipe": "./assets/procedural/warlike/oak-tree.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/oak-tree.glb",
+   "bytes": 25144,
+   "sha256": "1b910f6aa615937c8258c566246d0b2d5275380f6f201980d34cfc3d48ec99f6"
+  },
+  "bytes": 18836,
+  "sha256": "c55e72c72b9aeea277f1f613027a3556e9cf63844d76b28a35d526ff7d424d2e"
  },
  {
   "id": "warlike-kit2-bush",
@@ -4397,7 +4489,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6152,
@@ -4408,11 +4500,57 @@ warlikeOriginalModels3d.push(...[
    69,
    87
   ],
-  "triangles": 220,
+  "triangles": 264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bush.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/bush.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-bush-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/bush.glb",
+   "triangles": 646
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/bush.glb",
+   "triangles": 427,
+   "bytes": 30800,
+   "sha256": "89dc6c3cd7cfc3c7234228507c5266c31a05f46f595ea407f215fd3f0a64f9c2"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bush.glb",
+    "sha256": "2e786e4ded7d34672cede1b0272888d71e6ee7168e515b0e72f281fa6089d0ea",
+    "triangles": 264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bush.glb",
+    "sha256": "89dc6c3cd7cfc3c7234228507c5266c31a05f46f595ea407f215fd3f0a64f9c2",
+    "bytes": 30800,
+    "triangles": 427
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bush.glb",
+    "sha256": "81f7f1274a6477afbeffa8b12a6e95ee189ec250295261b53046a245271bec85",
+    "bytes": 51672,
+    "triangles": 646
+   }
+  },
+  "rebuiltFrom": "bush",
+  "formerRecipe": "./assets/procedural/warlike/bush.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/bush.glb",
+   "bytes": 18552,
+   "sha256": "317de82a1890d736f74a11e820124256e94e7d0f45c9ab771d5b47fafac900e5"
+  },
+  "bytes": 13208,
+  "sha256": "2e786e4ded7d34672cede1b0272888d71e6ee7168e515b0e72f281fa6089d0ea"
  },
  {
   "id": "warlike-kit2-boulder",
@@ -4426,7 +4564,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.533,
@@ -4437,11 +4575,57 @@ warlikeOriginalModels3d.push(...[
    84,
    95
   ],
-  "triangles": 178,
+  "triangles": 168,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/boulder.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/boulder.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-boulder-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/boulder.glb",
+   "triangles": 874
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/boulder.glb",
+   "triangles": 372,
+   "bytes": 29372,
+   "sha256": "186e947359b283e8cc7b1b7416384dcfd95c8b337b3f74d4e620487d3f1ee3c5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/boulder.glb",
+    "sha256": "a6124956ebfa1f2686a5f57c1b85af75b1910d24fa473cff272c830cb90c25f4",
+    "triangles": 168
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/boulder.glb",
+    "sha256": "186e947359b283e8cc7b1b7416384dcfd95c8b337b3f74d4e620487d3f1ee3c5",
+    "bytes": 29372,
+    "triangles": 372
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/boulder.glb",
+    "sha256": "537ccb11e6123e6e545a8436f00b62e2b8c06b7b0c2776b68c0d4d0aff039ff6",
+    "bytes": 71548,
+    "triangles": 874
+   }
+  },
+  "rebuiltFrom": "boulder",
+  "formerRecipe": "./assets/procedural/warlike/boulder.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/boulder.glb",
+   "bytes": 14800,
+   "sha256": "a33a7f452fd2c76fb44247050afda78dbe576ef3dc692a6b97d7951b8a40d981"
+  },
+  "bytes": 9728,
+  "sha256": "a6124956ebfa1f2686a5f57c1b85af75b1910d24fa473cff272c830cb90c25f4"
  },
  {
   "id": "warlike-kit2-fallen-log",
@@ -4455,7 +4639,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.3187,
@@ -4466,11 +4650,57 @@ warlikeOriginalModels3d.push(...[
    53,
    35
   ],
-  "triangles": 96,
+  "triangles": 252,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fallen-log.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fallen-log.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fallen-log-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fallen-log.glb",
+   "triangles": 430
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fallen-log.glb",
+   "triangles": 284,
+   "bytes": 20804,
+   "sha256": "502a02e91bc43dc0e0c1f4e9d5ad382a3ef6c64f341504040606eff1433baa90"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fallen-log.glb",
+    "sha256": "0ea3e2af62635df33e5ad4e494f28a84f35be955bc83d591f1fd8e4a1bd963d7",
+    "triangles": 252
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fallen-log.glb",
+    "sha256": "502a02e91bc43dc0e0c1f4e9d5ad382a3ef6c64f341504040606eff1433baa90",
+    "bytes": 20804,
+    "triangles": 284
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fallen-log.glb",
+    "sha256": "ae392e2178d41ee2b7418c05b14619a65ea861ae0a76f420c5d2c56aa4ba58cc",
+    "bytes": 30872,
+    "triangles": 430
+   }
+  },
+  "rebuiltFrom": "fallen-log",
+  "formerRecipe": "./assets/procedural/warlike/fallen-log.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fallen-log.glb",
+   "bytes": 9740,
+   "sha256": "299d390a485cd17a98b42fb7c55bc2f8193dc516d99b381a54bb79e8d07b230b"
+  },
+  "bytes": 13752,
+  "sha256": "0ea3e2af62635df33e5ad4e494f28a84f35be955bc83d591f1fd8e4a1bd963d7"
  },
  {
   "id": "warlike-kit2-campfire",
@@ -4484,10 +4714,10 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.9915,
-   0.4699,
+   0.9916,
+   0.47,
    1
   ],
   "placeSize": [
@@ -4495,11 +4725,59 @@ warlikeOriginalModels3d.push(...[
    47,
    101
   ],
-  "triangles": 532,
+  "triangles": 616,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/campfire.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/campfire.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Flicker"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flame"
+  ],
+  "sockets": [
+   "Socket_Fire"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-campfire-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/campfire.glb",
+   "triangles": 924
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/campfire.glb",
+   "triangles": 681,
+   "bytes": 45684,
+   "sha256": "fb99f50e2ea62c7d4eff5bd69358c18cd97f83a6056a29bfb3c772fc7b088e9d"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/campfire.glb",
+    "sha256": "f90ce6ced0bd4f7b408f3feda9a5f48015944a654ffda13b60740faaed9251b2",
+    "triangles": 616
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/campfire.glb",
+    "sha256": "fb99f50e2ea62c7d4eff5bd69358c18cd97f83a6056a29bfb3c772fc7b088e9d",
+    "bytes": 45684,
+    "triangles": 681
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/campfire.glb",
+    "sha256": "76c93cd8dad87fc1ddbe41a7899beecc299800c02035ae9e815f262b9666cf08",
+    "bytes": 63200,
+    "triangles": 924
+   }
+  },
+  "rebuiltFrom": "campfire",
+  "formerRecipe": "./assets/procedural/warlike/campfire.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/campfire.glb",
+   "bytes": 41856,
+   "sha256": "8591d1c65a0ca04f2f06c71e78507851a4dfa59fba17ebd84786c25e717ab33b"
+  },
+  "bytes": 33032,
+  "sha256": "f90ce6ced0bd4f7b408f3feda9a5f48015944a654ffda13b60740faaed9251b2"
  },
  {
   "id": "warlike-kit2-survival-tent",
@@ -4513,7 +4791,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8244,
    0.6183,
@@ -4524,11 +4802,60 @@ warlikeOriginalModels3d.push(...[
    106,
    171
   ],
-  "triangles": 44,
+  "triangles": 378,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-tent.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/survival-tent.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlapsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flap_R",
+   "Flap_L"
+  ],
+  "sockets": [
+   "Socket_Inside"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-survival-tent-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/survival-tent.glb",
+   "triangles": 1218
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-tent.glb",
+   "triangles": 426,
+   "bytes": 30000,
+   "sha256": "ea23b855373430ed91a848351c3e187c8871d99eb4025b83bf88813a58e3156e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/survival-tent.glb",
+    "sha256": "9503ebcc1eda85af9995fdd34fbac56741282f320b6e25f642cfb14356f4f135",
+    "triangles": 378
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-tent.glb",
+    "sha256": "ea23b855373430ed91a848351c3e187c8871d99eb4025b83bf88813a58e3156e",
+    "bytes": 30000,
+    "triangles": 426
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/survival-tent.glb",
+    "sha256": "131eaea2c95b5d813a6e028c8ba3ca79e2e4a388c8ef39b82671e2e1bd3be175",
+    "bytes": 95304,
+    "triangles": 1218
+   }
+  },
+  "rebuiltFrom": "survival-tent",
+  "formerRecipe": "./assets/procedural/warlike/survival-tent.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/survival-tent.glb",
+   "bytes": 5996,
+   "sha256": "99050da2883ffcf5ec4efcd57714286415d14a63bcf4117f125a3c1f2beb8573"
+  },
+  "bytes": 24912,
+  "sha256": "9503ebcc1eda85af9995fdd34fbac56741282f320b6e25f642cfb14356f4f135"
  },
  {
   "id": "warlike-kit2-wooden-crate",
@@ -4542,7 +4869,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "nature",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    1,
@@ -4553,11 +4880,59 @@ warlikeOriginalModels3d.push(...[
    59,
    59
   ],
-  "triangles": 60,
+  "triangles": 896,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wooden-crate.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/wooden-crate.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LidOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lid"
+  ],
+  "sockets": [
+   "Socket_Content"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-wooden-crate-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/wooden-crate.glb",
+   "triangles": 2092
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-crate.glb",
+   "triangles": 1739,
+   "bytes": 125804,
+   "sha256": "bb7f6fce38d06425b495be3288896daa94f3e0e0c0a37cdb4538f807df43e342"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wooden-crate.glb",
+    "sha256": "4c06f86b0b61de546baa604656e6677d9c79c5d5e7fdc98ac7827fe6fb5e0542",
+    "triangles": 896
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-crate.glb",
+    "sha256": "bb7f6fce38d06425b495be3288896daa94f3e0e0c0a37cdb4538f807df43e342",
+    "bytes": 125804,
+    "triangles": 1739
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wooden-crate.glb",
+    "sha256": "d174a93119e8af5d6e2fb726c9b1a4c22e0c2731604ef7b466aed49ea5c522b5",
+    "bytes": 153076,
+    "triangles": 2092
+   }
+  },
+  "rebuiltFrom": "wooden-crate",
+  "formerRecipe": "./assets/procedural/warlike/wooden-crate.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/wooden-crate.glb",
+   "bytes": 6516,
+   "sha256": "d44e645cd3577366dd57ce9d24742935d5b32a0e2d921a22d3abad6371558c35"
+  },
+  "bytes": 52812,
+  "sha256": "4c06f86b0b61de546baa604656e6677d9c79c5d5e7fdc98ac7827fe6fb5e0542"
  },
  {
   "id": "warlike-kit2-lean-to-shelter",
@@ -4571,7 +4946,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6713,
@@ -4582,11 +4957,57 @@ warlikeOriginalModels3d.push(...[
    117,
    125
   ],
-  "triangles": 364,
+  "triangles": 416,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/lean-to-shelter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/lean-to-shelter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Inside"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-lean-to-shelter-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/lean-to-shelter.glb",
+   "triangles": 1601
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/lean-to-shelter.glb",
+   "triangles": 951,
+   "bytes": 69352,
+   "sha256": "2d6fbf786ae5ec841e5f564d6e405088dd0aea50b7837f95515a8b6baea2a044"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/lean-to-shelter.glb",
+    "sha256": "9015b12c14cb559e39c8870ebf7a9c712d39feb2d96151418bb4472b44ffece1",
+    "triangles": 416
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/lean-to-shelter.glb",
+    "sha256": "2d6fbf786ae5ec841e5f564d6e405088dd0aea50b7837f95515a8b6baea2a044",
+    "bytes": 69352,
+    "triangles": 951
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/lean-to-shelter.glb",
+    "sha256": "8039ef268a402acb6fc7122009a1aa0fd86572609c08b0719bef50fca301a6b9",
+    "bytes": 123368,
+    "triangles": 1601
+   }
+  },
+  "rebuiltFrom": "lean-to-shelter",
+  "formerRecipe": "./assets/procedural/warlike/lean-to-shelter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/lean-to-shelter.glb",
+   "bytes": 29224,
+   "sha256": "2da45f43e138c6e398439e7746941a516d670af0630dd85d48cb4270147dc161"
+  },
+  "bytes": 23552,
+  "sha256": "9015b12c14cb559e39c8870ebf7a9c712d39feb2d96151418bb4472b44ffece1"
  },
  {
   "id": "warlike-kit2-crafting-bench",
@@ -4600,7 +5021,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6875,
@@ -4611,11 +5032,57 @@ warlikeOriginalModels3d.push(...[
    70,
    51
   ],
-  "triangles": 116,
+  "triangles": 688,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/crafting-bench.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/crafting-bench.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Work"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-crafting-bench-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/crafting-bench.glb",
+   "triangles": 1541
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/crafting-bench.glb",
+   "triangles": 953,
+   "bytes": 65120,
+   "sha256": "a8955ae286760288da9bfee67a1f6de000cdb82f4cf6a4b1ca0c0bd6a79ebfb4"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/crafting-bench.glb",
+    "sha256": "8e731fd00d9d3402407c5218002e21be194a58c21a01b72d47ff732a5a87b8f4",
+    "triangles": 688
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/crafting-bench.glb",
+    "sha256": "a8955ae286760288da9bfee67a1f6de000cdb82f4cf6a4b1ca0c0bd6a79ebfb4",
+    "bytes": 65120,
+    "triangles": 953
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/crafting-bench.glb",
+    "sha256": "6073992c06a210335cff88b158d4189fa68097e2cbd4ddea9c0c5c71f0551367",
+    "bytes": 113896,
+    "triangles": 1541
+   }
+  },
+  "rebuiltFrom": "crafting-bench",
+  "formerRecipe": "./assets/procedural/warlike/crafting-bench.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/crafting-bench.glb",
+   "bytes": 12252,
+   "sha256": "46568b7e7526870c92ae66566b1ce4b75f5d5576f25903a196dbbd0cd9069cf5"
+  },
+  "bytes": 40968,
+  "sha256": "8e731fd00d9d3402407c5218002e21be194a58c21a01b72d47ff732a5a87b8f4"
  },
  {
   "id": "warlike-kit2-stone-furnace",
@@ -4629,7 +5096,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.75,
    1,
@@ -4640,11 +5107,59 @@ warlikeOriginalModels3d.push(...[
    128,
    93
   ],
-  "triangles": 164,
+  "triangles": 608,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-furnace.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stone-furnace.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door"
+  ],
+  "sockets": [
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stone-furnace-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stone-furnace.glb",
+   "triangles": 927
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-furnace.glb",
+   "triangles": 687,
+   "bytes": 50188,
+   "sha256": "cfda6dd36d4a4fe3f43d6b88e0c4f434e49ca476568de801168d196d27e52f5b"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-furnace.glb",
+    "sha256": "fc3f2ea7470c3f8d90643e388d8a577b4b994e16496cb10fc9ae99fb4968d683",
+    "triangles": 608
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-furnace.glb",
+    "sha256": "cfda6dd36d4a4fe3f43d6b88e0c4f434e49ca476568de801168d196d27e52f5b",
+    "bytes": 50188,
+    "triangles": 687
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-furnace.glb",
+    "sha256": "bc9ee596bd6ccff8de24a903f816ce5cbf36500114a7890e593ca3448440ca94",
+    "bytes": 66580,
+    "triangles": 927
+   }
+  },
+  "rebuiltFrom": "stone-furnace",
+  "formerRecipe": "./assets/procedural/warlike/stone-furnace.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stone-furnace.glb",
+   "bytes": 14156,
+   "sha256": "76f9282fcf9b66e89d0e232b700ae39d54e64231b6aea7c5dfea8fd6e1765079"
+  },
+  "bytes": 39744,
+  "sha256": "fc3f2ea7470c3f8d90643e388d8a577b4b994e16496cb10fc9ae99fb4968d683"
  },
  {
   "id": "warlike-kit2-water-well-bucket",
@@ -4658,7 +5173,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.9426,
    1,
@@ -4669,11 +5184,61 @@ warlikeOriginalModels3d.push(...[
    114,
    107
   ],
-  "triangles": 192,
+  "triangles": 400,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/water-well-bucket.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/water-well-bucket.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "CrankTurn",
+   "BucketLower"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Crank",
+   "Bucket"
+  ],
+  "sockets": [
+   "Socket_Bucket"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-water-well-bucket-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/water-well-bucket.glb",
+   "triangles": 1084
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/water-well-bucket.glb",
+   "triangles": 1109,
+   "bytes": 90088,
+   "sha256": "b1a4df622cc484908073a2e92dacc1d097a6a71a7a6e443298571f878eeee3d8"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/water-well-bucket.glb",
+    "sha256": "84cf5de4a1eb3dfc469d25c9cb0b6f4d9e1b691b34198938ff9864ea64ed4fab",
+    "triangles": 400
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/water-well-bucket.glb",
+    "sha256": "b1a4df622cc484908073a2e92dacc1d097a6a71a7a6e443298571f878eeee3d8",
+    "bytes": 90088,
+    "triangles": 1109
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/water-well-bucket.glb",
+    "sha256": "a2c9f446ef961c3c94d671125b35c8ee5860b61c99776fe22179b756b213783f",
+    "bytes": 83636,
+    "triangles": 1084
+   }
+  },
+  "rebuiltFrom": "water-well-bucket",
+  "formerRecipe": "./assets/procedural/warlike/water-well-bucket.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/water-well-bucket.glb",
+   "bytes": 17644,
+   "sha256": "36f4707e44e7617f5ba38af0ca60a45b4935e554c716ac662982ec62de0e19ac"
+  },
+  "bytes": 27908,
+  "sha256": "84cf5de4a1eb3dfc469d25c9cb0b6f4d9e1b691b34198938ff9864ea64ed4fab"
  },
  {
   "id": "warlike-kit2-log-pile",
@@ -4687,7 +5252,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8,
    0.5444,
@@ -4698,11 +5263,57 @@ warlikeOriginalModels3d.push(...[
    63,
    115
   ],
-  "triangles": 288,
+  "triangles": 464,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/log-pile.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/log-pile.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-log-pile-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/log-pile.glb",
+   "triangles": 1205
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/log-pile.glb",
+   "triangles": 620,
+   "bytes": 41144,
+   "sha256": "430a951bef47192e37294e8cd040b0027ed3691de187b4e5e5200fbd0b864197"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/log-pile.glb",
+    "sha256": "d158ceb63edbf0935acb5217605df0d9b310a40e3c1e05385d9975ac93f041bf",
+    "triangles": 464
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/log-pile.glb",
+    "sha256": "430a951bef47192e37294e8cd040b0027ed3691de187b4e5e5200fbd0b864197",
+    "bytes": 41144,
+    "triangles": 620
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/log-pile.glb",
+    "sha256": "1a377bd3cbed4a84b20c02736d16dc4dc05a7c6eb2e41efe89c12d5b0e4b94c3",
+    "bytes": 92904,
+    "triangles": 1205
+   }
+  },
+  "rebuiltFrom": "log-pile",
+  "formerRecipe": "./assets/procedural/warlike/log-pile.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/log-pile.glb",
+   "bytes": 22884,
+   "sha256": "9875f27b80fc4a711f144930b0ef52aa1babc0d5f486f5f72eed239ab159d0aa"
+  },
+  "bytes": 25528,
+  "sha256": "d158ceb63edbf0935acb5217605df0d9b310a40e3c1e05385d9975ac93f041bf"
  },
  {
   "id": "warlike-kit2-stone-pile",
@@ -4716,7 +5327,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.5371,
@@ -4727,11 +5338,57 @@ warlikeOriginalModels3d.push(...[
    58,
    74
   ],
-  "triangles": 246,
+  "triangles": 294,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-pile.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stone-pile.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stone-pile-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stone-pile.glb",
+   "triangles": 482
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-pile.glb",
+   "triangles": 370,
+   "bytes": 24068,
+   "sha256": "6724e5126c84c768eee155af57e9111375054e89589dde6b000073ef5aeae429"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-pile.glb",
+    "sha256": "31ee8274db37358302c40d55cdcdfecc1b47a4b55701c5132443d38fbdd6ef34",
+    "triangles": 294
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-pile.glb",
+    "sha256": "6724e5126c84c768eee155af57e9111375054e89589dde6b000073ef5aeae429",
+    "bytes": 24068,
+    "triangles": 370
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-pile.glb",
+    "sha256": "0973c735ac0457ccc42f4716de94d870e0ebcf48a3ba5c834095558a656db460",
+    "bytes": 37916,
+    "triangles": 482
+   }
+  },
+  "rebuiltFrom": "stone-pile",
+  "formerRecipe": "./assets/procedural/warlike/stone-pile.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stone-pile.glb",
+   "bytes": 20948,
+   "sha256": "f6c7f2c00e77d7b3b18fe3835ecc5b0c1dd7d170ee13f84163a53c3cd72dfbfd"
+  },
+  "bytes": 13564,
+  "sha256": "31ee8274db37358302c40d55cdcdfecc1b47a4b55701c5132443d38fbdd6ef34"
  },
  {
   "id": "warlike-kit2-berry-bush",
@@ -4745,7 +5402,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.9526,
    0.7971,
@@ -4756,11 +5413,57 @@ warlikeOriginalModels3d.push(...[
    64,
    80
   ],
-  "triangles": 290,
+  "triangles": 492,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/berry-bush.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/berry-bush.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Harvest"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-berry-bush-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/berry-bush.glb",
+   "triangles": 740
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/berry-bush.glb",
+   "triangles": 572,
+   "bytes": 36928,
+   "sha256": "73c98b96b70f5dd7f1c0d8c54f3fb6d7c4f32fcd4f67f81db0c112dbd54519b7"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/berry-bush.glb",
+    "sha256": "e6b92b13a360331ac278984b7e83d9af9a2a16cbd8f7057927b8de915a89a788",
+    "triangles": 492
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/berry-bush.glb",
+    "sha256": "73c98b96b70f5dd7f1c0d8c54f3fb6d7c4f32fcd4f67f81db0c112dbd54519b7",
+    "bytes": 36928,
+    "triangles": 572
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/berry-bush.glb",
+    "sha256": "b6edb99b55d8162821b44c9e24568bfd6338b827296c2a8215a6592e60d8031a",
+    "bytes": 52000,
+    "triangles": 740
+   }
+  },
+  "rebuiltFrom": "berry-bush",
+  "formerRecipe": "./assets/procedural/warlike/berry-bush.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/berry-bush.glb",
+   "bytes": 22804,
+   "sha256": "cdf1e8d6f1fd425359def2ff5882d2e2b1ca86127a236eec5b56ce1727a3a669"
+  },
+  "bytes": 22000,
+  "sha256": "e6b92b13a360331ac278984b7e83d9af9a2a16cbd8f7057927b8de915a89a788"
  },
  {
   "id": "warlike-kit2-dead-tree",
@@ -4774,7 +5477,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.557,
    1,
@@ -4782,14 +5485,60 @@ warlikeOriginalModels3d.push(...[
   ],
   "placeSize": [
    120,
-   215,
+   216,
    76
   ],
-  "triangles": 88,
+  "triangles": 420,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/dead-tree.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/dead-tree.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-dead-tree-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/dead-tree.glb",
+   "triangles": 765
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/dead-tree.glb",
+   "triangles": 505,
+   "bytes": 30192,
+   "sha256": "8fc6e1e2b8c20d308297783364c00e097553f0bef645061d5cf9d0ec05cd1b4e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/dead-tree.glb",
+    "sha256": "64f48d48a41d53cc277506434a2e8d7e886a7367338d0b542a5dcf794751a2b9",
+    "triangles": 420
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/dead-tree.glb",
+    "sha256": "8fc6e1e2b8c20d308297783364c00e097553f0bef645061d5cf9d0ec05cd1b4e",
+    "bytes": 30192,
+    "triangles": 505
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/dead-tree.glb",
+    "sha256": "5dbb98b22880ddb9b81a06d4c2dbb92180287b2b8a0b1e3e296a1b4100acf558",
+    "bytes": 52292,
+    "triangles": 765
+   }
+  },
+  "rebuiltFrom": "dead-tree",
+  "formerRecipe": "./assets/procedural/warlike/dead-tree.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/dead-tree.glb",
+   "bytes": 8412,
+   "sha256": "fbf1e53f2c406cd52b2ce13fdb31defc7c071becd933fbdb1b4ad58eafac86e5"
+  },
+  "bytes": 20368,
+  "sha256": "64f48d48a41d53cc277506434a2e8d7e886a7367338d0b542a5dcf794751a2b9"
  },
  {
   "id": "warlike-kit2-mushroom-cluster",
@@ -4803,7 +5552,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6666,
@@ -4814,11 +5563,57 @@ warlikeOriginalModels3d.push(...[
    28,
    27
   ],
-  "triangles": 248,
+  "triangles": 648,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/mushroom-cluster.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/mushroom-cluster.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-mushroom-cluster-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/mushroom-cluster.glb",
+   "triangles": 672
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/mushroom-cluster.glb",
+   "triangles": 672,
+   "bytes": 32520,
+   "sha256": "57f3969b4fed56847e5c06c75ce2197585bc49e4273f864446128e9aa3d35092"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/mushroom-cluster.glb",
+    "sha256": "8c35f9930b0e2a521aa2a205a81371aaa3e5a0108f5c20033581db4a97971b6d",
+    "triangles": 648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/mushroom-cluster.glb",
+    "sha256": "57f3969b4fed56847e5c06c75ce2197585bc49e4273f864446128e9aa3d35092",
+    "bytes": 32520,
+    "triangles": 672
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/mushroom-cluster.glb",
+    "sha256": "353f45a7d1bf8124582a1c284825908ce6f39cbc603960b9c4c6efd3a4a5a422",
+    "bytes": 39956,
+    "triangles": 672
+   }
+  },
+  "rebuiltFrom": "mushroom-cluster",
+  "formerRecipe": "./assets/procedural/warlike/mushroom-cluster.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/mushroom-cluster.glb",
+   "bytes": 20668,
+   "sha256": "24b9603154655b206a543c8ec4f167c0302caeb698400494266c9d96c26d8f78"
+  },
+  "bytes": 26624,
+  "sha256": "8c35f9930b0e2a521aa2a205a81371aaa3e5a0108f5c20033581db4a97971b6d"
  },
  {
   "id": "warlike-kit2-sleeping-bag",
@@ -4832,7 +5627,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.398,
    0.1592,
@@ -4843,11 +5638,57 @@ warlikeOriginalModels3d.push(...[
    20,
    129
   ],
-  "triangles": 56,
+  "triangles": 282,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sleeping-bag.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/sleeping-bag.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Sleeper"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-sleeping-bag-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/sleeping-bag.glb",
+   "triangles": 775
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/sleeping-bag.glb",
+   "triangles": 370,
+   "bytes": 26944,
+   "sha256": "c96f6a4663a281bf04c282ef3931fd53b45d2b9bedcabacfd0f4c0671a89d328"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sleeping-bag.glb",
+    "sha256": "4dfc97fab550c5eabe80aa59c185493ed143bd1e2358e94e26bc77be6a3b46c3",
+    "triangles": 282
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sleeping-bag.glb",
+    "sha256": "c96f6a4663a281bf04c282ef3931fd53b45d2b9bedcabacfd0f4c0671a89d328",
+    "bytes": 26944,
+    "triangles": 370
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sleeping-bag.glb",
+    "sha256": "778c70d4414d4883a653a1549cd90e367a71cc24e4904137692188722a351292",
+    "bytes": 63104,
+    "triangles": 775
+   }
+  },
+  "rebuiltFrom": "sleeping-bag",
+  "formerRecipe": "./assets/procedural/warlike/sleeping-bag.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/sleeping-bag.glb",
+   "bytes": 6364,
+   "sha256": "0f00a1d17e1426807bcde872772310315dc48a8d1df85f5a0953b4755e2b215f"
+  },
+  "bytes": 18100,
+  "sha256": "4dfc97fab550c5eabe80aa59c185493ed143bd1e2358e94e26bc77be6a3b46c3"
  },
  {
   "id": "warlike-kit2-stump-axe",
@@ -4861,22 +5702,70 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.7118,
    1,
-   0.6782
+   0.6781
   ],
   "placeSize": [
    53,
    74,
    50
   ],
-  "triangles": 104,
+  "triangles": 416,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stump-axe.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stump-axe.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "AxePull"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Axe"
+  ],
+  "sockets": [
+   "Socket_Axe"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stump-axe-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stump-axe.glb",
+   "triangles": 619
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stump-axe.glb",
+   "triangles": 436,
+   "bytes": 29164,
+   "sha256": "63a9120df973f321d88d6aded7c2b0fdc2726623581244be0b881f42cbbf2139"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stump-axe.glb",
+    "sha256": "1e0ee319d9db0a085268fc20a6eb29d76d62bd0768456bfd5eef66754bdd9cc5",
+    "triangles": 416
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stump-axe.glb",
+    "sha256": "63a9120df973f321d88d6aded7c2b0fdc2726623581244be0b881f42cbbf2139",
+    "bytes": 29164,
+    "triangles": 436
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stump-axe.glb",
+    "sha256": "5114cff408ff2964914fbef241b7f58d5074fa729c8f55664264f1c5aee2580e",
+    "bytes": 49028,
+    "triangles": 619
+   }
+  },
+  "rebuiltFrom": "stump-axe",
+  "formerRecipe": "./assets/procedural/warlike/stump-axe.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stump-axe.glb",
+   "bytes": 10624,
+   "sha256": "44eb0dfb904ac2db87265eebc0953131294359d70aafe5d5c1a18e06a73c161c"
+  },
+  "bytes": 26092,
+  "sha256": "1e0ee319d9db0a085268fc20a6eb29d76d62bd0768456bfd5eef66754bdd9cc5"
  },
  {
   "id": "warlike-kit2-fishing-dock",
@@ -4890,7 +5779,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4095,
    0.6131,
@@ -4901,11 +5790,60 @@ warlikeOriginalModels3d.push(...[
    153,
    250
   ],
-  "triangles": 256,
+  "triangles": 1008,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fishing-dock.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fishing-dock.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "RodDip"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Rod"
+  ],
+  "sockets": [
+   "Socket_Mooring",
+   "Socket_Fisher"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fishing-dock-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fishing-dock.glb",
+   "triangles": 2280
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fishing-dock.glb",
+   "triangles": 1457,
+   "bytes": 98424,
+   "sha256": "02ef1f9e7e799e9eb9f7abacd0d94a12066d7ac1e2329c02d97ae3915dc2fcd5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fishing-dock.glb",
+    "sha256": "e8e01e40a02cd3d5866b8773763bdb6ee3e41cacc659a7029a99dba63408e196",
+    "triangles": 1008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fishing-dock.glb",
+    "sha256": "02ef1f9e7e799e9eb9f7abacd0d94a12066d7ac1e2329c02d97ae3915dc2fcd5",
+    "bytes": 98424,
+    "triangles": 1457
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fishing-dock.glb",
+    "sha256": "0e797b9cda5d61f6da513da778fd3da38327f75a8480e7260901617a14d570a2",
+    "bytes": 169264,
+    "triangles": 2280
+   }
+  },
+  "rebuiltFrom": "fishing-dock",
+  "formerRecipe": "./assets/procedural/warlike/fishing-dock.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fishing-dock.glb",
+   "bytes": 21044,
+   "sha256": "aa88714229b2749503224873c8884e8959b3ff6e14e7ac5d01a201b195723f08"
+  },
+  "bytes": 58116,
+  "sha256": "e8e01e40a02cd3d5866b8773763bdb6ee3e41cacc659a7029a99dba63408e196"
  },
  {
   "id": "warlike-kit2-palisade-wall",
@@ -4919,7 +5857,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.9167,
@@ -4930,11 +5868,57 @@ warlikeOriginalModels3d.push(...[
    176,
    22
   ],
-  "triangles": 492,
+  "triangles": 680,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/palisade-wall.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/palisade-wall.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-palisade-wall-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/palisade-wall.glb",
+   "triangles": 1830
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/palisade-wall.glb",
+   "triangles": 933,
+   "bytes": 60024,
+   "sha256": "8399ba87c1179c6439be4b524bcdcc9a70cede13593719272f914ba9e4490a50"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/palisade-wall.glb",
+    "sha256": "c1c1db75fa517958ba72c6d3304af586b7c414f37535aa5f615091ed8c81de55",
+    "triangles": 680
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/palisade-wall.glb",
+    "sha256": "8399ba87c1179c6439be4b524bcdcc9a70cede13593719272f914ba9e4490a50",
+    "bytes": 60024,
+    "triangles": 933
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/palisade-wall.glb",
+    "sha256": "edad00e97fd1b839826b927f4e8cdf535473f14c5116397f944f288d4f4f6f4c",
+    "bytes": 137088,
+    "triangles": 1830
+   }
+  },
+  "rebuiltFrom": "palisade-wall",
+  "formerRecipe": "./assets/procedural/warlike/palisade-wall.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/palisade-wall.glb",
+   "bytes": 38108,
+   "sha256": "1c46189954c2a276c8ee6c6b18e6b744c0c3de2568574c20f67561b8380783f7"
+  },
+  "bytes": 34972,
+  "sha256": "c1c1db75fa517958ba72c6d3304af586b7c414f37535aa5f615091ed8c81de55"
  },
  {
   "id": "warlike-kit2-treasure-chest",
@@ -4948,7 +5932,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.82,
@@ -4959,11 +5943,59 @@ warlikeOriginalModels3d.push(...[
    52,
    42
   ],
-  "triangles": 80,
+  "triangles": 616,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/treasure-chest.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/treasure-chest.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LidOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lid"
+  ],
+  "sockets": [
+   "Socket_Loot"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-treasure-chest-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/treasure-chest.glb",
+   "triangles": 1593
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-chest.glb",
+   "triangles": 955,
+   "bytes": 71624,
+   "sha256": "43ba80f07224ae240c3609dfda1dba9f4e47d6ae490ce0c23041c44700ef3ad3"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/treasure-chest.glb",
+    "sha256": "a563002457f20567100ae25d282259ab026d2191191da58f248663a1a8e0f3c4",
+    "triangles": 616
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-chest.glb",
+    "sha256": "43ba80f07224ae240c3609dfda1dba9f4e47d6ae490ce0c23041c44700ef3ad3",
+    "bytes": 71624,
+    "triangles": 955
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/treasure-chest.glb",
+    "sha256": "131eba29f07cf345d1c2ee94a48f55699f3f657e8391e81f7cb211ca6e03e0d2",
+    "bytes": 124988,
+    "triangles": 1593
+   }
+  },
+  "rebuiltFrom": "treasure-chest",
+  "formerRecipe": "./assets/procedural/warlike/treasure-chest.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/treasure-chest.glb",
+   "bytes": 8876,
+   "sha256": "89338c441bf18e3f04dbf8dff6872fb1588e4b5c63b47d7031c20dbda5564cf4"
+  },
+  "bytes": 40116,
+  "sha256": "a563002457f20567100ae25d282259ab026d2191191da58f248663a1a8e0f3c4"
  },
  {
   "id": "warlike-kit2-tavern",
@@ -4977,7 +6009,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.913,
@@ -4988,11 +6020,62 @@ warlikeOriginalModels3d.push(...[
    538,
    493
   ],
-  "triangles": 176,
+  "triangles": 1780,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tavern.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/tavern.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen",
+   "SignSwing"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door",
+   "Sign"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-tavern-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/tavern.glb",
+   "triangles": 3933
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/tavern.glb",
+   "triangles": 3248,
+   "bytes": 231196,
+   "sha256": "1dd645c6f04517819161cdeba4a625639351387cfa4f534dff1894aa9d3838da"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/tavern.glb",
+    "sha256": "2f747c777e406e06d5a9b64ca7744027f1f885b0c00d0db5a39fda38d422db53",
+    "triangles": 1780
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/tavern.glb",
+    "sha256": "1dd645c6f04517819161cdeba4a625639351387cfa4f534dff1894aa9d3838da",
+    "bytes": 231196,
+    "triangles": 3248
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/tavern.glb",
+    "sha256": "bf8cd604b8c150c0c91817a99f31e27e4f10b48f408e80ca006b24be0b8dba9b",
+    "bytes": 284792,
+    "triangles": 3933
+   }
+  },
+  "rebuiltFrom": "tavern",
+  "formerRecipe": "./assets/procedural/warlike/tavern.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/tavern.glb",
+   "bytes": 18332,
+   "sha256": "30e4273ce998d217a04d8a56f3104d5f3b426d2471be2ad881e7cffd4e139630"
+  },
+  "bytes": 109324,
+  "sha256": "2f747c777e406e06d5a9b64ca7744027f1f885b0c00d0db5a39fda38d422db53"
  },
  {
   "id": "warlike-kit2-blacksmith-forge",
@@ -5006,7 +6089,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8962,
    1,
@@ -5017,11 +6100,60 @@ warlikeOriginalModels3d.push(...[
    262,
    217
   ],
-  "triangles": 148,
+  "triangles": 774,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/blacksmith-forge.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/blacksmith-forge.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "BellowsPump"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Bellows"
+  ],
+  "sockets": [
+   "Socket_Work",
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-blacksmith-forge-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/blacksmith-forge.glb",
+   "triangles": 2540
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/blacksmith-forge.glb",
+   "triangles": 1575,
+   "bytes": 119652,
+   "sha256": "3a9c5bf931a424bf8e4dd96f4c555b77d2f26df1462ac3c7740c0afe4f07498c"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/blacksmith-forge.glb",
+    "sha256": "feee44c66dd3d1cee91ca2dc654c8311724fdf45c7a87f6317f2f404c37e12b4",
+    "triangles": 774
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/blacksmith-forge.glb",
+    "sha256": "3a9c5bf931a424bf8e4dd96f4c555b77d2f26df1462ac3c7740c0afe4f07498c",
+    "bytes": 119652,
+    "triangles": 1575
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/blacksmith-forge.glb",
+    "sha256": "8a362e2a7862efbc57f0ea161c06b26f4ba87e355901c29b02a7551dc4eac2c3",
+    "bytes": 194528,
+    "triangles": 2540
+   }
+  },
+  "rebuiltFrom": "blacksmith-forge",
+  "formerRecipe": "./assets/procedural/warlike/blacksmith-forge.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/blacksmith-forge.glb",
+   "bytes": 14412,
+   "sha256": "4c08cbbf260f32bc6e00dc74e7b8bdeebacc929171c75843bf468446a21b74bf"
+  },
+  "bytes": 51076,
+  "sha256": "feee44c66dd3d1cee91ca2dc654c8311724fdf45c7a87f6317f2f404c37e12b4"
  },
  {
   "id": "warlike-kit2-anvil",
@@ -5035,7 +6167,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.9529,
@@ -5046,11 +6178,57 @@ warlikeOriginalModels3d.push(...[
    52,
    32
   ],
-  "triangles": 80,
+  "triangles": 316,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/anvil.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/anvil.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Work"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-anvil-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/anvil.glb",
+   "triangles": 388
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/anvil.glb",
+   "triangles": 322,
+   "bytes": 22136,
+   "sha256": "ba5d91c20b391207c3b70aefd45610840172cdbe6c2133c7a78e9fdee8e4e9f9"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/anvil.glb",
+    "sha256": "1cd5601c74358c80a027527f7df1b1d0903323e9c05578587be8e2f132786109",
+    "triangles": 316
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/anvil.glb",
+    "sha256": "ba5d91c20b391207c3b70aefd45610840172cdbe6c2133c7a78e9fdee8e4e9f9",
+    "bytes": 22136,
+    "triangles": 322
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/anvil.glb",
+    "sha256": "0411c2b1c743d164a00c0ef55952041922027cf9808bc3134de3f3f9b197fee8",
+    "bytes": 28252,
+    "triangles": 388
+   }
+  },
+  "rebuiltFrom": "anvil",
+  "formerRecipe": "./assets/procedural/warlike/anvil.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/anvil.glb",
+   "bytes": 7656,
+   "sha256": "0d62d5dcfc2449914d772ca317cfbb3fa7bbebbfe9c13341562664148c7b2be3"
+  },
+  "bytes": 19756,
+  "sha256": "1cd5601c74358c80a027527f7df1b1d0903323e9c05578587be8e2f132786109"
  },
  {
   "id": "warlike-kit2-weapon-rack",
@@ -5064,7 +6242,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.7813,
    1,
@@ -5075,11 +6253,64 @@ warlikeOriginalModels3d.push(...[
    123,
    19
   ],
-  "triangles": 192,
+  "triangles": 824,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/weapon-rack.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/weapon-rack.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Weapon_1",
+   "Weapon_2",
+   "Weapon_3",
+   "Weapon_4"
+  ],
+  "sockets": [
+   "Socket_Weapon_1",
+   "Socket_Weapon_2",
+   "Socket_Weapon_3",
+   "Socket_Weapon_4"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-weapon-rack-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/weapon-rack.glb",
+   "triangles": 1719
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/weapon-rack.glb",
+   "triangles": 924,
+   "bytes": 68888,
+   "sha256": "3586aff12e8cdd5c255e2d85cbe319b6dd317e3fa560571a80ba9716cc7b5783"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/weapon-rack.glb",
+    "sha256": "a276ff58313e3c5de6d8b895055a260cb9a197048a84747db98bb628c784dbce",
+    "triangles": 824
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/weapon-rack.glb",
+    "sha256": "3586aff12e8cdd5c255e2d85cbe319b6dd317e3fa560571a80ba9716cc7b5783",
+    "bytes": 68888,
+    "triangles": 924
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/weapon-rack.glb",
+    "sha256": "bf864cb80e9f1e92b0326959ee665e75a27a5e8913df23e7ac56d96ebf53c037",
+    "bytes": 132252,
+    "triangles": 1719
+   }
+  },
+  "rebuiltFrom": "weapon-rack",
+  "formerRecipe": "./assets/procedural/warlike/weapon-rack.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/weapon-rack.glb",
+   "bytes": 16548,
+   "sha256": "242b1d5b1d68e33876c2c9b16bce854e94484affb69586d8023ebca483fa498e"
+  },
+  "bytes": 52532,
+  "sha256": "a276ff58313e3c5de6d8b895055a260cb9a197048a84747db98bb628c784dbce"
  },
  {
   "id": "warlike-kit2-magic-crystal",
@@ -5093,7 +6324,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.646,
    1,
@@ -5104,11 +6335,59 @@ warlikeOriginalModels3d.push(...[
    139,
    90
   ],
-  "triangles": 120,
+  "triangles": 720,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/magic-crystal.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/magic-crystal.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "CrystalSpin"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Crystal"
+  ],
+  "sockets": [
+   "Socket_Glow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-magic-crystal-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/magic-crystal.glb",
+   "triangles": 856
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/magic-crystal.glb",
+   "triangles": 791,
+   "bytes": 47472,
+   "sha256": "689a2be9caf8b0dc37f107b6b6b610456a94f853327490b5853eb4b2a2c62976"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/magic-crystal.glb",
+    "sha256": "659bb26d1c69156e03c95ec9e12da3e41dd11e3a372ea988c7d9e0083a278a09",
+    "triangles": 720
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/magic-crystal.glb",
+    "sha256": "689a2be9caf8b0dc37f107b6b6b610456a94f853327490b5853eb4b2a2c62976",
+    "bytes": 47472,
+    "triangles": 791
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/magic-crystal.glb",
+    "sha256": "f650d39e05ce4e6e63429ca625ea7e069a8915b3df288deb476e43d916850fed",
+    "bytes": 50800,
+    "triangles": 856
+   }
+  },
+  "rebuiltFrom": "magic-crystal",
+  "formerRecipe": "./assets/procedural/warlike/magic-crystal.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/magic-crystal.glb",
+   "bytes": 11408,
+   "sha256": "182861c667751ec4437251bdf61baabf39383b989a72efeb75750cb2f4923c0d"
+  },
+  "bytes": 39860,
+  "sha256": "659bb26d1c69156e03c95ec9e12da3e41dd11e3a372ea988c7d9e0083a278a09"
  },
  {
   "id": "warlike-kit2-rune-stone",
@@ -5122,9 +6401,9 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.4083,
+   0.4082,
    1,
    0.1854
   ],
@@ -5133,11 +6412,57 @@ warlikeOriginalModels3d.push(...[
    143,
    27
   ],
-  "triangles": 72,
+  "triangles": 1028,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rune-stone.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rune-stone.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Glow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rune-stone-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rune-stone.glb",
+   "triangles": 1184
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rune-stone.glb",
+   "triangles": 1051,
+   "bytes": 63076,
+   "sha256": "dc4eaa05630f55136f236732aed1b7361799afa068f81f6ee3fea642db31c383"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rune-stone.glb",
+    "sha256": "617af7a0de483794e9f4bd4d525eaf052d8cc18ba11869ff0a85f8ddb5862dc2",
+    "triangles": 1028
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rune-stone.glb",
+    "sha256": "dc4eaa05630f55136f236732aed1b7361799afa068f81f6ee3fea642db31c383",
+    "bytes": 63076,
+    "triangles": 1051
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rune-stone.glb",
+    "sha256": "4bb022b0ed1d9f231ca33ada054d3e60cd55ea9624cf8c77c78ebc0ece5489b2",
+    "bytes": 73960,
+    "triangles": 1184
+   }
+  },
+  "rebuiltFrom": "rune-stone",
+  "formerRecipe": "./assets/procedural/warlike/rune-stone.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rune-stone.glb",
+   "bytes": 7084,
+   "sha256": "2927920b988782bd70daecc9eaa0141aba02a77e7722794625b95ec442c788a7"
+  },
+  "bytes": 58756,
+  "sha256": "617af7a0de483794e9f4bd4d525eaf052d8cc18ba11869ff0a85f8ddb5862dc2"
  },
  {
   "id": "warlike-kit2-bookshelf",
@@ -5151,7 +6476,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.7,
    1,
@@ -5162,11 +6487,57 @@ warlikeOriginalModels3d.push(...[
    128,
    27
   ],
-  "triangles": 348,
+  "triangles": 4608,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bookshelf.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/bookshelf.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Book"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-bookshelf-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/bookshelf.glb",
+   "triangles": 7003
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/bookshelf.glb",
+   "triangles": 5396,
+   "bytes": 344208,
+   "sha256": "a17fd9a34972d96c64b960aceef1f82eef3f689c2d05adb8c80de1b40d6906b1"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bookshelf.glb",
+    "sha256": "7e1537ada5e4b001334167c4c46a49fe54a48cfe1f637d995ebe0b6b1ff2bf93",
+    "triangles": 4608
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bookshelf.glb",
+    "sha256": "a17fd9a34972d96c64b960aceef1f82eef3f689c2d05adb8c80de1b40d6906b1",
+    "bytes": 344208,
+    "triangles": 5396
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bookshelf.glb",
+    "sha256": "b2550b3866a0c91083b8a223f12dd9f2615f35c36f4f011b7806ec2f581e5206",
+    "bytes": 480256,
+    "triangles": 7003
+   }
+  },
+  "rebuiltFrom": "bookshelf",
+  "formerRecipe": "./assets/procedural/warlike/bookshelf.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/bookshelf.glb",
+   "bytes": 27596,
+   "sha256": "fa3d4f98cc8fefc3db3ed986faccfdce821a6146f23b1da15d408bf93a08a6d8"
+  },
+  "bytes": 259380,
+  "sha256": "7e1537ada5e4b001334167c4c46a49fe54a48cfe1f637d995ebe0b6b1ff2bf93"
  },
  {
   "id": "warlike-kit2-alchemy-table",
@@ -5180,7 +6551,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.7625,
@@ -5191,11 +6562,57 @@ warlikeOriginalModels3d.push(...[
    78,
    51
   ],
-  "triangles": 244,
+  "triangles": 848,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/alchemy-table.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/alchemy-table.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Work"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-alchemy-table-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/alchemy-table.glb",
+   "triangles": 1556
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/alchemy-table.glb",
+   "triangles": 990,
+   "bytes": 63832,
+   "sha256": "ad76dd52956edf43951e8f24572ce0b16967d99ff75a02c16aa3607ae9463d80"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/alchemy-table.glb",
+    "sha256": "a5b25a8d5fd97f000a162a61a8f140efd50e33e3e2c8877f93c0b8c775d3532d",
+    "triangles": 848
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/alchemy-table.glb",
+    "sha256": "ad76dd52956edf43951e8f24572ce0b16967d99ff75a02c16aa3607ae9463d80",
+    "bytes": 63832,
+    "triangles": 990
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/alchemy-table.glb",
+    "sha256": "0c5a8c029b82a658b1112a6a9ee12205e29d8eedcd42329b90981ab99514c60b",
+    "bytes": 109324,
+    "triangles": 1556
+   }
+  },
+  "rebuiltFrom": "alchemy-table",
+  "formerRecipe": "./assets/procedural/warlike/alchemy-table.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/alchemy-table.glb",
+   "bytes": 22084,
+   "sha256": "3238347169ca905130569a513c27af7d85a5679683d3eb8495d234c4d9941741"
+  },
+  "bytes": 49528,
+  "sha256": "a5b25a8d5fd97f000a162a61a8f140efd50e33e3e2c8877f93c0b8c775d3532d"
  },
  {
   "id": "warlike-kit2-throne",
@@ -5209,7 +6626,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6054,
    1,
@@ -5220,11 +6637,57 @@ warlikeOriginalModels3d.push(...[
    169,
    90
   ],
-  "triangles": 72,
+  "triangles": 708,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/throne.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/throne.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Seat"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-throne-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/throne.glb",
+   "triangles": 1982
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/throne.glb",
+   "triangles": 753,
+   "bytes": 45960,
+   "sha256": "a01e5cddd0244cb8aeb3890b65bff1ecc150788439331acf348dace5440ff36a"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/throne.glb",
+    "sha256": "dfedd4474a233a701db3c66d97de8a93e3168597303e98a05caaf9760e4688af",
+    "triangles": 708
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/throne.glb",
+    "sha256": "a01e5cddd0244cb8aeb3890b65bff1ecc150788439331acf348dace5440ff36a",
+    "bytes": 45960,
+    "triangles": 753
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/throne.glb",
+    "sha256": "f26830d74ee1cba5c086beb9eba3560bb22e4c9bbc38aa22124c1deb6e6aea0f",
+    "bytes": 150328,
+    "triangles": 1982
+   }
+  },
+  "rebuiltFrom": "throne",
+  "formerRecipe": "./assets/procedural/warlike/throne.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/throne.glb",
+   "bytes": 8352,
+   "sha256": "a0d5bce3636b4807051fd60a2989fcb0a7335ec4e29e793e20e39f3cff8e5d91"
+  },
+  "bytes": 40708,
+  "sha256": "dfedd4474a233a701db3c66d97de8a93e3168597303e98a05caaf9760e4688af"
  },
  {
   "id": "warlike-kit2-stone-bridge",
@@ -5238,7 +6701,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.188,
@@ -5249,11 +6712,58 @@ warlikeOriginalModels3d.push(...[
    89,
    173
   ],
-  "triangles": 384,
+  "triangles": 1952,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-bridge.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stone-bridge.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Start",
+   "Socket_End"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stone-bridge-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stone-bridge.glb",
+   "triangles": 3067
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-bridge.glb",
+   "triangles": 2679,
+   "bytes": 179192,
+   "sha256": "883973f9c15db22199eacbfd53a8b472844a90fb6f2f6d5909ad104a622e1cb4"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-bridge.glb",
+    "sha256": "84f22223ef7dd66d7b1c3f5114dd9f6376fad1f95a6a4c8f5ffc58bed51d4c32",
+    "triangles": 1952
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-bridge.glb",
+    "sha256": "883973f9c15db22199eacbfd53a8b472844a90fb6f2f6d5909ad104a622e1cb4",
+    "bytes": 179192,
+    "triangles": 2679
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-bridge.glb",
+    "sha256": "97dc66a5c8a919eda952dba1254426779162e8c4a272f29af65a96a51e63dda6",
+    "bytes": 213252,
+    "triangles": 3067
+   }
+  },
+  "rebuiltFrom": "stone-bridge",
+  "formerRecipe": "./assets/procedural/warlike/stone-bridge.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stone-bridge.glb",
+   "bytes": 29992,
+   "sha256": "8a2fc763e88174147804c687fc99e8f66c548910f5dbf7324a36113833cc6039"
+  },
+  "bytes": 109120,
+  "sha256": "84f22223ef7dd66d7b1c3f5114dd9f6376fad1f95a6a4c8f5ffc58bed51d4c32"
  },
  {
   "id": "warlike-kit2-banner-pole",
@@ -5267,7 +6777,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rpg",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3,
    1,
@@ -5278,11 +6788,59 @@ warlikeOriginalModels3d.push(...[
    192,
    6
   ],
-  "triangles": 72,
+  "triangles": 228,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/banner-pole.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/banner-pole.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flag"
+  ],
+  "sockets": [
+   "Socket_Base"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-banner-pole-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/banner-pole.glb",
+   "triangles": 290
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/banner-pole.glb",
+   "triangles": 252,
+   "bytes": 20968,
+   "sha256": "ba5dc3e1d3418621d8a9a4053167d337ac4149790866843564934c53959dbb12"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/banner-pole.glb",
+    "sha256": "761ceaaa643fea17c3472677b36e473fc8767a2d7b01d240a1ca8dccb4262ff7",
+    "triangles": 228
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/banner-pole.glb",
+    "sha256": "ba5dc3e1d3418621d8a9a4053167d337ac4149790866843564934c53959dbb12",
+    "bytes": 20968,
+    "triangles": 252
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/banner-pole.glb",
+    "sha256": "2cf802664ab577ebccd66208d23fed2c2acbaddca5cc9bb684017d1c9065dcae",
+    "bytes": 23540,
+    "triangles": 290
+   }
+  },
+  "rebuiltFrom": "banner-pole",
+  "formerRecipe": "./assets/procedural/warlike/banner-pole.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/banner-pole.glb",
+   "bytes": 7776,
+   "sha256": "68a4501724fcfca9cf5b8ab3790fffac9b5bdc9f293dc6bd766737995370ee4d"
+  },
+  "bytes": 16308,
+  "sha256": "761ceaaa643fea17c3472677b36e473fc8767a2d7b01d240a1ca8dccb4262ff7"
  },
  {
   "id": "warlike-kit2-temple-ruins",
@@ -5296,7 +6854,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6145,
@@ -5307,11 +6865,58 @@ warlikeOriginalModels3d.push(...[
    326,
    384
   ],
-  "triangles": 292,
+  "triangles": 1024,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/temple-ruins.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/temple-ruins.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Altar",
+   "Socket_Entrance"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-temple-ruins-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/temple-ruins.glb",
+   "triangles": 2535
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/temple-ruins.glb",
+   "triangles": 1818,
+   "bytes": 126636,
+   "sha256": "1ea48b949d38c9c815c1e6fcd36ddc3f9febf2701eb177120d6fe9d0b58980eb"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/temple-ruins.glb",
+    "sha256": "6dda8ca8e4df60fa733f7e700156560b6ba3674a1f6cbf7a32ae3f912d301a1f",
+    "triangles": 1024
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/temple-ruins.glb",
+    "sha256": "1ea48b949d38c9c815c1e6fcd36ddc3f9febf2701eb177120d6fe9d0b58980eb",
+    "bytes": 126636,
+    "triangles": 1818
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/temple-ruins.glb",
+    "sha256": "fd4d82115b2511c51ce31e35612b9a80757b6367e23c570718a46c86c72d0549",
+    "bytes": 188144,
+    "triangles": 2535
+   }
+  },
+  "rebuiltFrom": "temple-ruins",
+  "formerRecipe": "./assets/procedural/warlike/temple-ruins.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/temple-ruins.glb",
+   "bytes": 23212,
+   "sha256": "043715c762ec28555456afb5432a75559f2779a11c3cdac02840d56931d41896"
+  },
+  "bytes": 58440,
+  "sha256": "6dda8ca8e4df60fa733f7e700156560b6ba3674a1f6cbf7a32ae3f912d301a1f"
  },
  {
   "id": "warlike-kit2-broken-pillar",
@@ -5325,7 +6930,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5994,
    1,
@@ -5336,11 +6941,57 @@ warlikeOriginalModels3d.push(...[
    168,
    93
   ],
-  "triangles": 108,
+  "triangles": 908,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/broken-pillar.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/broken-pillar.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-broken-pillar-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/broken-pillar.glb",
+   "triangles": 2344
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/broken-pillar.glb",
+   "triangles": 1702,
+   "bytes": 117764,
+   "sha256": "dfc3b7cf989423826364850695a2de9f050f9be7855bd90cf50f6c8e5d18cda4"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/broken-pillar.glb",
+    "sha256": "4780c8e21fe2f16078b7aaeaf6a0298e110a02c8e5be1cf95669175f453bf9f9",
+    "triangles": 908
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/broken-pillar.glb",
+    "sha256": "dfc3b7cf989423826364850695a2de9f050f9be7855bd90cf50f6c8e5d18cda4",
+    "bytes": 117764,
+    "triangles": 1702
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/broken-pillar.glb",
+    "sha256": "b5d49cfac75b5057b87da41155d4cdd455a337822a35ad1809cea4b863254236",
+    "bytes": 172544,
+    "triangles": 2344
+   }
+  },
+  "rebuiltFrom": "broken-pillar",
+  "formerRecipe": "./assets/procedural/warlike/broken-pillar.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/broken-pillar.glb",
+   "bytes": 9852,
+   "sha256": "6ff4b48de11b7965afad40fc18e6b7191145bc3b27f3b16f4a1bc1e8899261f8"
+  },
+  "bytes": 51356,
+  "sha256": "4780c8e21fe2f16078b7aaeaf6a0298e110a02c8e5be1cf95669175f453bf9f9"
  },
  {
   "id": "warlike-kit2-cave-entrance",
@@ -5354,7 +7005,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6926,
@@ -5365,11 +7016,57 @@ warlikeOriginalModels3d.push(...[
    327,
    376
   ],
-  "triangles": 282,
+  "triangles": 474,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cave-entrance.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/cave-entrance.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Entrance"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-cave-entrance-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/cave-entrance.glb",
+   "triangles": 1609
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/cave-entrance.glb",
+   "triangles": 892,
+   "bytes": 61008,
+   "sha256": "c30682c4af275c47271a4ed34ec28c5ed9943108d0b342c85c6bf7ee8c40a3da"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cave-entrance.glb",
+    "sha256": "194da80e38a9d9c96ba2851ef17f5283f6cbb6b0dbb2b5bed850ef28aa801540",
+    "triangles": 474
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cave-entrance.glb",
+    "sha256": "c30682c4af275c47271a4ed34ec28c5ed9943108d0b342c85c6bf7ee8c40a3da",
+    "bytes": 61008,
+    "triangles": 892
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cave-entrance.glb",
+    "sha256": "8bc30563867265607f37ee82463850b23440206be5b321a0c242b28f110e183f",
+    "bytes": 120160,
+    "triangles": 1609
+   }
+  },
+  "rebuiltFrom": "cave-entrance",
+  "formerRecipe": "./assets/procedural/warlike/cave-entrance.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/cave-entrance.glb",
+   "bytes": 22848,
+   "sha256": "0eba2af3aa08920565164bc9ade18ee3162d92ec2cce605ba5926749010ccdfa"
+  },
+  "bytes": 21812,
+  "sha256": "194da80e38a9d9c96ba2851ef17f5283f6cbb6b0dbb2b5bed850ef28aa801540"
  },
  {
   "id": "warlike-kit2-rope-bridge",
@@ -5383,7 +7080,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.208,
    0.1958,
@@ -5394,11 +7091,58 @@ warlikeOriginalModels3d.push(...[
    102,
    523
   ],
-  "triangles": 404,
+  "triangles": 2672,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rope-bridge.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rope-bridge.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Start",
+   "Socket_End"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rope-bridge-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rope-bridge.glb",
+   "triangles": 2634
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rope-bridge.glb",
+   "triangles": 2697,
+   "bytes": 140808,
+   "sha256": "c155ee11758f592fc171a2266831360888ade7066bf2d85976a9e667d241d451"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rope-bridge.glb",
+    "sha256": "b6aed9f1d4bae1d2f78566982245edb10ce31930b29d10df61c60ad61ea18e64",
+    "triangles": 2672
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rope-bridge.glb",
+    "sha256": "c155ee11758f592fc171a2266831360888ade7066bf2d85976a9e667d241d451",
+    "bytes": 140808,
+    "triangles": 2697
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rope-bridge.glb",
+    "sha256": "f330397046d3c6eb4f62d1377ba67993ef2aa750b23be95b09dbda49af17b2fc",
+    "bytes": 169780,
+    "triangles": 2634
+   }
+  },
+  "rebuiltFrom": "rope-bridge",
+  "formerRecipe": "./assets/procedural/warlike/rope-bridge.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rope-bridge.glb",
+   "bytes": 31920,
+   "sha256": "1c0135e7d59252ba98fd8a28c6853737a78df52da20815a53007b13372fc5d0c"
+  },
+  "bytes": 131144,
+  "sha256": "b6aed9f1d4bae1d2f78566982245edb10ce31930b29d10df61c60ad61ea18e64"
  },
  {
   "id": "warlike-kit2-idol-statue",
@@ -5412,7 +7156,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4615,
    1,
@@ -5423,11 +7167,57 @@ warlikeOriginalModels3d.push(...[
    166,
    77
   ],
-  "triangles": 72,
+  "triangles": 864,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/idol-statue.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/idol-statue.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Offering"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-idol-statue-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/idol-statue.glb",
+   "triangles": 1850
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/idol-statue.glb",
+   "triangles": 991,
+   "bytes": 64184,
+   "sha256": "07159152887988ba1055396031fb034aa5ac52abc73191c6e08e9a80104084c6"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/idol-statue.glb",
+    "sha256": "912af5df8b9f90c81526fe0e8668897cadf0d15de5d06bcc355fe18581fb0d10",
+    "triangles": 864
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/idol-statue.glb",
+    "sha256": "07159152887988ba1055396031fb034aa5ac52abc73191c6e08e9a80104084c6",
+    "bytes": 64184,
+    "triangles": 991
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/idol-statue.glb",
+    "sha256": "9fa0500c01b1534be30aac360b6755b14f9d9bc4ad1cfc186b28e389339917f0",
+    "bytes": 135344,
+    "triangles": 1850
+   }
+  },
+  "rebuiltFrom": "idol-statue",
+  "formerRecipe": "./assets/procedural/warlike/idol-statue.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/idol-statue.glb",
+   "bytes": 7760,
+   "sha256": "330ac677b4e2f073f1b7d5a6d577d26b25f89031ff4acc8fe2cf23c1444d9183"
+  },
+  "bytes": 50132,
+  "sha256": "912af5df8b9f90c81526fe0e8668897cadf0d15de5d06bcc355fe18581fb0d10"
  },
  {
   "id": "warlike-kit2-treasure-pile",
@@ -5441,22 +7231,68 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.4843,
-   0.9116
+   0.9115
   ],
   "placeSize": [
    112,
    54,
    102
   ],
-  "triangles": 474,
+  "triangles": 476,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/treasure-pile.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/treasure-pile.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Loot"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-treasure-pile-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/treasure-pile.glb",
+   "triangles": 1113
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-pile.glb",
+   "triangles": 561,
+   "bytes": 33108,
+   "sha256": "776b0d7331744f13a874be54dc60adaf11a1e00f8b5572290a8a7d2dfca2d791"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/treasure-pile.glb",
+    "sha256": "6c05986a3f73c022f07fcd3faa7d958c2c47b23b0e37d8084c148f84446cd4f3",
+    "triangles": 476
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/treasure-pile.glb",
+    "sha256": "776b0d7331744f13a874be54dc60adaf11a1e00f8b5572290a8a7d2dfca2d791",
+    "bytes": 33108,
+    "triangles": 561
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/treasure-pile.glb",
+    "sha256": "ba6986924a31487a06b2f6c08dba7f20cc2d285a75d46dac52f445b2db59f58c",
+    "bytes": 82464,
+    "triangles": 1113
+   }
+  },
+  "rebuiltFrom": "treasure-pile",
+  "formerRecipe": "./assets/procedural/warlike/treasure-pile.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/treasure-pile.glb",
+   "bytes": 37460,
+   "sha256": "d5ff03dfbde8bce4518e85b9cc248b720b3bb80cdcd66f0367e4383548a3acbc"
+  },
+  "bytes": 23716,
+  "sha256": "6c05986a3f73c022f07fcd3faa7d958c2c47b23b0e37d8084c148f84446cd4f3"
  },
  {
   "id": "warlike-kit2-ancient-gate",
@@ -5470,7 +7306,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.7826,
    1,
@@ -5481,11 +7317,60 @@ warlikeOriginalModels3d.push(...[
    442,
    77
   ],
-  "triangles": 96,
+  "triangles": 1344,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ancient-gate.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/ancient-gate.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "GateOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R"
+  ],
+  "sockets": [
+   "Socket_Passage"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-ancient-gate-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/ancient-gate.glb",
+   "triangles": 2147
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/ancient-gate.glb",
+   "triangles": 1759,
+   "bytes": 119328,
+   "sha256": "507c30363c7d507df03cc64036f1c8dedab8671069c841c598f6a38c5a62dbec"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ancient-gate.glb",
+    "sha256": "77bde6e6543a62810e7daf3d3da24d177013803cdba3c72fb177bb5a82b6c3d4",
+    "triangles": 1344
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ancient-gate.glb",
+    "sha256": "507c30363c7d507df03cc64036f1c8dedab8671069c841c598f6a38c5a62dbec",
+    "bytes": 119328,
+    "triangles": 1759
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ancient-gate.glb",
+    "sha256": "4dd04ad829c581fc41b255c1e10dbe9ac8a5f9d16378317a487d87b7475793f6",
+    "bytes": 151752,
+    "triangles": 2147
+   }
+  },
+  "rebuiltFrom": "ancient-gate",
+  "formerRecipe": "./assets/procedural/warlike/ancient-gate.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/ancient-gate.glb",
+   "bytes": 9344,
+   "sha256": "bc25f8d6d110e67360f2090d95f745eebecaddecbc3e303447f8717ee9f1497d"
+  },
+  "bytes": 81400,
+  "sha256": "77bde6e6543a62810e7daf3d3da24d177013803cdba3c72fb177bb5a82b6c3d4"
  },
  {
   "id": "warlike-kit2-quicksand-sign",
@@ -5499,7 +7384,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4646,
    1,
@@ -5510,11 +7395,57 @@ warlikeOriginalModels3d.push(...[
    101,
    6
   ],
-  "triangles": 56,
+  "triangles": 344,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/quicksand-sign.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/quicksand-sign.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-quicksand-sign-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/quicksand-sign.glb",
+   "triangles": 662
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/quicksand-sign.glb",
+   "triangles": 555,
+   "bytes": 42504,
+   "sha256": "94a2396a148c23e919964687faab11f9af7df1cd98778896beff81808c2cc9db"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/quicksand-sign.glb",
+    "sha256": "c5054c52082f5648186e0ea18bf52b5c7d1907113aca25be75b101e7d0d3688c",
+    "triangles": 344
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/quicksand-sign.glb",
+    "sha256": "94a2396a148c23e919964687faab11f9af7df1cd98778896beff81808c2cc9db",
+    "bytes": 42504,
+    "triangles": 555
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/quicksand-sign.glb",
+    "sha256": "01263384d82d61dc274b81a302d83ee624016c23482de6781339e0d90c1f4e17",
+    "bytes": 52404,
+    "triangles": 662
+   }
+  },
+  "rebuiltFrom": "quicksand-sign",
+  "formerRecipe": "./assets/procedural/warlike/quicksand-sign.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/quicksand-sign.glb",
+   "bytes": 6572,
+   "sha256": "520a6fe844b2e446987a083b93ff1e603b8da9bbc29699df626cdd90549a02b2"
+  },
+  "bytes": 23092,
+  "sha256": "c5054c52082f5648186e0ea18bf52b5c7d1907113aca25be75b101e7d0d3688c"
  },
  {
   "id": "warlike-kit2-skeleton-remains",
@@ -5528,9 +7459,9 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.367,
+   0.3671,
    0.232,
    1
   ],
@@ -5539,11 +7470,57 @@ warlikeOriginalModels3d.push(...[
    14,
    60
   ],
-  "triangles": 222,
+  "triangles": 536,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/skeleton-remains.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/skeleton-remains.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-skeleton-remains-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/skeleton-remains.glb",
+   "triangles": 584
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/skeleton-remains.glb",
+   "triangles": 536,
+   "bytes": 27180,
+   "sha256": "2ad25b0743d19460e4417f9057ba4501b155ca7cc2caa1869e67d348f2f2cd7d"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/skeleton-remains.glb",
+    "sha256": "49c69731e4e019d7234afc5088cd8c36709fd80f934276a9990d6a362b9db781",
+    "triangles": 536
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/skeleton-remains.glb",
+    "sha256": "2ad25b0743d19460e4417f9057ba4501b155ca7cc2caa1869e67d348f2f2cd7d",
+    "bytes": 27180,
+    "triangles": 536
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/skeleton-remains.glb",
+    "sha256": "bc98b315a19501ef13a597df47aeb9bf570701588931c9f6e74533cd75900830",
+    "bytes": 38576,
+    "triangles": 584
+   }
+  },
+  "rebuiltFrom": "skeleton-remains",
+  "formerRecipe": "./assets/procedural/warlike/skeleton-remains.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/skeleton-remains.glb",
+   "bytes": 17644,
+   "sha256": "b11583601002cbcd9a8f29b1c42b9542578f3142dae69cc27ab03d77026e1102"
+  },
+  "bytes": 27120,
+  "sha256": "49c69731e4e019d7234afc5088cd8c36709fd80f934276a9990d6a362b9db781"
  },
  {
   "id": "warlike-kit2-explorer-tent",
@@ -5557,7 +7534,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.4872,
@@ -5568,11 +7545,60 @@ warlikeOriginalModels3d.push(...[
    122,
    192
   ],
-  "triangles": 68,
+  "triangles": 520,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/explorer-tent.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/explorer-tent.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlapsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flap_L",
+   "Flap_R"
+  ],
+  "sockets": [
+   "Socket_Inside"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-explorer-tent-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/explorer-tent.glb",
+   "triangles": 1476
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/explorer-tent.glb",
+   "triangles": 717,
+   "bytes": 54684,
+   "sha256": "411a2eef6cc2b6d7f0f4564d4c8bb45335aa8fc1f442edb60c143a8d3edc87d5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/explorer-tent.glb",
+    "sha256": "023ac133b835e93e0dcfbfc27574f16fb8a5340b5d4cfe351a3c2c67de6fa755",
+    "triangles": 520
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/explorer-tent.glb",
+    "sha256": "411a2eef6cc2b6d7f0f4564d4c8bb45335aa8fc1f442edb60c143a8d3edc87d5",
+    "bytes": 54684,
+    "triangles": 717
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/explorer-tent.glb",
+    "sha256": "e93d39828262522cfed720c8f628dcd9402469839760c195061db777b06ab2af",
+    "bytes": 115672,
+    "triangles": 1476
+   }
+  },
+  "rebuiltFrom": "explorer-tent",
+  "formerRecipe": "./assets/procedural/warlike/explorer-tent.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/explorer-tent.glb",
+   "bytes": 7892,
+   "sha256": "2619280efdd7de0026476b64624169c0b63292c5c9cd96b7128174495dc6e2d8"
+  },
+  "bytes": 36304,
+  "sha256": "023ac133b835e93e0dcfbfc27574f16fb8a5340b5d4cfe351a3c2c67de6fa755"
  },
  {
   "id": "warlike-kit2-waterfall-rock",
@@ -5586,7 +7612,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "adventure",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8446,
    1,
@@ -5597,11 +7623,59 @@ warlikeOriginalModels3d.push(...[
    357,
    317
   ],
-  "triangles": 460,
+  "triangles": 486,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/waterfall-rock.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/waterfall-rock.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "WaterFlow"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Fall"
+  ],
+  "sockets": [
+   "Socket_Pool"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-waterfall-rock-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/waterfall-rock.glb",
+   "triangles": 1262
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/waterfall-rock.glb",
+   "triangles": 650,
+   "bytes": 43336,
+   "sha256": "4a2d2e8b20ec3b3660eb7e32956c8e9bb67392aba6c80abb8d087a803227789b"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/waterfall-rock.glb",
+    "sha256": "00a766e07b4a5e0c1b8e6fb10b9b18fa4c14de4c8eadd8406b31cdef70fd6ba5",
+    "triangles": 486
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/waterfall-rock.glb",
+    "sha256": "4a2d2e8b20ec3b3660eb7e32956c8e9bb67392aba6c80abb8d087a803227789b",
+    "bytes": 43336,
+    "triangles": 650
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/waterfall-rock.glb",
+    "sha256": "bab43639781cadabbc4bcb7b76e3424534f60db696856eb68c2dd4151880cedc",
+    "bytes": 95064,
+    "triangles": 1262
+   }
+  },
+  "rebuiltFrom": "waterfall-rock",
+  "formerRecipe": "./assets/procedural/warlike/waterfall-rock.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/waterfall-rock.glb",
+   "bytes": 35896,
+   "sha256": "92be7924fbe72841b3dce7d9d0ed6e4c5eda9ae0feec57112fe95b88dabd72fe"
+  },
+  "bytes": 26940,
+  "sha256": "00a766e07b4a5e0c1b8e6fb10b9b18fa4c14de4c8eadd8406b31cdef70fd6ba5"
  },
  {
   "id": "warlike-kit2-cover-wall",
@@ -5615,7 +7689,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.36,
@@ -5626,11 +7700,57 @@ warlikeOriginalModels3d.push(...[
    75,
    35
   ],
-  "triangles": 60,
+  "triangles": 512,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cover-wall.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/cover-wall.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Cover"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-cover-wall-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/cover-wall.glb",
+   "triangles": 956
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/cover-wall.glb",
+   "triangles": 885,
+   "bytes": 64812,
+   "sha256": "066f92de53aa5da90b8913dafa7b001d1d690076850ed754cbf32913a18a7fed"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cover-wall.glb",
+    "sha256": "819b41075543b0f6529293233971a287b8f6df14c29938723e7ca3de740f21b8",
+    "triangles": 512
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cover-wall.glb",
+    "sha256": "066f92de53aa5da90b8913dafa7b001d1d690076850ed754cbf32913a18a7fed",
+    "bytes": 64812,
+    "triangles": 885
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cover-wall.glb",
+    "sha256": "381d58e7108bc10e5bddaa510cda0f00bcfc79602761dbae0df85f814499e5bf",
+    "bytes": 69984,
+    "triangles": 956
+   }
+  },
+  "rebuiltFrom": "cover-wall",
+  "formerRecipe": "./assets/procedural/warlike/cover-wall.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/cover-wall.glb",
+   "bytes": 6752,
+   "sha256": "4e310d0b3c8390e939b2727a917111619bfbc3a004e3cf8338a9ec11ea9e591e"
+  },
+  "bytes": 32480,
+  "sha256": "819b41075543b0f6529293233971a287b8f6df14c29938723e7ca3de740f21b8"
  },
  {
   "id": "warlike-kit2-explosive-barrel",
@@ -5644,7 +7764,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6596,
    1,
@@ -5655,11 +7775,57 @@ warlikeOriginalModels3d.push(...[
    60,
    40
   ],
-  "triangles": 180,
+  "triangles": 392,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/explosive-barrel.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/explosive-barrel.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Blast"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-explosive-barrel-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/explosive-barrel.glb",
+   "triangles": 731
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/explosive-barrel.glb",
+   "triangles": 459,
+   "bytes": 29856,
+   "sha256": "0dce8c399caafad70b358de24f0f85f63e51267c1ab9adb118594b84fecba6db"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/explosive-barrel.glb",
+    "sha256": "36529170a2989f8c28aeabb4ce05eea3aa575643848bbc53f9888253d87a4ace",
+    "triangles": 392
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/explosive-barrel.glb",
+    "sha256": "0dce8c399caafad70b358de24f0f85f63e51267c1ab9adb118594b84fecba6db",
+    "bytes": 29856,
+    "triangles": 459
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/explosive-barrel.glb",
+    "sha256": "6bdc5960636d08c337058b3ce2520f2020b091dc6de5fa1964a481643273ea32",
+    "bytes": 57876,
+    "triangles": 731
+   }
+  },
+  "rebuiltFrom": "explosive-barrel",
+  "formerRecipe": "./assets/procedural/warlike/explosive-barrel.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/explosive-barrel.glb",
+   "bytes": 15556,
+   "sha256": "ec6a3384d9eef497eb860e5b475e5ab35c6046d95c9a729aafd7507e0df5a744"
+  },
+  "bytes": 22300,
+  "sha256": "36529170a2989f8c28aeabb4ce05eea3aa575643848bbc53f9888253d87a4ace"
  },
  {
   "id": "warlike-kit2-jump-pad",
@@ -5673,7 +7839,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.11,
@@ -5684,11 +7850,59 @@ warlikeOriginalModels3d.push(...[
    14,
    128
   ],
-  "triangles": 132,
+  "triangles": 408,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/jump-pad.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/jump-pad.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Bounce"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Pad"
+  ],
+  "sockets": [
+   "Socket_Launch"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-jump-pad-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/jump-pad.glb",
+   "triangles": 836
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/jump-pad.glb",
+   "triangles": 466,
+   "bytes": 33088,
+   "sha256": "fbf28a211ac3d9846fe8c0132da83bae3911ef7ed344fc6185ba20eec9c125d1"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/jump-pad.glb",
+    "sha256": "7f58af92996dca9ee55dc206c5e624367086d16bbccac4b3979eb0e756e50d50",
+    "triangles": 408
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/jump-pad.glb",
+    "sha256": "fbf28a211ac3d9846fe8c0132da83bae3911ef7ed344fc6185ba20eec9c125d1",
+    "bytes": 33088,
+    "triangles": 466
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/jump-pad.glb",
+    "sha256": "f03dbe4b993872e3b152b35f6d683efe2aed87b003c084c5b30a641b4fb9478b",
+    "bytes": 64220,
+    "triangles": 836
+   }
+  },
+  "rebuiltFrom": "jump-pad",
+  "formerRecipe": "./assets/procedural/warlike/jump-pad.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/jump-pad.glb",
+   "bytes": 11940,
+   "sha256": "ac1c60bcebc4856f50c361b686c24e1b995f7e6d60325baccf74e5089bcebad4"
+  },
+  "bytes": 25668,
+  "sha256": "7f58af92996dca9ee55dc206c5e624367086d16bbccac4b3979eb0e756e50d50"
  },
  {
   "id": "warlike-kit2-metal-crate",
@@ -5702,7 +7916,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.9709,
@@ -5713,11 +7927,59 @@ warlikeOriginalModels3d.push(...[
    64,
    66
   ],
-  "triangles": 48,
+  "triangles": 704,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/metal-crate.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/metal-crate.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LidOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lid"
+  ],
+  "sockets": [
+   "Socket_Content"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-metal-crate-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/metal-crate.glb",
+   "triangles": 1263
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/metal-crate.glb",
+   "triangles": 1228,
+   "bytes": 89584,
+   "sha256": "a56088d724a5b2a92f54a439c6da475a6bfb9b4ca34f5e8435d793d2479ec56b"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/metal-crate.glb",
+    "sha256": "59e34765581ce61119b6b7156f841e1de181159bde6218c5b9c844ee7bda57af",
+    "triangles": 704
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/metal-crate.glb",
+    "sha256": "a56088d724a5b2a92f54a439c6da475a6bfb9b4ca34f5e8435d793d2479ec56b",
+    "bytes": 89584,
+    "triangles": 1228
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/metal-crate.glb",
+    "sha256": "450f42dc6ef1f7ffcecf1dcd6f171cb84b9055f675278b4fce4947879974ff60",
+    "bytes": 91188,
+    "triangles": 1263
+   }
+  },
+  "rebuiltFrom": "metal-crate",
+  "formerRecipe": "./assets/procedural/warlike/metal-crate.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/metal-crate.glb",
+   "bytes": 5932,
+   "sha256": "a88e705bc8618ade40e740330ea22df403430c5cae227d03dcb6c46f0690b618"
+  },
+  "bytes": 42820,
+  "sha256": "59e34765581ce61119b6b7156f841e1de181159bde6218c5b9c844ee7bda57af"
  },
  {
   "id": "warlike-kit2-ladder",
@@ -5731,7 +7993,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.1867,
    1,
@@ -5742,11 +8004,58 @@ warlikeOriginalModels3d.push(...[
    192,
    4
   ],
-  "triangles": 224,
+  "triangles": 368,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ladder.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/ladder.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Bottom",
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-ladder-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/ladder.glb",
+   "triangles": 920
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/ladder.glb",
+   "triangles": 538,
+   "bytes": 37452,
+   "sha256": "c7dee6bb57ec631e3d6f28ed3b465ec70df645149f86441b7057a55ed5b24ef0"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ladder.glb",
+    "sha256": "1584c5352493e184f0bffbf00e37c073103ce51ba063c1adc9efe5ac86dc3b0d",
+    "triangles": 368
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ladder.glb",
+    "sha256": "c7dee6bb57ec631e3d6f28ed3b465ec70df645149f86441b7057a55ed5b24ef0",
+    "bytes": 37452,
+    "triangles": 538
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ladder.glb",
+    "sha256": "30437823f040c7566d4415ded067a348b4480cb2757fdf96129c185da61a653d",
+    "bytes": 68828,
+    "triangles": 920
+   }
+  },
+  "rebuiltFrom": "ladder",
+  "formerRecipe": "./assets/procedural/warlike/ladder.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/ladder.glb",
+   "bytes": 18096,
+   "sha256": "48a80d04d5c7b939fc8f301d0007203dca9bfde97890c15667b31d9e8a05879b"
+  },
+  "bytes": 20132,
+  "sha256": "1584c5352493e184f0bffbf00e37c073103ce51ba063c1adc9efe5ac86dc3b0d"
  },
  {
   "id": "warlike-kit2-moving-platform",
@@ -5760,7 +8069,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.1503,
@@ -5771,11 +8080,58 @@ warlikeOriginalModels3d.push(...[
    29,
    196
   ],
-  "triangles": 72,
+  "triangles": 624,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/moving-platform.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/moving-platform.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "PlatformMove"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Platform"
+  ],
+  "sockets": [
+   "Socket_Rider"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-moving-platform-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/moving-platform.glb",
+   "triangles": 1694
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/moving-platform.glb",
+   "triangles": 973,
+   "bytes": 68368,
+   "sha256": "d8b983b23c9ef515e084ce266a6ae7e0abdcee029ed8cac082de050a1cdeb34e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/moving-platform.glb",
+    "sha256": "32752db5c8095f70d349ac2524623f22d9ad2f00a968beeff93e5fbf6fbcbaf7",
+    "triangles": 624
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/moving-platform.glb",
+    "sha256": "d8b983b23c9ef515e084ce266a6ae7e0abdcee029ed8cac082de050a1cdeb34e",
+    "bytes": 68368,
+    "triangles": 973
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/moving-platform.glb",
+    "sha256": "a8482b9e99be8073e3891cfc622d4a7b6674e554878d24cc38a11a6c7ae257fd",
+    "bytes": 124584,
+    "triangles": 1694
+   }
+  },
+  "rebuiltFrom": "moving-platform",
+  "formerRecipe": "./assets/procedural/warlike/moving-platform.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/moving-platform.glb",
+   "bytes": 7728,
+   "sha256": "3e00dd5d55d0165492a1b40d58453e0952bd4f04f6b345295f90753211b0f9b8"
+  },
+  "bytes": 37356,
+  "sha256": "32752db5c8095f70d349ac2524623f22d9ad2f00a968beeff93e5fbf6fbcbaf7"
  },
  {
   "id": "warlike-kit2-spike-trap",
@@ -5789,7 +8145,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.325,
@@ -5800,11 +8156,59 @@ warlikeOriginalModels3d.push(...[
    33,
    102
   ],
-  "triangles": 268,
+  "triangles": 1664,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/spike-trap.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/spike-trap.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "SpikesRetract"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Spikes"
+  ],
+  "sockets": [
+   "Socket_Trigger"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-spike-trap-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/spike-trap.glb",
+   "triangles": 2259
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/spike-trap.glb",
+   "triangles": 1746,
+   "bytes": 101968,
+   "sha256": "07a7c011782cdb56a63fd90280bb3cc547d42b9ce3c088e7cb8578743dc61c58"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/spike-trap.glb",
+    "sha256": "abfb7db8505eb6424e37308e36605360a8b576312a2c3d7d64b94322ae95063a",
+    "triangles": 1664
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/spike-trap.glb",
+    "sha256": "07a7c011782cdb56a63fd90280bb3cc547d42b9ce3c088e7cb8578743dc61c58",
+    "bytes": 101968,
+    "triangles": 1746
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/spike-trap.glb",
+    "sha256": "3cffe4c62952570375599d904914afd08793a198f7bb255ce2f4eddc4cb96891",
+    "bytes": 148396,
+    "triangles": 2259
+   }
+  },
+  "rebuiltFrom": "spike-trap",
+  "formerRecipe": "./assets/procedural/warlike/spike-trap.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/spike-trap.glb",
+   "bytes": 21192,
+   "sha256": "fdc59a79b3893df16aa599fdca7907440b07e17bc465ea98409c14a94417753c"
+  },
+  "bytes": 91840,
+  "sha256": "abfb7db8505eb6424e37308e36605360a8b576312a2c3d7d64b94322ae95063a"
  },
  {
   "id": "warlike-kit2-turret-base",
@@ -5818,7 +8222,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6667,
    0.7381,
@@ -5829,11 +8233,62 @@ warlikeOriginalModels3d.push(...[
    99,
    134
   ],
-  "triangles": 116,
+  "triangles": 384,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/turret-base.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/turret-base.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "TurretSweep",
+   "GunElevate"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Turret",
+   "Gun"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Sensor"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-turret-base-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/turret-base.glb",
+   "triangles": 1004
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/turret-base.glb",
+   "triangles": 544,
+   "bytes": 40500,
+   "sha256": "c039da0e97abc3a7befc54f2a21a8ca324b36709bb22bacfd162d70102b6ef4f"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/turret-base.glb",
+    "sha256": "1bf018bba1616bd3a7a4e4e271aea9c7b039fe5626abf6d7e2895f0955f6d956",
+    "triangles": 384
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/turret-base.glb",
+    "sha256": "c039da0e97abc3a7befc54f2a21a8ca324b36709bb22bacfd162d70102b6ef4f",
+    "bytes": 40500,
+    "triangles": 544
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/turret-base.glb",
+    "sha256": "a690b7bedd28c5a594cfb9c92201115e39bd1283517742c983801a907ecb5426",
+    "bytes": 80784,
+    "triangles": 1004
+   }
+  },
+  "rebuiltFrom": "turret-base",
+  "formerRecipe": "./assets/procedural/warlike/turret-base.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/turret-base.glb",
+   "bytes": 10904,
+   "sha256": "9bc14e5fd9c7737c8b93669a1b173650378be37466bb7ff58bc4d04c84afe7f3"
+  },
+  "bytes": 25452,
+  "sha256": "1bf018bba1616bd3a7a4e4e271aea9c7b039fe5626abf6d7e2895f0955f6d956"
  },
  {
   "id": "warlike-kit2-health-station",
@@ -5847,7 +8302,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5385,
    1,
@@ -5858,11 +8313,59 @@ warlikeOriginalModels3d.push(...[
    83,
    27
   ],
-  "triangles": 48,
+  "triangles": 412,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/health-station.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/health-station.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "HatchOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Hatch"
+  ],
+  "sockets": [
+   "Socket_Use"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-health-station-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/health-station.glb",
+   "triangles": 792
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/health-station.glb",
+   "triangles": 489,
+   "bytes": 35012,
+   "sha256": "31d93c5d9e95bae002c739b935808a04c91ab0fdaf249414c65821284712ecec"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/health-station.glb",
+    "sha256": "28467a2f54067b14ce05699179d0764adf8283cd5c28a50e5466494fdb8093b4",
+    "triangles": 412
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/health-station.glb",
+    "sha256": "31d93c5d9e95bae002c739b935808a04c91ab0fdaf249414c65821284712ecec",
+    "bytes": 35012,
+    "triangles": 489
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/health-station.glb",
+    "sha256": "d83923e330f75403e7516ab8662c4bc1f5d8d8147479fda0863b82caac0c5f4c",
+    "bytes": 61908,
+    "triangles": 792
+   }
+  },
+  "rebuiltFrom": "health-station",
+  "formerRecipe": "./assets/procedural/warlike/health-station.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/health-station.glb",
+   "bytes": 5876,
+   "sha256": "7c759253463c4eef6f83b9db1af633a0dea546e93f68ba17b12fe9395119fb8d"
+  },
+  "bytes": 27304,
+  "sha256": "28467a2f54067b14ce05699179d0764adf8283cd5c28a50e5466494fdb8093b4"
  },
  {
   "id": "warlike-kit2-checkpoint-flag",
@@ -5876,7 +8379,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5455,
    1,
@@ -5887,11 +8390,59 @@ warlikeOriginalModels3d.push(...[
    141,
    51
   ],
-  "triangles": 68,
+  "triangles": 208,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/checkpoint-flag.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/checkpoint-flag.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flag"
+  ],
+  "sockets": [
+   "Socket_Base"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-checkpoint-flag-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/checkpoint-flag.glb",
+   "triangles": 258
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/checkpoint-flag.glb",
+   "triangles": 166,
+   "bytes": 15108,
+   "sha256": "f6a77946064790530a7c6cb82660d47b3a256c8f5099f6a85478017af800de20"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/checkpoint-flag.glb",
+    "sha256": "5296838018533af7dc1bfa27c07777ca3675b8abf8ef8793cf294c927a30184e",
+    "triangles": 208
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/checkpoint-flag.glb",
+    "sha256": "f6a77946064790530a7c6cb82660d47b3a256c8f5099f6a85478017af800de20",
+    "bytes": 15108,
+    "triangles": 166
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/checkpoint-flag.glb",
+    "sha256": "d81fecdb0aefab8c89385be573a9ad3585a630e244d9167b5450443bec690218",
+    "bytes": 22216,
+    "triangles": 258
+   }
+  },
+  "rebuiltFrom": "checkpoint-flag",
+  "formerRecipe": "./assets/procedural/warlike/checkpoint-flag.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/checkpoint-flag.glb",
+   "bytes": 7332,
+   "sha256": "c18db12f8005f5df8a5eb84dec3995cd38f882b596b1f9ddf810f8691936c740"
+  },
+  "bytes": 15608,
+  "sha256": "5296838018533af7dc1bfa27c07777ca3675b8abf8ef8793cf294c927a30184e"
  },
  {
   "id": "warlike-kit2-scaffold-tower",
@@ -5905,7 +8456,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3,
    1,
@@ -5916,11 +8467,58 @@ warlikeOriginalModels3d.push(...[
    448,
    134
   ],
-  "triangles": 164,
+  "triangles": 848,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scaffold-tower.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/scaffold-tower.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top",
+   "Socket_Ladder"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-scaffold-tower-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/scaffold-tower.glb",
+   "triangles": 2172
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/scaffold-tower.glb",
+   "triangles": 1096,
+   "bytes": 67448,
+   "sha256": "988dfca108440326f7202ad7d1ccbe94d82e73aa550458f962c34771f3c33248"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scaffold-tower.glb",
+    "sha256": "aa4dd50d06b87e2d86f1dfbb4e5721f51f7927f5c8d5ad7e4b9c4078cd7711c4",
+    "triangles": 848
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scaffold-tower.glb",
+    "sha256": "988dfca108440326f7202ad7d1ccbe94d82e73aa550458f962c34771f3c33248",
+    "bytes": 67448,
+    "triangles": 1096
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scaffold-tower.glb",
+    "sha256": "2e5e2ab08b77e4f1d4e0ea0a27a7ca530d2b29ebbdcff2f49f5562cde1504652",
+    "bytes": 157872,
+    "triangles": 2172
+   }
+  },
+  "rebuiltFrom": "scaffold-tower",
+  "formerRecipe": "./assets/procedural/warlike/scaffold-tower.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/scaffold-tower.glb",
+   "bytes": 14568,
+   "sha256": "8eb9dc2d6d108959b864d6fc20be41316a41d27a0387f928e9d9f93e9c82e9dd"
+  },
+  "bytes": 44676,
+  "sha256": "aa4dd50d06b87e2d86f1dfbb4e5721f51f7927f5c8d5ad7e4b9c4078cd7711c4"
  },
  {
   "id": "warlike-kit2-command-center",
@@ -5934,7 +8532,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.9868,
@@ -5945,11 +8543,65 @@ warlikeOriginalModels3d.push(...[
    512,
    512
   ],
-  "triangles": 136,
+  "triangles": 1096,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/command-center.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/command-center.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen",
+   "RadarSpin",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door",
+   "Dish",
+   "Flag"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Rally",
+   "Socket_Roof"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-command-center-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/command-center.glb",
+   "triangles": 2598
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/command-center.glb",
+   "triangles": 1895,
+   "bytes": 138812,
+   "sha256": "398068cd03f154e3c00aebf8f4e3bedfe6655a78f14a56a48a0f57714615bd9a"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/command-center.glb",
+    "sha256": "e03bb33e80a13e8c9fffc81cde5e4c663ad9080dd74b1a7ef671a48f8695f811",
+    "triangles": 1096
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/command-center.glb",
+    "sha256": "398068cd03f154e3c00aebf8f4e3bedfe6655a78f14a56a48a0f57714615bd9a",
+    "bytes": 138812,
+    "triangles": 1895
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/command-center.glb",
+    "sha256": "13d65fe440b638b058e79c4dead8163e1d6c0ab51bf349ed31e3872e49b7d5a2",
+    "bytes": 194740,
+    "triangles": 2598
+   }
+  },
+  "rebuiltFrom": "command-center",
+  "formerRecipe": "./assets/procedural/warlike/command-center.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/command-center.glb",
+   "bytes": 13832,
+   "sha256": "fea619fa0093afca1d24f78b10461d28ceb247ab59d4396f4a2b143c36b1c12f"
+  },
+  "bytes": 71412,
+  "sha256": "e03bb33e80a13e8c9fffc81cde5e4c663ad9080dd74b1a7ef671a48f8695f811"
  },
  {
   "id": "warlike-kit2-barracks",
@@ -5963,7 +8615,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.4859,
@@ -5974,11 +8626,60 @@ warlikeOriginalModels3d.push(...[
    224,
    269
   ],
-  "triangles": 112,
+  "triangles": 800,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barracks.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/barracks.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Rally"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-barracks-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/barracks.glb",
+   "triangles": 1921
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/barracks.glb",
+   "triangles": 1497,
+   "bytes": 111212,
+   "sha256": "ec6c1b744553672547682cd9c2ece5c7b43479aaee53246cc417dce37b32d02e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barracks.glb",
+    "sha256": "980fa9597678236afcfeef22c201b9db444dd99e5e4ca05853922590a6210853",
+    "triangles": 800
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barracks.glb",
+    "sha256": "ec6c1b744553672547682cd9c2ece5c7b43479aaee53246cc417dce37b32d02e",
+    "bytes": 111212,
+    "triangles": 1497
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barracks.glb",
+    "sha256": "035f0dbc5e8921e16d79f94c5b39947deef4ccd2143f799a807a2e8995c8c335",
+    "bytes": 142152,
+    "triangles": 1921
+   }
+  },
+  "rebuiltFrom": "barracks",
+  "formerRecipe": "./assets/procedural/warlike/barracks.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/barracks.glb",
+   "bytes": 11732,
+   "sha256": "67ae2729536a5e0e9b5e380068b29af1fc1a3094828dc3f212ca41eced09c785"
+  },
+  "bytes": 52044,
+  "sha256": "980fa9597678236afcfeef22c201b9db444dd99e5e4ca05853922590a6210853"
  },
  {
   "id": "warlike-kit2-resource-depot",
@@ -5992,7 +8693,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.55,
@@ -6003,11 +8704,60 @@ warlikeOriginalModels3d.push(...[
    282,
    282
   ],
-  "triangles": 72,
+  "triangles": 1088,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/resource-depot.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/resource-depot.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "CraneTurn"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Crane"
+  ],
+  "sockets": [
+   "Socket_Dropoff",
+   "Socket_Hook"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-resource-depot-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/resource-depot.glb",
+   "triangles": 2500
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/resource-depot.glb",
+   "triangles": 1594,
+   "bytes": 114700,
+   "sha256": "9c9ff63ecd919bb23342e922fefa20d1f028f7c1b19976d9a6f7202f1aea6526"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/resource-depot.glb",
+    "sha256": "12806f9735f0087531107c6bcf828e3725c438be9d6e1769b4c36342f86c6278",
+    "triangles": 1088
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/resource-depot.glb",
+    "sha256": "9c9ff63ecd919bb23342e922fefa20d1f028f7c1b19976d9a6f7202f1aea6526",
+    "bytes": 114700,
+    "triangles": 1594
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/resource-depot.glb",
+    "sha256": "6833f742b9c09071f5e4fd065317fbc40fcdcdd1e42f5a6e765d52e43512e82b",
+    "bytes": 191072,
+    "triangles": 2500
+   }
+  },
+  "rebuiltFrom": "resource-depot",
+  "formerRecipe": "./assets/procedural/warlike/resource-depot.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/resource-depot.glb",
+   "bytes": 8192,
+   "sha256": "f978ff71aafd8a3b381e129a9721e865907646f378889c2b96d11f6c028463d8"
+  },
+  "bytes": 69060,
+  "sha256": "12806f9735f0087531107c6bcf828e3725c438be9d6e1769b4c36342f86c6278"
  },
  {
   "id": "warlike-kit2-farm-field",
@@ -6021,10 +8771,10 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
-   0.1314,
+   0.1313,
    1
   ],
   "placeSize": [
@@ -6032,11 +8782,57 @@ warlikeOriginalModels3d.push(...[
    50,
    384
   ],
-  "triangles": 1036,
+  "triangles": 2216,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-field.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/farm-field.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Harvest"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-farm-field-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/farm-field.glb",
+   "triangles": 2838
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-field.glb",
+   "triangles": 3011,
+   "bytes": 188240,
+   "sha256": "d54d4d02770225ca3dbd4653091d9b6ab50b8f1ad9561d2e4a6bbca551a3e8fa"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/farm-field.glb",
+    "sha256": "f25bf6fda148fde943162c41e5d49db52ee42405b9616f3eeb454c283352b0bc",
+    "triangles": 2216
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-field.glb",
+    "sha256": "d54d4d02770225ca3dbd4653091d9b6ab50b8f1ad9561d2e4a6bbca551a3e8fa",
+    "bytes": 188240,
+    "triangles": 3011
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/farm-field.glb",
+    "sha256": "54d5a585ef5ba43af537ab9c4bd970e3ea0af4bf3218648f5b77058d460a4808",
+    "bytes": 177872,
+    "triangles": 2838
+   }
+  },
+  "rebuiltFrom": "farm-field",
+  "formerRecipe": "./assets/procedural/warlike/farm-field.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/farm-field.glb",
+   "bytes": 76440,
+   "sha256": "46fd7d43f41c3f055d5b48bee4b28d865d7a5fd84b7323d9627766ed99593a42"
+  },
+  "bytes": 108100,
+  "sha256": "f25bf6fda148fde943162c41e5d49db52ee42405b9616f3eeb454c283352b0bc"
  },
  {
   "id": "warlike-kit2-gold-mine",
@@ -6050,7 +8846,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6923,
@@ -6061,11 +8857,60 @@ warlikeOriginalModels3d.push(...[
    286,
    391
   ],
-  "triangles": 348,
+  "triangles": 830,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/gold-mine.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/gold-mine.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "CartRoll"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Cart"
+  ],
+  "sockets": [
+   "Socket_Entrance",
+   "Socket_Dropoff"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-gold-mine-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/gold-mine.glb",
+   "triangles": 1778
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/gold-mine.glb",
+   "triangles": 1120,
+   "bytes": 71232,
+   "sha256": "028642cde04c5bb8a454c434649388880c1142d08dd14822bec6ab31416f59e2"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/gold-mine.glb",
+    "sha256": "31d3b3c1594aa21a321758b9d3102d9769296b78d7778ec1e1e2d762a4289788",
+    "triangles": 830
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/gold-mine.glb",
+    "sha256": "028642cde04c5bb8a454c434649388880c1142d08dd14822bec6ab31416f59e2",
+    "bytes": 71232,
+    "triangles": 1120
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/gold-mine.glb",
+    "sha256": "078d4e6d890e6b0b6a6cdd7702243796e759920addb920ef599c00da026f1239",
+    "bytes": 127588,
+    "triangles": 1778
+   }
+  },
+  "rebuiltFrom": "gold-mine",
+  "formerRecipe": "./assets/procedural/warlike/gold-mine.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/gold-mine.glb",
+   "bytes": 28320,
+   "sha256": "d2bc92fb01b7906b75b011dd6dc51ffc6d75c329eb3ace78bcaa3089e17775a3"
+  },
+  "bytes": 45196,
+  "sha256": "31d3b3c1594aa21a321758b9d3102d9769296b78d7778ec1e1e2d762a4289788"
  },
  {
   "id": "warlike-kit2-defense-tower",
@@ -6079,22 +8924,73 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3928,
    1,
-   0.3813
+   0.3812
   ],
   "placeSize": [
    201,
    512,
    195
   ],
-  "triangles": 192,
+  "triangles": 1316,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/defense-tower.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/defense-tower.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "TurretSweep",
+   "GunElevate"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Turret",
+   "Gun"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Door"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-defense-tower-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/defense-tower.glb",
+   "triangles": 1899
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/defense-tower.glb",
+   "triangles": 1382,
+   "bytes": 91844,
+   "sha256": "771c41629825573d2c0e2be62df68c4ffbd6382dfbccb0f63583896733d056a6"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/defense-tower.glb",
+    "sha256": "60e80f0c8cb1ee69f4b18000df8cff8bbb3240fe55c53807b716df72c9c2a3bc",
+    "triangles": 1316
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/defense-tower.glb",
+    "sha256": "771c41629825573d2c0e2be62df68c4ffbd6382dfbccb0f63583896733d056a6",
+    "bytes": 91844,
+    "triangles": 1382
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/defense-tower.glb",
+    "sha256": "45e1dd014c59223f9561bb69095a8a24e312aafa6fc13dd0336f0d0d020c22c3",
+    "bytes": 135948,
+    "triangles": 1899
+   }
+  },
+  "rebuiltFrom": "defense-tower",
+  "formerRecipe": "./assets/procedural/warlike/defense-tower.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/defense-tower.glb",
+   "bytes": 17012,
+   "sha256": "fa8b5d44b3b214b53f047fe3126df2f16a949b2b742badf0a77b8c23da681115"
+  },
+  "bytes": 80748,
+  "sha256": "60e80f0c8cb1ee69f4b18000df8cff8bbb3240fe55c53807b716df72c9c2a3bc"
  },
  {
   "id": "warlike-kit2-wall-segment",
@@ -6108,7 +9004,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.6,
@@ -6119,11 +9015,57 @@ warlikeOriginalModels3d.push(...[
    230,
    77
   ],
-  "triangles": 84,
+  "triangles": 960,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wall-segment.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/wall-segment.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Walk"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-wall-segment-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/wall-segment.glb",
+   "triangles": 2087
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-segment.glb",
+   "triangles": 1275,
+   "bytes": 86608,
+   "sha256": "00167b5585effdd8dc5b3540ae3a4d24cc98705c1c352f862bb2c0566c2979db"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wall-segment.glb",
+    "sha256": "b3caa47310336d57f3baf6d462c0f2a6b65e216868327a7a2b2bc65e420508ec",
+    "triangles": 960
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-segment.glb",
+    "sha256": "00167b5585effdd8dc5b3540ae3a4d24cc98705c1c352f862bb2c0566c2979db",
+    "bytes": 86608,
+    "triangles": 1275
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wall-segment.glb",
+    "sha256": "d6c55fa61c6d08000292b932ecb2c27c7ddfac868885a479ba2b5c66c36cce7c",
+    "bytes": 153564,
+    "triangles": 2087
+   }
+  },
+  "rebuiltFrom": "wall-segment",
+  "formerRecipe": "./assets/procedural/warlike/wall-segment.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/wall-segment.glb",
+   "bytes": 7860,
+   "sha256": "921dd4f7d74699502197f2d58c2abf920dde2b1c91895a788b8663b6647d8a8c"
+  },
+  "bytes": 56352,
+  "sha256": "b3caa47310336d57f3baf6d462c0f2a6b65e216868327a7a2b2bc65e420508ec"
  },
  {
   "id": "warlike-kit2-wall-gate",
@@ -6137,7 +9079,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.75,
@@ -6148,11 +9090,60 @@ warlikeOriginalModels3d.push(...[
    288,
    102
   ],
-  "triangles": 96,
+  "triangles": 1536,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wall-gate.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/wall-gate.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "GateOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Gate"
+  ],
+  "sockets": [
+   "Socket_Passage",
+   "Socket_Walk"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-wall-gate-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/wall-gate.glb",
+   "triangles": 4133
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-gate.glb",
+   "triangles": 2328,
+   "bytes": 158808,
+   "sha256": "954429576418c00acad3a70b0a4f6e8267ba19c08a32992d86fec5d117f23ba1"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wall-gate.glb",
+    "sha256": "31055f480645f66c501ee0749e31b7859de009e79c0bf883d2a52e77a0a2ea87",
+    "triangles": 1536
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wall-gate.glb",
+    "sha256": "954429576418c00acad3a70b0a4f6e8267ba19c08a32992d86fec5d117f23ba1",
+    "bytes": 158808,
+    "triangles": 2328
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wall-gate.glb",
+    "sha256": "0d738abb7da99493cd27765b328c99ee85a3e3899d9602ee9105e442dd32a908",
+    "bytes": 307468,
+    "triangles": 4133
+   }
+  },
+  "rebuiltFrom": "wall-gate",
+  "formerRecipe": "./assets/procedural/warlike/wall-gate.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/wall-gate.glb",
+   "bytes": 9892,
+   "sha256": "fb7ee01f0b393cb4a5f591184a95d659a4392dd08de1410c32e64843130f011a"
+  },
+  "bytes": 90140,
+  "sha256": "31055f480645f66c501ee0749e31b7859de009e79c0bf883d2a52e77a0a2ea87"
  },
  {
   "id": "warlike-kit2-rally-flag",
@@ -6166,7 +9157,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.48,
    1,
@@ -6177,11 +9168,59 @@ warlikeOriginalModels3d.push(...[
    128,
    28
   ],
-  "triangles": 56,
+  "triangles": 208,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rally-flag.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rally-flag.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flag"
+  ],
+  "sockets": [
+   "Socket_Base"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rally-flag-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rally-flag.glb",
+   "triangles": 245
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rally-flag.glb",
+   "triangles": 497,
+   "bytes": 43800,
+   "sha256": "d68c3d57be12c407221a823045f952a5b235b300cf845b9881bc4ed3c12d8604"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rally-flag.glb",
+    "sha256": "1ea6134d2ea31d9630584b778111a472a00805fc789108d51c129854db07ace2",
+    "triangles": 208
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rally-flag.glb",
+    "sha256": "d68c3d57be12c407221a823045f952a5b235b300cf845b9881bc4ed3c12d8604",
+    "bytes": 43800,
+    "triangles": 497
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rally-flag.glb",
+    "sha256": "d8e5dbb2510796ff81e82bc65fe9d761fa0affa5cbcd05463df89b90fae78c7d",
+    "bytes": 20272,
+    "triangles": 245
+   }
+  },
+  "rebuiltFrom": "rally-flag",
+  "formerRecipe": "./assets/procedural/warlike/rally-flag.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rally-flag.glb",
+   "bytes": 6388,
+   "sha256": "9f30613f567a2f186af7ea7e15adf9e3ae5efb0aab2c04bfe49be55b525e9258"
+  },
+  "bytes": 15424,
+  "sha256": "1ea6134d2ea31d9630584b778111a472a00805fc789108d51c129854db07ace2"
  },
  {
   "id": "warlike-kit2-tank",
@@ -6195,22 +9234,107 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3829,
-   0.5002,
+   0.4275,
    1
   ],
   "placeSize": [
    229,
-   299,
+   255,
    598
   ],
-  "triangles": 1660,
+  "triangles": 8146,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/tank.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/tank.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "TurretSweep",
+   "GunElevate",
+   "Fire",
+   "HatchOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Track_L",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_L4",
+   "Wheel_L5",
+   "Wheel_L6",
+   "Sprocket_L",
+   "Idler_L",
+   "Roller_L1",
+   "Roller_L2",
+   "Roller_L3",
+   "Track_R",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Wheel_R4",
+   "Wheel_R5",
+   "Wheel_R6",
+   "Sprocket_R",
+   "Idler_R",
+   "Roller_R1",
+   "Roller_R2",
+   "Roller_R3",
+   "Hatch_Driver",
+   "Turret",
+   "Barrel",
+   "Hatch_Commander",
+   "RoofGun"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Muzzle",
+   "Socket_Commander",
+   "Socket_Gunner",
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-tank-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/tank.glb",
+   "triangles": 6506
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/tank.glb",
+   "triangles": 7738,
+   "bytes": 468524,
+   "sha256": "faa6616b30bb2235a5b3c98bd5abc0a7c16edc20b1da5db1d1e7e23a056d19ce"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/tank.glb",
+    "sha256": "a4fa5f236c5db2495cb3dde9de865ef844eb5de10f07566781cc5151b655e62a",
+    "triangles": 8146
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/tank.glb",
+    "sha256": "faa6616b30bb2235a5b3c98bd5abc0a7c16edc20b1da5db1d1e7e23a056d19ce",
+    "bytes": 468524,
+    "triangles": 7738
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/tank.glb",
+    "sha256": "9c4f1ec844bb53c99e554d985135adde3b005caeace1413fa6f7440e32954279",
+    "bytes": 376748,
+    "triangles": 6506
+   }
+  },
+  "rebuiltFrom": "medium-tank",
+  "formerRecipe": "./assets/procedural/warlike/tank.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/tank.glb",
+   "bytes": 129840,
+   "sha256": "3599fa28497aac981c592eeb45173303fc0192b371ba216408983dbcb06f307e"
+  },
+  "bytes": 487172,
+  "sha256": "a4fa5f236c5db2495cb3dde9de865ef844eb5de10f07566781cc5151b655e62a"
  },
  {
   "id": "warlike-kit2-harvester-truck",
@@ -6224,22 +9348,84 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4438,
-   0.5188,
+   0.5517,
    1
   ],
   "placeSize": [
    178,
-   208,
+   221,
    401
   ],
-  "triangles": 1072,
+  "triangles": 4548,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/harvester-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/harvester-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Drive",
+   "Reverse",
+   "HopperTip",
+   "ArmLower",
+   "DrillSpin"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_1R",
+   "Wheel_1L",
+   "Wheel_2R",
+   "Wheel_2L",
+   "Wheel_3R",
+   "Wheel_3L",
+   "Hopper",
+   "Arm",
+   "Drill"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Cargo",
+   "Socket_Tool"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-harvester-truck-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/harvester-truck.glb",
+   "triangles": 4972
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/harvester-truck.glb",
+   "triangles": 4167,
+   "bytes": 258416,
+   "sha256": "e2c3b947d0bc5f91ee25b9b83a6afc51aff07bfc0cde3aaf0900a25036380105"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/harvester-truck.glb",
+    "sha256": "3a6db91d5692adf0191cffffeb4b47712fe2d53dcf434cf12ccab227fcd77901",
+    "triangles": 4548
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/harvester-truck.glb",
+    "sha256": "e2c3b947d0bc5f91ee25b9b83a6afc51aff07bfc0cde3aaf0900a25036380105",
+    "bytes": 258416,
+    "triangles": 4167
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/harvester-truck.glb",
+    "sha256": "d4c0bf1afab7e1e41ec72f658650ee66f959f1556796f442b070d9d3307e5778",
+    "bytes": 324376,
+    "triangles": 4972
+   }
+  },
+  "rebuiltFrom": "harvester-truck",
+  "formerRecipe": "./assets/procedural/warlike/harvester-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/harvester-truck.glb",
+   "bytes": 85800,
+   "sha256": "edd017e0891a135f79f23596416e743c567cfdc54b0074098d9e33e7d20733be"
+  },
+  "bytes": 266136,
+  "sha256": "3a6db91d5692adf0191cffffeb4b47712fe2d53dcf434cf12ccab227fcd77901"
  },
  {
   "id": "warlike-kit2-apc",
@@ -6253,22 +9439,88 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4348,
-   0.5674,
+   0.3902,
    1
   ],
   "placeSize": [
    189,
-   246,
+   169,
    434
   ],
-  "triangles": 1000,
+  "triangles": 4732,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/apc.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/apc.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "RampOpen",
+   "TurretSweep",
+   "GunElevate",
+   "Fire",
+   "HatchOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Ramp",
+   "Cupola",
+   "Hatch_Commander",
+   "Barrel"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Passengers",
+   "Socket_Muzzle",
+   "Socket_Commander"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-apc-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/apc.glb",
+   "triangles": 4204
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/apc.glb",
+   "triangles": 4732,
+   "bytes": 281388,
+   "sha256": "270843383fe519adfd849d5b388a84dac25f09fb0aee498ebed78474a55bc747"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/apc.glb",
+    "sha256": "10326aa3e9e8efd4c7ae2b6b07150583a8e417d4cf882c328b1a0e61e495ddd5",
+    "triangles": 4732
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/apc.glb",
+    "sha256": "270843383fe519adfd849d5b388a84dac25f09fb0aee498ebed78474a55bc747",
+    "bytes": 281388,
+    "triangles": 4732
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/apc.glb",
+    "sha256": "c559d3f5484bb64bba0acdff02817f928e49e7cc05e15a25ebe670100e90fdde",
+    "bytes": 239724,
+    "triangles": 4204
+   }
+  },
+  "rebuiltFrom": "apc-wheeled",
+  "formerRecipe": "./assets/procedural/warlike/apc.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/apc.glb",
+   "bytes": 79764,
+   "sha256": "2be4baf3c05bac065d1c3dea3f7dff0441e6d499546f0c86f2e14938cfba3a46"
+  },
+  "bytes": 277784,
+  "sha256": "10326aa3e9e8efd4c7ae2b6b07150583a8e417d4cf882c328b1a0e61e495ddd5"
  },
  {
   "id": "warlike-kit2-artillery-gun",
@@ -6282,22 +9534,84 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "rts",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.4024,
-   0.4103,
+   0.3988,
+   0.2202,
    1
   ],
   "placeSize": [
    143,
-   146,
-   355
+   79,
+   358
   ],
-  "triangles": 352,
+  "triangles": 2320,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/artillery-gun.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/artillery-gun.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "GunTraverse",
+   "GunElevate",
+   "Fire",
+   "TrailsClose"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Trail_L",
+   "Trail_R",
+   "Mount",
+   "Barrel"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Loader",
+   "Socket_Hitch",
+   "Socket_Driver",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-artillery-gun-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/artillery-gun.glb",
+   "triangles": 2192
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/artillery-gun.glb",
+   "triangles": 2320,
+   "bytes": 141660,
+   "sha256": "e5d9a164403f45a76ce4bfffee2d5cc88a31626675a7c7d9287cbbe0c57ebcb7"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/artillery-gun.glb",
+    "sha256": "f43bb079be6ad9a9fcd674220583031c680d47612546195dfdf2e36273a10cbe",
+    "triangles": 2320
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/artillery-gun.glb",
+    "sha256": "e5d9a164403f45a76ce4bfffee2d5cc88a31626675a7c7d9287cbbe0c57ebcb7",
+    "bytes": 141660,
+    "triangles": 2320
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/artillery-gun.glb",
+    "sha256": "7af74b73d9600345313b6176c8d411019a3f44ff5f25a0647870c6aa1deced95",
+    "bytes": 126356,
+    "triangles": 2192
+   }
+  },
+  "rebuiltFrom": "towed-howitzer",
+  "formerRecipe": "./assets/procedural/warlike/artillery-gun.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/artillery-gun.glb",
+   "bytes": 29316,
+   "sha256": "626a47726cde8789c753d2c2aacf5c9ead827e2763879de5f8d3ea3aff56f87f"
+  },
+  "bytes": 139240,
+  "sha256": "f43bb079be6ad9a9fcd674220583031c680d47612546195dfdf2e36273a10cbe"
  },
  {
   "id": "warlike-kit2-scout-jeep",
@@ -6311,22 +9625,80 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5284,
-   0.4794,
+   0.431,
    1
   ],
   "placeSize": [
    131,
-   119,
+   107,
    248
   ],
-  "triangles": 660,
+  "triangles": 6494,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scout-jeep.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/scout-jeep.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "WindshieldFold"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Windshield"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Passengers",
+   "Socket_Cargo",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-scout-jeep-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/scout-jeep.glb",
+   "triangles": 5422
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/scout-jeep.glb",
+   "triangles": 5838,
+   "bytes": 329480,
+   "sha256": "f24bd64c895adcedcd7bd329f1e3a17bf341e476a2ede3c6c5ae45c9f3f87442"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
+    "sha256": "6467ce11e120c7dbc2924179868f4ce0c5b34d0044227e089428369f48445a69",
+    "triangles": 6494
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scout-jeep.glb",
+    "sha256": "f24bd64c895adcedcd7bd329f1e3a17bf341e476a2ede3c6c5ae45c9f3f87442",
+    "bytes": 329480,
+    "triangles": 5838
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scout-jeep.glb",
+    "sha256": "396edbe6092cc800f5d85deff7f58a52fd8dcc21dd4897e8ba4b9e39836e2301",
+    "bytes": 295672,
+    "triangles": 5422
+   }
+  },
+  "rebuiltFrom": "military-jeep",
+  "formerRecipe": "./assets/procedural/warlike/scout-jeep.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/scout-jeep.glb",
+   "bytes": 54280,
+   "sha256": "f898d38b55a449d648f9eb877aa8934176d381c603580081d6cdfdb1cfc5dc2b"
+  },
+  "bytes": 361724,
+  "sha256": "6467ce11e120c7dbc2924179868f4ce0c5b34d0044227e089428369f48445a69"
  },
  {
   "id": "warlike-kit2-helicopter",
@@ -6340,22 +9712,82 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8843,
-   0.2917,
+   0.2563,
    1
   ],
   "placeSize": [
    740,
-   244,
+   214,
    836
   ],
-  "triangles": 648,
+  "triangles": 4360,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/helicopter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/helicopter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "RotorSpin",
+   "TailRotorSpin",
+   "DoorsOpen",
+   "GearUp"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Rotor",
+   "TailRotor",
+   "Door_L",
+   "Gear_L",
+   "Door_R",
+   "Gear_R",
+   "Gear_N"
+  ],
+  "sockets": [
+   "Socket_Pilot",
+   "Socket_Copilot",
+   "Socket_Passengers",
+   "Socket_Hoist",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-helicopter-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/helicopter.glb",
+   "triangles": 3912
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/helicopter.glb",
+   "triangles": 4104,
+   "bytes": 234664,
+   "sha256": "571a8f0561422cc910c5b5da2f232bb64f7f72a654388f6af63edb653e0864d5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/helicopter.glb",
+    "sha256": "40117dc0853fb8874ca563d0cfff07f9652786ff7d5634218ff11c2de44eb057",
+    "triangles": 4360
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/helicopter.glb",
+    "sha256": "571a8f0561422cc910c5b5da2f232bb64f7f72a654388f6af63edb653e0864d5",
+    "bytes": 234664,
+    "triangles": 4104
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/helicopter.glb",
+    "sha256": "524929da14d2a6bf13a8d553726246e0978c1a0d18e31fbd9a6174c3774ef888",
+    "bytes": 217628,
+    "triangles": 3912
+   }
+  },
+  "rebuiltFrom": "transport-helicopter",
+  "formerRecipe": "./assets/procedural/warlike/helicopter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/helicopter.glb",
+   "bytes": 53060,
+   "sha256": "7e2e4f7d3e7ab35202d734645d493a3b4ad85529daa1b21e53fd83ddfccec37a"
+  },
+  "bytes": 247908,
+  "sha256": "40117dc0853fb8874ca563d0cfff07f9652786ff7d5634218ff11c2de44eb057"
  },
  {
   "id": "warlike-kit2-motorbike",
@@ -6369,22 +9801,76 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3266,
-   0.4908,
+   0.6365,
    1
   ],
   "placeSize": [
    45,
-   67,
+   87,
    137
   ],
-  "triangles": 514,
+  "triangles": 4296,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/motorbike.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/motorbike.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Fork",
+   "Wheel_F",
+   "Wheel_B"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Passengers",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-motorbike-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/motorbike.glb",
+   "triangles": 3088
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/motorbike.glb",
+   "triangles": 4144,
+   "bytes": 231360,
+   "sha256": "6a4c9c895b25c0129787ca6253ade237e3141ebd13f38cce142e2ebf2ade2d61"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/motorbike.glb",
+    "sha256": "136389bb0c05e37610f744fae591a015342e22e488ffaa2673acda85b788c7c1",
+    "triangles": 4296
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/motorbike.glb",
+    "sha256": "6a4c9c895b25c0129787ca6253ade237e3141ebd13f38cce142e2ebf2ade2d61",
+    "bytes": 231360,
+    "triangles": 4144
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/motorbike.glb",
+    "sha256": "7fbfcaae3661abd911ed7a55ffc193e7b42b68fa2fb74a637f2a1cd8601b57cb",
+    "bytes": 170112,
+    "triangles": 3088
+   }
+  },
+  "rebuiltFrom": "military-motorbike",
+  "formerRecipe": "./assets/procedural/warlike/motorbike.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/motorbike.glb",
+   "bytes": 42392,
+   "sha256": "8a29fd3dccde9de310f517e0925ae7a5e677848cc911c48334a45a20db8fa9a7"
+  },
+  "bytes": 237528,
+  "sha256": "136389bb0c05e37610f744fae591a015342e22e488ffaa2673acda85b788c7c1"
  },
  {
   "id": "warlike-kit2-sports-car",
@@ -6398,22 +9884,88 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "action",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4688,
-   0.2714,
+   0.2983,
    1
   ],
   "placeSize": [
    130,
-   75,
+   83,
    277
   ],
-  "triangles": 532,
+  "triangles": 4128,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sports-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/sports-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-sports-car-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/sports-car.glb",
+   "triangles": 3270
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/sports-car.glb",
+   "triangles": 4126,
+   "bytes": 249780,
+   "sha256": "97b03965c8ee87a1dfcd98b06a07f469f7ace722a40409677b6a196661fe9811"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sports-car.glb",
+    "sha256": "20b2a4c49d4e908c5f66de6caaa1a8ce7bf977137dc2c63eb7d85b7eed3997a2",
+    "triangles": 4128
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sports-car.glb",
+    "sha256": "97b03965c8ee87a1dfcd98b06a07f469f7ace722a40409677b6a196661fe9811",
+    "bytes": 249780,
+    "triangles": 4126
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sports-car.glb",
+    "sha256": "be850ec2b501e3a4faba6a1e4ec6767e171d7d89aeb17b8871617be5b6fad90a",
+    "bytes": 188892,
+    "triangles": 3270
+   }
+  },
+  "rebuiltFrom": "coupe",
+  "formerRecipe": "./assets/procedural/warlike/sports-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/sports-car.glb",
+   "bytes": 45360,
+   "sha256": "654501e45a651ebd50c772b8b4efad9a2c5c148bb3148e27662b1c21bd915a04"
+  },
+  "bytes": 248604,
+  "sha256": "20b2a4c49d4e908c5f66de6caaa1a8ce7bf977137dc2c63eb7d85b7eed3997a2"
  },
  {
   "id": "warlike-kit2-farm-tractor",
@@ -6427,10 +9979,10 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6426,
-   0.7229,
+   0.7247,
    1
   ],
   "placeSize": [
@@ -6438,11 +9990,74 @@ warlikeOriginalModels3d.push(...[
    173,
    239
   ],
-  "triangles": 664,
+  "triangles": 2948,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/farm-tractor.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/farm-tractor.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "LinkageRaise"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Linkage"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_ThreePoint",
+   "Socket_Drawbar",
+   "Socket_PTO",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-farm-tractor-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/farm-tractor.glb",
+   "triangles": 2292
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-tractor.glb",
+   "triangles": 2948,
+   "bytes": 199012,
+   "sha256": "4f8b958a426a855364db447d51d7ae52428797cceb7e66535d47ba251bc7eb51"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/farm-tractor.glb",
+    "sha256": "ab013b9d410d95f2ab14d5f072b2991f092afd56afbecbbeb175a4b9504cf928",
+    "triangles": 2948
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/farm-tractor.glb",
+    "sha256": "4f8b958a426a855364db447d51d7ae52428797cceb7e66535d47ba251bc7eb51",
+    "bytes": 199012,
+    "triangles": 2948
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/farm-tractor.glb",
+    "sha256": "9afce1828ad39a5e4c9247708d6ff38d7d7e45417ba9091cac3894d28e31daff",
+    "bytes": 145096,
+    "triangles": 2292
+   }
+  },
+  "rebuiltFrom": "farm-tractor",
+  "formerRecipe": "./assets/procedural/warlike/farm-tractor.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/farm-tractor.glb",
+   "bytes": 54612,
+   "sha256": "5ad5f8411c8b085ae8e8a5d6fe7e8c22343b8ed45ebd99643258d12991d19da2"
+  },
+  "bytes": 197644,
+  "sha256": "ab013b9d410d95f2ab14d5f072b2991f092afd56afbecbbeb175a4b9504cf928"
  },
  {
   "id": "warlike-kit2-city-bus",
@@ -6456,22 +10071,86 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.241,
-   0.3013,
+   0.2887,
    1
   ],
   "placeSize": [
    172,
-   214,
+   205,
    712
   ],
-  "triangles": 564,
+  "triangles": 3648,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/city-bus.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/city-bus.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_1A",
+   "Door_1B",
+   "Door_2A",
+   "Door_2B",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-city-bus-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/city-bus.glb",
+   "triangles": 3260
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/city-bus.glb",
+   "triangles": 3612,
+   "bytes": 235384,
+   "sha256": "1cf62ef7dc4b89efc4746b82a710d334fb9af2aa47cd8953c231fbe546c89c20"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/city-bus.glb",
+    "sha256": "cf924a6646a0c183f0fa4f66e2d308638a005d6c443a1cf0e342b436db59565b",
+    "triangles": 3648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/city-bus.glb",
+    "sha256": "1cf62ef7dc4b89efc4746b82a710d334fb9af2aa47cd8953c231fbe546c89c20",
+    "bytes": 235384,
+    "triangles": 3612
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/city-bus.glb",
+    "sha256": "066f4398e22cf5025dd0128c9a46262145aa7e05b2639a20d5afc6e544291758",
+    "bytes": 203616,
+    "triangles": 3260
+   }
+  },
+  "rebuiltFrom": "city-bus",
+  "formerRecipe": "./assets/procedural/warlike/city-bus.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/city-bus.glb",
+   "bytes": 48188,
+   "sha256": "6fb4589def27f5a8edc756b6e9216c62f2260a9f50778a2e5ce2e9e4cd1399bc"
+  },
+  "bytes": 238460,
+  "sha256": "cf924a6646a0c183f0fa4f66e2d308638a005d6c443a1cf0e342b436db59565b"
  },
  {
   "id": "warlike-kit2-delivery-van",
@@ -6485,22 +10164,90 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3619,
-   0.3945,
+   0.42,
    1
   ],
   "placeSize": [
    135,
-   147,
+   157,
    373
   ],
-  "triangles": 528,
+  "triangles": 3264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/delivery-van.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/delivery-van.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "SideDoorOpen",
+   "RearDoorsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Door_Slide",
+   "RearDoor_L",
+   "RearDoor_R"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Cargo",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-delivery-van-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/delivery-van.glb",
+   "triangles": 2600
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/delivery-van.glb",
+   "triangles": 3188,
+   "bytes": 209296,
+   "sha256": "22618d018482ecfc9767b502369e66d95e8a924df229ccee416b74aa9f445c47"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/delivery-van.glb",
+    "sha256": "b7101b4988cbe6cd32930c877452f0793f48cb95747eaa482aa78626840e2123",
+    "triangles": 3264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/delivery-van.glb",
+    "sha256": "22618d018482ecfc9767b502369e66d95e8a924df229ccee416b74aa9f445c47",
+    "bytes": 209296,
+    "triangles": 3188
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/delivery-van.glb",
+    "sha256": "ba5adf85c09a9f63adbfdf7c9b3367b76d83552f31ef27cec413d908ecc33fbc",
+    "bytes": 155692,
+    "triangles": 2600
+   }
+  },
+  "rebuiltFrom": "delivery-van",
+  "formerRecipe": "./assets/procedural/warlike/delivery-van.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/delivery-van.glb",
+   "bytes": 44944,
+   "sha256": "c00ba5bb417340b95a348ec1d6db30c42688b3b1c33b75ca5298eadff2db1edd"
+  },
+  "bytes": 212968,
+  "sha256": "b7101b4988cbe6cd32930c877452f0793f48cb95747eaa482aa78626840e2123"
  },
  {
   "id": "warlike-kit2-forklift",
@@ -6514,22 +10261,83 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4089,
-   0.7407,
+   0.6693,
    1
   ],
   "placeSize": [
    88,
-   160,
+   145,
    216
   ],
-  "triangles": 632,
+  "triangles": 1524,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/forklift.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/forklift.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "ForksRaise",
+   "MastTilt"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "SteeringWheel",
+   "Mast",
+   "Forks"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Cargo",
+   "Socket_Camera_Cockpit",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-forklift-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/forklift.glb",
+   "triangles": 1208
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/forklift.glb",
+   "triangles": 1316,
+   "bytes": 91584,
+   "sha256": "cb45c6607cdee717a8edb45a6af05ff02e1af12ec35827789fcf613621faa516"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/forklift.glb",
+    "sha256": "b2f3064d289fb6cdfc29e6d1366f64a9aaa238a2bb7106fa7116a56e5825164b",
+    "triangles": 1524
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/forklift.glb",
+    "sha256": "cb45c6607cdee717a8edb45a6af05ff02e1af12ec35827789fcf613621faa516",
+    "bytes": 91584,
+    "triangles": 1316
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/forklift.glb",
+    "sha256": "b418aca12ae190f13f7f2c824f62bb8a09f44652dd4cb76aede7bd954d40bce9",
+    "bytes": 73188,
+    "triangles": 1208
+   }
+  },
+  "rebuiltFrom": "forklift",
+  "formerRecipe": "./assets/procedural/warlike/forklift.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/forklift.glb",
+   "bytes": 52056,
+   "sha256": "aa13018734b6d3519652146413de7aabdc8b3ac76a0b19602ebe2e263f74e594"
+  },
+  "bytes": 100208,
+  "sha256": "b2f3064d289fb6cdfc29e6d1366f64a9aaa238a2bb7106fa7116a56e5825164b"
  },
  {
   "id": "warlike-kit2-quad-bike",
@@ -6543,22 +10351,78 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6701,
-   0.6218,
+   0.7218,
    1
   ],
   "placeSize": [
    84,
-   78,
+   91,
    126
   ],
-  "triangles": 588,
+  "triangles": 4792,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/quad-bike.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/quad-bike.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Handlebar"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Passengers",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-quad-bike-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/quad-bike.glb",
+   "triangles": 4168
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/quad-bike.glb",
+   "triangles": 4792,
+   "bytes": 270400,
+   "sha256": "621dcf5bd6275194c42152bc9ac0e6335a3503a0e7254ce960a16d70f285ad28"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/quad-bike.glb",
+    "sha256": "48ebf58b47079817599b1e5d3fc9577016b6b936606afd7f5342101147e03e49",
+    "triangles": 4792
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/quad-bike.glb",
+    "sha256": "621dcf5bd6275194c42152bc9ac0e6335a3503a0e7254ce960a16d70f285ad28",
+    "bytes": 270400,
+    "triangles": 4792
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/quad-bike.glb",
+    "sha256": "fd52c91569b7d4daa2110d044ba32444273eb3f0ee1039605a804eb992ed6be6",
+    "bytes": 227772,
+    "triangles": 4168
+   }
+  },
+  "rebuiltFrom": "military-quad",
+  "formerRecipe": "./assets/procedural/warlike/quad-bike.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/quad-bike.glb",
+   "bytes": 48952,
+   "sha256": "1ccee0b5827f07cbfd73d6657ac4f1e5623338785e8f6dcfc765dc328baaa25a"
+  },
+  "bytes": 268676,
+  "sha256": "48ebf58b47079817599b1e5d3fc9577016b6b936606afd7f5342101147e03e49"
  },
  {
   "id": "warlike-kit2-rusty-pickup",
@@ -6572,22 +10436,88 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4002,
-   0.3647,
+   0.3259,
    1
   ],
   "placeSize": [
    132,
-   121,
+   108,
    331
   ],
-  "triangles": 516,
+  "triangles": 3934,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rusty-pickup.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rusty-pickup.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rusty-pickup-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rusty-pickup.glb",
+   "triangles": 3012
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rusty-pickup.glb",
+   "triangles": 3870,
+   "bytes": 234724,
+   "sha256": "afe66052afc6f5346b45517fe733af939f8f8d1398391b5e9746a83e033a82aa"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rusty-pickup.glb",
+    "sha256": "c905980cfa49a5bf94c5690173b75ed8a25e216b099dd08a50d73b94049e1a48",
+    "triangles": 3934
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rusty-pickup.glb",
+    "sha256": "afe66052afc6f5346b45517fe733af939f8f8d1398391b5e9746a83e033a82aa",
+    "bytes": 234724,
+    "triangles": 3870
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rusty-pickup.glb",
+    "sha256": "67f32d0547a83d1a7e355c1c0f0bd81c17ace50bbd846bda6c5e9f48512b3017",
+    "bytes": 174816,
+    "triangles": 3012
+   }
+  },
+  "rebuiltFrom": "pickup-single",
+  "formerRecipe": "./assets/procedural/warlike/rusty-pickup.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rusty-pickup.glb",
+   "bytes": 43604,
+   "sha256": "d339dfe30021c2763f36f83d72eabb34ce53a247e7fbb6b5cfa1a2f75425d8e2"
+  },
+  "bytes": 237436,
+  "sha256": "c905980cfa49a5bf94c5690173b75ed8a25e216b099dd08a50d73b94049e1a48"
  },
  {
   "id": "warlike-kit2-rowboat",
@@ -6601,22 +10531,77 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.4429,
-   0.2263,
+   0.7433,
+   0.2401,
    1
   ],
   "placeSize": [
-   79,
-   41,
+   133,
+   43,
    179
   ],
-  "triangles": 152,
+  "triangles": 1121,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rowboat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rowboat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "OarsOut",
+   "Row"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Oar_L",
+   "Oar_R"
+  ],
+  "sockets": [
+   "Socket_Hand_L",
+   "Socket_Hand_R",
+   "Socket_Rower",
+   "Socket_Passenger",
+   "Socket_Passenger_Stern",
+   "Socket_Mooring",
+   "Socket_Waterline"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rowboat-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rowboat.glb",
+   "triangles": 1001
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rowboat.glb",
+   "triangles": 1121,
+   "bytes": 65916,
+   "sha256": "6bd914f62095fce3801462388ddade265c30d2652ac86c50761526fa3335e861"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rowboat.glb",
+    "sha256": "65bbe67b87eed43ca7a4aa65272e2015af625346a51638756062d68a44773361",
+    "triangles": 1121
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rowboat.glb",
+    "sha256": "6bd914f62095fce3801462388ddade265c30d2652ac86c50761526fa3335e861",
+    "bytes": 65916,
+    "triangles": 1121
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rowboat.glb",
+    "sha256": "bfa20fafa43c884d5163786d5db51159c34d75942e97ce94745d44aaeea9fc51",
+    "bytes": 54476,
+    "triangles": 1001
+   }
+  },
+  "rebuiltFrom": "rowboat",
+  "formerRecipe": "./assets/procedural/warlike/rowboat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rowboat.glb",
+   "bytes": 14284,
+   "sha256": "aaf6af19cabdd730195c2e44ebac9b2c234220b52e4a97f0d7432d3b44f4cde6"
+  },
+  "bytes": 64588,
+  "sha256": "65bbe67b87eed43ca7a4aa65272e2015af625346a51638756062d68a44773361"
  },
  {
   "id": "warlike-kit2-survival-raft",
@@ -6630,22 +10615,77 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "survival",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
-   0.8622,
-   0.9446,
+   0.8623,
+   0.903,
    1
   ],
   "placeSize": [
    173,
-   189,
+   181,
    200
   ],
-  "triangles": 368,
+  "triangles": 1780,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/survival-raft.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/survival-raft.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Steer",
+   "SailTrim"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Sail",
+   "Rudder"
+  ],
+  "sockets": [
+   "Socket_Helm",
+   "Socket_Hand",
+   "Socket_Passenger",
+   "Socket_Cargo",
+   "Socket_Waterline",
+   "Socket_Masthead"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-survival-raft-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/survival-raft.glb",
+   "triangles": 1708
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-raft.glb",
+   "triangles": 1780,
+   "bytes": 90296,
+   "sha256": "5cccf3cb5165baf697c434a02712865734c59b97f836602e1520a2a30b8c05e8"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/survival-raft.glb",
+    "sha256": "027aad9d6c1acba35506dcaede049a56003f466786aa09ef564eac87f6dfe667",
+    "triangles": 1780
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/survival-raft.glb",
+    "sha256": "5cccf3cb5165baf697c434a02712865734c59b97f836602e1520a2a30b8c05e8",
+    "bytes": 90296,
+    "triangles": 1780
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/survival-raft.glb",
+    "sha256": "1966902db39cba25c52c68fe84bea9f25a7204f714d31c43d2ed4b536ae5def5",
+    "bytes": 81752,
+    "triangles": 1708
+   }
+  },
+  "rebuiltFrom": "survival-raft",
+  "formerRecipe": "./assets/procedural/warlike/survival-raft.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/survival-raft.glb",
+   "bytes": 31296,
+   "sha256": "f8571f330884ebe2c029c461b8c4ab4c132313ec53f513823e379f84e86fadb3"
+  },
+  "bytes": 88308,
+  "sha256": "027aad9d6c1acba35506dcaede049a56003f466786aa09ef564eac87f6dfe667"
  },
  {
   "id": "warlike-kit2-sandbag-wall",
@@ -6659,7 +10699,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.2776,
@@ -6670,11 +10710,57 @@ warlikeOriginalModels3d.push(...[
    42,
    27
   ],
-  "triangles": 1152,
+  "triangles": 588,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/sandbag-wall.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/sandbag-wall.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Cover"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-sandbag-wall-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/sandbag-wall.glb",
+   "triangles": 504
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/sandbag-wall.glb",
+   "triangles": 546,
+   "bytes": 26616,
+   "sha256": "42c2e264cae2cec9432bcfe5ab4bc2279e2ff91dc84a70d935d5bb27bd442387"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/sandbag-wall.glb",
+    "sha256": "4211822135a6c4bda1dc205bed1936d807f2b0aed084d001d1cad3c242caa12b",
+    "triangles": 588
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/sandbag-wall.glb",
+    "sha256": "42c2e264cae2cec9432bcfe5ab4bc2279e2ff91dc84a70d935d5bb27bd442387",
+    "bytes": 26616,
+    "triangles": 546
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/sandbag-wall.glb",
+    "sha256": "573b197fb7c4940830f14185265b8a97035ea4ff8aa1c36b622b88c60ed4237c",
+    "bytes": 35224,
+    "triangles": 504
+   }
+  },
+  "rebuiltFrom": "sandbag-wall",
+  "formerRecipe": "./assets/procedural/warlike/sandbag-wall.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/sandbag-wall.glb",
+   "bytes": 85332,
+   "sha256": "a5090c2864abb41008e37912d23cc4765696fddbe8becda795a4fafc6dd22189"
+  },
+  "bytes": 23240,
+  "sha256": "4211822135a6c4bda1dc205bed1936d807f2b0aed084d001d1cad3c242caa12b"
  },
  {
   "id": "warlike-kit2-concrete-barrier",
@@ -6688,7 +10774,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.41,
@@ -6699,11 +10785,57 @@ warlikeOriginalModels3d.push(...[
    52,
    38
   ],
-  "triangles": 36,
+  "triangles": 320,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/concrete-barrier.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/concrete-barrier.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Cover"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-concrete-barrier-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/concrete-barrier.glb",
+   "triangles": 766
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/concrete-barrier.glb",
+   "triangles": 347,
+   "bytes": 25908,
+   "sha256": "90d127b2c30a5b47fab6d42f8780a9bcf9031ee109e465baf4b48dd3f70cbb30"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/concrete-barrier.glb",
+    "sha256": "3dda0f0edc3a0ae146c72178d6299dc578eb670b51709c19e4e3e687777002d3",
+    "triangles": 320
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/concrete-barrier.glb",
+    "sha256": "90d127b2c30a5b47fab6d42f8780a9bcf9031ee109e465baf4b48dd3f70cbb30",
+    "bytes": 25908,
+    "triangles": 347
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/concrete-barrier.glb",
+    "sha256": "60c324233b3c0da98b121682803e5631141af1039dab41633859dcc995df3922",
+    "bytes": 60812,
+    "triangles": 766
+   }
+  },
+  "rebuiltFrom": "concrete-barrier",
+  "formerRecipe": "./assets/procedural/warlike/concrete-barrier.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/concrete-barrier.glb",
+   "bytes": 4512,
+   "sha256": "2e1a8ab21478eb14260180eb0393e0e7afe22f308e63178c1b2f521a89091804"
+  },
+  "bytes": 22168,
+  "sha256": "3dda0f0edc3a0ae146c72178d6299dc578eb670b51709c19e4e3e687777002d3"
  },
  {
   "id": "warlike-kit2-watchtower",
@@ -6717,7 +10849,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3247,
    1,
@@ -6728,11 +10860,60 @@ warlikeOriginalModels3d.push(...[
    432,
    140
   ],
-  "triangles": 268,
+  "triangles": 996,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/watchtower.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/watchtower.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LampSweep"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lamp"
+  ],
+  "sockets": [
+   "Socket_Guard",
+   "Socket_Ladder"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-watchtower-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/watchtower.glb",
+   "triangles": 1810
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/watchtower.glb",
+   "triangles": 1346,
+   "bytes": 87900,
+   "sha256": "765b5d641d726b2872e8cdf19c1f490c49fa9b6153be6bf1d04efe8b578157a7"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/watchtower.glb",
+    "sha256": "0a57df2d308ea086d8a338b62b27a9e47a014553fdf25e7fd1bd31838929014a",
+    "triangles": 996
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/watchtower.glb",
+    "sha256": "765b5d641d726b2872e8cdf19c1f490c49fa9b6153be6bf1d04efe8b578157a7",
+    "bytes": 87900,
+    "triangles": 1346
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/watchtower.glb",
+    "sha256": "39a401de2c3da07290ed1fcafe4d8fc9bb1baf38604e3e34effc38c361d8cde0",
+    "bytes": 126404,
+    "triangles": 1810
+   }
+  },
+  "rebuiltFrom": "watchtower",
+  "formerRecipe": "./assets/procedural/warlike/watchtower.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/watchtower.glb",
+   "bytes": 23132,
+   "sha256": "b8af968a42dbff0c2868b879c6c285319b8ac36ace8132044e399c2df877dfa4"
+  },
+  "bytes": 55824,
+  "sha256": "0a57df2d308ea086d8a338b62b27a9e47a014553fdf25e7fd1bd31838929014a"
  },
  {
   "id": "warlike-kit2-ammo-box",
@@ -6746,7 +10927,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.5972,
@@ -6757,11 +10938,59 @@ warlikeOriginalModels3d.push(...[
    28,
    20
   ],
-  "triangles": 48,
+  "triangles": 464,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ammo-box.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/ammo-box.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LidOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lid"
+  ],
+  "sockets": [
+   "Socket_Content"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-ammo-box-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/ammo-box.glb",
+   "triangles": 630
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/ammo-box.glb",
+   "triangles": 585,
+   "bytes": 42788,
+   "sha256": "65e9e4439000dd6f9ab34ea7b4c30c4fdaa6b784fbdac6d09dfa439dd09d3bc6"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ammo-box.glb",
+    "sha256": "992947fb25649f3d6e82a366d9cb980abc420c5fb1fa98fc6dd8f8840ee09495",
+    "triangles": 464
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ammo-box.glb",
+    "sha256": "65e9e4439000dd6f9ab34ea7b4c30c4fdaa6b784fbdac6d09dfa439dd09d3bc6",
+    "bytes": 42788,
+    "triangles": 585
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ammo-box.glb",
+    "sha256": "b7ba4dea2e203d4d797f3114c581a3aec8444c03c907e0f9b2ad799bb261bbb3",
+    "bytes": 42072,
+    "triangles": 630
+   }
+  },
+  "rebuiltFrom": "ammo-box",
+  "formerRecipe": "./assets/procedural/warlike/ammo-box.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/ammo-box.glb",
+   "bytes": 6472,
+   "sha256": "230b96d6a57fdb272c40866e1540d0812e41c3734a75757911d7db0894f6dbd3"
+  },
+  "bytes": 28900,
+  "sha256": "992947fb25649f3d6e82a366d9cb980abc420c5fb1fa98fc6dd8f8840ee09495"
  },
  {
   "id": "warlike-kit2-barbed-wire-fence",
@@ -6775,7 +11004,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.4919,
@@ -6786,11 +11015,57 @@ warlikeOriginalModels3d.push(...[
    97,
    32
   ],
-  "triangles": 196,
+  "triangles": 3064,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barbed-wire-fence.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/barbed-wire-fence.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-barbed-wire-fence-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/barbed-wire-fence.glb",
+   "triangles": 3894
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/barbed-wire-fence.glb",
+   "triangles": 3320,
+   "bytes": 193336,
+   "sha256": "97764473f9e492f7e62e255cb81b2ce1a379759f23850193dfd5d4928897220f"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barbed-wire-fence.glb",
+    "sha256": "c2fdcbfe166295648437bedcddb26a5875239c4c65e1123cdb62ce10ce460d07",
+    "triangles": 3064
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barbed-wire-fence.glb",
+    "sha256": "97764473f9e492f7e62e255cb81b2ce1a379759f23850193dfd5d4928897220f",
+    "bytes": 193336,
+    "triangles": 3320
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barbed-wire-fence.glb",
+    "sha256": "2328e03388d53bb49df56cad32aa9499d3a572dea7f4c888b590875f432ab706",
+    "bytes": 244284,
+    "triangles": 3894
+   }
+  },
+  "rebuiltFrom": "barbed-wire-fence",
+  "formerRecipe": "./assets/procedural/warlike/barbed-wire-fence.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/barbed-wire-fence.glb",
+   "bytes": 17004,
+   "sha256": "998727a0eefef5a06da3c51ba7a8a3d0684d29ec494e348deff3a167e96756f7"
+  },
+  "bytes": 164944,
+  "sha256": "c2fdcbfe166295648437bedcddb26a5875239c4c65e1123cdb62ce10ce460d07"
  },
  {
   "id": "warlike-kit2-field-bunker",
@@ -6804,7 +11079,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.4291,
@@ -6815,11 +11090,58 @@ warlikeOriginalModels3d.push(...[
    118,
    233
   ],
-  "triangles": 372,
+  "triangles": 498,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/field-bunker.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/field-bunker.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Firing",
+   "Socket_Door"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-field-bunker-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/field-bunker.glb",
+   "triangles": 1063
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/field-bunker.glb",
+   "triangles": 569,
+   "bytes": 36000,
+   "sha256": "7fc70aae978abdf7edeba67e2edb0722c9f9fd039c2edfc1bda492ad3f724172"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/field-bunker.glb",
+    "sha256": "96968d5f0bd2149964b6eda4e5c4c01c291f69f1d1cbb9c1090121d645ec54dc",
+    "triangles": 498
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/field-bunker.glb",
+    "sha256": "7fc70aae978abdf7edeba67e2edb0722c9f9fd039c2edfc1bda492ad3f724172",
+    "bytes": 36000,
+    "triangles": 569
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/field-bunker.glb",
+    "sha256": "492d842b9b5af150eb57ce5b96f8035dc816fe7e1b3968632b5c3208331d9de1",
+    "bytes": 80944,
+    "triangles": 1063
+   }
+  },
+  "rebuiltFrom": "field-bunker",
+  "formerRecipe": "./assets/procedural/warlike/field-bunker.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/field-bunker.glb",
+   "bytes": 30100,
+   "sha256": "3204a00a512f7cc8bc168847ebe6e841e537d068057889e42c1544e007f38a65"
+  },
+  "bytes": 28472,
+  "sha256": "96968d5f0bd2149964b6eda4e5c4c01c291f69f1d1cbb9c1090121d645ec54dc"
  },
  {
   "id": "warlike-kit2-flag-pole",
@@ -6833,7 +11155,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.2992,
    1,
@@ -6844,11 +11166,59 @@ warlikeOriginalModels3d.push(...[
    325,
    38
   ],
-  "triangles": 116,
+  "triangles": 236,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/flag-pole.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/flag-pole.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flag"
+  ],
+  "sockets": [
+   "Socket_Base"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-flag-pole-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/flag-pole.glb",
+   "triangles": 278
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/flag-pole.glb",
+   "triangles": 310,
+   "bytes": 25444,
+   "sha256": "65cf5e320d1b152201797dc4bd8a06f45846be2062dc454e0fd091567d74fe71"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/flag-pole.glb",
+    "sha256": "374962a21c0e05f886063bf78be194bfa2f2b1f2cb5305ff5fbcd7ea6cfdcb07",
+    "triangles": 236
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/flag-pole.glb",
+    "sha256": "65cf5e320d1b152201797dc4bd8a06f45846be2062dc454e0fd091567d74fe71",
+    "bytes": 25444,
+    "triangles": 310
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/flag-pole.glb",
+    "sha256": "4b2422ccc81f847aac8fae2167e6a1ccc0e4b156ee1342c5d091fac47458afa2",
+    "bytes": 23176,
+    "triangles": 278
+   }
+  },
+  "rebuiltFrom": "flag-pole",
+  "formerRecipe": "./assets/procedural/warlike/flag-pole.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/flag-pole.glb",
+   "bytes": 11484,
+   "sha256": "70e62ec5db85fbe952c1c7d041a08714292cf3e2d62102ed167e5f18c2ea717f"
+  },
+  "bytes": 17276,
+  "sha256": "374962a21c0e05f886063bf78be194bfa2f2b1f2cb5305ff5fbcd7ea6cfdcb07"
  },
  {
   "id": "warlike-kit2-fuel-drum",
@@ -6862,7 +11232,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6593,
    1,
@@ -6873,11 +11243,57 @@ warlikeOriginalModels3d.push(...[
    58,
    38
   ],
-  "triangles": 168,
+  "triangles": 328,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fuel-drum.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fuel-drum.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Blast"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fuel-drum-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fuel-drum.glb",
+   "triangles": 597
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-drum.glb",
+   "triangles": 429,
+   "bytes": 31204,
+   "sha256": "d2fbafc000fe536ccbe27965c0848f08c054c60c22d4addeadbf80137188dbc0"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fuel-drum.glb",
+    "sha256": "8b89362b018c5ee5097ba38b184089296e098ef4feea7d3ce12a440aa39d2930",
+    "triangles": 328
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-drum.glb",
+    "sha256": "d2fbafc000fe536ccbe27965c0848f08c054c60c22d4addeadbf80137188dbc0",
+    "bytes": 31204,
+    "triangles": 429
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fuel-drum.glb",
+    "sha256": "1648748876b08216d0cc3e10b09d0c7eefd2c6c91ef2a62061a98d88af416661",
+    "bytes": 47564,
+    "triangles": 597
+   }
+  },
+  "rebuiltFrom": "fuel-drum",
+  "formerRecipe": "./assets/procedural/warlike/fuel-drum.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fuel-drum.glb",
+   "bytes": 14648,
+   "sha256": "989b4887cdacdf42bd316c69106b7de00f5d568154a3b4964da0f05c7df2129f"
+  },
+  "bytes": 19384,
+  "sha256": "8b89362b018c5ee5097ba38b184089296e098ef4feea7d3ce12a440aa39d2930"
  },
  {
   "id": "warlike-kit2-radio-antenna",
@@ -6891,7 +11307,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.1923,
    1,
@@ -6902,11 +11318,59 @@ warlikeOriginalModels3d.push(...[
    166,
    23
   ],
-  "triangles": 40,
+  "triangles": 384,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/radio-antenna.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/radio-antenna.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "MastScan"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Mast"
+  ],
+  "sockets": [
+   "Socket_Operator"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-radio-antenna-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/radio-antenna.glb",
+   "triangles": 873
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/radio-antenna.glb",
+   "triangles": 600,
+   "bytes": 44524,
+   "sha256": "274730d27e62da397bae4db1d728c2087cf6d291388a50a7b7a39f7a5ee5756b"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/radio-antenna.glb",
+    "sha256": "3fd72e97311dd84afdab838beda1f2d07e8700b1d918dc436b0292d7c010f28b",
+    "triangles": 384
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/radio-antenna.glb",
+    "sha256": "274730d27e62da397bae4db1d728c2087cf6d291388a50a7b7a39f7a5ee5756b",
+    "bytes": 44524,
+    "triangles": 600
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/radio-antenna.glb",
+    "sha256": "57a7e2878f1f2b8b74f544a44510781c7d3f7630c33db7962aeece7104d4700e",
+    "bytes": 68980,
+    "triangles": 873
+   }
+  },
+  "rebuiltFrom": "radio-antenna",
+  "formerRecipe": "./assets/procedural/warlike/radio-antenna.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/radio-antenna.glb",
+   "bytes": 5400,
+   "sha256": "20e78dd14a40eac1cfee7e4df0c86a8b1fba507dc39fa4494b79f5f89d2b916d"
+  },
+  "bytes": 24204,
+  "sha256": "3fd72e97311dd84afdab838beda1f2d07e8700b1d918dc436b0292d7c010f28b"
  },
  {
   "id": "warlike-kit2-town-house",
@@ -6920,7 +11384,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.9048,
    0.9524,
@@ -6931,11 +11395,60 @@ warlikeOriginalModels3d.push(...[
    512,
    538
   ],
-  "triangles": 96,
+  "triangles": 1360,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/town-house.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/town-house.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-town-house-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/town-house.glb",
+   "triangles": 3269
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/town-house.glb",
+   "triangles": 1437,
+   "bytes": 92208,
+   "sha256": "9a34eac64d1bb4fe430eab9fc2d314f29fab1fdebbfbf01c4af8b7ca310f42cb"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/town-house.glb",
+    "sha256": "bb004f38017f78c9324596ecb5892fbd8600513ecb1e9e4711b473779ccf4249",
+    "triangles": 1360
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/town-house.glb",
+    "sha256": "9a34eac64d1bb4fe430eab9fc2d314f29fab1fdebbfbf01c4af8b7ca310f42cb",
+    "bytes": 92208,
+    "triangles": 1437
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/town-house.glb",
+    "sha256": "493afc990adc9ab9fd594d2373c9e077030e974c802b0f8ef6455eee07935c20",
+    "bytes": 239200,
+    "triangles": 3269
+   }
+  },
+  "rebuiltFrom": "town-house",
+  "formerRecipe": "./assets/procedural/warlike/town-house.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/town-house.glb",
+   "bytes": 11008,
+   "sha256": "c8edaaa055764ea46c150f59a91924efccfc7420aa211d727f12f92fcfef7e38"
+  },
+  "bytes": 84684,
+  "sha256": "bb004f38017f78c9324596ecb5892fbd8600513ecb1e9e4711b473779ccf4249"
  },
  {
   "id": "warlike-kit2-street-lamp",
@@ -6949,7 +11462,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.2642,
    1,
@@ -6960,11 +11473,57 @@ warlikeOriginalModels3d.push(...[
    322,
    23
   ],
-  "triangles": 100,
+  "triangles": 212,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/street-lamp.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/street-lamp.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Light"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-street-lamp-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/street-lamp.glb",
+   "triangles": 234
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/street-lamp.glb",
+   "triangles": 212,
+   "bytes": 13328,
+   "sha256": "e73ac29c38e0cc9961af703d2c5eede956f29955bbad263b44dd444b6724404c"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/street-lamp.glb",
+    "sha256": "1a288a47a8de720c4180977441e71260b7002541b5a634739bbee02250c229d6",
+    "triangles": 212
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/street-lamp.glb",
+    "sha256": "e73ac29c38e0cc9961af703d2c5eede956f29955bbad263b44dd444b6724404c",
+    "bytes": 13328,
+    "triangles": 212
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/street-lamp.glb",
+    "sha256": "2d107d266b2535ab1ccb19de128bf5ef11e1eab90146975ba5375c0074aafbb7",
+    "bytes": 17788,
+    "triangles": 234
+   }
+  },
+  "rebuiltFrom": "street-lamp",
+  "formerRecipe": "./assets/procedural/warlike/street-lamp.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/street-lamp.glb",
+   "bytes": 9868,
+   "sha256": "10747c6c331fcdc7f76f533c0ab1578ae7822a79fc72e49031fe90e120274350"
+  },
+  "bytes": 13276,
+  "sha256": "1a288a47a8de720c4180977441e71260b7002541b5a634739bbee02250c229d6"
  },
  {
   "id": "warlike-kit2-park-bench",
@@ -6978,7 +11537,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.5,
@@ -6989,11 +11548,57 @@ warlikeOriginalModels3d.push(...[
    58,
    34
   ],
-  "triangles": 96,
+  "triangles": 576,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/park-bench.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/park-bench.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Seat"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-park-bench-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/park-bench.glb",
+   "triangles": 1696
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/park-bench.glb",
+   "triangles": 878,
+   "bytes": 62508,
+   "sha256": "dfb8ecb47f997bc8dc95e7a7ce37ce6efdb98e681f5c8c537158c1bb5608bfbf"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/park-bench.glb",
+    "sha256": "f000c84d41833bd8ee30a6f28be0ece818e3b7571eeeb1a706e313734016a5c2",
+    "triangles": 576
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/park-bench.glb",
+    "sha256": "dfb8ecb47f997bc8dc95e7a7ce37ce6efdb98e681f5c8c537158c1bb5608bfbf",
+    "bytes": 62508,
+    "triangles": 878
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/park-bench.glb",
+    "sha256": "2c4ea1f90609b6cfa99187f0bdf5280413f861cdb7095617abbefef72ffe6942",
+    "bytes": 128320,
+    "triangles": 1696
+   }
+  },
+  "rebuiltFrom": "park-bench",
+  "formerRecipe": "./assets/procedural/warlike/park-bench.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/park-bench.glb",
+   "bytes": 9048,
+   "sha256": "202f144415855d1d9fe41111655f2d8aa34086a7b2016eb63d08982332c056f4"
+  },
+  "bytes": 34072,
+  "sha256": "f000c84d41833bd8ee30a6f28be0ece818e3b7571eeeb1a706e313734016a5c2"
  },
  {
   "id": "warlike-kit2-trash-bin",
@@ -7007,7 +11612,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.66,
    1,
@@ -7018,11 +11623,59 @@ warlikeOriginalModels3d.push(...[
    64,
    42
   ],
-  "triangles": 128,
+  "triangles": 656,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/trash-bin.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/trash-bin.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "LidOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Lid"
+  ],
+  "sockets": [
+   "Socket_Content"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-trash-bin-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/trash-bin.glb",
+   "triangles": 1433
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/trash-bin.glb",
+   "triangles": 1033,
+   "bytes": 74280,
+   "sha256": "ffcaf33820bf558f32511412a1ce328fcd77c0bfc37f238a44278c50f1071b11"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/trash-bin.glb",
+    "sha256": "e797b68a746303631b6efaaeafc5ef433eabf376639f8f3882c2ec8302f43b4f",
+    "triangles": 656
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/trash-bin.glb",
+    "sha256": "ffcaf33820bf558f32511412a1ce328fcd77c0bfc37f238a44278c50f1071b11",
+    "bytes": 74280,
+    "triangles": 1033
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/trash-bin.glb",
+    "sha256": "4bb4de941a8233eb864121cfe94376a12bbf536ea0740879b3b915b632797cae",
+    "bytes": 106424,
+    "triangles": 1433
+   }
+  },
+  "rebuiltFrom": "trash-bin",
+  "formerRecipe": "./assets/procedural/warlike/trash-bin.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/trash-bin.glb",
+   "bytes": 11668,
+   "sha256": "3c52b811e9148b9821014cab33607a90924cc42438884800607249ef230d8500"
+  },
+  "bytes": 38492,
+  "sha256": "e797b68a746303631b6efaaeafc5ef433eabf376639f8f3882c2ec8302f43b4f"
  },
  {
   "id": "warlike-kit2-fire-hydrant",
@@ -7036,7 +11689,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4444,
    1,
@@ -7049,9 +11702,55 @@ warlikeOriginalModels3d.push(...[
   ],
   "triangles": 240,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-hydrant.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fire-hydrant.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Hose"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fire-hydrant-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fire-hydrant.glb",
+   "triangles": 270
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-hydrant.glb",
+   "triangles": 240,
+   "bytes": 13108,
+   "sha256": "ef09504a6b35f7aafe527aa32ffe9f8cdf864181cf082a51a842a5395a0ead42"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fire-hydrant.glb",
+    "sha256": "4df06c3d7f16c5af92c140a91124ed190cc65319132cba84d7721baddab9649f",
+    "triangles": 240
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-hydrant.glb",
+    "sha256": "ef09504a6b35f7aafe527aa32ffe9f8cdf864181cf082a51a842a5395a0ead42",
+    "bytes": 13108,
+    "triangles": 240
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fire-hydrant.glb",
+    "sha256": "2bf2bcffc5c4433bd7fd59fbb6efaa45960f79af072a74459df487f7475ae386",
+    "bytes": 20656,
+    "triangles": 270
+   }
+  },
+  "rebuiltFrom": "fire-hydrant",
+  "formerRecipe": "./assets/procedural/warlike/fire-hydrant.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fire-hydrant.glb",
+   "bytes": 18696,
+   "sha256": "18a24f659327068dffe41f59481a40e8b6160d221ffde1c5877b483ff82c3aed"
+  },
+  "bytes": 13052,
+  "sha256": "4df06c3d7f16c5af92c140a91124ed190cc65319132cba84d7721baddab9649f"
  },
  {
   "id": "warlike-kit2-traffic-cone",
@@ -7065,7 +11764,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5676,
    1,
@@ -7076,11 +11775,57 @@ warlikeOriginalModels3d.push(...[
    47,
    27
   ],
-  "triangles": 92,
+  "triangles": 172,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/traffic-cone.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/traffic-cone.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-traffic-cone-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/traffic-cone.glb",
+   "triangles": 327
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/traffic-cone.glb",
+   "triangles": 313,
+   "bytes": 25244,
+   "sha256": "3efca9c050a0472feaef67445280da4aef482538a6c160b3dd601ab69034f642"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/traffic-cone.glb",
+    "sha256": "8d489a4dce1daf73c70012f8a9b52e051e0d69427f494992668a24e9bfa09868",
+    "triangles": 172
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/traffic-cone.glb",
+    "sha256": "3efca9c050a0472feaef67445280da4aef482538a6c160b3dd601ab69034f642",
+    "bytes": 25244,
+    "triangles": 313
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/traffic-cone.glb",
+    "sha256": "ff0ca791c08e9cd42dca32a740d86bd4ef15583140faf8eb44a2e376f79190b5",
+    "bytes": 26772,
+    "triangles": 327
+   }
+  },
+  "rebuiltFrom": "traffic-cone",
+  "formerRecipe": "./assets/procedural/warlike/traffic-cone.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/traffic-cone.glb",
+   "bytes": 8532,
+   "sha256": "5320e5564c78676fda267aa315c355db5406ce484e5205263c22b3e61f4bdfdd"
+  },
+  "bytes": 11336,
+  "sha256": "8d489a4dce1daf73c70012f8a9b52e051e0d69427f494992668a24e9bfa09868"
  },
  {
   "id": "warlike-kit2-bus-stop",
@@ -7094,7 +11839,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.8467,
@@ -7105,11 +11850,58 @@ warlikeOriginalModels3d.push(...[
    163,
    90
   ],
-  "triangles": 96,
+  "triangles": 648,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bus-stop.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/bus-stop.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Wait",
+   "Socket_Bus"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-bus-stop-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/bus-stop.glb",
+   "triangles": 1516
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/bus-stop.glb",
+   "triangles": 703,
+   "bytes": 46332,
+   "sha256": "931ae6ceb86b1e7c493c6cebb59cb78dc40a9cf24fcf0e4885908a8b31ff6ad5"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bus-stop.glb",
+    "sha256": "ced98d131c5a0f8a08791d856af9c89ff8071f1043533782813dfa3abb8081e4",
+    "triangles": 648
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bus-stop.glb",
+    "sha256": "931ae6ceb86b1e7c493c6cebb59cb78dc40a9cf24fcf0e4885908a8b31ff6ad5",
+    "bytes": 46332,
+    "triangles": 703
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bus-stop.glb",
+    "sha256": "67372745c819e67f22e222a69b5ffeb6a7a72852144488455d7e6e2d34dc4aae",
+    "bytes": 114836,
+    "triangles": 1516
+   }
+  },
+  "rebuiltFrom": "bus-stop",
+  "formerRecipe": "./assets/procedural/warlike/bus-stop.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/bus-stop.glb",
+   "bytes": 10588,
+   "sha256": "cf7e3a77de521bf897f680356d79d35717cb324b700ba09bc2dbc9fcc335839a"
+  },
+  "bytes": 39880,
+  "sha256": "ced98d131c5a0f8a08791d856af9c89ff8071f1043533782813dfa3abb8081e4"
  },
  {
   "id": "warlike-kit2-compact-car",
@@ -7123,22 +11915,91 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4635,
-   0.3526,
+   0.3954,
    1
   ],
   "placeSize": [
    118,
-   90,
+   100,
    254
   ],
-  "triangles": 256,
+  "triangles": 4240,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/compact-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/compact-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-compact-car-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/compact-car.glb",
+   "triangles": 3218
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/compact-car.glb",
+   "triangles": 3614,
+   "bytes": 222256,
+   "sha256": "237a5aaaa7ad8cabf8780f806a9ba99db1b1aa5f67c4b3af547f096a6e17879e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/compact-car.glb",
+    "sha256": "b87fba2af2f6892cd9317dc02e3da9705743deb27cf6afa50de7088ebcef3c38",
+    "triangles": 4240
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/compact-car.glb",
+    "sha256": "237a5aaaa7ad8cabf8780f806a9ba99db1b1aa5f67c4b3af547f096a6e17879e",
+    "bytes": 222256,
+    "triangles": 3614
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/compact-car.glb",
+    "sha256": "b768dbc52c84960e32d7bedb6e09050a2de2f6efbf2954dc9f0c395a1d94d299",
+    "bytes": 183036,
+    "triangles": 3218
+   }
+  },
+  "rebuiltFrom": "city-car",
+  "formerRecipe": "./assets/procedural/warlike/compact-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/compact-car.glb",
+   "bytes": 22388,
+   "sha256": "a3f39da95522e182f666ac4d4e4676fb38e84519f47f0000c77077a7c2514e37"
+  },
+  "bytes": 258468,
+  "sha256": "b87fba2af2f6892cd9317dc02e3da9705743deb27cf6afa50de7088ebcef3c38"
  },
  {
   "id": "warlike-kit2-military-truck",
@@ -7152,22 +12013,85 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3581,
-   0.3846,
+   0.4332,
    1
   ],
   "placeSize": [
    173,
-   186,
+   209,
    483
   ],
-  "triangles": 864,
+  "triangles": 10602,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/military-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/military-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "TailgateOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Door_L",
+   "Door_R",
+   "Tailgate"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Passengers"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-military-truck-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/military-truck.glb",
+   "triangles": 8546
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/military-truck.glb",
+   "triangles": 9978,
+   "bytes": 567332,
+   "sha256": "b7ab8e3ef1125a49a99b9374ec739ef0350c8601ce84e802f2df572d99355e52"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/military-truck.glb",
+    "sha256": "595a89b6992474ddc1d1bb26b0b625161e0f77d998e7d9965341fd7c4b992bf4",
+    "triangles": 10602
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/military-truck.glb",
+    "sha256": "b7ab8e3ef1125a49a99b9374ec739ef0350c8601ce84e802f2df572d99355e52",
+    "bytes": 567332,
+    "triangles": 9978
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/military-truck.glb",
+    "sha256": "f3f56a542b8f5ad1bca3c08351088b5091cff13659694f8e3f5cd9922495b145",
+    "bytes": 471912,
+    "triangles": 8546
+   }
+  },
+  "rebuiltFrom": "transport-truck",
+  "formerRecipe": "./assets/procedural/warlike/military-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/military-truck.glb",
+   "bytes": 69648,
+   "sha256": "86ba5e1a031230269c9da79bcebcc096f7296091a002386954f94390d354f417"
+  },
+  "bytes": 597896,
+  "sha256": "595a89b6992474ddc1d1bb26b0b625161e0f77d998e7d9965341fd7c4b992bf4"
  },
  {
   "id": "warlike-kit2-patrol-4x4",
@@ -7181,22 +12105,86 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4449,
-   0.512,
+   0.4296,
    1
   ],
   "placeSize": [
    142,
-   164,
+   137,
    319
   ],
-  "triangles": 628,
+  "triangles": 7788,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-4x4.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/patrol-4x4.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HatchOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Door_L",
+   "Door_R",
+   "Door_L2",
+   "Door_R2",
+   "Hatch_Commander"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Passengers",
+   "Socket_Gunner",
+   "Socket_Cargo",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-patrol-4x4-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/patrol-4x4.glb",
+   "triangles": 7316
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-4x4.glb",
+   "triangles": 7692,
+   "bytes": 439284,
+   "sha256": "7d39b829bb3a8e844238fffbb6bd927d8d32b1c3d844b292ebb56fc97fa52054"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
+    "sha256": "f7d240752bc89f354463ec383d9ad259a571a9d6a68e39c8bdbb5c657a0aaef8",
+    "triangles": 7788
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-4x4.glb",
+    "sha256": "7d39b829bb3a8e844238fffbb6bd927d8d32b1c3d844b292ebb56fc97fa52054",
+    "bytes": 439284,
+    "triangles": 7692
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/patrol-4x4.glb",
+    "sha256": "1ec1c5636d1db225baef11484f870c1034cc64764756064ec8ce9413f00fabae",
+    "bytes": 408068,
+    "triangles": 7316
+   }
+  },
+  "rebuiltFrom": "light-tactical-vehicle",
+  "formerRecipe": "./assets/procedural/warlike/patrol-4x4.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/patrol-4x4.glb",
+   "bytes": 51256,
+   "sha256": "ea78b4bf1b3130641b1fcfe0d35ea309a549780d814b27e7da581cf41a31a632"
+  },
+  "bytes": 441028,
+  "sha256": "f7d240752bc89f354463ec383d9ad259a571a9d6a68e39c8bdbb5c657a0aaef8"
  },
  {
   "id": "warlike-kit2-rocket-launcher",
@@ -7210,22 +12198,88 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3934,
-   0.4945,
+   0.401,
    1
   ],
   "placeSize": [
    175,
-   220,
+   178,
    444
   ],
-  "triangles": 968,
+  "triangles": 9620,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/rocket-launcher.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/rocket-launcher.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "LauncherTraverse",
+   "LauncherElevate",
+   "Fire"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Door_L",
+   "Door_R",
+   "Launcher",
+   "Pod"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Exhaust",
+   "Socket_Muzzle",
+   "Socket_Backblast"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-rocket-launcher-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/rocket-launcher.glb",
+   "triangles": 8036
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/rocket-launcher.glb",
+   "triangles": 8036,
+   "bytes": 448376,
+   "sha256": "8ea1f162c8a84217a8dc4d421cb286aef4abcbdb83714253957389fd34bddd7e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
+    "sha256": "8d6d62e7804d28803756d9c32d5d46f814a84a1a63aef56a44262fa29edba3bf",
+    "triangles": 9620
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/rocket-launcher.glb",
+    "sha256": "8ea1f162c8a84217a8dc4d421cb286aef4abcbdb83714253957389fd34bddd7e",
+    "bytes": 448376,
+    "triangles": 8036
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/rocket-launcher.glb",
+    "sha256": "01f96d0588df2859f07ef075fc75065280df21003387b46ae0ee8dc1f33e4df9",
+    "bytes": 434736,
+    "triangles": 8036
+   }
+  },
+  "rebuiltFrom": "rocket-launcher-truck",
+  "formerRecipe": "./assets/procedural/warlike/rocket-launcher.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/rocket-launcher.glb",
+   "bytes": 76268,
+   "sha256": "c190a6918db74fe85e25a6d4e395192af8e05606f88b9cbe2475ee66ad180d23"
+  },
+  "bytes": 532020,
+  "sha256": "8d6d62e7804d28803756d9c32d5d46f814a84a1a63aef56a44262fa29edba3bf"
  },
  {
   "id": "warlike-kit2-fuel-tanker",
@@ -7239,22 +12293,89 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3418,
-   0.398,
+   0.4589,
    1
   ],
   "placeSize": [
    172,
-   200,
+   230,
    502
   ],
-  "triangles": 960,
+  "triangles": 10332,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fuel-tanker.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fuel-tanker.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoseUnreel",
+   "ManholesOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Door_L",
+   "Door_R",
+   "Manhole1",
+   "Manhole2",
+   "Manhole3",
+   "HoseReel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Exhaust",
+   "Socket_Hose",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fuel-tanker-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fuel-tanker.glb",
+   "triangles": 9804
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-tanker.glb",
+   "triangles": 9804,
+   "bytes": 535396,
+   "sha256": "29a4f4106e4597a710b726f9284e0ebb7c7bf21b24dc92b6091466df0ef903d2"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
+    "sha256": "8e90f7d000583265f44a5992e0f1ab4ac9f655eca6ee91902c26e2e9cc80df47",
+    "triangles": 10332
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fuel-tanker.glb",
+    "sha256": "29a4f4106e4597a710b726f9284e0ebb7c7bf21b24dc92b6091466df0ef903d2",
+    "bytes": 535396,
+    "triangles": 9804
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fuel-tanker.glb",
+    "sha256": "e10143141d99cd22b828737a8294085e53c1decff2bac9d836428593d0fbca98",
+    "bytes": 521876,
+    "triangles": 9804
+   }
+  },
+  "rebuiltFrom": "tanker-truck",
+  "formerRecipe": "./assets/procedural/warlike/fuel-tanker.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fuel-tanker.glb",
+   "bytes": 76256,
+   "sha256": "eb9f5142cb9df7ddb594a33ff04e984afca923f08b37b463ee7b5a2b99cc19e8"
+  },
+  "bytes": 561176,
+  "sha256": "8e90f7d000583265f44a5992e0f1ab4ac9f655eca6ee91902c26e2e9cc80df47"
  },
  {
   "id": "warlike-kit2-armored-car",
@@ -7268,22 +12389,92 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.5228,
-   0.7186,
+   0.6329,
    1
   ],
   "placeSize": [
    176,
-   242,
+   213,
    337
   ],
-  "triangles": 532,
+  "triangles": 5270,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/armored-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/armored-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "TurretSweep",
+   "GunElevate",
+   "Fire",
+   "HatchOpen",
+   "MastRaise",
+   "SensorScan"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Turret",
+   "Barrel",
+   "Hatch_Commander",
+   "Mast",
+   "Sensor"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Muzzle",
+   "Socket_Commander",
+   "Socket_Gunner",
+   "Socket_Smoke",
+   "Socket_Sensor"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-armored-car-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/armored-car.glb",
+   "triangles": 5222
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/armored-car.glb",
+   "triangles": 5270,
+   "bytes": 310240,
+   "sha256": "8d533df71aaa8ec39d8b1e37eeaaec8547feccf35df9b3f782f824e45b1ec1cb"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/armored-car.glb",
+    "sha256": "142d263467cee5195a9c1413ed36f8d283dd44505bbefa95410e92b1e3821738",
+    "triangles": 5270
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/armored-car.glb",
+    "sha256": "8d533df71aaa8ec39d8b1e37eeaaec8547feccf35df9b3f782f824e45b1ec1cb",
+    "bytes": 310240,
+    "triangles": 5270
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/armored-car.glb",
+    "sha256": "9ec0d993cc29d18c91141590489d4c849bc24b0c89714b6dfee663d35c984b57",
+    "bytes": 294332,
+    "triangles": 5222
+   }
+  },
+  "rebuiltFrom": "recon-armor",
+  "formerRecipe": "./assets/procedural/warlike/armored-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/armored-car.glb",
+   "bytes": 44172,
+   "sha256": "21f132afce290074c84596163485a573d60c8902a7ee8962c06edea15248fb08"
+  },
+  "bytes": 306076,
+  "sha256": "142d263467cee5195a9c1413ed36f8d283dd44505bbefa95410e92b1e3821738"
  },
  {
   "id": "warlike-kit2-attack-helicopter",
@@ -7297,22 +12488,78 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8558,
-   0.2035,
+   0.2858,
    1
   ],
   "placeSize": [
    910,
-   216,
+   304,
    1063
   ],
-  "triangles": 960,
+  "triangles": 4008,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/attack-helicopter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/attack-helicopter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "RotorSpin",
+   "TailRotorSpin",
+   "GunSweep"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Rotor",
+   "TailRotor",
+   "Gun"
+  ],
+  "sockets": [
+   "Socket_Missile_L",
+   "Socket_Missile_R",
+   "Socket_Muzzle",
+   "Socket_Pilot",
+   "Socket_Gunner",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-attack-helicopter-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/attack-helicopter.glb",
+   "triangles": 3368
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/attack-helicopter.glb",
+   "triangles": 3872,
+   "bytes": 210308,
+   "sha256": "bf214860e49ee1f1b9f360c1d272411f6872e1858d0af294d912720f845ce359"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/attack-helicopter.glb",
+    "sha256": "857e4f8fcb2ce999a051869572976f09f9b05b17132b6d9eb7448ef1325c7653",
+    "triangles": 4008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/attack-helicopter.glb",
+    "sha256": "bf214860e49ee1f1b9f360c1d272411f6872e1858d0af294d912720f845ce359",
+    "bytes": 210308,
+    "triangles": 3872
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/attack-helicopter.glb",
+    "sha256": "dd18d1123580d06765c9a09c27c38a93d831d243e06203500b6f8082537ecc25",
+    "bytes": 178984,
+    "triangles": 3368
+   }
+  },
+  "rebuiltFrom": "attack-helicopter",
+  "formerRecipe": "./assets/procedural/warlike/attack-helicopter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/attack-helicopter.glb",
+   "bytes": 75264,
+   "sha256": "6545845c83295129e22392a5c12b9f78f8976e525dd5c2213932611a87587864"
+  },
+  "bytes": 215036,
+  "sha256": "857e4f8fcb2ce999a051869572976f09f9b05b17132b6d9eb7448ef1325c7653"
  },
  {
   "id": "warlike-kit2-fighter-jet",
@@ -7326,22 +12573,80 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.6816,
-   0.3401,
+   0.3034,
    1
   ],
   "placeSize": [
    641,
-   320,
+   285,
    941
   ],
-  "triangles": 564,
+  "triangles": 4768,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fighter-jet.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fighter-jet.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "CanopyOpen",
+   "GearUp",
+   "ElevatorsTilt"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Canopy",
+   "Elevator_L",
+   "Gear_L",
+   "Elevator_R",
+   "Gear_R",
+   "Gear_N"
+  ],
+  "sockets": [
+   "Socket_Missile_L",
+   "Socket_Missile_R",
+   "Socket_Pilot",
+   "Socket_Exhaust",
+   "Socket_Muzzle"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fighter-jet-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fighter-jet.glb",
+   "triangles": 3528
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fighter-jet.glb",
+   "triangles": 4024,
+   "bytes": 233172,
+   "sha256": "68d87969b80bb90e14c05eae79a90a7016ac1595607da5144eed647efe378350"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fighter-jet.glb",
+    "sha256": "02860258833659b1538083390c8e0910cfbab9574e05f83bba4e974ea9ab4db2",
+    "triangles": 4768
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fighter-jet.glb",
+    "sha256": "68d87969b80bb90e14c05eae79a90a7016ac1595607da5144eed647efe378350",
+    "bytes": 233172,
+    "triangles": 4024
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fighter-jet.glb",
+    "sha256": "279f41072a2ce00609676ddc155d41b6e3d3d171029d6e7c7654ab33ea1e69fb",
+    "bytes": 202552,
+    "triangles": 3528
+   }
+  },
+  "rebuiltFrom": "fighter-jet",
+  "formerRecipe": "./assets/procedural/warlike/fighter-jet.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fighter-jet.glb",
+   "bytes": 47060,
+   "sha256": "505f994f153ea9af2f020a862f748f87dc423507ab541a65aff327beea3d79eb"
+  },
+  "bytes": 270188,
+  "sha256": "02860258833659b1538083390c8e0910cfbab9574e05f83bba4e974ea9ab4db2"
  },
  {
   "id": "warlike-kit2-patrol-boat",
@@ -7355,22 +12660,88 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "military",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3265,
-   0.4918,
+   0.4063,
    1
   ],
   "placeSize": [
    205,
-   308,
+   255,
    627
   ],
-  "triangles": 272,
+  "triangles": 3394,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/patrol-boat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/patrol-boat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "PropSpin",
+   "RudderTurn",
+   "RadarSpin",
+   "TurretSweep",
+   "GunElevate",
+   "Fire",
+   "SearchlightSweep"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Radar",
+   "Mount",
+   "Barrel",
+   "Searchlight",
+   "Prop_L",
+   "Rudder_L",
+   "Prop_R",
+   "Rudder_R"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Light",
+   "Socket_Helm",
+   "Socket_Waterline",
+   "Socket_Wake",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-patrol-boat-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/patrol-boat.glb",
+   "triangles": 3102
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-boat.glb",
+   "triangles": 3394,
+   "bytes": 199556,
+   "sha256": "a59cc0806271b9fb839dca654af56354796d62867498cfcc03d00e88c1e9f2d6"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/patrol-boat.glb",
+    "sha256": "5eaa47201847a374ebf518b79ec7ee362260034483e6c9830cc009696060dcd2",
+    "triangles": 3394
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/patrol-boat.glb",
+    "sha256": "a59cc0806271b9fb839dca654af56354796d62867498cfcc03d00e88c1e9f2d6",
+    "bytes": 199556,
+    "triangles": 3394
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/patrol-boat.glb",
+    "sha256": "7cac45aba0d28b511c6e8c4e44741e383849851c85931ed692c1c4b0a38b3f34",
+    "bytes": 176216,
+    "triangles": 3102
+   }
+  },
+  "rebuiltFrom": "patrol-boat",
+  "formerRecipe": "./assets/procedural/warlike/patrol-boat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/patrol-boat.glb",
+   "bytes": 24768,
+   "sha256": "022a9ec424bac1ff1d5c38347d86a08cadb0adebf3ba943fabcce7cade34afd5"
+  },
+  "bytes": 197024,
+  "sha256": "5eaa47201847a374ebf518b79ec7ee362260034483e6c9830cc009696060dcd2"
  },
  {
   "id": "warlike-kit2-taxi",
@@ -7384,22 +12755,91 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4223,
-   0.3687,
+   0.3602,
    1
   ],
   "placeSize": [
    126,
-   110,
+   108,
    299
   ],
-  "triangles": 592,
+  "triangles": 4312,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/taxi.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/taxi.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-taxi-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/taxi.glb",
+   "triangles": 4178
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/taxi.glb",
+   "triangles": 4178,
+   "bytes": 254808,
+   "sha256": "c25838e71b5997500468c742a7c121c4f014c1ee763dd2aa542c14c5c521ec7f"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/taxi.glb",
+    "sha256": "b5ce5ff8fb7de0e27caf3aa56f2945c04c606f8035f853e7d169d0c41593be90",
+    "triangles": 4312
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/taxi.glb",
+    "sha256": "c25838e71b5997500468c742a7c121c4f014c1ee763dd2aa542c14c5c521ec7f",
+    "bytes": 254808,
+    "triangles": 4178
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/taxi.glb",
+    "sha256": "af4a67cb7d18dd3037047b5b87592d0d890844067d0f9138c4b7da42be6c1525",
+    "bytes": 240404,
+    "triangles": 4178
+   }
+  },
+  "rebuiltFrom": "compact-sedan",
+  "formerRecipe": "./assets/procedural/warlike/taxi.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/taxi.glb",
+   "bytes": 48932,
+   "sha256": "aec85b0c19a83ec650a71dac4b4d9b5380816940b8600e2ef8f685da74bada9b"
+  },
+  "bytes": 262064,
+  "sha256": "b5ce5ff8fb7de0e27caf3aa56f2945c04c606f8035f853e7d169d0c41593be90"
  },
  {
   "id": "warlike-kit2-police-car",
@@ -7413,22 +12853,91 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4,
-   0.3431,
+   0.3311,
    1
   ],
   "placeSize": [
    126,
-   108,
+   104,
    315
   ],
-  "triangles": 532,
+  "triangles": 4504,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/police-car.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/police-car.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-police-car-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/police-car.glb",
+   "triangles": 3384
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/police-car.glb",
+   "triangles": 4240,
+   "bytes": 256588,
+   "sha256": "36a5a9baebe346bc807fa7aa14149651a824b996bf3262c99c52ee7418dc3ec8"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/police-car.glb",
+    "sha256": "39815b781c418a9910c1ba92d9dc727592bf9871169492046f8027dfda8a92f9",
+    "triangles": 4504
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/police-car.glb",
+    "sha256": "36a5a9baebe346bc807fa7aa14149651a824b996bf3262c99c52ee7418dc3ec8",
+    "bytes": 256588,
+    "triangles": 4240
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/police-car.glb",
+    "sha256": "e8450e800bf48702268297d236455a38ac6af9051ae4b29eca7388480b1b85ef",
+    "bytes": 195572,
+    "triangles": 3384
+   }
+  },
+  "rebuiltFrom": "family-sedan",
+  "formerRecipe": "./assets/procedural/warlike/police-car.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/police-car.glb",
+   "bytes": 45316,
+   "sha256": "8862c76b04743eab79f939334d8c7e07ea8a261b713fe08b521ec71dba768b3c"
+  },
+  "bytes": 272608,
+  "sha256": "39815b781c418a9910c1ba92d9dc727592bf9871169492046f8027dfda8a92f9"
  },
  {
   "id": "warlike-kit2-ambulance",
@@ -7442,22 +12951,85 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.382,
-   0.5022,
+   0.4567,
    1
   ],
   "placeSize": [
    138,
-   182,
+   165,
    362
   ],
-  "triangles": 600,
+  "triangles": 8234,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/ambulance.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/ambulance.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "RearDoorsOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Door_L",
+   "Door_R",
+   "RearDoor_L",
+   "RearDoor_R"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Commander",
+   "Socket_Passengers",
+   "Socket_Stretcher",
+   "Socket_Cargo",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-ambulance-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/ambulance.glb",
+   "triangles": 7082
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/ambulance.glb",
+   "triangles": 8234,
+   "bytes": 476052,
+   "sha256": "4b58674f544624ecdef099361188972ba90524b6fda85b94e9e010c9e65c5bd9"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/ambulance.glb",
+    "sha256": "94aa7fe0a459a1247e0e2c7e956ad2499a6a6781285fbc2095d28ffdb5e159b4",
+    "triangles": 8234
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/ambulance.glb",
+    "sha256": "4b58674f544624ecdef099361188972ba90524b6fda85b94e9e010c9e65c5bd9",
+    "bytes": 476052,
+    "triangles": 8234
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/ambulance.glb",
+    "sha256": "9869efb68fa8a87c8e8b7afca198483d27d7ec21a4083adb50a192487e590369",
+    "bytes": 397528,
+    "triangles": 7082
+   }
+  },
+  "rebuiltFrom": "military-ambulance",
+  "formerRecipe": "./assets/procedural/warlike/ambulance.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/ambulance.glb",
+   "bytes": 51152,
+   "sha256": "a077ac124b0dcfcc47b22115052c7d6642dfffbb77d608d85147c52b5159b208"
+  },
+  "bytes": 472948,
+  "sha256": "94aa7fe0a459a1247e0e2c7e956ad2499a6a6781285fbc2095d28ffdb5e159b4"
  },
  {
   "id": "warlike-kit2-fire-truck",
@@ -7471,22 +13043,93 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.306,
-   0.3368,
+   0.3945,
    1
   ],
   "placeSize": [
    172,
-   189,
+   221,
    561
   ],
-  "triangles": 1144,
+  "triangles": 6056,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/fire-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/fire-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "MonitorSweep",
+   "BeaconSpin"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Beacon",
+   "Monitor"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Beacon_L",
+   "Socket_Beacon_R",
+   "Socket_Siren",
+   "Socket_Nozzle",
+   "Socket_Exhaust",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-fire-truck-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/fire-truck.glb",
+   "triangles": 5704
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-truck.glb",
+   "triangles": 6056,
+   "bytes": 371660,
+   "sha256": "e6f1bbddd1ce6a99da7313f33bf5dc71781ef0718eb9798bfe4131e44b8e1d8c"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/fire-truck.glb",
+    "sha256": "83f5aafdb12d479783808c3556247e416305feb0310c44664da78ef7b5aca70d",
+    "triangles": 6056
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/fire-truck.glb",
+    "sha256": "e6f1bbddd1ce6a99da7313f33bf5dc71781ef0718eb9798bfe4131e44b8e1d8c",
+    "bytes": 371660,
+    "triangles": 6056
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/fire-truck.glb",
+    "sha256": "6b49552e19151adaae1a5dabb05d0d36f79520d62d13bbb06295965eb0c0c3e5",
+    "bytes": 336284,
+    "triangles": 5704
+   }
+  },
+  "rebuiltFrom": "fire-engine",
+  "formerRecipe": "./assets/procedural/warlike/fire-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/fire-truck.glb",
+   "bytes": 90996,
+   "sha256": "dd41489ab170a28f649e997d2f7a87903bd6503a68ea05a8044e51d8bba37875"
+  },
+  "bytes": 368052,
+  "sha256": "83f5aafdb12d479783808c3556247e416305feb0310c44664da78ef7b5aca70d"
  },
  {
   "id": "warlike-kit2-suv",
@@ -7500,22 +13143,91 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4187,
-   0.4075,
+   0.3618,
    1
   ],
   "placeSize": [
    132,
-   128,
+   114,
    315
   ],
-  "triangles": 520,
+  "triangles": 4432,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/suv.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/suv.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "HoodOpen",
+   "TrunkOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_FL",
+   "Wheel_RL",
+   "Wheel_FR",
+   "Wheel_RR",
+   "Door_FL",
+   "Door_FR",
+   "Door_RL",
+   "Door_RR",
+   "Hood",
+   "Trunk",
+   "SteeringWheel"
+  ],
+  "sockets": [
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Passengers",
+   "Socket_Exhaust",
+   "Socket_Cargo",
+   "Socket_Tow",
+   "Socket_Light_L",
+   "Socket_Light_R"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-suv-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/suv.glb",
+   "triangles": 4166
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/suv.glb",
+   "triangles": 4430,
+   "bytes": 268596,
+   "sha256": "18a187c41a087d6236d1310460b77ae6b8f194ecfd29aa678e76b4ab2d46197c"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/suv.glb",
+    "sha256": "9c02d30f8ef0ffeb16c5e0825e01abdf7e59d3aa1d2f9c1214b234b70315af39",
+    "triangles": 4432
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/suv.glb",
+    "sha256": "18a187c41a087d6236d1310460b77ae6b8f194ecfd29aa678e76b4ab2d46197c",
+    "bytes": 268596,
+    "triangles": 4430
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/suv.glb",
+    "sha256": "b816fb997f8745e10655980c8a2af074512355da3e1b6c603ef83d7ad0c76779",
+    "bytes": 236688,
+    "triangles": 4166
+   }
+  },
+  "rebuiltFrom": "family-suv",
+  "formerRecipe": "./assets/procedural/warlike/suv.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/suv.glb",
+   "bytes": 43772,
+   "sha256": "fa9135694ca51a1658670252c468e7e495d2564c4307644104070f1b0403a43e"
+  },
+  "bytes": 267432,
+  "sha256": "9c02d30f8ef0ffeb16c5e0825e01abdf7e59d3aa1d2f9c1214b234b70315af39"
  },
  {
   "id": "warlike-kit2-box-truck",
@@ -7529,22 +13241,90 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3462,
-   0.4841,
+   0.4606,
    1
   ],
   "placeSize": [
    167,
-   234,
+   222,
    483
   ],
-  "triangles": 720,
+  "triangles": 4728,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/box-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/box-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "RearDoorsOpen",
+   "LiftgateDown"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "RearDoor_L",
+   "RearDoor_R",
+   "Liftgate"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Cargo",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-box-truck-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/box-truck.glb",
+   "triangles": 4116
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/box-truck.glb",
+   "triangles": 4216,
+   "bytes": 275584,
+   "sha256": "b1bfc7ad4f9d62546a2bd2443728c85f9c5673092750fa2026e47e1f328403f8"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/box-truck.glb",
+    "sha256": "dff44eb8a48de35c7ef570f3a1a979d9e14d22869ab75c55d4dacc4023f294fd",
+    "triangles": 4728
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/box-truck.glb",
+    "sha256": "b1bfc7ad4f9d62546a2bd2443728c85f9c5673092750fa2026e47e1f328403f8",
+    "bytes": 275584,
+    "triangles": 4216
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/box-truck.glb",
+    "sha256": "7de5e73f2209cd25a6986d421a0496c11dee9d3bef035b8345e7dd1f0caa89a4",
+    "bytes": 252864,
+    "triangles": 4116
+   }
+  },
+  "rebuiltFrom": "box-truck",
+  "formerRecipe": "./assets/procedural/warlike/box-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/box-truck.glb",
+   "bytes": 60432,
+   "sha256": "fbf4d3ac97ed9524cf5e3c0e62e2f3e0af4dfa380fd0bcfe7c93baaff12513ea"
+  },
+  "bytes": 298448,
+  "sha256": "dff44eb8a48de35c7ef570f3a1a979d9e14d22869ab75c55d4dacc4023f294fd"
  },
  {
   "id": "warlike-kit2-garbage-truck",
@@ -7558,22 +13338,93 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3508,
-   0.4385,
+   0.418,
    1
   ],
   "placeSize": [
    172,
-   214,
+   204,
    489
   ],
-  "triangles": 724,
+  "triangles": 6032,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/garbage-truck.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/garbage-truck.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "TailgateRaise",
+   "BinLift"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Tailgate",
+   "Lifter",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Wheel_L3",
+   "Wheel_R3"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Beacon",
+   "Socket_Hopper",
+   "Socket_Bin",
+   "Socket_Exhaust",
+   "Socket_Tow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-garbage-truck-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/garbage-truck.glb",
+   "triangles": 4656
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/garbage-truck.glb",
+   "triangles": 5008,
+   "bytes": 319132,
+   "sha256": "b0f4cfaecfcc719b52e0993d987277a8ef1cf527c2dc2f6a92d97c549ac24375"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/garbage-truck.glb",
+    "sha256": "611dcb10ce84001f472e98b5ade7ac3086e60a77a311f97b19240be2a477f15e",
+    "triangles": 6032
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/garbage-truck.glb",
+    "sha256": "b0f4cfaecfcc719b52e0993d987277a8ef1cf527c2dc2f6a92d97c549ac24375",
+    "bytes": 319132,
+    "triangles": 5008
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/garbage-truck.glb",
+    "sha256": "f4f4db44a3be606e21eeb2494274c2f0d961258713a72fb072b21edabe07de68",
+    "bytes": 283360,
+    "triangles": 4656
+   }
+  },
+  "rebuiltFrom": "garbage-truck",
+  "formerRecipe": "./assets/procedural/warlike/garbage-truck.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/garbage-truck.glb",
+   "bytes": 60220,
+   "sha256": "8527caae6a67e51adbccc7ce48a9cb6c29101d055b4e7c2a39fde902c1425c2f"
+  },
+  "bytes": 366508,
+  "sha256": "611dcb10ce84001f472e98b5ade7ac3086e60a77a311f97b19240be2a477f15e"
  },
  {
   "id": "warlike-kit2-bicycle",
@@ -7587,22 +13438,82 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3179,
-   0.5988,
+   0.5886,
    1
   ],
   "placeSize": [
    35,
-   66,
+   65,
    111
   ],
-  "triangles": 356,
+  "triangles": 2264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/bicycle.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/bicycle.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Steer",
+   "Wheel_F",
+   "Wheel_R",
+   "Crank",
+   "Pedal_R",
+   "Pedal_L"
+  ],
+  "sockets": [
+   "Socket_Rider",
+   "Socket_Hand_L",
+   "Socket_Hand_R",
+   "Socket_Foot_L",
+   "Socket_Foot_R",
+   "Socket_Light",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-bicycle-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/bicycle.glb",
+   "triangles": 1616
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/bicycle.glb",
+   "triangles": 1616,
+   "bytes": 89232,
+   "sha256": "1ca90b189169f89e203c030e26a0826dd824c60e46635ee5a86f742f8c2b4769"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/bicycle.glb",
+    "sha256": "45703e2296c582cb27cef3ce59aa6569b84364243e5b9315fc1bbee57f9b41d9",
+    "triangles": 2264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/bicycle.glb",
+    "sha256": "1ca90b189169f89e203c030e26a0826dd824c60e46635ee5a86f742f8c2b4769",
+    "bytes": 89232,
+    "triangles": 1616
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/bicycle.glb",
+    "sha256": "5e27aa04012a75ca1b551a1860dbaf4b3a29d31ad91fbddcc82ad58a246f595a",
+    "bytes": 80876,
+    "triangles": 1616
+   }
+  },
+  "rebuiltFrom": "bicycle",
+  "formerRecipe": "./assets/procedural/warlike/bicycle.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/bicycle.glb",
+   "bytes": 29644,
+   "sha256": "b4db4d74656f87b36901d833fcb832b067c77c2bbabbe47fe6c6c5ba89856253"
+  },
+  "bytes": 108936,
+  "sha256": "45703e2296c582cb27cef3ce59aa6569b84364243e5b9315fc1bbee57f9b41d9"
  },
  {
   "id": "warlike-kit2-scooter",
@@ -7616,22 +13527,84 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3322,
-   0.761,
+   0.7834,
    1
   ],
   "placeSize": [
    40,
-   91,
+   94,
    119
   ],
-  "triangles": 352,
+  "triangles": 6064,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/scooter.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/scooter.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "KickstandDown"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Steer",
+   "Wheel_F",
+   "Wheel_R",
+   "Kickstand"
+  ],
+  "sockets": [
+   "Socket_Hand_R",
+   "Socket_Hand_L",
+   "Socket_Light",
+   "Socket_Exhaust",
+   "Socket_Foot_R",
+   "Socket_Foot_L",
+   "Socket_Rider",
+   "Socket_Pillion",
+   "Socket_Camera_Chase",
+   "Socket_Camera_Cockpit"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-scooter-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/scooter.glb",
+   "triangles": 5184
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/scooter.glb",
+   "triangles": 6064,
+   "bytes": 287752,
+   "sha256": "cdc670f1795c1c5891c157bd0b3240e5f0550198d00984174f3247c2cb1a3b39"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/scooter.glb",
+    "sha256": "3ad9de601b9b03c2f88a85a5d5c71da9a00a8682f3de1772088e6e9f7a7893d6",
+    "triangles": 6064
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/scooter.glb",
+    "sha256": "cdc670f1795c1c5891c157bd0b3240e5f0550198d00984174f3247c2cb1a3b39",
+    "bytes": 287752,
+    "triangles": 6064
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/scooter.glb",
+    "sha256": "a6d6db26e1eed0f65e7ff7e1e61df0146270c5b185affbf557ddf0b2a04b75e6",
+    "bytes": 238928,
+    "triangles": 5184
+   }
+  },
+  "rebuiltFrom": "scooter",
+  "formerRecipe": "./assets/procedural/warlike/scooter.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/scooter.glb",
+   "bytes": 28972,
+   "sha256": "b297adbb39eea85f6fbf7989fb29204e51d34e880811951da3903ee8a74361e3"
+  },
+  "bytes": 283804,
+  "sha256": "3ad9de601b9b03c2f88a85a5d5c71da9a00a8682f3de1772088e6e9f7a7893d6"
  },
  {
   "id": "warlike-kit2-excavator",
@@ -7645,22 +13618,105 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3824,
-   0.5921,
+   0.4841,
    1
   ],
   "placeSize": [
    172,
-   266,
+   217,
    449
   ],
-  "triangles": 1228,
+  "triangles": 5836,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/excavator.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/excavator.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Slew",
+   "Dig"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Track_L",
+   "Wheel_L1",
+   "Wheel_L2",
+   "Wheel_L3",
+   "Wheel_L4",
+   "Wheel_L5",
+   "Wheel_L6",
+   "Sprocket_L",
+   "Idler_L",
+   "Roller_L1",
+   "Roller_L2",
+   "Roller_L3",
+   "Track_R",
+   "Wheel_R1",
+   "Wheel_R2",
+   "Wheel_R3",
+   "Wheel_R4",
+   "Wheel_R5",
+   "Wheel_R6",
+   "Sprocket_R",
+   "Idler_R",
+   "Roller_R1",
+   "Roller_R2",
+   "Roller_R3",
+   "Upper",
+   "Boom",
+   "Stick",
+   "Bucket"
+  ],
+  "sockets": [
+   "Socket_Exhaust",
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Driver",
+   "Socket_Camera_Cockpit",
+   "Socket_Tool",
+   "Socket_Tow"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-excavator-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/excavator.glb",
+   "triangles": 5064
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/excavator.glb",
+   "triangles": 5452,
+   "bytes": 341504,
+   "sha256": "0422c6e900d0e7994aef2eb8ff08e1b307a1d18bbb305642e7df1a034573bab3"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/excavator.glb",
+    "sha256": "2a3a7fdfb5978c1f457c77e61abfea86004a74d6e1b0116f21e005fb52c73b6f",
+    "triangles": 5836
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/excavator.glb",
+    "sha256": "0422c6e900d0e7994aef2eb8ff08e1b307a1d18bbb305642e7df1a034573bab3",
+    "bytes": 341504,
+    "triangles": 5452
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/excavator.glb",
+    "sha256": "4a12d1381e738f42326d883f97714bc5a5798320dea2ed4ec481efae326035f0",
+    "bytes": 293608,
+    "triangles": 5064
+   }
+  },
+  "rebuiltFrom": "excavator",
+  "formerRecipe": "./assets/procedural/warlike/excavator.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/excavator.glb",
+   "bytes": 96240,
+   "sha256": "d6554f21e7b40a2e1b040c67bb3b9641e7783edc4065bf328d20ef03d848596e"
+  },
+  "bytes": 361632,
+  "sha256": "2a3a7fdfb5978c1f457c77e61abfea86004a74d6e1b0116f21e005fb52c73b6f"
  },
  {
   "id": "warlike-kit2-cement-mixer",
@@ -7674,22 +13730,91 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "simulation",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3373,
-   0.4672,
+   0.4072,
    1
   ],
   "placeSize": [
    172,
-   238,
+   207,
    509
   ],
-  "triangles": 772,
+  "triangles": 6092,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cement-mixer.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/cement-mixer.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Drive",
+   "Reverse",
+   "Steer",
+   "DoorsOpen",
+   "DrumSpin",
+   "ChuteSwing"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door_L",
+   "Door_R",
+   "SteeringWheel",
+   "Wheel_L1",
+   "Wheel_R1",
+   "Wheel_L2",
+   "Wheel_R2",
+   "Wheel_L3",
+   "Wheel_R3",
+   "Drum",
+   "Chute"
+  ],
+  "sockets": [
+   "Socket_Light_L",
+   "Socket_Light_R",
+   "Socket_Exhaust",
+   "Socket_Driver",
+   "Socket_Passenger",
+   "Socket_Camera_Cockpit",
+   "Socket_Tow",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-cement-mixer-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/cement-mixer.glb",
+   "triangles": 4776
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/cement-mixer.glb",
+   "triangles": 5228,
+   "bytes": 312904,
+   "sha256": "7746c559aaed2656d2e6250d757b082b74744f6e8d7877a38f2c19a59c100448"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cement-mixer.glb",
+    "sha256": "05c7430f6536d80a0e6273832015e2f8739c135daa621fee7321d757f22ea71f",
+    "triangles": 6092
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cement-mixer.glb",
+    "sha256": "7746c559aaed2656d2e6250d757b082b74744f6e8d7877a38f2c19a59c100448",
+    "bytes": 312904,
+    "triangles": 5228
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cement-mixer.glb",
+    "sha256": "a20c7b43dba33b1696bd78592d11e60a3893f20a1fde24db7582962e4c4a7e83",
+    "bytes": 268752,
+    "triangles": 4776
+   }
+  },
+  "rebuiltFrom": "cement-mixer",
+  "formerRecipe": "./assets/procedural/warlike/cement-mixer.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/cement-mixer.glb",
+   "bytes": 63032,
+   "sha256": "bad8a6579a87eee7696436db934eaad0a6251c4d7debffb7e31c0a84f02f3c48"
+  },
+  "bytes": 354332,
+  "sha256": "05c7430f6536d80a0e6273832015e2f8739c135daa621fee7321d757f22ea71f"
  },
  {
   "id": "warlike-kit2-speedboat",
@@ -7703,22 +13828,80 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "city",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3438,
-   0.1968,
+   0.312,
    1
   ],
   "placeSize": [
    137,
-   78,
+   124,
    398
   ],
-  "triangles": 180,
+  "triangles": 1842,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/speedboat.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/speedboat.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "OutboardTurn",
+   "TurretSweep",
+   "GunElevate",
+   "Fire"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Outboard",
+   "Mount",
+   "Barrel"
+  ],
+  "sockets": [
+   "Socket_Muzzle",
+   "Socket_Gunner",
+   "Socket_Helm",
+   "Socket_Passengers",
+   "Socket_Waterline",
+   "Socket_Wake",
+   "Socket_Exhaust"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-speedboat-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/speedboat.glb",
+   "triangles": 1842
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/speedboat.glb",
+   "triangles": 1842,
+   "bytes": 109740,
+   "sha256": "00345e2432f6a4035ed0c4c8dce815f0b892cf562677be987aac230053b1b5f6"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/speedboat.glb",
+    "sha256": "1827d4034b5e3fc77e8cdde83e953cd140adc0ec1d92200318966e45ba4d4ca9",
+    "triangles": 1842
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/speedboat.glb",
+    "sha256": "00345e2432f6a4035ed0c4c8dce815f0b892cf562677be987aac230053b1b5f6",
+    "bytes": 109740,
+    "triangles": 1842
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/speedboat.glb",
+    "sha256": "744b44ecc96dac2de4ac08c357d3d5ad18df10e7c7dd4d2c971bd46c50e94146",
+    "bytes": 105824,
+    "triangles": 1842
+   }
+  },
+  "rebuiltFrom": "assault-rib",
+  "formerRecipe": "./assets/procedural/warlike/speedboat.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/speedboat.glb",
+   "bytes": 18400,
+   "sha256": "a7a5780bbf3d3dbbc83d66b6e01e201b25b98a46806713ea99b13618ef5546a2"
+  },
+  "bytes": 109040,
+  "sha256": "1827d4034b5e3fc77e8cdde83e953cd140adc0ec1d92200318966e45ba4d4ca9"
  },
  {
   "id": "warlike-kit2-stone-wall",
@@ -7732,7 +13915,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.875,
@@ -7743,11 +13926,57 @@ warlikeOriginalModels3d.push(...[
    224,
    52
   ],
-  "triangles": 96,
+  "triangles": 1280,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-wall.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stone-wall.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Walk"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stone-wall-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stone-wall.glb",
+   "triangles": 2128
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-wall.glb",
+   "triangles": 1397,
+   "bytes": 86700,
+   "sha256": "557c2053c1a410d686ef27d9d831c83d6634901cddc2b0e390651ba38d4fe79d"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-wall.glb",
+    "sha256": "0b27ad57f76fc5babf032be8be2c2455081e994e7048d33a8530fbd35924e36f",
+    "triangles": 1280
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-wall.glb",
+    "sha256": "557c2053c1a410d686ef27d9d831c83d6634901cddc2b0e390651ba38d4fe79d",
+    "bytes": 86700,
+    "triangles": 1397
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-wall.glb",
+    "sha256": "f659c794567ba30565866f8621781fafce510cde5f731313a3a23f59c0bb368e",
+    "bytes": 152020,
+    "triangles": 2128
+   }
+  },
+  "rebuiltFrom": "stone-wall",
+  "formerRecipe": "./assets/procedural/warlike/stone-wall.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stone-wall.glb",
+   "bytes": 9000,
+   "sha256": "bcccee503e1530a5d602cb130ff8f9dd5ea788d69e3dd11664cb2fd57482e375"
+  },
+  "bytes": 73256,
+  "sha256": "0b27ad57f76fc5babf032be8be2c2455081e994e7048d33a8530fbd35924e36f"
  },
  {
   "id": "warlike-kit2-castle-tower",
@@ -7761,7 +13990,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.3704,
    1,
@@ -7772,11 +14001,62 @@ warlikeOriginalModels3d.push(...[
    878,
    315
   ],
-  "triangles": 252,
+  "triangles": 984,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/castle-tower.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/castle-tower.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen",
+   "FlagWave"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flag",
+   "Door"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Top"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-castle-tower-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/castle-tower.glb",
+   "triangles": 1313
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/castle-tower.glb",
+   "triangles": 1188,
+   "bytes": 81172,
+   "sha256": "0658ea8d9be4df45e443412a0a25b52f4d6d62c34f295daf77534f17fcee603d"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/castle-tower.glb",
+    "sha256": "d64f855ec77b753acade75473e0468cdb0f5166353f5cff621d04bd019997090",
+    "triangles": 984
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/castle-tower.glb",
+    "sha256": "0658ea8d9be4df45e443412a0a25b52f4d6d62c34f295daf77534f17fcee603d",
+    "bytes": 81172,
+    "triangles": 1188
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/castle-tower.glb",
+    "sha256": "6c4cad2ad4ad624016a60819a62590644d32a5d4187a6f214584520cb1c2a92b",
+    "bytes": 91576,
+    "triangles": 1313
+   }
+  },
+  "rebuiltFrom": "castle-tower",
+  "formerRecipe": "./assets/procedural/warlike/castle-tower.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/castle-tower.glb",
+   "bytes": 21592,
+   "sha256": "2f2096f236118644ba6fd913d796cb7920fad716bc2b57aa2386616ece48e6ed"
+  },
+  "bytes": 59508,
+  "sha256": "d64f855ec77b753acade75473e0468cdb0f5166353f5cff621d04bd019997090"
  },
  {
   "id": "warlike-kit2-stone-well",
@@ -7790,7 +14070,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.7857,
    1,
@@ -7801,11 +14081,61 @@ warlikeOriginalModels3d.push(...[
    179,
    102
   ],
-  "triangles": 188,
+  "triangles": 406,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/stone-well.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/stone-well.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "CrankTurn",
+   "BucketLower"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Crank",
+   "Bucket"
+  ],
+  "sockets": [
+   "Socket_Bucket"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-stone-well-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/stone-well.glb",
+   "triangles": 1467
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-well.glb",
+   "triangles": 936,
+   "bytes": 74716,
+   "sha256": "3253763a87b02e850c2e49a89a8410299392459754ef1c25e14aa8c9e84df687"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/stone-well.glb",
+    "sha256": "ad078157ecf0a62ed974e3d0fb8fbb9f5ab9a613cf414fea3111b15b1cae773a",
+    "triangles": 406
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/stone-well.glb",
+    "sha256": "3253763a87b02e850c2e49a89a8410299392459754ef1c25e14aa8c9e84df687",
+    "bytes": 74716,
+    "triangles": 936
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/stone-well.glb",
+    "sha256": "60c252fae690d91c960a1412a53e13fd94e4da5cb4b953a1bc11dc8a074a04e3",
+    "bytes": 114668,
+    "triangles": 1467
+   }
+  },
+  "rebuiltFrom": "stone-well",
+  "formerRecipe": "./assets/procedural/warlike/stone-well.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/stone-well.glb",
+   "bytes": 17500,
+   "sha256": "27cc8d0a5ae28591c2005723ec9b0f2126ad4341b9c7777e82e72edd3a5917c6"
+  },
+  "bytes": 28244,
+  "sha256": "ad078157ecf0a62ed974e3d0fb8fbb9f5ab9a613cf414fea3111b15b1cae773a"
  },
  {
   "id": "warlike-kit2-wooden-cart",
@@ -7819,22 +14149,76 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.4389,
-   0.3278,
+   0.3135,
    1
   ],
   "placeSize": [
    101,
-   76,
+   72,
    230
   ],
-  "triangles": 180,
+  "triangles": 1408,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/wooden-cart.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/wooden-cart.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Drive",
+   "Reverse",
+   "TailgateDrop"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Wheel_R",
+   "Wheel_L",
+   "Tailgate",
+   "Cargo"
+  ],
+  "sockets": [
+   "Socket_Harness",
+   "Socket_Cargo"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-wooden-cart-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/wooden-cart.glb",
+   "triangles": 2307
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-cart.glb",
+   "triangles": 1628,
+   "bytes": 106396,
+   "sha256": "e0e6eb833f6eb430e5cc3c74dfd06ae095c8184e5dcfafdd8d7eb3937eef7e6f"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/wooden-cart.glb",
+    "sha256": "77a249586b0c235799de8d8f29b8f8f4b0d08913da08d39ddbf61c0159ef3c7d",
+    "triangles": 1408
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/wooden-cart.glb",
+    "sha256": "e0e6eb833f6eb430e5cc3c74dfd06ae095c8184e5dcfafdd8d7eb3937eef7e6f",
+    "bytes": 106396,
+    "triangles": 1628
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/wooden-cart.glb",
+    "sha256": "9a480aee488892b2fd0e72706c8996190eb49709762ed2758caaa3576ee2638e",
+    "bytes": 176052,
+    "triangles": 2307
+   }
+  },
+  "rebuiltFrom": "wooden-cart",
+  "formerRecipe": "./assets/procedural/warlike/wooden-cart.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/wooden-cart.glb",
+   "bytes": 15740,
+   "sha256": "38bdda5d3c5531a2e7029b7d76b3cea1372015611a89ab4f7e4eb8d913d49601"
+  },
+  "bytes": 83512,
+  "sha256": "77a249586b0c235799de8d8f29b8f8f4b0d08913da08d39ddbf61c0159ef3c7d"
  },
  {
   "id": "warlike-kit2-barrel",
@@ -7848,7 +14232,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.8444,
    1,
@@ -7861,9 +14245,55 @@ warlikeOriginalModels3d.push(...[
   ],
   "triangles": 264,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/barrel.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/barrel.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Content"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-barrel-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/barrel.glb",
+   "triangles": 458
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/barrel.glb",
+   "triangles": 292,
+   "bytes": 19576,
+   "sha256": "0f14db33def3eb463e4cfba537d8a8b82f93b9819fe931b6108eaaf5156c0965"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/barrel.glb",
+    "sha256": "cd9f6e4317e5c760c2595436cfc7ae50962a5e92fbdb38274e78a1aa160b9209",
+    "triangles": 264
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/barrel.glb",
+    "sha256": "0f14db33def3eb463e4cfba537d8a8b82f93b9819fe931b6108eaaf5156c0965",
+    "bytes": 19576,
+    "triangles": 292
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/barrel.glb",
+    "sha256": "fd3519dbe4d50fd6c4c553d84bf9e4886aaa399626671a9526b4d86dc02bba23",
+    "bytes": 36936,
+    "triangles": 458
+   }
+  },
+  "rebuiltFrom": "barrel",
+  "formerRecipe": "./assets/procedural/warlike/barrel.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/barrel.glb",
+   "bytes": 20924,
+   "sha256": "85f0fc107c6c3ac704d18d226964c26db282b35d908d93cf14c22a2ed481d583"
+  },
+  "bytes": 15232,
+  "sha256": "cd9f6e4317e5c760c2595436cfc7ae50962a5e92fbdb38274e78a1aa160b9209"
  },
  {
   "id": "warlike-kit2-market-stall",
@@ -7877,7 +14307,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.9884,
    1,
@@ -7888,11 +14318,58 @@ warlikeOriginalModels3d.push(...[
    168,
    95
   ],
-  "triangles": 252,
+  "triangles": 1008,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/market-stall.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/market-stall.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull"
+  ],
+  "sockets": [
+   "Socket_Vendor",
+   "Socket_Customer"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-market-stall-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/market-stall.glb",
+   "triangles": 2524
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/market-stall.glb",
+   "triangles": 1220,
+   "bytes": 77948,
+   "sha256": "73c61d96144254f80431c3fb344d86ecdf4b7cc48272e94bac781b4320f0547c"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/market-stall.glb",
+    "sha256": "3bde601eda4c12450dc7b3b7891a9f226bac43cc861c3ab73d357b558e55ad76",
+    "triangles": 1008
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/market-stall.glb",
+    "sha256": "73c61d96144254f80431c3fb344d86ecdf4b7cc48272e94bac781b4320f0547c",
+    "bytes": 77948,
+    "triangles": 1220
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/market-stall.glb",
+    "sha256": "14610dbee87c8d645d3e758e92fcb992ca9cb56c7745bfce47c6a3590e04a8c6",
+    "bytes": 187324,
+    "triangles": 2524
+   }
+  },
+  "rebuiltFrom": "market-stall",
+  "formerRecipe": "./assets/procedural/warlike/market-stall.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/market-stall.glb",
+   "bytes": 22160,
+   "sha256": "ab4af591b04aab959fc95bef2163d62e69e733d2b5df06cc308dd28090834fe1"
+  },
+  "bytes": 58584,
+  "sha256": "3bde601eda4c12450dc7b3b7891a9f226bac43cc861c3ab73d357b558e55ad76"
  },
  {
   "id": "warlike-kit2-torch-post",
@@ -7906,7 +14383,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    0.1061,
    1,
@@ -7917,11 +14394,59 @@ warlikeOriginalModels3d.push(...[
    149,
    16
   ],
-  "triangles": 76,
+  "triangles": 128,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/torch-post.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/torch-post.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "Flicker"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Flame"
+  ],
+  "sockets": [
+   "Socket_Fire"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-torch-post-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/torch-post.glb",
+   "triangles": 128
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/torch-post.glb",
+   "triangles": 248,
+   "bytes": 22980,
+   "sha256": "7592f119ad48fb89ca9910b828e58945a20701a559fdc065e98e57963ae25630"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/torch-post.glb",
+    "sha256": "b27c74159ff29461652a6820fb7df79a8ccd39ec9cfc5f5af3b7e23dd2b23e5c",
+    "triangles": 128
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/torch-post.glb",
+    "sha256": "7592f119ad48fb89ca9910b828e58945a20701a559fdc065e98e57963ae25630",
+    "bytes": 22980,
+    "triangles": 248
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/torch-post.glb",
+    "sha256": "1661696bd7a7b23f3398acd7323a577e1ce8a96e5bfe10edd5d07fbf724bc4a8",
+    "bytes": 10084,
+    "triangles": 128
+   }
+  },
+  "rebuiltFrom": "torch-post",
+  "formerRecipe": "./assets/procedural/warlike/torch-post.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/torch-post.glb",
+   "bytes": 8052,
+   "sha256": "badb863275feb28e00185211ce3844460dea5ae9f42dd0434bb2859f607d9e46"
+  },
+  "bytes": 10724,
+  "sha256": "b27c74159ff29461652a6820fb7df79a8ccd39ec9cfc5f5af3b7e23dd2b23e5c"
  },
  {
   "id": "warlike-kit2-cottage",
@@ -7935,7 +14460,7 @@ warlikeOriginalModels3d.push(...[
   "pack": "originals-kit2",
   "packName": "WarLike Originals · Kit 2",
   "theme": "medieval",
-  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/assets/procedural/warlike",
+  "sourceUrl": "https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-vehicles",
   "normalizedSize": [
    1,
    0.7931,
@@ -7946,11 +14471,60 @@ warlikeOriginalModels3d.push(...[
    294,
    320
   ],
-  "triangles": 96,
+  "triangles": 1138,
   "thumbnailUrl": "./assets/free/warlike/originals-kit2/previews/cottage.webp",
-  "proceduralRecipe": "./assets/procedural/warlike/cottage.json",
-  "animationClips": [],
-  "textureFiles": []
+  "animationClips": [
+   "Idle",
+   "DoorOpen"
+  ],
+  "textureFiles": [],
+  "parts": [
+   "Hull",
+   "Door"
+  ],
+  "sockets": [
+   "Socket_Door",
+   "Socket_Smoke"
+  ],
+  "damaged": {
+   "id": "warlike-kit2-cottage-damaged",
+   "url": "./assets/free/warlike/originals-kit2/damaged/cottage.glb",
+   "triangles": 3195
+  },
+  "damagedLight": {
+   "url": "./assets/free/warlike/originals-kit2/damaged-light/cottage.glb",
+   "triangles": 1269,
+   "bytes": 83400,
+   "sha256": "547c1d43674420067b9c4e0e095f7712771b360624068041f600260cfc43a60e"
+  },
+  "states": {
+   "master": {
+    "url": "./assets/free/warlike/originals-kit2/cottage.glb",
+    "sha256": "425d45a1a4e5342464aa0afdf00e35a2e3473f606bec3e18bf488a3ae15f8cd7",
+    "triangles": 1138
+   },
+   "damagedLight": {
+    "url": "./assets/free/warlike/originals-kit2/damaged-light/cottage.glb",
+    "sha256": "547c1d43674420067b9c4e0e095f7712771b360624068041f600260cfc43a60e",
+    "bytes": 83400,
+    "triangles": 1269
+   },
+   "damaged": {
+    "url": "./assets/free/warlike/originals-kit2/damaged/cottage.glb",
+    "sha256": "b14a045dc7233d1c3f7fb2aa9071d493c2c25d9f75b1ac0c5dfc8301f87be754",
+    "bytes": 240652,
+    "triangles": 3195
+   }
+  },
+  "rebuiltFrom": "cottage",
+  "formerRecipe": "./assets/procedural/warlike/cottage.json",
+  "legacy": {
+   "url": "./assets/free/warlike/originals-kit2/legacy/cottage.glb",
+   "bytes": 10908,
+   "sha256": "3f65de0c5050f793559d6d9757143b6aca4d8a7628043d5dbcb548bd672459aa"
+  },
+  "bytes": 71160,
+  "sha256": "425d45a1a4e5342464aa0afdf00e35a2e3473f606bec3e18bf488a3ae15f8cd7"
  }
 ]);
 // END KIT2 GENERATED

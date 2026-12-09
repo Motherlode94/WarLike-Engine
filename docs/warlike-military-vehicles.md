@@ -97,3 +97,14 @@ Recette : `scripts/assets/warlike-vehicles/land.mjs`, même kit et mêmes sortie
   - Limite connue : une seule machine à états, donc un seul clip à la fois (rouler et tourner la tourelle en même temps demande des couches Animator par pièce — besoin transmis à ChatGPT).
 - **Métadonnées communes** : `assets/free/warlike/military-vehicles/metadata.json` (`warlike.master-models.v1`) décrit chaque modèle maître : fichiers et empreintes, dimensions, nœuds avec parent et pivot, clips avec les nœuds animés, matériaux, sprites, Controller, et les 15 palettes une seule fois (7 factions, 4 terrains, usé, boue, noir, bleu).
 - **Masques de matériaux** : `masks/<vue>/<id>.png`, même taille que le sprite. Rouge, vert, bleu = Paint1, Paint2, Paint3 ; blanc = Insignia. Une palette se pose par-dessus le sprite sans dupliquer d'image. `python3 scripts/assets/render-warlike-vehicles.py --masks`.
+
+## Véhicules Kit 2 reconstruits sur place
+
+`scripts/assets/warlike-vehicles/kit2.mjs` reconstruit des véhicules de WarLike Originals · Kit 2 avec le kit véhicules, **sans changer leur identifiant ni leur chemin** (`warlike-kit2-<id>`, `assets/free/warlike/originals-kit2/<id>.glb`).
+
+- Conservé : identifiant, chemin, pack, orientation (+Z vers l'avant), origine au sol, longueur et largeur de l'ancien modèle (au centimètre) ; la hauteur suit l'échelle de la longueur pour garder des roues rondes.
+- Nouveau : pièces indépendantes sur leurs pivots, clips (`Drive`, `Reverse`, `Steer`…), sockets, peinture en trois matériaux aux couleurs de l'ancien modèle. Les anciens modèles n'avaient ni clip ni socket : rien de référencé ne disparaît.
+- L'ancienne recette procédurale reste dans `assets/procedural/warlike/<id>.json` (champ `formerRecipe`), mais le GLB n'est plus une recette : ces véhicules ne s'ouvrent plus dans « Modèle procédural 3D ».
+- Le même chemin sert désormais un autre fichier : l'entrée du catalogue porte `bytes` et `sha256` pour qu'un chargeur distingue le nouveau fichier d'une copie en cache.
+- Premier lot (10 sur 38) : `tank`, `apc`, `armored-car`, `scout-jeep`, `patrol-4x4`, `military-truck`, `fuel-tanker`, `motorbike`, `quad-bike`, `ambulance`. Sprites profil et isométrie régénérés pour ces dix seulement.
+- Pas de LOD ni d'épave pour ces modèles Kit 2 dans ce lot.

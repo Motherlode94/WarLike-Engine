@@ -32,11 +32,12 @@ test('damaged-light: same nodes, pivots, sockets and clips as the master; impact
 });
 
 test('the three visual states share one browser card and retain distinct runtime references',()=>{
- const all=catalogue.realModels3d.filter(e=>e.states);assert.equal(all.length,TOTAL);
+ // The Kit 2 models carry their three states too (rebuilt in place, no metadata.json): they are counted with the collections.
+ const all=catalogue.realModels3d.filter(e=>e.states),KIT2=all.filter(e=>e.pack==='originals-kit2').length;assert.ok(KIT2===0||KIT2===125,'Kit 2: '+KIT2);assert.equal(all.length,TOTAL+KIT2);
  for(const e of all){assert.equal(e.states.master.url,e.url);assert.equal(e.states.master.sha256,e.sha256);assert.equal(e.states.damagedLight.url,e.damagedLight.url);assert.equal(e.states.damaged.url,e.damaged.url);assert.ok(!e.variantOf,e.id)}
  const rows=catalogue.realModels3d,groups=assetStateGroups(rows),byId=new Map(groups.map(g=>[g.asset.id,g]));
  const lights=rows.filter(e=>/\/damaged-light\//.test(e.url||''));
- assert.equal(lights.length,TOTAL,'one registered intermediate state per master');
+ assert.equal(lights.length,TOTAL+KIT2,'one registered intermediate state per master');
  for(const e of all){
   const light=lights.find(v=>v.stateOf===e.id);
   assert.ok(light,e.id+' intermediate runtime reference');
@@ -50,5 +51,6 @@ test('the three visual states share one browser card and retain distinct runtime
   assert.ok(!byId.has(e.damaged.id),e.damaged.id+' hidden as separate card');
  }
  // The wreck entries that already existed keep their identifiers (older projects may reference them).
- for(const e of all)assert.ok(catalogue.realModels3d.some(w=>w.id===e.damaged.id&&w.variantOf===e.id),e.id+' wreck entry kept')
+ // The Kit 2 never had wreck entries of its own: its damaged state is the reference expanded from `states`.
+ for(const e of all.filter(e=>e.pack!=='originals-kit2'))assert.ok(catalogue.realModels3d.some(w=>w.id===e.damaged.id&&w.variantOf===e.id),e.id+' wreck entry kept')
 });

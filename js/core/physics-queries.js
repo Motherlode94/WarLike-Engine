@@ -129,6 +129,48 @@ export function capsuleSpheres(p1,p2,r){
  const span=length(sub(p2,p1)),steps=Math.min(32,Math.max(1,Math.ceil(span/Math.max(1e-3,r*.5))));
  return Array.from({length:steps+1},(_,i)=>add(p1,mul(sub(p2,p1),i/steps)));
 }
+const cross=(a,b)=>v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+/**
+ * Sweeps an oriented box (centre, half extents, rotation q) along a direction against a rounded box: the
+ * separating-axis test over the 15 axes of two boxes, solved for the first time of contact. Exact against box
+ * colliders (faces, edges and corners of both boxes), exact against spheres (a ray from the sphere against the
+ * box grown by its radius, swept the other way); against capsules and rounded rectangles the rounded part is
+ * taken as its bounding box (a contact may be found a little early at a rounded corner, never missed).
+ * Returns {distance, normal, point, inside} like castRoundedBox, or null.
+ * @param {Vec3} centre @param {Vec3} half @param {{x:number,y:number,z:number,w:number}|undefined} q
+ * @param {Vec3} direction @param {number} max @param {RoundedBox} box
+ */
+export function castBox(centre,half,q,direction,max,box){
+ q=q||IDENTITY;const d=norm(direction);if(length(d)<1e-12)return null;
+ const h=v(Math.max(0,half.x),Math.max(0,half.y),Math.max(0,half.z));
+ if(box.radius>0&&box.half.x<=1e-12&&box.half.y<=1e-12&&box.half.z<=1e-12){
+  const hit=castRoundedBox(box.center,mul(d,-1),max,{center:centre,q,half:h,radius:box.radius});
+  if(!hit)return null;
+  const normal=hit.inside?mul(d,-1):mul(hit.normal,-1);
+  return {distance:hit.distance,normal,point:hit.inside?box.center:sub(box.center,mul(normal,-box.radius)),inside:hit.inside};
+ }
+ const R=Math.max(0,box.radius),hb=v(box.half.x+R,box.half.y+R,box.half.z+R);
+ const A=AXES.map(a=>rotate(q,a)),B=AXES.map(a=>rotate(box.q,a)),ha=[h.x,h.y,h.z],hbs=[hb.x,hb.y,hb.z];
+ const axes=[...A,...B];for(const a of A)for(const b of B){const c=cross(a,b);if(length(c)>1e-9)axes.push(norm(c))}
+ const offset=sub(centre,box.center);
+ let enter=-Infinity,exit=Infinity,normal=mul(d,-1);
+ for(const L of axes){
+  const r=A.reduce((s,a,i)=>s+Math.abs(dot(a,L))*ha[i],0)+B.reduce((s,b,i)=>s+Math.abs(dot(b,L))*hbs[i],0)+1e-9;
+  const c=dot(offset,L),speed=dot(d,L);
+  if(Math.abs(speed)<1e-12){if(Math.abs(c)>r)return null;continue}
+  let t0=(-r-c)/speed,t1=(r-c)/speed;if(t0>t1)[t0,t1]=[t1,t0];
+  if(t0>enter){enter=t0;const at=c+speed*t0;normal=mul(L,at>=0?1:-1)}
+  if(t1<exit)exit=t1;
+  if(enter>exit||exit<0)return null;
+ }
+ if(enter>max)return null;
+ const inside=enter<0,t=Math.max(0,enter),moved=add(centre,mul(d,t));
+ if(inside)normal=mul(d,-1);
+ // Contact point: the point of the target nearest to the box's centre at contact, on its surface.
+ const l=rotate(conj(box.q),sub(moved,box.center)),clampTo=(x,e)=>Math.max(-e,Math.min(e,x));
+ const point=add(box.center,rotate(box.q,v(clampTo(l.x,hb.x),clampTo(l.y,hb.y),clampTo(l.z,hb.z))));
+ return {distance:t,normal:norm(normal),point:inside?moved:point,inside};
+}
 /**
  * Sphere centres filling a box (centre, half extents, rotation q): radius = the smallest half extent, spaced at
  * most half that radius apart along the two other axes. The swept box is covered to within that spacing.

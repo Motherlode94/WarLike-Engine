@@ -154,3 +154,12 @@ test('Game view pointer events reach the game only while the Game view has the f
  assert.equal(pointerState.pressed.size,0);
  reset();
 });
+
+test('two views, one simulation step: only the Game pass advances animations and particles (dt 0 for the Scene pass)',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync(new URL('../js/core/viewport-3d.js',import.meta.url),'utf8');
+ const scene=source.match(/scene:\(\)=>\{[^}]*renderFrame3d\(([^)]*)\)/);
+ assert.ok(scene,'scene pass found');assert.match(scene[1],/dt:0/,'the Scene pass draws with dt 0');
+ const game=source.match(/game:\(\)=>\{[^}]*renderFrame3d\(([^)]*)\)/);
+ assert.ok(game&&!/dt:0/.test(game[1]),'the Game pass keeps the frame time');
+});

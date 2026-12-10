@@ -60,3 +60,22 @@ public class Probe2D : MonoBehaviour {
  assert.ok(near(f.box,4.5,1e-3),'box half width: '+f.box);assert.ok(near(f.normalX,-1),'wall normal');
  assert.ok(near(f.capsule,4.5,1e-3),'capsule radius 0.5: '+f.capsule);
 });
+
+test('2D: CapsuleCast applies its angle, BoxCast keeps its corners',()=>{
+ const me={id:1,name:'Probe',type:'object',x:0,y:0,w:32,h:32,warScripts:[attach('Turned')]};
+ // A small obstacle 1.5 m above the line of travel, 3 m ahead; another just under a box corner, 5 m ahead.
+ const high={id:2,name:'High',type:'object',x:192,y:-96,w:16,h:16,boxCollider2d:{enabled:true}};
+ const corner={id:3,name:'Corner',type:'object',x:320,y:-28,w:4,h:4,boxCollider2d:{enabled:true}};
+ const s=scene([me,high,corner],{mode:'2d',scripts:{Turned:`using UnityEngine;
+public class Turned : MonoBehaviour {
+  public bool upright; public bool turned; public float box;
+  void Start(){
+    upright = Physics2D.CapsuleCast(new Vector2(0f, 0f), new Vector2(1f, 4f), CapsuleDirection2D.Vertical, 0f, Vector2.right, 4f).distance > 0f;
+    turned = Physics2D.CapsuleCast(new Vector2(0f, 0f), new Vector2(1f, 4f), CapsuleDirection2D.Vertical, 90f, Vector2.right, 2.5f).distance > 0f;
+    box = Physics2D.BoxCast(new Vector2(0f, 0f), new Vector2(1f, 1f), 0f, Vector2.right, 20f).distance;
+  } }`}});
+ s.step();const f=me.warScripts[0].runtime.fields;
+ assert.equal(f.upright,true,'upright 4 m capsule reaches the obstacle 1.5 m up');
+ assert.equal(f.turned,false,'turned 90°, the capsule only spans 0.5 m vertically: it passes under (its front stops short of the corner obstacle)');
+ assert.ok(Math.abs(f.box-4.5)<.05,'the box corner touches the low obstacle at once: '+f.box);
+});

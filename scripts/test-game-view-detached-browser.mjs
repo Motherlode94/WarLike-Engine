@@ -161,19 +161,22 @@ try{
  await until(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.enabled&&!!view3d.lastCamera`);
  // A distinctive editor camera, far from the game camera.
  await run(page,`const {view3d}=await L('core/viewport-3d.js');Object.assign(view3d,{target:[40,3,-25],yaw:2.2,pitch:.9,radius:60})`);
- await page.waitForTimeout(300);
- const editorEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
+ // Wait until the editor camera has settled (a slow runner may still be drawing the previous pose).
+ const editorEye=await until(page,`const {view3d}=await L('core/viewport-3d.js');const a=view3d.lastCamera.eye.slice();await new Promise(r=>setTimeout(r,250));const b=view3d.lastCamera.eye;return Math.hypot(...a.map((v,i)=>v-b[i]))<1e-6&&a`,null,20000);
  // Game tab outside Play (Game view in the main viewport, not separate): the scene through the game camera,
  // and Play does not start.
  if(await button.getAttribute('aria-pressed')==='true')await button.click();
- await page.locator('#gameTab').click();await page.waitForTimeout(500);
+ await page.locator('#gameTab').click();
  assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false,'the Game tab does not start Play');
  assert.equal(await page.locator('#gameTab').evaluate(b=>b.classList.contains('active')),true);
- const previewEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
- assert.ok(Math.hypot(...previewEye.map((v,i)=>v-editorEye[i]))>1,'Game tab preview draws through the game camera');
- await page.locator('#sceneTab').click();await page.waitForTimeout(400);
- const backEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
- assert.ok(Math.hypot(...backEye.map((v,i)=>v-editorEye[i]))<0.5,'Scene tab gives the editor camera back');
+ // Polled, not after a fixed wait: the frame that switches cameras can come late on a slow runner.
+ const far=`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye;return Math.hypot(...e.map((v,i)=>v-arg[i]))`;
+ const previewGap=await until(page,`const d=await (async()=>{${far}})();return d>1&&d`,editorEye,20000).catch(()=>0);
+ assert.ok(previewGap>1,'Game tab preview draws through the game camera');
+ assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false,'still not playing');
+ await page.locator('#sceneTab').click();
+ const backGap=await until(page,`const d=await (async()=>{${far}})();return d<0.5?'ok':false`,editorEye,20000).catch(()=>false);
+ assert.ok(backGap,'Scene tab gives the editor camera back');
  checks.push('Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back');
  await button.click();
  // ---- Edit: one state, two views; an Inspector-level change shows in the Game view at once ------------------------

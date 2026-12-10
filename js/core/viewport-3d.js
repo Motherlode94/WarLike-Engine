@@ -41,7 +41,9 @@ export function init3d(canvas,host,buttons){
    const frame=vp.tickFrame3d(now);if(!frame)return true;
    drawBothViews({source:canvas,
     game:()=>{vp.setSceneCamera(false);vp.renderFrame3d({...frame,finishProfile:()=>{}})},
-    scene:()=>{vp.setSceneCamera(true);vp.renderFrame3d(frame)}});
+    // dt 0: animations, particles and previews advance once per frame (in the Game pass); the Scene pass draws
+    // the very same state through the editor camera.
+    scene:()=>{vp.setSceneCamera(true);vp.renderFrame3d({...frame,dt:0})}});
    // The editor camera was drawn last: give gameplay readers (rays, pointer events) the game camera back.
    if(state.playing&&view3d.lastGameCamera){view3d.lastCamera=view3d.lastGameCamera;view3d.lastViewport=view3d.lastGameViewport}
   }finally{playView.mode=focus;vp.setSceneCamera(focus==='scene')}

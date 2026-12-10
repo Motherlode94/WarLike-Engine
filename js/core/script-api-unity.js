@@ -9,7 +9,7 @@ import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
-import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,boxSpheres} from './physics-queries.js';
+import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
@@ -944,18 +944,22 @@ export function createUnityApi(env){
     //   Physics2D.CapsuleCast(origin, size, capsuleDirection, angle, direction, distance, layerMask)
     // The hit point is on the collider, the normal is its surface normal (ground, wall, ledge, slope).
     if(m==='CapsuleCast'||m==='CapsuleCastAll'||m==='SphereCastAll'||m==='CircleCastAll'||m==='BoxCast'||(two&&m==='CapsuleCast')){
-     let centres,radius,dir,i,outIndex=-1;
+     let /** @type {any[]} */centres=[],radius=0,dir,i,outIndex=-1,/** @type {any} */boxShape=null;
      if(m==='SphereCastAll'||m==='CircleCastAll'){const o=vec(a[0]);radius=Math.max(0,num(a[1]));dir=vec(a[2]);centres=[two?v3(o.x,o.y,0):o];i=3}
-     else if(m==='BoxCast'&&two){const o=vec(a[0]),s=vec(a[1]);dir=vec(a[3]);const b=boxSpheres(v3(o.x,o.y,0),v3(s.x/2,s.y/2,0),{x:0,y:0,z:Math.sin(num(a[2])*deg/2),w:Math.cos(num(a[2])*deg/2)});centres=b.centres;radius=b.radius;i=4}
-     else if(m==='BoxCast'){const c=vec(a[0]),h=vec(a[1]);dir=vec(a[2]);i=3;if(a[i]?.$out){outIndex=i;i++}const rot=a[i]&&typeof a[i]==='object'&&'w' in a[i]?a[i]:null;if(rot||a[i]===null)i++;const b=boxSpheres(c,h,rot?{x:n(rot.x),y:n(rot.y),z:n(rot.z),w:n(rot.w,1)}:undefined);centres=b.centres;radius=b.radius}
-     else if(two){const o=vec(a[0]),s=vec(a[1]),horizontal=isEnum(a[2])?String(a[2].value)==='Horizontal':String(a[2])==='Horizontal';dir=vec(a[4]);radius=(horizontal?s.y:s.x)/2;const half=Math.max(0,(horizontal?s.x:s.y)/2-radius);centres=capsuleSpheres(horizontal?v3(o.x-half,o.y,0):v3(o.x,o.y-half,0),horizontal?v3(o.x+half,o.y,0):v3(o.x,o.y+half,0),radius);i=5}
+     else if(m==='BoxCast'&&two){const o=vec(a[0]),s=vec(a[1]);dir=vec(a[3]);boxShape={centre:v3(o.x,o.y,0),half:v3(Math.abs(s.x)/2,Math.abs(s.y)/2,0),q:{x:0,y:0,z:Math.sin(num(a[2])*deg/2),w:Math.cos(num(a[2])*deg/2)}};centres=[];radius=0;i=4}
+     else if(m==='BoxCast'){const c=vec(a[0]),h=vec(a[1]);dir=vec(a[2]);i=3;if(a[i]?.$out){outIndex=i;i++}const rot=a[i]&&typeof a[i]==='object'&&'w' in a[i]?a[i]:null;if(rot||a[i]===null)i++;boxShape={centre:c,half:v3(Math.abs(h.x),Math.abs(h.y),Math.abs(h.z)),q:rot?{x:n(rot.x),y:n(rot.y),z:n(rot.z),w:n(rot.w,1)}:undefined};centres=[];radius=0}
+     else if(two){const o=vec(a[0]),s=vec(a[1]),horizontal=isEnum(a[2])?String(a[2].value)==='Horizontal':String(a[2])==='Horizontal';dir=vec(a[4]);radius=(horizontal?s.y:s.x)/2;const half=Math.max(0,(horizontal?s.x:s.y)/2-radius);
+      // The capsule's axis, turned by the angle argument (degrees) around its origin.
+      const angle=num(a[3])*deg,ax=horizontal?Math.cos(angle):-Math.sin(angle),ay=horizontal?Math.sin(angle):Math.cos(angle);
+      centres=capsuleSpheres(v3(o.x-ax*half,o.y-ay*half,0),v3(o.x+ax*half,o.y+ay*half,0),radius);i=5}
      else{centres=capsuleSpheres(vec(a[0]),vec(a[1]),Math.max(1e-3,num(a[2])));radius=Math.max(0,num(a[2]));dir=vec(a[3]);i=4}
      if(m==='CapsuleCast'&&!two&&a[i]?.$out){outIndex=i;i++}
      const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1,d=normalize(two?v3(dir.x,dir.y,0):dir);
      const hits=[];
      for(const o of entities()){
       if(o===self()||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
-      const hit=castSpheres(centres,radius,d,Math.min(max,1e6),two?roundedBox2d(o,unity()):roundedBox3d(o));
+      const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
+      const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
       if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
      }
      hits.sort((p,q)=>p.distance-q.distance);

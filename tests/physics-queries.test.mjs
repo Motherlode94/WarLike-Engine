@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,boxSpheres} from '../js/core/physics-queries.js';
+import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from '../js/core/physics-queries.js';
 
 const near=(a,b,e=1e-6)=>Math.abs(a-b)<=e;
 const vec=(x,y,z)=>({x,y,z});
@@ -52,9 +52,30 @@ test('ledge and step detection: a downward ray finds the top of an obstacle and 
 });
 
 test('box casts: a box swept against a wall stops at its half depth',()=>{
- const {centres,radius}=boxSpheres(vec(0,1,0),vec(.5,.5,.5));
- const hit=castSpheres(centres,radius,vec(0,0,1),100,wall);
+ const hit=castBox(vec(0,1,0),vec(.5,.5,.5),undefined,vec(0,0,1),100,wall);
  assert.ok(near(hit.distance,4.4),'front face of the box reaches the wall: '+hit.distance);
+ assert.ok(near(hit.normal.x,0)&&near(hit.normal.y,0)&&near(hit.normal.z,-1),'wall normal');
+});
+
+test('box casts keep their corners and edges (no inscribed-sphere approximation)',()=>{
+ const I={x:0,y:0,z:0,w:1};
+ // A small box obstacle at (0.45, 0.45, 5): inside the swept volume of a unit cube moving +Z from the origin.
+ const small={center:vec(.45,.45,5),q:I,half:vec(.02,.02,.02),radius:0};
+ const hit=castBox(vec(0,0,0),vec(.5,.5,.5),I,vec(0,0,1),10,small);
+ assert.ok(hit&&near(hit.distance,4.48),'corner of the swept box touches it: '+hit?.distance);
+ assert.equal(castBox(vec(0,0,0),vec(.5,.5,.5),I,vec(0,0,1),10,{...small,center:vec(.6,.45,5)}),null,'just outside: missed');
+ // Rotated 45° about Y, the cube's edge leads: it reaches a wall sooner by (√2 − 1)·0.5.
+ const s=Math.sin(Math.PI/8),c=Math.cos(Math.PI/8),turned={x:0,y:s,z:0,w:c};
+ const edge=castBox(vec(0,1,0),vec(.5,.5,.5),turned,vec(0,0,1),100,wall);
+ assert.ok(near(edge.distance,4.9-Math.SQRT1_2,1e-6),'edge first: '+edge.distance);
+ // Against a sphere collider: exact (the sphere touches the box face).
+ const ball={center:vec(0,0,5),q:I,half:vec(0,0,0),radius:.5};
+ assert.ok(near(castBox(vec(0,0,0),vec(.5,.5,.5),I,vec(0,0,1),10,ball).distance,4));
+ // …and at a corner: the sphere touches the box's corner, later than its face would.
+ const off={...ball,center:vec(.8,.8,5)},corner=castBox(vec(0,0,0),vec(.5,.5,.5),I,vec(0,0,1),10,off);
+ assert.ok(corner&&near(corner.distance,4.5-Math.sqrt(.25-.18),1e-6),'corner contact: '+corner?.distance);
+ // Starting inside: distance 0.
+ assert.equal(castBox(vec(0,0,5),vec(.5,.5,.5),I,vec(0,0,1),10,ball).distance,0);
 });
 
 test('distance to colliders (overlap tests) and 2D rounded colliders',()=>{

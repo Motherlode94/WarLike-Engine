@@ -1,0 +1,32 @@
+name: Separate Game View Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  game-view-detached:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/game-view-detached.test.mjs tests/physics-queries.test.mjs tests/physics-queries-api.test.mjs
+      - name: Scene and Game at the same time (2D, 2.5D, 3D), Game controls, input isolation
+        run: node scripts/test-game-view-detached-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-view-detached-browser
+          path: .validation-tools/game-view-detached/
+          if-no-files-found: warn

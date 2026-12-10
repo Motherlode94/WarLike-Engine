@@ -191,3 +191,35 @@ public class GroupProbe : MonoBehaviour {
  assert.ok(Math.abs((units[1].x+32)/64-9)<.3);
  assert.equal(units[2].x,384);
 });
+
+
+test('screen point ray gives the actual clicked world position to a navigation agent',()=>{
+ const floor={id:9,name:'Ground',type:'object',layer:'Ground',x:-640,y:-640,w:1280,h:16,depth3d:1280,elevation3d:-.25,boxCollider:{enabled:true}};
+ const camera={id:8,name:'Camera',type:'object',x:0,y:0,w:32,h:32,sceneCamera3d:{enabled:true}};
+ const otherCamera={id:7,name:'Inactive camera',type:'object',x:0,y:0,w:32,h:32,sceneCamera3d:{enabled:false}};
+ const hero={id:1,name:'Unit',type:'object',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0,navMeshAgent:{...defaultNavMeshAgent(),stoppingDistance:.15},warScripts:[attach('ClickMove')]};
+ const s=scene([floor,otherCamera,camera,hero],{pointer:{screenX:600,screenY:150,screenWidth:800,screenHeight:600,pressed:new Set([1])},scripts:{ClickMove:`using UnityEngine;
+using UnityEngine.AI;
+public class ClickMove : MonoBehaviour {
+ public bool accepted; public Vector3 destination;
+ void Update(){
+  if(!Input.GetMouseButtonDown(1)) return;
+  Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+  if(Physics.Raycast(ray, out RaycastHit hit, 100f, LayerMask.GetMask("Ground"))){
+   destination = hit.point;
+   accepted = GetComponent<NavMeshAgent>().SetDestination(destination);
+  }
+ }
+}`}});
+ s.ctx.activeCamera3dId=8;
+ s.ctx.screenPointToRay3d=(id,x,y)=>{
+  assert.deepEqual([id,x,y],[8,600,450]);
+  return {origin:[4,10,3],direction:[0,-1,0]};
+ };
+ s.step(.02,1,true);
+ assert.equal(fields(hero).accepted,true);
+ assert.deepEqual(fields(hero).destination,{x:4,y:0,z:3});
+ s.ctx.pointer.pressed.clear();
+ s.step(.02,400,true);
+ assert.ok(Math.hypot((hero.x+32)/64-4,(hero.y+32)/64-3)<.3);
+});

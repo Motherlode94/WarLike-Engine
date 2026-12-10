@@ -89,6 +89,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Collision:{gameObject:GO,transform:T,collider:'Collider',rigidbody:'Rigidbody',relativeVelocity:V3,contactCount:I,impulse:V3},
  Collision2D:{gameObject:GO,transform:T,collider:'Collider2D',otherCollider:'Collider2D',rigidbody:'Rigidbody2D',relativeVelocity:V2,contactCount:I},
  ContactPoint:{point:V3,normal:V3,separation:F},ContactPoint2D:{point:V2,normal:V2,separation:F},
+ Ray:{origin:V3,direction:V3},
  RaycastHit:{point:V3,normal:V3,distance:F,collider:'Collider',transform:T,rigidbody:'Rigidbody',gameObject:GO},
  RaycastHit2D:{point:V2,normal:V2,distance:F,fraction:F,collider:'Collider2D',transform:T,rigidbody:'Rigidbody2D'},
  Scene:{name:S,buildIndex:I,isLoaded:B},
@@ -119,7 +120,7 @@ export const UNITY_METHODS=Object.freeze({
  AnimatorStateInfo:{IsName:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
- Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
+ Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
  Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
@@ -516,6 +517,7 @@ export function createUnityApi(env){
  /** @param {any} r @param {string} name */
  function getNative(r,name){
   const t=r.$native;
+  if(t==='Ray'){if(name==='origin'||name==='direction')return structuredClone(r[name]);throw Error('Ray n’a pas de membre '+name+'.')}
   if(t==='AnimatorStateInfo'){if(['normalizedTime','length','loop','speed'].includes(name))return r[name];throw Error('AnimatorStateInfo n’a pas de membre '+name+'.')}
   if(t==='Rect'){if(['x','y','width','height'].includes(name))return r[name];if(name==='xMin')return r.x;if(name==='yMin')return r.y;if(name==='xMax')return r.x+r.width;if(name==='yMax')return r.y+r.height;if(name==='center')return v2(r.x+r.width/2,r.y+r.height/2);if(name==='size')return v2(r.width,r.height);throw Error('Rect n’a pas de membre '+name+'.')}
   if(t==='Collision'||t==='Collision2D'||t==='RaycastHit'||t==='RaycastHit2D'||t==='ContactPoint'||t==='ContactPoint2D'||t==='Scene'){
@@ -721,6 +723,12 @@ export function createUnityApi(env){
    const legacyName=(t==='Animator'?'Animator.':t==='AudioSource'?'Audio.':'Particles.')+(t==='AudioSource'&&name==='Pause'?'Stop':t==='AudioSource'&&name==='UnPause'?'Play':name);
    return env.scripts.legacy(o,legacyName,args)}
   if(t==='Camera'){
+   if(name==='ScreenPointToRay'){
+    const p=vec(args[0]);
+    const ray=env.ctx?.screenPointToRay3d?.(o.id,p.x,p.y);
+    if(!three()||!ray)throw Error('ScreenPointToRay : caméra de jeu 3D active et image rendue requises.');
+    return {$native:'Ray',origin:v3(.../** @type {[number,number,number]} */(ray.origin)),direction:v3(.../** @type {[number,number,number]} */(ray.direction))};
+   }
    if(name==='ScreenToWorldPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('ScreenToWorldPoint : caméra 2D seulement.');const x=(p.x-cam.x)/cam.zoom,y=(cam.height-p.y-cam.y)/cam.zoom;return unity()?v3(x/64,-y/64,0):v3(x/64,y/64,0)}
    if(name==='WorldToScreenPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('WorldToScreenPoint : caméra 2D seulement.');const x=p.x*64,y=(unity()?-p.y:p.y)*64;return v3(x*cam.zoom+cam.x,cam.height-(y*cam.zoom+cam.y),0)}
   }
@@ -746,7 +754,7 @@ export function createUnityApi(env){
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
    case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');break}
    case 'Screen':{const c=env.ctx?.camera2d;if(member==='width')return Math.round(n(c?.width,globalThis.innerWidth||1280));if(member==='height')return Math.round(n(c?.height,globalThis.innerHeight||720));break}
-   case 'Camera':if(member==='main'){const cam=entities().find(o=>three()?o.sceneCamera3d:o.camera2d)||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
+   case 'Camera':if(member==='main'){const cam=(three()&&env.ctx?.activeCamera3dId!==undefined?byId(env.ctx.activeCamera3dId):entities().find(o=>three()?o.sceneCamera3d:o.camera2d))||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
    case 'SceneManager':if(member==='sceneCount')return 1;break;
   }
   return fail(name);

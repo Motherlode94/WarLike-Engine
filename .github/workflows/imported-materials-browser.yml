@@ -1,12 +1,15 @@
 name: Imported GLB Materials Browser Certification
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   imported-materials:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +20,7 @@ jobs:
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
       - name: Material parser, texture packaging and export regressions
+        if: github.event_name == 'workflow_dispatch'
         run: node --test tests/gltf-material-maps.test.mjs tests/glb-package-hardening.test.mjs tests/glb-shared-textures.test.mjs tests/model-material-colors.test.mjs tests/render-3d-materials.test.mjs tests/imported-assets-export.test.mjs tests/ci-generated-files.test.mjs
       - name: Import nine material variants, render, reopen and play the offline export
         run: node scripts/test-imported-materials-browser.mjs

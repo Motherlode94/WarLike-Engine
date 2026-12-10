@@ -79,7 +79,6 @@ export class IsolatedWebScripts{
   for(const [entityIndex,e] of ctx.entities.entries())for(const c of e.webScripts||[])if(c.enabled!==false&&e.enabled!==false){entries.push({entity:e,component:c,entityIndex,source:records(c,ctx.project)})}
   if(!entries.length)return;
   for(const e of entries)if(typeof e.source!=='string'||e.source.length>1024*1024)throw Error('Script limité à 1 Mo.');
-  if(entries.length>64)throw Error('64 composants JS/TS actifs maximum.');
   await authorizeScripts(scriptSourcesToAuthorize(ctx,entries,records));
   if(generation!==this.generation)return;
   this.entries=entries;this.iframe=document.createElement('iframe');this.iframe.hidden=true;this.iframe.sandbox='allow-scripts';this.iframe.title='Scripts du jeu isolés';

@@ -47,11 +47,15 @@ test('Script drops reuse canonical bindings, isolate instances and ignore duplic
  attachProjectScript(project,b,'s1');assert.deepEqual(b.warScripts[0].values,{});
  assert.deepEqual(project,before);
 });
-test('Missing sources, unsupported languages and full script arrays reject without mutation',()=>{
+test('Missing sources and unsupported languages reject without mutation; ninth script attaches',()=>{
  const project={scripts:[script('Test.py'),script('Test.js','js')]};
  const a=object(1);a.webScripts=Array.from({length:8},(_,i)=>({scriptId:String(i)}));const before=structuredClone(a);
- for(const id of ['absent','s1','js'])assert.throws(()=>attachProjectScript(project,a,id));
+ for(const id of ['absent','s1'])assert.throws(()=>attachProjectScript(project,a,id));
  assert.deepEqual(a,before);
+ assert.equal(attachProjectScript(project,a,'js'),true);
+ assert.equal(a.webScripts.length,9);
+ assert.deepEqual(a.webScripts.slice(0,8),before.webScripts);
+ assert.equal(a.webScripts[8].scriptId,'js');
 });
 test('Replacing a different C# component requires confirmation and never reuses its instance values',()=>{
  const project={scripts:[script('Test.cs')]},a=object(1);a.csharpScript={scriptId:'old',source:'old',values:{privateValue:42}};

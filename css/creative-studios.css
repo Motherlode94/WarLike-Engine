@@ -76,3 +76,36 @@
 #animationDockContent:not([hidden]){flex:1;min-height:0;overflow:auto;padding:5px}#animationDockContent[hidden]{display:none!important}#animationDockContent .warlike-animation-studio{position:static;inset:auto;width:100%;height:auto;max-height:none;min-width:0;box-sizing:border-box;box-shadow:none;border:0;transform:none;overflow:visible}#animationDockContent .warlike-animation-studio[hidden]{display:none!important}
 
 .wb2d-tile[aria-pressed=true]{outline:2px solid #6589bd;outline-offset:-2px}.wb2d-tile[data-atlas] span{image-rendering:pixelated}.wb2d-tile:focus-visible{outline:2px solid currentColor}
+
+
+/* Animator editing workspace: graph first; tools stay in a compact side pane. */
+#animatorGraphStudio .creative-body:has(.animator-workbench){display:flex;flex-direction:column;overflow:hidden;padding:7px;gap:4px}
+#animatorGraphStudio .creative-owner{margin:0;flex:none}
+#animatorGraphStudio .animator-primary-toolbar{padding:0 0 4px;gap:5px;flex:none}
+#animatorGraphStudio .animator-workbench{display:grid;grid-template-columns:minmax(145px,205px) minmax(0,1fr) minmax(210px,275px);gap:4px;flex:1;min-height:0;overflow:hidden}
+#animatorGraphStudio .animator-sidebar,#animatorGraphStudio .creative-details{min-width:0;min-height:0;max-height:none;overflow:auto;background:var(--wl-theme-panel,#282b30);border:1px solid var(--wl-theme-border,#536070)}
+#animatorGraphStudio .animator-sidebar{padding:5px}
+#animatorGraphStudio .animator-sidebar-tabs{display:flex;gap:2px;position:sticky;top:0;z-index:2;background:var(--wl-theme-panel,#282b30);padding-bottom:4px}
+#animatorGraphStudio .animator-sidebar-tabs button{min-width:0;flex:1;padding:3px!important;font-size:11px!important}
+#animatorGraphStudio .animator-sidebar-tabs button[aria-pressed=true]{border-bottom:2px solid var(--wl-theme-accent,#659bab)!important;font-weight:700!important}
+#animatorGraphStudio .animator-sidebar [hidden]{display:none!important}
+#animatorGraphStudio .animator-sidebar .animator-parameters{padding:3px;max-height:none;border:0;overflow:visible}
+#animatorGraphStudio .animator-sidebar .creative-card{padding:5px;min-width:0}
+#animatorGraphStudio .animator-sidebar .creative-field{display:block}
+#animatorGraphStudio .animator-sidebar input:not([type=checkbox]),#animatorGraphStudio .animator-sidebar select{max-width:100%;width:100%;min-width:0}
+#animatorGraphStudio .animator-sidebar .animation-model-library{background:var(--wl-theme-panel,#282b30);color:var(--wl-theme-text,#e8eef5);padding:4px;border-color:var(--wl-theme-border,#536070)}
+#animatorGraphStudio .animator-sidebar .animation-model-clip-list{grid-template-columns:minmax(0,1fr)}
+#animatorGraphStudio .animator-sidebar .animation-model-clip{flex-direction:column;align-items:stretch;background:var(--wl-theme-bg,#202329);color:var(--wl-theme-text,#e8eef5)}
+#animatorGraphStudio .animator-sidebar .animation-model-clip small{color:inherit;opacity:.75}
+#animatorGraphStudio .animator-sidebar .animation-model-library [role=status]{color:inherit}
+#animatorGraphStudio .animator-board{height:100%;min-height:0;max-height:none;box-sizing:border-box}
+#animatorGraphStudio .animator-any,#animatorGraphStudio .animator-entry{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:190px;height:92px;border-radius:4px;font-weight:600;pointer-events:auto}
+#animatorGraphStudio .animator-any{cursor:pointer;background:#25546a;color:#fff;border:1px solid #68a9c5}
+#animatorGraphStudio .animator-entry{background:#275d44;color:#fff;border:1px solid #78bc90}
+#animatorGraphStudio .animator-wires path[data-animator-transition]{pointer-events:stroke;cursor:pointer;stroke:#b1becd;stroke-width:3}
+#animatorGraphStudio .animator-wires path[data-animator-transition]:hover,#animatorGraphStudio .animator-wires path.selected-transition{stroke:#68aaff;stroke-width:5;opacity:1}
+#animatorGraphStudio .animator-wires .animator-entry-wire{stroke:#e5b263;opacity:1}
+#animatorGraphStudio .animator-context-menu{position:absolute;z-index:10;min-width:180px;padding:4px;display:grid;gap:2px;background:var(--wl-theme-panel,#282b30);border:1px solid var(--wl-theme-border,#536070);box-shadow:0 4px 14px #0006}
+#animatorGraphStudio .animator-context-menu button{text-align:left}
+#animatorGraphStudio #animatorLiveStatus{flex:none;padding:3px 6px;margin:0;font-size:11px}
+@media(max-width:700px){#animatorGraphStudio .creative-body:has(.animator-workbench){overflow:auto}#animatorGraphStudio .animator-workbench{grid-template-columns:minmax(0,1fr);overflow:visible;flex:none}#animatorGraphStudio .animator-board{min-height:280px;height:40vh}#animatorGraphStudio .animator-sidebar,#animatorGraphStudio .creative-details{max-height:240px}}

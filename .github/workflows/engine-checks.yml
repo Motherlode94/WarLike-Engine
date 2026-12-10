@@ -25,7 +25,7 @@ jobs:
       - run: npm run typecheck
 
   dotnet:
-    # Bubblewrap sandbox: Ubuntu 24.04 AppArmor blocks unprivileged user namespaces (see engine-integrity.yml).
+    # Bubblewrap sandbox: see .github/actions/setup-native (22.04 + Bubblewrap 0.13.1 built from source).
     runs-on: ubuntu-22.04
     timeout-minutes: 12
     steps:
@@ -42,8 +42,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install native OS isolation tools
-        run: sudo apt-get update && sudo apt-get install -y bubblewrap util-linux
+      - name: Native OS isolation (Bubblewrap 0.13.1, shared action)
+        uses: ./.github/actions/setup-native
       - name: Verify the real local .NET bridge API
         run: node --test tests/csharp-bridge-live.mjs
         env:

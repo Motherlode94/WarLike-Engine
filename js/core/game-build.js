@@ -125,7 +125,7 @@ export async function exportGamePackage(input,{fetcher=fetch,onProgress=()=>{}}=
  data.hasEnvironmentHdri=!!hdri;
  const get=async path=>{const response=await fetcher(new URL(path,base));if(!response.ok)throw Error('Ressource indisponible : '+path);return response};
  const manifest=await (await get('runtime-files.json')).json();
- if(!Array.isArray(manifest.files)||manifest.files.length>25000||manifest.files.some(p=>typeof p!=='string'||!/^[-A-Za-z0-9._/]+$/.test(p)||p.startsWith('/')||p.includes('..')))throw Error('Manifest du runtime invalide.');
+ if(!Array.isArray(manifest.files)||manifest.files.length>25000||manifest.files.some(p=>typeof p!=='string'||!/^[-A-Za-z0-9._/ ()]+$/.test(p)||p.startsWith('/')||p.includes('..')||p.split('/').some(segment=>!segment||segment==='.'||segment.trim()!==segment)))throw Error('Manifest du runtime invalide.');
  const referenced=gameRuntimeModels(data);
  const models=referenced.filter(asset=>asset.file);
  const remote=referenced.filter(asset=>!asset.file&&/^https:\/\//i.test(asset.url||''));

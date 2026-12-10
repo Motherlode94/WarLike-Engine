@@ -63,7 +63,7 @@ try{
  await page.screenshot({path:path.join(out,'editor-real-glb.png')});
  report.checks.push('Real source and target GLB imported; Inspector-compatible rig assigned');
  await page.getByRole('button',{name:'Actions : Mesh Renderer · Matériau',exact:true}).click();
- const modelSettings=page.getByRole('button',{name:'Modèle · Rig / Import…',exact:true});
+ const modelSettings=page.getByRole('menuitem',{name:'Modèle · Rig / Import…',exact:true});
  await modelSettings.waitFor({state:'visible'});
  await modelSettings.click();
  await page.locator('#modelRigImportWindow').waitFor({state:'visible'});

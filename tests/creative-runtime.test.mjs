@@ -103,3 +103,24 @@ test('AN.23 Blueprint and WarNode shared runtime applies authored grip actions',
  resetSequences();updateSequences(.05,{playing:true,entities:[o],player:o,mode:'3d',keys:new Set()});
  const g=o.animationRig.ik[0];assert.equal(g.enabled,true);assert.deepEqual(g.target,[.25,.5,.75]);assert.deepEqual(g.gripRotation,[10,20,30]);assert.equal(g.weight,.5);assert.equal(g.rotationWeight,.75);
 });
+
+
+test('explicit empty Motion and typed movement parameters select clips without idle fallback',()=>{
+ const graph={enabled:true,entry:'rest',states:[
+  {id:'rest',name:'Idle',clip:'',motionNone:true,duration:1},
+  {id:'move',name:'Movement',clip:'WheelSpinPreview',speedParameter:'Speed',duration:1}
+ ],parameters:[{name:'Speed',type:'float',default:0},{name:'Moving',type:'bool',default:false}],layers:[],transitions:[
+  {from:'rest',to:'move',conditions:[{parameter:'Moving',operator:'==',value:true}],blend:0},
+  {from:'move',to:'rest',conditions:[{parameter:'Moving',operator:'==',value:false}],blend:.2}
+ ]};
+ const o={x:0,y:0,animatorGraph:graph},clips=[{name:'Idle',duration:1,channels:[]},{name:'WheelSpinPreview',duration:1,channels:[]}];
+ assert.deepEqual(inspectAnimatorGraph(graph),[]);
+ let f=stepAnimator(o,.1);assert.equal(f.stateId,'rest');
+ assert.deepEqual(animatorPoseOptions(f,clips).samples.map(s=>[s.clip,s.rest]),[[null,true]]);
+ assert.equal(setAnimatorParameter(o,'Speed',2),true);assert.equal(setAnimatorParameter(o,'Moving',true),true);
+ f=stepAnimator(o,.1);assert.equal(f.stateId,'move');assert.ok(Math.abs(f.time-.2)<1e-8);
+ assert.equal(animatorPoseOptions(f,clips).samples[0].clip.name,'WheelSpinPreview');
+ setAnimatorParameter(o,'Moving',false);f=stepAnimator(o,.1);assert.equal(f.stateId,'rest');
+ const options=animatorPoseOptions(f,clips);assert.equal(options.samples[0].rest,true);assert.equal(options.previous.samples[0].clip.name,'WheelSpinPreview');assert.equal(f.blend,.5);
+ assert.ok(inspectAnimatorGraph({...graph,states:[{...graph.states[0],motionNone:false},graph.states[1]]}).length);
+});

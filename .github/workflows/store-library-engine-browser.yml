@@ -1,9 +1,12 @@
 name: Store Library Engine — Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   store-library-engine:
     runs-on: ubuntu-24.04

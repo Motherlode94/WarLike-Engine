@@ -1,6 +1,5 @@
 name: WarLike TypeScript Checks
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
   workflow_dispatch:
 jobs:
   typecheck:

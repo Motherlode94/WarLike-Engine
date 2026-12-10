@@ -1,9 +1,12 @@
 name: Project Animator Assets Drag and Drop
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   project-animator-assets:
     runs-on: ubuntu-24.04
@@ -17,6 +20,7 @@ jobs:
       - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
       - run: bash .github/scripts/install-chromium.sh
       - name: Native assets, isolation and drag contract
+        if: github.event_name == 'workflow_dispatch'
         run: node --test tests/project-animator-assets.test.mjs tests/animator-controller-assets.test.mjs tests/animator-controller-explicit-sync.test.mjs tests/editor-create-catalog.test.mjs
       - name: Playwright editor create, drag, reopen and export
         run: node scripts/test-project-animator-assets-browser.mjs

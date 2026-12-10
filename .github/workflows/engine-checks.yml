@@ -1,9 +1,12 @@
 name: WarLike engine checks
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -19,9 +22,6 @@ jobs:
         run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Refresh runtime file manifest
         run: node scripts/build-runtime-manifest.mjs
-      - run: npm test
-      - run: npm run typecheck
-
   dotnet:
     # Bubblewrap sandbox: see .github/actions/setup-native (22.04 + Bubblewrap 0.13.1 built from source).
     runs-on: ubuntu-22.04

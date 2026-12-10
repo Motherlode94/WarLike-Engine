@@ -1,7 +1,9 @@
 name: Authored scene without phantom player
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
-  workflow_dispatch:
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
@@ -14,7 +16,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/play-edit-isolation.test.mjs tests/model-authoring-contract.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/play-edit-isolation.test.mjs tests/model-authoring-contract.test.mjs
       - run: node scripts/test-authored-play-scene-browser.mjs
       - run: node scripts/test-unconfigured-models-browser.mjs
       - uses: actions/upload-artifact@v4

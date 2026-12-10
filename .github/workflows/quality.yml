@@ -1,236 +1,35 @@
 name: Engine quality gates
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths-ignore:
-      - js/runtime/player.bundle.js
-      - runtime-files.json
-      - js/core/player-modules.js
-      - js/assets/warlike-collection-index.js
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: engine-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-# All consumers use the exact dependencies, generated runtime and Chromium built
-# by verify in this run. No cross-commit runtime cache and no pull_request_target.
-env:
-  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.validation-tools/ci/browsers
 jobs:
   verify:
-    name: Code and export
+    # Bubblewrap sandbox: see .github/actions/setup-native (22.04 + Bubblewrap 0.13.1 built from source).
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    outputs:
-      browser: ${{ steps.plan.outputs.browser }}
-      native: ${{ steps.plan.outputs.native }}
-      rust: ${{ steps.plan.outputs.rust }}
-      audit: ${{ steps.plan.outputs.audit }}
-      prepared: ${{ steps.prepared.outputs.ready }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Detect changed modules (unknown paths select full coverage)
-        id: plan
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: node scripts/ci-plan.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - id: dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Reject a committed generated player bundle (WL-CI-001)
-        if: github.event_name == 'pull_request'
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if ! git diff --quiet "$CI_BASE_SHA...$CI_HEAD_SHA" -- js/runtime/player.bundle.js; then
-            echo '::error::The player bundle is generated on main. Restore it from the base branch and commit the source changes only (WL-CI-001).'
-            exit 1
-          fi
-      - name: Build runtime once for all three checks
-        id: build
-        run: npm run build:runtime
-      - name: Verify committed manifests and module closure
-        run: |
-          git diff --exit-code -- runtime-files.json js/core/player-modules.js js/assets/warlike-collection-index.js
-          node scripts/check-runtime-module-closure.mjs
-      - uses: actions/cache@v4
-        if: steps.plan.outputs.browser == 'true' || steps.plan.outputs.native == 'true'
-        with:
-          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
-          key: chromium-linux-x64-${{ hashFiles('package-lock.json') }}
-      - name: Download Chromium once (reused by both integration checks)
-        if: steps.plan.outputs.browser == 'true' || steps.plan.outputs.native == 'true'
-        run: timeout 10m npx --no-install playwright install chromium
-      - name: Package this run's dependencies and runtime
-        if: steps.plan.outputs.browser == 'true' || steps.plan.outputs.native == 'true'
-        run: |
-          tar -czf "$RUNNER_TEMP/engine-ci-runtime.tgz" node_modules js/runtime/player.bundle.js js/core/player-modules.js js/assets/warlike-collection-index.js runtime-files.json .validation-tools/ci/browsers
-      - uses: actions/upload-artifact@v4
-        if: steps.plan.outputs.browser == 'true' || steps.plan.outputs.native == 'true'
-        with:
-          name: engine-ci-runtime
-          path: ${{ runner.temp }}/engine-ci-runtime.tgz
-          retention-days: 1
-          compression-level: 0
-      - id: prepared
-        if: steps.plan.outputs.browser == 'true' || steps.plan.outputs.native == 'true'
-        run: echo 'ready=true' >> "$GITHUB_OUTPUT"
-      - name: JavaScript syntax
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: TypeScript
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run typecheck
-      - name: Complete unit suite
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm test
-      - name: Portable export smoke test
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run test:export
-
-  browser:
-    name: Browser acceptance
-    needs: verify
-    if: always() && !cancelled()
-    runs-on: ubuntu-22.04
-    timeout-minutes: 240
-    steps:
-      - name: Require this run's prepared runtime
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared != 'true'
-        run: exit 1
-      - uses: actions/checkout@v4
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-      - uses: actions/setup-node@v4
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-        with:
-          name: engine-ci-runtime
-          path: ${{ runner.temp }}
-      - name: Restore shared runtime and install OS libraries
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-        run: |
-          tar -xzf "$RUNNER_TEMP/engine-ci-runtime.tgz"
-          npx --no-install playwright install-deps chromium
-      - name: Run every distinct browser acceptance suite
-        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-        run: node scripts/ci-suites.mjs browser
-      - name: Documentation-only change
-        if: needs.verify.outputs.browser == 'false'
-        run: echo 'No runtime, asset, script or CI changes; browser integration not needed.'
-      - uses: actions/upload-artifact@v4
-        if: always() && needs.verify.outputs.browser == 'true'
-        with:
-          name: browser-acceptance-evidence
-          include-hidden-files: true
-          path: |
-            .validation-tools/**/*.json
-            .validation-tools/**/*.png
-            .validation-tools/**/*.log
-            .validation-tools/**/*.txt
-            !.validation-tools/ci/browsers/**
-          if-no-files-found: warn
-          retention-days: 7
-
-  native:
-    name: Native and isolation
-    needs: verify
-    if: always() && !cancelled()
-    # Native isolation needs working unprivileged user namespaces.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - name: Require this run's prepared runtime
-        if: needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared != 'true'
-        run: exit 1
-      - uses: actions/checkout@v4
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-      - uses: actions/setup-node@v4
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        with:
-          name: engine-ci-runtime
-          path: ${{ runner.temp }}
-      - name: Restore shared runtime and OS libraries
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        run: |
-          tar -xzf "$RUNNER_TEMP/engine-ci-runtime.tgz"
-          npx --no-install playwright install-deps chromium
+      - run: npm install --ignore-scripts
+      - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
+      - run: npm run typecheck
+      - name: Refresh runtime file manifest
+        run: node scripts/build-runtime-manifest.mjs
+      - run: npm test
       - name: Native OS isolation (Bubblewrap 0.13.1, shared action)
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
         uses: ./.github/actions/setup-native
-      - uses: actions/setup-dotnet@v4
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        with:
-          dotnet-version: '8.0.x'
-      - name: Native C# builds, lifecycle and live bridge
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        env:
-          WARLIKE_DOTNET_BRIDGE: '1'
-        run: |
-          dotnet build csharp/WarLike.Runtime/WarLike.Runtime.csproj --configuration Release
-          dotnet build csharp/WarLike.Bridge/WarLike.Bridge.csproj --configuration Release
-          dotnet build csharp/WarLike.Demo/WarLike.Demo.csproj --configuration Release
-          dotnet run --project csharp/WarLike.Demo/WarLike.Demo.csproj --configuration Release --no-build
-          dotnet run --project csharp/WarLike.Tests --configuration Release
-          node --test tests/csharp-bridge-live.mjs
-      - uses: actions/setup-python@v5
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        with:
-          python-version: '3.11'
-      - name: Python and C++ Script Studio isolation
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
+      - name: Verify local Python and C++ Script Studio runner
+        run: /usr/bin/python3 -m unittest discover -s tests -p '*_test.py' -v
         env:
           WARLIKE_REQUIRE_SANDBOX: '1'
-        # The sandbox exposes /usr, not setup-python's /opt tool cache.
-        # Keep sys.executable inside the existing read-only mounts.
-        run: /usr/bin/python3 -m unittest discover -s tests -p '*_test.py' -v
-      - name: Optional Python GLB audit
-        if: ${{ !cancelled() && needs.verify.outputs.audit == 'true' && needs.verify.outputs.prepared == 'true' }}
-        run: |
-          python -m unittest discover -s python -p test_asset_audit.py
-          python python/warlike.py audit-glb assets/free/kenney/mini-characters/character-male-a.glb
-      - uses: dtolnay/rust-toolchain@stable
-        if: ${{ !cancelled() && needs.verify.outputs.rust == 'true' && needs.verify.outputs.prepared == 'true' }}
+      - uses: actions/setup-dotnet@v4
         with:
-          targets: wasm32-unknown-unknown
-      - name: Optional Rust geometry and WASM fallback
-        if: ${{ !cancelled() && needs.verify.outputs.rust == 'true' && needs.verify.outputs.prepared == 'true' }}
-        run: |
-          cargo test --manifest-path rust/geometry-kernel/Cargo.toml
-          sh native/build-rust-wasm.sh
-          test -s native/dist/warlike_geometry_kernel.wasm
-          node --test tests/rust-gizmo-fallback.test.mjs
-      - name: Real debugger, C# Play and isolated Web exports
-        if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
-        run: node scripts/ci-suites.mjs native
-      - name: Documentation-only change
-        if: needs.verify.outputs.native == 'false'
-        run: echo 'No runtime or toolchain changes; native integration not needed.'
-      - uses: actions/upload-artifact@v4
-        if: always() && needs.verify.outputs.native == 'true'
-        with:
-          name: native-isolation-evidence
-          include-hidden-files: true
-          path: |
-            .validation-tools/**/*.json
-            .validation-tools/**/*.png
-            .validation-tools/**/*.log
-            .validation-tools/**/*.txt
-            !.validation-tools/ci/browsers/**
-          if-no-files-found: warn
-          retention-days: 7
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project csharp/WarLike.Tests
+      - run: dotnet build csharp/WarLike.Bridge

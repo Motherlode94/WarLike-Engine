@@ -1,8 +1,21 @@
 name: WarLike optional toolchain checks
 
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
+    paths:
+      - 'python/asset_audit.py'
+      - 'python/test_asset_audit.py'
+      - 'python/warlike.py'
+      - 'rust/geometry-kernel/**'
+      - 'native/build-rust-wasm.sh'
+      - 'js/core/rust-gizmo-acceleration.js'
+      - 'tests/rust-gizmo-fallback.test.mjs'
+      - '.github/workflows/optional-toolchain.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   python-glb-audit:
     runs-on: ubuntu-24.04

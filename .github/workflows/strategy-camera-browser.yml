@@ -1,9 +1,12 @@
 name: Strategy Camera Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   strategy-camera:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/strategy-camera.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/strategy-camera.test.mjs
       - name: Isometric / strategy cameras 3D and 2D, Play and export
         run: node scripts/test-strategy-camera-browser.mjs
       - name: Upload screenshots and report

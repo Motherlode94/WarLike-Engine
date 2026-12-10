@@ -1,9 +1,12 @@
 name: Web Diagnostics Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   web-diagnostics:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/web-script-diagnostics.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/web-script-diagnostics.test.mjs
       - name: Play refused → every blocking problem in the Console, linked to its object; export panel problems linked
         run: node scripts/test-web-diagnostics-browser.mjs
       - name: Upload screenshots and report

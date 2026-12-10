@@ -1,9 +1,12 @@
 name: Export Catalog Reduction Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   export-catalogs:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/export-catalog-reduction.test.mjs tests/p0-export-entry-resolution.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/export-catalog-reduction.test.mjs tests/p0-export-entry-resolution.test.mjs
       - name: 2D and 3D exports keep only the sprites and models they use, played in the browser
         run: node scripts/test-export-catalogs-browser.mjs
       - name: Upload screenshots and report

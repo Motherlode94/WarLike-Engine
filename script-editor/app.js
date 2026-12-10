@@ -314,7 +314,6 @@ const csharpToken=document.createElement('input');csharpToken.id='csharpSessionT
 
 const closeWvcBridge=setupWvcBridge({
  importSource(item){
-  if(docs.size>=64)throw Error('Script Studio limite ce projet à 64 scripts.');
   const existing=[...docs.values()].find(doc=>doc.name===item.name&&doc.text===item.source);
   if(existing){activate(existing.id);status('Fichier déjà présent : '+item.name);return}
   // Never replace a dirty or linked document: create a unique new import.

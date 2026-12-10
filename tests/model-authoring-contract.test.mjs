@@ -25,3 +25,9 @@ test('raw prefabs keep their absence of gameplay after JSON scene import',async(
  const data=JSON.stringify({entities:state.entities});await importScene({text:async()=>data});
  for(const model of state.entities)for(const key of behaviorKeys)assert.equal(model[key],undefined,model.assetId+' '+key);
 });
+
+test('scene JSON import preserves all script components, references, values and enabled flags',async()=>{
+ const {importScene}=await import('../js/core/scene.js');const backup={...state};
+ try{state.playing=false;const actor={id:1,name:'Script scale',type:'object',x:0,y:0,w:32,h:32,color:'#ffffff',warScripts:Array.from({length:9},(_,i)=>({scriptId:'w'+i,name:'War'+i+'.wls',source:'Update(){}',enabled:i!==8,values:{score:i}})),webScripts:Array.from({length:70},(_,i)=>({scriptId:'j'+i,name:'JS'+i+'.js',language:'javascript',source:'export function Update(){}',enabled:i%2===0,values:{score:i}}))};actor.scripts=[...actor.warScripts,...actor.webScripts].map(c=>c.scriptId);
+ await importScene({text:async()=>JSON.stringify({entities:[actor]})});const actual=state.entities[0];for(const k of ['warScripts','webScripts','scripts'])assert.deepEqual(actual[k],actor[k]);}finally{Object.assign(state,backup)}
+});

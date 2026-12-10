@@ -6,9 +6,9 @@ import {tagsOf,cleanTag,MAX_TAGS_PER_OBJECT} from './object-tags.js';
 
 const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','lightIntensity','enabled','visible','lightEnabled'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
-export function boundedScriptData(value,limit=65536){
+export function boundedScriptData(value,limit=65536,{maxNodes=8192,maxKeys=2048}={}){
  let count=0;const seen=new Set();
- function visit(v,depth){if(++count>8192||depth>10)throw Error('Données JS/TS trop complexes.');if(v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e8||typeof v==='string'&&v.length<=4096)return;if(!v||typeof v!=='object'||seen.has(v)||Object.keys(v).length>2048)throw Error('Données JS/TS invalides.');seen.add(v);for(const [k,item] of Object.entries(v)){if(forbidden.has(k))throw Error('Champ JS/TS réservé.');visit(item,depth+1)}seen.delete(v)}
+ function visit(v,depth){if(++count>maxNodes||depth>10)throw Error('Données JS/TS trop complexes.');if(v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e8||typeof v==='string'&&v.length<=4096)return;if(!v||typeof v!=='object'||seen.has(v)||Object.keys(v).length>maxKeys)throw Error('Données JS/TS invalides.');seen.add(v);for(const [k,item] of Object.entries(v)){if(forbidden.has(k))throw Error('Champ JS/TS réservé.');visit(item,depth+1)}seen.delete(v)}
  visit(value,0);if(JSON.stringify(value).length>limit)throw Error('Données JS/TS trop volumineuses.');return value;
 }
 // Deliberately excludes asset blobs, project settings, credentials and source records.
@@ -19,7 +19,7 @@ function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,
  if(e.socket2d&&typeof e.socket2d==='object')value.socket2d={enabled:e.socket2d.enabled!==false,targetId:Number.isSafeInteger(e.socket2d.targetId)?e.socket2d.targetId:null};return value}
 export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
- boundedScriptData(reply,256*1024);const seen=new Set();
+ boundedScriptData(reply,Math.max(256*1024,entries.length*512),{maxNodes:8192+entries.length*16,maxKeys:Math.max(2048,entries.length)});const seen=new Set();
  for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean'||s.active!==undefined&&typeof s.active!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
  const calls=new Set(['Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Particles.Play','Particles.Stop','Particles.Emit','Tags.Add','Tags.Remove','Tags.SetActive','Materials.SetColor','Materials.Clear','Materials.ApplyPalette','Socket.Attach','Socket.Detach']);
  for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>(c.name==='Socket.Attach'?4:3))throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
@@ -44,27 +44,27 @@ export function scriptSourcesToAuthorize(ctx,entries,records){
 function sandboxDocumentMain(){
  addEventListener('message',event=>{
   if(event.source!==parent||!event.ports[0])return;
-  const port=event.ports[0],worker=new Worker(URL.createObjectURL(new Blob([event.data],{type:'text/javascript'})));let expected=null,ready=false;
+  const port=event.ports[0],worker=new Worker(URL.createObjectURL(new Blob([event.data],{type:'text/javascript'})));let expected=null,ready=false,entryCount=0;
   const fail=()=>{worker.terminate();port.postMessage({fatal:'Message du Worker hors limites.'})};
   worker.onmessage=event=>{
    const data=event.data;if(data?.ready===true&&!ready){ready=true;port.postMessage({ready:true});return}
    if(expected===null||data?.id!==expected)return;
    // Bound the data BEFORE forwarding it across the editor boundary. Walk
    // incrementally; do not stringify an unbounded user-generated object.
-   let count=0,total=0;
+   let count=0,total=0;const maxNodes=8192+entryCount*16,maxBytes=Math.max(262144,entryCount*512),maxKeys=Math.max(2048,entryCount);
    function valid(value,depth=0){
-    if(++count>8192||depth>10)return false;
-    if(typeof value==='string'){total+=value.length+2;return value.length<=4096&&total<=262144}
-    if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)){total+=24;return total<=262144}
-    if(!value||typeof value!=='object'||Array.isArray(value)&&value.length>2048||!Array.isArray(value)&&Object.getPrototypeOf(value)!==Object.prototype)return false;
-    const keys=Object.keys(value);if(keys.length>2048)return false;
-    for(const key of keys){total+=key.length+4;if(total>262144||['__proto__','constructor','prototype'].includes(key)||!valid(value[key],depth+1))return false}return true;
+    if(++count>maxNodes||depth>10)return false;
+    if(typeof value==='string'){total+=value.length+2;return value.length<=4096&&total<=maxBytes}
+    if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)){total+=24;return total<=maxBytes}
+    if(!value||typeof value!=='object'||Array.isArray(value)&&value.length>maxKeys||!Array.isArray(value)&&Object.getPrototypeOf(value)!==Object.prototype)return false;
+    const keys=Object.keys(value);if(keys.length>maxKeys)return false;
+    for(const key of keys){total+=key.length+4;if(total>maxBytes||['__proto__','constructor','prototype'].includes(key)||!valid(value[key],depth+1))return false}return true;
    }
-   if(!valid(data)||JSON.stringify(data).length>262144){fail();return}
+   if(!valid(data)||JSON.stringify(data).length>maxBytes){fail();return}
    expected=null;port.postMessage(data);
   };
   worker.onerror=fail;
-  port.onmessage=event=>{if(event.data.terminate){worker.terminate();port.close()}else{expected=event.data.id;worker.postMessage(event.data)}};port.start();
+  port.onmessage=event=>{if(event.data.terminate){worker.terminate();port.close()}else{expected=event.data.id;if(event.data.type==='prepare')entryCount=Array.isArray(event.data.payload?.scripts)?event.data.payload.scripts.length:0;worker.postMessage(event.data)}};port.start();
  },{once:true});
 }
 const bootstrap='('+sandboxDocumentMain.toString()+')()';

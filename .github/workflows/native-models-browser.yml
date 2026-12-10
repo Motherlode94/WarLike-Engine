@@ -1,12 +1,15 @@
 name: Native 3D Models Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   native-models:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/native-models-3d.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/native-models-3d.test.mjs
       - name: Every native model drawn as a polygon mesh with its colours; scene data unchanged
         run: node scripts/test-native-models-browser.mjs
       - name: Upload screenshots and report

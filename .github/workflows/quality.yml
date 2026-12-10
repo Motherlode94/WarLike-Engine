@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    # Bubblewrap sandbox: Ubuntu 24.04 AppArmor blocks unprivileged user namespaces (see engine-integrity.yml).
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

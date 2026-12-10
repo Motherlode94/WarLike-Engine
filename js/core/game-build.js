@@ -87,6 +87,8 @@ export function gameRuntimeFiles(files,data){
  // JavaScript: the minified player bundle and the few files it loads beside it.
  const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{
+  // Uncatalogued source assets are not runtime dependencies; include registered models and their textures only.
+  if(name.startsWith('assets/free/warlike/realistic-assets/')&&!usedModels.has(name))return false;
   if(/\.m?js$/.test(name)&&!modules.has(name))return false;
   if(name.endsWith('.html')&&name!=='index.html')return false;
   if(name.startsWith('css/')&&!styles.has(name))return false;

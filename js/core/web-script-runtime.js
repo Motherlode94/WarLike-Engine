@@ -19,7 +19,7 @@ function serializable(value){
 export function inspectWebScripts(entities,project){const issues=[];let count=0;
  for(const entity of entities||[]){if(entity.webScripts!=null&&!Array.isArray(entity.webScripts)){issues.push({severity:'error',entityId:entity.id,message:'Liste JS/TS invalide.'});continue}const ids=new Set();
   for(const component of entity.webScripts||[]){if(component?.enabled===false)continue;count++;try{if(!component||typeof component.scriptId!=='string'||ids.has(component.scriptId))throw Error('Script absent ou dupliqué.');ids.add(component.scriptId);const code=webScriptCode(webScriptRecord(component,project));if(code.length>1024*1024)throw Error('Script limité à 1 Mo.');serializable(component.values||{});}catch(error){issues.push({severity:'error',entityId:entity.id,message:(entity.name||'#'+entity.id)+' · '+(component?.name||'JS/TS')+' : '+error.message})}}
- }if(count>64)issues.push({severity:'error',message:'64 composants JS/TS actifs maximum par scène.'});return issues;
+ }return issues;
 }
 const loadModule=async()=>{throw Error('Les scripts JS/TS nécessitent le Worker isolé du navigateur.');};
 const hooks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnDestroy:['OnDestroy','onDestroy']};

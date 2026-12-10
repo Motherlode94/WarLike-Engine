@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {state} from '../js/core/state.js';
 import {playView,camera2dViews,resetPlayView,setPlayView} from '../js/core/play-view.js';
-import {detachedGameView,detachedGameViewActive,drawBothViews,withCamera2d,blitGameView} from '../js/core/game-view-detached.js';
+import {detachedGameView,detachedGameViewActive,drawBothViews,withCamera2d,blitGameView,gameViewLayout,gameViewAspect,gameViewCamera,gameViewGizmos} from '../js/core/game-view-detached.js';
 import {createEditorPlayCamera} from '../js/core/editor-play-camera.js';
 
 const fakeCanvas=(width,height)=>{
@@ -11,16 +11,25 @@ const fakeCanvas=(width,height)=>{
 };
 const reset=()=>{state.playing=false;state.camera={x:0,y:0,zoom:1};state.playCameraBackup=null;resetPlayView();detachedGameView.enabled=false;detachedGameView.canvas=null};
 
-test('the detached Game view is off by default and never active outside Play or in a built game',()=>{
+test('the separate Game view is off by default, active in Edit and Play once open, never in a built game',()=>{
  reset();
  assert.equal(detachedGameView.enabled,false);
  assert.equal(detachedGameViewActive(),false);
  detachedGameView.enabled=true;detachedGameView.canvas=fakeCanvas(10,10);
- assert.equal(detachedGameViewActive(),false,'outside Play');
+ assert.equal(detachedGameViewActive(),true,'Edit: the Game view shows the scene too (Unity)');
  state.playing=true;
- assert.equal(detachedGameViewActive(),true);
+ assert.equal(detachedGameViewActive(),true,'Play');
  globalThis.__WARLIKE_BUILD__=true;
  try{assert.equal(detachedGameViewActive(),false,'built game')}finally{delete globalThis.__WARLIKE_BUILD__}
+ reset();
+});
+
+test('in Edit the Game pass is the preview through the game camera; Scene pass and focus are restored',()=>{
+ reset();playView.preview=true;// the Game tab was shown in the main viewport
+ const seen=[];
+ drawBothViews({source:{width:4,height:2},game:()=>seen.push(['game',playView.mode,playView.preview,detachedGameView.pass]),scene:()=>seen.push(['scene',playView.mode,playView.preview,detachedGameView.pass])});
+ assert.deepEqual(seen,[['game','game',true,'game'],['scene','scene',false,'scene']]);
+ assert.equal(playView.preview,true);assert.equal(detachedGameView.pass,null);
  reset();
 });
 
@@ -37,12 +46,37 @@ test('both views are drawn game first, then scene, and the focused view is resto
  reset();
 });
 
-test('the game image is copied letterboxed into the Game window',()=>{
+test('the game image is fitted to the Game view, cropped to the chosen aspect, scaled and moved',()=>{
  reset();const target=fakeCanvas(200,200);detachedGameView.canvas=target;
  assert.equal(blitGameView({width:400,height:100}),true);
- const [,x,y,w,h]=target.calls.at(-1);
- assert.deepEqual([x,y,w,h].map(Math.round),[0,75,200,50],'keeps the 4:1 aspect, centred');
+ const [,sx,sy,sw,sh,dx,dy,dw,dh]=target.calls.at(-1);
+ assert.deepEqual([sx,sy,sw,sh],[0,0,400,100]);
+ assert.deepEqual([dx,dy,dw,dh].map(Math.round),[0,75,200,50],'Free Aspect: the 4:1 image fitted, centred');
  assert.equal(blitGameView({width:0,height:0}),false);
+ const s={aspect:'16:9',width:0,height:0,scale:1,fit:true,panX:0,panY:0,cameraId:null,gizmos:false};
+ let l=gameViewLayout({width:2000,height:900},{width:1600,height:900},s);
+ assert.ok(Math.abs(l.sw/l.sh-16/9)<1e-9,'16:9 crop keeps the height (same vertical field of view)');assert.equal(l.sh,900);assert.equal(Math.round(l.sx),Math.round((2000-1600)/2));
+ l=gameViewLayout({width:1000,height:1000},{width:400,height:400},{...s,aspect:'4:3'});assert.ok(Math.abs(l.sw/l.sh-4/3)<1e-9);
+ assert.equal(gameViewAspect({...s,aspect:'custom',width:2560,height:1080}),2560/1080);
+ assert.equal(gameViewAspect({...s,aspect:'free'}),null);
+ // Scale 2× (not Fit): the image is twice the fitted size and can be moved, within its edges only.
+ l=gameViewLayout({width:800,height:400},{width:800,height:400},{...s,aspect:'free',fit:false,scale:2,panX:9999,panY:-9999});
+ assert.deepEqual([l.dw,l.dh],[1600,800]);assert.deepEqual([l.panX,l.panY],[400,-200]);assert.deepEqual([l.dx,l.dy],[0,-400]);
+ l=gameViewLayout({width:800,height:400},{width:800,height:400},{...s,aspect:'free',fit:true,scale:3,panX:50});
+ assert.deepEqual([l.dw,l.dh,l.panX],[800,400,0],'Fit ignores scale and pan');
+ reset();
+});
+
+test('the « Display » camera and Gizmos apply to the Game pass only',()=>{
+ reset();detachedGameView.settings.cameraId=7;detachedGameView.settings.gizmos=true;
+ const entities=[{id:7,name:'Cam B',sceneCamera3d:{}}];
+ assert.equal(gameViewCamera(entities),null,'outside the Game pass');assert.equal(gameViewGizmos(),false);
+ let seen=null;
+ drawBothViews({source:{width:2,height:2},game:()=>{seen=[gameViewCamera(entities)?.id,gameViewGizmos()]},scene:()=>{seen.push(gameViewCamera(entities),gameViewGizmos())}});
+ assert.deepEqual(seen,[7,true,null,false]);
+ entities[0].enabled=false;
+ drawBothViews({source:{width:2,height:2},game:()=>{seen=gameViewCamera(entities)},scene:()=>{}});assert.equal(seen,null,'a disabled camera is not shown');
+ detachedGameView.settings.cameraId=null;detachedGameView.settings.gizmos=false;
  reset();
 });
 
@@ -75,4 +109,15 @@ test('3D: swapping the cameras for one pass keeps an editor camera drag in progr
  sync.setSceneView(true,{keepDrag:true});
  assert.deepEqual(view.target,[1,2,3],'editor camera back where the user left it');
  sync.setSceneView(false);assert.equal(view.drag,null,'a real view change still ends the drag');
+});
+
+test('Mute Audio silences the game in the editor without changing the volume',async()=>{
+ const {audio,setEditorAudioMuted,setAudioVolume}=await import('../js/core/audio.js');
+ const before={master:audio.master,volume:audio.volume};
+ audio.master={gain:{value:audio.volume}};
+ try{
+  setEditorAudioMuted(true);assert.equal(audio.master.gain.value,0);
+  setAudioVolume(.7);assert.equal(audio.volume,.7,'volume kept');assert.equal(audio.master.gain.value,0,'still muted');
+  setEditorAudioMuted(false);assert.equal(audio.master.gain.value,.7);
+ }finally{setEditorAudioMuted(false);audio.master=before.master;audio.volume=before.volume}
 });

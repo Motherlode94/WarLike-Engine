@@ -73,7 +73,9 @@ try{
  await button.click();
  assert.equal(await button.getAttribute('aria-pressed'),'true');
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
- assert.equal(await page.locator('#gameViewWindow .game-view-idle').isVisible(),true,'outside Play the window explains itself');
+ // Edit: the Game view already shows the scene; without a Camera2D it says it shows the editor camera.
+ assert.equal(await page.locator('#gameViewWindow canvas').isVisible(),true,'Edit: the Game view draws');
+ assert.match(await page.locator('#gameViewWindow .game-view-warning').innerText(),/Camera2D/,'no Camera2D warning');
  await startPlay(page);
  assert.equal(await focus(page),'game','Play starts with the Game focused, as in Unity');
  await until(page,`const c=document.querySelector('#gameViewWindow canvas');return !c.hidden&&c.width>10`);
@@ -110,7 +112,6 @@ try{
  await until(page,`return Math.abs(document.querySelector('#viewport').getBoundingClientRect().width-arg)<4`,before);
  await stopPlay(page);
  assert.equal(await snapshot(page),authored2d,'Stop gives back the authored 2D scene');
- assert.equal(await page.locator('#gameViewWindow .game-view-idle').isVisible(),true);
  checks.push(`2D: Game window shows the player through the game camera (${img2d.gamePlayer} px, no crate), the Scene view the crate through the editor camera (${img2d.sceneCrate} px, no player), the game runs with either view focused, click moves the focus; docked beside the Scene (viewport ${Math.round(before)} → ${Math.round(docked.view)} px, Game ${Math.round(docked.game)} px) then floating again; Stop restores the scene`);
 
  // ---- 2.5D isometric: same two views; the editor selection diamond only in the Scene view ------------------------
@@ -152,8 +153,9 @@ try{
  await run(page,`const {view3d}=await L('core/viewport-3d.js');Object.assign(view3d,{target:[40,3,-25],yaw:2.2,pitch:.9,radius:60})`);
  await page.waitForTimeout(300);
  const editorEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
- const authored3d=await snapshot(page);
- // Game tab outside Play: the scene through the game camera, and Play does not start.
+ // Game tab outside Play (Game view in the main viewport, not separate): the scene through the game camera,
+ // and Play does not start.
+ if(await button.getAttribute('aria-pressed')==='true')await button.click();
  await page.locator('#gameTab').click();await page.waitForTimeout(500);
  assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false,'the Game tab does not start Play');
  assert.equal(await page.locator('#gameTab').evaluate(b=>b.classList.contains('active')),true);
@@ -163,8 +165,60 @@ try{
  const backEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
  assert.ok(Math.hypot(...backEye.map((v,i)=>v-editorEye[i]))<0.5,'Scene tab gives the editor camera back');
  checks.push('Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back');
+ await button.click();
+ // ---- Edit: one state, two views; an Inspector-level change shows in the Game view at once ------------------------
+ const hue=(selector,name)=>page.locator(selector).evaluate((c,name)=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(name==='green'?g>110&&g>r*1.8&&g>b*1.8:r>110&&r>g*1.8&&r>b*1.8)n++}return n},name);
+ await page.locator('#gameViewWindow').waitFor({state:'visible'});
+ assert.equal(await page.locator('#gameViewWindow .game-view-warning').isHidden(),true,'3D scene with a camera: no warning');
+ const lit3dEdit=await (async()=>{const end=Date.now()+20000;for(;;){const v=(await gameImage(page)).lit;if(v>0.05)return v;if(Date.now()>end)throw Error('Edit: Game view empty');await page.waitForTimeout(100)}})();
+ assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false);
+ // The cube placed in front of the game camera, then recoloured as the Inspector does: the Game view follows.
+ await run(page,`const [{state,notify},cam3d,{view3d}]=await Promise.all([L('core/state.js'),L('core/scene-camera-3d.js'),L('core/viewport-3d.js')]);const cam=cam3d.activeSceneCamera(state.entities),pose=cam3d.sceneCameraView(cam,state.entities,{yaw:0,pitch:0});
+  const p=[pose.eye[0]+pose.forward[0]*6,pose.eye[1]+pose.forward[1]*6,pose.eye[2]+pose.forward[2]*6];const o=state.entities.find(e=>e.id===40);o.x=p[0]*64-32;o.y=p[2]*64-32;o.elevation3d=p[1]-.5;o.w=o.h=o.depth3d=96;o.color='#00ff00';notify()`);
+ await until(page,`const c=document.querySelector('#gameViewWindow canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(g>110&&g>r*1.8&&g>b*1.8)n++}return n>200`,null,20000);
+ await run(page,`const {state,notify}=await L('core/state.js');state.entities.find(e=>e.id===40).color='#ff0000';notify()`);
+ await until(page,`const c=document.querySelector('#gameViewWindow canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,g=0;for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];if(r>110&&r>gg*1.8&&r>b*1.8)n++;if(gg>110&&gg>r*1.8&&gg>b*1.8)g++}return n>200&&g<50`,null,20000);
+ checks.push(`Edit: the Game view draws the scene through the game camera (${Math.round(lit3dEdit*100)} % lit) without Play; moving and recolouring an object shows there at once`);
+ // ---- Control bar: aspect, scale and pan, Display, Stats, Mute ----------------------------------------------------
+ await page.locator('#gameViewWindow select[data-setting="aspect"]').selectOption('4:3');
+ await until(page,`const c=document.querySelector('#gameViewWindow canvas');if(c.width/c.height<1.5)return false;const d=c.getContext('2d').getImageData(0,Math.floor(c.height/2),c.width,1).data,px=x=>d[x*4]+d[x*4+1]+d[x*4+2];return px(2)<10&&px(c.width-3)<10&&px(Math.floor(c.width/2))>20`);
+ await page.locator('#gameViewWindow select[data-setting="aspect"]').selectOption('custom');
+ await page.locator('#gameViewWindow input[data-setting="width"]').fill('2560');await page.locator('#gameViewWindow input[data-setting="width"]').press('Enter');
+ await page.locator('#gameViewWindow input[data-setting="height"]').fill('1080');await page.locator('#gameViewWindow input[data-setting="height"]').press('Enter');
+ assert.equal(await run(page,`const m=await L('core/game-view-detached.js');return m.gameViewAspect()`),2560/1080);
+ await page.locator('#gameViewWindow select[data-setting="aspect"]').selectOption('free');
+ await page.locator('#gameViewWindow input[data-setting="fit"]').uncheck();
+ await page.locator('#gameViewWindow input[data-setting="scale"]').fill('2');
+ const box=await page.locator('#gameViewWindow .game-view-body').boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down({button:'right'});await page.mouse.move(box.x+box.width/2+60,box.y+box.height/2+30,{steps:4});await page.mouse.up({button:'right'});
+ const panned=await run(page,`const m=await L('core/game-view-detached.js');return [m.detachedGameView.settings.scale,m.detachedGameView.settings.panX,m.detachedGameView.settings.panY]`);
+ assert.ok(panned[0]===2&&panned[1]>0&&panned[2]>0,'scale ×2 and the enlarged image moved: '+panned);
+ await page.locator('#gameViewWindow input[data-setting="fit"]').check();
+ await page.locator('#gameViewWindow input[data-setting="stats"]').check();
+ await until(page,`return /FPS/.test(document.querySelector('#gameViewWindow .game-view-stats').textContent)`);
+ await page.locator('#gameViewWindow input[data-setting="mute"]').check();
+ assert.equal(await run(page,`const {audio}=await L('core/audio.js');return audio.editorMuted`),true);
+ await page.locator('#gameViewWindow input[data-setting="mute"]').uncheck();
+ const options=await page.locator('#gameViewWindow select[data-setting="camera"] option').allTextContents();
+ assert.ok(options.length>=2&&options[0]==='Caméra du jeu','Display lists the scene cameras: '+options);
+ await page.locator('#gameViewWindow select[data-setting="camera"]').selectOption({index:1});
+ assert.notEqual(await run(page,`const m=await L('core/game-view-detached.js');return m.detachedGameView.settings.cameraId`),null);
+ await page.locator('#gameViewWindow select[data-setting="camera"]').selectOption({index:0});
+ await page.locator('#gameViewWindow input[data-setting="maximizeOnPlay"]').check();
+ checks.push(`Game control bar: 4:3 with side bars, custom 2560×1080, Scale ×2 then the image moved (${panned.slice(1).map(Math.round)}), Fit, Stats (FPS), Mute Audio, Display (${options.length-1} camera)`);
+ const authored3d=await snapshot(page);// after the Edit changes above: they belong to the authored scene
  await startPlay(page);
  assert.equal(await focus(page),'game');
+ // Maximize on Play: the Game view covers the central area.
+ await until(page,`const a=document.querySelector('#viewport').parentElement.getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return Math.abs(a.width-g.width)<4&&Math.abs(a.left-g.left)<4`);
+ await page.locator('#gameViewWindow input[data-setting="maximizeOnPlay"]').uncheck();
+ // Pause: the game stops, both views keep drawing the same state, and a change shows in the Game view.
+ await page.locator('#editorPause').click();
+ await run(page,`const {state,notify}=await L('core/state.js');state.entities.find(e=>e.id===40).color='#00ff00';notify()`);
+ await until(page,`const c=document.querySelector('#gameViewWindow canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(g>110&&g>r*1.8&&g>b*1.8)n++}return n>200`,null,20000);
+ const p0=await frames(page,40);await page.waitForTimeout(300);assert.equal(await frames(page,40),p0,'paused: scripts do not run');
+ await page.locator('#editorPause').click();
+ checks.push('Play: Maximize on Play covers the central area; Pause: the game stops and a change shows in the Game view at once');
  const img3d=await until(page,`const c=document.querySelector('#gameViewWindow canvas');if(c.hidden||c.width<10)return 0;const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let lit=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>24)lit++}return lit/n>0.05?lit/n:0`);
  await page.waitForTimeout(300);
  // The main 3D view is drawn last, through the editor camera, while the Game window gets the game camera.

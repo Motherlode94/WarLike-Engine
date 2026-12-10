@@ -2,6 +2,7 @@
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
 import {scenePlayView,gamePreviewActive} from './play-view.js';
+import {gameViewCamera} from './game-view-detached.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
@@ -90,6 +91,8 @@ export function createGameFlow3d(vp){
  // (already shaken in transitionPose) or the default game camera, first person included.
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
+  // Separate Game view: the camera chosen in its « Display » list (view only; the game keeps its own).
+  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(pose)return pose}
   // Scene view during Play: the editor camera, as outside Play (play-view.js).
   if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
   // Game tab outside Play: the scene through its game camera, still.

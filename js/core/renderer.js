@@ -1,5 +1,5 @@
 import {editorViewActive,scenePlayView} from './play-view.js';
-import {detachedGameViewActive,drawBothViews,withCamera2d,withPreviewCamera2d} from './game-view-detached.js';
+import {detachedGameViewActive,drawBothViews,withCamera2d,withPreviewCamera2d,gameViewGizmos,gameViewCamera} from './game-view-detached.js';
 import {gamePreviewActive} from './play-view.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 import {gameProject} from './game-project.js';
@@ -61,7 +61,7 @@ let editorOverlay2d=!built&&editorViewActive();
 if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!editorPacer.shouldRender(now,{view:'2d',focused:document.hasFocus?.()!==false,animating:hasAnimationEditorPreviews()||state.entities.some(o=>o.fxEmitter?.preview||o.particleSystem?.preview||o.animationPreview||o.videoPlayer)})){requestAnimationFrame(loop);return}const finishProfile=runtimeProfiler.frame(now,{mode:'2d',phase:state.playing?gameSession.phase:'editor',entities:state.entities.length}),endRenderProfile=profileStart('render2d');const dt=Math.min((now-last)/1000,.05);last=now;if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'2d');const w=host.clientWidth,h=host.clientHeight;
 // One image of the view. With the detached Game view (game-view-detached.js) it is drawn twice: through
 // the game camera (copied into the Game window), then through the editor camera (this canvas).
-let firstPass=true;const drawPass2d=()=>{ctx=screen;editorOverlay2d=!built&&editorViewActive();const c=state.camera;
+let firstPass=true;const drawPass2d=()=>{ctx=screen;editorOverlay2d=!built&&(editorViewActive()||gameViewGizmos());const c=state.camera;
 // Sky, Weather, Volume: null in a scene that has none of them, and then nothing below changes.
 if(!state.playing)syncSkyClock(state.entities,lighting,false);const air=atmosphereHoldOpen2d()&&holdAtmosphere2d(built,spritesLoading())?null:atmosphere2dFrame(state.entities,{x:(w/2-c.x)/c.zoom,y:(h/2-c.y)/c.zoom,zoom:c.zoom,originY:c.y},lighting.hour,{playing:state.playing});
 if(firstPass){if(live&&!backgroundWasPlaying)backgroundElapsed=0;if(live)backgroundElapsed+=dt;else backgroundElapsed=0;backgroundWasPlaying=live;}firstPass=false;
@@ -107,5 +107,7 @@ for(const o of sortRenderers2d(state.entities,{ySort:ySort2d})){if(inactiveHidde
 flushIsoProps(Infinity);finishLight2d();if(editorOverlay2d&&isoProps)drawIsoSelection2d(ctx,state.entities,state.selected);ctx.restore();if(air){drawDaylight2d(ctx,w,h,air);drawSky2d(ctx,canvas,w,h,air)}drawLighting2d(ctx,state.entities,c,w,h);if(light2dLayers){const owners=new Map(state.entities.map(o=>[o.id,o])),layerOf=p=>{const o=owners.get(p.ownerId);return o?lightLayerOf2d(o):'effects'},layers=new Set(['effects',...fxRuntime.particles.filter(p=>p.mode==='2d').map(layerOf)]);for(const l of layers){lightLayer(l);drawFx2d(ctx,c,w,h,state.playing?state.entities:[],{particle:p=>layerOf(p)===l,extras:l==='effects'})}}else drawFx2d(ctx,c,w,h,state.playing?state.entities:[]);finishLight2d();if(air)drawAtmosphere2d(ctx,canvas,w,h,air,{layers:live&&cameraOutput2d.layout?.pixelPerfect?.gridSnapping!=='upscaleRenderTexture',game:live,young});
 // Camera bars and interface: over the layers of the post-processing when they show this image, on the canvas otherwise.
 const over=postLayersContext2d(canvas,ctx)||ctx;if(state.playing&&!scenePlayView()){applyCameraOutput2d(over,w,h,{canvas});drawGame(over,w,h)}};
-if(detachedGameViewActive())drawBothViews({source:canvas,game:()=>withCamera2d('game',drawPass2d),scene:()=>withCamera2d('scene',drawPass2d)});else if(gamePreviewActive())withPreviewCamera2d(activeSceneCamera2d(state.entities),cam=>cameraView2d(cam,state.entities,{width:w,height:h,pixelRatio:Math.min(2,window.devicePixelRatio||1)},0,{snap:true}),drawPass2d);else drawPass2d();
+const viewOf2d=cam=>cameraView2d(cam,state.entities,{width:w,height:h,pixelRatio:Math.min(2,window.devicePixelRatio||1)},0,{snap:true});
+// Game view: the camera chosen in its « Display » list, else the running game's camera (Play), else the preview of the active Camera2D (Edit).
+if(detachedGameViewActive())drawBothViews({source:canvas,game:()=>{const forced=gameViewCamera(state.entities);if(forced?.camera2d)withPreviewCamera2d(forced,viewOf2d,drawPass2d);else if(state.playing)withCamera2d('game',drawPass2d);else withPreviewCamera2d(activeSceneCamera2d(state.entities),viewOf2d,drawPass2d)},scene:()=>state.playing?withCamera2d('scene',drawPass2d):drawPass2d()});else if(gamePreviewActive())withPreviewCamera2d(activeSceneCamera2d(state.entities),viewOf2d,drawPass2d);else drawPass2d();
 endRenderProfile();finishProfile();requestAnimationFrame(loop)}requestAnimationFrame(loop)}

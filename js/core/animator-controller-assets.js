@@ -37,7 +37,7 @@ export function animatorControllerDiagnostics(project){
  });
  return errors;
 }
-export function createAnimatorControllerAsset(project,object,{name=null}={}){
+export function createAnimatorControllerAsset(project,object,{name=null,shared=false}={}){
  if(!project||!object?.animatorGraph||!validName(name??object.name+' Controller'))throw Error('Sélectionne un GameObject avec un Animator valide.');
  const errors=inspectAnimatorGraph(object.animatorGraph);
  if(errors.length)throw Error('Animator invalide : '+errors.slice(0,3).join('; '));
@@ -48,9 +48,10 @@ export function createAnimatorControllerAsset(project,object,{name=null}={}){
  const asset={id,name:(name??object.name+' Controller').trim(),revision:1,graph:clone(object.animatorGraph)};
  project.animatorControllers??=[];project.animatorControllers.push(asset);
  object.animatorControllerId=id;object.animatorControllerRevision=1;
+ if(shared)object.animatorControllerShared=true;else delete object.animatorControllerShared;
  return asset;
 }
-export function assignAnimatorControllerAsset(project,object,id,{replace=true}={}){
+export function assignAnimatorControllerAsset(project,object,id,{replace=true,shared=object?.animatorControllerShared===true}={}){
  const asset=animatorControllerAssets(project).find(a=>a.id===id);
  if(!asset)throw Error('Animator Controller introuvable dans ce projet.');
  const errors=validateAnimatorControllerAsset(asset);
@@ -60,18 +61,32 @@ export function assignAnimatorControllerAsset(project,object,id,{replace=true}={
  object.animatorGraph=clone(asset.graph);
  object.animatorControllerId=asset.id;
  object.animatorControllerRevision=asset.revision;
+ if(shared)object.animatorControllerShared=true;else delete object.animatorControllerShared;
  return asset;
 }
-export function saveAnimatorControllerAsset(project,object,{id=object?.animatorControllerId}={}){
+export function saveAnimatorControllerAsset(project,object,{id=object?.animatorControllerId,entities=[]}={}){
  const asset=animatorControllerAssets(project).find(a=>a.id===id);
  if(!asset)throw Error('Aucun Controller réutilisable associé au GameObject.');
  const errors=inspectAnimatorGraph(object?.animatorGraph);
  if(errors.length)throw Error('Graphe invalide : '+errors.slice(0,3).join('; '));
- // Explicit save, never a silent write from Inspector or Play.
- asset.graph=clone(object.animatorGraph);
+ // Explicit publish: clean linked instances follow the canonical asset.
+ // Legacy snapshots and divergent local edits are never overwritten.
+ const previous=asset.graph,revision=asset.revision,next=clone(object.animatorGraph);
+ if(object.animatorControllerShared===true&&object.animatorControllerRevision!==revision)throw Error('Controller modifié depuis cette copie. Synchronise ou conserve une copie locale avant publication.');
+ const targets=new Set(entities);
+ for(const scene of project.scenes||[])for(const member of scene.entities||[])targets.add(member);
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const updates=[];
+ for(const member of targets){
+  if(member===object||member?.animatorControllerId!==id||member.animatorControllerShared!==true)continue;
+  if(member.animatorControllerRevision!==revision||!same(member.animatorGraph,previous))continue;
+  updates.push([member,clone(next)]);
+ }
+ asset.graph=next;
  asset.revision+=1;
- object.animatorControllerId=asset.id;
+ object.animatorControllerId=id;
  object.animatorControllerRevision=asset.revision;
+ for(const [member,graph] of updates){member.animatorGraph=graph;member.animatorControllerRevision=asset.revision;}
  return asset;
 }
 export function removeAnimatorControllerAsset(project,id){
@@ -96,4 +111,14 @@ export function synchronizeAnimatorControllerAsset(project,object,{confirmed=fal
  if(!object?.animatorControllerId)throw Error('Ce GameObject ne possède pas de Controller lié.');
  if(!confirmed)throw Error('Confirme le remplacement du graphe local avant synchronisation.');
  return assignAnimatorControllerAsset(project,object,object.animatorControllerId);
+}
+
+/** Link an existing snapshot explicitly; do not overwrite local edits without consent. */
+export function setAnimatorControllerShared(project,object,shared,{confirmed=false}={}){
+ if(!shared){delete object.animatorControllerShared;return false;}
+ if(!object?.animatorControllerId)throw Error('Assigne un Controller avant de le lier.');
+ const asset=animatorControllerAssets(project).find(a=>a.id===object.animatorControllerId);
+ if(!asset)throw Error('Controller introuvable.');
+ if(JSON.stringify(object.animatorGraph)!==JSON.stringify(asset.graph)&&!confirmed)throw Error('Confirme le remplacement du graphe local avant de le lier.');
+ assignAnimatorControllerAsset(project,object,asset.id,{shared:true});return true;
 }

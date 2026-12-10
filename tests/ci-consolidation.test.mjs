@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {planChanges} from '../scripts/ci-plan.mjs';
 import {runSuites, runCommand} from '../scripts/ci-suites.mjs';
 
@@ -82,14 +83,26 @@ test('a timeout kills a suite process group and allows the next suite to run', a
   assert.equal(results[1].code, 0);
 });
 
-test('successful suites cannot leak their child server into the following suite', async () => {
+test('successful suites terminate leftover child processes', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'ci-runner-'));
   try {
     const result = await runCommand(`sleep 30 & echo $! > '${dir}/pid'`);
     assert.equal(result.code, 0);
     const pid = Number(await readFile(path.join(dir, 'pid'), 'utf8'));
-    // A killed child can briefly remain as a zombie; neither state can serve requests.
-    const stat = await readFile(`/proc/${pid}/stat`, 'utf8').catch(() => '');
-    assert.ok(!stat || /\) [ZX] /.test(stat), stat);
+    // kill() queues a signal; even SIGKILL need not have completed when it
+    // returns. Wait for observed termination, not an arbitrary fixed sleep.
+    // A zombie has exited and cannot serve requests, but its parent/init may
+    // not have reaped it yet. A live child must still fail within this bound.
+    const deadline = Date.now() + 2_000;
+    let stat;
+    do {
+      stat = await readFile(`/proc/${pid}/stat`, 'utf8').catch(error => {
+        if (error.code === 'ENOENT' || error.code === 'ESRCH') return '';
+        throw error;
+      });
+      if (!stat || /\) [ZX] /.test(stat)) break;
+      await delay(10);
+    } while (Date.now() < deadline);
+    assert.ok(!stat || /\) [ZX] /.test(stat), `Child still active after SIGKILL: ${stat}`);
   } finally { await rm(dir, {recursive: true, force: true}); }
 });

@@ -47,9 +47,11 @@ test('invalid attached WarScript blocks Play and export while other source files
  const i=createWarScriptInstance(code('Vector3 pos = Vector3(1,2,3);'),{call:warScriptBuiltin});assert.deepEqual(i.fields.pos,{x:1,y:2,z:3});
 });
 
-test('attachment limits reject a save without partially changing project or entity',()=>{
+test('ninth WarScript attaches without losing existing components',()=>{
  const entity={id:1,warScripts:Array.from({length:8},(_,i)=>({scriptId:'s'+i}))},project={scripts:[]},before=JSON.stringify({entity,project});
- assert.throws(()=>applyScriptSave(project,{baseRevision:0,script:{id:'extra',name:'Extra.wls',source:'Update(){}'}},entity),/8 WarScripts/);assert.equal(JSON.stringify({entity,project}),before);
+ const saved=applyScriptSave(project,{baseRevision:0,script:{id:'extra',name:'Extra.wls',source:'Update(){}'}},entity);
+ assert.equal(saved.ok,true);assert.equal(project.scripts.length,1);assert.equal(entity.warScripts.length,9);
+ assert.deepEqual(entity.warScripts.slice(0,8),JSON.parse(before).entity.warScripts);assert.equal(entity.warScripts[8].scriptId,'extra');
 });
 
 test('Vector3 arithmetic can update positions using C# style compound assignment',()=>{

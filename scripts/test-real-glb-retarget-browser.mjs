@@ -65,6 +65,7 @@ try{
  const modelSettings=page.getByRole('button',{name:'Modèle · Rig / Import…',exact:true});
  await modelSettings.waitFor({state:'visible'});
  await modelSettings.click();
+ await page.locator('#modelRigImportWindow').waitFor({state:'visible'});
  const inspector=page.locator('#modelRigImportWindow button').filter({hasText:'Analyser le GameObject'});
  const diagnostic=await page.evaluate(async()=>{
   const [{state},{workspace},{inspectedObjects,inspectorSelection},{inspectedAsset}]=await Promise.all([

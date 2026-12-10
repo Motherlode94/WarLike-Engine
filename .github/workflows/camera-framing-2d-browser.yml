@@ -1,9 +1,12 @@
 name: Camera 2D follow framing (browser)
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   camera-framing-2d:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/camera-2d-framing.test.mjs tests/scene-camera-2d.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/camera-2d-framing.test.mjs tests/scene-camera-2d.test.mjs
       - name: Dead zone and world bounds in editor Play; nothing saved with the camera
         run: node scripts/test-camera-framing-2d-browser.mjs
       - name: Upload screenshots and report

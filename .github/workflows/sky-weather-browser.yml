@@ -1,12 +1,15 @@
 name: Sky and Weather Browser Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   sky-weather:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: npx playwright install --with-deps chromium
       - run: npm run build:runtime
-      - run: node --test tests/sky-weather-controls.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/sky-weather-controls.test.mjs
       - name: Rays, haze, clouds, global temperature, Inspector, WarScript, Blueprint, Play and export
         run: node scripts/test-sky-weather-browser.mjs
       - name: Upload screenshots and report

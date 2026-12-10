@@ -1,7 +1,10 @@
 name: PM.12 Group Navigation Export Acceptance
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   pm12d-navigation-export:
     runs-on: ubuntu-24.04

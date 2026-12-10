@@ -10,7 +10,7 @@ import {animationFields} from '../core/animation-clips.js';
 import {createCSharpWebCopy} from '../core/csharp-web-copy.js';
 import {renderWebScriptInspector} from './web-script-inspector.js';
 import {gameProject} from '../core/game-project.js';
-import {animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,saveAnimatorControllerAsset,animatorControllerOutdated,synchronizeAnimatorControllerAsset} from '../core/animator-controller-assets.js';
+import {animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,saveAnimatorControllerAsset,animatorControllerOutdated,synchronizeAnimatorControllerAsset,setAnimatorControllerShared} from '../core/animator-controller-assets.js';
 import {renderWarScriptInspector} from './war-script-inspector.js';
 import {renderGenericComponents} from './generic-component-inspector.js';
 import {enhanceInspectorDetails} from './inspector-details.js';
@@ -291,20 +291,20 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
  assign.onclick=()=>{
   if(state.playing||!selected.value)return;
   if(o.animatorGraph&&!window.confirm('Assigner ce Controller ? Le graphe actuel de ce GameObject sera remplacé, mais ses clips et son Avatar seront conservés.'))return;
-  try{assignAnimatorControllerAsset(gameProject,o,selected.value);record('Assigner Animator Controller');notify()}
+  try{assignAnimatorControllerAsset(gameProject,o,selected.value,{shared:true});record('Assigner Animator Controller');notify()}
   catch(error){window.alert('Animator : '+error.message)}
  };
  const create=document.createElement('button');create.type='button';create.textContent='Créer Controller';
  create.disabled=state.playing;create.onclick=()=>{
   if(state.playing)return;
-  try{createAnimatorControllerAsset(gameProject,o,{name:controllerName.value.trim()||o.name+' Controller'});record('Créer Animator Controller réutilisable');notify()}
+  try{createAnimatorControllerAsset(gameProject,o,{name:controllerName.value.trim()||o.name+' Controller',shared:true});record('Créer Animator Controller réutilisable');notify()}
   catch(error){window.alert('Animator : '+error.message)}
  };
  const update=document.createElement('button');update.type='button';update.textContent='Enregistrer Controller';
  update.disabled=state.playing||!choices.some(a=>a.id===o.animatorControllerId);
  update.onclick=()=>{
-  if(state.playing||!window.confirm('Enregistrer les modifications de ce graphe dans le Controller du projet ? Les autres GameObjects conservent leurs versions tant qu’ils ne sont pas réassignés.'))return;
-  try{saveAnimatorControllerAsset(gameProject,o);record('Enregistrer Animator Controller');notify()}
+  if(state.playing||!window.confirm('Publier ce graphe dans le Controller du projet ? Les instances partagées sans modifications locales seront actualisées automatiquement.'))return;
+  try{saveAnimatorControllerAsset(gameProject,o,{entities:state.entities});record('Enregistrer Animator Controller');notify()}
   catch(error){window.alert('Animator : '+error.message)}
  };
  const library=document.createElement('details');library.className='inspector-animator-library';
@@ -321,7 +321,8 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
   catch(error){window.alert('Animator : '+error.message)}
  };
  actions.append(assign,sync);body.append(actions,library);
- if(animatorControllerOutdated(gameProject,o)){const warning=document.createElement('small');warning.textContent='Controller mis à jour ou absent : réassigne-le pour synchroniser ce GameObject.';body.append(warning)}
+ if(o.animatorControllerId&&choices.some(a=>a.id===o.animatorControllerId)){const link=document.createElement('label'),toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=o.animatorControllerShared===true;toggle.disabled=state.playing;toggle.setAttribute('aria-label','Controller partagé');link.append(toggle,document.createTextNode(' Controller partagé · suivre les révisions publiées'));toggle.onchange=()=>{try{setAnimatorControllerShared(gameProject,o,toggle.checked);record('Mode Controller partagé');notify()}catch(error){if(toggle.checked&&window.confirm(error.message+' Confirmer ?')){try{setAnimatorControllerShared(gameProject,o,true,{confirmed:true});record('Lier Controller partagé');notify();return}catch(failure){window.alert(failure.message)}}toggle.checked=o.animatorControllerShared===true}};body.append(link);}
+ if(animatorControllerOutdated(gameProject,o)){const warning=document.createElement('small');warning.textContent='Controller mis à jour ou absent : la version locale est conservée. Synchronise pour récupérer la dernière révision.';body.append(warning)}
 
  row('Avatar',o.animationRig?.avatar?'Humanoid':'Aucun · choisir un rig');
  const rootMotion=document.createElement('label');rootMotion.className='inspector-animator-root-motion';

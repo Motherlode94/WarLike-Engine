@@ -5,11 +5,20 @@
 // Editor state only: never saved in the project, reset at each Play and Stop.
 import {state} from './state.js';
 
-export const playView={mode:'game'};
+// preview: the Game tab outside Play (Unity): the scene seen through the game camera, without running the game.
+export const playView={mode:'game',preview:false};
 export const scenePlayView=()=>state.playing===true&&playView.mode==='scene';
 // Editor overlays and editor input (selection, gizmos, grid, camera navigation): outside Play, or in the
 // Scene view during Play.
-export const editorViewActive=()=>!state.playing||playView.mode==='scene';
+export const editorViewActive=()=>state.playing?playView.mode==='scene':!playView.preview;
+/** The Game tab is shown outside Play: draw through the game camera, the game itself does not run. */
+export const gamePreviewActive=()=>state.playing!==true&&playView.preview===true;
+/** Shows the Game tab (true) or the Scene tab (false) outside Play. Never starts Play. */
+export function setGamePreview(on){
+ const next=!!on;if(playView.preview===next)return false;
+ playView.preview=next;
+ globalThis.document?.dispatchEvent(new CustomEvent('warlike:play-view',{detail:{mode:playView.mode,preview:next}}));return true;
+}
 // 2D: state.camera is the camera drawn. In the Scene view it is the editor camera (where it was before Play,
 // then wherever the user pans and zooms it); the game camera keeps following in camera2dViews.game.
 export const camera2dViews={editor:null,game:null};

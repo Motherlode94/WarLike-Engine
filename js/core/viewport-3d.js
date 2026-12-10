@@ -13,6 +13,8 @@ import {createRenderer3d} from './viewport-3d-renderer.js';
 import {createGameFlow3d} from './viewport-3d-game-flow.js';
 import {createPicking3d} from './viewport-3d-picking.js';
 import {createEditorCamera3d} from './viewport-3d-editor-camera.js';
+import {detachedGameViewActive,drawBothViews} from './game-view-detached.js';
+import {playView} from './play-view.js';
 
 // Public API kept at its historical path.
 export {view3d,playableActor,objectBounds3d,sceneCamera3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
@@ -28,6 +30,20 @@ export {program3d,capsuleVerts,quadVerts} from './viewport-3d-renderer.js';
  */
 export function init3d(canvas,host,buttons){
  const vp=createViewport3dContext(canvas,host,buttons);
+ // Detached Game view (Unity): the game runs and its camera follows as in the Game view, then the image is
+ // drawn through the game camera (copied into the Game window) and through the editor camera (this view).
+ vp.drawFrame3d=now=>{
+  if(!detachedGameViewActive()||workspace.mode!=='3d'||typeof vp.setSceneCamera!=='function')return false;
+  const focus=playView.mode;
+  try{
+   playView.mode='game';vp.setSceneCamera(false);
+   const frame=vp.tickFrame3d(now);if(!frame)return true;
+   drawBothViews({source:canvas,
+    game:()=>{vp.setSceneCamera(false);vp.renderFrame3d({...frame,finishProfile:()=>{}})},
+    scene:()=>{vp.setSceneCamera(true);vp.renderFrame3d(frame)}});
+  }finally{playView.mode=focus;vp.setSceneCamera(focus==='scene')}
+  return true;
+ };
  if(!createRenderer3d(vp))return vp.failureApi;
  createGameFlow3d(vp);
  createPicking3d(vp);

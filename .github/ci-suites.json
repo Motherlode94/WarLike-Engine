@@ -458,5 +458,11 @@
     "command": "node scripts/test-web-diagnostics-browser.mjs",
     "group": "browser",
     "source": "web-diagnostics-browser.yml/web-diagnostics"
+  },
+  {
+    "name": "Separate Game view (Unity): floating, docked, separate window; Game tab preview without Play (2D, 2.5D, 3D)",
+    "command": "node scripts/test-game-view-detached-browser.mjs",
+    "group": "browser",
+    "source": "quality.yml (game view detached)"
   }
 ]

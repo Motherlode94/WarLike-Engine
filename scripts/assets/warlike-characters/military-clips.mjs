@@ -30,9 +30,9 @@ const INTERACT={name:'Interact',duration:1.5,loop:false,frames:30,at:p=>track([[
  [.68,{...base,RarmDown:43,Rswing:66,Relbow:32,RforeRoll:-62,Rwrist:-6,Rgrip:45,lean:9,nod:9,look:-6,twist:14,Lleg:6,Rleg:-5,Lknee:10,LarmDown:72,Lswing:-12}],
  [.86,{...base,RarmDown:66,Rswing:26,Relbow:70,RforeRoll:-20,lean:3,nod:3,twist:4}],[1,{...base}]],p)};
 // Climb (ladder): opposite arm and leg go up together, the body stays close to the rungs.
-const CLIMB={name:'Climb',duration:1.2,loop:true,frames:24,at:p=>{const s=cyc(p),c=cyc(p,.25),up=x=>.5+.5*x;
+export const CLIMB={name:'Climb',duration:1.2,loop:true,frames:24,at:p=>{const s=cyc(p),c=cyc(p,.25),up=x=>.5+.5*x;
  return {grip:55,lean:5,nod:-14,twist:4*s,hipsRoll:2.5*s,dy:.02*Math.abs(c),
-  LarmDown:-28-52*up(s),Lswing:62-28*up(s),Lelbow:104-84*up(s),RarmDown:-28-52*up(-s),Rswing:62-28*up(-s),Relbow:104-84*up(-s),
+  LarmDown:20-100*up(s),Lswing:62-28*up(s),Lelbow:104-84*up(s),LarmRoll:-90+50*up(s),RarmDown:20-100*up(-s),Rswing:62-28*up(-s),Relbow:104-84*up(-s),RarmRoll:-90+50*up(-s),
   Lleg:18+52*up(-s),Lknee:28+72*up(-s),Lfoot:-12*up(-s),Rleg:18+52*up(s),Rknee:28+72*up(s),Rfoot:-12*up(s)}}};
 const side=(o,k)=>o[k]??o[k.replace(/^[LR](?=[a-z])/,'')]??0;
 const mixParams=(a,b,t)=>{const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))out[k]=side(a,k)+(side(b,k)-side(a,k))*t;return out};

@@ -87,6 +87,8 @@ export function gameRuntimeFiles(files,data){
  // JavaScript: the minified player bundle and the few files it loads beside it.
  const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{
+  // Uncatalogued source assets are not runtime dependencies; include registered models and their textures only.
+  if(name.startsWith('assets/free/warlike/realistic-assets/')&&!usedModels.has(name))return false;
   if(/\.m?js$/.test(name)&&!modules.has(name))return false;
   if(name.endsWith('.html')&&name!=='index.html')return false;
   if(name.startsWith('css/')&&!styles.has(name))return false;
@@ -125,7 +127,7 @@ export async function exportGamePackage(input,{fetcher=fetch,onProgress=()=>{}}=
  data.hasEnvironmentHdri=!!hdri;
  const get=async path=>{const response=await fetcher(new URL(path,base));if(!response.ok)throw Error('Ressource indisponible : '+path);return response};
  const manifest=await (await get('runtime-files.json')).json();
- if(!Array.isArray(manifest.files)||manifest.files.length>25000||manifest.files.some(p=>typeof p!=='string'||!/^[-A-Za-z0-9._/]+$/.test(p)||p.startsWith('/')||p.includes('..')))throw Error('Manifest du runtime invalide.');
+ if(!Array.isArray(manifest.files)||manifest.files.length>25000||manifest.files.some(p=>typeof p!=='string'||!/^[-A-Za-z0-9._/ ()]+$/.test(p)||p.startsWith('/')||p.includes('..')||p.split('/').some(segment=>!segment||segment==='.'||segment.trim()!==segment)))throw Error('Manifest du runtime invalide.');
  const referenced=gameRuntimeModels(data);
  const models=referenced.filter(asset=>asset.file);
  const remote=referenced.filter(asset=>!asset.file&&/^https:\/\//i.test(asset.url||''));

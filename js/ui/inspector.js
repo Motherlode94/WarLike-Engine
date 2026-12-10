@@ -499,16 +499,14 @@ function renderTypedComponent(root,componentInstance,owner){
 }
 function mountAuthoringAudit(root,object){
  if(!object.model3dId)return;
- const entry=document.createElement('div');entry.className='inspector-authoring-audit';
- const open=document.createElement('button');open.type='button';open.className='inspector-model-import-button';
- open.textContent='Modèle · Rig / Import…';open.title='Ouvrir les réglages GLB, Avatar et retargeting dans une fenêtre séparée';
- entry.append(open);root.append(entry);
+ const renderer=[...root.querySelectorAll(':scope>.inspector-component')].find(card=>card.dataset.componentTitle==='Mesh Renderer · Matériau');
+ if(!renderer)return;
  const section=document.createElement('section');section.className='creative-window warlike-model-import-window';section.id='modelRigImportWindow';section.hidden=true;
  const header=document.createElement('header');const title=document.createElement('strong');title.textContent='Import du modèle · Rig · Animations';
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fermer import du modèle');
  close.onclick=()=>{section.hidden=true;section.remove()};header.append(title,close);
  const scroll=document.createElement('div');scroll.className='creative-body';section.append(header,scroll);
- open.onclick=()=>{document.querySelector('#modelRigImportWindow')?.remove();document.body.append(section);section.hidden=false};
+ renderer._openModelRigImport=()=>{document.querySelector('#modelRigImportWindow')?.remove();document.body.append(section);section.hidden=false};
  const heading=document.createElement('h3');heading.textContent='Contrôle modèle · Animator · Gameplay';
  const button=document.createElement('button');button.type='button';
  button.textContent='Analyser le GameObject';button.setAttribute('aria-label','Analyser le modèle GLB, Animator et composants du GameObject');

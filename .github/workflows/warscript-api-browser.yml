@@ -1,9 +1,7 @@
 name: WarScript API (WS.*) in exported games
 on:
-  pull_request:
-    paths: ['script-editor/**','js/core/script-api-*.js','js/core/war-script-runtime.js','js/core/runtime-session.js','js/core/game-session.js','scripts/test-ws*-browser.mjs','scripts/ws-export-browser.mjs']
-  push:
-    branches: [main]
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  workflow_dispatch:
 jobs:
   ws-browser:
     runs-on: ubuntu-24.04

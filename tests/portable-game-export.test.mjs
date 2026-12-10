@@ -74,3 +74,17 @@ test('additive masked layers preserve locomotion and use an independent clock',(
  assert.deepEqual(inspectAnimatorGraph(graph),[]);const frame=stepAnimator(owner,.1);assert.equal(animatorPoseOptions(frame,rig.animations).layers[0].time,.45);
  graph.layers[0].mode='invalid';assert.ok(inspectAnimatorGraph(graph).length);
 });
+
+test('unused GLB with a safe space and parenthesized suffix does not invalidate web export',async()=>{
+ const unused='assets/free/warlike/realistic-assets/model (1).glb';
+ const fetcher=async url=>url.pathname.endsWith('runtime-files.json')?Response.json({files:['index.html',unused]}):new Response(await readFile(url));
+ const result=await exportGamePackage({entities:[],mode:'3d',project:freshGameProject()},{fetcher});
+ const entries=unzip(new Uint8Array(await result.blob.arrayBuffer()));assert.ok(entries.has('index.html'));assert.ok(!entries.has(unused));
+ for(const invalid of ['../secret','assets/%2e%2e/secret','assets/a?b','assets/a#b','assets//file'])await assert.rejects(exportGamePackage({entities:[],mode:'3d',project:freshGameProject()},{fetcher:async()=>Response.json({files:[invalid]})}),/Manifest du runtime invalide/);
+});
+
+test('export does not fetch unreferenced realistic source textures or metadata',async()=>{
+ const raw=['assets/free/warlike/realistic-assets/source/albedo.png','assets/free/warlike/realistic-assets/source/model.json','assets/free/warlike/realistic-assets/source/model.glb'];
+ const result=await exportGamePackage({entities:[],mode:'3d',project:freshGameProject()},{fetcher:async url=>{if(url.pathname.endsWith('runtime-files.json'))return Response.json({files:['index.html',...raw]});assert.ok(!url.pathname.includes('/realistic-assets/'),'unused raw asset requested');return new Response(await readFile(url))}});
+ const entries=unzip(new Uint8Array(await result.blob.arrayBuffer()));for(const name of raw)assert.ok(!entries.has(name));
+});

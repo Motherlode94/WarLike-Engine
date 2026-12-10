@@ -1,12 +1,12 @@
 name: Gaia 2D Browser Acceptance
 on:
-  pull_request:
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   gaia-2d:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4

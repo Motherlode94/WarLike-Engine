@@ -1,6 +1,6 @@
 name: P1 Combined Engine Acceptance
 on:
-  pull_request:
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
   workflow_dispatch:
 permissions:
   contents: read

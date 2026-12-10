@@ -35,3 +35,11 @@ test('128 JavaScript components attach, validate and execute',async()=>{
  for(const c of e.webScripts)assert.equal(c.runtime.fields.count,1,c.scriptId);
  runtime.stop();
 });
+
+test('project restore preserves valid global variables and functions beyond legacy count caps',()=>{
+ const previous=structuredClone(gameProject);try{
+ const p=freshGameProject();p.functions=Array.from({length:96},(_,i)=>({id:'f'+i,name:'Function'+i,parameters:[]}));p.variables=Array.from({length:192},(_,i)=>({name:'var'+i,type:'number',value:i}));
+ // Use a supported variable type from the shared Blueprint schema.
+ return import('../js/core/blueprint-types.js').then(({variableTypes})=>{for(const v of p.variables)v.type=variableTypes[0];restoreGameProject(JSON.parse(JSON.stringify(p)));assert.deepEqual(gameProject.functions,p.functions);assert.deepEqual(gameProject.variables,p.variables)}).finally(()=>restoreGameProject(previous));
+ }catch(error){restoreGameProject(previous);throw error}
+});

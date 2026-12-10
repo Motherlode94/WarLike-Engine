@@ -1,0 +1,208 @@
+{
+  "status": "PASS",
+  "baseline": false,
+  "checks": [
+    "emptyRoot: compared actual canvas pixels with an empty scene",
+    "haloOff: compared actual canvas pixels with an empty scene",
+    "camera: compared actual canvas pixels with an empty scene",
+    "rig: compared actual canvas pixels with an empty scene",
+    "audio: compared actual canvas pixels with an empty scene",
+    "light: compared actual canvas pixels with an empty scene",
+    "textOff: compared actual canvas pixels with an empty scene",
+    "forceField: compared actual canvas pixels with an empty scene",
+    "line: compared actual canvas pixels with an empty scene",
+    "trail: compared actual canvas pixels with an empty scene",
+    "particles: compared actual canvas pixels with an empty scene",
+    "emitter: compared actual canvas pixels with an empty scene",
+    "flare: compared actual canvas pixels with an empty scene",
+    "reverb: compared actual canvas pixels with an empty scene",
+    "video: compared actual canvas pixels with an empty scene",
+    "Halo retains its actual glow while its stand-in cube is suppressed",
+    "Halo remains in the hierarchy and editable; Inspector does not invent a Mesh Renderer",
+    "Actual 3D viewport picking, surface placement and snap geometry ignore a helper cube",
+    "Active 3D Text Mesh and Line Renderer still draw their own output",
+    "An intentionally created cube remains visible even with an effect component attached",
+    "A real imported GLB remains rendered without a replacement cube",
+    "Halo stand-ins are absent in Game and Scene during Play; Stop restores the exact authored entity",
+    "Legacy 2D and 3D helper saves retain their IDs, components, sources and unknown data through Hub reopen",
+    "Actual 2D picking ignores the invisible effect rectangle and reaches the sprite behind it",
+    "Active 2D Text Mesh and Line Renderer retain their own visible output",
+    "2D Scene: disabled standalone effects draw no fallback square, glow and legacy boxes remain visible",
+    "Standalone 3d fixture export: Halo data retained, no stand-in geometry, actual glow and intentional geometry render",
+    "Standalone 2d fixture export: Halo data retained, no stand-in geometry, actual glow and intentional geometry render"
+  ],
+  "metrics": {
+    "emptyRoot": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "haloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "camera": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "rig": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "audio": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "light": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "textOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "forceField": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "line": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "trail": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "particles": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "emitter": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "flare": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "reverb": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "video": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "haloGlow": {
+      "differentPixels": 60158,
+      "maximumChannelDelta": 115
+    },
+    "3d_textOn": {
+      "differentPixels": 1407,
+      "maximumChannelDelta": 109
+    },
+    "3d_lineOn": {
+      "differentPixels": 1351,
+      "maximumChannelDelta": 172
+    },
+    "realCube": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "realGlb": {
+      "differentPixels": 7420,
+      "maximumChannelDelta": 148
+    },
+    "gameHaloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "sceneDuringPlayHaloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_haloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_textOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_forceField": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_line": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_trail": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_particles": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_emitter": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_flare": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_reverb": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_video": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "2d_textOn": {
+      "differentPixels": 640,
+      "maximumChannelDelta": 197
+    },
+    "2d_lineOn": {
+      "differentPixels": 528,
+      "maximumChannelDelta": 197
+    },
+    "2d_haloOn": {
+      "differentPixels": 28498,
+      "maximumChannelDelta": 156
+    },
+    "2d_legacyBox": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    },
+    "export_3d_haloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "export_3d_haloOn": {
+      "differentPixels": 134372,
+      "maximumChannelDelta": 114
+    },
+    "export_3d_realGeometry": {
+      "differentPixels": 26146,
+      "maximumChannelDelta": 47
+    },
+    "export_2d_haloOff": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "export_2d_haloOn": {
+      "differentPixels": 28498,
+      "maximumChannelDelta": 156
+    },
+    "export_2d_realGeometry": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    }
+  },
+  "errors": [],
+  "exportFixture": {
+    "excludedMissingLibraryFiles": 13319
+  }
+}

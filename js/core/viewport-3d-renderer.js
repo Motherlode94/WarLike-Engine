@@ -1,4 +1,5 @@
 // @ts-check
+import {hasObjectMesh3d} from './object-visual.js';
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
 import {editorViewActive,scenePlayView} from './play-view.js';
@@ -972,7 +973,7 @@ export function createRenderer3d(vp){
   const occlusionFade=state.playing&&!scenePlayView()?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
-   if(o.visible===false&&!o.sceneCamera3d&&!o.cameraRig&&!o.lightType&&!o.audioEnabled&&!o.terrainHeightfield)continue;
+   if(o.visible===false&&!o.terrainHeightfield)continue;
    // Unity Cloth replaces the object's own mesh while it is simulated (drawn by the effect renderer).
    if(state.playing&&o.cloth&&clothActive(o)&&clothVertices(o))continue;
    shadowOnly=false;inShadow=true;
@@ -1142,6 +1143,8 @@ export function createRenderer3d(vp){
     const style=textMeshStyle(o.textMesh),text=textMeshFor(style);
     if(text.mesh){const unit=style.characterSize/64,rgb=[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255);drawShape(text.mesh,[b.x,b.y,b.z],[text.widthEm*unit,text.heightEm*unit,1],[...rgb,style.opacity])}
    }
+   // Text/effects draw their own output. A helper never receives a stand-in cube.
+   if(!hasObjectMesh3d(o))continue;
    const cube=(p,scale,shade)=>drawShape(cubes,p,scale,shade);
    const round=(p,scale,shade)=>drawShape(sphere,p,scale,shade);
    const cyl=(p,scale,shade)=>drawShape(cylinder,p,scale,shade);

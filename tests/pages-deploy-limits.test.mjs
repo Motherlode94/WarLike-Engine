@@ -11,7 +11,8 @@ const skip=new Set(['.git','node_modules','.validation-tools','.wrangler']);
 function walk(dir,out){for(const entry of readdirSync(dir,{withFileTypes:true})){if(skip.has(entry.name))continue;const file=path.join(dir,entry.name);
  if(entry.isDirectory())walk(file,out);else if(entry.isFile())out.push(file)}return out}
 const rawRoot=path.join(root,'assets','free','warlike','realistic-assets');
-const files=walk(root,[]).filter(file=>!(file.startsWith(rawRoot+path.sep)&&statSync(file).size>PAGES_MAX_BYTES));
+const isDeferredRaw=file=>file.startsWith(rawRoot+path.sep)&&statSync(file).size>PAGES_MAX_BYTES;
+const files=walk(root,[]).filter(file=>!isDeferredRaw(file));
 test('site stays under the Cloudflare Pages file limit with headroom',()=>{
  assert.ok(files.length<WARN_AT,`${files.length} files: Pages Free refuses deploys above ${PAGES_MAX_FILES}. Move asset packs to external storage (R2) or merge small files before adding more.`);
 });

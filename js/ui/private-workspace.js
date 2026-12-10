@@ -5,8 +5,8 @@ const PREFIX='warlike.hub.project.';
 const SERVER='https://warlike-server.pages.dev';
 const ENGINE_ORIGIN='https://warlike-engine.pages.dev';
 const accountMapKey=id=>'warlike.engine.private-map.'+id;
-function remember(){if(account)try{sessionStorage.setItem(accountMapKey(account.userId),JSON.stringify([...remoteMap]));}catch{}}
-function hydrate(id){remoteMap.clear();try{const saved=JSON.parse(sessionStorage.getItem(accountMapKey(id))||'[]');if(Array.isArray(saved))for(const [local,item] of saved){if(typeof local==='string'&&/^[0-9a-f-]{36}$/i.test(item?.id)&&Number.isInteger(item.revision)&&item.revision>0)remoteMap.set(local,item)}}catch{}}
+function remember(){if(account)try{durableStorage.setItem(accountMapKey(account.userId),JSON.stringify([...remoteMap]));}catch{}}
+function hydrate(id){remoteMap.clear();try{const saved=JSON.parse(durableStorage.getItem(accountMapKey(id))||sessionStorage.getItem(accountMapKey(id))||'[]');if(Array.isArray(saved))for(const [local,item] of saved){if(typeof local==='string'&&/^[0-9a-f-]{36}$/i.test(item?.id)&&Number.isInteger(item.revision)&&item.revision>0)remoteMap.set(local,item)}}catch{}}
 const idRegex=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
 let account=null,remoteMap=new Map(),busy=false,saveFingerprint='',lastAccount='',verified=false;
 const encode=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
@@ -35,7 +35,7 @@ function render(){
  $('[data-account-connect]').hidden=!!account&&verified;
  $('[data-account-check]').disabled=busy;
  for(const key of ['save','refresh','disconnect'])$('[data-account-'+key+']').disabled=!account||!verified||busy;
- if(!account)$('[data-account-projects]').replaceChildren();
+ if(!account||!verified)$('[data-account-projects]').replaceChildren();
 }
 async function connect(){
  if(location.origin!==ENGINE_ORIGIN)throw Error('Pour associer ton compte, ouvre '+ENGINE_ORIGIN+' dans ce navigateur. Les sessions des aperçus et du site principal sont distinctes.');
@@ -52,6 +52,7 @@ async function returnPairing(){
  if(!raw)throw Error('Association sans demande locale.');
  const prev=JSON.parse(raw);if(prev.state!==p.get('state')||Date.now()-prev.createdAt>300000)throw Error('Association expirée.');
  await send('session',{method:'POST',body:{code,verifier:prev.verifier},accountHeader:false});
+ sessionChannel?.postMessage('changed');
 }
 async function identity(){
  const next=await send('me',{accountHeader:false});
@@ -69,6 +70,9 @@ async function list(){
   const label=document.createElement('span');label.textContent=p.name;
   const button=document.createElement('button');button.type='button';button.textContent='Télécharger une copie';
   button.onclick=()=>run(async()=>{
+   const expected=account?.userId;
+   await identity();
+   if(!expected||expected!==account.userId)throw Error('Compte modifié : actualise la liste des jeux.');
    const item=await send('projects/'+encodeURIComponent(p.id));
    const source=item.project;
    if(!source||!['2d','3d'].includes(source.type)||!source.workspaces||!['2d','3d'].every(m=>Array.isArray(source.workspaces[m]?.entities)&&Array.isArray(source.workspaces[m]?.selected)))throw Error('Sauvegarde cloud invalide.');
@@ -84,7 +88,9 @@ async function list(){
   const publish=document.createElement('button');publish.type='button';publish.textContent='Publier la fiche';publish.title='Publier uniquement le titre et la description, pas les sources du jeu';
   publish.onclick=()=>run(async()=>{
    if(!confirm('Publier une fiche publique de ce jeu ? Le projet source reste privé. La version jouable n’est pas encore incluse.'))return;
+   const expected=account?.userId;
    await identity();
+   if(!expected||expected!==account.userId)throw Error('Compte modifié : actualise la liste des jeux.');
    const result=await send('publish',{method:'POST',body:{sourceId:p.id,title:p.name,description:''}});
    setMessage('Fiche publiée : '+result.title+' (version jouable non encore disponible).');
   });
@@ -107,8 +113,9 @@ async function save(){
 }
 async function disconnect(){
  const result=await send('session',{method:'DELETE',body:{},accountHeader:false});
- clearIdentity();setMessage(result.revoked?'Compte déconnecté. Les projets locaux sont conservés.':'Session locale fermée ; révocation serveur non confirmée. Les projets locaux sont conservés.');
+ clearIdentity();sessionChannel?.postMessage('changed');setMessage(result.revoked?'Compte déconnecté. Les projets locaux sont conservés.':'Session locale fermée ; révocation serveur non confirmée. Les projets locaux sont conservés.');
 }
+const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('warlike-engine-session'):null;
 async function restoreIdentity(){
  try{await identity();setMessage('Session WarLike vérifiée.');}
  catch(error){verified=false;render();setMessage(error.status===401?'Session Engine absente ou expirée. Clique sur Se connecter pour associer ton compte WarLike.':error.message||String(error));}
@@ -126,9 +133,15 @@ export async function mountPrivateWorkspace(){
  $('[data-account-refresh]').onclick=()=>run(list);
  $('[data-account-disconnect]').onclick=()=>run(disconnect);
  if(location.protocol==='https:'){
-  try{await returnPairing();await restoreIdentity();}catch(error){clearIdentity();setMessage(error.message||String(error));}
+  try{await run(async()=>{await returnPairing();await restoreIdentity();});}catch(error){clearIdentity();setMessage(error.message||String(error));}
  }else{clearIdentity();setMessage('Connexion cloud uniquement sur le site HTTPS WarLike Engine.');}
  render();
+ const recheck=()=>{if(!document.hidden&&!busy)void run(restoreIdentity);};
+ window.addEventListener('focus',recheck);
+ window.addEventListener('online',recheck);
+ document.addEventListener('visibilitychange',recheck);
+ sessionChannel?.addEventListener('message',()=>{verified=false;render();recheck();});
+ setInterval(recheck,120000);
  // Autosave is active only with verified cloud identity; no invisible claim of ownership for legacy data.
  setInterval(()=>{if(!account||!verified||busy||!hub.projectId||!remoteMap.has(hub.projectId)||document.hidden)return;let raw;try{raw=durableStorage.getItem(PREFIX+hub.projectId)}catch{return}if(raw&&raw!==saveFingerprint)void run(save);},30000);
 }

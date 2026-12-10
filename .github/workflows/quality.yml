@@ -123,8 +123,56 @@ jobs:
         run: |
           tar -xzf "$RUNNER_TEMP/engine-ci-runtime.tgz"
           npx --no-install playwright install-deps chromium
+      - uses: actions/checkout@v4
+        with:
+          repository: Motherlode94/WarLike-Asset-Stores
+          ref: 6bf7d2bba94c5bc11e531a95eeaac3b30bb3c79d
+          path: .validation-tools/p05e-store
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: '/*
+
+            !/*/
+
+            /scripts/
+
+            /design-system/
+
+            /css/
+
+            /extensions/
+
+            /assets/free/kenney/sprites.json
+
+            /assets/free/kenney/ui.json
+
+            /assets/free/warlike-originals/sprites.json
+
+            '
+        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
+      - uses: actions/checkout@v4
+        with:
+          repository: Motherlode94/WarLike-Library
+          ref: 57d7da56ab27428fb897adb970d06d30df1d0e4b
+          path: .validation-tools/p05e-library
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: '/*
+
+            !/*/
+
+            /js/
+
+            /design-system/
+
+            /assets/catalog.json
+
+            '
+        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
       - name: Run every distinct browser acceptance suite
         if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
+        env:
+          CI_BROWSER_WORKERS: '3'
         run: node scripts/ci-suites.mjs browser
       - name: Documentation-only change
         if: needs.verify.outputs.browser == 'false'
@@ -140,6 +188,12 @@ jobs:
             .validation-tools/**/*.log
             .validation-tools/**/*.txt
             !.validation-tools/ci/browsers/**
+            !.validation-tools/p05e-store/**
+            !.validation-tools/p05e-library/**
+            !.validation-tools/*/export*/**
+            !.validation-tools/**/assets/**
+            !.validation-tools/**/dist/**
+            !.validation-tools/**/built/**
           if-no-files-found: warn
           retention-days: 7
 
@@ -230,5 +284,11 @@ jobs:
             .validation-tools/**/*.log
             .validation-tools/**/*.txt
             !.validation-tools/ci/browsers/**
+            !.validation-tools/p05e-store/**
+            !.validation-tools/p05e-library/**
+            !.validation-tools/*/export*/**
+            !.validation-tools/**/assets/**
+            !.validation-tools/**/dist/**
+            !.validation-tools/**/built/**
           if-no-files-found: warn
           retention-days: 7

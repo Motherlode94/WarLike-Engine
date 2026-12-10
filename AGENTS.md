@@ -132,11 +132,17 @@ Cette consigne est une règle de coordination obligatoire ; elle ne constitue pa
 
 Chaque collection artistique exporte ses tableaux `warlike<Collection>Models3d` et/ou `warlike<Collection>Sprites2d` dans des fichiers `js/assets/warlike-*.js` distincts. Ne pas ajouter d'import ou de spread dans `catalog.js`, `real-models-3d.js` ou `visual-asset-packs.js` pour enregistrer une collection. `npm run build:runtime` régénère l'index statique et les manifestes. En cas de conflit sur les fichiers générés, régénérer depuis l'arbre fusionné, ne jamais choisir arbitrairement un côté. Les identifiants, fichiers et formats historiques restent inchangés.
 
-## Règle WL-QUALITY-001 : la stabilité passe avant l'évolution
+## Règle WL-QUALITY-001 : stabilité et validation proportionnée — Claude et tous les agents
 
-Les corrections d'erreurs, de régressions, de conflits et de CI rouges sont prioritaires sur tout nouveau chantier.
+Les régressions fonctionnelles, pertes de données, défauts de sécurité et erreurs reproductibles du moteur restent prioritaires. Un incident d'infrastructure CI (file saturée, runner, téléchargement, dépendance système) ne constitue pas à lui seul une régression fonctionnelle et ne doit pas immobiliser tous les agents.
 
-La production artistique peut continuer en parallèle, à condition de rester isolée des branches de correction : une branche dédiée par lot, aucun fichier du moteur modifié pour contourner une anomalie. Un problème qui relève du moteur fait l'objet d'un rapport reproductible transmis à son responsable.
+- Claude peut poursuivre la production artistique, les audits et les corrections indépendantes sur des branches dédiées, même si une CI est en attente ou échoue pour une cause d'infrastructure identifiée. Aucun changement de moteur pour masquer une anomalie artistique.
+- Exécuter d'abord les tests locaux ciblés du lot et documenter les résultats réels, le commit testé et les limites de validation. Regrouper les correctifs en un seul push cohérent ; ne pas relancer la CI à répétition pour un même incident.
+- Distinguer explicitement échec fonctionnel, échec d'infrastructure, test non exécuté et contrôle en attente. Ne pas annoncer une certification non obtenue.
+- Les défauts CI communs sont traités dans CI.01 sur une branche dédiée, pas dupliqués dans chaque PR. Objectif : trois contrôles principaux, tests spécialisés ciblés, cache et compilation mutualisés, annulation des exécutions obsolètes et délais bornés.
+- Aucun test supprimé pour obtenir artificiellement un résultat vert. La certification pertinente et la certification complète avant fusion restent exigées ; aucune fusion avec un défaut non résolu ou une validation obligatoire manquante.
+- Respecter WL-PR-005 et WL-PR-006 : coordination, autorisation du propriétaire avant ouverture/fusion et interdiction de modifier directement main sans autorisation. Un chantier indépendant peut avancer en branche sans ouvrir de PR.
+
 
 ## Règle WL-PR-006 : autorisation du propriétaire avant toute publication
 

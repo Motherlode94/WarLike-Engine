@@ -194,7 +194,9 @@ jobs:
         if: ${{ !cancelled() && needs.verify.outputs.native == 'true' && needs.verify.outputs.prepared == 'true' }}
         env:
           WARLIKE_REQUIRE_SANDBOX: '1'
-        run: python3 -m unittest discover -s tests -p '*_test.py' -v
+        # The sandbox exposes /usr, not setup-python's /opt tool cache.
+        # Keep sys.executable inside the existing read-only mounts.
+        run: /usr/bin/python3 -m unittest discover -s tests -p '*_test.py' -v
       - name: Optional Python GLB audit
         if: ${{ !cancelled() && needs.verify.outputs.audit == 'true' && needs.verify.outputs.prepared == 'true' }}
         run: |

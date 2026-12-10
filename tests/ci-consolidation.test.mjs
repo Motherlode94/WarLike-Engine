@@ -25,6 +25,8 @@ test('PRs have exactly three automatic checks in one workflow', async () => {
   assert.equal((text.match(/run: npm run build:runtime/g) || []).length, 1);
   assert.equal((text.match(/playwright install chromium/g) || []).length, 1);
   assert.equal((text.match(/uses: actions\/download-artifact@v4/g) || []).length, 2);
+  assert.match(text, /run: \/usr\/bin\/python3 -m unittest discover -s tests -p '\*_test\.py' -v/,
+    'sandbox tests must launch an interpreter inside the read-only /usr mount, not the /opt tool cache');
 });
 
 test('every former automatic browser command is covered, with its environment', async () => {

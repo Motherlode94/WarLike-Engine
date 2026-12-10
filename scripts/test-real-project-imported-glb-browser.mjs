@@ -23,7 +23,7 @@ const server=createServer(async(req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+pathname);
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const target=path.extname(file)?file:path.join(file,'index.html');
- let fileBody;try{fileBody=await readFile(target)}catch{res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(fileBody)
+ let fileBody;try{fileBody=await readFile(target)}catch(error){console.error('[test server] 404 '+pathname+' ('+(error?.code||error)+')');res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(fileBody)
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const L=module=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/${module}'):import('/js/${module}'))`;
@@ -63,6 +63,8 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),page=await context.newPage();page.setDefaultTimeout(90000);
  page.on('pageerror',e=>errors.push('editor: '+e.message));page.on('dialog',d=>d.type()==='prompt'?d.accept('Characters'):d.accept());
  page.on('console',m=>{if(m.type()==='error')errors.push('editor console: '+m.text().slice(0,300))});
+ // A console 404 does not name its resource: record the URL of every failed response.
+ page.on('response',r=>{if(r.status()>=400)errors.push('editor HTTP '+r.status()+': '+r.url().slice(0,300))});
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  await inPage(page,`const {createProject}=await ${L('core/project-hub.js')};createProject('Mon GLB importé','3d');const {state,notify}=await ${L('core/state.js')},{createCleanStarterScene3d}=await ${L('core/clean-starter-scene.js')};state.entities=createCleanStarterScene3d();state.nextId=10;notify()`);
  await page.locator('#hubClose').click();await page.locator('#hubOverlay').waitFor({state:'hidden'});

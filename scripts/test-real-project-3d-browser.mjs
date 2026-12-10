@@ -25,7 +25,7 @@ const server=createServer(async(req,res)=>{
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const target=path.extname(file)?file:path.join(file,'index.html');
  // Read first, then send headers: a missing file answers 404 instead of crashing the server (ERR_HTTP_HEADERS_SENT).
- let body;try{body=await readFile(target)}catch{res.writeHead(404).end();return}
+ let body;try{body=await readFile(target)}catch(error){console.error('[test server] 404 '+pathname+' ('+(error?.code||error)+')');res.writeHead(404).end();return}
  res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(body);
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -106,6 +106,8 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage();page.setDefaultTimeout(60000);
  page.on('pageerror',e=>errors.push('editor: '+e.message));page.on('dialog',d=>d.accept());
  page.on('console',m=>{if(m.type()==='error')errors.push('editor console: '+m.text().slice(0,300))});
+ // A console 404 does not name its resource: record the URL of every failed response.
+ page.on('response',r=>{if(r.status()>=400)errors.push('editor HTTP '+r.status()+': '+r.url().slice(0,300))});
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  // ---- The project, built with the engine's own tools --------------------------------------------------------------
  const built=await inPage(page,`const {createProject,saveProject}=await ${L('core/project-hub.js')};createProject('Vrai projet 3D','3d');

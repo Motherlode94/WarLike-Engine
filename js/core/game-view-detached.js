@@ -12,7 +12,7 @@ export const GAME_VIEW_ASPECTS=Object.freeze({free:null,'16:9':16/9,'16:10':16/1
 
 /**
  * @typedef {{aspect:string,width:number,height:number,scale:number,fit:boolean,panX:number,panY:number,cameraId:number|null,gizmos:boolean}} GameViewSettings
- * @type {{enabled:boolean,canvas:HTMLCanvasElement|null,pass:'game'|'scene'|null,settings:GameViewSettings,lastSource:{width:number,height:number}|null}}
+ * @type {{enabled:boolean,canvas:HTMLCanvasElement|null,pass:'game'|'scene'|null,settings:GameViewSettings,lastSource:{width:number,height:number,cssWidth:number,cssHeight:number,view:{width:number,height:number}}|null}}
  */
 export const detachedGameView={enabled:false,canvas:null,pass:null,lastSource:null,
  settings:{aspect:'free',width:1920,height:1080,scale:1,fit:true,panX:0,panY:0,cameraId:null,gizmos:false}};
@@ -71,7 +71,7 @@ export function blitGameView(source){
  const l=gameViewLayout(source,{width,height});
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);
  ctx.drawImage(/** @type {CanvasImageSource} */(/** @type {unknown} */(source)),l.sx,l.sy,l.sw,l.sh,l.dx,l.dy,l.dw,l.dh);
- detachedGameView.lastSource={width:source.width,height:source.height};
+ detachedGameView.lastSource={width:source.width,height:source.height,cssWidth:Number(/** @type {any} */(source).clientWidth)||source.width,cssHeight:Number(/** @type {any} */(source).clientHeight)||source.height,view:{width,height}};
  return true;
 }
 
@@ -123,4 +123,20 @@ export function withPreviewCamera2d(cameraObject,viewOf,draw){
  const {framing,...values}=view;
  state.camera={...own,...values};
  try{draw()}finally{state.camera=own}
+}
+
+/**
+ * A point of the Game view (CSS pixels from its top-left corner) on the game's screen: the inverse of the
+ * crop to aspect, fit or scale, and pan of the copied image. Returns the game's screen point in the CSS
+ * pixels the game was drawn in (as for a click on the game itself), or null on the black bars.
+ * @param {number} x @param {number} y @param {{width:number,height:number}} box the Game view's CSS size
+ */
+export function gameViewPointToScreen(x,y,box,source=detachedGameView.lastSource,settings=detachedGameView.settings){
+ if(!source||!box?.width||!box?.height)return null;
+ const view=source.view||{width:box.width,height:box.height},kx=view.width/box.width,ky=view.height/box.height;
+ const l=gameViewLayout(source,view,settings),vx=x*kx,vy=y*ky;
+ if(vx<l.dx||vy<l.dy||vx>l.dx+l.dw||vy>l.dy+l.dh)return null;
+ const sx=l.sx+(vx-l.dx)*l.sw/l.dw,sy=l.sy+(vy-l.dy)*l.sh/l.dh;
+ const cw=source.cssWidth||source.width,ch=source.cssHeight||source.height;
+ return {x:sx*cw/source.width,y:sy*ch/source.height,width:cw,height:ch};
 }

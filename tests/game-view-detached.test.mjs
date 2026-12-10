@@ -121,3 +121,36 @@ test('Mute Audio silences the game in the editor without changing the volume',as
   setEditorAudioMuted(false);assert.equal(audio.master.gain.value,.7);
  }finally{setEditorAudioMuted(false);audio.master=before.master;audio.volume=before.volume}
 });
+
+test('a point of the Game view maps back to the game screen through aspect, bars, scale and pan',async()=>{
+ const {gameViewPointToScreen,gameViewLayout:layoutOf}=await import('../js/core/game-view-detached.js');
+ // Game drawn at 800×400 CSS (1600×800 device), Game view 400×400 CSS (800×800 device), Free Aspect, Fit.
+ const source={width:1600,height:800,cssWidth:800,cssHeight:400,view:{width:800,height:800}},box={width:400,height:400};
+ const s={aspect:'free',width:0,height:0,scale:1,fit:true,panX:0,panY:0,cameraId:null,gizmos:false};
+ assert.deepEqual(gameViewPointToScreen(200,200,box,source,s),{x:400,y:200,width:800,height:400},'centre → centre');
+ assert.equal(gameViewPointToScreen(200,10,box,source,s),null,'black bar (top) → no game point');
+ const corner=gameViewPointToScreen(0,100,box,source,s);assert.ok(Math.abs(corner.x)<1e-9&&Math.abs(corner.y)<1e-9,'top-left of the image → 0,0');
+ // 4:3 crop keeps the height: the Game view centre is still the game centre; a point at the right edge of the
+ // cropped image is inside the game, 3/4 of the way.
+ const c43={...s,aspect:'4:3'},l=layoutOf(source,source.view,c43);
+ const right=gameViewPointToScreen((l.dx+l.dw)/2-0.01,200,box,source,c43);
+ assert.ok(Math.abs(right.x-(l.sx+l.sw)/2)<1,'right edge of the 4:3 image → right edge of the crop');
+ // Scale ×2, panned: the point under the cursor follows the image.
+ const z={...s,fit:false,scale:2,panX:100,panY:0},lz=layoutOf(source,source.view,z);
+ const p=gameViewPointToScreen(200,200,box,source,z);
+ const expectedX=(lz.sx+(400-lz.dx)*lz.sw/lz.dw)/2;assert.ok(Math.abs(p.x-expectedX)<1e-6&&p.x<400,'pan to the right shows more of the left: '+p.x);
+ assert.equal(gameViewPointToScreen(1,1,box,null,s),null);
+});
+
+test('Game view pointer events reach the game only while the Game view has the focus',async()=>{
+ const {pointerState,feedGamePointer,resetPointerState}=await import('../js/core/pointer-state.js');
+ reset();state.playing=true;resetPointerState();
+ assert.equal(feedGamePointer('down',{x:10,y:20,width:800,height:400},{button:2}),true);
+ assert.deepEqual([pointerState.screenX,pointerState.screenY,pointerState.screenWidth,pointerState.screenHeight],[10,20,800,400]);
+ assert.ok(pointerState.pressed.has(2),'right click reaches the game (RTS orders)');
+ feedGamePointer('up',null,{button:2});assert.ok(pointerState.released.has(2));
+ setPlayView('scene');resetPointerState();
+ assert.equal(feedGamePointer('down',{x:1,y:1,width:10,height:10},{button:0}),false,'Scene focused: no gameplay click');
+ assert.equal(pointerState.pressed.size,0);
+ reset();
+});

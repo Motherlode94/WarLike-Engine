@@ -8,6 +8,7 @@
 // game flow and picking, without the editor camera.
 import './play-2d.js';
 import {workspace} from './workspaces.js';
+import {state} from './state.js';
 import {createViewport3dContext,startViewportLoop3d,view3d} from './viewport-3d-shared.js';
 import {createRenderer3d} from './viewport-3d-renderer.js';
 import {createGameFlow3d} from './viewport-3d-game-flow.js';
@@ -41,6 +42,8 @@ export function init3d(canvas,host,buttons){
    drawBothViews({source:canvas,
     game:()=>{vp.setSceneCamera(false);vp.renderFrame3d({...frame,finishProfile:()=>{}})},
     scene:()=>{vp.setSceneCamera(true);vp.renderFrame3d(frame)}});
+   // The editor camera was drawn last: give gameplay readers (rays, pointer events) the game camera back.
+   if(state.playing&&view3d.lastGameCamera){view3d.lastCamera=view3d.lastGameCamera;view3d.lastViewport=view3d.lastGameViewport}
   }finally{playView.mode=focus;vp.setSceneCamera(focus==='scene')}
   return true;
  };

@@ -8,7 +8,8 @@
 // the main viewport the editor input. Editor preference only (open, layout, sizes): no project data.
 import {state} from '../core/state.js';
 import {playView,setPlayView} from '../core/play-view.js';
-import {detachedGameView,detachedGameViewActive,GAME_VIEW_ASPECTS} from '../core/game-view-detached.js';
+import {detachedGameView,detachedGameViewActive,GAME_VIEW_ASPECTS,gameViewPointToScreen} from '../core/game-view-detached.js';
+import {feedGamePointer} from '../core/pointer-state.js';
 import {workspace} from '../core/workspaces.js';
 import {activeSceneCamera} from '../core/scene-camera-3d.js';
 import {activeSceneCamera2d} from '../core/scene-camera-2d.js';
@@ -117,6 +118,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   popupIdle=doc.createElement('p');popupIdle.style.cssText='position:fixed;inset:0;margin:auto;height:2em;text-align:center';
   doc.body.append(popupCanvas,popupIdle);
   doc.addEventListener('keydown',forwardKey);doc.addEventListener('keyup',forwardKey);
+  popupCanvas.addEventListener('contextmenu',event=>event.preventDefault());bindGamePointer(popupCanvas,popup);
   doc.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
   popup.addEventListener('focus',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
   popup.addEventListener('pagehide',()=>{if(pref.layout==='window'){popup=null;popupCanvas=null;popupIdle=null;setLayout('floating')}});
@@ -178,11 +180,24 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  stats.addEventListener('change',()=>{view.stats=stats.checked;save()});
  gizmos.addEventListener('change',()=>{view.gizmos=gizmos.checked;save()});
  display.addEventListener('change',()=>{settings.cameraId=display.value===''?null:Number(display.value)});
- // Moving an enlarged image: drag with the right or middle button (the left button gives the game its input).
+ // Moving an enlarged image: drag with the middle button, or Alt + drag. The left and right buttons belong
+ // to the game (clicks, RTS orders).
  let pan=null;
- body.addEventListener('pointerdown',event=>{if(event.button===0||view.fit||view.scale<=1)return;pan={x:event.clientX,y:event.clientY,panX:settings.panX,panY:settings.panY};body.setPointerCapture?.(event.pointerId);event.preventDefault()});
+ const panGesture=event=>!view.fit&&view.scale>1&&(event.button===1||event.altKey);
+ body.addEventListener('pointerdown',event=>{if(!panGesture(event))return;pan={x:event.clientX,y:event.clientY,panX:settings.panX,panY:settings.panY};body.setPointerCapture?.(event.pointerId);event.preventDefault()});
  body.addEventListener('pointermove',event=>{if(!pan)return;const k=Math.min(2,devicePixelRatio||1);settings.panX=pan.panX+(event.clientX-pan.x)*k;settings.panY=pan.panY+(event.clientY-pan.y)*k});
  body.addEventListener('pointerup',()=>{pan=null});body.addEventListener('contextmenu',event=>event.preventDefault());
+ // ---- Game pointer: the real mouse position on the game's screen --------------------------------------------------
+ // Converted through the crop to aspect, the black bars, the scale and the pan of the image (game-view-detached.js),
+ // so Input.mousePosition and Camera.ScreenPointToRay see the same point as a click on the game itself.
+ const toScreen=(event,element)=>{const r=element.getBoundingClientRect();return gameViewPointToScreen(event.clientX-r.left,event.clientY-r.top,{width:r.width,height:r.height})};
+ const bindGamePointer=(element,win)=>{
+  element.addEventListener('pointermove',event=>{if(!pan&&state.playing&&playView.mode==='game')feedGamePointer('move',toScreen(event,element),{dx:event.movementX,dy:event.movementY})});
+  element.addEventListener('pointerdown',event=>{if(pan||panGesture(event)||!state.playing)return;if(setPlayView('game'))sync();const point=toScreen(event,element);if(point)feedGamePointer('down',point,{button:event.button})});
+  win.addEventListener('pointerup',event=>{if(state.playing&&playView.mode==='game')feedGamePointer('up',null,{button:event.button})});
+  element.addEventListener('wheel',event=>{if(state.playing&&playView.mode==='game')feedGamePointer('wheel',toScreen(event,element),{deltaY:event.deltaY})},{passive:true});
+ };
+ bindGamePointer(canvas,window);
  // Stats from the runtime profiler (3D images), else from the browser frames.
  let previous=null;const frames=[];
  const statTick=now=>{requestAnimationFrame(statTick);if(previous!=null){frames.push({frameMs:now-previous});if(frames.length>120)frames.shift()}previous=now;

@@ -98,6 +98,16 @@ try{
  await page.locator('#gameViewWindow .game-view-body').click();
  assert.equal(await focus(page),'game','clicking the Game window gives it the focus');
  await page.screenshot({path:path.join(output,'game-view-2d-floating.png')});
+ // 2D: a click on the player in the Game view, zoomed ×2, lands on the player's screen point in the game.
+ await page.locator('#gameViewWindow input[data-setting="fit"]').uncheck();await page.locator('#gameViewWindow input[data-setting="scale"]').fill('2');
+ await page.waitForTimeout(300);
+ const where2d=await page.locator('#gameViewWindow canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let sx=0,sy=0,n=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=d[i],g=d[i+1],b=d[i+2];if(b>120&&b>r*2.2&&b>g*1.8){sx+=x;sy+=y;n++}}const r=c.getBoundingClientRect();return n?[r.left+sx/n*r.width/c.width,r.top+sy/n*r.height/c.height]:null});
+ assert.ok(where2d,'player visible in the zoomed Game view');
+ await page.mouse.click(where2d[0],where2d[1]);
+ const hit2d=await run(page,`const [{state},{pointerState}]=await Promise.all([L('core/state.js'),L('core/pointer-state.js')]);const c=state.camera,p=state.entities.find(e=>e.id===1);
+  const wx=(pointerState.screenX-c.x)/c.zoom,wy=(pointerState.screenY-c.y)/c.zoom;return {inside:wx>=p.x-2&&wx<=p.x+p.w+2&&wy>=p.y-2&&wy<=p.y+p.h+2,world:[wx,wy],player:[p.x,p.y]}`);
+ assert.ok(hit2d.inside,'2D: the Game view click maps onto the player in the game: '+JSON.stringify(hit2d));
+ await page.locator('#gameViewWindow input[data-setting="fit"]').check();
  // Docked: Scene on the left, Game on the right; the Scene viewport really shrinks (its canvas follows).
  const before=await page.locator('#viewport').evaluate(v=>v.getBoundingClientRect().width);
  await page.locator('#gameViewWindow [data-layout="docked"]').click();
@@ -190,9 +200,9 @@ try{
  await page.locator('#gameViewWindow input[data-setting="fit"]').uncheck();
  await page.locator('#gameViewWindow input[data-setting="scale"]').fill('2');
  const box=await page.locator('#gameViewWindow .game-view-body').boundingBox();
- await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down({button:'right'});await page.mouse.move(box.x+box.width/2+60,box.y+box.height/2+30,{steps:4});await page.mouse.up({button:'right'});
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down({button:'middle'});await page.mouse.move(box.x+box.width/2+60,box.y+box.height/2+30,{steps:4});await page.mouse.up({button:'middle'});
  const panned=await run(page,`const m=await L('core/game-view-detached.js');return [m.detachedGameView.settings.scale,m.detachedGameView.settings.panX,m.detachedGameView.settings.panY]`);
- assert.ok(panned[0]===2&&panned[1]>0&&panned[2]>0,'scale ×2 and the enlarged image moved: '+panned);
+ assert.ok(panned[0]===2&&panned[1]>0&&panned[2]>0,'scale ×2 and the enlarged image moved (middle button): '+panned);
  await page.locator('#gameViewWindow input[data-setting="fit"]').check();
  await page.locator('#gameViewWindow input[data-setting="stats"]').check();
  await until(page,`return /FPS/.test(document.querySelector('#gameViewWindow .game-view-stats').textContent)`);
@@ -219,10 +229,38 @@ try{
  const p0=await frames(page,40);await page.waitForTimeout(300);assert.equal(await frames(page,40),p0,'paused: scripts do not run');
  await page.locator('#editorPause').click();
  checks.push('Play: Maximize on Play covers the central area; Pause: the game stops and a change shows in the Game view at once');
+ // ---- Gameplay rays: the game camera only, and the real mouse point through scale, pan and aspect ------------------
+ await page.locator('#gameViewWindow select[data-setting="aspect"]').selectOption('4:3');
+ await page.locator('#gameViewWindow input[data-setting="fit"]').uncheck();
+ await page.locator('#gameViewWindow input[data-setting="scale"]').fill('2');
+ const gb=await page.locator('#gameViewWindow .game-view-body').boundingBox();
+ await page.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await page.mouse.down({button:'middle'});await page.mouse.move(gb.x+gb.width/2+40,gb.y+gb.height/2+20,{steps:3});await page.mouse.up({button:'middle'});
+ await page.waitForTimeout(300);
+ const cams=await run(page,`const {view3d}=await L('core/viewport-3d.js');return {same:view3d.lastCamera===view3d.lastGameCamera,game:view3d.lastGameCamera?.eye?.slice(),scene:view3d.lastSceneCamera?.eye?.slice(),viewport:view3d.lastViewport}`);
+ assert.ok(cams.same,'after both passes, gameplay readers get the game camera');
+ assert.ok(Math.hypot(...cams.game.map((v,i)=>v-cams.scene[i]))>1,'game and editor cameras are distinct: '+JSON.stringify(cams));
+ // Where the cube is on the Game view: projected by the game camera, then through the Game view's layout.
+ const target=await run(page,`const [{view3d,project3d,objectBounds3d},{state},gv]=await Promise.all([L('core/viewport-3d.js'),L('core/state.js'),L('core/game-view-detached.js')]);
+  const o=state.entities.find(e=>e.id===40),b=objectBounds3d(o),vp=view3d.lastGameViewport,p=project3d([b.x,b.y,b.z],view3d.lastGameCamera,vp.width,vp.height);
+  const src=gv.detachedGameView.lastSource,k=src.width/src.cssWidth,l=gv.gameViewLayout(src,src.view),c=document.querySelector('#gameViewWindow canvas').getBoundingClientRect();
+  return {screen:[p.x,p.y],client:[c.left+(l.dx+(p.x*k-l.sx)*l.dw/l.sw)*c.width/src.view.width,c.top+(l.dy+(p.y*k-l.sy)*l.dh/l.sh)*c.height/src.view.height]}`);
+ await page.mouse.click(target.client[0],target.client[1],{button:'right'});
+ const ray=await run(page,`const [{view3d,pickEntity3d},{state},{pointerState}]=await Promise.all([L('core/viewport-3d.js'),L('core/state.js'),L('core/pointer-state.js')]);
+  const hit=pickEntity3d(state.entities,{x:pointerState.screenX,y:pointerState.screenY,w:pointerState.screenWidth,h:pointerState.screenHeight},view3d.lastGameCamera,{playing:true});
+  return {point:[pointerState.screenX,pointerState.screenY],hit:hit?.id??null}`);
+ assert.ok(Math.hypot(ray.point[0]-target.screen[0],ray.point[1]-target.screen[1])<3,'mouse point on the game screen: '+JSON.stringify({ray,target}));
+ assert.equal(ray.hit,40,'a right click on the cube in the zoomed Game view hits the cube through the game camera');
+ // The Scene view during Play never feeds gameplay clicks.
+ await page.locator('#viewport').click({position:{x:120,y:120},button:'right'});
+ assert.equal(await focus(page),'scene');
+ assert.deepEqual(await run(page,`const {pointerState}=await L('core/pointer-state.js');return [pointerState.screenX,pointerState.screenY]`),ray.point,'Scene click did not move the game pointer');
+ await page.locator('#gameViewWindow input[data-setting="fit"]').check();await page.locator('#gameViewWindow select[data-setting="aspect"]').selectOption('free');
+ checks.push(`input isolation: gameplay readers use the game camera (distinct from the editor camera); a right click on the cube in the Game view at 4:3, Scale ×2, panned, reaches the game at its true screen point and the game camera's ray hits the cube; Scene clicks never reach the game`);
  const img3d=await until(page,`const c=document.querySelector('#gameViewWindow canvas');if(c.hidden||c.width<10)return 0;const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let lit=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>24)lit++}return lit/n>0.05?lit/n:0`);
  await page.waitForTimeout(300);
  // The main 3D view is drawn last, through the editor camera, while the Game window gets the game camera.
- const mainEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
+ // The main 3D view is the editor camera's pass (lastSceneCamera); lastCamera is left to gameplay (game camera).
+ const mainEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastSceneCamera.eye.slice()`);
  const d=Math.hypot(...mainEye.map((v,i)=>v-editorEye[i]));
  assert.ok(d<0.5,`main view keeps the editor camera in Play (moved ${d.toFixed(2)})`);
  const g0=await frames(page,40);await page.waitForTimeout(400);assert.ok(await frames(page,40)>g0,'3D game runs');

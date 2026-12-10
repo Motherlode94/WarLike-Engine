@@ -26,6 +26,9 @@ test('PRs have exactly three automatic checks in one workflow', async () => {
   assert.match(text, /fail-fast: false/);
   assert.match(text, /node scripts\/ci-suites\.mjs browser --shard \$\{\{ matrix\.lot \}\}\/\$\{\{ strategy\.job-total \}\}/);
   assert.match(text, /name: browser-acceptance-evidence-\$\{\{ matrix\.lot \}\}/);
+  // Suites that read external checkouts must receive them in the lots (store-library-engine).
+  for (const [repo, folder] of [['Motherlode94/WarLike-Asset-Stores', 'p05e-store'], ['Motherlode94/WarLike-Library', 'p05e-library']])
+    assert.match(text, new RegExp(`repository: ${repo}\\n(?:\\s+#.*\\n)*\\s+ref: [0-9a-f]{40}\\n\\s+path: \\.validation-tools/${folder}`), repo);
   assert.match(text, /cancel-in-progress: true/);
   assert.match(text, /cache: npm/);
   assert.equal((text.match(/run: npm run build:runtime/g) || []).length, 1);

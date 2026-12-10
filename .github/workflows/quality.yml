@@ -128,6 +128,41 @@ jobs:
         run: |
           tar -xzf "$RUNNER_TEMP/engine-ci-runtime.tgz"
           npx --no-install playwright install-deps chromium
+      # Pinned Store and Library checkouts read by test-store-library-engine-browser.mjs
+      # (same refs and sparse sets as store-library-engine-browser.yml).
+      - uses: actions/checkout@v4
+        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
+        with:
+          repository: Motherlode94/WarLike-Asset-Stores
+          ref: 6bf7d2bba94c5bc11e531a95eeaac3b30bb3c79d
+          path: .validation-tools/p05e-store
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/
+            /design-system/
+            /css/
+            /extensions/
+            /assets/free/kenney/sprites.json
+            /assets/free/kenney/ui.json
+            /assets/free/warlike-originals/sprites.json
+      - uses: actions/checkout@v4
+        if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
+        with:
+          repository: Motherlode94/WarLike-Library
+          # Library #19 deep-link fix, pinned until a follow-up updates the tested version.
+          ref: 57d7da56ab27428fb897adb970d06d30df1d0e4b
+          path: .validation-tools/p05e-library
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /js/
+            /design-system/
+            /assets/catalog.json
       - name: Run this lot of the distinct browser acceptance suites
         if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
         run: node scripts/ci-suites.mjs browser --shard ${{ matrix.lot }}/${{ strategy.job-total }}

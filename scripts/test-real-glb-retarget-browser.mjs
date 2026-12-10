@@ -61,7 +61,8 @@ try{
  await page.screenshot({path:path.join(out,'editor-real-glb.png')});
  report.checks.push('Real source and target GLB imported; Inspector-compatible rig assigned');
  await page.getByRole('button',{name:'Actions : Mesh Renderer · Matériau',exact:true}).click();
- const modelSettings=page.getByRole('button',{name:'Modèle · Rig / Import…',exact:true});
+ // The ⋮ toggle opens the Unity-style floating component menu (unity-menubar.js), not the inline list.
+ const modelSettings=page.getByRole('menu',{name:'Composant Mesh Renderer · Matériau',exact:true}).getByRole('menuitem').filter({has:page.locator('.unity-menu-label').filter({hasText:/^Modèle · Rig \/ Import…$/})});
  await modelSettings.waitFor({state:'visible'});
  await modelSettings.click();
  await page.locator('#modelRigImportWindow').waitFor({state:'visible'});

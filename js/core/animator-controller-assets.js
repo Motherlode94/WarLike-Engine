@@ -3,6 +3,10 @@
 // of editor-only asset storage. No sample animations are synthesized.
 import {inspectAnimatorGraph} from './animator-graph.js';
 const clone=value=>structuredClone(value);
+// Normalize only empty optional authoring collections (opening the Animator may initialize them).
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const graphFingerprint=graph=>JSON.stringify(canonical({...graph,machines:graph?.machines||[],parameters:graph?.parameters||[]}));
+const sameGraph=(a,b)=>!!a&&!!b&&graphFingerprint(a)===graphFingerprint(b);
 const validName=value=>typeof value==='string'&&value.trim().length>0&&value.trim().length<=120;
 const validId=value=>typeof value==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(value);
 export const animatorAssetLimit=64;
@@ -75,11 +79,11 @@ export function saveAnimatorControllerAsset(project,object,{id=object?.animatorC
  if(object.animatorControllerShared===true&&object.animatorControllerRevision!==revision)throw Error('Controller modifié depuis cette copie. Synchronise ou conserve une copie locale avant publication.');
  const targets=new Set(entities);
  for(const scene of project.scenes||[])for(const member of scene.entities||[])targets.add(member);
- const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ 
  const updates=[];
  for(const member of targets){
   if(member===object||member?.animatorControllerId!==id||member.animatorControllerShared!==true)continue;
-  if(member.animatorControllerRevision!==revision||!same(member.animatorGraph,previous))continue;
+  if(member.animatorControllerRevision!==revision||!sameGraph(member.animatorGraph,previous))continue;
   updates.push([member,clone(next)]);
  }
  asset.graph=next;
@@ -119,6 +123,6 @@ export function setAnimatorControllerShared(project,object,shared,{confirmed=fal
  if(!object?.animatorControllerId)throw Error('Assigne un Controller avant de le lier.');
  const asset=animatorControllerAssets(project).find(a=>a.id===object.animatorControllerId);
  if(!asset)throw Error('Controller introuvable.');
- if(JSON.stringify(object.animatorGraph)!==JSON.stringify(asset.graph)&&!confirmed)throw Error('Confirme le remplacement du graphe local avant de le lier.');
+ if(!sameGraph(object.animatorGraph,asset.graph)&&!confirmed)throw Error('Confirme le remplacement du graphe local avant de le lier.');
  assignAnimatorControllerAsset(project,object,asset.id,{shared:true});return true;
 }

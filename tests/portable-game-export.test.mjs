@@ -82,3 +82,9 @@ test('unused GLB with a safe space and parenthesized suffix does not invalidate 
  const entries=unzip(new Uint8Array(await result.blob.arrayBuffer()));assert.ok(entries.has('index.html'));assert.ok(!entries.has(unused));
  for(const invalid of ['../secret','assets/%2e%2e/secret','assets/a?b','assets/a#b','assets//file'])await assert.rejects(exportGamePackage({entities:[],mode:'3d',project:freshGameProject()},{fetcher:async()=>Response.json({files:[invalid]})}),/Manifest du runtime invalide/);
 });
+
+test('export does not fetch unreferenced realistic source textures or metadata',async()=>{
+ const raw=['assets/free/warlike/realistic-assets/source/albedo.png','assets/free/warlike/realistic-assets/source/model.json','assets/free/warlike/realistic-assets/source/model.glb'];
+ const result=await exportGamePackage({entities:[],mode:'3d',project:freshGameProject()},{fetcher:async url=>{if(url.pathname.endsWith('runtime-files.json'))return Response.json({files:['index.html',...raw]});assert.ok(!url.pathname.includes('/realistic-assets/'),'unused raw asset requested');return new Response(await readFile(url))}});
+ const entries=unzip(new Uint8Array(await result.blob.arrayBuffer()));for(const name of raw)assert.ok(!entries.has(name));
+});

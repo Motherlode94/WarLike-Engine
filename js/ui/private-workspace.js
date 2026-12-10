@@ -64,13 +64,14 @@ async function identity(){
 }
 async function list(){
  await identity();
+ const listedAccount=account.userId;
  const data=await send('projects'),region=$('[data-account-projects]');region.replaceChildren();
  for(const p of data.projects||[]){
   const row=document.createElement('div');row.className='engine-cloud-row';
   const label=document.createElement('span');label.textContent=p.name;
   const button=document.createElement('button');button.type='button';button.textContent='Télécharger une copie';
   button.onclick=()=>run(async()=>{
-   const expected=account?.userId;
+   const expected=listedAccount;
    await identity();
    if(!expected||expected!==account.userId)throw Error('Compte modifié : actualise la liste des jeux.');
    const item=await send('projects/'+encodeURIComponent(p.id));
@@ -88,7 +89,7 @@ async function list(){
   const publish=document.createElement('button');publish.type='button';publish.textContent='Publier la fiche';publish.title='Publier uniquement le titre et la description, pas les sources du jeu';
   publish.onclick=()=>run(async()=>{
    if(!confirm('Publier une fiche publique de ce jeu ? Le projet source reste privé. La version jouable n’est pas encore incluse.'))return;
-   const expected=account?.userId;
+   const expected=listedAccount;
    await identity();
    if(!expected||expected!==account.userId)throw Error('Compte modifié : actualise la liste des jeux.');
    const result=await send('publish',{method:'POST',body:{sourceId:p.id,title:p.name,description:''}});

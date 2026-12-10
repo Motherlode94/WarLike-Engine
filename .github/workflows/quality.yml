@@ -97,12 +97,17 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:export
 
-  browser:
-    name: Browser acceptance
+  # The browser suites run in parallel lots; `browser` below is the single required check.
+  browser_lot:
+    name: Browser lot ${{ matrix.lot }}/${{ strategy.job-total }}
     needs: verify
     if: always() && !cancelled()
     runs-on: ubuntu-22.04
-    timeout-minutes: 240
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Require this run's prepared runtime
         if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared != 'true'
@@ -123,16 +128,16 @@ jobs:
         run: |
           tar -xzf "$RUNNER_TEMP/engine-ci-runtime.tgz"
           npx --no-install playwright install-deps chromium
-      - name: Run every distinct browser acceptance suite
+      - name: Run this lot of the distinct browser acceptance suites
         if: needs.verify.outputs.browser == 'true' && needs.verify.outputs.prepared == 'true'
-        run: node scripts/ci-suites.mjs browser
+        run: node scripts/ci-suites.mjs browser --shard ${{ matrix.lot }}/${{ strategy.job-total }}
       - name: Documentation-only change
         if: needs.verify.outputs.browser == 'false'
         run: echo 'No runtime, asset, script or CI changes; browser integration not needed.'
       - uses: actions/upload-artifact@v4
         if: always() && needs.verify.outputs.browser == 'true'
         with:
-          name: browser-acceptance-evidence
+          name: browser-acceptance-evidence-${{ matrix.lot }}
           include-hidden-files: true
           path: |
             .validation-tools/**/*.json
@@ -142,6 +147,20 @@ jobs:
             !.validation-tools/ci/browsers/**
           if-no-files-found: warn
           retention-days: 7
+
+  browser:
+    name: Browser acceptance
+    needs: [verify, browser_lot]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every browser lot must succeed
+        env:
+          LOTS: ${{ needs.browser_lot.result }}
+        run: |
+          echo "Browser lots: $LOTS"
+          test "$LOTS" = success
 
   native:
     name: Native and isolation

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {planChanges} from '../scripts/ci-plan.mjs';
-import {runSuites, runCommand} from '../scripts/ci-suites.mjs';
+import {runSuites, runCommand, selectShard, parseShard} from '../scripts/ci-suites.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFile(new URL(file, root), 'utf8');
@@ -19,7 +19,13 @@ test('PRs have exactly three automatic checks in one workflow', async () => {
   }
   assert.deepEqual(automatic, ['quality.yml']);
   const text = await read('.github/workflows/quality.yml');
-  assert.deepEqual([...text.matchAll(/^  (\w+):\n(?=    name:)/gm)].map(m => m[1]), ['verify', 'browser', 'native']);
+  assert.deepEqual([...text.matchAll(/^  (\w+):\n(?=    name:)/gm)].map(m => m[1]), ['verify', 'browser_lot', 'browser', 'native']);
+  // `browser` stays the single required browser check: it only aggregates the parallel lots.
+  assert.match(text, /^  browser:\n    name: Browser acceptance\n    needs: \[verify, browser_lot\]\n/m);
+  assert.match(text, /test "\$LOTS" = success/);
+  assert.match(text, /fail-fast: false/);
+  assert.match(text, /node scripts\/ci-suites\.mjs browser --shard \$\{\{ matrix\.lot \}\}\/\$\{\{ strategy\.job-total \}\}/);
+  assert.match(text, /name: browser-acceptance-evidence-\$\{\{ matrix\.lot \}\}/);
   assert.match(text, /cancel-in-progress: true/);
   assert.match(text, /cache: npm/);
   assert.equal((text.match(/run: npm run build:runtime/g) || []).length, 1);
@@ -107,4 +113,19 @@ test('successful suites terminate leftover child processes', async () => {
     } while (Date.now() < deadline);
     assert.ok(!stat || /\) [ZX] /.test(stat), `Child still active after SIGKILL: ${stat}`);
   } finally { await rm(dir, {recursive: true, force: true}); }
+});
+
+test('browser lots partition every suite exactly once', async () => {
+  const suites = JSON.parse(await read('.github/ci-suites.json')).filter(s => s.group === 'browser');
+  const workflow = await read('.github/workflows/quality.yml');
+  const lots = workflow.match(/lot: \[([\d, ]+)\]/)[1].split(',').map(Number);
+  assert.deepEqual(lots, lots.map((_, i) => i + 1), 'lots are numbered 1..n');
+  const seen = lots.flatMap(lot => selectShard(suites, lot, lots.length));
+  assert.equal(seen.length, suites.length, 'no suite lost or duplicated');
+  assert.deepEqual(new Set(seen.map(s => s.command + JSON.stringify(s.env || {}))).size, suites.length);
+  for (const lot of lots) assert.ok(selectShard(suites, lot, lots.length).length > 0, `lot ${lot} is empty`);
+  assert.deepEqual(parseShard('2/6'), {index: 2, total: 6});
+  assert.deepEqual(parseShard(undefined), {index: 1, total: 1});
+  assert.throws(() => selectShard(suites, 7, 6));
+  assert.throws(() => parseShard('6'));
 });

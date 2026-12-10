@@ -44,14 +44,34 @@ export async function runSuites(suites, options = {}) {
   return results;
 }
 
+// Deterministic split of a suite group into `total` parallel lots: suite i goes to lot (i % total) + 1.
+// Every suite belongs to exactly one lot, so the lots together run the whole group.
+export function selectShard(suites, index, total) {
+  if (!Number.isInteger(total) || total < 1 || !Number.isInteger(index) || index < 1 || index > total) throw Error(`Invalid shard ${index}/${total}`);
+  return suites.filter((_, i) => i % total === index - 1);
+}
+
+export function parseShard(value) {
+  if (value === undefined) return {index: 1, total: 1};
+  const match = /^(\d+)\/(\d+)$/.exec(value);
+  if (!match) throw Error(`Expected --shard <index>/<total>, got ${value}`);
+  return {index: Number(match[1]), total: Number(match[2])};
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const group = process.argv[2];
   if (!['browser', 'native'].includes(group)) throw Error('Expected browser or native');
-  const suites = JSON.parse(await readFile(new URL('../.github/ci-suites.json', import.meta.url), 'utf8')).filter(s => s.group === group);
-  if (!suites.length) throw Error(`Empty suite group: ${group}`);
+  const shardFlag = process.argv.indexOf('--shard');
+  const shard = parseShard(shardFlag > 0 ? process.argv[shardFlag + 1] : undefined);
+  const all = JSON.parse(await readFile(new URL('../.github/ci-suites.json', import.meta.url), 'utf8')).filter(s => s.group === group);
+  if (!all.length) throw Error(`Empty suite group: ${group}`);
+  const suites = selectShard(all, shard.index, shard.total);
+  if (!suites.length) throw Error(`Empty lot ${shard.index}/${shard.total} for group ${group}`);
+  console.log(`Lot ${shard.index}/${shard.total}: ${suites.length} of ${all.length} ${group} suites`);
   const folder = '.validation-tools/ci';
   await mkdir(folder, {recursive: true});
-  const results = await runSuites(suites, {report: `${folder}/${group}.json`});
+  const report = shard.total > 1 ? `${folder}/${group}-${shard.index}-of-${shard.total}.json` : `${folder}/${group}.json`;
+  const results = await runSuites(suites, {report});
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,
     `| Suite | Result | Seconds |\n|---|---|---|\n` + results.map(r => `| ${r.command} | ${r.code ? 'FAIL' : 'PASS'} | ${(r.durationMs/1000).toFixed(1)} |`).join('\n') + '\n');
   process.exitCode = results.some(r => r.code || r.cancelled) ? 1 : 0;

@@ -1,8 +1,7 @@
 name: WarLike TypeScript Checks
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  workflow_dispatch:
 jobs:
   typecheck:
     runs-on: ubuntu-24.04

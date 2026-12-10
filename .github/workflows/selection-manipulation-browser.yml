@@ -1,6 +1,6 @@
 name: Selection and Manipulation Browser Certification
 on:
-  pull_request:
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
   workflow_dispatch:
 permissions:
   contents: read

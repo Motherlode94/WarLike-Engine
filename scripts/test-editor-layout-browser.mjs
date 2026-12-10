@@ -101,7 +101,8 @@ try{
    if(width<1200)await page.locator('button:visible',{hasText:'Hiérarchie'}).last().click();
    const labels=await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return {total:document.querySelector('.unity-hierarchy-total')?.textContent||'',count:state.entities.length,extensions:document.querySelector('.inspector-extensions-toggle')?.textContent||''}});
    check(mode+' '+size+': object count uses the right plural',labels.total===labels.count+(labels.count>1?' objets':' objet'),labels.total);
-   check(mode+' '+size+': extension count uses the right plural',!labels.extensions||/· (1 composant|[02-9]\d* composants|1\d+ composants)$/.test(labels.extensions),labels.extensions);
+   check(mode+' '+size+': no redundant Extensions group',!labels.extensions,labels.extensions);
+   check(mode+' '+size+': no redundant object action buttons',await page.locator('#properties .inspector-object-actions').count()===0,'');
    await page.screenshot({path:path.join(output,'interface-'+mode+'-'+width+'.png')});
   }
   await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(300);

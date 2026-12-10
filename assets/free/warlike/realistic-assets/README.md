@@ -8,6 +8,7 @@ Modèles militaires réalistes (générés avec Meshy AI), rangés par catégori
 - Les fichiers reprennent le nom du dossier : `<nom>.fbx` ou `<nom>.glb`.
 - Textures PBR : `<nom>_basecolor.png`, `_normal.png`, `_metallic.png`, `_roughness.png`, `_emission.png`. Les FBX contiennent aussi leurs textures intégrées (`model.fbm/`).
 - Personnages GLB : `<nom>.glb` = mesh statique en T-pose, `<nom>_rigged.glb` = version avec squelette (skin + animation).
+- Limite Cloudflare Pages : aucun fichier ne doit dépasser 25 Mio (`tests/pages-deploy-limits.test.mjs`). Les GLB livrés par Meshy (8192 px, 30 à 65 Mo) ont été optimisés : textures intégrées ramenées à 4096 px en JPEG (qualité 90, 95 pour les normales), poids de skinning en octets normalisés (format glTF standard, somme exacte de 1). Géométrie, UV, squelettes et animations sont inchangés ; les originaux restent dans l’historique git.
 
 ## Arborescence
 

@@ -8,6 +8,7 @@
 /** @typedef {{scripts?:Array<{id:string,language?:string,source?:string}>,[key:string]:any}} ScriptProject */
 /** @typedef {{entity:SceneObject,component:WarScriptComponent,clock:{delta:number,elapsed:number},context:ScriptContext,failed:boolean,gd?:boolean,instance?:any,lifecycle?:any,attached:()=>boolean,[key:string]:any}} ScriptEntry */
 /** @typedef {{enter:number[],ready:number[],exit:number[]}} GdOrder */
+import * as animatorApi from './animator-api.js';
 import {selectObjectInteraction} from './object-interaction-targeting.js';
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {callTagsScript} from './object-tags.js';
@@ -290,6 +291,13 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
   }
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');if(method==='Play'){if(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!Number.isFinite(args[1]))throw Error('Animator.Play attend un état et une durée facultative.');if(!playAnimatorState(entity,args[0],args[1]))throw Error('État Animator absent : '+args[0]);return null;}if(method==='CrossFade'){if(args.length<1||args.length>3||typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');if(!crossFadeAnimator(entity,args[0],args[1]??.25,args[2]??0))throw Error('État Animator absent : '+args[0]);return null;}
+   if(method==='PlayInFixedTime'||method==='CrossFadeInFixedTime'){if(typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.'+method+' attend un état et des secondes.');const ok=method==='PlayInFixedTime'?animatorApi.playAnimator(entity,args[0],{time:args[1]??0,fixed:true}):animatorApi.crossFadeAnimatorUnity(entity,args[0],args[1]??.25,{offset:args[2]??0,fixed:true});if(!ok)throw Error('État Animator absent : '+args[0]);return null;}
+   if(method==='GetLayerWeight')return animatorApi.getAnimatorLayerWeight(entity,args[0]);
+   if(method==='SetLayerWeight'){if(args.length!==2||!animatorApi.setAnimatorLayerWeight(entity,args[0],args[1]))throw Error('Animator.SetLayerWeight attend une couche et un poids.');return null;}
+   if(method==='GetLayerCount')return animatorApi.animatorLayerCount(entity);
+   if(method==='GetNextStateName')return animatorApi.animatorStateInfoUnity(entity,'next').name;
+   if(method==='GetTransitionProgress')return animatorApi.animatorTransitionInfoUnity(entity).normalizedTime;
+   if(method==='Rebind'){animatorApi.rebindAnimator(entity);return null;}
    if(['GetFloat','GetInteger','GetBool'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const value=getAnimatorParameter(entity,key(args[0]));return method==='GetBool'?value===true:method==='GetInteger'?Math.trunc(Number(value)||0):Number(value)||0;}
    if(method==='IsName'){if(args.length!==1||typeof args[0]!=='string')throw Error('Animator.IsName attend un nom d’état.');return animatorIsName(entity,args[0]);}
    if(method==='GetNormalizedTime')return animatorStateInfo(entity)?.normalizedTime??0;

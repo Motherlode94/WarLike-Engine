@@ -7,6 +7,7 @@ name: Player bundle (exported games)
 #  - after a merge, main rebuilds it and the bot commits it.
 #  - no branch name is ever listed here: nothing for two pull requests to edit at the same place.
 on:
+  pull_request:
   push:
     branches: [main]
     paths-ignore:

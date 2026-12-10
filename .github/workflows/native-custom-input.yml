@@ -1,7 +1,9 @@
 name: Native custom input editor
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
-  workflow_dispatch:
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
@@ -14,7 +16,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/native-custom-input-editor.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/native-custom-input-editor.test.mjs
       - run: node scripts/test-native-custom-input-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()

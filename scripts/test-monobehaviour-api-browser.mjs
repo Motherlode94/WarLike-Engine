@@ -8,7 +8,7 @@ import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/monobehaviour-api');await mkdir(output,{recursive:true});
 const checks=[],errors=[],report={test:'monobehaviour-api-browser',result:'FAIL',checks,errors};
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.wasm':'application/wasm','.svg':'image/svg+xml','.glb':'model/gltf-binary'};
-const server=createServer(async(req,res)=>{const p=decodeURIComponent(new URL(req.url,'http://x').pathname),f=path.resolve(root,'.'+p);if(f!==root&&!f.startsWith(root+path.sep)){res.writeHead(403).end();return}const t=path.extname(f)?f:path.join(f,'index.html');try{res.writeHead(200,{'Content-Type':mime[path.extname(t)]||'application/octet-stream'});res.end(await readFile(t))}catch{res.writeHead(404).end()}});
+const server=createServer(async(req,res)=>{const p=decodeURIComponent(new URL(req.url,'http://x').pathname),f=path.resolve(root,'.'+p);if(f!==root&&!f.startsWith(root+path.sep)){res.writeHead(403).end();return}const t=path.extname(f)?f:path.join(f,'index.html');let fileBody;try{fileBody=await readFile(t)}catch{res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':mime[path.extname(t)]||'application/octet-stream'});res.end(fileBody)});
 await new Promise(d=>server.listen(0,'127.0.0.1',d));
 const load=m=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/${m}'):import('/js/core/${m}'))`;
 const GO=`using UnityEngine;

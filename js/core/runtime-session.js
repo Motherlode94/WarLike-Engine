@@ -21,6 +21,10 @@ import {physicsContactEvents2d} from './physics-contact-events-2d.js';
 import {physicsContactEvents3d} from './physics-contact-events-3d.js';
 import {activeRapierScene3d} from './rapier-physics-3d.js';
 import {workspace} from './workspaces.js';
+import {view3d} from './viewport-3d-shared.js';
+import {cameraRay3d} from './viewport-3d-picking.js';
+import {activeSceneCamera,cameraOutput3d,viewportPixels3d} from './scene-camera-3d.js';
+import {scenePlayView} from './play-view.js';
 import {gameplayKeys,gameplayInputBlocked} from './gameplay-input.js';
 import {isLanGuest} from './lan-state.js';
 import {sequenceRuntime,emitSequenceSignal,addSequenceSignalListener} from './logic-sequences.js';
@@ -65,7 +69,17 @@ export function stopRuntimeSession(){
 // WS.24: a Blueprint signal reaches the scripts subscribed to the event of the same name.
 addSequenceSignalListener((name,actorId)=>{if(state.playing)queueSignalEvent(name,actorId)});
 const saveScriptGame=slot=>{saveGameSlot({entities:state.entities,globals:sequenceRuntime.globals,fired:sequenceRuntime.fired,signals:sequenceRuntime.signals,signalActors:sequenceRuntime.signalActors},slot);emitSequenceSignal('game:saved');return true};
-const scriptContext=()=>({time:gameTime,pointer:pointerState,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+// Convert Unity bottom-left screen pixels to the actual live game camera's local viewport.
+const screenPointToRay3d=(id,x,y)=>{
+ if(workspace.mode!=='3d'||!state.playing||scenePlayView()||!view3d.lastCamera||!view3d.lastViewport)return null;
+ const camera=activeSceneCamera(state.entities);if(!camera||camera.id!==id)return null;
+ const w=pointerState.screenWidth,h=pointerState.screenHeight;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||w<=0||h<=0)return null;
+ const rect=viewportPixels3d(cameraOutput3d(camera).rect,w,h);
+ if(rect.width<=0||rect.height<=0||x<rect.x||y<rect.y||x>=rect.x+rect.width||y>rect.y+rect.height)return null;
+ return cameraRay3d(x-rect.x,rect.height-(y-rect.y),view3d.lastCamera,rect.width,rect.height);
+};
+const scriptContext=()=>({time:gameTime,pointer:pointerState,activeCamera3dId:activeSceneCamera(state.entities)?.id??null,screenPointToRay3d,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 // Where an animation FX appears: the middle of the object.
 const fxCenter=(o,mode)=>{const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;return {x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,64)*.55:0}};
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',fxCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};

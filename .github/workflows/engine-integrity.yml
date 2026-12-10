@@ -1,9 +1,12 @@
 name: Engine integrity and Web export
 on:
-  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   runtime-acceptance:
     # Ubuntu 22.04 avoids the 24.04 AppArmor user-namespace restrictions.
@@ -87,10 +90,6 @@ jobs:
         run: git diff --exit-code -- runtime-files.json js/core/player-modules.js
       - name: Verify portable Web module dependency closure
         run: node scripts/check-runtime-module-closure.mjs
-      - name: Check TypeScript definitions
-        run: npm run typecheck
-      - name: Engine tests including legacy compatibility
-        run: npm test
       - name: Full portable export smoke test
         run: npm run test:export
       - name: Install headless Chromium

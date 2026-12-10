@@ -74,3 +74,10 @@ test('invalid WarScript does not start or move a scene actor',()=>{
  assert.ok(runtime.errors.length>0);
  assert.match(e.warScripts[0].runtime.error,/WarScript invalide/);
 });
+
+test('WarScript supports more than 64 fields and 32 methods within existing complexity budgets',()=>{
+ const fields=Array.from({length:96},(_,i)=>'public int field'+i+' = '+i+';').join('\n');
+ const methods=Array.from({length:48},(_,i)=>'void Method'+i+'(){ field'+i+'++; }').join('\n');
+ const program=code(fields+'\n'+methods+'\nUpdate(){ Method47(); field95++; }');
+ const instance=createWarScriptInstance(program,{});instance.run('Update');assert.equal(instance.fields.field47,48);assert.equal(instance.fields.field95,96);
+});

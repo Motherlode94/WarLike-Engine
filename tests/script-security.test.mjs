@@ -59,3 +59,10 @@ test('a deadline that fires late because the page was busy is extended, so a scr
  assert.deepEqual(await pending,{ok:true,id:sent.id});
  const stuck=sandbox.request('update',{});clock+=2000;t.mock.timers.tick(2000);await assert.rejects(stuck,/Délai JS\/TS dépassé/,'a timer on time still stops the worker');
 });
+
+test('isolated reply validation accepts 1200 component states without relaxing individual state checks',()=>{
+ const entries=Array.from({length:1200},()=>({}));const reply={id:1,ok:true,commands:[],states:entries.map((_,index)=>({index,fields:{},started:true,awakened:true,active:true,error:''}))};
+ assert.equal(validateScriptReply(reply,entries),reply);
+ assert.throws(()=>validateScriptReply({...reply,states:[...reply.states.slice(0,-1),{...reply.states[1199],index:0}]},entries));
+ assert.throws(()=>validateScriptReply({...reply,states:[{...reply.states[0],fields:JSON.parse('{"__proto__":{}}')}]},entries));
+});

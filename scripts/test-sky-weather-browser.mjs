@@ -20,7 +20,7 @@ const editorServer=createServer(async(req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname),file=path.resolve(root,'.'+pathname);
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const target=path.extname(file)?file:path.join(file,'index.html');
- try{res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(await readFile(target))}catch{res.writeHead(404).end()}
+ try{const data=await readFile(target);if(res.destroyed)return;res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(data)}catch(error){if(res.destroyed)return;if(res.headersSent){res.destroy(error);return}res.writeHead(['ENOENT','ENOTDIR','EISDIR'].includes(error.code)?404:500).end()}
 });
 await new Promise(done=>editorServer.listen(0,'127.0.0.1',done));
 const load=module=>`(globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/${module}'):import('/js/${module}'))`;
@@ -110,7 +110,12 @@ try{
  const on=await until(page,new Function(`return (${frame.toString()})().then(f=>f.shafts?f:null)`),null,{timeout:60000});
  // Same session, same moment (the clouds do not drift: speed 0): with the rays, then without, then back.
  const setRays=new Function('v',`return (async()=>{const [{state},{setEnvironment}]=await Promise.all([${load('core/state.js')},${load('core/environment-controls.js')}]);setEnvironment(state.entities,'rayIntensity',v)})()`);
- const onLight=await topBrightness(page);await page.evaluate(setRays,0);await page.waitForTimeout(700);const offLight=await topBrightness(page);await page.evaluate(setRays,1.6);await page.waitForTimeout(700);
+ const waitRays=async intensity=>{
+  await until(page,new Function('v',`return (${frame.toString()})().then(f=>v===0?f.shafts==null:Math.abs((f.shafts?.intensity??-1)-v)<.001)`),intensity,{timeout:60000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ };
+ await page.evaluate(setRays,0);await waitRays(0);const offLight=await topBrightness(page);
+ await page.evaluate(setRays,1.6);await waitRays(1.6);const onLight=await topBrightness(page);
 assert.equal((await page.evaluate(new Function(`return (async()=>(await ${load('core/state.js')}).state.entities.find(o=>o.weather).weather.type)()`))),'cloudy','measured before the snow');
 
  await page.screenshot({path:path.join(output,'rays-on.png'),timeout:180000});

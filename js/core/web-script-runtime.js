@@ -16,9 +16,9 @@ function serializable(value){
  const seen=new Set();function visit(v,depth){if(depth>8)throw Error('État de script trop imbriqué.');if(v===null||typeof v==='boolean'||typeof v==='string'&&v.length<=4096||typeof v==='number'&&Number.isFinite(v))return;
   if(!v||typeof v!=='object'||seen.has(v)||Object.keys(v).length>128)throw Error('Les champs de script doivent contenir des données JSON finies.');seen.add(v);for(const [k,item] of Object.entries(v)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Champ de script réservé.');visit(item,depth+1)}seen.delete(v)}visit(value,0);if(JSON.stringify(value).length>16384)throw Error('État de script limité à 16 Ko.');return value;
 }
-export function inspectWebScripts(entities,project){const issues=[];let count=0;
+export function inspectWebScripts(entities,project){const issues=[];
  for(const entity of entities||[]){if(entity.webScripts!=null&&!Array.isArray(entity.webScripts)){issues.push({severity:'error',entityId:entity.id,message:'Liste JS/TS invalide.'});continue}const ids=new Set();
-  for(const component of entity.webScripts||[]){if(component?.enabled===false)continue;count++;try{if(!component||typeof component.scriptId!=='string'||ids.has(component.scriptId))throw Error('Script absent ou dupliqué.');ids.add(component.scriptId);const code=webScriptCode(webScriptRecord(component,project));if(code.length>1024*1024)throw Error('Script limité à 1 Mo.');serializable(component.values||{});}catch(error){issues.push({severity:'error',entityId:entity.id,message:(entity.name||'#'+entity.id)+' · '+(component?.name||'JS/TS')+' : '+error.message})}}
+  for(const component of entity.webScripts||[]){if(component?.enabled===false)continue;try{if(!component||typeof component.scriptId!=='string'||ids.has(component.scriptId))throw Error('Script absent ou dupliqué.');ids.add(component.scriptId);const code=webScriptCode(webScriptRecord(component,project));if(code.length>1024*1024)throw Error('Script limité à 1 Mo.');serializable(component.values||{});}catch(error){issues.push({severity:'error',entityId:entity.id,message:(entity.name||'#'+entity.id)+' · '+(component?.name||'JS/TS')+' : '+error.message})}}
  }return issues;
 }
 const loadModule=async()=>{throw Error('Les scripts JS/TS nécessitent le Worker isolé du navigateur.');};

@@ -177,6 +177,7 @@ export const playerModules=[
   "js/core/physics-contact-events-2d.js",
   "js/core/physics-contact-events-3d.js",
   "js/core/physics-overlay-2d.js",
+  "js/core/physics-queries.js",
   "js/core/physics-tools-2d.js",
   "js/core/placement.js",
   "js/core/platform-transport.js",

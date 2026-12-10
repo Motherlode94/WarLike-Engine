@@ -9,6 +9,7 @@ import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
+import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,boxSpheres} from './physics-queries.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
@@ -46,7 +47,7 @@ export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_T
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
- KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
+ KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
  RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
  LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft']
 });
@@ -136,7 +137,7 @@ export const UNITY_STATICS=Object.freeze({
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
- Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
+ Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,SphereCastAll:'RaycastHit[]',CapsuleCast:B,CapsuleCastAll:'RaycastHit[]',BoxCast:B,OverlapCapsule:'Collider[]',CheckCapsule:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
@@ -145,7 +146,7 @@ export const UNITY_STATICS=Object.freeze({
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]'}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
- Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
+ Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',CircleCastAll:'RaycastHit2D[]',BoxCast:'RaycastHit2D',CapsuleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
@@ -364,15 +365,11 @@ export function createUnityApi(env){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
    if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
-   const raw=two?box2(o):box3(o),b=inflate>0?{min:v3(raw.min.x-inflate,raw.min.y-inflate,n(raw.min.z)-(two?0:inflate)),max:v3(raw.max.x+inflate,raw.max.y+inflate,n(raw.max.z)+(two?0:inflate))}:raw;let t0=0,t1=max,axisHit=-1,sign=0;
-   for(const [i,k] of /** @type {Array<[number,'x'|'y'|'z']>} */([[0,'x'],[1,'y'],[2,'z']])){
-    if(two&&k==='z')continue;
-    const o0=n(origin[k]),dk=n(d[k]),lo=n(b.min[k]),hi=n(b.max[k]);
-    if(Math.abs(dk)<1e-12){if(o0<lo||o0>hi){t0=Infinity;break}continue}
-    let a=(lo-o0)/dk,c=(hi-o0)/dk,s=-Math.sign(dk);if(a>c)[a,c]=[c,a];
-    if(a>t0){t0=a;axisHit=i;sign=s}t1=Math.min(t1,c);if(t0>t1)break;
-   }
-   if(t0<=t1&&t0<=max&&t0>=0){const hit={o,distance:t0,normal:axisHit<0?v3(-d.x,-d.y,-n(d.z)):v3(axisHit===0?sign:0,axisHit===1?sign:0,axisHit===2?sign:0)};if(all)all.push({...hit,point:add(origin,scale(d,t0))});if(!best||t0<best.distance)best=hit}
+   // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
+   // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
+   const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
+   const cast=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);
+   if(cast){const hit={o,distance:cast.distance,normal:two?v3(cast.normal.x,cast.normal.y,0):v3(cast.normal.x,cast.normal.y,cast.normal.z)};if(all)all.push({...hit,point:add(origin,scale(d,cast.distance))});if(!best||cast.distance<best.distance)best=hit}
   }
   if(all)all.sort((p,q)=>p.distance-q.distance);
   return best&&{...best,point:add(origin,scale(d,best.distance))};
@@ -391,7 +388,7 @@ export function createUnityApi(env){
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
  const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),two?roundedBox2d(o,unity()):roundedBox3d(o))<=r+1e-9);
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -930,6 +927,41 @@ export function createUnityApi(env){
      if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x-hit.normal.x*radius,hit.point.y-hit.normal.y*radius),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:sub(hit.point,scale(hit.normal,radius)),normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      return !!hit}
+    // Swept volumes on the real collider shapes (physics-queries.js), Unity signatures:
+    //   Physics.CapsuleCast(p1, p2, radius, direction, out hit, maxDistance, layerMask)   (and …All without out)
+    //   Physics.SphereCastAll(origin, radius, direction, maxDistance, layerMask)
+    //   Physics.BoxCast(center, halfExtents, direction, out hit, orientation, maxDistance, layerMask)
+    //   Physics2D.CircleCastAll(origin, radius, direction, distance, layerMask)
+    //   Physics2D.BoxCast(origin, size, angle, direction, distance, layerMask)
+    //   Physics2D.CapsuleCast(origin, size, capsuleDirection, angle, direction, distance, layerMask)
+    // The hit point is on the collider, the normal is its surface normal (ground, wall, ledge, slope).
+    if(m==='CapsuleCast'||m==='CapsuleCastAll'||m==='SphereCastAll'||m==='CircleCastAll'||m==='BoxCast'||(two&&m==='CapsuleCast')){
+     let centres,radius,dir,i,outIndex=-1;
+     if(m==='SphereCastAll'||m==='CircleCastAll'){const o=vec(a[0]);radius=Math.max(0,num(a[1]));dir=vec(a[2]);centres=[two?v3(o.x,o.y,0):o];i=3}
+     else if(m==='BoxCast'&&two){const o=vec(a[0]),s=vec(a[1]);dir=vec(a[3]);const b=boxSpheres(v3(o.x,o.y,0),v3(s.x/2,s.y/2,0),{x:0,y:0,z:Math.sin(num(a[2])*deg/2),w:Math.cos(num(a[2])*deg/2)});centres=b.centres;radius=b.radius;i=4}
+     else if(m==='BoxCast'){const c=vec(a[0]),h=vec(a[1]);dir=vec(a[2]);i=3;if(a[i]?.$out){outIndex=i;i++}const rot=a[i]&&typeof a[i]==='object'&&'w' in a[i]?a[i]:null;if(rot||a[i]===null)i++;const b=boxSpheres(c,h,rot?{x:n(rot.x),y:n(rot.y),z:n(rot.z),w:n(rot.w,1)}:undefined);centres=b.centres;radius=b.radius}
+     else if(two){const o=vec(a[0]),s=vec(a[1]),horizontal=isEnum(a[2])?String(a[2].value)==='Horizontal':String(a[2])==='Horizontal';dir=vec(a[4]);radius=(horizontal?s.y:s.x)/2;const half=Math.max(0,(horizontal?s.x:s.y)/2-radius);centres=capsuleSpheres(horizontal?v3(o.x-half,o.y,0):v3(o.x,o.y-half,0),horizontal?v3(o.x+half,o.y,0):v3(o.x,o.y+half,0),radius);i=5}
+     else{centres=capsuleSpheres(vec(a[0]),vec(a[1]),Math.max(1e-3,num(a[2])));radius=Math.max(0,num(a[2]));dir=vec(a[3]);i=4}
+     if(m==='CapsuleCast'&&!two&&a[i]?.$out){outIndex=i;i++}
+     const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1,d=normalize(two?v3(dir.x,dir.y,0):dir);
+     const hits=[];
+     for(const o of entities()){
+      if(o===self()||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+      const hit=castSpheres(centres,radius,d,Math.min(max,1e6),two?roundedBox2d(o,unity()):roundedBox3d(o));
+      if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
+     }
+     hits.sort((p,q)=>p.distance-q.distance);
+     const native=(/** @type {any} */h)=>two?{$native:'RaycastHit2D',hit:true,point:h.point,normal:h.normal,distance:h.distance,fraction:Number.isFinite(max)?h.distance/max:0,otherId:h.o.id}:{$native:'RaycastHit',point:h.point,normal:h.normal,distance:h.distance,otherId:h.o.id};
+     if(m.endsWith('All'))return {$array:two?'RaycastHit2D':'RaycastHit',items:hits.map(native)};
+     const first=hits[0];
+     if(two)return first?native(first):{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0,otherId:0};
+     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=first?native(first):{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
+     return !!first}
+    if(m==='OverlapCapsule'||m==='CheckCapsule'){
+     const p1=vec(a[0]),p2=vec(a[1]),r=Math.max(0,num(a[2])),mask=typeof a[3]==='number'?a[3]:undefined,samples=capsuleSpheres(p1,p2,Math.max(1e-3,r));
+     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&samples.some(c=>distanceToRoundedBox(c,roundedBox3d(o))<=r+1e-9))
+      .map(o=>component(o,'Collider')||{$native:'Collider',id:o.id,name:String(o.name||'')});
+     if(m==='CheckCapsule')return found.length>0;return {$array:'Collider',items:found}}
     // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
     if((m==='OverlapBox'&&!two)||m==='CheckBox'||m==='OverlapBoxAll'){
      const c=vec(a[0]),e=vec(a[1]),half=two?v3(e.x/2,e.y/2,0):e,mask=typeof a[two?3:3]==='number'?a[3]:undefined;

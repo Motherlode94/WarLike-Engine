@@ -11,7 +11,6 @@ L’Inspector suit la sélection de Hierarchy et de Scene, ou la ressource chois
 | Valeur de… | Applique la valeur d’un objet aux autres sans remplacer leurs autres propriétés. |
 | Verrouiller | Conserve l’objet, les objets ou la ressource inspectés lorsque la sélection change. |
 | Normal / Debug | Passe des propriétés éditables aux données sérialisées en lecture seule. |
-| Repérer | Révèle le GameObject dans son groupe de Hierarchy. |
 | Recherche / filtre | Filtre les composants et leurs propriétés ; indique un résultat vide. |
 | Affichage… | Déplie ou replie tous les composants affichés. Les plis individuels sont conservés par objet et contexte. |
 | Menu ⋮ | Copie/colle les données compatibles, réinitialise, retire ou déplace un composant selon ses capacités. |

@@ -61,7 +61,8 @@ try{
  await page.getByRole('button',{name:'Sélectionner Personnage GLB créé par auteur',exact:true}).click();
  await page.screenshot({path:path.join(out,'editor-real-glb.png')});
  report.checks.push('Real source and target GLB imported; Inspector-compatible rig assigned');
- const modelSettings=page.locator('#properties .inspector-model-import-button');
+ await page.getByRole('button',{name:'Actions : Mesh Renderer · Matériau',exact:true}).click();
+ const modelSettings=page.getByRole('button',{name:'Modèle · Rig / Import…',exact:true});
  await modelSettings.waitFor({state:'visible'});
  await modelSettings.click();
  const inspector=page.locator('#modelRigImportWindow button').filter({hasText:'Analyser le GameObject'});

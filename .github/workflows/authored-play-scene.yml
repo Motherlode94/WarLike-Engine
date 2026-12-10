@@ -1,8 +1,7 @@
 name: Authored scene without phantom player
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  workflow_dispatch:
 jobs:
   acceptance:
     runs-on: ubuntu-24.04

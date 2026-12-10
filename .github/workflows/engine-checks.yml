@@ -1,9 +1,7 @@
 name: WarLike engine checks
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

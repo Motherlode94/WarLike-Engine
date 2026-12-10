@@ -1,6 +1,6 @@
 name: PM.12 Placement Export Acceptance
 on:
-  pull_request:
+  # Automatic coverage is consolidated in quality.yml; this remains a manual diagnostic.
   workflow_dispatch:
 jobs:
   pm12-placement-export:

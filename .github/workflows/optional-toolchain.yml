@@ -15,7 +15,7 @@ on:
 
 jobs:
   python-glb-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +25,7 @@ jobs:
       - run: python python/warlike.py audit-glb assets/free/kenney/mini-characters/character-male-a.glb
 
   rust-geometry:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

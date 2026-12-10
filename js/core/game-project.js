@@ -30,7 +30,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.scenes=next.scenes.filter((s,i,a)=>a.findIndex(other=>other.id===s.id)===i);
   next.animatorControllers=restoreAnimatorControllerAssets(value.animatorControllers);
   next.nativeAnimationAssets=value.nativeAnimationAssets===undefined?[]:clone(value.nativeAnimationAssets);
-  if(Array.isArray(value.scripts))next.scripts=value.scripts.slice(0,64).flatMap(s=>{try{return [validateScript(s)]}catch{return []}}).filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i);
+  if(Array.isArray(value.scripts))next.scripts=value.scripts.flatMap(s=>{try{return [validateScript(s)]}catch{return []}}).filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i);
   if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)).slice(0,64));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;
   if(['rapier','builtin'].includes(value.physics3d))next.physics3d=value.physics3d;

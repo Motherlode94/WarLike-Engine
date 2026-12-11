@@ -134,12 +134,17 @@ export function sampleRigPose(rig,clip,time,{loop=true,previous=null,blend=1,sam
  // layers affect only authored channels, preserving locomotion on other bones.
  const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
  for(const layer of layers.slice(0,4)){
-  if(!layer.clip||layer.enabled===false)continue;
+  if((!layer.clip&&!layer.samples?.length)||layer.enabled===false)continue;
   const roots=new Set((layer.bones||[]).map(name=>rig.nodes.findIndex(n=>n.name===name)).filter(i=>i>=0)),mask=layer.bones?.length?new Set(roots):null;
   if(mask)for(let i=0;i<rig.nodes.length;i++){let parent=rig.parents[i];for(let k=0;parent>=0&&k<rig.nodes.length;k++,parent=rig.parents[parent])if(roots.has(parent)){mask.add(i);break}}
-  const target=sample(layer.clip,layer.time||0,layer.loop!==false),layerWeight=Math.max(0,Math.min(1,Number(layer.weight)||0)),weights=layer.transformMask?resolveTransformMask(layer.transformMask,rig):null,reference=layer.referenceClip?sample(layer.referenceClip,layer.referenceTime||0,false):rig.nodes,seen=new Set();
+  const live=layer.samples?.length;let target=live?weighted(layer.samples):sample(layer.clip,layer.time||0,layer.loop!==false);
+  if(live&&layer.previous?.samples?.length&&layer.blend<1)target=mix(weighted(layer.previous.samples),target,Math.max(0,Math.min(1,layer.blend)));
+  const layerWeight=Math.max(0,Math.min(1,Number(layer.weight)||0)),weights=layer.transformMask?resolveTransformMask(layer.transformMask,rig):null,reference=layer.referenceClip?sample(layer.referenceClip,layer.referenceTime||0,false):rig.nodes,seen=new Set();
   if(!layerWeight)continue;
-  for(const channel of layer.clip.channels){
+  const liveSamples=live?[...layer.samples,...(layer.blend<1?layer.previous?.samples||[]:[])]:[];
+  // Use only channels authored by the active motions, including mirrored counterparts.
+  const channels=live?liveSamples.flatMap(item=>{const authored=item.clip?.channels||[];if(!item.mirror)return authored;const map=rigMirrorMap(rig,mirrorPairs);return authored.map(c=>({...c,node:map[c.node]}));}):layer.clip.channels;
+  for(const channel of channels){
    const i=channel.node,key=channel.path,id=i+':'+key;if(seen.has(id)||mask&&!mask.has(i))continue;seen.add(id);
    const weight=layerWeight*(weights?.[i]??1);if(!weight)continue;const a=nodes[i],b=target[i],rest=reference[i];
    if(layer.mode==='additive'){

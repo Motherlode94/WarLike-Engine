@@ -137,7 +137,9 @@ export async function mountPrivateWorkspace(){
   try{await run(async()=>{await returnPairing();await restoreIdentity();});}catch(error){clearIdentity();setMessage(error.message||String(error));}
  }else{clearIdentity();setMessage('Connexion cloud uniquement sur le site HTTPS WarLike Engine.');}
  render();
- const recheck=()=>{if(!document.hidden&&!busy)void run(restoreIdentity);};
+ // Same condition as the first check: the Engine API exists on the HTTPS site only. Over http (local
+ // server, tests) a recheck at each focus or visibility change only produced 404 errors.
+ const recheck=()=>{if(location.protocol==='https:'&&!document.hidden&&!busy)void run(restoreIdentity);};
  window.addEventListener('focus',recheck);
  window.addEventListener('online',recheck);
  document.addEventListener('visibilitychange',recheck);

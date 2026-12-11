@@ -1,3 +1,5 @@
+import {hasObjectMesh3d} from './object-visual.js';
+import {textMeshActive} from './text-mesh.js';
 // WarLike 3D viewport — picking: camera rays, projection, ground hits, mesh hits, surface snapping
 // and object picking under the pointer.
 import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
@@ -70,7 +72,7 @@ export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,widt
 export function pickEntity3d(entities,point,cam,{playing=false}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
  const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
- for(const o of entities){if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
+ for(const o of entities){if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o))continue;if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
   const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
   for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
   if(hit&&far>0&&near<distance){distance=near;selected=o}
@@ -144,6 +146,7 @@ export function createPicking3d(vp){
   return snapping&&['vertex','edge'].includes(mode)?nearbySnap(nearest,contexts,mode):nearest;
  };
  view3d.placementGeometryFor=entity=>{
+  if(!hasObjectMesh3d(entity))return null;
   const id=entity.model3dId||entity.assetId,box=objectBounds3d(entity);
   if(entity.model3dId||get3dAsset(entity.assetId)?.shape==='glb'){vp.ensureModel(id);const loaded=vp.realGlbBuffers.get(id);if(loaded?.status!=='ready')return null;return {box,parts:loaded.geometry.parts,normalizedSize:loaded.normalizedSize}}
   return {box};
@@ -162,7 +165,7 @@ export function createPicking3d(vp){
     if(!cached||cached.signature!==signature||cached.source!==t){cached={signature,source:t,vertices:terrainSurfaceMesh3d(t).vertices};placementTerrainCache.set(entity,cached)}
     const hit=raycastTriangles3d(ray.origin,ray.direction,cached.vertices,v=>[v[0]+t.offsetX,v[1]+(Number(entity.elevation3d)||0),v[2]+t.offsetZ],{maxDistance:mesh?.distance??1e4});
     if(hit)mesh={...hit,entity,kind:'terrain'};
-   }else if(!entity.roadSpline&&!entity.roadJunction3d&&!entity.water3d?.enabled&&!entity.model3dId&&get3dAsset(entity.assetId)?.shape!=='glb'&&!entity.sceneCamera3d&&!entity.lightType&&!entity.audioEnabled){
+   }else if(hasObjectMesh3d(entity)&&!entity.roadSpline&&!entity.roadJunction3d&&!entity.water3d?.enabled&&!entity.model3dId&&get3dAsset(entity.assetId)?.shape!=='glb'&&!entity.sceneCamera3d&&!entity.lightType&&!entity.audioEnabled){
     const b=objectBounds3d(entity),q=rotationQuaternion3d(entity);
     const hit=raycastPlacementBox3d(ray.origin,ray.direction,b,q,{maxDistance:mesh?.distance??1e4});
     if(hit)mesh={...hit,entity,kind:'bounds'};

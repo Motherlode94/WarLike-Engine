@@ -392,7 +392,7 @@ export function planGroupDestination(entities,members,center,mode,options={}){
   let assigned=null,route=null,elevation=null;
   for(const slot of ordered.slice(0,maxAttempts)){
    const check=checkGroupPlace(entities,o,slot,mode,{together,env});
-   if(!check.ok){attempts.push({slotIndex:slots.indexOf(slot),reason:check.reason});continue}
+   if('reason' in check){attempts.push({slotIndex:slots.indexOf(slot),reason:check.reason});continue}
    assigned=slot;route=check.route;elevation=check.elevation;free.delete(slot);break;
   }
   planned.push({id:o.id,accepted:assigned!==null,destination:assigned?{x:assigned.x,y:assigned.y}:null,slot:assigned?{x:assigned.x,y:assigned.y}:null,slotIndex:assigned?slots.indexOf(assigned):null,
@@ -431,7 +431,7 @@ export function applyGroupPlan(entities,members,plan,mode,options={}){
   if(!m.accepted||!m.destination)return {id:m.id,accepted:false,destination:null,reason:/** @type {'refused'} */('refused')};
   if(!o)return {id:m.id,accepted:false,destination:null,reason:/** @type {'missing'} */('missing')};
   const check=checkGroupPlace(entities,o,m.destination,mode,{together,env});
-  if(!check.ok)return {id:m.id,accepted:false,destination:null,reason:check.reason};
+  if('reason' in check)return {id:m.id,accepted:false,destination:null,reason:check.reason};
   const s=agentState(o);s.destination={x:m.destination.x,y:m.destination.y};s.path=check.route.points.map(q=>({...q}));s.failed=false;s.stopped=false;
   s.facing=options.face&&Number.isFinite(plan.facing)?plan.facing:null;
   return {id:m.id,accepted:true,destination:{...m.destination},reason:null};

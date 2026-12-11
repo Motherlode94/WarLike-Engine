@@ -73,6 +73,25 @@ async function pixels(page,actors){
   }}finally{rows.forEach((o,i)=>Object.assign(o,before[i]));}
   return result;`,actors);
 }
+async function physicsPlanes(page,actors){
+ return run(page,`const [{getModelGeometry},physics,mesh,{objectBounds3d},{rotationQuaternion3d},{glbVisualPlacement3d}]=await Promise.all([${L('assets/real-models-3d.js')},${L('core/rapier-physics-3d.js')},${L('core/unity-physics-3d.js')},${L('core/viewport-3d-shared.js')},${L('core/collider-3d.js')},${L('core/glb-visual-transform-3d.js')}]);
+ const R=await physics.loadRapier3d();if(!R)throw Error('Rapier unavailable');const results=[];
+ const rotate=(v,q)=>{const t=[2*(q.y*v[2]-q.z*v[1]),2*(q.z*v[0]-q.x*v[2]),2*(q.x*v[1]-q.y*v[0])];return [v[0]+q.w*t[0]+q.y*t[2]-q.z*t[1],v[1]+q.w*t[1]+q.z*t[0]-q.x*t[2],v[2]+q.w*t[2]+q.x*t[1]-q.y*t[0]]};
+ for(const actor of arg.filter(a=>a.axis!==null)){
+  const g=await getModelGeometry(actor.modelId),vertices=[];for(const p of g.parts)for(let i=0;i<p.vertices.length;i+=6)vertices.push(...p.vertices.slice(i,i+3));mesh.setMeshColliderSource(actor.modelId,new Float32Array(vertices),g.normalizedSize);
+  for(const sync of [false,true]){
+   const o={id:1,name:'Flat rotation probe',type:'mesh3d',model3dId:actor.modelId,x:128,y:-64,w:9,h:.2,depth3d:11,elevation3d:2,rotationX3d:0,rotation:0,rotationZ3d:90,collision3d:true,meshCollider:{enabled:true,convex:false}},scene=physics.createRapierScene(R,[o]);
+   try{if(scene.errors.length)throw Error(scene.errors.join('; '));let error=0;
+    for(const angles of [[0,0,0],[37,81,-29],[-80,125,48]]){
+     [o.rotationX3d,o.rotation,o.rotationZ3d]=angles;if(sync&&!physics.synchronizeRapierScene(scene,[o]))throw Error('Unexpected shape rebuild');
+     const p=glbVisualPlacement3d(objectBounds3d(o),o.elevation3d,g.normalizedSize),normal=rotate([0,1,2].map(a=>a===actor.axis?1:0),rotationQuaternion3d(o)),hit=physics.raycastRapierScene3d(scene,p.position.map((v,i)=>v+normal[i]*3),normal.map(v=>-v),[o],{target:()=>true});
+     if(!hit)throw Error('Flat collider missed after rotation');error=Math.max(error,Math.abs(hit.distance-3));
+    }
+    if(error>1e-5)throw Error('Flat collider drift: '+error);results.push({axis:actor.axis,synchronize:sync,maxDistanceError:error});
+   }finally{physics.disposeRapierScene(scene)}
+  }
+ }return results;`,actors);
+}
 function verifyEffects(p){
  for(const [name,points] of Object.entries(p))assert.ok(points.every(rgb=>rgb.every(Number.isFinite)&&rgb.some((v,k)=>Math.abs(v-[16,32,48][k])>10)),'Surface must draw real PBR pixels: '+name+' '+JSON.stringify(points));
 }
@@ -151,7 +170,7 @@ try{
  await page.screenshot({path:path.join(out,'scene-view.png')});
  const authored=await run(page,`return JSON.parse(JSON.stringify((await ${L('core/state.js')}).state.entities));`);
  await page.locator('#play').click();await until(page,new Function(`return ${L('core/runtime-session.js')}.then(m=>m.runtimeSession.phase==='ready')`));
- report.stages.play={diagnostics:await ready(page,actors),pixels:await pixels(page,actors)};
+ report.stages.play={diagnostics:await ready(page,actors),pixels:await pixels(page,actors)};report.physicsPlay=await physicsPlanes(page,actors);
  verifyEffects(report.stages.play.pixels);assert.deepEqual(await materials(page,actors),baseline);
  await page.screenshot({path:path.join(out,'editor-play.png')});
  mark('Production WebGL draws all three flat orientations and the volumetric control through a fixed orthographic camera');
@@ -182,13 +201,14 @@ try{
  report.export={files,bytes:zip.length};await page.close();gameServer=await serve(folder);
  const errors=[],player=await play(context,gameServer.origin,{errors});
  player.on('console',m=>{if(m.type()==='error')errors.push('Player console: '+m.text());});
- await quality(player);report.stages.exported={diagnostics:await ready(player,actors),pixels:await pixels(player,actors)};
+ await quality(player);report.stages.exported={diagnostics:await ready(player,actors),pixels:await pixels(player,actors)};report.physicsExport=await physicsPlanes(player,actors);
  verifyEffects(report.stages.exported.pixels);
  assert.deepEqual(await materials(player,actors),baseline,'Export must retain every material factor, texture byte and per-map UV');
  report.stages.exported.maxRgbDelta=comparePixels(report.stages.play.pixels,report.stages.exported.pixels,'Offline exported player');
  await player.screenshot({path:path.join(out,'exported-player.png')});
  assert.deepEqual(errors,[]);assert.deepEqual(report.errors,[]);
  report.materials=baseline;report.result='PASS';
+ mark('Real Rapier WASM keeps flat colliders aligned after live XYZ rotations in Play and offline export, through frame sync and immediate queries');
  mark('Extracted offline Web export retains all four GLBs, material/texture/UV data and WebGL responses within 6/255 RGB');
 }catch(error){report.failure=error.stack;throw error;}
 finally{

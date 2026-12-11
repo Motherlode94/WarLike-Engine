@@ -204,6 +204,9 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
   const node=json.nodes?.[idx];if(!node)return;
   visiting.add(idx);
   const m=mul(parent,matrixFromNode(node)),normalTransform=normalMatrix3(m);
+  // A rank-two node transform still has renderable surface triangles, but its
+  // inverse-transpose is undefined. Use the transformed geometric face normal.
+  const normalDeterminant=m[0]*(m[5]*m[10]-m[9]*m[6])-m[4]*(m[1]*m[10]-m[9]*m[2])+m[8]*(m[1]*m[6]-m[5]*m[2]);
   for(const primitive of (json.meshes?.[node.mesh]?.primitives||[])){
    // glTF triangle lists (4), strips (5) and fans (6) all contain
    // drawable surfaces. Ignoring strips/fans used to make GLB parts vanish.
@@ -284,7 +287,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
     const stored=points.map(p=>p.map(Math.fround)),edges=[delta(stored[1],stored[0]),delta(stored[2],stored[0])],edgeScale=Math.max(...edges.flat().map(Math.abs));
     if(edgeScale>0&&Number.isFinite(edgeScale)&&Math.hypot(...cross(...edges.map(e=>e.map(v=>v/edgeScale))))>1e-12)usableTriangles++;
     const len=Math.hypot(...normal)||1;const flat=normal.map(n=>n/len);
-    for(let j=0;j<3;j++){let n=flat;if(norm){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw);if(l>0&&Number.isFinite(l))n=raw.map(z=>z/l)}vertices.push(...points[j],...n);
+    for(let j=0;j<3;j++){let n=flat;if(norm&&normalDeterminant!==0&&Number.isFinite(normalDeterminant)){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw);if(l>0&&Number.isFinite(l))n=raw.map(z=>z/l)}vertices.push(...points[j],...n);
      if(colors){const offset=idxs[i+j]*colors.components;vertexColors.push(...colors.data.slice(offset,offset+3),colors.components===4?colors.data[offset+3]:1);}
 
     }

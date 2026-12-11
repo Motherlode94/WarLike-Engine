@@ -38,7 +38,7 @@ test('render placement, exact triangle picking and mesh colliders agree after XY
   const hit=raycastTriangles3d(origin,direction,g.parts[0].vertices,world);assert(hit);near(hit.point,p.position);
   setMeshColliderSource(o.model3dId,new Float32Array(Array.from({length:6},(_,i)=>Array.from(g.parts[0].vertices.slice(i*6,i*6+3))).flat()),g.normalizedSize);
   const collider=meshColliderTriangles3d(o),center=colliderPosition3d(o);
-  for(let i=0;i<collider.vertices.length;i+=3){const point=rotate(Array.from(collider.vertices.slice(i,i+3)),q).map((n,k)=>n+([center.x,center.y,center.z][k]));near(point,world(Array.from(g.parts[0].vertices.slice(i*2,i*2+3))))}
+  for(let i=0;i<collider.vertices.length;i+=3){const point=rotate(Array.from(collider.vertices.slice(i,i+3)).map((v,k)=>v+([collider.offset?.x||0,collider.offset?.y||0,collider.offset?.z||0][k])),q).map((n,k)=>n+([center.x,center.y,center.z][k]));near(point,world(Array.from(g.parts[0].vertices.slice(i*2,i*2+3))))}
   assert(collider.vertices.every(Number.isFinite));const support=placementSupport3d(o,[0,1,0],{box,parts:g.parts,normalizedSize:g.normalizedSize});assert(Number.isFinite(support.minimum));
  }
 });
@@ -83,4 +83,28 @@ test('Rapier static triangle colliders hit the rendered plane at exact distance 
    }
   }finally{disposeRapierScene(scene)}
  }
+});
+
+
+test('Rapier flat collider follows rotations during Play and immediate queries without rebuilding or adding thickness',async()=>{
+ const {loadRapier3d,createRapierScene,synchronizeRapierScene,raycastRapierScene3d,disposeRapierScene}=await import('../js/core/rapier-physics-3d.js');
+ const R=await loadRapier3d();
+ for(const axis of [0,1,2])for(const synchronize of [false,true]){
+  const g=parseGlb(flatGlbFixture({axis})),o={id:1,name:'Rotating flat surface',type:'mesh3d',model3dId:'rotating-flat-'+axis,x:128,y:-64,w:9,h:.2,depth3d:11,elevation3d:2,rotationX3d:0,rotation:0,rotationZ3d:90,collision3d:true,meshCollider:{enabled:true,convex:false}};
+  setMeshColliderSource(o.model3dId,new Float32Array(Array.from({length:6},(_,i)=>Array.from(g.parts[0].vertices.slice(i*6,i*6+3))).flat()),g.normalizedSize);
+  const scene=createRapierScene(R,[o]);try{assert.deepEqual(scene.errors,[]);const collider=scene.actors.get(1).collider;
+   for(const angles of [[0,0,0],[37,81,-29],[-80,125,48],[0,0,90]]){
+    [o.rotationX3d,o.rotation,o.rotationZ3d]=angles;if(synchronize)assert.equal(synchronizeRapierScene(scene,[o]),true);
+    const p=glbVisualPlacement3d(objectBounds3d(o),o.elevation3d,g.normalizedSize),normal=rotate([0,1,2].map(a=>a===axis?1:0),rotationQuaternion3d(o));
+    const hit=raycastRapierScene3d(scene,p.position.map((v,i)=>v+normal[i]*3),normal.map(v=>-v),[o],{target:()=>true});assert(hit);assert(Math.abs(hit.distance-3)<1e-5);near([hit.point.x/64,hit.point.z/64,hit.point.y/64],p.position);assert.equal(scene.actors.get(1).collider,collider);
+   }
+  }finally{disposeRapierScene(scene)}
+ }
+});
+
+
+test('a zero-scale GLB node preserves the actual rotated surface normal for PBR lighting',()=>{
+ const angle=.7,g=parseGlb(flatGlbFixture({axis:1,node:{scale:[1,0,1],rotation:[Math.sin(angle/2),0,0,Math.cos(angle/2)]}}));
+ assert.equal(g.triangleCount,2);
+ for(let i=3;i<g.parts[0].vertices.length;i+=6)near(Array.from(g.parts[0].vertices.slice(i,i+3)),[0,Math.cos(angle),Math.sin(angle)]);
 });

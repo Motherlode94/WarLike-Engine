@@ -259,7 +259,12 @@ export function updateNavMeshAgents(entities,dt,mode){
   // Automatic retries keep the order's arrival facing (a new order from a script clears it).
   if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
   // Corners reached this frame are passed.
-  while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5))s.path.shift();
+  while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5)){
+   // The destination itself (last corner) is reached exactly: the agent stops on it when the step is clear, rather
+   // than braking past it with no target — it used to stop up to half a frame of travel away (more at low frame rate).
+   if(s.path.length===1&&!s.stopped){const last=s.path[0];if(navDynamicClear(p,last,navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){moveAgent(o,last.x-p.x,last.y-p.y);p=agentPoint(o,mode);s.vx=0;s.vy=0}}
+   s.path.shift();
+  }
   const remaining=remainingDistance(o,mode)*PX;
   let tx=0,ty=0;
   if(!s.stopped&&s.path.length&&remaining>stop+.5){

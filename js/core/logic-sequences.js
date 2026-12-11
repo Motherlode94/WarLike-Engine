@@ -45,7 +45,7 @@ sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanc
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
-sequenceInstructions.push('selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
+sequenceInstructions.push('previewPlacementAtPointer','confirmPlacement','cancelPlacement','selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
 // Compiled forms of Gate Open / Close / Toggle and Do Once Reset (never placed by hand).
@@ -290,6 +290,16 @@ function execute(job,ctx,actionsLeft){
  case 'socketAttach':callSocket2dScript(entity,ctx,'Socket.Attach',[targetObject.id,number(a.otherId)>0?number(a.otherId):entity.id,String(val??''),...(a.rotationOffset===undefined||a.rotationOffset===''?[]:[number(a.rotationOffset)])]);break;
  case 'socketDetach':callSocket2dScript(entity,ctx,'Socket.Detach',[targetObject.id]);break;
  // FP.04 Destination Ghost Preview (WarNode): the same tools as C#, WarScript and JavaScript, on the live mouse.
+ // FP.06 Placement Ghost Preview (WarNode): a ghost of an object under the mouse, placed on Confirm.
+ case 'previewPlacementAtPointer':case 'confirmPlacement':case 'cancelPlacement':{
+  const live=scriptPointerContext();if(!live)throw Error('Souris et caméra du jeu disponibles en Play seulement.');
+  if(a.type==='confirmPlacement'){callPreviewFromJs(entity,live,'Placement.Confirm',[]);break}
+  if(a.type==='cancelPlacement'){callPreviewFromJs(entity,live,'Placement.Cancel',[]);break}
+  const hit=pointerSnapshot(live)?.ground;if(!hit)break;
+  // Height: empty = on whatever is under the mouse (stacking is then the game's choice); a number = on that height.
+  const fixed=String(a.height??'').trim()!==''&&Number.isFinite(Number(a.height)),ground=fixed&&ctx.mode==='3d'?{...hit,y:Number(a.height)}:hit;
+  callPreviewFromJs(entity,live,'Placement.Preview',[Math.trunc(Number(a.otherId)||0),{position:ground,rotation:Number(a.rotation)||0,grid:Math.max(0,Number(a.grid)||0)}]);break;
+ }
  case 'selectInDragRect':case 'previewGroupAtPointer':case 'confirmGroupDestination':case 'cancelGroupDestination':{
   const live=scriptPointerContext();if(!live)throw Error('Souris et caméra du jeu disponibles en Play seulement.');
   if(a.type==='confirmGroupDestination'){callPreviewFromJs(entity,live,'Navigation.ConfirmGroupDestination',[]);break}

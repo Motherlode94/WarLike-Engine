@@ -44,6 +44,9 @@ const run=(entry,hook,args=[])=>{start(entry);if(entry.active){invoke(entry,hook
    // FP.04 Destination Ghost Preview: the same calls as C#; run by the engine after this frame (one preview per object).
    Navigation:{PreviewGroupDestination:(units,center,shape='grid',spacing=1.5,forward={x:0,y:0,z:0})=>{command(entry,'call','Navigation.PreviewGroupDestination',[ids(units),{center,shape,spacing,forward}]);return null},
     ConfirmGroupDestination:()=>{command(entry,'call','Navigation.ConfirmGroupDestination',[]);return null},CancelGroupDestination:()=>{command(entry,'call','Navigation.CancelGroupDestination',[]);return null}},
+   // FP.06 Placement Ghost Preview: a ghost of `source` at a point (green fits / red blocked), confirmed by the engine.
+   Placement:{Preview:(source,position,rotation=null,grid=0,allowed=true)=>{const id=typeof source==='object'&&source?source.id:source;command(entry,'call','Placement.Preview',[id,{position,rotation,grid,allowed}]);return null},
+    Confirm:()=>{command(entry,'call','Placement.Confirm',[]);return null},Cancel:()=>{command(entry,'call','Placement.Cancel',[]);return null}},
    Markers:{Rings:(units,color='#f2e3a0')=>{command(entry,'call','Markers.Rings',[ids(units),String(color)]);return null},Clear:()=>{command(entry,'call','Markers.Clear',[]);return null}},
    Move:(x,y,z)=>{command(entry,'call','Move',[x,y,z]);e.x+=x*64;if(three){e.y+=z*64;e.elevation3d=(e.elevation3d||0)+y}else e.y+=y*64},
    Rotate:(...args)=>{command(entry,'call','Rotate',args);if(args.length===1)e.rotation=(e.rotation||0)+args[0];else{e.rotationX3d=(e.rotationX3d||0)+args[0];e[three?'rotation':'rotationY3d']=(e[three?'rotation':'rotationY3d']||0)+args[1];e[three?'rotationZ3d':'rotation']=(e[three?'rotationZ3d':'rotation']||0)+args[2]}},

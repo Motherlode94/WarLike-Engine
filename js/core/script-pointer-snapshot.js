@@ -8,6 +8,7 @@
 // metres, 3D x / height / z, 2D x / y.
 import {createUnityApi} from './script-api-unity.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
+import {instantiateObject} from './script-api-prefab.js';
 
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 
@@ -57,12 +58,19 @@ export function screenPositionOf(ctx,o){
  * @param {any} entity @param {any} ctx @param {string} name @param {any[]} args
  */
 export function callPreviewFromJs(entity,ctx,name,args){
- const api=createUnityApi({entity,ctx,component:{unityAxes:true},clock:{delta:0,elapsed:0},scripts:null}),two=ctx.mode!=='3d';
+ // Placement.Confirm creates its copy as Instantiate does (script-api-prefab.js).
+ const scripts={instantiate:(/** @type {any} */src)=>{const id=instantiateObject(ctx,src.id,{});return ctx.entities.find((/** @type {any} */o)=>o.id===id)||null}};
+ const api=createUnityApi({entity,ctx,component:{unityAxes:true},clock:{delta:0,elapsed:0},scripts}),two=ctx.mode!=='3d';
  const list=(/** @type {any} */ids)=>{if(!Array.isArray(ids)||ids.length>128)throw Error(name+' : liste d’objets (128 au plus) attendue.');return {$list:'GameObject',items:ids.filter(id=>Number.isSafeInteger(id)&&ctx.entities.some((/** @type {any} */o)=>o.id===id)).map(id=>({$native:'GameObject',id}))}};
  const vec=(/** @type {any} */v)=>{const x=Number(v?.x),y=Number(v?.y),z=Number(v?.z??0);if(![x,y,z].every(Number.isFinite))throw Error(name+' : point fini attendu.');return two?{x,y:-y,z:0}:{x,y,z}};
  if(name==='Navigation.PreviewGroupDestination'){const o=args[1]||{};return api.call(name,[list(args[0]),vec(o.center),String(o.shape??'grid'),Number(o.spacing??1.5),vec(o.forward??{x:0,y:0,z:0})])}
  if(name==='Navigation.ConfirmGroupDestination'||name==='Navigation.CancelGroupDestination'||name==='Markers.Clear')return api.call(name,[]);
  if(name==='Markers.Rings')return api.call(name,[list(args[0]),typeof args[1]==='string'?args[1]:'#f2e3a0']);
+ // FP.06: args [source id, {position, rotation (degrees, the JavaScript API's), grid (m), allowed}].
+ if(name==='Placement.Preview'){const id=args[0],o=args[1]||{};if(!Number.isSafeInteger(id)||!ctx.entities.some((/** @type {any} */e)=>e.id===id))throw Error(name+' : objet à placer introuvable.');
+  const rot=o.rotation==null?undefined:Number(o.rotation);if(rot!==undefined&&!Number.isFinite(rot))throw Error(name+' : rotation finie attendue.');
+  return api.call(name,[{$native:'GameObject',id},vec(o.position),rot===undefined?undefined:two?-rot:rot,Number(o.grid??0),o.allowed!==false])}
+ if(name==='Placement.Confirm'||name==='Placement.Cancel')return api.call(name,[]);
  throw Error('API inconnue : '+name);
 }
 

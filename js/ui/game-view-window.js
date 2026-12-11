@@ -1,4 +1,4 @@
-// Separate Game view (Unity: Scene and Game visible at the same time, each in its own window).
+// Scene/Game docking: the existing Game renderer can share the central editor area or detach explicitly.
 // The main viewport stays the Scene view (editor camera, selection, gizmos); the Game view shows the game
 // through its cameras while it plays. Three layouts, chosen in the Game view's header:
 //   floating  a window over the editor, moved and resized freely;
@@ -17,22 +17,23 @@ import {setEditorAudioMuted} from '../core/audio.js';
 import {runtimeProfiler} from '../core/runtime-profiler.js';
 import {perfCounterStats,formatPerfCounter} from '../core/perf-counter.js';
 import {view3d} from '../core/viewport-3d-shared.js';
-import {makeWindowResizable} from './resizable-window.js';
+import {makeWindowResizable,bindPanelSplitter} from './resizable-window.js';
+import {readGameDockPreference,dockDropEdge,oppositeDockEdge,DOCK_EDGES,GAME_DOCK_PREF_KEY} from './scene-game-dock.js';
 
-export const GAME_VIEW_PREF_KEY='warlike.gameView.detached.v1';
+export const GAME_VIEW_PREF_KEY=GAME_DOCK_PREF_KEY;
 export const GAME_VIEW_LAYOUTS=Object.freeze(['floating','docked','window']);
 const ASPECTS=[...Object.keys(GAME_VIEW_ASPECTS),'custom'];
 const toolbarDefaults={aspect:'free',width:1920,height:1080,scale:1,fit:true,maximizeOnPlay:false,mute:false,stats:false,gizmos:false};
 const readPref=()=>{
- let v={};try{v=JSON.parse(localStorage.getItem(GAME_VIEW_PREF_KEY)||'{}')||{}}catch{}
+ const v=readGameDockPreference(globalThis.localStorage);
  const view={...toolbarDefaults,...(v.view&&typeof v.view==='object'?v.view:{})};
  if(!ASPECTS.includes(view.aspect))view.aspect='free';
  view.width=Math.max(16,Math.min(8192,Math.round(Number(view.width)||1920)));view.height=Math.max(16,Math.min(8192,Math.round(Number(view.height)||1080)));
  view.scale=Math.max(1,Math.min(5,Number(view.scale)||1));for(const k of ['fit','maximizeOnPlay','mute','stats','gizmos'])view[k]=view[k]===true||(k==='fit'&&view[k]!==false);
- return {open:v.open===true,layout:GAME_VIEW_LAYOUTS.includes(v.layout)?v.layout:'floating',split:Number.isFinite(v.split)?Math.min(.8,Math.max(.2,v.split)):.5,view};
+ return {version:2,open:v.open===true,layout:GAME_VIEW_LAYOUTS.includes(v.layout)?v.layout:'docked',edge:DOCK_EDGES.includes(v.edge)?v.edge:'right',split:Number.isFinite(v.split)?Math.min(.8,Math.max(.2,v.split)):.5,view};
 };
 const writePref=pref=>{try{localStorage.setItem(GAME_VIEW_PREF_KEY,JSON.stringify(pref))}catch{}};
-const LABELS={floating:'Flottante',docked:'Côte à côte',window:'Fenêtre séparée'};
+const LABELS={floating:'Détacher',docked:'Ancrer',window:'Fenêtre séparée'};
 
 const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46vw);height:min(360px,46vh)}'+
  '.game-view-window>header{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:move}'+
@@ -42,9 +43,27 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
  '.game-view-window .game-view-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'+
  '.game-view-window .game-view-idle{margin:0;padding:16px;max-width:34em;text-align:center;color:#b8c4be;font-size:13px}'+
  '.game-view-window.game-view-focused{outline:2px solid #4fa3ff;outline-offset:-2px}'+
- '.game-view-window.game-view-docked{border-radius:0;box-shadow:none;z-index:40}'+
- '.game-view-window.game-view-docked>header{cursor:default}'+
- '.game-view-splitter{position:fixed;z-index:41;width:6px;cursor:col-resize;background:transparent}'+
+ '.scene-game-dock{display:grid;min-width:0;min-height:0;overflow:hidden;position:relative;grid-template-columns:minmax(0,var(--scene-game-first,1fr)) 5px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}'+
+ '.scene-game-dock[data-axis=y]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--scene-game-first,1fr)) 5px minmax(0,1fr)}'+
+ '.scene-game-dock>#viewport{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important}'+
+ '.scene-game-dock>.game-view-window.game-view-docked{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-radius:0;box-shadow:none;z-index:1;overflow:hidden}'+
+ '.game-view-window.game-view-docked>header{cursor:grab}'+
+ '.scene-game-dock.game-dock-maximized{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}'+
+ '.scene-game-dock.game-dock-maximized>#viewport,.scene-game-dock.game-dock-maximized>.game-view-docked{grid-area:1/1}'+
+ '.scene-game-dock.game-dock-maximized>.game-view-splitter{display:none!important}'+
+ '.game-view-splitter{position:relative;min-width:0;min-height:0;cursor:col-resize;background:var(--wl-theme-border,#59616b);touch-action:none}'+
+ '.game-view-splitter[aria-orientation=horizontal]{cursor:row-resize}'+
+ '.game-view-splitter[hidden]{display:none!important}'+
+ '.scene-game-dock .game-view-toolbar{flex:none;max-height:40%;overflow:auto}'+
+ '.scene-game-dock .game-view-layout{display:flex;flex-wrap:wrap;gap:2px}'+
+ '.compact-workspace[data-compact-panel=scene] .scene-game-dock{flex:1;min-height:0}'+
+ '.game-dock-menu{position:relative;flex:none}.game-dock-menu>summary{cursor:pointer;white-space:nowrap;list-style:none;padding:3px 6px;border:1px solid var(--wl-theme-border,#59616b);border-radius:3px;font-size:11px}'+
+ '.game-dock-menu>div{position:absolute;right:0;top:100%;z-index:500;min-width:180px;padding:4px;display:grid;gap:2px;background:var(--wl-theme-panel,#333);border:1px solid var(--wl-theme-border,#59616b)}'+
+ 'body.reference-engine:not(.hub-open) .scene-actions>#gameDockMenu{display:block!important;visibility:visible!important;flex:none}'+
+ 'body.reference-engine:not(.hub-open) #gameDockMenu>summary{display:block!important;visibility:visible!important}'+
+ '.game-dock-menu:not([open])>div{display:none}.game-dock-menu button{text-align:left;white-space:nowrap}'+
+ '.scene-game-drag-target{outline:2px solid #4fa3ff;outline-offset:-2px}'+
+ 'body.scene-game-tab-drag :is(#leftSplitter,#rightSplitter,#projectSplitter,.scene-game-dock>.game-view-splitter){pointer-events:none!important}'+
  '.game-view-splitter:hover,.game-view-splitter:focus{background:#4fa3ff66}'+
  '.game-view-detach[aria-pressed=true]{color:#fff}'+
  '.game-view-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 8px;font-size:12px;border-bottom:1px solid #2c3440}'+
@@ -61,12 +80,12 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  const pref=readPref();
  const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE;document.head.append(style);
  const panel=document.createElement('section');panel.id='gameViewWindow';panel.className='creative-window game-view-window';panel.hidden=true;
- panel.setAttribute('role','region');panel.setAttribute('aria-label','Vue Jeu séparée');
+ panel.setAttribute('role','region');panel.setAttribute('aria-label','Vue Jeu');
  const header=document.createElement('header'),title=document.createElement('strong');title.textContent='Jeu';
  const layoutBar=document.createElement('div');layoutBar.className='game-view-layout';layoutBar.setAttribute('role','group');layoutBar.setAttribute('aria-label','Disposition de la vue Jeu');
  const layoutButtons={};
  for(const layout of GAME_VIEW_LAYOUTS){const b=document.createElement('button');b.type='button';b.dataset.layout=layout;b.textContent=LABELS[layout];layoutButtons[layout]=b;layoutBar.append(b)}
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fermer la vue Jeu séparée');
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Réancrer Jeu en onglet');
  header.append(title,layoutBar,close);
  const body=document.createElement('div');body.className='game-view-body';
  const canvas=document.createElement('canvas');canvas.className='game-view-canvas';canvas.setAttribute('aria-label','Image du jeu (caméras de jeu)');canvas.tabIndex=0;
@@ -93,14 +112,29 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  const gizmos=check('Gizmos ','gizmos','Contours de sélection et repères de l’éditeur dans la vue Jeu');
  panel.append(header,bar,body);document.body.append(panel);
  makeWindowResizable(panel,{minWidth:280,minHeight:200,storageKey:'warlike.gameView.window.v1',moveHandle:header,enabled:()=>pref.layout==='floating'});
- const splitter=document.createElement('div');splitter.className='game-view-splitter';splitter.hidden=true;splitter.tabIndex=0;
- splitter.setAttribute('role','separator');splitter.setAttribute('aria-orientation','vertical');splitter.setAttribute('aria-label','Partager la largeur entre Scène et Jeu');
- document.body.append(splitter);
-
- const button=document.createElement('button');button.type='button';button.id='gameViewDetach';button.className='tab game-view-detach';
- button.textContent='⧉ Jeu séparé';button.title='Afficher la Scène et le Jeu en même temps, dans des fenêtres séparées';
- anchor?.after(button);
-
+ const center=viewport?.parentElement;
+ const area=document.createElement('div');area.id='sceneGameDock';area.className='scene-game-dock';
+ const splitters={};
+ for(const axis of ['x','y']){
+  const el=document.createElement('div');el.className='game-view-splitter';el.hidden=true;el.tabIndex=0;
+  el.setAttribute('role','separator');el.setAttribute('aria-orientation',axis==='x'?'vertical':'horizontal');
+  el.setAttribute('aria-label','Redimensionner les vues Scène et Jeu');splitters[axis]=el;
+ }
+ const menu=document.createElement('details');menu.id='gameDockMenu';menu.className='game-dock-menu';
+ const summary=document.createElement('summary');summary.textContent='Ancrage ▾';summary.title='Disposition des vues Scène et Jeu';
+ const menuBody=document.createElement('div');menu.append(summary,menuBody);
+ const button=document.createElement('button');button.type='button';button.id='gameViewDetach';
+ button.textContent='Afficher les deux vues';button.title='Ancrer ou réunir les vues Scène et Jeu';menuBody.append(button);
+ const addAction=(label,action)=>{const item=document.createElement('button');item.type='button';item.textContent=label;item.addEventListener('click',()=>{action();menu.open=false});menuBody.append(item);return item};
+ addAction('Réunir les onglets',()=>setOpen(false));
+ for(const [edge,label] of [['left','Jeu à gauche'],['right','Jeu à droite'],['top','Jeu en haut'],['bottom','Jeu en bas']]){
+  const item=addAction(label,()=>dockAt(edge));item.dataset.dockEdge=edge;
+ }
+ addAction('Détacher la vue Jeu',()=>openInLayout('floating'));
+ addAction('Ouvrir sur un autre écran',()=>openInLayout('window'));
+ (document.querySelector('.scene-actions')||anchor?.parentElement)?.append(menu);
+ document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
  // ---- Separate browser window ------------------------------------------------------------------------------------
  let popup=null,popupCanvas=null,popupIdle=null;
  const forwardKey=event=>{
@@ -121,30 +155,69 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   popupCanvas.addEventListener('contextmenu',event=>event.preventDefault());bindGamePointer(popupCanvas,popup);
   doc.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
   popup.addEventListener('focus',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
-  popup.addEventListener('pagehide',()=>{if(pref.layout==='window'){popup=null;popupCanvas=null;popupIdle=null;setLayout('floating')}});
+  popup.addEventListener('pagehide',()=>{if(pref.layout==='window'){popup=null;popupCanvas=null;popupIdle=null;setLayout('docked')}});
   return true;
  }
  function closePopup(){const p=popup;popup=null;popupCanvas=null;popupIdle=null;try{if(p&&!p.closed)p.close()}catch{}}
 
- // ---- Docked: Scene on the left, Game on the right of the central area ---------------------------------------------
+ // ---- In-flow central dock: reuse the same panel and the editor's splitter infrastructure -----------------------
  const zoom=()=>parseFloat(getComputedStyle(document.body).zoom)||1;
- function placeDocked(){
-  if(!(pref.open&&pref.layout==='docked')||!viewport)return;
-  viewport.style.setProperty('justify-self','start','important');
-  viewport.style.setProperty('width',`calc(${(pref.split*100).toFixed(2)}% - 3px)`,'important');
-  const area=viewport.parentElement?.getBoundingClientRect(),v=viewport.getBoundingClientRect(),k=zoom();if(!area||!v.width)return;
-  Object.assign(panel.style,{left:(v.right+6)/k+'px',top:v.top/k+'px',width:Math.max(0,area.right-v.right-6)/k+'px',height:v.height/k+'px',right:'auto'});
-  Object.assign(splitter.style,{left:v.right/k+'px',top:v.top/k+'px',height:v.height/k+'px'});
+ const axis=()=>['top','bottom'].includes(pref.edge)?'y':'x';
+ const firstIsGame=()=>['left','top'].includes(pref.edge);
+ const extent=which=>Math.max(1,which==='x'?area.clientWidth:area.clientHeight);
+ const clearBounds=()=>{for(const key of ['left','top','width','height','right','bottom','min-width','min-height','max-width','max-height'])panel.style.removeProperty(key)};
+ const controls={};
+ for(const [which,handle] of Object.entries(splitters)){
+  controls[which]=bindPanelSplitter(handle,{axis:which,getValue:()=>pref.split*extent(which),setValue:v=>{pref.split=Math.min(.8,Math.max(.2,v/extent(which)));area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`)},getLimits:()=>({min:extent(which)*.2,max:extent(which)*.8}),defaultValue:0,onEnd:()=>writePref(pref)});
+  // A double click restores half of the available space, not a hard-coded pixel size.
+  handle.addEventListener('dblclick',()=>{pref.split=.5;placeDocked();writePref(pref)});
  }
- function undock(){viewport?.style.removeProperty('justify-self');viewport?.style.removeProperty('width');panel.classList.remove('game-view-docked');splitter.hidden=true;for(const k of ['left','top','width','height','right'])panel.style.removeProperty(k)}
- let drag=null;
- splitter.addEventListener('pointerdown',event=>{const area=viewport?.parentElement?.getBoundingClientRect();if(!area)return;drag={area};splitter.setPointerCapture(event.pointerId);event.preventDefault()});
- splitter.addEventListener('pointermove',event=>{if(!drag)return;pref.split=Math.min(.8,Math.max(.2,(event.clientX-drag.area.left)/drag.area.width));placeDocked()});
- splitter.addEventListener('pointerup',()=>{if(drag){drag=null;writePref(pref)}});
- splitter.addEventListener('keydown',event=>{const step=event.key==='ArrowLeft'?-.05:event.key==='ArrowRight'?.05:0;if(!step)return;event.preventDefault();pref.split=Math.min(.8,Math.max(.2,pref.split+step));placeDocked();writePref(pref)});
- if(viewport?.parentElement)new ResizeObserver(placeDocked).observe(viewport.parentElement);
- window.addEventListener('resize',placeDocked);
-
+ function placeDocked(){
+  if(!(pref.open&&pref.layout==='docked')||!viewport||!center)return;
+  if(!area.isConnected){clearBounds();center.insertBefore(area,viewport);area.append(viewport)}
+  const which=axis(),handle=splitters[which],first=firstIsGame()?panel:viewport,last=firstIsGame()?viewport:panel;
+  area.dataset.axis=which;area.dataset.edge=pref.edge;
+  area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`);
+  if(area.children.length!==3||area.children[0]!==first||area.children[1]!==handle||area.children[2]!==last)area.replaceChildren(first,handle,last);
+  for(const [key,el] of Object.entries(splitters))el.hidden=key!==which;
+  controls[which].refresh();
+ }
+ function undock(){
+  if(!area.isConnected)return;
+  center.insertBefore(viewport,area);document.body.append(panel);area.remove();area.classList.remove('game-dock-maximized');clearBounds();
+  for(const el of Object.values(splitters))el.hidden=true;
+ }
+ if(center)new ResizeObserver(()=>{if(area.isConnected)controls[axis()].refresh()}).observe(center);
+ const sceneTab=document.getElementById('sceneTab');
+ let dragged=null;
+ const finishDockDrag=()=>{
+  dragged=null;document.body.classList.remove('scene-game-tab-drag');
+  viewport?.classList.remove('scene-game-drag-target');area.classList.remove('scene-game-drag-target');anchor?.parentElement?.classList.remove('scene-game-drag-target');
+ };
+ const dragSource=(element,kind)=>{
+  if(!element)return;element.draggable=true;element.title='Glisser vers un bord pour ancrer, au centre pour réunir les onglets';
+  element.addEventListener('dragstart',e=>{dragged=kind;document.body.classList.add('scene-game-tab-drag');e.dataTransfer.setData('application/x-warlike-dock',kind);e.dataTransfer.effectAllowed='move'});
+  element.addEventListener('dragend',finishDockDrag);
+ };
+ dragSource(anchor,'game');dragSource(sceneTab,'scene');dragSource(title,'game');
+ const dragTarget=element=>{
+  element?.addEventListener('dragover',e=>{if(!dragged)return;e.preventDefault();e.dataTransfer.dropEffect='move';element.classList.add('scene-game-drag-target')});
+  element?.addEventListener('dragleave',()=>element.classList.remove('scene-game-drag-target'));
+  element?.addEventListener('drop',e=>{
+   if(!dragged)return;e.preventDefault();e.stopPropagation();
+   const rect=(area.isConnected?area:viewport).getBoundingClientRect();
+   const edge=dockDropEdge(rect,e.clientX,e.clientY),kind=dragged;finishDockDrag();
+   if(edge==='tabs'){setOpen(false);(kind==='game'?anchor:sceneTab)?.click()}
+   else dockAt(kind==='game'?edge:oppositeDockEdge(edge));
+  });
+ };
+ dragTarget(viewport);dragTarget(area);dragTarget(anchor?.parentElement);
+ // Dropping directly on the tab strip always reunites the views.
+ anchor?.parentElement?.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const kind=dragged;finishDockDrag();setOpen(false);(kind==='game'?anchor:sceneTab)?.click()},true);
+ document.addEventListener('dragend',finishDockDrag);
+ document.addEventListener('drop',finishDockDrag);
+ window.addEventListener('blur',finishDockDrag);
+ document.addEventListener('warlike:layout-reset',()=>{finishDockDrag();pref.edge='right';pref.split=.5;pref.layout='docked';setOpen(false)});
  // ---- Control bar ------------------------------------------------------------------------------------------------
  const view=pref.view,settings=detachedGameView.settings;
  const applyView=()=>{
@@ -175,7 +248,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  for(const input of [resW,resH])input.addEventListener('change',()=>{view[input.dataset.setting]=Math.max(16,Math.min(8192,Math.round(Number(input.value)||16)));save()});
  fit.addEventListener('change',()=>{view.fit=fit.checked;save()});
  scale.addEventListener('input',()=>{view.scale=Number(scale.value);save()});
- maximize.addEventListener('change',()=>{view.maximizeOnPlay=maximize.checked;save()});
+ maximize.addEventListener('change',()=>{view.maximizeOnPlay=maximize.checked;save();syncMaximize()});
  mute.addEventListener('change',()=>{view.mute=mute.checked;save()});
  stats.addEventListener('change',()=>{view.stats=stats.checked;save()});
  gizmos.addEventListener('change',()=>{view.gizmos=gizmos.checked;save()});
@@ -206,21 +279,40 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   statsBox.textContent=formatPerfCounter(fresh?perfCounterStats(recent,{cull:view3d.lastCullStats}):perfCounterStats(frames)).join('\n');
  };
  requestAnimationFrame(statTick);
- // Maximize on Play: the Game view covers the central area during Play and gives it back at Stop.
- let wasPlaying=false;
+ // Maximize on Play is a temporary presentation state, not a new floating window preference.
+ // Save inline geometry (including priorities from makeWindowResizable) exactly once.
+ // Restore on ANY exit from automatic maximize, including unchecking during Play, Stop, close and redock.
+ const maximizeKeys=['left','top','width','height','right','bottom'];
+ let floatingRestore=null;
+ const restoreFloatingBounds=()=>{
+  if(!floatingRestore)return;
+  const previous=floatingRestore;floatingRestore=null;
+  for(const [key,value,priority] of previous){
+   if(value)panel.style.setProperty(key,value,priority);else panel.style.removeProperty(key);
+  }
+ };
  const syncMaximize=()=>{
   const on=pref.open&&view.maximizeOnPlay&&state.playing&&pref.layout!=='window';
+  const floating=on&&pref.layout==='floating';
+  if(!floating)restoreFloatingBounds();
   panel.classList.toggle('game-view-maximized',on);
-  if(on){const area=viewport?.parentElement?.getBoundingClientRect(),k=zoom();if(area)Object.assign(panel.style,{left:area.left/k+'px',top:area.top/k+'px',width:area.width/k+'px',height:area.height/k+'px',right:'auto'})}
-  else if(wasPlaying&&!state.playing&&pref.layout==='floating')for(const key of ['left','top','width','height','right'])panel.style.removeProperty(key);
-  wasPlaying=state.playing;
+  area.classList.toggle('game-dock-maximized',on&&pref.layout==='docked');
+  if(floating){
+   const bounds=center?.getBoundingClientRect(),k=zoom();
+   if(bounds){
+    if(!floatingRestore)floatingRestore=maximizeKeys.map(key=>[key,panel.style.getPropertyValue(key),panel.style.getPropertyPriority(key)]);
+    for(const [key,value] of Object.entries({left:bounds.left/k+'px',top:bounds.top/k+'px',width:bounds.width/k+'px',height:bounds.height/k+'px',right:'auto',bottom:'auto'})){
+     if(panel.style.getPropertyValue(key)!==value||panel.style.getPropertyPriority(key)!=='important')panel.style.setProperty(key,value,'important');
+    }
+   }
+  }
  };
 
  // ---- State ------------------------------------------------------------------------------------------------------
  const target=()=>pref.layout==='window'?popupCanvas:canvas;
  function sync(){
   const open=pref.open,live=detachedGameViewActive();
-  button.setAttribute('aria-pressed',String(open));button.classList.toggle('active',open);
+  button.setAttribute('aria-pressed',String(open));button.classList.toggle('active',open);button.textContent=open?'Réunir Scène et Jeu':'Afficher les deux vues';
   document.body.classList.toggle('detached-game-view',open);
   for(const [layout,b] of Object.entries(layoutButtons))b.setAttribute('aria-pressed',String(layout===pref.layout));
   const message=live?'':'Vue Jeu indisponible.';
@@ -229,14 +321,15 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   if(popupIdle){popupIdle.textContent=message;popupIdle.hidden=live}
   if(popupCanvas)popupCanvas.hidden=!live;
   // The window layout keeps a small panel in the editor to switch back; docked and floating show the game.
+  if(!open||pref.layout!=='floating')restoreFloatingBounds();
   panel.hidden=!open;panel.classList.toggle('game-view-docked',open&&pref.layout==='docked');
   panel.classList.toggle('game-view-focused',live&&playView.mode==='game');
-  if(open&&pref.layout==='docked'){splitter.hidden=false;placeDocked()}else undock();
+  if(open&&pref.layout==='docked')placeDocked();else undock();
   detachedGameView.canvas=open?target():null;
   refreshDisplay();applyView();
   const missing=open&&noCamera()&&settings.cameraId==null;warning.hidden=!missing;
   warning.textContent=missing?(workspace.mode==='3d'?'Aucune caméra de jeu ne produit d’image : ajoutez une Caméra de scène (ou un joueur suivi en Play).':'Aucune Camera2D : l’aperçu montre la caméra de l’éditeur.'):'';
-  if(open)syncMaximize();
+  syncMaximize();
  }
  function setLayout(layout){
   if(!GAME_VIEW_LAYOUTS.includes(layout))return false;
@@ -247,10 +340,12 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  function setOpen(open){
   pref.open=!!open;detachedGameView.enabled=pref.open;
   if(!pref.open)closePopup();
-  else if(pref.layout==='window'&&!openPopup())pref.layout='floating';
+  else if(pref.layout==='window'&&!openPopup())pref.layout='docked';
   writePref(pref);sync();
  }
- button.addEventListener('click',()=>setOpen(!pref.open));
+ function dockAt(edge){pref.edge=edge;openInLayout('docked')}
+ function openInLayout(layout){if(setLayout(layout))setOpen(true)}
+ button.addEventListener('click',()=>{setOpen(!pref.open);menu.open=false});
  close.addEventListener('click',()=>setOpen(false));
  for(const [layout,b] of Object.entries(layoutButtons))b.addEventListener('click',()=>setLayout(layout));
  // Focus follows the click, as in Unity: the Game view drives the game, the main viewport edits.
@@ -258,9 +353,10 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  viewport?.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('scene'))sync()},true);
  for(const type of ['warlike:change','warlike:play-view'])document.addEventListener(type,sync);
  document.getElementById('play')?.addEventListener('click',()=>queueMicrotask(sync));
+ window.addEventListener('resize',syncMaximize);
  window.addEventListener('pagehide',closePopup);
  // A separate browser window cannot be reopened without a click: after a reload it comes back floating.
- if(pref.layout==='window')pref.layout='floating';
+ if(pref.layout==='window')pref.layout='docked';
  detachedGameView.enabled=pref.open;sync();
  return {panel,canvas,button,setOpen,setLayout,layout:()=>pref.layout,isOpen:()=>pref.open,popup:()=>popup};
 }

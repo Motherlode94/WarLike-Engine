@@ -325,5 +325,5 @@ export function resetLayout(){
  const center=document.querySelector('.center-stack');
  center?.style.removeProperty('--project-height');
  try{localStorage.removeItem('warlike.projectHeight')}catch{}
- applyLayout();save();window.dispatchEvent(new Event('resize'));
+ applyLayout();save();document.dispatchEvent(new Event('warlike:layout-reset'));window.dispatchEvent(new Event('resize'));
 }

@@ -29,3 +29,18 @@ test('verified account reaches only its private project endpoint',async()=>{
  const response=await proxy(context);
  assert.equal(response.status,200);assert.deepEqual(calls,['/api/engine/me','/api/engine/projects']);
 });
+
+test('unauthenticated requests cannot reach project endpoints',async()=>{
+ const {context,calls}=makeContext('projects','WL-ALICE');
+ context.request=new Request(context.request.url,{headers:{'X-Warlike-Engine-Account':'WL-ALICE'}});
+ assert.equal((await proxy(context)).status,401);assert.deepEqual(calls,[]);
+});
+test('missing account proof never forwards project reads',async()=>{
+ const {context,calls}=makeContext('projects','');
+ assert.equal((await proxy(context)).status,428);assert.deepEqual(calls,[]);
+});
+test('cross-origin cloud write rejected before server forwarding',async()=>{
+ const {context,calls}=makeContext('projects','WL-ALICE');
+ context.request=new Request(context.request.url,{method:'POST',headers:{Cookie:COOKIE+'='+token,Origin:'https://evil.example','Content-Type':'application/json','X-Warlike-Engine-Account':'WL-ALICE'},body:'{}'});
+ assert.equal((await proxy(context)).status,403);assert.deepEqual(calls,[]);
+});

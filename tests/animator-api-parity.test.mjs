@@ -64,8 +64,9 @@ export function Update(ctx){const A=ctx.Animator;
   ctx.Set("dur",A.GetTransitionInfo(0).duration);ctx.Set("inTr",A.IsInTransition(0)?1:0)}
  f++}`;
 
-const actor=extra=>({id:1,name:'Actor',type:'object',x:0,y:0,w:64,h:64,animatorGraph:graph(),...extra});
-const pick=o=>Object.fromEntries(KEYS.map(k=>[k,Number(o[k])]));
+let currentGraph=graph,currentKeys=KEYS;
+const actor=extra=>({id:1,name:'Actor',type:'object',x:0,y:0,w:64,h:64,animatorGraph:currentGraph(),...extra});
+const pick=o=>Object.fromEntries(currentKeys.map(k=>[k,Number(o[k])]));
 
 function runWarScript(source,unity){
  resetAnimators();
@@ -107,4 +108,60 @@ test('C#, WarScript and JavaScript read the same Animator values',async()=>{
  assert.equal(cs.nextOk,1);assert.equal(cs.curOk,1);assert.equal(cs.dur,1);assert.equal(cs.inTr,1);
  assert.deepEqual(ws,cs,'WarScript = C#');
  assert.deepEqual(js,cs,'JavaScript (isolated Worker) = C#');
+});
+
+// Clips of a blend state, parameter introspection and speed — same values in the three languages.
+const blendGraph=()=>({enabled:true,entry:'move',speed:1,parameters:[{name:'mix',type:'float',default:0.25},{name:'armed',type:'bool',default:true}],
+ states:[{id:'move',name:'Move',clip:'walk',parameter:'mix',blend:[{clip:'walk',threshold:0},{clip:'run',threshold:1}],duration:2,loop:true}],transitions:[]});
+const CLIP_KEYS=['n','w0','w1','len','loop','pc','p1bool','p0def','p1type','sp'];
+const CLIP_CS=`using UnityEngine;
+public class Probe : MonoBehaviour {
+ public int f; public int n; public float w0; public float w1; public float len; public int loop; public int pc; public int p1bool; public float p0def; public int p1type; public float sp;
+ void Update(){
+  Animator a = GetComponent<Animator>();
+  if(f == 1){
+   AnimatorClipInfo[] clips = a.GetCurrentAnimatorClipInfo(0);
+   n = a.GetCurrentAnimatorClipInfoCount(0);
+   w0 = clips[0].clip.name == "walk" ? clips[0].weight : -1f; w1 = clips[1].clip.name == "run" ? clips[1].weight : -1f;
+   len = clips[0].clip.length; loop = clips[0].clip.isLooping ? 1 : 0;
+   pc = a.parameters.Length; p1bool = a.GetParameter(1).defaultBool ? 1 : 0; p0def = a.GetParameter(0).defaultFloat;
+   p1type = a.GetParameter(1).type == AnimatorControllerParameterType.Bool ? 1 : 0;
+   a.speed = 1.5f; sp = a.speed;
+  }
+  f = f + 1;
+ }
+}`;
+const CLIP_WS=`public int f;
+Update() {
+ if(f == 1){
+  Set("n", Animator.GetCurrentClipInfoCount(0));
+  if(Animator.GetCurrentClipInfo(0)[0].clip.name == "walk"){ Set("w0", Animator.GetCurrentClipInfo(0)[0].weight); } else { Set("w0", -1); }
+  if(Animator.GetCurrentClipInfo(0)[1].clip.name == "run"){ Set("w1", Animator.GetCurrentClipInfo(0)[1].weight); } else { Set("w1", -1); }
+  Set("len", Animator.GetCurrentClipInfo(0)[0].clip.length);
+  if(Animator.GetCurrentClipInfo(0)[0].clip.isLooping){ Set("loop", 1); } else { Set("loop", 0); }
+  Set("pc", Animator.GetParameterCount());
+  if(Animator.GetParameter(1).defaultBool){ Set("p1bool", 1); } else { Set("p1bool", 0); }
+  Set("p0def", Animator.GetParameter(0).defaultFloat);
+  if(Animator.GetParameter(1).type == AnimatorControllerParameterType.Bool){ Set("p1type", 1); } else { Set("p1type", 0); }
+  Animator.SetSpeed(1.5); Set("sp", Animator.GetSpeed());
+ }
+ f = f + 1;
+}`;
+const CLIP_JS=`let f=0;
+export function Update(ctx){const A=ctx.Animator;
+ if(f===1){const clips=A.GetCurrentClipInfo(0);ctx.Set("n",A.GetCurrentClipInfoCount(0));
+  ctx.Set("w0",clips[0].clip.name==="walk"?clips[0].weight:-1);ctx.Set("w1",clips[1].clip.name==="run"?clips[1].weight:-1);
+  ctx.Set("len",clips[0].clip.length);ctx.Set("loop",clips[0].clip.isLooping?1:0);ctx.Set("pc",A.GetParameters().length);
+  ctx.Set("p1bool",A.GetParameter(1).defaultBool?1:0);ctx.Set("p0def",A.GetParameter(0).defaultFloat);ctx.Set("p1type",A.GetParameter(1).type==="Bool"?1:0);
+  A.SetSpeed(1.5);ctx.Set("sp",A.GetSpeed())}
+ f++}`;
+
+test('clips of a blend state, parameters and speed: same values in C#, WarScript and JavaScript',async()=>{
+ currentGraph=blendGraph;currentKeys=CLIP_KEYS;
+ try{
+  const cs=runWarScript(CLIP_CS,true),ws=runWarScript(CLIP_WS,false),js=await runJavaScript(CLIP_JS);
+  assert.deepEqual(cs,{n:2,w0:.75,w1:.25,len:2,loop:1,pc:2,p1bool:1,p0def:.25,p1type:1,sp:1.5});
+  assert.deepEqual(ws,cs,'WarScript = C#');
+  assert.deepEqual(js,cs,'JavaScript (isolated Worker) = C#');
+ }finally{currentGraph=graph;currentKeys=KEYS}
 });

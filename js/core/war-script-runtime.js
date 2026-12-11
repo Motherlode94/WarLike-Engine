@@ -292,15 +292,11 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   }
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');
    // One dispatcher for WarScript, JavaScript and C# (animator-api.js): same calls, same meaning, same errors.
+   // Results in the same Unity types as in C# (info.fullPathHash, clips[0].clip.name…).
    const shared=animatorApi.callAnimator(entity,method,args);
-   // State and transition information: the same Unity types as in C# (fields read the same way: info.fullPathHash…).
-   if(method==='GetCurrentStateInfo'||method==='GetNextStateInfo')return {$native:'AnimatorStateInfo',...shared};
-   if(method==='GetTransitionInfo')return {$native:'AnimatorTransitionInfo',...shared};
-   if(shared!==animatorApi.ANIMATOR_NOT_HANDLED)return shared;
+   if(shared!==animatorApi.ANIMATOR_NOT_HANDLED)return animatorApi.animatorScriptValue(method,shared);
    if(method==='IsName'){if(args.length!==1||typeof args[0]!=='string')throw Error('Animator.IsName attend un nom d’état.');return animatorIsName(entity,args[0]);}
    if(method==='GetNormalizedTime')return animatorStateInfo(entity)?.normalizedTime??0;
-   if(method==='GetSpeed')return Number(entity.animatorGraph.speed??1);
-   if(method==='SetSpeed'){if(args.length!==1||!setAnimatorSpeed(entity,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;}
    throw Error('Paramètre Animator ou type incompatible.');}// unknown method: same message as before
   // Particle System, same calls from WarScript, JavaScript and TypeScript.
   if(name.startsWith('Tags.'))return callTagsScript(entity,ctx,name.slice(5),args,{setActive:setActiveSelf});

@@ -396,7 +396,9 @@ export function planFuturePositions(entities,members,center,mode,options={}){
   const start=agentPoint(o,mode),radius=radii[index],c=o.navMeshAgent,slope=n(o.characterController?.slopeLimit,45);
   const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)];
   const ordered=[...free].sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
-  const attempts=[];let destination=null,path=[],distance=null,elevation=null,slotIndex=null;
+  const attempts=[];let destination=null,distance=null,elevation=null,slotIndex=null;
+  /** @type {ReturnType<typeof calculateAgentPath>['points']} */
+  let path=[];
   for(const slot of ordered.slice(0,maxAttempts)){
    const attemptIndex=slots.indexOf(slot);
    // Pathfinders allow recovery from blocked start/goal cells. Validate the actual

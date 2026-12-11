@@ -11,7 +11,7 @@ let physicsClock=0;
 function fixedStepsThisFrame(dt){physicsClock+=Math.min(.1,Math.max(0,Number(dt)||0));let steps=0;while(physicsClock>=ANIMATOR_FIXED_STEP-1e-8){physicsClock-=ANIMATOR_FIXED_STEP;steps++}return steps}
 const animatorWasOn=new WeakMap();
 export function stepEntityAnimations(entities,dt,{mode='3d',preview=false,visualOnly=false,onEvent=()=>{}}={}){
- if(!preview){animatorRuntimeHooks.mode=mode;animatorRuntimeHooks.onEvent=onEvent;}
+ if(!preview){animatorRuntimeHooks.mode=mode;animatorRuntimeHooks.onEvent=onEvent;animatorRuntimeHooks.entities=entities;}
  const fixedSteps=preview?0:fixedStepsThisFrame(dt);
  for(const owner of entities){
   if(owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed)continue;

@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "checks": [
+    "Packed previews decode in Inspector, legacy grid, detail preview and favorites, without changing scene entities",
+    "Project Assets: WebP preview and real drag to Scene create an empty TileMap",
+    "Mouse paints a padded atlas frame in Scene View",
+    "Top and Gaia-compatible iso: Scene/Play pixel signatures agree; Stop restores authored scene",
+    "Saved project reopens with identical atlas pixel signatures",
+    "Actual ZIP runs its player bundle with exactly two PNGs; exported pixel signature agrees"
+  ],
+  "errors": [],
+  "failedTerrainRequests": [],
+  "sceneSignature": {
+    "hash": 3708918026,
+    "opaque": 74752
+  },
+  "exportBytes": 44109249,
+  "exportAtlases": [
+    "assets/free/warlike/ground-atlases/coast-iso-32.png",
+    "assets/free/warlike/ground-atlases/temperate-top-32.png"
+  ]
+}

@@ -267,6 +267,24 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  return true;
 }
 
+// ---- Pivot frames (Unity's transform) --------------------------------------------------------------------------------
+// An object's world matrix is built at x/elevation/y with its rotation (legacyReferenceMatrix3d), while the renderer draws
+// it around its centre: x + w/2, elevation + h/2, y + depth/2, turning about that centre. Unity's transform is that pivot.
+// A child must follow the pivot of its parent: rotating a large table about its centre keeps the cup that stands on it
+// in place, scaling it keeps the cup's relative place. Local matrices are therefore expressed between pivot frames:
+// F = W · T(R⁻¹·h), with h the half size (axis-aligned, as the renderer offsets it) and R the rotation of W.
+const halfSize3d=o=>[(Number(o.w??32)||0)/128,(Number(o.h??32)||0)/128,(Number(o.depth3d??o.h??32)||0)/128];
+// Linear part of m applied to R⁻¹·h (R: m's rotation, columns normalised): the pivot's offset from m's origin, scale included.
+function pivotShift3d(m,o){
+ const h=halfSize3d(o),cols=[0,4,8].map(i=>[m[i],m[i+1],m[i+2]]);
+ const local=cols.map(c=>{const l=Math.hypot(c[0],c[1],c[2])||1;return (c[0]*h[0]+c[1]*h[1]+c[2]*h[2])/l});
+ return [0,1,2].map(r=>m[r]*local[0]+m[r+4]*local[1]+m[r+8]*local[2]);
+}
+/** The pivot frame of an object whose world matrix is `m`. */
+export function pivotFrame3d(m,o){const s=pivotShift3d(m,o),f=[...m];f[12]+=s[0];f[13]+=s[1];f[14]+=s[2];return f}
+/** The world matrix of an object whose pivot frame is `f`. */
+export function worldFromPivotFrame3d(f,o){const s=pivotShift3d(f,o),m=[...f];m[12]-=s[0];m[13]-=s[1];m[14]-=s[2];return m}
+
 // Sync the legacy editor's world-space coordinates with canonical parent/child
 // matrices. A child's localMatrix3d is authoritative after its first attach.
 // Physics-driven dynamic children remain world-authoritative during Play.
@@ -292,13 +310,16 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const worldDriven=externalEdit||(physicsOwnsDynamics&&(o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated))||worldOverrideIds?.has(o.id);
   let world;
   if(parentWorld){
-   if(worldDriven||!Array.isArray(o.localMatrix3d)){
+   // Local matrix between the parent's and the child's pivot frames (localSpace3d: 'pivot'). A local matrix saved before
+   // (between corners, no marker) is computed again from the saved world pose: nothing moves, once (idempotent).
+   const parentFrame=pivotFrame3d(parentWorld,parent);
+   if(worldDriven||!Array.isArray(o.localMatrix3d)||o.localSpace3d!=='pivot'){
     const absolute=hasAffinePose(o)?o.worldMatrix3d:reference;
-    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentWorld),absolute));
+    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentFrame),pivotFrame3d(absolute,o)));o.localSpace3d='pivot';
     world=positiveZeros([...absolute]);
    }else{
     if(o.localMatrix3d.length!==16||!o.localMatrix3d.every(finite))throw Error('Transformation locale de '+o.name+' invalide');
-    world=positiveZeros(multiplyMatrix4(parentWorld,o.localMatrix3d));
+    world=positiveZeros(worldFromPivotFrame3d(multiplyMatrix4(parentFrame,o.localMatrix3d),o));
    }
    const pose=decomposeTransformMatrix(world);
    o.x=world[12]*64+0;o.elevation3d=world[13]+0;o.y=world[14]*64+0;
@@ -309,6 +330,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   }else{
    // Root poses still follow existing editor controls.
    if(o.localMatrix3d!==undefined)delete o.localMatrix3d;
+   if(o.localSpace3d!==undefined)delete o.localSpace3d;
    world=hasAffinePose(o)?o.worldMatrix3d:reference;
   }
   cache.set(id,world);visiting.delete(id);return world;

@@ -312,28 +312,44 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  }
  return slots;
 }
-/** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
- * All agents retain their individual travel profile, obstacle handling and terrain costs.
- * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode @param {{shape?:string,spacing?:number}} options
+/**
+ * FP.01 — Formation Preview: where a group order would send each member, without giving it. Same assignment as
+ * setGroupDestination (distinct reachable slots, nearest first, up to eight attempts per agent, each agent's own
+ * travel profile, obstacles and terrain costs): only nothing is written to the agents. Coordinates are scene pixels.
+ * options.forward: the formation's facing (e.g. from a drag); default: from the group's centroid towards the centre.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode
+ * @param {{shape?:string,spacing?:number,forward?:{x:number,y:number}}} [options]
+ * @returns {{center:{x:number,y:number},forward:{x:number,y:number},shape:string,spacing:number,slots:{x:number,y:number}[],members:{id:any,accepted:boolean,destination:{x:number,y:number}|null,start:{x:number,y:number},path:{x:number,y:number}[],length:number}[]}}
  */
-export function setGroupDestination(entities,members,center,mode,options={}){
+export function planGroupDestination(entities,members,center,mode,options={}){
+ const shape=['grid','line','column','wedge'].includes(String(options.shape))?String(options.shape):'grid';
  const group=[...new Set(members)].filter(o=>entities.includes(o)&&on(o)).slice(0,128);
- if(!group.length||!Number.isFinite(center.x)||!Number.isFinite(center.y))return [];
+ const empty={center:{x:n(center?.x),y:n(center?.y)},forward:{x:0,y:1},shape,spacing:0,slots:[],members:[]};
+ if(!group.length||!Number.isFinite(center?.x)||!Number.isFinite(center?.y))return empty;
  const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
  const clearance=Math.max(...group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX));
- const slots=formationSlots(group.length,center,{x:center.x-origin.x,y:center.y-origin.y},options.shape,Math.max(clearance*2+16,n(options.spacing,96)));
- const free=new Set(slots),results=[];
+ const spacing=Math.max(clearance*2+16,n(options.spacing,96));
+ const wanted=options.forward&&Number.isFinite(options.forward.x)&&Number.isFinite(options.forward.y)&&Math.hypot(options.forward.x,options.forward.y)>1e-6?options.forward:{x:center.x-origin.x,y:center.y-origin.y};
+ const l=Math.hypot(wanted.x,wanted.y),forward=l>1e-6?{x:wanted.x/l,y:wanted.y/l}:{x:0,y:1};
+ const slots=formationSlots(group.length,center,wanted,shape,spacing);
+ const free=new Set(slots),planned=[];
  for(const o of group){
   const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
-  const state=agentState(o),snapshot={...state};
-  let assigned=null;
-  for(const slot of ordered.slice(0,8)){
-   if(setAgentDestination(entities,o,slot,mode)){assigned=slot;free.delete(slot);state.stopped=false;break}
-  }
-  if(!assigned)Object.assign(state,snapshot);
-  results.push({id:o.id,accepted:assigned!==null,destination:assigned});
+  let assigned=null,route=null;
+  for(const slot of ordered.slice(0,8)){const r=calculateAgentPath(entities,o,slot,mode);if(r.success){assigned=slot;route=r;free.delete(slot);break}}
+  planned.push({id:o.id,accepted:assigned!==null,destination:assigned?{x:assigned.x,y:assigned.y}:null,start:{x:p.x,y:p.y},path:route?route.points.map(q=>({x:q.x,y:q.y})):[],length:route?route.length:0});
  }
- return results;
+ return {center:{x:center.x,y:center.y},forward,shape,spacing,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+}
+/** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
+ * All agents retain their individual travel profile, obstacle handling and terrain costs.
+ * The order applies the preview's plan (planGroupDestination): a preview and the order it shows always match.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode @param {{shape?:string,spacing?:number,forward?:{x:number,y:number}}} options
+ */
+export function setGroupDestination(entities,members,center,mode,options={}){
+ const plan=planGroupDestination(entities,members,center,mode,options),byId=new Map(members.map(o=>[o.id,o]));
+ for(const m of plan.members){if(!m.accepted||!m.destination)continue;const s=agentState(byId.get(m.id));s.destination={...m.destination};s.path=m.path.map(q=>({...q}));s.failed=false;s.stopped=false}
+ return plan.members.map(({id,accepted,destination})=>({id,accepted,destination}));
 }
 
 /** Read-only Gaia environment snapshot. Public coordinates and distances are metres.

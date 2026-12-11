@@ -130,7 +130,7 @@ Confirming places a copy exactly where the ghost stood, as `Instantiate` makes i
 - **JavaScript:** `ctx.Placement.Preview(source, point, rotation, grid, allowed)`, `Confirm()` and `Cancel()`. The point is usually `ctx.Input.MouseGround()`, with its height set by the script.
 - **WarNode:** the nodes **Placement · aperçu sous la souris** (object id, grid, rotation, height), **Placement · confirmer** and **Placement · annuler**. Leave the height empty to stand on whatever is under the mouse (stacking); give a number to stand at that height (the ground).
 
-The game decides the object, the inputs, the costs and any extra rule.
+The game decides the object, the inputs, the costs, any extra rule, and the placement surface and height. Certification, evidence and the planned customizable footprint (rectangle, diamond, circle, polygon): `docs/fp06-placement-certification.md`.
 
 Tests:
 - `tests/fp06-placement-preview.test.mjs`: core, C#, JavaScript (real Worker code) and WarNode.

@@ -1,0 +1,10 @@
+{
+ "test": "placement-preview-browser",
+ "result": "PASS",
+ "checks": [
+  "3D (perspective camera) exported game, C# Builder.cs, real mouse and keyboard: red over the rock (click builds nothing), green on free ground, R turns it, click builds exactly at the ghost, the new building is then red, right click cancels",
+  "3D (isometric camera) exported game, C# Builder.cs, real mouse and keyboard: red over the rock (click builds nothing), green on free ground, R turns it, click builds exactly at the ghost, the new building is then red, right click cancels",
+  "Isometric 2D exported game, WarNode only, real mouse: red on the rock's diamond (click builds nothing), green on a free diamond, click builds exactly at the ghost, its diamond is then red"
+ ],
+ "errors": []
+}

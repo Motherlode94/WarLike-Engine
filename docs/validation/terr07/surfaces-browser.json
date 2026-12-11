@@ -1,0 +1,229 @@
+{
+  "family": "urban-surfaces",
+  "result": "PASS",
+  "checks": [
+    "Project Assets: WebP preview and real drag to Scene create an empty TileMap",
+    "Mouse paints a padded atlas frame in Scene View",
+    "Top and Gaia-compatible iso: Scene/Play pixel signatures agree; Stop restores authored scene",
+    "Saved project reopens with identical atlas pixel signatures",
+    "Actual ZIP runs its player bundle with exactly two PNGs; exported pixel signature agrees",
+    "Three representative PBR samples load Base/Normal/ORM in Scene, Play and actual 3D ZIP, with no material/WebGL error"
+  ],
+  "errors": [],
+  "failedTerrainRequests": [],
+  "sceneSignature": {
+    "hash": 2831652447,
+    "opaque": 74752
+  },
+  "exportBytes": 45078728,
+  "exportAtlases": [
+    "assets/free/warlike/urban-surfaces/atlas-iso-32.png",
+    "assets/free/warlike/urban-surfaces/atlas-top-32.png"
+  ],
+  "pbrScene": {
+    "glError": 0,
+    "renderError": null,
+    "models": [
+      {
+        "id": "warlike-urban-surfaces-asphalt-new-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-asphalt-cracked-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-dusty-shoulder-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "pbrPlay": {
+    "glError": 0,
+    "renderError": null,
+    "models": [
+      {
+        "id": "warlike-urban-surfaces-asphalt-new-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-asphalt-cracked-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-dusty-shoulder-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "export3dBytes": 45242723,
+  "export3dFamilyFiles": [
+    "assets/free/warlike/urban-surfaces/asphalt-cracked-256.glb",
+    "assets/free/warlike/urban-surfaces/asphalt-cracked-albedo-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-cracked-height-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-cracked-normal-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-cracked-orm-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-new-256.glb",
+    "assets/free/warlike/urban-surfaces/asphalt-new-albedo-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-new-height-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-new-normal-256.png",
+    "assets/free/warlike/urban-surfaces/asphalt-new-orm-256.png",
+    "assets/free/warlike/urban-surfaces/dusty-shoulder-256.glb",
+    "assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+    "assets/free/warlike/urban-surfaces/dusty-shoulder-height-256.png",
+    "assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+    "assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png"
+  ],
+  "pbrExport": {
+    "glError": 0,
+    "renderError": null,
+    "models": [
+      {
+        "id": "warlike-urban-surfaces-asphalt-new-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-asphalt-cracked-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "metallicRoughness",
+            "occlusion",
+            "normal"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-urban-surfaces-dusty-shoulder-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "pbrQuality": {
+    "profile": "legacy",
+    "shadows": false,
+    "viewport": [
+      1200,
+      800
+    ]
+  }
+}

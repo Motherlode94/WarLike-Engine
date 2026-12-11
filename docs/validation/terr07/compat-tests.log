@@ -1,0 +1,38 @@
+✔ every included model is reachable once through library pages and counts match the cards (15.873119ms)
+✔ category, author, animation and accent-insensitive search counts use the same records (37.242019ms)
+✔ empty filters, changed page sizes, stale pages and duplicate IDs remain consistent (0.438426ms)
+✔ saved prefab counters and lists share 2D/3D compatibility and update notifications (2.115505ms)
+✔ WarLike damage variants group without mutating historical IDs or mixing views (0.812156ms)
+✔ WarLike folders use canonical packs once and nest legacy subsets (14.282338ms)
+✔ mixed category collections retain explicit VEH, weapons and infrastructure families in both modes (1.945846ms)
+✔ an export keeps the 2D sprites its scenes or scripts name, and only those (6.214835ms)
+✔ an export keeps the WarLike Originals models its scenes use, and only those (0.729417ms)
+✔ every rewritten catalog is a separate file of the export, not inside the player bundle (0.190823ms)
+✔ base64 image data URIs survive rendering, scene transport and the game ZIP (26.942302ms)
+✔ external image references and malformed embedded images still fail portability checks (1.507416ms)
+✔ scene assets travel to a fresh catalogue and invalid imports are atomic (242.008673ms)
+✔ ZIP includes the original imported GLB and a bootable catalogue with no blob URL (29.981469ms)
+✔ normal inverse transpose respects nonuniform and reflected scales (0.77127ms)
+✔ material defaults and optional primitive extensions preserve real GLB surfaces (0.879838ms)
+✔ additive masked layers preserve locomotion and use an independent clock (4.248236ms)
+✔ unused GLB with a safe space and parenthesized suffix does not invalidate web export (5.338811ms)
+✔ export does not fetch unreferenced realistic source textures or metadata (3.120148ms)
+✔ seeded terrain is reproducible and never mutates authored map (16.178816ms)
+✔ sparse patterns serialize, stamp onto active layer and reject out-of-bounds atomically (3.282293ms)
+✔ a platform painted cell by cell gets its left edge, middle and right edge by itself (3.714081ms)
+✔ erasing or replacing a cell re-edges its neighbours (1.592613ms)
+✔ painting the terrain over itself changes nothing, and fill treats the terrain as one area (3.031978ms)
+✔ each layout maps the sixteen neighbour masks to tiles that exist in the atlas (0.700531ms)
+✔ a tile belongs to one terrain only, and removing a terrain keeps the painted cells (36.667596ms)
+✔ maps saved before terrains, or with a damaged terrain list, behave as before (8.215443ms)
+✔ terrain cells collide through their tiles, and only the active layer is reconnected (0.846666ms)
+✔ the editor paints terrains through the shared core and ships a sample that exists (1.197404ms)
+✔ road width clips at boundaries and district repeats sparse patterns (2.313965ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1321.593987

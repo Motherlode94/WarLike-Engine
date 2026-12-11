@@ -1,0 +1,25 @@
+{
+  "lot": "TERR.07",
+  "profiles": 15,
+  "pbrPng": 120,
+  "sampleGlb": 30,
+  "atlases": 6,
+  "framesPerResolution": 324,
+  "roadGlb": 32,
+  "markingGlb": 4,
+  "roadSpritePng": 144,
+  "markingAlbedoPng": 4,
+  "totalGlb": 66,
+  "totalPngIncludingAtlases": 274,
+  "resources": {
+    "assets/free/warlike/urban-surfaces": {
+      "bytes": 17704232,
+      "files": 161
+    },
+    "assets/free/warlike/road-modules": {
+      "bytes": 7831984,
+      "files": 189
+    }
+  },
+  "totalResourceBytes": 25536216
+}

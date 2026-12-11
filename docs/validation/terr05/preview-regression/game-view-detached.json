@@ -1,0 +1,18 @@
+{
+ "test": "game-view-detached-browser",
+ "result": "PASS",
+ "checks": [
+  "off by default: Game window hidden, preference not set",
+  "2D: Game window shows the player through the game camera (100 px, no crate), the Scene view the crate through the editor camera (2048 px, no player), the game runs with either view focused, click moves the focus; docked beside the Scene (viewport 890 → 442 px, Game 442 px) then floating again; Stop restores the scene",
+  "2.5D isometric: hero drawn in both views (160/1060 px), selection diamond in the Scene view only (492 px, Game 0), game running",
+  "Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back",
+  "Edit: the Game view draws the scene through the game camera (53 % lit) without Play; moving and recolouring an object shows there at once",
+  "Game control bar: 4:3 with side bars, custom 2560×1080, Scale ×2 then the image moved (60,30), Fit, Stats (FPS), Mute Audio, Display (1 camera)",
+  "Play: Maximize on Play covers the central area; Pause: the game stops and a change shows in the Game view at once",
+  "input isolation: gameplay readers use the game camera (distinct from the editor camera); a right click on the cube in the Game view at 4:3, Scale ×2, panned, reaches the game at its true screen point and the game camera's ray hits the cube; Scene clicks never reach the game",
+  "3D separate browser window: the game image (89 % lit) in its own window; clicking it gives the Game the focus and its keyboard drives the game; back to floating closes it",
+  "3D: Game window shows the game (100 % lit) while the main view keeps the editor camera; the game runs with either view focused; closing the window gives the main view back to the game camera",
+  "window preference stored apart from projects (warlike.gameView.detached.v1) and restored after reload"
+ ],
+ "errors": []
+}

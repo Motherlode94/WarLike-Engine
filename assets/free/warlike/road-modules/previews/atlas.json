@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "sheets": [
+    "atlas-0.webp"
+  ],
+  "items": {
+    "asphalt-worn-0.webp": [
+      0,
+      0,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-0-iso.webp": [
+      0,
+      128,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-1.webp": [
+      0,
+      256,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-1-iso.webp": [
+      0,
+      384,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-2.webp": [
+      0,
+      512,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-2-iso.webp": [
+      0,
+      640,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-3.webp": [
+      0,
+      768,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-3-iso.webp": [
+      0,
+      896,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn-4.webp": [
+      0,
+      0,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-4-iso.webp": [
+      0,
+      128,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-5.webp": [
+      0,
+      256,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-5-iso.webp": [
+      0,
+      384,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-6.webp": [
+      0,
+      512,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-6-iso.webp": [
+      0,
+      640,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-7.webp": [
+      0,
+      768,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-7-iso.webp": [
+      0,
+      896,
+      128,
+      128,
+      128
+    ],
+    "asphalt-worn-8.webp": [
+      0,
+      0,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-8-iso.webp": [
+      0,
+      128,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-9.webp": [
+      0,
+      256,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-9-iso.webp": [
+      0,
+      384,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-10.webp": [
+      0,
+      512,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-10-iso.webp": [
+      0,
+      640,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-11.webp": [
+      0,
+      768,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-11-iso.webp": [
+      0,
+      896,
+      256,
+      128,
+      128
+    ],
+    "asphalt-worn-12.webp": [
+      0,
+      0,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-12-iso.webp": [
+      0,
+      128,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-13.webp": [
+      0,
+      256,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-13-iso.webp": [
+      0,
+      384,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-14.webp": [
+      0,
+      512,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-14-iso.webp": [
+      0,
+      640,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-15.webp": [
+      0,
+      768,
+      384,
+      128,
+      128
+    ],
+    "asphalt-worn-15-iso.webp": [
+      0,
+      896,
+      384,
+      128,
+      128
+    ],
+    "laterite-track-0.webp": [
+      0,
+      0,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-0-iso.webp": [
+      0,
+      128,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-1.webp": [
+      0,
+      256,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-1-iso.webp": [
+      0,
+      384,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-2.webp": [
+      0,
+      512,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-2-iso.webp": [
+      0,
+      640,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-3.webp": [
+      0,
+      768,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-3-iso.webp": [
+      0,
+      896,
+      512,
+      128,
+      128
+    ],
+    "laterite-track-4.webp": [
+      0,
+      0,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-4-iso.webp": [
+      0,
+      128,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-5.webp": [
+      0,
+      256,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-5-iso.webp": [
+      0,
+      384,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-6.webp": [
+      0,
+      512,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-6-iso.webp": [
+      0,
+      640,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-7.webp": [
+      0,
+      768,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-7-iso.webp": [
+      0,
+      896,
+      640,
+      128,
+      128
+    ],
+    "laterite-track-8.webp": [
+      0,
+      0,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-8-iso.webp": [
+      0,
+      128,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-9.webp": [
+      0,
+      256,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-9-iso.webp": [
+      0,
+      384,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-10.webp": [
+      0,
+      512,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-10-iso.webp": [
+      0,
+      640,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-11.webp": [
+      0,
+      768,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-11-iso.webp": [
+      0,
+      896,
+      768,
+      128,
+      128
+    ],
+    "laterite-track-12.webp": [
+      0,
+      0,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-12-iso.webp": [
+      0,
+      128,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-13.webp": [
+      0,
+      256,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-13-iso.webp": [
+      0,
+      384,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-14.webp": [
+      0,
+      512,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-14-iso.webp": [
+      0,
+      640,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-15.webp": [
+      0,
+      768,
+      896,
+      128,
+      128
+    ],
+    "laterite-track-15-iso.webp": [
+      0,
+      896,
+      896,
+      128,
+      128
+    ],
+    "white-dashed-line.webp": [
+      0,
+      0,
+      1024,
+      128,
+      128
+    ],
+    "white-dashed-line-iso.webp": [
+      0,
+      128,
+      1024,
+      128,
+      128
+    ],
+    "white-stop-line.webp": [
+      0,
+      256,
+      1024,
+      128,
+      128
+    ],
+    "white-stop-line-iso.webp": [
+      0,
+      384,
+      1024,
+      128,
+      128
+    ],
+    "pedestrian-crossing.webp": [
+      0,
+      512,
+      1024,
+      128,
+      128
+    ],
+    "pedestrian-crossing-iso.webp": [
+      0,
+      640,
+      1024,
+      128,
+      128
+    ],
+    "yellow-center-line.webp": [
+      0,
+      768,
+      1024,
+      128,
+      128
+    ],
+    "yellow-center-line-iso.webp": [
+      0,
+      896,
+      1024,
+      128,
+      128
+    ]
+  }
+}

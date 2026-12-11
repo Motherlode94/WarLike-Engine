@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "sheets": [
+    "atlas-0.webp"
+  ],
+  "items": {
+    "asphalt-new.webp": [
+      0,
+      0,
+      0,
+      128,
+      128
+    ],
+    "asphalt-worn.webp": [
+      0,
+      128,
+      0,
+      128,
+      128
+    ],
+    "asphalt-cracked.webp": [
+      0,
+      256,
+      0,
+      128,
+      128
+    ],
+    "industrial-concrete.webp": [
+      0,
+      384,
+      0,
+      128,
+      128
+    ],
+    "damaged-concrete.webp": [
+      0,
+      512,
+      0,
+      128,
+      128
+    ],
+    "urban-pavers.webp": [
+      0,
+      640,
+      0,
+      128,
+      128
+    ],
+    "warehouse-floor.webp": [
+      0,
+      768,
+      0,
+      128,
+      128
+    ],
+    "rail-ballast.webp": [
+      0,
+      896,
+      0,
+      128,
+      128
+    ],
+    "industrial-gravel.webp": [
+      0,
+      0,
+      128,
+      128,
+      128
+    ],
+    "site-earth.webp": [
+      0,
+      128,
+      128,
+      128,
+      128
+    ],
+    "rusted-ground.webp": [
+      0,
+      256,
+      128,
+      128,
+      128
+    ],
+    "port-concrete.webp": [
+      0,
+      384,
+      128,
+      128,
+      128
+    ],
+    "airport-asphalt.webp": [
+      0,
+      512,
+      128,
+      128,
+      128
+    ],
+    "laterite-track.webp": [
+      0,
+      640,
+      128,
+      128,
+      128
+    ],
+    "dusty-shoulder.webp": [
+      0,
+      768,
+      128,
+      128,
+      128
+    ],
+    "atlas-top-64.webp": [
+      0,
+      896,
+      128,
+      128,
+      128
+    ],
+    "atlas-iso-64.webp": [
+      0,
+      0,
+      256,
+      128,
+      128
+    ],
+    "atlas-side-64.webp": [
+      0,
+      128,
+      256,
+      128,
+      128
+    ],
+    "atlas-top-32.webp": [
+      0,
+      256,
+      256,
+      128,
+      128
+    ],
+    "atlas-iso-32.webp": [
+      0,
+      384,
+      256,
+      128,
+      128
+    ],
+    "atlas-side-32.webp": [
+      0,
+      512,
+      256,
+      128,
+      128
+    ]
+  }
+}

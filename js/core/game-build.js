@@ -85,11 +85,11 @@ export function gameRuntimeModels(data){
 export function gameRuntimeFiles(files,data){
  const usedModels=new Set(),toolPreviews=new Set(),toolPreviewDirs=new Set(),toolIds=new Set();
  const usedAtlases=new Set();
- const surfaceRoots=[...new Set(spriteCatalog.filter(a=>a.tileAtlas2d?.url?.startsWith('./assets/free/warlike/')).map(a=>a.tileAtlas2d.url.slice(2).replace(/[^/]+$/,'')))];
+ const surfaceRoots=[...new Set(spriteCatalog.filter(a=>(a.tileAtlas2d?.url||(a.terrainSurface?a.spriteUrl:null))?.startsWith('./assets/free/warlike/')).map(a=>(a.tileAtlas2d?.url||a.spriteUrl).slice(2).replace(/[^/]+$/,'')))];
  const atlasRefs=value=>{
   if(typeof value==='string'){
    if(value.startsWith('./assets/free/warlike/'))usedAtlases.add(value.slice(2));
-   const source=getSpriteAsset(value)?.tileAtlas2d?.url;if(source?.startsWith('./assets/'))usedAtlases.add(source.slice(2));
+   const sprite=getSpriteAsset(value),source=sprite?.tileAtlas2d?.url||(sprite?.terrainSurface?sprite.spriteUrl:null);if(source?.startsWith('./assets/'))usedAtlases.add(source.slice(2));
   }else if(Array.isArray(value))value.forEach(atlasRefs);
   else if(value&&typeof value==='object')Object.values(value).forEach(atlasRefs);
  };

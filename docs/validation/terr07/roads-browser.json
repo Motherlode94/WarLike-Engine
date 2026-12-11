@@ -1,0 +1,706 @@
+{
+  "result": "PASS",
+  "checks": [
+    "Project Assets packed preview and real 2D drag create a non-colliding 6 m road at optimized resolution",
+    "Nine connecting road PNGs and an independent marking draw in Scene, Play and actual offline ZIP with matching image signatures",
+    "Native 6 m GLB junctions selected in Project Assets, shared PBR textures and independent alpha marking load in Scene, Play and actual offline Web export"
+  ],
+  "errors": [],
+  "stages": {
+    "scene2d": {
+      "hash": 2866305733,
+      "opaque": 331776
+    },
+    "scene3d": {
+      "glError": 0,
+      "models": [
+        {
+          "id": "warlike-road-asphalt-worn-6",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-14",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-12",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-7",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-15",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "metallicRoughness",
+              "occlusion",
+              "normal"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-13",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-3",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-11",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-9",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-pedestrian-crossing",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      ]
+    },
+    "play3d": {
+      "glError": 0,
+      "models": [
+        {
+          "id": "warlike-road-asphalt-worn-6",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-14",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-12",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-7",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-15",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "metallicRoughness",
+              "occlusion",
+              "normal"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-13",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-3",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-11",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-9",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-pedestrian-crossing",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      ]
+    },
+    "export3d": {
+      "glError": 0,
+      "models": [
+        {
+          "id": "warlike-road-asphalt-worn-6",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "metallicRoughness",
+              "occlusion",
+              "normal"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-14",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "metallicRoughness",
+              "occlusion",
+              "normal"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-12",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-7",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-15",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-13",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-3",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-11",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-asphalt-worn-9",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 8,
+          "texturesTotal": 8,
+          "triangles": 18,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ],
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion"
+            ]
+          ]
+        },
+        {
+          "id": "warlike-road-pedestrian-crossing",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      ]
+    }
+  },
+  "exportRoadFiles": [
+    "asphalt-worn-11.glb",
+    "asphalt-worn-12.glb",
+    "asphalt-worn-13.glb",
+    "asphalt-worn-14.glb",
+    "asphalt-worn-15.glb",
+    "asphalt-worn-3.glb",
+    "asphalt-worn-6.glb",
+    "asphalt-worn-7.glb",
+    "asphalt-worn-9.glb",
+    "pedestrian-crossing-albedo.png",
+    "pedestrian-crossing.glb"
+  ]
+}

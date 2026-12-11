@@ -1,0 +1,25 @@
+{
+  "id":"urban-surfaces","lot":"TERR.07","name":"Urbain et industriel","symbol":"UrbanSurface","seed":70701,
+  "profiles":[
+    {"id":"asphalt-new","name":"Asphalte neuf","pattern":"asphalt","color":[56,60,63],"contrast":27,"amplitude":0.003,"roughness":0.83},
+    {"id":"asphalt-worn","name":"Asphalte usé","pattern":"asphalt","color":[92,92,87],"contrast":46,"amplitude":0.006,"roughness":0.9},
+    {"id":"asphalt-cracked","name":"Asphalte fissuré","pattern":"cracked","color":[82,82,78],"accent":[37,38,35],"contrast":58,"amplitude":0.012,"roughness":0.92},
+    {"id":"industrial-concrete","name":"Béton industriel","pattern":"concrete","color":[156,153,143],"contrast":32,"amplitude":0.004,"roughness":0.76},
+    {"id":"damaged-concrete","name":"Béton endommagé","pattern":"cracked","color":[145,141,130],"accent":[93,91,85],"contrast":72,"amplitude":0.023,"roughness":0.91},
+    {"id":"urban-pavers","name":"Pavés urbains","pattern":"pavers","color":[133,126,112],"accent":[63,61,55],"contrast":42,"amplitude":0.014,"roughness":0.84},
+    {"id":"warehouse-floor","name":"Sol d’entrepôt","pattern":"concrete","color":[128,139,135],"contrast":22,"amplitude":0.002,"roughness":0.42},
+    {"id":"rail-ballast","name":"Ballast ferroviaire","pattern":"ballast","color":[120,115,103],"contrast":83,"amplitude":0.038,"roughness":0.94},
+    {"id":"industrial-gravel","name":"Gravier industriel","pattern":"gravel","color":[139,132,114],"contrast":70,"amplitude":0.025,"roughness":0.93},
+    {"id":"site-earth","name":"Terre de chantier","pattern":"soil","color":[141,106,73],"contrast":58,"amplitude":0.02,"roughness":0.91},
+    {"id":"rusted-ground","name":"Sol chargé de rouille","pattern":"rust","color":[117,88,68],"accent":[157,68,31],"contrast":48,"amplitude":0.01,"roughness":0.9},
+    {"id":"port-concrete","name":"Béton portuaire","pattern":"concrete","color":[132,139,137],"accent":[179,181,165],"contrast":48,"amplitude":0.008,"roughness":0.71},
+    {"id":"airport-asphalt","name":"Surface d’aéroport","pattern":"asphalt","color":[86,89,87],"contrast":30,"amplitude":0.003,"roughness":0.86},
+    {"id":"laterite-track","name":"Piste en terre ocre","pattern":"soil","color":[171,111,58],"contrast":54,"amplitude":0.016,"roughness":0.88},
+    {"id":"dusty-shoulder","name":"Accotement poussiéreux","pattern":"sand","color":[171,143,102],"contrast":37,"amplitude":0.009,"roughness":0.96}
+  ],
+  "transitions":[
+    {"id":"asphalt-shoulder","name":"Asphalte / accotement","from":"dusty-shoulder","to":"asphalt-worn"},
+    {"id":"concrete-gravel","name":"Béton / gravier","from":"industrial-gravel","to":"industrial-concrete"},
+    {"id":"track-shoulder","name":"Piste / accotement","from":"dusty-shoulder","to":"laterite-track"}
+  ]
+}

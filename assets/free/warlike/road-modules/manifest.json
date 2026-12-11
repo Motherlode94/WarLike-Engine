@@ -1,0 +1,3208 @@
+{
+  "schema": "warlike.road-modules.v1",
+  "lot": "TERR.07",
+  "worldSizeMetres": 6,
+  "roadWidthMetres": 3.36,
+  "cardinalBits": {
+    "N": 1,
+    "E": 2,
+    "S": 4,
+    "W": 8
+  },
+  "models": [
+    {
+      "id": "warlike-road-asphalt-worn-0",
+      "name": "Asphalte · Raccord 0",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-0.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-0.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4632,
+      "sha256": "81ec0516b8fe86d9a83e58dc666a1a3df5556aaab240c1d5cb453f6c70d96df8",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-0-prefab",
+        "name": "Asphalte · Raccord 0",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-0",
+          "model3dId": "warlike-road-asphalt-worn-0",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-1",
+      "name": "Asphalte · Raccord 1",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-1.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-1.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "9f573a8a67cc9b85cfa55e19387f52640184adba8067c4f1057bec2a633d26c4",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-1-prefab",
+        "name": "Asphalte · Raccord 1",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-1",
+          "model3dId": "warlike-road-asphalt-worn-1",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-2",
+      "name": "Asphalte · Raccord 2",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-2.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-2.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "278f7e5edbd0c32fa6a4788e41ecd18bd73f2fbcb75cfc0792a7bae0aec97540",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-2-prefab",
+        "name": "Asphalte · Raccord 2",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-2",
+          "model3dId": "warlike-road-asphalt-worn-2",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-3",
+      "name": "Asphalte · Raccord 3",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-3.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-3.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "7568b964d5178d2455bbec7edc9c6b0a56e27c1af6bd84f366f48b3222e6ddc5",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-3-prefab",
+        "name": "Asphalte · Raccord 3",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-3",
+          "model3dId": "warlike-road-asphalt-worn-3",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-4",
+      "name": "Asphalte · Raccord 4",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-4.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-4.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "9537938cd1d1d5a55c689dc14ed938467232aa7446b99d0c314bcab5f975ee55",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-4-prefab",
+        "name": "Asphalte · Raccord 4",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-4",
+          "model3dId": "warlike-road-asphalt-worn-4",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-5",
+      "name": "Asphalte · Raccord 5",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-5.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-5.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "4b56089dccbbaa6faff221385c2cd36fbff4ee2c3cddb863ea4ac3364faeaba3",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-5-prefab",
+        "name": "Asphalte · Raccord 5",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-5",
+          "model3dId": "warlike-road-asphalt-worn-5",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-6",
+      "name": "Asphalte · Raccord 6",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-6.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-6.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "e2c890aa9e3decc4c842a2dd3c9054690e7a60c2f27a16cd548d84c54189d95d",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-6-prefab",
+        "name": "Asphalte · Raccord 6",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-6",
+          "model3dId": "warlike-road-asphalt-worn-6",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-7",
+      "name": "Asphalte · Raccord 7",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-7.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-7.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "f78e2c2ee494db39eb9ffed2fcc267a9b6cbc0efd1c7c00b5a7cbb9363489884",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-7-prefab",
+        "name": "Asphalte · Raccord 7",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-7",
+          "model3dId": "warlike-road-asphalt-worn-7",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-8",
+      "name": "Asphalte · Raccord 8",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-8.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-8.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "c7834400a799cc0625a60ed7ce1590adce0dbe53903afa94a8c5c376903cd72e",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-8-prefab",
+        "name": "Asphalte · Raccord 8",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-8",
+          "model3dId": "warlike-road-asphalt-worn-8",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-9",
+      "name": "Asphalte · Raccord 9",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-9.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-9.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "118fd63d8fa6f2640559bcc3956ca3cca987aa80545a80b1c13a934a30e9ce7c",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-9-prefab",
+        "name": "Asphalte · Raccord 9",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-9",
+          "model3dId": "warlike-road-asphalt-worn-9",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-10",
+      "name": "Asphalte · Raccord 10",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-10.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-10.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "31bf869efae2b2e9c93786cdefce7718bc3f11777d74307e65d421b4f65ae80d",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-10-prefab",
+        "name": "Asphalte · Raccord 10",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-10",
+          "model3dId": "warlike-road-asphalt-worn-10",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-11",
+      "name": "Asphalte · Raccord 11",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-11.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-11.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "3638d79cff1be5f83984e8e541aacda3cec02bde7f8e3cd367be2cfbe65ff9b2",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-11-prefab",
+        "name": "Asphalte · Raccord 11",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-11",
+          "model3dId": "warlike-road-asphalt-worn-11",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-12",
+      "name": "Asphalte · Raccord 12",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-12.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-12.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "50b9a85221c6c442431741bf51ead0d0c1e9f621ab6825e2f7c692f6905462f4",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-12-prefab",
+        "name": "Asphalte · Raccord 12",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-12",
+          "model3dId": "warlike-road-asphalt-worn-12",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-13",
+      "name": "Asphalte · Raccord 13",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-13.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-13.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "068083bf48cbe3caab50e86d66384aeb0ac1f64dfa79be645a6b267ee25f6616",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-13-prefab",
+        "name": "Asphalte · Raccord 13",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-13",
+          "model3dId": "warlike-road-asphalt-worn-13",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-14",
+      "name": "Asphalte · Raccord 14",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-14.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-14.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4640,
+      "sha256": "863caead0cfdd496065ea2ff69b5fb4c0763a7609db8c031dc5345300d7b8439",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-14-prefab",
+        "name": "Asphalte · Raccord 14",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-14",
+          "model3dId": "warlike-road-asphalt-worn-14",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-asphalt-worn-15",
+      "name": "Asphalte · Raccord 15",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/asphalt-worn-15.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/asphalt-worn-15.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4636,
+      "sha256": "71b5ebd9ba23b17459df2edbbfb689fd8f0221c98f5f9bc04d8312ac42bf83d8",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/asphalt-worn-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-asphalt-worn-15-prefab",
+        "name": "Asphalte · Raccord 15",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-asphalt-worn-15",
+          "model3dId": "warlike-road-asphalt-worn-15",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-0",
+      "name": "Piste ocre · Raccord 0",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-0.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-0.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4648,
+      "sha256": "2736ab6743cb3f5613a4e822d646513d0883c7725db93bd12767bae894b60326",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-0-prefab",
+        "name": "Piste ocre · Raccord 0",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-0",
+          "model3dId": "warlike-road-laterite-track-0",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-1",
+      "name": "Piste ocre · Raccord 1",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-1.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-1.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4648,
+      "sha256": "6769de241f26f43bb4649099a0b57af3a995dff387da7dbac5ef7cf04ab96814",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-1-prefab",
+        "name": "Piste ocre · Raccord 1",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-1",
+          "model3dId": "warlike-road-laterite-track-1",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-2",
+      "name": "Piste ocre · Raccord 2",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-2.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-2.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4648,
+      "sha256": "8b13f8216ca2c9556d2a53580cf5f20ade7826127fa409ddcdefb81150ed5c0d",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-2-prefab",
+        "name": "Piste ocre · Raccord 2",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-2",
+          "model3dId": "warlike-road-laterite-track-2",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-3",
+      "name": "Piste ocre · Raccord 3",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-3.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-3.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "ed4ded2b8a85e980e4186108276d80315720a7097ebfeba1d481b958723eec03",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-3-prefab",
+        "name": "Piste ocre · Raccord 3",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-3",
+          "model3dId": "warlike-road-laterite-track-3",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-4",
+      "name": "Piste ocre · Raccord 4",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-4.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-4.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4648,
+      "sha256": "b6811b112a2fe9c8c536f7b2f2c6857a55a7c49c117657d1669b7d89893a23ab",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-4-prefab",
+        "name": "Piste ocre · Raccord 4",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-4",
+          "model3dId": "warlike-road-laterite-track-4",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-5",
+      "name": "Piste ocre · Raccord 5",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-5.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-5.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "a16f0d69a149b6bedcbc5a6c0261aea4dea081e4b9bf64c52887fc345e117d29",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-5-prefab",
+        "name": "Piste ocre · Raccord 5",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-5",
+          "model3dId": "warlike-road-laterite-track-5",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-6",
+      "name": "Piste ocre · Raccord 6",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-6.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-6.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "3d63943e4290108ac5b6488e3944c6818d0e971f6b71afbe47c6f75d5f23b154",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-6-prefab",
+        "name": "Piste ocre · Raccord 6",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-6",
+          "model3dId": "warlike-road-laterite-track-6",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-7",
+      "name": "Piste ocre · Raccord 7",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-7.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-7.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "e9029594314fafc6965bf76a02a4a9a473137c6596f2c11f678961f122fb0e4c",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-7-prefab",
+        "name": "Piste ocre · Raccord 7",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-7",
+          "model3dId": "warlike-road-laterite-track-7",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-8",
+      "name": "Piste ocre · Raccord 8",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-8.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-8.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4648,
+      "sha256": "181365964812f156c15a320f14702f72e6310a30ae03c6c94863a2ef7dc238f4",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-8-prefab",
+        "name": "Piste ocre · Raccord 8",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-8",
+          "model3dId": "warlike-road-laterite-track-8",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-9",
+      "name": "Piste ocre · Raccord 9",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-9.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-9.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "d7a1e2a15141cf5eaf7b560535159a2204015a6d9a5dfb64e48503d135223020",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-9-prefab",
+        "name": "Piste ocre · Raccord 9",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-9",
+          "model3dId": "warlike-road-laterite-track-9",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-10",
+      "name": "Piste ocre · Raccord 10",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-10.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-10.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "8a7577b1640a190278322a7a06672bb6569c2a790411c0e30ff38ab0617f915b",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-10-prefab",
+        "name": "Piste ocre · Raccord 10",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-10",
+          "model3dId": "warlike-road-laterite-track-10",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-11",
+      "name": "Piste ocre · Raccord 11",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-11.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-11.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "6241182f9b88eaa0ee6893250680244daa4b5a0b2b83c3cf1adee8aa1b11ccef",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-11-prefab",
+        "name": "Piste ocre · Raccord 11",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-11",
+          "model3dId": "warlike-road-laterite-track-11",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-12",
+      "name": "Piste ocre · Raccord 12",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-12.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-12.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "5b815a2c573df9f0744162881c2b9eba6f2411ec7daa9c9cad35333ebbd4280f",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-12-prefab",
+        "name": "Piste ocre · Raccord 12",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-12",
+          "model3dId": "warlike-road-laterite-track-12",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-13",
+      "name": "Piste ocre · Raccord 13",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-13.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-13.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "75750f5b04351c1ddf57875bc442e36111f6c77f6b3b116cf0502541f25be67c",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-13-prefab",
+        "name": "Piste ocre · Raccord 13",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-13",
+          "model3dId": "warlike-road-laterite-track-13",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-14",
+      "name": "Piste ocre · Raccord 14",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-14.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-14.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "ab7a20466d72cfd9a79d3fb73944ed563f0a8f72e78be7a09607e8bec5af2126",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-14-prefab",
+        "name": "Piste ocre · Raccord 14",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-14",
+          "model3dId": "warlike-road-laterite-track-14",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-laterite-track-15",
+      "name": "Piste ocre · Raccord 15",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/laterite-track-15.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/laterite-track-15.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 4652,
+      "sha256": "cfb421ee090cdb90d54f8d70c0a7a5cfcf03cda0c138f1df30d59ec2863c1f40",
+      "triangles": 18,
+      "textureFiles": [
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/dusty-shoulder-orm-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-albedo-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-normal-256.png",
+        "./assets/free/warlike/urban-surfaces/laterite-track-orm-256.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-laterite-track-15-prefab",
+        "name": "Piste ocre · Raccord 15",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-laterite-track-15",
+          "model3dId": "warlike-road-laterite-track-15",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-white-dashed-line",
+      "name": "Ligne blanche discontinue",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/white-dashed-line.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/white-dashed-line.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 1532,
+      "sha256": "2f417e242b08c819607a97556774f1bc9a67f559c562ebb055f83c842e81d1f9",
+      "triangles": 2,
+      "textureFiles": [
+        "./assets/free/warlike/road-modules/white-dashed-line-albedo.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-white-dashed-line-prefab",
+        "name": "Ligne blanche discontinue",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-white-dashed-line",
+          "model3dId": "warlike-road-white-dashed-line",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0.002,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-white-stop-line",
+      "name": "Ligne d’arrêt",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/white-stop-line.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/white-stop-line.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 1512,
+      "sha256": "bcb1f150676cbbd92a4d8d0819d1138153d8c68c9965f5429a40faeed655afe5",
+      "triangles": 2,
+      "textureFiles": [
+        "./assets/free/warlike/road-modules/white-stop-line-albedo.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-white-stop-line-prefab",
+        "name": "Ligne d’arrêt",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-white-stop-line",
+          "model3dId": "warlike-road-white-stop-line",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0.002,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-pedestrian-crossing",
+      "name": "Passage piéton",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/pedestrian-crossing.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/pedestrian-crossing.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 1512,
+      "sha256": "fd22248e96c634769b5e5bbf135fe1e3073939886c38477ae20dd4cf5cd3fd5e",
+      "triangles": 2,
+      "textureFiles": [
+        "./assets/free/warlike/road-modules/pedestrian-crossing-albedo.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-pedestrian-crossing-prefab",
+        "name": "Passage piéton",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-pedestrian-crossing",
+          "model3dId": "warlike-road-pedestrian-crossing",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0.002,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    },
+    {
+      "id": "warlike-road-yellow-center-line",
+      "name": "Ligne jaune",
+      "shape": "glb",
+      "url": "./assets/free/warlike/road-modules/yellow-center-line.glb",
+      "thumbnailUrl": "./assets/free/warlike/road-modules/previews/yellow-center-line.webp",
+      "category": "Nature",
+      "family": "road-modules",
+      "pack": "warlike-road-modules",
+      "packName": "WarLike · Routes modulaires",
+      "author": "WarLike Originals",
+      "collection": "WarLike Originals",
+      "license": "CC0-1.0",
+      "size": [
+        6,
+        0,
+        6
+      ],
+      "bytes": 1504,
+      "sha256": "15a7fa7079003c99b317f67d3cb973843ab68f16976b190e22cc5a2ff15f345e",
+      "triangles": 2,
+      "textureFiles": [
+        "./assets/free/warlike/road-modules/yellow-center-line-albedo.png"
+      ],
+      "tags": [
+        "terrain",
+        "route",
+        "surface",
+        "TERR.07"
+      ],
+      "nativePrefab": {
+        "id": "warlike-road-yellow-center-line-prefab",
+        "name": "Ligne jaune",
+        "mode": "3d",
+        "version": 1,
+        "components": {
+          "type": "mesh3d",
+          "meshShape": "glb",
+          "assetId": "warlike-road-yellow-center-line",
+          "model3dId": "warlike-road-yellow-center-line",
+          "w": 384,
+          "h": 0.0064,
+          "depth3d": 384,
+          "elevation3d": 0.002,
+          "color": "#ffffff",
+          "collision3d": false,
+          "solid3d": false,
+          "animationAuto": false,
+          "animationPreview": false
+        }
+      }
+    }
+  ],
+  "sprites": [
+    {
+      "file": "asphalt-worn-0-top-64.png",
+      "bytes": 113063,
+      "sha256": "0f9f002ee08ac12b0bc15317d7bc5f6d1aee7251a01a7469f2a269e51817758b",
+      "id": "warlike-road-asphalt-worn-0-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-0-iso-64.png",
+      "bytes": 77196,
+      "sha256": "20ae0938984cbd13a6316ba83bc826ce642b0453e5de118d1f3821236bbc26dc",
+      "id": "warlike-road-asphalt-worn-0-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-0-top-32.png",
+      "bytes": 30936,
+      "sha256": "5013cdb82cfc7ac4874cf083d7fea8fd4713f96b5c946677ff8fac63f121a040",
+      "id": "warlike-road-asphalt-worn-0-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-0-iso-32.png",
+      "bytes": 11159,
+      "sha256": "186c88bb31081ad3fe98556598544749f3e2c9b05ffb9f096f40b84782db9df8",
+      "id": "warlike-road-asphalt-worn-0-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-1-top-64.png",
+      "bytes": 119457,
+      "sha256": "4fb4e34637dcefc3f34e478bbf8b4551a53cf4db95770ee48a2599987faf034a",
+      "id": "warlike-road-asphalt-worn-1-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-1-iso-64.png",
+      "bytes": 84161,
+      "sha256": "3f6a689024d1a7eae799f2232ab2335e99520e32c6251b194dda1b1b7aab189e",
+      "id": "warlike-road-asphalt-worn-1-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-1-top-32.png",
+      "bytes": 32543,
+      "sha256": "71bd5288e2e12893ce7e816a81fd5bcd676ef06835e398151290bd0889a4cb10",
+      "id": "warlike-road-asphalt-worn-1-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-1-iso-32.png",
+      "bytes": 12171,
+      "sha256": "faa814533eae28e4166cb3848802d000e61786a653813044b02a0df91e50ea20",
+      "id": "warlike-road-asphalt-worn-1-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-2-top-64.png",
+      "bytes": 115656,
+      "sha256": "f2c027a79c4414a698fef9525b4af37c565d7e54bd3427227e8581bb32d256a6",
+      "id": "warlike-road-asphalt-worn-2-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-2-iso-64.png",
+      "bytes": 84032,
+      "sha256": "d9d9ad038b80b188b7c99507139912ef2d46b66c972d8efe539adbacba638c4b",
+      "id": "warlike-road-asphalt-worn-2-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-2-top-32.png",
+      "bytes": 31611,
+      "sha256": "4a3af3daadea04645a50158144910b1234e9a3106e04707a324676e54d089ac0",
+      "id": "warlike-road-asphalt-worn-2-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-2-iso-32.png",
+      "bytes": 12072,
+      "sha256": "73e3cdc4395ec8371fd98c252c2fe5382f897615589a748f78757cf022be01b7",
+      "id": "warlike-road-asphalt-worn-2-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-3-top-64.png",
+      "bytes": 121848,
+      "sha256": "136383480dea415d464c446b729d442feb1fd49f71af62458ae7a5ccd8c45d05",
+      "id": "warlike-road-asphalt-worn-3-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-3-iso-64.png",
+      "bytes": 90919,
+      "sha256": "e99128fa0a1c8997ac1da48be8cef926c3221025b6174efada94e65a955353fa",
+      "id": "warlike-road-asphalt-worn-3-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-3-top-32.png",
+      "bytes": 33181,
+      "sha256": "2b6591232eb2be9b080794ca5bd0d2fd7f9606008fcffdbf3023f8c2d1271f53",
+      "id": "warlike-road-asphalt-worn-3-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-3-iso-32.png",
+      "bytes": 13267,
+      "sha256": "b037b85dc0eb38b6d37da39d7060a85071e8aed53d8867fe6913534d4118073f",
+      "id": "warlike-road-asphalt-worn-3-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-4-top-64.png",
+      "bytes": 119245,
+      "sha256": "1925f625035bf152a7de274cf9184837f1554cde87037ad4537de07fddc20a54",
+      "id": "warlike-road-asphalt-worn-4-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-4-iso-64.png",
+      "bytes": 84388,
+      "sha256": "3d6ae5e8c7cd3650277d5940e7e6204e64f5b367226509116be1b1c742f82a57",
+      "id": "warlike-road-asphalt-worn-4-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-4-top-32.png",
+      "bytes": 32433,
+      "sha256": "4810e53077bb761313dfed6a26a8200b3913b3b1277daa1cc9f5ce64f5e35d46",
+      "id": "warlike-road-asphalt-worn-4-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-4-iso-32.png",
+      "bytes": 11834,
+      "sha256": "e126295223bf9c5125704ef9ca67dc34bb83a6139935b72606d54984cf7a2547",
+      "id": "warlike-road-asphalt-worn-4-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-5-top-64.png",
+      "bytes": 125578,
+      "sha256": "8a4c820752e611d0a37bf461d7d0efb6cf6771cf2bf5da278e478f21508230d2",
+      "id": "warlike-road-asphalt-worn-5-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-5-iso-64.png",
+      "bytes": 91248,
+      "sha256": "2075be23d9c68067e3bc3fead1c8d281092900c9962696655eb852002af63627",
+      "id": "warlike-road-asphalt-worn-5-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-5-top-32.png",
+      "bytes": 33983,
+      "sha256": "1d2a84ac389dd9938a5fd582ac2c9f982f3f014568fc66c80ae3a7a0f6416d74",
+      "id": "warlike-road-asphalt-worn-5-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-5-iso-32.png",
+      "bytes": 12808,
+      "sha256": "7c2111f0724e33f846e0fa23a41e7eb35969a48335bbf4af07312c01151458e6",
+      "id": "warlike-road-asphalt-worn-5-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-6-top-64.png",
+      "bytes": 121580,
+      "sha256": "c7708efcab5c94a9a0c2f2f2b597b73dc0b46d144676352036a7c2bf616cd739",
+      "id": "warlike-road-asphalt-worn-6-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-6-iso-64.png",
+      "bytes": 78565,
+      "sha256": "88a0e6e61fb47b83773692a8651d86185308917c8e7e8e02d305016c0596fd49",
+      "id": "warlike-road-asphalt-worn-6-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-6-top-32.png",
+      "bytes": 33085,
+      "sha256": "13d4ef685254563d5c09dda3b563c54a3abef21627e3ac3a268e8d3d2ec0d176",
+      "id": "warlike-road-asphalt-worn-6-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-6-iso-32.png",
+      "bytes": 12582,
+      "sha256": "34ac88fe5397d6740a9b8dac8f4f6a4ea25a8bc6d815f520e526edc14a3e72de",
+      "id": "warlike-road-asphalt-worn-6-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-7-top-64.png",
+      "bytes": 127724,
+      "sha256": "e273bbcecb986e4c71715e901ed9e467e9112ef2fa7ba22025909c7d748cbfee",
+      "id": "warlike-road-asphalt-worn-7-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-7-iso-64.png",
+      "bytes": 85428,
+      "sha256": "eb7f62b2f441976f30858078dc9946b7f9e124f8d42c4b801255f3f418493505",
+      "id": "warlike-road-asphalt-worn-7-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-7-top-32.png",
+      "bytes": 34566,
+      "sha256": "c8177cd87c20cfc5c4ec6ef5602aa922c3e182afdebb8b74109636f445482f89",
+      "id": "warlike-road-asphalt-worn-7-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-7-iso-32.png",
+      "bytes": 13750,
+      "sha256": "b1f855014dcc9f119580f8714a00d0b43e4abe194ce850838628d0e55feee0a3",
+      "id": "warlike-road-asphalt-worn-7-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-8-top-64.png",
+      "bytes": 115398,
+      "sha256": "0ba09a9cb28650ff6b55928bd3af4b7c758e36607daec486b5ac4500a79bb3e8",
+      "id": "warlike-road-asphalt-worn-8-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-8-iso-64.png",
+      "bytes": 84069,
+      "sha256": "ca08eadb58607960023365c67308b8a4da1bd66bcf7afd0968f0798f75f7522e",
+      "id": "warlike-road-asphalt-worn-8-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-8-top-32.png",
+      "bytes": 31404,
+      "sha256": "ccf914c9d7decc91d66029959cb76d12bef01df3bd357d75515b327aaed36cc8",
+      "id": "warlike-road-asphalt-worn-8-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-8-iso-32.png",
+      "bytes": 12391,
+      "sha256": "3502e8d5f5f2150ff84fe9549f78637cdf8354d5a3fc9050acc418dd721217a0",
+      "id": "warlike-road-asphalt-worn-8-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-9-top-64.png",
+      "bytes": 121529,
+      "sha256": "b692fe2d5f4fed658cc374f2da3feb62851b0ff3507100301f11ce771cedba75",
+      "id": "warlike-road-asphalt-worn-9-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-9-iso-64.png",
+      "bytes": 78280,
+      "sha256": "cb5b8e3da6676bc8be66566423e2e3434bd5579256a09d82ede7ec77d1e6da52",
+      "id": "warlike-road-asphalt-worn-9-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-9-top-32.png",
+      "bytes": 33013,
+      "sha256": "c06525571e6bb1f3ef507ecd3ffd2474888aa7dae2731f73fac09d06ed450a53",
+      "id": "warlike-road-asphalt-worn-9-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-9-iso-32.png",
+      "bytes": 13573,
+      "sha256": "938d8ed6d168081fd5379c2179cb2bd395e32d327726589def049cda20512deb",
+      "id": "warlike-road-asphalt-worn-9-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-10-top-64.png",
+      "bytes": 116691,
+      "sha256": "7960c6dabe649893bed48d74c2abf8afd6c3259f375ace1c4c1f1d951c37d7de",
+      "id": "warlike-road-asphalt-worn-10-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-10-iso-64.png",
+      "bytes": 90813,
+      "sha256": "42dd6f7a9afd6cc1a3bc531fd2ae14204d6deb16bf8c4cc928606143625fb466",
+      "id": "warlike-road-asphalt-worn-10-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-10-top-32.png",
+      "bytes": 31533,
+      "sha256": "05b729b49dedafcca700cd5b00553d47a3f88443e55705f930535eeb5c31f8a4",
+      "id": "warlike-road-asphalt-worn-10-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-10-iso-32.png",
+      "bytes": 12991,
+      "sha256": "84f873b02c7499b4256f089c7bfdaaf54f2f5b92a642a19b30cef1ea384d41a8",
+      "id": "warlike-road-asphalt-worn-10-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-11-top-64.png",
+      "bytes": 122466,
+      "sha256": "6731e58a037cfde7005c1928ad9fdc2d94e11c0acebd6195c53e6f756d6f86ec",
+      "id": "warlike-road-asphalt-worn-11-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-11-iso-64.png",
+      "bytes": 85047,
+      "sha256": "1ac659c184f1f9760eccaa2efeadd743b377dab797a0ac4c0bb30eedca00cf13",
+      "id": "warlike-road-asphalt-worn-11-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-11-top-32.png",
+      "bytes": 33124,
+      "sha256": "b743ee5bd79705700b57937d060d0c7e4372ed486c9d43c31a2f671ffd0ca1c0",
+      "id": "warlike-road-asphalt-worn-11-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-11-iso-32.png",
+      "bytes": 14390,
+      "sha256": "60c7d0d937abf4352bf9dc492011bcd24c892a353618faaa25c38bfac00e9784",
+      "id": "warlike-road-asphalt-worn-11-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-12-top-64.png",
+      "bytes": 121385,
+      "sha256": "9d406bc2b997e84c5f4d81cb9558828cdc19ca4f616e425a6ceca96f3e39da0f",
+      "id": "warlike-road-asphalt-worn-12-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-12-iso-64.png",
+      "bytes": 91185,
+      "sha256": "c3cf06516e464cf0c3e72e5a1ec0e65e04786fd6d8414ff3d9d9164ea3eaeee4",
+      "id": "warlike-road-asphalt-worn-12-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-12-top-32.png",
+      "bytes": 32916,
+      "sha256": "3f1de080d958fec8621b5f0ec5f4647e769055e8013eb7e9a1a276bdf61a4d08",
+      "id": "warlike-road-asphalt-worn-12-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-12-iso-32.png",
+      "bytes": 13262,
+      "sha256": "ebb5c990ef6249b923318bfcd8a780a072b046bc68ee218a5f7c89dab44565cf",
+      "id": "warlike-road-asphalt-worn-12-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-13-top-64.png",
+      "bytes": 127469,
+      "sha256": "14e13617d6ea2b4df08a2d5f8e70bcaff2e1df2a9135dc8da69a0443bf704927",
+      "id": "warlike-road-asphalt-worn-13-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-13-iso-64.png",
+      "bytes": 85395,
+      "sha256": "c6d2b313375289703d5777c08a37fa327dd210b27eb9d3397a2a64fcc0f290a0",
+      "id": "warlike-road-asphalt-worn-13-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-13-top-32.png",
+      "bytes": 34442,
+      "sha256": "e38e565ed572d04ddf68b47cfa7b5e8fc1ca84725d8a224f4402f62de71fe93b",
+      "id": "warlike-road-asphalt-worn-13-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-13-iso-32.png",
+      "bytes": 14399,
+      "sha256": "872f0ea5eaaea64fffd5b1497a8104f949e6f716a3a83b22616dab34471e6950",
+      "id": "warlike-road-asphalt-worn-13-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-14-top-64.png",
+      "bytes": 122514,
+      "sha256": "9ca63df3813871faa8bb09a32c6b7bd1e289a39e839e6b2f9a610c921639cea0",
+      "id": "warlike-road-asphalt-worn-14-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-14-iso-64.png",
+      "bytes": 85352,
+      "sha256": "020064f3341a846c29c5fbd11134ab970389eab0345c320c2676fd42a7b79314",
+      "id": "warlike-road-asphalt-worn-14-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-14-top-32.png",
+      "bytes": 33012,
+      "sha256": "5ce8b86631567778dd5964746ec3a389ccaf592535f45ea458c4bd4147465298",
+      "id": "warlike-road-asphalt-worn-14-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-14-iso-32.png",
+      "bytes": 13682,
+      "sha256": "e418b1bb54d727d1dacce12da701b03455788f88634b26bb3ac7040bc05da3f6",
+      "id": "warlike-road-asphalt-worn-14-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-15-top-64.png",
+      "bytes": 128222,
+      "sha256": "fce3f96112bd13a755f350d1d207e6f998d6198058ffc065f2758dbe5258caae",
+      "id": "warlike-road-asphalt-worn-15-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-15-iso-64.png",
+      "bytes": 79517,
+      "sha256": "42ce7686e9a3cb88261da3b80e6793fdeb4cdd36128f24cbc76bdf53899acbc5",
+      "id": "warlike-road-asphalt-worn-15-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "asphalt-worn-15-top-32.png",
+      "bytes": 34427,
+      "sha256": "d5cb17f9c6950134450a78eaff2560e6dd102ca9e041be7cacb24c2d0555d501",
+      "id": "warlike-road-asphalt-worn-15-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "asphalt-worn-15-iso-32.png",
+      "bytes": 15058,
+      "sha256": "a01ec398eb81a425d536dda10897960715b7841248f7fc27d962027a23b378dd",
+      "id": "warlike-road-asphalt-worn-15-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-0-top-64.png",
+      "bytes": 100142,
+      "sha256": "33c11d9dfc25672568b468db76712fdaa5721dbab54e5346adb361de2dcba4a2",
+      "id": "warlike-road-laterite-track-0-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-0-iso-64.png",
+      "bytes": 63489,
+      "sha256": "13e3458eecf7aa3ffe2694639b850af02aba3d1aab745c3da4302803b3f6a3e4",
+      "id": "warlike-road-laterite-track-0-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-0-top-32.png",
+      "bytes": 28035,
+      "sha256": "3d64503d99152b7b103b071722ec718bd18972742d3a62552658d64b916ff66d",
+      "id": "warlike-road-laterite-track-0-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-0-iso-32.png",
+      "bytes": 10538,
+      "sha256": "6defa9a73f9a97ded3a78131c154c7d9b5cdd2bc4ffcd122dc9b85bd62004434",
+      "id": "warlike-road-laterite-track-0-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-1-top-64.png",
+      "bytes": 102443,
+      "sha256": "ff3a3ae3a3be6ba8c2e99764787f7f49aeff20b46338e7ca1a216463ac3e1027",
+      "id": "warlike-road-laterite-track-1-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-1-iso-64.png",
+      "bytes": 67246,
+      "sha256": "e82c2586885d036e35d947ffd929aa45386a46b2da9a2bd06353883225e3b4ef",
+      "id": "warlike-road-laterite-track-1-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-1-top-32.png",
+      "bytes": 29067,
+      "sha256": "b06a834283e59f74941eadd803ae439bafa2657693a70c32ddca03f88cb89e5c",
+      "id": "warlike-road-laterite-track-1-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-1-iso-32.png",
+      "bytes": 10565,
+      "sha256": "82cdd4c4c6494771f9295eb24ddacddf04cde1dfdad4f0cbb3904d10788b7b77",
+      "id": "warlike-road-laterite-track-1-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-2-top-64.png",
+      "bytes": 100755,
+      "sha256": "84aa44c23719056761da0a3715c78d91a0f898cc6f129dacca648c29e7a23d24",
+      "id": "warlike-road-laterite-track-2-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-2-iso-64.png",
+      "bytes": 67483,
+      "sha256": "45cfa708d6304b3ff946ca62d30dd1e3ada4336c3703b971bf0ebfef6d9301e3",
+      "id": "warlike-road-laterite-track-2-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-2-top-32.png",
+      "bytes": 28690,
+      "sha256": "17f8c75b2709be8a453c64465bad20ae030bb22caea8c9f02334658e0745683f",
+      "id": "warlike-road-laterite-track-2-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-2-iso-32.png",
+      "bytes": 9960,
+      "sha256": "e6392234a156d7f6bcde576eb4c58bddda259859cdc083d3d81ceb5a8f8a2b99",
+      "id": "warlike-road-laterite-track-2-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-3-top-64.png",
+      "bytes": 103057,
+      "sha256": "b56c9826133ae6e003e541ce34e41d5f1f105e5489f10e25c36dc28fda5265af",
+      "id": "warlike-road-laterite-track-3-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-3-iso-64.png",
+      "bytes": 71256,
+      "sha256": "1b18cc2ed3fa3e3f5e590a5e2b8748b55304d100b4e8708bd1ebca4853889e63",
+      "id": "warlike-road-laterite-track-3-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-3-top-32.png",
+      "bytes": 29683,
+      "sha256": "e53280b46c5beccfd7334a052e39a474b0337d9ce84e9368bf141f8caac51ab9",
+      "id": "warlike-road-laterite-track-3-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-3-iso-32.png",
+      "bytes": 10650,
+      "sha256": "67b4752e644dfafd3bee8ba188349127157cb6e76712faa8aca6b4b9955032ae",
+      "id": "warlike-road-laterite-track-3-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-4-top-64.png",
+      "bytes": 102585,
+      "sha256": "27233ae94fdea167d65180b7b834bf2267a0862c78d2f73d153892663d15c7a3",
+      "id": "warlike-road-laterite-track-4-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-4-iso-64.png",
+      "bytes": 67812,
+      "sha256": "8917d443e8b28ffaf04da04b3cd6c1234b43d95dae5814dbe6a19568e6ab1317",
+      "id": "warlike-road-laterite-track-4-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-4-top-32.png",
+      "bytes": 29005,
+      "sha256": "1797aa5ccbbfdfe39a173f748e691aac480b5ffedfbccce009e08bb6b15e2c5a",
+      "id": "warlike-road-laterite-track-4-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-4-iso-32.png",
+      "bytes": 10400,
+      "sha256": "cd23aa50a8b7fd1f6c808741cb6adf0115cda9f3e03f3eedd0df23549db311f4",
+      "id": "warlike-road-laterite-track-4-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-5-top-64.png",
+      "bytes": 104882,
+      "sha256": "aa3c5ed2c6ee9f37d47cc988704a5e1e09c087ac6416d3c9849da13efc062f84",
+      "id": "warlike-road-laterite-track-5-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-5-iso-64.png",
+      "bytes": 71563,
+      "sha256": "f386b07fbbce2e402ae3de55f898edb0cf9087668b1c97f5660a312b016247a9",
+      "id": "warlike-road-laterite-track-5-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-5-top-32.png",
+      "bytes": 30016,
+      "sha256": "aa0166c3e1fc3d3370e2968de1de2b12f63b62d733e04e7b3e147e7359fb8862",
+      "id": "warlike-road-laterite-track-5-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-5-iso-32.png",
+      "bytes": 10655,
+      "sha256": "178caf2b00de1f5a85ffff59c26e190e610dedfd703ec67d2c51ccd65940b188",
+      "id": "warlike-road-laterite-track-5-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-6-top-64.png",
+      "bytes": 103255,
+      "sha256": "5b71cbaedee5103d46cf2f89a4df4583a71b835b1d0055b936d16d20d2576958",
+      "id": "warlike-road-laterite-track-6-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-6-iso-64.png",
+      "bytes": 62243,
+      "sha256": "0c8c8e43bded297292c2d5b3a33abce1d179835193e56fe98c5832205b0084c6",
+      "id": "warlike-road-laterite-track-6-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-6-top-32.png",
+      "bytes": 29670,
+      "sha256": "21d5c47ebb3930d1dc82ce8e13376c95a3bd02c6b3acdeeca96c28a6a15c835e",
+      "id": "warlike-road-laterite-track-6-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-6-iso-32.png",
+      "bytes": 11729,
+      "sha256": "b5b7f798b9e03911ac8295a5b2c5fcef2ca4b26775a31954bf6d2c7e5bec2401",
+      "id": "warlike-road-laterite-track-6-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-7-top-64.png",
+      "bytes": 105538,
+      "sha256": "69737e970662cb2a7112fdb210217144d68458f13ab79d052a8c8fac27a1d6bd",
+      "id": "warlike-road-laterite-track-7-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-7-iso-64.png",
+      "bytes": 65974,
+      "sha256": "3994e4bedf13d98b5bb2ea65956aacbbac21447e31382181aea8b30725575017",
+      "id": "warlike-road-laterite-track-7-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-7-top-32.png",
+      "bytes": 30583,
+      "sha256": "9c13ab435baf492848f9c5ae1c6d649815f48827df801aabcf2e51f588b7a701",
+      "id": "warlike-road-laterite-track-7-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-7-iso-32.png",
+      "bytes": 12148,
+      "sha256": "7ac716ec5b01cd825c9462ad3a1be0c49a06e3b835df16d4f27521c289227c9d",
+      "id": "warlike-road-laterite-track-7-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-8-top-64.png",
+      "bytes": 100417,
+      "sha256": "fde96278e92d7188df8fc43add83348083d8f2eff4c687805c33b369e495c4d9",
+      "id": "warlike-road-laterite-track-8-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-8-iso-64.png",
+      "bytes": 67306,
+      "sha256": "91437d80a3da346bcb02f8955917d22939b6106888c7e04f12c7af00521483dd",
+      "id": "warlike-road-laterite-track-8-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-8-top-32.png",
+      "bytes": 28650,
+      "sha256": "3fe3f28cf9e82056fa2f0c85a06259839dc5da72f056e480734ab96e99b90c43",
+      "id": "warlike-road-laterite-track-8-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-8-iso-32.png",
+      "bytes": 10348,
+      "sha256": "06af517deed7905bf578ef8618b0e8962ec6494bdb83571a54f48ad7e28598a3",
+      "id": "warlike-road-laterite-track-8-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-9-top-64.png",
+      "bytes": 102904,
+      "sha256": "350ee7bf57b202c77568a10e11473280d28ae51a4985b52ee0acb39984eafe2f",
+      "id": "warlike-road-laterite-track-9-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-9-iso-64.png",
+      "bytes": 61518,
+      "sha256": "c329bf82a943a40046679351d4dc013c1f834da356ab94c03b8dd5ecd95c2d40",
+      "id": "warlike-road-laterite-track-9-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-9-top-32.png",
+      "bytes": 29704,
+      "sha256": "94c19ea0cdc00ff0121f2a71c71a59cdd355ce76b565a03f43ff4e76a56fae94",
+      "id": "warlike-road-laterite-track-9-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-9-iso-32.png",
+      "bytes": 11993,
+      "sha256": "6b30f0ea66722a9e7e3f321dcaeed67b32c690b6c2ffc83a98ea64e63f259d61",
+      "id": "warlike-road-laterite-track-9-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-10-top-64.png",
+      "bytes": 100457,
+      "sha256": "bf535c58392d5f0018310dc93bd4ab1c0b662bd6a2fdda12208da0055ee54af4",
+      "id": "warlike-road-laterite-track-10-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-10-iso-64.png",
+      "bytes": 71300,
+      "sha256": "bb254405948785108252b7b465855a595d6d13fd712a649c0c29f4cffabcd399",
+      "id": "warlike-road-laterite-track-10-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-10-top-32.png",
+      "bytes": 28929,
+      "sha256": "b0c1db335111a38dac6f60683d2a348e3659e9a837ed904da7aaa527cb1efb5b",
+      "id": "warlike-road-laterite-track-10-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-10-iso-32.png",
+      "bytes": 9760,
+      "sha256": "3b84f204754981c10fba4adf8fa6b1a030f3c691e559f3d62493b3bf871f3c06",
+      "id": "warlike-road-laterite-track-10-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-11-top-64.png",
+      "bytes": 102807,
+      "sha256": "bc3dcdfa3753a4d6122dad7e0f291234281efc8c462cd9f00280ea12d53ba08e",
+      "id": "warlike-road-laterite-track-11-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-11-iso-64.png",
+      "bytes": 65487,
+      "sha256": "2451183a909b9860dc6217e3197d0ca26a516f11f59e57d36fd80f39774b942b",
+      "id": "warlike-road-laterite-track-11-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-11-top-32.png",
+      "bytes": 29913,
+      "sha256": "6bb74bffe47f3443b539520f140d612d451e3a074f9e2d073e46955850736708",
+      "id": "warlike-road-laterite-track-11-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-11-iso-32.png",
+      "bytes": 11823,
+      "sha256": "2d39fe15e8fabb80958c0eb7801b36c35b415961a8a2afee5bc5230d0e425c81",
+      "id": "warlike-road-laterite-track-11-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-12-top-64.png",
+      "bytes": 102910,
+      "sha256": "2cf69d6879eef42b4dfcc6e78af6b2da2d0b06a62e0cd9a3d593eb5a88901f82",
+      "id": "warlike-road-laterite-track-12-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-12-iso-64.png",
+      "bytes": 71574,
+      "sha256": "995e7962c57ea0cfcee7d6f6cb577a70298f41e0d3d24447d9527dcf3aea79dd",
+      "id": "warlike-road-laterite-track-12-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-12-top-32.png",
+      "bytes": 29616,
+      "sha256": "7f346ae23758c639cf6ea4f11841aff74a8d20cb3f7b139fe238a7d1dd8371a6",
+      "id": "warlike-road-laterite-track-12-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-12-iso-32.png",
+      "bytes": 10901,
+      "sha256": "05782cdf62e3af7a353a7b502e42ab187dddec2f98e576ae8e5f7164f2ec589b",
+      "id": "warlike-road-laterite-track-12-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-13-top-64.png",
+      "bytes": 105382,
+      "sha256": "77c5efa730c78ac168f1861e1b8cb916f6ffd25538b180e55a951ca613352a93",
+      "id": "warlike-road-laterite-track-13-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-13-iso-64.png",
+      "bytes": 65811,
+      "sha256": "c94974b105a4a6102965a24c733c57a2ba01022ee60b491296732044d9f99c29",
+      "id": "warlike-road-laterite-track-13-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-13-top-32.png",
+      "bytes": 30631,
+      "sha256": "214b3036751b3a872e23b750472b826f9a8dafea3ffc3f911080de0be79ca899",
+      "id": "warlike-road-laterite-track-13-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-13-iso-32.png",
+      "bytes": 12262,
+      "sha256": "0e90df3073548ccb4f9840fa64cf4f9d454b38a354c064a65b5687895adf1e38",
+      "id": "warlike-road-laterite-track-13-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-14-top-64.png",
+      "bytes": 103029,
+      "sha256": "871e14c14ca0620811875ab689c7fb02a112a52593bb89be305d152c2144f3c7",
+      "id": "warlike-road-laterite-track-14-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-14-iso-64.png",
+      "bytes": 65984,
+      "sha256": "f9812fb2bda0270e9aaca1366ab05c4796438dc118445746b219f91c2023c2ad",
+      "id": "warlike-road-laterite-track-14-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-14-top-32.png",
+      "bytes": 29903,
+      "sha256": "38547c8a8cecc5ea9294a04ed6fb0a640568441d88124ab070cfd047616e585f",
+      "id": "warlike-road-laterite-track-14-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-14-iso-32.png",
+      "bytes": 11704,
+      "sha256": "b8010bd3f910a140f22fc54eea7e82b226a91b83374d137204a2894e69af1526",
+      "id": "warlike-road-laterite-track-14-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-15-top-64.png",
+      "bytes": 105364,
+      "sha256": "2ea7a73f6f86e69885f6cc1a03ffe0925c602b34ecd0c9f71eeaacb4ca80b64a",
+      "id": "warlike-road-laterite-track-15-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-15-iso-64.png",
+      "bytes": 59939,
+      "sha256": "83381f4b083d2be186b84e9729b124d71a73f5f411f574dc2ecc54c1dcec0de9",
+      "id": "warlike-road-laterite-track-15-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "laterite-track-15-top-32.png",
+      "bytes": 30832,
+      "sha256": "b53804aa7732ee2633fff6b1ee47c475a3a86e5319c07b9951765d8ddcb7f428",
+      "id": "warlike-road-laterite-track-15-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "laterite-track-15-iso-32.png",
+      "bytes": 13665,
+      "sha256": "b8f8e79f6633571380c6c6239ec19f595115ed64409b50c435d489d7405b5d9f",
+      "id": "warlike-road-laterite-track-15-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "white-dashed-line-top-64.png",
+      "bytes": 1156,
+      "sha256": "50d68c51dd1d4596dedbb5f75d2fe21044f57c42968aea4d7fdce2f3e473df04",
+      "id": "warlike-road-white-dashed-line-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "white-dashed-line-iso-64.png",
+      "bytes": 2010,
+      "sha256": "f011bf7014e96ccadd6f031ae8d78b77a84821d17290f85e56d9b8059c17bdc6",
+      "id": "warlike-road-white-dashed-line-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "white-dashed-line-top-32.png",
+      "bytes": 465,
+      "sha256": "ce03b99f3c637dcf1d40767f810c761f6c59ce98f16029d53b47ecbf01d2ea67",
+      "id": "warlike-road-white-dashed-line-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "white-dashed-line-iso-32.png",
+      "bytes": 728,
+      "sha256": "087db2b5190cb56fd175e6af4109f630400000d9be9770d67c434cdc5fb1b998",
+      "id": "warlike-road-white-dashed-line-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "white-stop-line-top-64.png",
+      "bytes": 1160,
+      "sha256": "663dcfda10b6a9e1c920d292832a4952f8357510d62e80de0115ed2daa0faecd",
+      "id": "warlike-road-white-stop-line-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "white-stop-line-iso-64.png",
+      "bytes": 2061,
+      "sha256": "32ccead438c3050891bfd8a0ee4df537efe80897426fbf988571431d4b8f1747",
+      "id": "warlike-road-white-stop-line-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "white-stop-line-top-32.png",
+      "bytes": 465,
+      "sha256": "30372ec1bc2de5cd0964e3f963fa1de75a62b31ebc8951dd5b4a34100ece8786",
+      "id": "warlike-road-white-stop-line-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "white-stop-line-iso-32.png",
+      "bytes": 739,
+      "sha256": "cc536c388ed1d81b6d3c9cf12e60029b9dcbb27e5d4a0a197b037f4870ea8dd0",
+      "id": "warlike-road-white-stop-line-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "pedestrian-crossing-top-64.png",
+      "bytes": 1184,
+      "sha256": "fd2fdf311725645d976b31fa3633eb5f207401444e30aaf5ad9bcfccdfe9a9b4",
+      "id": "warlike-road-pedestrian-crossing-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "pedestrian-crossing-iso-64.png",
+      "bytes": 2862,
+      "sha256": "56c5ee3ffbdaa2e199f45a44acc90966addd18468eefc1d344c1e604aac5dc83",
+      "id": "warlike-road-pedestrian-crossing-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "pedestrian-crossing-top-32.png",
+      "bytes": 479,
+      "sha256": "f2473952a7a40377d9d426332f1eab691cee922f34aa0cc487db0893e9a8eedd",
+      "id": "warlike-road-pedestrian-crossing-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "pedestrian-crossing-iso-32.png",
+      "bytes": 1026,
+      "sha256": "00dd49f441f17962a51c5e69846debcfd3a4be25ad4daae87e4c17461add2817",
+      "id": "warlike-road-pedestrian-crossing-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "yellow-center-line-top-64.png",
+      "bytes": 1150,
+      "sha256": "b4b373830f22dc4a8b51cb5b7bd112c468f441debb2d081fcef01fd2d1821286",
+      "id": "warlike-road-yellow-center-line-top-64",
+      "view": "top",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "yellow-center-line-iso-64.png",
+      "bytes": 2191,
+      "sha256": "a8d07112f9440b1c11217aebc215098568823df168883a83dba9b7be8d181403",
+      "id": "warlike-road-yellow-center-line-iso-64",
+      "view": "iso",
+      "pixelsPerMetre": 64
+    },
+    {
+      "file": "yellow-center-line-top-32.png",
+      "bytes": 457,
+      "sha256": "8acb911cd634e08d95622c02f97fb4073ab6d7d76a560531b55ed6311d9fce29",
+      "id": "warlike-road-yellow-center-line-top-32",
+      "view": "top",
+      "pixelsPerMetre": 32
+    },
+    {
+      "file": "yellow-center-line-iso-32.png",
+      "bytes": 814,
+      "sha256": "604b39f0c51517f54c98cdaf8648fe2fb895cca53065cae587074521bd0ae613",
+      "id": "warlike-road-yellow-center-line-iso-32",
+      "view": "iso",
+      "pixelsPerMetre": 32
+    }
+  ],
+  "markingsIndependent": true,
+  "collisions": false,
+  "texturesSharedWith": "urban-surfaces",
+  "limits": [
+    "right-angle planar surface junctions; no physical curbs",
+    "no road network or traffic logic",
+    "side views are not generated"
+  ]
+}

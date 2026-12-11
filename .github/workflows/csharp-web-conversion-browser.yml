@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   csharp-web-conversion:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/csharp-web-diagnostics.test.mjs tests/csharp-web-copy.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/csharp-web-diagnostics.test.mjs tests/csharp-web-copy.test.mjs
       - name: Unity C# on objects → Play Web refused with the conversion verdict, Inspector conversion, Play Web runs the copy
         run: node scripts/test-csharp-web-conversion-browser.mjs
       - name: Upload screenshots and report

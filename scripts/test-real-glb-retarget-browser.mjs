@@ -4,6 +4,8 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
+import {crc32} from 'node:zlib';
 import {serve,until} from './ws-export-browser.mjs';
 import {chromium} from 'playwright';
 import {waitForBrowserCondition} from './browser-condition.mjs';
@@ -15,8 +17,7 @@ const server=createServer(async(req,res)=>{
  const file=path.resolve(root,'.'+name);
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const target=path.extname(file)?file:path.join(file,'index.html');
- try{res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(await readFile(target))}
- catch{res.writeHead(404).end()}
+ try{const data=await readFile(target);if(res.destroyed)return;res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(data)}catch(error){if(res.destroyed)return;if(res.headersSent){res.destroy(error);return}res.writeHead(['ENOENT','ENOTDIR','EISDIR'].includes(error.code)?404:500).end()}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 let browser;const report={status:'FAIL',checks:[],errors:[]};
@@ -61,9 +62,11 @@ try{
  await page.getByRole('button',{name:'Sélectionner Personnage GLB créé par auteur',exact:true}).click();
  await page.screenshot({path:path.join(out,'editor-real-glb.png')});
  report.checks.push('Real source and target GLB imported; Inspector-compatible rig assigned');
- const modelSettings=page.locator('#properties .inspector-model-import-button');
+ await page.getByRole('button',{name:'Actions : Mesh Renderer · Matériau',exact:true}).click();
+ const modelSettings=page.getByRole('menuitem',{name:'Modèle · Rig / Import…',exact:true});
  await modelSettings.waitFor({state:'visible'});
  await modelSettings.click();
+ await page.locator('#modelRigImportWindow').waitFor({state:'visible'});
  const inspector=page.locator('#modelRigImportWindow button').filter({hasText:'Analyser le GameObject'});
  const diagnostic=await page.evaluate(async()=>{
   const [{state},{workspace},{inspectedObjects,inspectorSelection},{inspectedAsset}]=await Promise.all([
@@ -230,25 +233,47 @@ try{
   const sig=new Uint8Array(await archive.blob.slice(0,4).arrayBuffer());
   const tail=new Uint8Array(await archive.blob.slice(-65557).arrayBuffer());
   const tailText=new TextDecoder('latin1').decode(tail);
-  return {signature:[...sig],bytes:archive.blob.size,files:archive.files,
-   containsModel:tailText.includes(state.entities.find(o=>o.id===4).model3dId),base64:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(archive.blob)})};
+  // Keep the archive in the page and hand it over in segments: one Base64 data URL of the whole ZIP
+  // exceeds the browser's string limit once the runtime ships large assets.
+  globalThis.__pm12cArchive=archive.blob;
+  const sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await archive.blob.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return {signature:[...sig],bytes:archive.blob.size,files:archive.files,sha256,
+   containsModel:tailText.includes(state.entities.find(o=>o.id===4).model3dId)};
  });
  assert.deepEqual(built.signature,[80,75,3,4],'Export ZIP header must be valid');
  assert(built.bytes>10000&&built.files>10,'Portable Web export must include runtime files');
  assert(built.containsModel,'Portable archive must include imported target GLB bytes');
  report.checks.push('Actual offline Web ZIP created with its imported target rigged model');
- const {base64,...archiveInfo}=built;report.archive=archiveInfo;
+ const {sha256,...archiveInfo}=built;report.archive=archiveInfo;
  const folder=await mkdtemp(path.join(tmpdir(),'pm12c-glb-'));
  let exportedServer,exportedContext;
  try{
-  const zip=Buffer.from(base64,'base64');let offset=0;
+  // Segmented transfer of the ZIP from the page, then size, SHA-256 and ZIP structure checks.
+  const CHUNK=8*1024*1024,parts=[];
+  for(let start=0;start<built.bytes;start+=CHUNK){
+   const part=await page.evaluate(({start,end})=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(globalThis.__pm12cArchive.slice(start,end))}),{start,end:Math.min(start+CHUNK,built.bytes)});
+   parts.push(Buffer.from(part,'base64'));
+  }
+  await page.evaluate(()=>{delete globalThis.__pm12cArchive});
+  const zip=Buffer.concat(parts);
+  assert.equal(zip.length,built.bytes,'Transferred ZIP must have the exact size of the exported archive');
+  assert.equal(createHash('sha256').update(zip).digest('hex'),built.sha256,'Transferred ZIP must be byte-identical to the exported archive (SHA-256)');
+  const eocd=zip.lastIndexOf(Buffer.from([0x50,0x4b,0x05,0x06]));
+  assert.ok(eocd>=0&&eocd+22<=zip.length,'ZIP end of central directory required');
+  assert.equal(zip.readUInt16LE(eocd+10),built.files,'ZIP central directory must list every exported file');
+  const centralDirectory=zip.readUInt32LE(eocd+16);
+  report.archive.sha256=built.sha256;report.archive.segments=parts.length;
+  let offset=0,extracted=0;
   while(offset+30<=zip.length&&zip.readUInt32LE(offset)===0x04034b50){
    assert.equal(zip.readUInt16LE(offset+8),0,'stored ZIP entry required');
    const size=zip.readUInt32LE(offset+18),length=zip.readUInt16LE(offset+26),extra=zip.readUInt16LE(offset+28);
    const name=zip.toString('utf8',offset+30,offset+30+length),begin=offset+30+length+extra;
+   assert.equal(crc32(zip.subarray(begin,begin+size)),zip.readUInt32LE(offset+14),'CRC-32 mismatch for '+name);
    const file=path.resolve(folder,name);assert.ok(file.startsWith(folder+path.sep));
-   await mkdir(path.dirname(file),{recursive:true});await writeFile(file,zip.subarray(begin,begin+size));offset=begin+size;
+   await mkdir(path.dirname(file),{recursive:true});await writeFile(file,zip.subarray(begin,begin+size));offset=begin+size;extracted++;
   }
+  assert.equal(offset,centralDirectory,'Every local ZIP entry must be read up to the central directory');
+  assert.equal(extracted,built.files,'Every exported file must be extracted');
   const game=await serve(folder);exportedServer=game.server;
   exportedContext=await browser.newContext({viewport:{width:1440,height:960}});
   const player=await exportedContext.newPage();player.on('pageerror',e=>report.errors.push(e.message));

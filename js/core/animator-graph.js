@@ -30,7 +30,8 @@ export function inspectAnimatorGraph(graph){
 
  for(const s of graph.states){
   if(!s||typeof s.id!=='string'||!s.id||s.id.length>80||ids.has(s.id)){errors.push('Identifiant d’état vide ou dupliqué.');continue}ids.add(s.id);
-  if(typeof s.clip!=='string'||!s.clip||s.clip.length>160)errors.push('Clip d’état absent.');
+  if(typeof s.clip!=='string'||s.clip.length>160||(!s.clip&&s.motionNone!==true))errors.push('Clip d’état absent.');
+  if(s.motionNone!=null&&typeof s.motionNone!=='boolean'||s.motionNone===true&&(s.clip!==''||s.blend?.length||s.blend2d?.length))errors.push('État sans Motion invalide.');
   if(s.duration!=null&&(!Number.isFinite(s.duration)||s.duration<.05||s.duration>3600)||s.speed!=null&&(!Number.isFinite(s.speed)||s.speed<.05||s.speed>4))errors.push('Durée ou vitesse d’état invalide.');
   // Unity Animation State: Speed (Parameter), Motion Time (Parameter), Cycle Offset (Parameter).
   if(['speedParameter','timeParameter','cycleOffsetParameter'].some(key=>s[key]!=null&&s[key]!==''&&!safeParameter(s[key]))||s.cycleOffset!=null&&(!Number.isFinite(s.cycleOffset)||s.cycleOffset<0||s.cycleOffset>1))errors.push('Paramètre de vitesse, Motion Time ou Cycle Offset invalide.');
@@ -55,6 +56,7 @@ export function inspectAnimatorGraph(graph){
  return [...new Set(errors)];
 }
 export function animatorBlendSamples(state,parameters){
+ if(state.motionNone===true)return [{clip:'',rest:true,weight:1}];
  if(state.blend2d?.length)return blendSamples2d(state.blend2d,n(parameters[state.parameterX]),n(parameters[state.parameterY]));
  const points=(state.blend||[]).filter(p=>p&&typeof p.clip==='string'&&Number.isFinite(Number(p.threshold))).sort((a,b)=>a.threshold-b.threshold).slice(0,16);
  if(!points.length)return [{clip:state.clip||'idle',weight:1}];const value=n(parameters[state.parameter||'speed']);if(value<=points[0].threshold)return [{clip:points[0].clip,weight:1}];if(value>=points.at(-1).threshold)return [{clip:points.at(-1).clip,weight:1}];
@@ -117,13 +119,13 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  // Foot IK fades with the transition, like the poses do.
  const footIK=(current.footIK===true?1:0)*track.blend+(track.previous?n(track.previous.footIK)*(1-track.blend):0);track.footIK=footIK;
  const samples=animatorBlendSamples(current,p);owner._animatorFrame={...(animatorStateMirrored(current,p)?{mirror:true}:{}),...(footIK>0?{footIK}:{}),stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
- if(mode==='2d'&&!preview)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
+ if(mode==='2d'&&!preview&&current.motionNone!==true)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
  if(action&&!preview){action.remaining=Math.max(0,action.remaining-frame);if(!action.remaining)delete owner._animatorAction}
  track.lastX=n(owner.x);track.lastY=n(owner.y);track.lastZ=n(owner.elevation3d);track.parameters=p;return owner._animatorFrame;
 }
 export function animatorPoseOptions(frame,clips,mapping={}){
  // A mirrored sample is flagged; nothing is added to the others, so poses of older graphs are sampled exactly as before.
- const convert=(samples,time,loop,mirror=false)=>samples.map(s=>({clip:resolveAnimationClip(clips,s.clip,mapping),weight:s.weight,time,loop,...(mirror||s.mirror===true?{mirror:true}:{})})).filter(s=>s.clip);
+ const convert=(samples,time,loop,mirror=false)=>samples.map(s=>({clip:s.rest===true?null:resolveAnimationClip(clips,s.clip,mapping),...(s.rest===true?{rest:true}:{}),weight:s.weight,time,loop,...(mirror||s.mirror===true?{mirror:true}:{})})).filter(s=>s.clip||s.rest);
  const samples=convert(frame.samples,frame.time,frame.loop,frame.mirror===true),previous=frame.previous?{samples:frame.previous.composite?frame.previous.composite.flatMap(s=>convert([s],s.time,s.loop)):convert(animatorBlendSamples(frame.previous.state,frame.previous.parameters),frame.previous.time,frame.previous.state.loop!==false,animatorStateMirrored(frame.previous.state,frame.previous.parameters))}:null;
  const layers=(frame.layers||[]).filter(l=>l.enabled!==false).map(l=>{const clip=resolveAnimationClip(clips,l.clip,mapping),reference=l.referenceClip?resolveAnimationClip(clips,l.referenceClip,mapping):null;if(l.referenceClip&&!reference)throw Error('Clip de référence additif absent : '+l.referenceClip);return {...l,clip,weight:l.weight*(l.weightParameter?clamp(n(frame.parameters?.[l.weightParameter]),0,1):1),referenceClip:reference,referenceTime:n(l.referenceTime)*n(reference?.duration),time:(l.syncPhase?n(frame.normalizedTime)*n(clip?.duration):(frame.layerTime??frame.time))*n(l.speed,1)+n(l.offset)*n(clip?.duration)}}).filter(l=>l.clip);return {samples,previous,blend:frame.blend,layers,loop:frame.loop,...(frame.footIK>0?{footIK:frame.footIK}:{})};
 }

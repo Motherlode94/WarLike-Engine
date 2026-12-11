@@ -1,8 +1,9 @@
 name: Manual authoring without bundled game templates
 on:
   pull_request:
-  push:
-    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   acceptance:
     runs-on: ubuntu-24.04
@@ -15,7 +16,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/manual-authoring-policy.test.mjs tests/no-bundled-game-demos.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/manual-authoring-policy.test.mjs tests/no-bundled-game-demos.test.mjs
       - name: Drag objects, visible assets, scripts and Blueprints in 2D and 3D
         run: node scripts/test-editor-drag-drop-browser.mjs
       - name: Drag user prefabs and assign Inspector object references

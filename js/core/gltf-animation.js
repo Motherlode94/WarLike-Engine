@@ -127,7 +127,7 @@ export function sampleRigPose(rig,clip,time,{loop=true,previous=null,blend=1,sam
   return nodes;
  };
  const mix=(a,b,weight,mask=null)=>{for(let i=0;i<a.length;i++){if(mask&&!mask.has(i))continue;for(const key of ['translation','scale'])a[i][key]=a[i][key].map((v,k)=>v+(b[i][key][k]-v)*weight);a[i].rotation=slerpQuaternion(a[i].rotation,b[i].rotation,weight);delete a[i].matrix}return a};
- const weighted=list=>{let nodes=null,total=0;for(const item of list||[]){const weight=Math.max(0,Number(item.weight)||0);if(!item.clip||!weight)continue;const pose=sample(item.clip,item.time||0,item.loop!==false,item.mirror===true);nodes=nodes?mix(nodes,pose,weight/(total+weight)):pose;total+=weight}return nodes||sample(null,0)};
+ const weighted=list=>{let nodes=null,total=0;for(const item of list||[]){const weight=Math.max(0,Number(item.weight)||0);if((!item.clip&&!item.rest)||!weight)continue;const pose=sample(item.rest?null:item.clip,item.time||0,item.loop!==false,item.mirror===true);nodes=nodes?mix(nodes,pose,weight/(total+weight)):pose;total+=weight}return nodes||sample(null,0)};
  let nodes=samples?.length?weighted(samples):sample(clip,time,loop,mirror===true);
  if(previous&&blend<1){const old=previous.samples?weighted(previous.samples):sample(previous.clip,previous.time,loop,previous.mirror===true);nodes=mix(old,nodes,Math.max(0,Math.min(1,blend)))}
  // Additive layers apply the clip's displacement from the bind pose; override

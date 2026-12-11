@@ -1,8 +1,9 @@
 name: SpriteFrames Canvas2D Browser
 on:
   pull_request:
-  push:
-    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   spriteframes:
     runs-on: ubuntu-24.04

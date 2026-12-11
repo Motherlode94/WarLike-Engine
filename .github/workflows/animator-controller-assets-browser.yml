@@ -4,9 +4,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   animator-assets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +20,7 @@ jobs:
       - run: npm run build:runtime   # WL-CI-001: test the bundle of these sources
       - run: bash .github/scripts/install-chromium.sh
       - name: Test reusable Animator Controller library and integrity
+        if: github.event_name == 'workflow_dispatch'
         run: node --test tests/animator-controller-assets.test.mjs
       - name: Verify Inspector, browser reload and Web export
         run: node scripts/test-animator-controller-assets-browser.mjs

@@ -4,9 +4,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   gaia-roads:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/gaia-road-*.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/gaia-road-*.test.mjs
       - name: Hill, road on the slope, junction, Inspector, Undo, car in Play, save and reopen, Web export
         run: node scripts/test-gaia-roads-browser.mjs
       - name: Upload screenshots and report

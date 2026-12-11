@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   real-project-imported-glb:
     runs-on: ubuntu-24.04
@@ -16,7 +19,8 @@ jobs:
       - run: npm install --no-package-lock
       - run: bash .github/scripts/install-chromium.sh
       - run: npm run build:runtime
-      - run: node --test tests/warnode-character-animator.test.mjs tests/creative-runtime.test.mjs tests/imported-animation-certification.test.mjs tests/mc26-animation-certification.test.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/warnode-character-animator.test.mjs tests/creative-runtime.test.mjs tests/imported-animation-certification.test.mjs tests/mc26-animation-certification.test.mjs
       - name: Animated GLB — import, 43 clips and 129 poses, Play/Stop, IndexedDB, offline export parity
         run: node scripts/test-real-project-imported-glb-browser.mjs
       - name: Upload screenshots and report

@@ -10,7 +10,7 @@
 //   « Base Layer.Locomotion.Ground.Run ». Every read by layer goes through animatorLayerMachine() — the one place that
 //   AN.03 (a state machine per layer) extends.
 // Generic engine tool: no gameplay here (WL-ENGINE-001).
-import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger} from './animator-graph.js';
+import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,animatorBlendSamples,setAnimatorSpeed} from './animator-graph.js';
 import {machineAncestors} from './animator-advanced.js';
 
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -183,6 +183,35 @@ export function setAnimatorLayerWeight(owner,index,weight){
  l.weight=clamp(weight,0,1);return true;
 }
 
+// ---- Clips and parameters -------------------------------------------------------------------------------------------
+/**
+ * GetCurrentAnimatorClipInfo / GetNextAnimatorClipInfo: the clips a state is playing and their blend weights (a blend
+ * tree gives several). Current is the source state during a transition, next the destination (empty otherwise), as in
+ * Unity. A clip's length is its state's duration, the length the engine plays it with. A layer without a state
+ * machine (before AN.03) reports its clip with weight 1.
+ * @param {any} owner @param {'current'|'next'} which
+ * @returns {{clip:{name:string,length:number,isLooping:boolean},weight:number}[]}
+ */
+export function animatorClipInfo(owner,which='current',layer=0){
+ const m=animatorLayerMachine(owner,layer);if(!m)return [];
+ if(!m.graph){const clip=String(m.layer?.clip||'');return which==='current'&&clip&&owner._animatorFrame?[{clip:{name:clip,length:1,isLooping:true},weight:1}]:[]}
+ const frame=m.frame;if(!frame)return [];
+ let state=null,params=frame.parameters||{};
+ if(inTransition(frame)){if(which==='next')state=statesOf(m.graph).find(s=>s.id===frame.stateId);else{state=frame.previous.state;params=frame.previous.parameters||params}}
+ else if(which==='current')state=statesOf(m.graph).find(s=>s.id===frame.stateId);
+ if(!state)return [];
+ return animatorBlendSamples(state,params).filter(sample=>sample.clip&&!sample.rest&&sample.weight>0)
+  .map(sample=>({clip:{name:String(sample.clip),length:lengthOf(state),isLooping:state.loop!==false},weight:n(sample.weight)}));
+}
+const PARAMETER_TYPES=/** @type {Record<string,string>} */({float:'Float',int:'Int',bool:'Bool',trigger:'Trigger'});
+/** Animator.parameters / GetParameter(index): a declared parameter, Unity's AnimatorControllerParameter. @param {any} owner @param {number} index */
+export function animatorParameterInfo(owner,index){
+ const p=(owner?.animatorGraph?.parameters||[])[Math.trunc(n(index,-1))];if(!p||typeof p.name!=='string')return null;
+ const d=p.default;
+ return {name:p.name,nameHash:hashOf(p.name),type:PARAMETER_TYPES[p.type]||'Float',defaultFloat:typeof d==='number'?d:0,defaultInt:typeof d==='number'?Math.trunc(d):0,defaultBool:d===true};
+}
+export const animatorParameterInfos=owner=>(owner?.animatorGraph?.parameters||[]).map((_,i)=>animatorParameterInfo(owner,i)).filter(Boolean);
+
 /** Animator.Rebind: the state machine starts again from its entry state, parameters back to their defaults. */
 export function rebindAnimator(owner){
  if(!owner?.animatorGraph)return false;
@@ -274,6 +303,14 @@ export function callAnimator(owner,method,args=[]){
   case 'GetLayerWeight':return getAnimatorLayerWeight(owner,args[0]);
   case 'SetLayerWeight':if(args.length!==2||!setAnimatorLayerWeight(owner,args[0],args[1]))throw Error('Animator.SetLayerWeight attend une couche et un poids entre 0 et 1.');return null;
   case 'Rebind':rebindAnimator(owner);return null;
+  case 'GetCurrentClipInfo':return animatorClipInfo(owner,'current',layerOf(owner,args[0],method));
+  case 'GetNextClipInfo':return animatorClipInfo(owner,'next',layerOf(owner,args[0],method));
+  case 'GetCurrentClipInfoCount':return animatorClipInfo(owner,'current',layerOf(owner,args[0],method)).length;
+  case 'GetNextClipInfoCount':return animatorClipInfo(owner,'next',layerOf(owner,args[0],method)).length;
+  case 'GetParameter':{const info=animatorParameterInfo(owner,args[0]);if(!info)throw Error('Animator.GetParameter : paramètre '+args[0]+' absent.');return info}
+  case 'GetParameters':return animatorParameterInfos(owner);
+  case 'GetSpeed':return n(owner.animatorGraph.speed,1);
+  case 'SetSpeed':if(args.length!==1||!setAnimatorSpeed(owner,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;
  }
  return ANIMATOR_NOT_HANDLED;
 }
@@ -295,9 +332,29 @@ export function animatorScriptView(owner){
   const m=animatorLayerMachine(owner,i);
   const stateHashes=m?.graph?statesOf(m.graph).flatMap(s=>stateKeys(m.graph,s,m.name).map(hashOf)):[];
   layerViews.push({name:animatorLayerName(owner,i),weight:getAnimatorLayerWeight(owner,i),current:animatorStateInfoUnity(owner,'current',i),next:animatorStateInfoUnity(owner,'next',i),
-   transition:animatorTransitionInfoUnity(owner,i),inTransition:!!m?.graph&&inTransition(m.frame),stateHashes:[...new Set(stateHashes)].slice(0,512)});
+   transition:animatorTransitionInfoUnity(owner,i),currentClips:animatorClipInfo(owner,'current',i),nextClips:animatorClipInfo(owner,'next',i),inTransition:!!m?.graph&&inTransition(m.frame),stateHashes:[...new Set(stateHashes)].slice(0,512)});
  }
  return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
   // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
+  parametersInfo:animatorParameterInfos(owner),
   stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
+}
+
+// ---- Unity types for C# and WarScript ------------------------------------------------------------------------------
+const clipNative=c=>({$native:'AnimatorClipInfo',clip:{$native:'AnimationClip',...c.clip},weight:c.weight});
+const parameterNative=p=>({$native:'AnimatorControllerParameter',...p,type:{$enum:'AnimatorControllerParameterType',value:p.type}});
+/**
+ * The value of a dispatcher call as C# and WarScript see it: Unity's types (AnimatorStateInfo, AnimatorClipInfo[]…).
+ * JavaScript gets the plain values. One wrapping for both languages, so they cannot drift apart.
+ * @param {string} method @param {any} value
+ */
+export function animatorScriptValue(method,value){
+ switch(method){
+  case 'GetCurrentStateInfo':case 'GetNextStateInfo':return {$native:'AnimatorStateInfo',...value};
+  case 'GetTransitionInfo':return {$native:'AnimatorTransitionInfo',...value};
+  case 'GetCurrentClipInfo':case 'GetNextClipInfo':return {$list:'AnimatorClipInfo',fixed:true,items:value.map(clipNative)};
+  case 'GetParameter':return parameterNative(value);
+  case 'GetParameters':return {$list:'AnimatorControllerParameter',fixed:true,items:value.map(parameterNative)};
+ }
+ return value;
 }

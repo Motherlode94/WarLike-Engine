@@ -82,6 +82,9 @@ Les trois langages de script du runtime Web passent par un seul répartiteur (`j
 | `GetLayerCount()`, `GetLayerName(i)`, `GetLayerIndex(nom)`, `GetLayerWeight(i)`, `SetLayerWeight(i, poids)` | `layerCount`, idem | La couche de base pèse toujours 1. |
 | `SetFloat(nom, valeur, amortissement, deltaTime)` | idem | Valeur lissée comme dans Unity ; relue aussitôt par `GetFloat`. |
 | `GetParameterCount()` | `parameterCount` | Nombre de paramètres déclarés. |
+| `GetParameter(i)`, `GetParameters()` | `GetParameter(i)`, `parameters` | Paramètre déclaré : `name`, `nameHash`, `type` (`Float`, `Int`, `Bool`, `Trigger`), `defaultFloat`, `defaultInt`, `defaultBool`. |
+| `GetCurrentClipInfo(couche)`, `GetNextClipInfo(couche)` et leurs `…Count` | `GetCurrentAnimatorClipInfo`, `GetNextAnimatorClipInfo`, `…Count` | Clips joués par l’état et leur poids (plusieurs pour un mélange) : `clip.name`, `clip.length` (durée de l’état), `clip.isLooping`, `weight`. |
+| `GetSpeed()`, `SetSpeed(v)` | `speed` | Vitesse de l’Animator, de 0 à 10. |
 | `Rebind()` | idem | Repart de l’état d’entrée, paramètres par défaut. |
 
 Les états se désignent par identifiant, nom, **chemin complet** ou hash. Avec les sous-machines (AN.02), le chemin suit Unity : `Base Layer.Locomotion.Sol.Course` ; il départage deux états de même nom dans deux sous-machines. Les autres couches portent leur nom (`UpperBody.Viser`) ; tant qu’une couche joue un clip (avant AN.03), elle rapporte ce clip comme état.

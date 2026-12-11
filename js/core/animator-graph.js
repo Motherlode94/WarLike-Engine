@@ -146,7 +146,7 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   let child=store.children.get(layer);if(!child||child.animatorGraph!==own){child={animatorGraph:own};store.children.set(layer,child);}
   if(layer.enabled===false||own.enabled===false){frame.layers[i].frame=null;continue;}
   child.animatorParameters={...frame.parameters};
-  const sampled=stepSingleAnimator(child,dt,{mode,preview,parameters:{},clockScale:frame.speed*n(layer.speed,1),signalPrefix:'animation:layer:'+(i+1)+':',onEvent:event=>onEvent(event,owner)});
+  const sampled=stepSingleAnimator(child,dt,{mode,preview:false,parameters:{},clockScale:frame.speed*(own===layer?1:n(layer.speed,1)),signalPrefix:'animation:layer:'+(i+1)+':',onEvent:event=>onEvent(event,owner)});
   frame.layers[i].frame=sampled;
   for(const key of Object.keys(frame.parameters))if(frame.parameters[key]===true&&child.animatorParameters[key]===false){owner.animatorParameters??={};owner.animatorParameters[key]=false;}
  }

@@ -1,4 +1,5 @@
 import {IsolatedWebScripts} from './web-script-sandbox.js';
+import {setAnimatorMoveHandler} from './animator-api.js';
 import {SOCKET2D_SCRIPT_CALLS} from './script-api-sockets-2d.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {createScriptApi} from './war-script-runtime.js';
@@ -22,7 +23,8 @@ export function inspectWebScripts(entities,project){const issues=[];
  }return issues;
 }
 const loadModule=async()=>{throw Error('Les scripts JS/TS nécessitent le Worker isolé du navigateur.');};
-const hooks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnDestroy:['OnDestroy','onDestroy']};
+const hooks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','GetDeltaPosition','GetDeltaRotation','GetVelocity','GetAngularVelocity','ApplyBuiltinRootMotion','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnDestroy:['OnDestroy','onDestroy']};
+const movesAnimator=(/** @type {any} */entry)=>!!entry.entity?.animatorGraph&&hooks.OnAnimatorMove.some(key=>typeof entry.module?.[key]==='function');
 export class WebScriptRuntime {
  constructor({load=loadModule}={}){this.load=load;this.sandbox=null;this.instances=[];this.generation=0;this.elapsed=0;this.fixed=0;this.context=null;this.errors=[]}
  report(entry,error){entry.failed=true;entry.component.runtime.error=(entry.component.name||'JS/TS')+' · '+error.message;this.errors.push(entry.component.runtime.error);entry.context.log?.(entry.component.runtime.error,'error',entry.entity)}
@@ -77,8 +79,9 @@ export class WebScriptRuntime {
   for(const entry of this.instances)this.phase(entry);
   while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of this.instances){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of this.instances){entry.clock.delta=delta;this.phase(entry,'Update')}
+  {const movers=new Set(this.instances.filter(e=>e.lifecycle?.active&&movesAnimator(e)).map(e=>e.entity));for(const o of this.animatorMovers||[])if(!movers.has(o))setAnimatorMoveHandler(o,'javascript',false);for(const o of movers)setAnimatorMoveHandler(o,'javascript',true);this.animatorMovers=movers;}
  }
- late(options){if(this.isolated)return this.sandbox.phase('late',this.sandbox.dt,this.sandbox.ctx,options);for(const entry of this.instances)this.phase(entry,'LateUpdate')}
- stop(){this.sandbox?.stop();this.sandbox=null;this.generation++;for(const entry of this.instances)entry.lifecycle.dispose();this.instances=[];this.elapsed=0;this.fixed=0;this.context=null;this.errors=[]}
+ late(options){if(this.isolated)return this.sandbox.phase('late',this.sandbox.dt,this.sandbox.ctx,options);for(const entry of this.instances)if(entry.lifecycle?.active&&movesAnimator(entry))this.phase(entry,'OnAnimatorMove');for(const entry of this.instances)this.phase(entry,'LateUpdate')}
+ stop(){for(const o of this.animatorMovers||[])setAnimatorMoveHandler(o,'javascript',false);this.animatorMovers=new Set();this.sandbox?.stop();this.sandbox=null;this.generation++;for(const entry of this.instances)entry.lifecycle.dispose();this.instances=[];this.elapsed=0;this.fixed=0;this.context=null;this.errors=[]}
 }
 export const webScriptRuntime=new WebScriptRuntime();

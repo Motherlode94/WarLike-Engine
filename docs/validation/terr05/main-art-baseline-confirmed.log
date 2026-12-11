@@ -1,0 +1,103 @@
+À régénérer : soldier, civilian-woman, worker, knight, officer, sniper, machine-gunner, medic, engineer, doctor, nurse, police-officer, civilian-man, farmer, adventurer, explorer, archer, mage, zombie, robot
+✖ the character GLB files and their catalog are up to date with their recipes (3027.660973ms)
+✖ the creature GLB files, catalogues, sprites and identity sheet are up to date with their recipes (11134.896175ms)
+✖ the military GLB files, their weapons and the catalogue are up to date with their recipes (12182.708777ms)
+✖ the generated files are up to date with the recipes (18223.65214ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19730.524779
+
+✖ failing tests:
+
+test at tests/warlike-characters.test.mjs:17:1
+✖ the character GLB files and their catalog are up to date with their recipes (3027.660973ms)
+  Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/assets/build-warlike-characters.mjs --check
+  À régénérer : soldier, civilian-woman, worker, knight, officer, sniper, machine-gunner, medic, engineer, doctor, nurse, police-officer, civilian-man, farmer, adventurer, explorer, archer, mage, zombie, robot
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:1010:11)
+      at execFileSync (node:child_process:1046:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/fba97f719757/terr-main-check/tests/warlike-characters.test.mjs:18:2)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer 73 6f 6c 64 69 65 72 20 20 20 20 20 20 20 20 20 20 20 20 35 33 38 34 20 74 72 69 61 6e 67 6c 65 73 20 35 35 37 20 4b 6f 0a 63 69 76 69 6c 69 61 6e 2d ... 770 more bytes>, <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 73 6f 6c 64 69 65 72 2c 20 63 69 76 69 6c 69 61 6e 2d 77 6f 6d 61 6e 2c 20 77 6f 72 6b 65 72 2c ... 162 more bytes> ],
+    pid: 49,
+    stdout: <Buffer 73 6f 6c 64 69 65 72 20 20 20 20 20 20 20 20 20 20 20 20 35 33 38 34 20 74 72 69 61 6e 67 6c 65 73 20 35 35 37 20 4b 6f 0a 63 69 76 69 6c 69 61 6e 2d ... 770 more bytes>,
+    stderr: <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 73 6f 6c 64 69 65 72 2c 20 63 69 76 69 6c 69 61 6e 2d 77 6f 6d 61 6e 2c 20 77 6f 72 6b 65 72 2c ... 162 more bytes>
+  }
+
+test at tests/warlike-creatures.test.mjs:23:1
+✖ the creature GLB files, catalogues, sprites and identity sheet are up to date with their recipes (11134.896175ms)
+  Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/assets/build-warlike-creatures.mjs --check
+  À régénérer : poison-slime
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:1010:11)
+      at execFileSync (node:child_process:1046:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/fba97f719757/terr-main-check/tests/warlike-creatures.test.mjs:24:2)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer 73 6c 69 6d 65 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 63 6f 6d 6d 75 6e 20 20 20 20 20 20 20 20 20 31 30 34 30 20 74 72 69 61 6e 67 6c ... 4881 more bytes>, <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 70 6f 69 73 6f 6e 2d 73 6c 69 6d 65 0a> ],
+    pid: 48,
+    stdout: <Buffer 73 6c 69 6d 65 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 63 6f 6d 6d 75 6e 20 20 20 20 20 20 20 20 20 31 30 34 30 20 74 72 69 61 6e 67 6c ... 4881 more bytes>,
+    stderr: <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 70 6f 69 73 6f 6e 2d 73 6c 69 6d 65 0a>
+  }
+
+test at tests/warlike-military.test.mjs:22:1
+✖ the military GLB files, their weapons and the catalogue are up to date with their recipes (12182.708777ms)
+  Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/assets/build-warlike-military.mjs --check
+  À régénérer : fluvia-rifleman, fluvia-light, fluvia-heavy, fluvia-officer, fluvia-commander, fluvia-scout, fluvia-marksman, fluvia-support, fluvia-medic, fluvia-engineer, fluvia-special, fluvia-crew, fluvia-pilot, fluvia-antitank, fluvia-antiair, fluvia-logistics, fluvia-rifleman-desert, fluvia-rifleman-urban, fluvia-rifleman-winter, hexa-rifleman, hexa-light, hexa-heavy, hexa-officer, hexa-commander, hexa-scout, hexa-marksman, hexa-support, hexa-medic, hexa-engineer, hexa-special, hexa-crew, hexa-pilot, hexa-antitank, hexa-antiair, hexa-logistics, hexa-rifleman-desert, hexa-rifleman-urban, hexa-rifleman-winter, coalition-rifleman, coalition-light, coalition-heavy, coalition-officer, coalition-commander, coalition-scout, coalition-marksman, coalition-support, coalition-medic, coalition-engineer, coalition-special, coalition-crew, coalition-pilot, coalition-antitank, coalition-antiair, coalition-logistics, coalition-rifleman-forest, coalition-rifleman-urban, coalition-rifleman-winter, boreal-rifleman, boreal-light, boreal-heavy, boreal-officer, boreal-commander, boreal-scout, boreal-marksman, boreal-support, boreal-medic, boreal-engineer, boreal-special, boreal-crew, boreal-pilot, boreal-antitank, boreal-antiair, boreal-logistics, boreal-rifleman-forest, boreal-rifleman-desert, boreal-rifleman-urban, jade-rifleman, jade-light, jade-heavy, jade-officer, jade-commander, jade-scout, jade-marksman, jade-support, jade-medic, jade-engineer, jade-special, jade-crew, jade-pilot, jade-antitank, jade-antiair, jade-logistics, jade-rifleman-forest, jade-rifleman-desert, jade-rifleman-winter, steppe-rifleman, steppe-light, steppe-heavy, steppe-officer, steppe-commander, steppe-scout, steppe-marksman, steppe-support, steppe-medic, steppe-engineer, steppe-special, steppe-crew, steppe-pilot, steppe-antitank, steppe-antiair, steppe-logistics, steppe-rifleman-desert, steppe-rifleman-urban, steppe-rifleman-winter, akatsu-rifleman, akatsu-light, akatsu-heavy, akatsu-officer, akatsu-commander, akatsu-scout, akatsu-marksman, akatsu-support, akatsu-medic, akatsu-engineer, akatsu-special, akatsu-crew, akatsu-pilot, akatsu-antitank, akatsu-antiair, akatsu-logistics, akatsu-rifleman-desert, akatsu-rifleman-urban, akatsu-rifleman-winter, weapons/assault-rifle-k, weapons/assault-rifle-b, weapons/assault-rifle-b-suppressed, weapons/carbine-m, weapons/carbine-m-suppressed, weapons/marksman-rifle, weapons/light-machine-gun
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:1010:11)
+      at execFileSync (node:child_process:1046:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/fba97f719757/terr-main-check/tests/warlike-military.test.mjs:23:2)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer 66 6c 75 76 69 61 2d 72 69 66 6c 65 6d 61 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 35 37 30 38 20 74 72 69 61 6e 67 6c 65 73 20 20 32 38 20 ... 9364 more bytes>, <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 66 6c 75 76 69 61 2d 72 69 66 6c 65 6d 61 6e 2c 20 66 6c 75 76 69 61 2d 6c 69 67 68 74 2c 20 66 ... 2389 more bytes> ],
+    pid: 65,
+    stdout: <Buffer 66 6c 75 76 69 61 2d 72 69 66 6c 65 6d 61 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 35 37 30 38 20 74 72 69 61 6e 67 6c 65 73 20 20 32 38 20 ... 9364 more bytes>,
+    stderr: <Buffer c3 80 20 72 c3 a9 67 c3 a9 6e c3 a9 72 65 72 20 3a 20 66 6c 75 76 69 61 2d 72 69 66 6c 65 6d 61 6e 2c 20 66 6c 75 76 69 61 2d 6c 69 67 68 74 2c 20 66 ... 2389 more bytes>
+  }
+
+test at tests/warlike-originals-kit2.test.mjs:19:1
+✖ the generated files are up to date with the recipes (18223.65214ms)
+  Error: Command failed: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/assets/build-warlike-originals.mjs --check
+  Kit 2 périmé : assets/free/warlike/originals-kit2/legacy/oak-tree.glb, assets/free/warlike/originals-kit2/legacy/bush.glb, assets/free/warlike/originals-kit2/legacy/boulder.glb, assets/free/warlike/originals-kit2/legacy/fallen-log.glb, assets/free/warlike/originals-kit2/legacy/campfire.glb, assets/free/warlike/originals-kit2/legacy/survival-tent.glb, assets/free/warlike/originals-kit2/legacy/wooden-crate.glb, assets/free/warlike/originals-kit2/legacy/crafting-bench.glb, assets/free/warlike/originals-kit2/legacy/stone-furnace.glb, assets/free/warlike/originals-kit2/legacy/water-well-bucket.glb, assets/free/warlike/originals-kit2/legacy/stone-pile.glb, assets/free/warlike/originals-kit2/legacy/berry-bush.glb, assets/free/warlike/originals-kit2/legacy/mushroom-cluster.glb, assets/free/warlike/originals-kit2/legacy/sleeping-bag.glb, assets/free/warlike/originals-kit2/legacy/stump-axe.glb, assets/free/warlike/originals-kit2/legacy/fishing-dock.glb, assets/free/warlike/originals-kit2/legacy/palisade-wall.glb, assets/free/warlike/originals-kit2/legacy/treasure-chest.glb, assets/free/warlike/originals-kit2/legacy/tavern.glb, assets/free/warlike/originals-kit2/legacy/blacksmith-forge.glb, assets/free/warlike/originals-kit2/legacy/anvil.glb, assets/free/warlike/originals-kit2/legacy/weapon-rack.glb, assets/free/warlike/originals-kit2/legacy/magic-crystal.glb, assets/free/warlike/originals-kit2/legacy/bookshelf.glb, assets/free/warlike/originals-kit2/legacy/alchemy-table.glb, assets/free/warlike/originals-kit2/legacy/throne.glb, assets/free/warlike/originals-kit2/legacy/stone-bridge.glb, assets/free/warlike/originals-kit2/legacy/banner-pole.glb, assets/free/warlike/originals-kit2/legacy/cave-entrance.glb, assets/free/warlike/originals-kit2/legacy/rope-bridge.glb, assets/free/warlike/originals-kit2/legacy/idol-statue.glb, assets/free/warlike/originals-kit2/legacy/treasure-pile.glb, assets/free/warlike/originals-kit2/legacy/ancient-gate.glb, assets/free/warlike/originals-kit2/legacy/quicksand-sign.glb, assets/free/warlike/originals-kit2/legacy/explorer-tent.glb, assets/free/warlike/originals-kit2/legacy/waterfall-rock.glb, assets/free/warlike/originals-kit2/legacy/cover-wall.glb, assets/free/warlike/originals-kit2/legacy/explosive-barrel.glb, assets/free/warlike/originals-kit2/legacy/moving-platform.glb, assets/free/warlike/originals-kit2/legacy/spike-trap.glb, assets/free/warlike/originals-kit2/legacy/turret-base.glb, assets/free/warlike/originals-kit2/legacy/health-station.glb, assets/free/warlike/originals-kit2/legacy/checkpoint-flag.glb, assets/free/warlike/originals-kit2/legacy/scaffold-tower.glb, assets/free/warlike/originals-kit2/legacy/command-center.glb, assets/free/warlike/originals-kit2/legacy/barracks.glb, assets/free/warlike/originals-kit2/legacy/resource-depot.glb, assets/free/warlike/originals-kit2/legacy/farm-field.glb, assets/free/warlike/originals-kit2/legacy/gold-mine.glb, assets/free/warlike/originals-kit2/legacy/defense-tower.glb, assets/free/warlike/originals-kit2/legacy/wall-segment.glb, assets/free/warlike/originals-kit2/legacy/wall-gate.glb, assets/free/warlike/originals-kit2/legacy/rally-flag.glb, assets/free/warlike/originals-kit2/legacy/tank.glb, assets/free/warlike/originals-kit2/legacy/harvester-truck.glb, assets/free/warlike/originals-kit2/legacy/apc.glb, assets/free/warlike/originals-kit2/legacy/artillery-gun.glb, assets/free/warlike/originals-kit2/legacy/scout-jeep.glb, assets/free/warlike/originals-kit2/legacy/helicopter.glb, assets/free/warlike/originals-kit2/legacy/motorbike.glb, assets/free/warlike/originals-kit2/legacy/sports-car.glb, assets/free/warlike/originals-kit2/legacy/farm-tractor.glb, assets/free/warlike/originals-kit2/legacy/city-bus.glb, assets/free/warlike/originals-kit2/legacy/delivery-van.glb, assets/free/warlike/originals-kit2/legacy/forklift.glb, assets/free/warlike/originals-kit2/legacy/quad-bike.glb, assets/free/warlike/originals-kit2/legacy/rusty-pickup.glb, assets/free/warlike/originals-kit2/legacy/rowboat.glb, assets/free/warlike/originals-kit2/legacy/survival-raft.glb, assets/free/warlike/originals-kit2/legacy/sandbag-wall.glb, assets/free/warlike/originals-kit2/legacy/concrete-barrier.glb, assets/free/warlike/originals-kit2/legacy/watchtower.glb, assets/free/warlike/originals-kit2/legacy/ammo-box.glb, assets/free/warlike/originals-kit2/legacy/barbed-wire-fence.glb, assets/free/warlike/originals-kit2/legacy/field-bunker.glb, assets/free/warlike/originals-kit2/legacy/flag-pole.glb, assets/free/warlike/originals-kit2/legacy/fuel-drum.glb, assets/free/warlike/originals-kit2/legacy/radio-antenna.glb, assets/free/warlike/originals-kit2/legacy/town-house.glb, assets/free/warlike/originals-kit2/legacy/street-lamp.glb, assets/free/warlike/originals-kit2/legacy/park-bench.glb, assets/free/warlike/originals-kit2/legacy/trash-bin.glb, assets/free/warlike/originals-kit2/legacy/fire-hydrant.glb, assets/free/warlike/originals-kit2/legacy/bus-stop.glb, assets/free/warlike/originals-kit2/legacy/compact-car.glb, assets/free/warlike/originals-kit2/legacy/military-truck.glb, assets/free/warlike/originals-kit2/legacy/patrol-4x4.glb, assets/free/warlike/originals-kit2/legacy/rocket-launcher.glb, assets/free/warlike/originals-kit2/legacy/fuel-tanker.glb, assets/free/warlike/originals-kit2/legacy/armored-car.glb, assets/free/warlike/originals-kit2/legacy/attack-helicopter.glb, assets/free/warlike/originals-kit2/legacy/fighter-jet.glb, assets/free/warlike/originals-kit2/legacy/patrol-boat.glb, assets/free/warlike/originals-kit2/legacy/taxi.glb, assets/free/warlike/originals-kit2/legacy/police-car.glb, assets/free/warlike/originals-kit2/legacy/ambulance.glb, assets/free/warlike/originals-kit2/legacy/fire-truck.glb, assets/free/warlike/originals-kit2/legacy/suv.glb, assets/free/warlike/originals-kit2/legacy/box-truck.glb, assets/free/warlike/originals-kit2/legacy/garbage-truck.glb, assets/free/warlike/originals-kit2/legacy/bicycle.glb, assets/free/warlike/originals-kit2/legacy/scooter.glb, assets/free/warlike/originals-kit2/legacy/excavator.glb, assets/free/warlike/originals-kit2/legacy/cement-mixer.glb, assets/free/warlike/originals-kit2/legacy/speedboat.glb, assets/free/warlike/originals-kit2/legacy/stone-wall.glb, assets/free/warlike/originals-kit2/legacy/castle-tower.glb, assets/free/warlike/originals-kit2/legacy/stone-well.glb, assets/free/warlike/originals-kit2/legacy/wooden-cart.glb, assets/free/warlike/originals-kit2/legacy/barrel.glb, assets/free/warlike/originals-kit2/legacy/market-stall.glb, assets/free/warlike/originals-kit2/legacy/torch-post.glb, assets/free/warlike/originals-kit2/legacy/cottage.glb, js/assets/warlike-original-models.js — lancer node scripts/assets/build-warlike-originals.mjs
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:1010:11)
+      at execFileSync (node:child_process:1046:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/fba97f719757/terr-main-check/tests/warlike-originals-kit2.test.mjs:20:2)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 4b 69 74 20 32 20 70 c3 a9 72 69 6d c3 a9 20 3a 20 61 73 73 65 74 73 2f 66 72 65 65 2f 77 61 72 6c 69 6b 65 2f 6f 72 69 67 69 6e 61 6c 73 2d 6b 69 74 ... 6708 more bytes> ],
+    pid: 64,
+    stdout: <Buffer >,
+    stderr: <Buffer 4b 69 74 20 32 20 70 c3 a9 72 69 6d c3 a9 20 3a 20 61 73 73 65 74 73 2f 66 72 65 65 2f 77 61 72 6c 69 6b 65 2f 6f 72 69 67 69 6e 61 6c 73 2d 6b 69 74 ... 6708 more bytes>
+  }

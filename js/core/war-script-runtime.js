@@ -488,6 +488,7 @@ export class WarScriptRuntime {
    if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
    try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
+  this.markAnimatorMovers();
   this.flushPersisted(ctx);
  }
  /** Unity's OnMouse… messages (mouse-events.js) to the scripts of the object, before Update. */
@@ -560,7 +561,16 @@ export class WarScriptRuntime {
    try{this.invoke(entry,method,false,args)}finally{delete entry.component.runtime.physicsContact}
   }
  }
- late(){this.disposeDetached(this.context);for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
- stop(){this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
+ late(){this.disposeDetached(this.context);
+  // OnAnimatorMove, as in Unity: after the animation step (root motion computed), every script's before any LateUpdate.
+  for(const entry of this.instances.values())if(entry.lifecycle&&entry.attached()&&entry.lifecycle.active&&entry.entity?.animatorGraph&&entry.program?.methods&&Object.hasOwn(entry.program.methods,'OnAnimatorMove'))this.phase(entry,'OnAnimatorMove');
+  for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
+ /** Tells the engine which objects have an active script with OnAnimatorMove: their root motion is left to it. */
+ markAnimatorMovers(){
+  const movers=new Set();for(const entry of this.instances.values())if(entry.lifecycle?.active&&entry.entity?.animatorGraph&&entry.program?.methods&&Object.hasOwn(entry.program.methods,'OnAnimatorMove'))movers.add(entry.entity);
+  for(const o of this.animatorMovers||[])if(!movers.has(o))animatorApi.setAnimatorMoveHandler(o,'warscript',false);
+  for(const o of movers)animatorApi.setAnimatorMoveHandler(o,'warscript',true);this.animatorMovers=movers;
+ }
+ stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();

@@ -1,4 +1,5 @@
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
+import {syncTransformHierarchy3d,syncTransformHierarchy2d,keepTransformPoses2d,resetTransformHierarchy} from './transform-hierarchy.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
 import {tickPrefabRuntime,purgeDestroyedCopies,resetPrefabRuntime} from './script-api-prefab.js';
 import {queueSignalEvent,resetScriptEvents} from './script-api-events.js';
@@ -48,7 +49,7 @@ export function startRuntimeSession(){
  stopRuntimeSession();Object.assign(runtimeSession,{backend:gameProject.runtimeBackend||'web',phase:'ready',error:'',frame:0});
  initializeWebComponents(state.entities,sequenceRuntime.globals);announce();
 }
-export function stopRuntimeSession(){
+export function stopRuntimeSession(){resetTransformHierarchy();
  const stopNative=runtimeSession.backend==='native'&&nativeCanStop&&revision!==null,stoppedRevision=revision;
  // Invalidate pending responses before any script OnDestroy/cleanup can throw.
  runtimeSession.generation++;runtimeSession.phase='stopped';runtimeSession.busy=false;
@@ -116,7 +117,11 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
    emitSequenceSignal('physics3d:'+event.kind+':'+event.stage+':'+event.ownerId,event.otherId);
   }
  }
- if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
+ if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));
+  // Children back on their parents after everything that moved this frame (scripts, physics, animation, root motion), before LateUpdate and whether a frame is drawn or not.
+  profileScope('hierarchy',()=>{try{if(workspace.mode==='3d')syncTransformHierarchy3d(state.entities,{playing:true});else syncTransformHierarchy2d(state.entities)}catch(error){console.warn('[WarLike] Hiérarchie',error)}});
+  profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();
+  if(workspace.mode!=='3d')keepTransformPoses2d(state.entities);}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
  // Time.timeScale slows or freezes the whole game (scripts, physics, animation), as in Unity.

@@ -1,3 +1,4 @@
+import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
 import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../assets/warlike-collection-index.js';
 import {slimeQuestScripts} from '../../script-editor/slime-quest-scripts.js';
@@ -180,7 +181,8 @@ export function initVisualAssetPacks(){
    else if(pack.type==='prefab'&&!asset.previewModelId)preview.append(element('span','free-file-icon','◇'));
    else if(pack.type==='audio')preview.append(element('span','free-audio-symbol','▶'));
    else{const image=element('img');image.alt=asset.name;image.loading='lazy';image.draggable=false;
-    if(asset.shape==='glb'){image.dataset.glbId=asset.previewModelId||asset.id;image.alt='Chargement de '+asset.name;image.className='free-model-image'}else image.src=asset.spriteUrl||(pack.type==='3d'?url3d(asset.id):urlFor(asset.id));
+    if(asset.shape==='glb'){image.dataset.glbId=asset.previewModelId||asset.id;image.alt='Chargement de '+asset.name;image.className='free-model-image'}else if(!asset.tileAtlas2d)image.src=asset.spriteUrl||(pack.type==='3d'?url3d(asset.id):urlFor(asset.id));
+    if(asset.tileAtlas2d&&asset.thumbnailUrl)setThumbnailSrc(image,asset.thumbnailUrl);
     if(pack.type==='animation'){image.dataset.glbId=universal().id;image.className='free-model-image';image.alt='Mannequin Universal Animation Library'}
     if(asset.pixelArt)image.classList.add('pixel-art');preview.append(image);
    }

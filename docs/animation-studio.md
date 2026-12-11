@@ -91,6 +91,8 @@ Les trois langages de script du runtime Web passent par un seul répartiteur (`j
 | `GetApplyRootMotion()`, `SetApplyRootMotion(b)` | `applyRootMotion` | Active le root motion de l’Animation Rig ; refusé si aucun os racine n’est réglé. |
 | `Update(secondes)` | `Update(float)` | Avance l’Animator tout de suite (0 à 1 s), même coupé, avec ses événements ; utile pour un Animator piloté à la main. |
 
+**Une seule progression par image.** L’étape automatique de la boucle de jeu et `Animator.Update(dt)` partagent le même budget : appelé dans `Update`, `Update(dt)` remplace l’étape de l’image ; appelé dans `LateUpdate` (après l’étape), il n’ajoute que le temps au-delà de celui déjà écoulé, soit max(étape, dt) pour l’image. Un Animator coupé n’avance que par `Update(dt)` et garde alors sa dernière pose, comme dans Unity. Le root motion suit tout le temps réellement avancé depuis sa dernière application (étapes et `Update` compris) : jamais appliqué deux fois, jamais perdu entre deux pas. Les événements sont émis une fois par passage. Même règle en C#, WarScript et JavaScript (en JavaScript isolé, les commandes d’`Update` sont appliquées avant l’étape d’animation, celles de `LateUpdate` après).
+
 `cullingMode` n’existe pas : le moteur n’a pas encore l’information de visibilité par caméra dans la boucle d’animation.
 | `Rebind()` | idem | Repart de l’état d’entrée, paramètres par défaut. |
 

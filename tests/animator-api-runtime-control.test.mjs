@@ -61,3 +61,56 @@ test('Animator.Update(dt) steps the Animator now and sends its events where a no
  assert.deepEqual(events,['animation:idle:exit','animation:run:enter'],'events reach the Play loop sink');
  assert.throws(()=>api.callAnimator(o,'Update',[5]),/0 à 1 seconde/);
 });
+
+// ---- Animator.Update(dt) during normal frames: one progression, one root motion, events once ------------------------
+import {defaultAnimationRig,recordBoneKey,cacheAnimationGeometry,resetSkeletalRuntime} from '../js/core/skeletal-animation.js';
+const bone=(name,t=[0,0,0])=>({name,translation:t,rotation:[0,0,0,1],scale:[1,1,1],children:[]});
+function walker(){
+ // Root bone moves 1 unit (64 px) along X per second of animation; the clip carries an event at 0.5.
+ const clip={name:'Advance',duration:1,loop:true,channels:[]};recordBoneKey(clip,'root','translation',0,[0,0,0]);recordBoneKey(clip,'root','translation',1,[1,0,0]);
+ cacheAnimationGeometry('update-rig',{rig:{nodes:[bone('root'),bone('mid',[1,0,0])],parents:[-1,0],skins:[],animations:[]},normalizationScale:1,normalizationCenter:[0,0,0],normalizedSize:[1,1,1]});
+ return {id:7,type:'mesh3d',assetId:'update-rig',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,
+  animationRig:{...defaultAnimationRig(),clips:[clip],rootMotion:{enabled:true,bone:'root',axes:['x'],collision:false}},
+  animatorGraph:{enabled:true,entry:'walk',parameters:[],transitions:[],states:[{id:'walk',name:'Walk',clip:'Advance',duration:1,loop:true,events:[{time:.5,type:'signal',value:'step'}]}]}};
+}
+/** One Play frame: script Update, the loop's animation step, then LateUpdate. */
+function playFrame(o,dt,{update,late}={},events=[]){
+ advanceGameTime(dt);update?.();
+ stepEntityAnimations([o],dt,{onEvent:e=>events.push(e.value)});late?.();return events;
+}
+const fresh=()=>{resetAnimators();resetSkeletalRuntime();resetGameTime();return walker()};
+
+test('normal frames: root motion = animation time advanced (reference)',()=>{
+ const o=fresh();for(let i=0;i<10;i++)playFrame(o,.05);
+ assert.ok(Math.abs(o.x-.5*64)<1e-6,'0.5 s → 32 px: '+o.x);
+});
+
+test('Update(dt) in script Update on an active Animator replaces the frame step: no double progression, no double root motion',()=>{
+ const o=fresh(),events=[];
+ for(let i=0;i<10;i++)playFrame(o,.05,{update:()=>api.callAnimator(o,'Update',[.1])},events);
+ assert.ok(Math.abs(o.x-1*64)<1e-6,'10 × 0.1 s = 1 s → 64 px (not 1.5 s): '+o.x);
+ assert.equal(events.filter(e=>e==='step').length,1,'the event at 0.5 s fires once');
+});
+
+test('Update(dt) in LateUpdate after the frame step only adds the time beyond it; root motion applied once next frame',()=>{
+ const o=fresh(),events=[];
+ for(let i=0;i<10;i++)playFrame(o,.05,{late:()=>api.callAnimator(o,'Update',[.1])},events);
+ playFrame(o,0);// lets the last LateUpdate progression reach the root motion
+ assert.ok(Math.abs(o.x-1*64)<1e-6,'each frame advances max(0.05, 0.1) = 0.1 s → 64 px: '+o.x);
+ assert.equal(events.filter(e=>e==='step').length,1);
+});
+
+test('disabled Animator driven by Update(dt) in large steps: root motion of every slice is applied, once',()=>{
+ const o=fresh(),events=[];o.animatorGraph.enabled=false;
+ playFrame(o,.05);// the loop does not step a disabled Animator
+ assert.equal(o.x,0);
+ for(let i=0;i<3;i++)playFrame(o,.05,{update:()=>api.callAnimator(o,'Update',[.35])},events);
+ assert.ok(Math.abs(o.x-1.05*64)<1e-6,'3 × 0.35 s (4 slices each) → 67.2 px: '+o.x);
+ assert.equal(events.filter(e=>e==='step').length,1);
+});
+
+test('Update(0) evaluates without advancing and does not skip the frame step',()=>{
+ const o=fresh();
+ for(let i=0;i<10;i++)playFrame(o,.05,{update:()=>api.callAnimator(o,'Update',[0])});
+ assert.ok(Math.abs(o.x-.5*64)<1e-6,'same as normal frames: '+o.x);
+});

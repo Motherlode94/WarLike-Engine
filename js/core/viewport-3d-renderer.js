@@ -1,4 +1,5 @@
 // @ts-check
+import {animatorDrivesPose} from './animator-api.js';
 import {hasObjectMesh3d} from './object-visual.js';
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
@@ -1164,7 +1165,7 @@ view3d.lastViewport={width:w,height:h};
      let posed=null,socketPose=null;const rig=cached.geometry.rig;if(rig)cacheAnimationGeometry(id,cached.geometry);
      const sampleForSockets=(...args)=>{socketPose=sampleEntityRigPose(...args);return socketPose};
      if(rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
-      if(o.animatorGraph&&o.animatorGraph.enabled!==false&&o._animatorFrame){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers})}else{
+      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers})}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
       const clip=animationClipForState(rig.animations,desired,o.animationMap||{},animationStates.get(o),{automatic:o.animationAuto!==false});
@@ -1184,7 +1185,7 @@ view3d.lastViewport={width:w,height:h};
       const rest=editorRestPoseOptions(o,rig);
       if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
      }else if(animationStates.get(o)?.rest)animationStates.delete(o);
-     if(rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&(!o.animatorGraph||o.animatorGraph.enabled===false))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
+     if(rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);

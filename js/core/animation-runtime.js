@@ -2,7 +2,7 @@ import {stepSkeletalAnimation,resetSkeletalRuntime} from './skeletal-animation.j
 import {stepAnimator,resetAnimators} from './animator-graph.js';
 import {stepAnimationClip,resetAnimationClips} from './animation-clips.js';
 import {controllerMode2d} from './physics-2d.js';
-import {animatorRuntimeHooks,animatorKeepsStateOnDisable,animatorUpdateMode,rebindAnimator} from './animator-api.js';
+import {animatorRuntimeHooks,animatorKeepsStateOnDisable,animatorUpdateMode,rebindAnimator,animatorAutoStep} from './animator-api.js';
 import {gameTime} from './game-time.js';
 export function resetAnimationRuntime(){resetAnimators();resetAnimationClips();resetSkeletalRuntime()}
 const animatorWasOn=new WeakMap();
@@ -17,8 +17,11 @@ export function stepEntityAnimations(entities,dt,{mode='3d',preview=false,visual
    if(!preview)animatorWasOn.set(owner,owner.animatorGraph.enabled!==false);
    // UnscaledTime: the Animator follows real time, so it keeps moving while Time.timeScale pauses the game.
    const step=!preview&&animatorUpdateMode(owner)==='UnscaledTime'?gameTime.unscaledDelta:dt;
-   stepAnimator(owner,step,{mode,preview,parameters:mode==='2d'&&controllerMode2d(owner,entities)==='topDown'?{grounded:true}:{},onEvent});
+   const options={mode,preview,parameters:mode==='2d'&&controllerMode2d(owner,entities)==='topDown'?{grounded:true}:{},onEvent};
+   if(preview)stepAnimator(owner,step,options);else animatorAutoStep(owner,step,options);
   }
   if(!preview&&!visualOnly)stepSkeletalAnimation(owner,dt,{entities,mode});
+  // Time not used by a root motion (2D, no rig, root motion off) is not kept for later: no jump when it is switched on.
+  if(!preview&&owner._animatorRootPending)owner._animatorRootPending=0;
  }
 }

@@ -12,6 +12,7 @@
 // Generic engine tool: no gameplay here (WL-ENGINE-001).
 import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,animatorBlendSamples,setAnimatorSpeed,stepAnimator} from './animator-graph.js';
 import {machineAncestors} from './animator-advanced.js';
+import {gameTime} from './game-time.js';
 
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BASE_LAYER='Base Layer';
@@ -230,6 +231,45 @@ export function setAnimatorRootMotion(owner,on){
  if(on===true&&!root.bone)return false;root.enabled=on===true;return true;
 }
 
+// ---- One progression per frame ---------------------------------------------------------------------------------------
+/**
+ * Per frame, an Animator advances once. The Play loop's automatic step and Animator.Update(dt) share one budget:
+ *  - Update(dt) before the automatic step (script Update) replaces it: the frame advances by dt;
+ *  - Update(dt) after it (LateUpdate) only adds what goes beyond the time already advanced: the frame advances by
+ *    max(automatic step, dt) — time cannot go back, and nothing is counted twice;
+ *  - a disabled Animator is not stepped by the loop: Update(dt) is its only progression (the Unity pattern).
+ * Every step adds the animation time it advanced to owner._animatorRootPending, which the root motion consumes in one
+ * go: root motion follows the time really advanced, never twice, never lost between steps.
+ */
+/**
+ * Does the Animator drive the model's pose (and its root motion)? When enabled, or when a disabled Animator has been
+ * driven by hand with Update(dt): it then keeps showing its last evaluation, as in Unity. A disabled Animator never
+ * updated by hand leaves the pose to the rig's own clip, as before.
+ * @param {any} owner
+ */
+export const animatorDrivesPose=owner=>!!owner?.animatorGraph&&!!owner._animatorFrame&&(owner.animatorGraph.enabled!==false||owner._animatorDrivenByHand===true);
+const frameUse=new WeakMap();
+function useOf(owner){let u=frameUse.get(owner);if(!u||u.frame!==gameTime.frame){u={frame:gameTime.frame,auto:0,manual:false};frameUse.set(owner,u)}return u}
+function stepCounted(owner,dt,options){
+ const result=stepAnimator(owner,dt,options);
+ if(result&&owner._animatorFrame)owner._animatorRootPending=(Number(owner._animatorRootPending)||0)+(Number(owner._animatorFrame.delta)||0);
+ return result;
+}
+/** The Play loop's step of an Animator (animation-runtime.js): skipped when Update(dt) already advanced it this frame. */
+export function animatorAutoStep(owner,dt,options){
+ const u=useOf(owner);if(u.manual)return null;
+ const result=stepCounted(owner,dt,options);if(result)u.auto+=dt;return result;
+}
+function manualUpdate(owner,dt){
+ const g=owner.animatorGraph,off=g.enabled===false,u=useOf(owner);let apply=dt;
+ if(!off&&u.auto>0){apply=Math.max(0,dt-u.auto);u.auto=Math.max(0,u.auto-dt)}
+ if(dt>0)u.manual=true;
+ // As in Unity, Update evaluates even a disabled Animator (driven by hand); steps of at most 0.1 s, the engine's frame bound.
+ if(off){g.enabled=true;owner._animatorDrivenByHand=true}
+ try{let left=apply;do{const step=Math.min(.1,left);stepCounted(owner,step,{mode:animatorRuntimeHooks.mode,onEvent:animatorRuntimeHooks.onEvent});left-=step}while(left>1e-9)}
+ finally{if(off)g.enabled=false}
+}
+
 /** Animator.Rebind: the state machine starts again from its entry state, parameters back to their defaults. */
 export function rebindAnimator(owner){
  if(!owner?.animatorGraph)return false;
@@ -337,11 +377,7 @@ export function callAnimator(owner,method,args=[]){
   case 'SetKeepStateOnDisable':if(typeof args[0]!=='boolean')throw Error('Animator.keepAnimatorStateOnDisable attend un booléen.');owner.animatorGraph.keepAnimatorStateOnDisable=args[0];return null;
   case 'Update':{
    if(args.length!==1||!Number.isFinite(args[0])||args[0]<0||args[0]>1)throw Error('Animator.Update attend une durée de 0 à 1 seconde.');
-   // As in Unity, Update evaluates even a disabled Animator (driven by hand); steps of at most 0.1 s, the engine's frame bound.
-   const g=owner.animatorGraph,off=g.enabled===false;if(off)g.enabled=true;
-   try{let left=args[0];do{const step=Math.min(.1,left);stepAnimator(owner,step,{mode:animatorRuntimeHooks.mode,onEvent:animatorRuntimeHooks.onEvent});left-=step}while(left>1e-9)}
-   finally{if(off)g.enabled=false}
-   return null;
+   manualUpdate(owner,args[0]);return null;
   }
   case 'GetSpeed':return n(owner.animatorGraph.speed,1);
   case 'SetSpeed':if(args.length!==1||!setAnimatorSpeed(owner,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;

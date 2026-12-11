@@ -7,6 +7,7 @@
 // Editor tool only: never saved in the project, never active in a built game, off by default.
 import {state} from './state.js';
 import {playView,camera2dViews} from './play-view.js';
+import {setPointerSceneOnly} from './pointer-state.js';
 
 export const GAME_VIEW_ASPECTS=Object.freeze({free:null,'16:9':16/9,'16:10':16/10,'4:3':4/3,'21:9':21/9});
 
@@ -19,6 +20,8 @@ export const detachedGameView={enabled:false,canvas:null,pass:null,lastSource:nu
 
 /** True while both views are drawn: the Game view is open and this is the editor (Edit, Play or Pause). */
 export const detachedGameViewActive=()=>detachedGameView.enabled&&!!detachedGameView.canvas&&globalThis.__WARLIKE_BUILD__!==true;
+// The editor's canvases show the Scene while the Game view feeds the game: their clicks never reach the scripts.
+setPointerSceneOnly(detachedGameViewActive);
 /** The pass being drawn is the Game view's. */
 export const drawingGameView=()=>detachedGameView.pass==='game';
 /** Gizmos asked for in the Game view (selection outlines and editor markers), during its pass only. */

@@ -19,14 +19,14 @@ const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v
 const clamp=(/** @type {number} */v,/** @type {number} */a,/** @type {number} */b)=>Math.min(b,Math.max(a,v));
 export const defaultNavMeshAgent=()=>({enabled:true,travelMode:'land',swimSpeed:2,waterDraft:.3,speed:3.5,angularSpeed:120,acceleration:8,stoppingDistance:0,autoBraking:true,radius:.5,height:2,baseOffset:0,updateRotation:true});
 export const navMeshAgentLabels=Object.freeze({enabled:'Actif',travelMode:'Milieu de déplacement',swimSpeed:'Vitesse de nage (m/s)',waterDraft:'Tirant d’eau (m)',speed:'Speed (m/s)',angularSpeed:'Angular Speed (°/s)',acceleration:'Acceleration (m/s²)',stoppingDistance:'Stopping Distance (m)',autoBraking:'Auto Braking',radius:'Radius (m)',height:'Height (m)',baseOffset:'Base Offset (m)',updateRotation:'Update Rotation · tourner vers la marche'});
-/** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean}} AgentState */
+/** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean,facing?:number|null}} AgentState */
 /** @type {WeakMap<object,AgentState>} */
 const states=new WeakMap();
 /** @type {WeakMap<object,number>} */
 const retryDelay=new WeakMap();
 const on=(/** @type {any} */o)=>!!o?.navMeshAgent&&o.navMeshAgent.enabled!==false&&o.enabled!==false&&!o._sequenceDestroyed;
 /** @param {any} o @returns {AgentState} */
-export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false};states.set(o,s)}return s}
+export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false,facing:null};states.set(o,s)}return s}
 /** The agent's point on the ground plane, in scene pixels: centre in 3D (x, depth), pivot in 2D (x, y). */
 /** @param {any} o @param {string} mode */
 export function agentPoint(o,mode){return mode==='3d'?{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.depth3d,n(o.h,32))/2}:spritePivot2d(o)}
@@ -143,12 +143,12 @@ export function navMediumSegment(query,terrains,a,b,radius,slope,c){
 }
 
 /** Dynamic obstacle footprints, in scene pixels; ignore vertically separated bodies.
- * @param {any[]} entities @param {any} agent @param {string} mode
+ * @param {any[]} entities @param {any} agent @param {string} mode @param {Set<any>|null} [ignore] bodies left out
  */
-export function navDynamicObstacles(entities,agent,mode){
+export function navDynamicObstacles(entities,agent,mode,ignore=null){
  const rects=[];
  for(const o of entities){
-  if(o===agent||!activeBody3d(o))continue;
+  if(o===agent||ignore?.has(o)||!activeBody3d(o))continue;
   const moving=on(o)||(mode==='3d'?o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic:o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic');
   if(!moving)continue;
   if(mode==='3d'){
@@ -203,10 +203,11 @@ export function navObstacles(entities,agent,mode){
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
-export function calculateAgentPath(entities,o,target,mode){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
- const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
+ const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -230,10 +231,10 @@ export function calculateAgentPath(entities,o,target,mode){
  for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
  return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
 }
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
-export function setAgentDestination(entities,o,target,mode){
- const result=calculateAgentPath(entities,o,target,mode),s=agentState(o);
- s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;return result.success;
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
+export function setAgentDestination(entities,o,target,mode,options={}){
+ const result=calculateAgentPath(entities,o,target,mode,options),s=agentState(o);
+ s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;return result.success;
 }
 /** Remaining distance along the path, in metres. */
 /** @param {any} o @param {string} mode */
@@ -255,7 +256,8 @@ export function updateNavMeshAgents(entities,dt,mode){
   const swim=mode==='3d'&&navTravelMode(c)!=='land'&&navSwimSurface(water,surfaces,p,c)!==null;
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
-  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
+  // Automatic retries keep the order's arrival facing (a new order from a script clears it).
+  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
   // Corners reached this frame are passed.
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5))s.path.shift();
   const remaining=remainingDistance(o,mode)*PX;
@@ -269,10 +271,16 @@ export function updateNavMeshAgents(entities,dt,mode){
   // Acceleration towards the wanted velocity.
   const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
   if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
-  if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
-  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX)){
+  if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;
+   // Arrival facing (applyGroupPlan {face:true}): once stopped at the destination, turn to it at Angular Speed.
+   // It stays the order's facing until the next order: an agent nudged after it turned turns back.
+   if(s.facing!=null&&!s.path.length&&mode==='3d'&&c.updateRotation!==false){const current=n(o.rotation),d=((s.facing-current)%360+540)%360-180,turn=Math.max(0,n(c.angularSpeed,120))*frame;o.rotation=Math.abs(d)<=turn?s.facing:current+Math.sign(d)*turn}
+   continue}
+  // Same clearance as the path planner (padding .8 × radius, calculateAgentPath): a stricter check here stopped an
+  // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
+  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
-   if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
+   if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
   }
   if(mode==='3d'){
@@ -312,28 +320,122 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  }
  return slots;
 }
-/** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
- * All agents retain their individual travel profile, obstacle handling and terrain costs.
- * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode @param {{shape?:string,spacing?:number}} options
+/** The ground, water and terrains a group check reads (built once per plan or confirmation). @param {any[]} entities @param {string} mode */
+function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null}}
+/** Where an agent would stand at a point (metres): ground, water it swims on or ice it walks on, + Base Offset.
+ * null on flat scenes without a heightfield: navigation keeps the agent's own height there.
+ * @param {ReturnType<typeof placeEnvironment>} env @param {any} o @param {{x:number,y:number}} q */
+function surfaceAt(env,o,q){
+ if(!env.three||!o)return null;const c=o.navMeshAgent,sample=env.environment?.sample({x:q.x/PX,z:q.y/PX}),ground=sample?.height??null,wet=env.water?.at(q.x/PX,q.y/PX);
+ const swim=navTravelMode(c)!=='land'?navSwimSurface(env.water,env.terrains,q,c):null,surface=swim??(wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground);
+ return surface===null||!Number.isFinite(surface)?null:surface+n(c.baseOffset);
+}
+/**
+ * The single check of a place for an agent (FP.01 plan, FP.04 confirmation, FP.01a planFuturePositions):
+ * 'occupied' — the arrival point, with the agent's full radius, overlaps an obstacle or a body outside `together`
+ * (its group); 'surface' — wrong medium or a slope over its Slope Limit; 'unreachable' — no finite path really
+ * ending there. Nothing is written. @param {any[]} entities @param {any} o @param {{x:number,y:number}} slot @param {string} mode
+ * @param {{together?:Set<any>|null,env?:ReturnType<typeof placeEnvironment>}} [options]
+ * @returns {{ok:true,route:{success:boolean,points:{x:number,y:number}[],length:number},elevation:number|null}|{ok:false,reason:'occupied'|'surface'|'unreachable'}}
  */
-export function setGroupDestination(entities,members,center,mode,options={}){
- const group=[...new Set(members)].filter(o=>entities.includes(o)&&on(o)).slice(0,128);
- if(!group.length||!Number.isFinite(center.x)||!Number.isFinite(center.y))return [];
+export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnvironment(entities,mode)}={}){
+ const c=o.navMeshAgent||defaultNavMeshAgent(),p=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX,slope=n(o.characterController?.slopeLimit,45);
+ // The pathfinder recovers from blocked start and goal cells: the arrival point itself is checked with the agent's
+ // full radius, so nobody is sent into a wall or onto another body.
+ const blockers=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,together)];
+ if(blockers.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius))return {ok:false,reason:'occupied'};
+ // Ground it can stand on: its travel medium (land / water) and, out of water, a slope under its Slope Limit.
+ if(env.three){
+  const sample=env.environment?.sample({x:slot.x/PX,z:slot.y/PX}),wet=env.water?.at(slot.x/PX,slot.y/PX),swim=navTravelMode(c)!=='land'?navSwimSurface(env.water,env.terrains,slot,c):null;
+  if(!navMediumSegment(env.water,env.terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope))return {ok:false,reason:'surface'};
+ }
+ // A path that really ends at the place (finite, last point on it).
+ const r=calculateAgentPath(entities,o,slot,mode,{ignore:together}),last=r.points.at(-1)??p;
+ if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
+ return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
+}
+/**
+ * FP.01 — Formation Preview: where a group order would send each member, without giving it. Same assignment as
+ * setGroupDestination (distinct reachable slots, nearest first, up to eight attempts per agent, each agent's own
+ * travel profile, obstacles and terrain costs): only nothing is written to the agents. Coordinates are scene pixels.
+ * options.forward: the formation's facing (e.g. from a drag); default: from the group's centroid towards the centre.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode
+ * @param {{shape?:string,spacing?:number,forward?:{x:number,y:number},maxAttempts?:number}} [options]
+ * Each member also has its slot (for a refused member: a slot left free, where it would have stood), its elevation
+ * there (metres: ground, water or ice + Base Offset; null on flat scenes, where navigation keeps the agent's height),
+ * the attempts made (slot and reason: 'occupied' — the arrival point, with the agent's full radius, overlaps an
+ * obstacle or a body outside the group; 'surface' — wrong medium or a slope over its Slope Limit; 'unreachable' — no
+ * path really ending there) and, when refused, why ('no-valid-slot' / 'no-free-slot'). The plan has a facing
+ * (degrees, the NavMeshAgent's yaw convention) and the members left out (excluded, by id). After FP.01a (#733).
+ * @returns {{center:{x:number,y:number},forward:{x:number,y:number},facing:number,shape:string,spacing:number,excluded:any[],slots:{x:number,y:number}[],members:{id:any,accepted:boolean,destination:{x:number,y:number}|null,slot:{x:number,y:number}|null,slotIndex:number|null,elevation:number|null,start:{x:number,y:number},path:{x:number,y:number}[],length:number,attempts:{slotIndex:number,reason:'occupied'|'surface'|'unreachable'}[],reason:null|'no-valid-slot'|'no-free-slot'}[]}}
+ */
+export function planGroupDestination(entities,members,center,mode,options={}){
+ const shape=['grid','line','column','wedge'].includes(String(options.shape))?String(options.shape):'grid';
+ const unique=[...new Set(members)],scene=new Set(entities);
+ const group=unique.filter(o=>scene.has(o)&&on(o)).slice(0,128),together=new Set(group);
+ // Members left out (not in the scene, no active NavMeshAgent, beyond 128), by id.
+ const excluded=unique.filter(o=>!together.has(o)).map(o=>o?.id??null);
+ const maxAttempts=Math.max(1,Math.min(8,Math.trunc(n(options.maxAttempts,8))));
+ const empty={center:{x:n(center?.x),y:n(center?.y)},forward:{x:0,y:1},facing:0,shape,spacing:0,excluded,slots:[],members:[]};
+ if(!group.length||!Number.isFinite(center?.x)||!Number.isFinite(center?.y))return empty;
  const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
  const clearance=Math.max(...group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX));
- const slots=formationSlots(group.length,center,{x:center.x-origin.x,y:center.y-origin.y},options.shape,Math.max(clearance*2+16,n(options.spacing,96)));
- const free=new Set(slots),results=[];
+ const spacing=Math.max(clearance*2+16,n(options.spacing,96));
+ const wanted=options.forward&&Number.isFinite(options.forward.x)&&Number.isFinite(options.forward.y)&&Math.hypot(options.forward.x,options.forward.y)>1e-6?options.forward:{x:center.x-origin.x,y:center.y-origin.y};
+ const l=Math.hypot(wanted.x,wanted.y),forward=l>1e-6?{x:wanted.x/l,y:wanted.y/l}:{x:0,y:1};
+ const slots=formationSlots(group.length,center,wanted,shape,spacing);
+ if(slots.some(q=>!Number.isFinite(q.x)||!Number.isFinite(q.y)))return empty;
+ const env=placeEnvironment(entities,mode),free=new Set(slots),planned=[];
  for(const o of group){
   const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
-  const state=agentState(o),snapshot={...state};
-  let assigned=null;
-  for(const slot of ordered.slice(0,8)){
-   if(setAgentDestination(entities,o,slot,mode)){assigned=slot;free.delete(slot);state.stopped=false;break}
+  /** @type {{slotIndex:number,reason:'occupied'|'surface'|'unreachable'}[]} */const attempts=[];
+  let assigned=null,route=null,elevation=null;
+  for(const slot of ordered.slice(0,maxAttempts)){
+   const check=checkGroupPlace(entities,o,slot,mode,{together,env});
+   if('reason' in check){attempts.push({slotIndex:slots.indexOf(slot),reason:check.reason});continue}
+   assigned=slot;route=check.route;elevation=check.elevation;free.delete(slot);break;
   }
-  if(!assigned)Object.assign(state,snapshot);
-  results.push({id:o.id,accepted:assigned!==null,destination:assigned});
+  planned.push({id:o.id,accepted:assigned!==null,destination:assigned?{x:assigned.x,y:assigned.y}:null,slot:assigned?{x:assigned.x,y:assigned.y}:null,slotIndex:assigned?slots.indexOf(assigned):null,
+   elevation,start:{x:p.x,y:p.y},path:route?route.points.map(q=>({x:q.x,y:q.y})):[],length:route?route.length:0,attempts,
+   reason:/** @type {null|'no-valid-slot'|'no-free-slot'} */(assigned?null:attempts.length?'no-valid-slot':'no-free-slot')});
  }
- return results;
+ // Refused members are shown where they would have stood: the slots nobody could take, in order, on their ground.
+ const left=[...free];for(const m of planned)if(!m.slot){const q=left.shift();if(q){m.slot={x:q.x,y:q.y};m.slotIndex=slots.indexOf(q);m.elevation=surfaceAt(env,group.find(o=>o.id===m.id),q)}}
+ return {center:{x:center.x,y:center.y},forward,facing:Math.atan2(forward.x,forward.y)*180/Math.PI,shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+}
+/** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
+ * All agents retain their individual travel profile, obstacle handling and terrain costs.
+ * The order applies the preview's plan (planGroupDestination): a preview and the order it shows always match.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode @param {{shape?:string,spacing?:number,forward?:{x:number,y:number}}} options
+ */
+export function setGroupDestination(entities,members,center,mode,options={}){
+ const plan=planGroupDestination(entities,members,center,mode,options),byId=new Map(members.map(o=>[o.id,o]));
+ for(const m of plan.members){if(!m.accepted||!m.destination)continue;const s=agentState(byId.get(m.id));s.destination={...m.destination};s.path=m.path.map(q=>({...q}));s.failed=false;s.stopped=false}
+ return plan.members.map(({id,accepted,destination})=>({id,accepted,destination}));
+}
+
+/**
+ * FP.04 / FP.05 — Gives a previewed plan as orders, exactly. The scene may have changed since the preview (a body
+ * moved in, an obstacle appeared, the terrain was edited): each place is checked again with the plan's own check
+ * (checkGroupPlace) — never moved to a nearby place. A member whose place is still valid goes to the destination it
+ * was shown at (path computed again from where it stands now); one whose place has become invalid gets no new order
+ * and keeps the order it had (nothing written), with the reason. With {face:true} a member that is sent turns to the
+ * plan's facing once it has arrived (Total War, Age of Empires IV: a formation faces where the player dragged).
+ * @param {any[]} entities @param {any[]} members @param {ReturnType<typeof planGroupDestination>} plan @param {string} mode @param {{face?:boolean}} [options]
+ * @returns {{id:any,accepted:boolean,destination:{x:number,y:number}|null,reason:null|'occupied'|'surface'|'unreachable'|'refused'|'missing'}[]}
+ */
+export function applyGroupPlan(entities,members,plan,mode,options={}){
+ const byId=new Map(members.filter(o=>entities.includes(o)&&on(o)).map(o=>[o.id,o])),together=new Set(byId.values()),env=placeEnvironment(entities,mode);
+ return plan.members.map(m=>{
+  const o=byId.get(m.id);
+  if(!m.accepted||!m.destination)return {id:m.id,accepted:false,destination:null,reason:/** @type {'refused'} */('refused')};
+  if(!o)return {id:m.id,accepted:false,destination:null,reason:/** @type {'missing'} */('missing')};
+  const check=checkGroupPlace(entities,o,m.destination,mode,{together,env});
+  if('reason' in check)return {id:m.id,accepted:false,destination:null,reason:check.reason};
+  const s=agentState(o);s.destination={x:m.destination.x,y:m.destination.y};s.path=check.route.points.map(q=>({...q}));s.failed=false;s.stopped=false;
+  s.facing=options.face&&Number.isFinite(plan.facing)?plan.facing:null;
+  return {id:m.id,accepted:true,destination:{...m.destination},reason:null};
+ });
 }
 
 /** Read-only Gaia environment snapshot. Public coordinates and distances are metres.
@@ -380,50 +482,10 @@ export function planFuturePositions(entities,members,center,mode,options={}){
  if(options.forward&&(!Number.isFinite(options.forward.x)||!Number.isFinite(options.forward.y)||!Number.isFinite(Math.hypot(options.forward.x,options.forward.y))))throw new RangeError('Invalid forward direction');
  const unique=[...new Set(members)],scene=new Set(entities),group=unique.filter(o=>scene.has(o)&&on(o));
  if(group.length>128)throw new RangeError('128 navigation members maximum');
- const excluded=unique.filter(o=>!group.includes(o)).map(o=>o?.id??null);
- const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
- const direction=options.forward??{x:center.x-origin.x,y:center.y-origin.y},length=Math.hypot(direction.x,direction.y);
- if(!Number.isFinite(length))throw new RangeError('Invalid approach direction');
- const forward=length>1e-6?{x:direction.x/length,y:direction.y/length}:{x:0,y:1};
- const radii=group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX);
- const spacing=Math.max(requested,Math.max(0,...radii)*2+16);
- const slots=formationSlots(group.length,center,forward,shape,spacing);
- if(!Number.isFinite(spacing)||slots.some(s=>!Number.isFinite(s.x)||!Number.isFinite(s.y)))throw new RangeError('Future position extent is not finite');
- const free=new Set(slots),terrains=mode==='3d'?navTerrains(entities):[],water=mode==='3d'?createWaterQuery(entities):null;
- const environment=mode==='3d'?createEnvironmentQuery(entities):null;
- const results=[];
- for(const [index,o] of group.entries()){
-  const start=agentPoint(o,mode),radius=radii[index],c=o.navMeshAgent,slope=n(o.characterController?.slopeLimit,45);
-  const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)];
-  const ordered=[...free].sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
-  const attempts=[];let destination=null,distance=null,elevation=null,slotIndex=null;
-  /** @type {ReturnType<typeof calculateAgentPath>['points']} */
-  let path=[];
-  for(const slot of ordered.slice(0,maxAttempts)){
-   const attemptIndex=slots.indexOf(slot);
-   // Pathfinders allow recovery from blocked start/goal cells. Validate the actual
-   // endpoint independently with the full navigation radius before accepting it.
-   if(obstacles.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius)){
-    attempts.push({slotIndex:attemptIndex,reason:'occupied'});continue;
-   }
-   let height=null;
-   if(mode==='3d'){
-    const sample=environment?.sample({x:slot.x/PX,z:slot.y/PX});
-    const ground=sample?.height??null,wet=water?.at(slot.x/PX,slot.y/PX),swim=navTravelMode(c)!=='land'?navSwimSurface(water,terrains,slot,c):null;
-    if(!navMediumSegment(water,terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope)){
-     attempts.push({slotIndex:attemptIndex,reason:'surface'});continue;
-    }
-    const surface=swim??(wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground);
-    // Flat legacy scenes have no heightfield; do not invent a ground elevation.
-    height=surface===null?null:surface+n(c.baseOffset);
-   }
-   const route=calculateAgentPath(entities,o,slot,mode),last=route.points.at(-1)??start;
-   if(!route.success||!Number.isFinite(route.length)||!route.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1){
-    attempts.push({slotIndex:attemptIndex,reason:'unreachable'});continue;
-   }
-   destination={...slot};path=route.points.map(p=>({...p}));distance=route.length;elevation=height;slotIndex=attemptIndex;free.delete(slot);break;
-  }
-  results.push({id:o.id,accepted:destination!==null,slotIndex,start:{...start},destination,elevation,distance,path,attempts,reason:destination!==null?null:attempts.length?'no-valid-slot':'no-free-slot'});
- }
- return {mode,shape,center:{...center},forward,headingDegrees:Math.atan2(forward.x,forward.y)*180/Math.PI,spacing,excluded,slots:slots.map(s=>({...s})),results};
+ // One solver (FP.05): the plan is planGroupDestination's, with this API's input rules and result shape kept. A zero
+ // forward is explicit here (facing +Y); planGroupDestination reads it as "from the group".
+ const f=options.forward,forward=f?(Math.hypot(f.x,f.y)>1e-6?f:{x:0,y:1}):undefined;
+ const plan=planGroupDestination(entities,members,center,mode,{shape,spacing:requested,forward,maxAttempts});
+ return {mode,shape,center:{...center},forward:plan.forward,headingDegrees:plan.facing,spacing:plan.spacing,excluded:plan.excluded,slots:plan.slots,
+  results:plan.members.map(m=>({id:m.id,accepted:m.accepted,slotIndex:m.accepted?m.slotIndex:null,start:{...m.start},destination:m.destination?{...m.destination}:null,elevation:m.accepted?m.elevation:null,distance:m.accepted?m.length:null,path:m.path.map(q=>({...q})),attempts:m.attempts.map(a=>({...a})),reason:m.reason}))};
 }

@@ -130,6 +130,9 @@ export function startGameSimulation(){
 export const pointer={x:0,y:0,down:false};
 export function bindGameInput(canvas){
  bindPointerState(canvas);bindStrategyInput(canvas);
+ // 3D: the WebGL canvas lies over the 2D one and receives the mouse — scripts read it there too (Input.mousePosition,
+ // GetMouseButton, Camera.ScreenPointToRay(Input.mousePosition) in a 3D game).
+ const canvas3d=typeof document!=='undefined'?document.getElementById('canvas3d'):null;if(canvas3d&&canvas3d!==canvas)bindPointerState(canvas3d);
  canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),c=state.camera;pointer.x=((e.clientX-rect.left)*canvas.clientWidth/rect.width-c.x)/c.zoom;pointer.y=((e.clientY-rect.top)*canvas.clientHeight/rect.height-c.y)/c.zoom});
  canvas.addEventListener('pointerdown',e=>{if(state.playing&&!scenePlayView()&&e.button===0)pointer.down=true});
  const release=()=>{pointer.down=false};globalThis.addEventListener?.('pointerup',release);globalThis.addEventListener?.('blur',release);

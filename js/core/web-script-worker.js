@@ -23,13 +23,28 @@ export function scriptWorkerMain(){
  const movesAnimator=entry=>typeof entry.module?.OnAnimatorMove==='function'||typeof entry.module?.onAnimatorMove==='function';
 const run=(entry,hook,args=[])=>{start(entry);if(entry.active){invoke(entry,hook,false,args);activation(entry)}};
  const dispose=entry=>{if(entry.destroyed)return;entry.destroyed=true;if(entry.active){entry.active=false;invoke(entry,'OnDisable',true)}if(entry.awakened)invoke(entry,'OnDestroy',true)};
+ /** Ids from objects or ids (scripts pass what FindObjectsWithTag gave them). */
+ const ids=list=>{if(!Array.isArray(list))throw Error('Liste d’objets attendue.');return list.slice(0,128).map(o=>typeof o==='object'&&o?o.id:o).filter(Number.isSafeInteger)};
  function bind(entry){
   const e=entry.entity,c=entry.component,three=ctx.mode==='3d';
   const position=()=>({x:(e.x||0)/64,y:three?e.elevation3d||0:(e.y||0)/64,z:three?(e.y||0)/64:0});
   const writePosition=value=>{if(!value||!['x','y','z'].every(k=>Number.isFinite(value[k])))throw Error('Position finie requise.');e.x=value.x*64;if(three){e.elevation3d=value.y;e.y=value.z*64}else e.y=value.y*64;command(entry,'write','transform.position',[value])};
   const action=(name,field)=>{if(typeof name!=='string')throw Error('Input action attend un nom entre guillemets.');return ctx.actionStates?.[e.id]?.[name]?.[field]===true};
   const b={entity:new Proxy(e,{get(target,key){const value=target[key];return value&&typeof value==='object'?readonly(clone(value)):value},set(target,key,value){command(entry,'entity',String(key),[value]);target[key]=value;return true},deleteProperty(){throw Error('Suppression de propriété interdite.')},defineProperty(){throw Error('Définition de propriété interdite.')}}),entities:readonlyEntities,fields:entry.fields,Time:{get deltaTime(){return entry.delta},get time(){return elapsed},fixedDeltaTime:.02},
-   Input:{GetKey:key=>ctx.keys.includes(String(key).toLowerCase()),GetKeyDown:key=>ctx.pressedKeys.includes(String(key).toLowerCase()),GetAction:name=>action(name,'held'),GetActionDown:name=>action(name,'pressed'),GetActionUp:name=>action(name,'released')},
+   Input:{GetKey:key=>ctx.keys.includes(String(key).toLowerCase()),GetKeyDown:key=>ctx.pressedKeys.includes(String(key).toLowerCase()),GetAction:name=>action(name,'held'),GetActionDown:name=>action(name,'pressed'),GetActionUp:name=>action(name,'released'),
+    // The mouse (Unity numbers: 0 left, 1 right, 2 middle; screen pixels from the bottom-left) and the world point
+    // under it — what C# gets from Camera.ScreenPointToRay + Physics.Raycast (null: nothing there).
+    get mousePosition(){return {...(ctx.pointer?.position||{x:0,y:0,z:0})}},
+    GetMouseButton:b=>!!ctx.pointer?.buttons.includes(Math.trunc(b)),GetMouseButtonDown:b=>!!ctx.pointer?.pressed.includes(Math.trunc(b)),GetMouseButtonUp:b=>!!ctx.pointer?.released.includes(Math.trunc(b)),
+    GetMouseButtonDownPosition:b=>({...(ctx.pointer?.pressedAt?.[Math.trunc(b)]||{x:0,y:0,z:0})}),
+    MouseGround:()=>ctx.pointer?.ground?{...ctx.pointer.ground}:null,MouseGroundAtPress:b=>{const q=ctx.pointer?.groundAt?.[Math.trunc(b)];return q?{...q}:null}},
+   // Objects by tag (read-only snapshots) and their place on screen (a selection rectangle): Camera.WorldToScreenPoint.
+   FindObjectsWithTag:tag=>ctx.entities.filter(o=>!o.destroyed&&Array.isArray(o.tags)&&o.tags.includes(String(tag))).map(o=>readonly(clone(o))),
+   Camera:{ScreenPositionOf:target=>{const id=typeof target==='object'&&target?target.id:target,q=ctx.screens?.[id];return q?{...q}:null}},
+   // FP.04 Destination Ghost Preview: the same calls as C#; run by the engine after this frame (one preview per object).
+   Navigation:{PreviewGroupDestination:(units,center,shape='grid',spacing=1.5,forward={x:0,y:0,z:0})=>{command(entry,'call','Navigation.PreviewGroupDestination',[ids(units),{center,shape,spacing,forward}]);return null},
+    ConfirmGroupDestination:()=>{command(entry,'call','Navigation.ConfirmGroupDestination',[]);return null},CancelGroupDestination:()=>{command(entry,'call','Navigation.CancelGroupDestination',[]);return null}},
+   Markers:{Rings:(units,color='#f2e3a0')=>{command(entry,'call','Markers.Rings',[ids(units),String(color)]);return null},Clear:()=>{command(entry,'call','Markers.Clear',[]);return null}},
    Move:(x,y,z)=>{command(entry,'call','Move',[x,y,z]);e.x+=x*64;if(three){e.y+=z*64;e.elevation3d=(e.elevation3d||0)+y}else e.y+=y*64},
    Rotate:(...args)=>{command(entry,'call','Rotate',args);if(args.length===1)e.rotation=(e.rotation||0)+args[0];else{e.rotationX3d=(e.rotationX3d||0)+args[0];e[three?'rotation':'rotationY3d']=(e[three?'rotation':'rotationY3d']||0)+args[1];e[three?'rotationZ3d':'rotation']=(e[three?'rotationZ3d':'rotation']||0)+args[2]}},
    Log:value=>command(entry,'call','Log',[String(value).slice(0,4096)]),Get:key=>ctx.globals[key]??0,Set:(key,value)=>{ctx.globals[key]=value;command(entry,'call','Set',[key,value])},Signal:key=>command(entry,'call','Signal',[key]),

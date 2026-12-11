@@ -2,6 +2,7 @@
 // Line Renderer · Trail Renderer · Particle System Force Field · Lens Flare.
 // Positions are scene units (64 = 1 m in 3D). In 3D, a point "x,y,z" maps to
 // X, ground Y (world Z) and height z (scene units), like the rest of the engine.
+import {markerStrips} from './ground-markers.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
 import {clothTriangles} from './cloth-3d.js';
@@ -111,7 +112,11 @@ export function drawEffectRenderers2d(ctx,entities){
   }
   ctx.restore();
  }
- const strips=effectStrips(entities,'2d');if(!strips.length)return;
+ drawStrips2d(ctx,effectStrips(entities,'2d'));
+}
+/** Strips in world space on a 2D canvas (Line / Trail Renderers, ground markers). @param {any} ctx @param {any[]} strips */
+export function drawStrips2d(ctx,strips){
+ if(!strips.length)return;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  for(const strip of strips)for(let i=1;i<strip.points.length;i++){
   const a=strip.points[i-1],b=strip.points[i],st=styleAt(strip.style,(strip.ts[i-1]+strip.ts[i])/2);
@@ -161,7 +166,7 @@ export function createEffectRenderer3d(gl){
  const upload=data=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aPosition);gl.vertexAttribPointer(aPosition,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(aColor);gl.vertexAttribPointer(aColor,4,gl.FLOAT,false,28,12)};
  function draw(cam,entities,size,{dt=0,project=null}={}){
   stats.vertices=0;if(!cam)return;
-  const strips=effectStrips(entities,'3d'),flares=(entities||[]).filter(o=>o?.lensFlare&&o.lensFlare.enabled!==false&&o.enabled!==false),halos=haloDiscs(entities,'3d');
+  const strips=[...effectStrips(entities,'3d'),...markerStrips(entities,'3d')],flares=(entities||[]).filter(o=>o?.lensFlare&&o.lensFlare.enabled!==false&&o.enabled!==false),halos=haloDiscs(entities,'3d');
   const cloth=clothTriangles(entities);
   if(!strips.length&&!flares.length&&!flareAlpha.size&&!halos.length&&!cloth.length)return;
   gl.useProgram(program);

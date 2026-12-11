@@ -84,6 +84,7 @@ const run=(entry,hook,args=[])=>{start(entry);if(entry.active){invoke(entry,hook
     GetEnabled:()=>view().enabled,SetEnabled:value=>{if(typeof value==='boolean')view().enabled=value;return send('SetEnabled',[value])},
     GetApplyRootMotion:()=>view().applyRootMotion,SetApplyRootMotion:value=>send('SetApplyRootMotion',[value]),
     GetUpdateMode:()=>view().updateMode,SetUpdateMode:value=>{if(value==='Normal'||value==='AnimatePhysics'||value==='UnscaledTime')view().updateMode=value;return send('SetUpdateMode',[value])},
+    GetCullingMode:()=>view().cullingMode,SetCullingMode:value=>{if(['AlwaysAnimate','CullUpdateTransforms','CullCompletely'].includes(value))view().cullingMode=value;return send('SetCullingMode',[value])},
     GetKeepStateOnDisable:()=>view().keepStateOnDisable,SetKeepStateOnDisable:value=>{if(typeof value==='boolean')view().keepStateOnDisable=value;return send('SetKeepStateOnDisable',[value])},
     Update:dt=>send('Update',[dt]),
     SetSpeed:(...args)=>{if(Number.isFinite(args[0])&&args[0]>=0&&args[0]<=10)view().speed=args[0];return send('SetSpeed',args)}};}

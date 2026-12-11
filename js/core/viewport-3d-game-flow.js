@@ -1,7 +1,8 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
-import {scenePlayView} from './play-view.js';
+import {scenePlayView,gamePreviewActive} from './play-view.js';
+import {gameViewCamera} from './game-view-detached.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
@@ -90,8 +91,12 @@ export function createGameFlow3d(vp){
  // (already shaken in transitionPose) or the default game camera, first person included.
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
+  // Separate Game view: the camera chosen in its « Display » list (view only; the game keeps its own).
+  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(pose)return pose}
   // Scene view during Play: the editor camera, as outside Play (play-view.js).
   if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
+  // Game tab outside Play: the scene through its game camera, still.
+  if(gamePreviewActive()){const preview=sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(preview)return preview}
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
@@ -131,6 +136,8 @@ export function createGameFlow3d(vp){
   try{if(document.pointerLockElement===canvas)document.exitPointerLock?.()}finally{stopRapier()}
  }});
  document.addEventListener('warlike:change',()=>syncPlayCamera(state.playing&&workspace.mode==='3d'));
+ // Detached Game view: the editor camera (true) or the game camera (false) in view3d for one drawing pass.
+ vp.setSceneCamera=on=>syncPlayCamera.setSceneView(on,{keepDrag:true});
  // Scene / Game view during Play: swap the editor camera and the game camera (editor-play-camera.js).
  document.addEventListener('warlike:play-view',()=>{syncPlayCamera(state.playing&&workspace.mode==='3d');syncPlayCamera.setSceneView(scenePlayView());if(scenePlayView()){try{if(document.pointerLockElement===canvas)document.exitPointerLock?.()}catch{}}});
 

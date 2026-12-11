@@ -386,6 +386,7 @@ function menuSpec(){
    action('Aperçu joueur (lecteur et habillage du site)',()=>{import('./player-preview.js').then(m=>m.openPlayerPreview()).catch(error=>notice('Aperçu indisponible : '+error.message))},editing,{title:'Lance le projet ouvert dans le vrai lecteur : écran titre, HUD et CSS identiques au jeu publié'}),
    sep,
    proxy('Vue Jeu','#gameTab'),
+   proxy('Jeu séparé (Scène et Jeu en même temps)','#gameViewDetach',{checked:()=>byId('gameViewDetach')?.getAttribute('aria-pressed')==='true'}),
    proxy('Multijoueur local · Coop privée','#openLanPanel'),
    sep,
    proxy('Exporter le jeu Web…','#exportGame')
@@ -405,6 +406,7 @@ function menuSpec(){
    sub('General',[
     proxy('Scene','#sceneTab',{key:'Alt+1',claims:['#sceneTab','[data-studio-action="scene"]']}),
     proxy('Game','#gameTab',{key:'Alt+2'}),
+    proxy('Game (fenêtre séparée)','#gameViewDetach',{checked:()=>byId('gameViewDetach')?.getAttribute('aria-pressed')==='true'}),
     action('Hierarchy',()=>focusPanel('hierarchyPanel','#objects [data-object-id],#objects button'),()=>!!byId('hierarchyPanel'),{key:'Alt+4'}),
     action('Inspector',()=>focusPanel('inspectorPanel'),()=>!!byId('inspectorPanel'),{key:'Alt+3'}),
     proxy('Project','#projectTab',{key:'Alt+5'}),

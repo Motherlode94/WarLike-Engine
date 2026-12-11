@@ -65,6 +65,8 @@ export function focusScene3d(){
 export function startViewportLoop3d(vp){
  function draw(now=performance.now()){
   requestAnimationFrame(draw);
+  // The editor may draw the image itself (detached Game view); the game player never sets this.
+  if(vp.drawFrame3d?.(now))return;
   const frame=vp.tickFrame3d(now);
   if(frame)vp.renderFrame3d(frame);
  }

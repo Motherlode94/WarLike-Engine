@@ -1,16 +1,19 @@
 import {freeAudioAssets} from '../assets/free-2d-assets.js';
 // Recorded Kenney CC0 sounds are shipped locally; legacy tones remain available.
 // Browsers require a user gesture before AudioContext can play.
-export const audio={enabled:true,volume:.48,ready:false,context:null,master:null,last:new Map()};
+export const audio={enabled:true,volume:.48,ready:false,context:null,master:null,last:new Map(),editorMuted:false};
+const masterGain=()=>audio.editorMuted?0:audio.volume;
+/** Game view « Mute Audio »: silences the editor's game sound without changing its volume. */
+export function setEditorAudioMuted(value){audio.editorMuted=!!value;if(audio.master)audio.master.gain.value=masterGain();return audio.editorMuted}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function audioSettings(){return {enabled:audio.enabled,volume:audio.volume}}
 export function setAudioEnabled(value){audio.enabled=!!value;return audio.enabled}
-export function setAudioVolume(value){audio.volume=clamp(Number(value)||0,0,1);if(audio.master)audio.master.gain.value=audio.volume;return audio.volume}
+export function setAudioVolume(value){audio.volume=clamp(Number(value)||0,0,1);if(audio.master)audio.master.gain.value=masterGain();return audio.volume}
 export function initAudio(){
  if(audio.context)return audio.ready;
  const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!Constructor)return false;
- try{const ctx=new Constructor();audio.context=ctx;audio.master=ctx.createGain();audio.master.gain.value=audio.volume;audio.master.connect(ctx.destination);audio.ready=true;return true}
+ try{const ctx=new Constructor();audio.context=ctx;audio.master=ctx.createGain();audio.master.gain.value=masterGain();audio.master.connect(ctx.destination);audio.ready=true;return true}
  catch{return false}
 }
 export function unlockAudio(){

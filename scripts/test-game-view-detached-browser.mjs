@@ -59,6 +59,8 @@ try{
 
  // ---- Off by default ------------------------------------------------------------------------------------------------
  const button=page.locator('#gameViewDetach');
+ const toggle=async()=>{await page.locator('#gameDockMenu > summary').click();await button.click()};
+ assert.equal(await page.locator('.scene-tabs > .tab').count(),2,'Scene and Game are the only viewport tabs');
  assert.equal(await button.getAttribute('aria-pressed'),'false');
  assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
  checks.push('off by default: Game window hidden, preference not set');
@@ -72,7 +74,16 @@ try{
   state.nextId=3;state.selected=[2];Object.assign(state.camera,{x:40,y:30,zoom:1});notify()`,counter);
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const authored2d=await snapshot(page);
- await button.click();
+ await toggle();
+ assert.equal(await page.locator('#sceneGameDock > #gameViewWindow').count(),1,'first open is an in-flow dock, not a floating window');
+ assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'right');
+ // Native tab drag docks on the opposite edge; a drop onto the tab strip reunites the views.
+ await page.locator('#gameTab').dragTo(page.locator('#viewport'),{targetPosition:{x:3,y:70}});
+ assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'left');
+ await page.locator('#gameTab').dragTo(page.locator('#sceneTab'));
+ assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
+ await toggle();
+ await page.locator('#gameViewWindow [data-layout="floating"]').click();
  assert.equal(await button.getAttribute('aria-pressed'),'true');
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
  // Edit: the Game view already shows the scene; without a Camera2D it says it shows the editor camera.
@@ -112,7 +123,7 @@ try{
  await page.locator('#gameViewWindow input[data-setting="fit"]').check();
  // Docked: Scene on the left, Game on the right; the Scene viewport really shrinks (its canvas follows).
  const before=await page.locator('#viewport').evaluate(v=>v.getBoundingClientRect().width);
- await page.locator('#gameViewWindow [data-layout="docked"]').click();
+ await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-dock-edge="right"]').click();
  await until(page,`const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return g.left>=v.right-1&&g.width>100`);
  const docked=await page.evaluate(()=>{const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect(),c=document.querySelector('#canvas');return {view:v.width,game:g.width,top:Math.abs(v.top-g.top),canvas:c.clientWidth}});
  assert.ok(docked.view<before*0.7&&Math.abs(docked.canvas-docked.view)<4&&docked.top<2,'docked layout: '+JSON.stringify({before,...docked}));
@@ -120,6 +131,9 @@ try{
  assert.ok(await colourPixels(page,'#gameViewWindow canvas',PLAYER)>20,'docked Game view shows the game');
  assert.ok(await colourPixels(page,'#canvas',CRATE)>20,'docked Scene view shows the crate');
  await page.screenshot({path:path.join(output,'game-view-2d-docked.png')});
+ await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-dock-edge="bottom"]').click();
+ const stacked=await page.evaluate(()=>{const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return g.top>=v.bottom-1&&g.height>0});assert.ok(stacked,'vertical split occupies the central viewport row');
+ await page.screenshot({path:path.join(output,'game-view-2d-stacked.png')});
  await page.locator('#gameViewWindow [data-layout="floating"]').click();
  await until(page,`return Math.abs(document.querySelector('#viewport').getBoundingClientRect().width-arg)<4`,before);
  await stopPlay(page);
@@ -169,7 +183,7 @@ try{
  const editorEye=await until(page,`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye,t=view3d.target;return Math.abs(Math.hypot(e[0]-t[0],e[1]-t[1],e[2]-t[2])-view3d.radius)<0.5&&e.slice()`,null,20000);
  // Game tab outside Play (Game view in the main viewport, not separate): the scene through the game camera,
  // and Play does not start.
- if(await button.getAttribute('aria-pressed')==='true')await button.click();
+ if(await button.getAttribute('aria-pressed')==='true')await toggle();
  await page.locator('#gameTab').click();
  assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false,'the Game tab does not start Play');
  assert.equal(await page.locator('#gameTab').evaluate(b=>b.classList.contains('active')),true);
@@ -184,7 +198,7 @@ try{
  const diag=backGap?'':JSON.stringify(await run(page,`const {view3d}=await L('core/viewport-3d.js');const {playView}=await L('core/play-view.js');const {detachedGameView}=await L('core/game-view-detached.js');const a=view3d.lastCamera.eye.slice();await new Promise(r=>setTimeout(r,500));return {eye:a,eyeLater:view3d.lastCamera.eye,editorEye:arg,yaw:view3d.yaw,pitch:view3d.pitch,radius:view3d.radius,target:view3d.target,playView,detached:detachedGameView.enabled,sceneTab:document.querySelector('#sceneTab')?.className,gameTab:document.querySelector('#gameTab')?.className}`,editorEye));
  assert.ok(backGap,'Scene tab gives the editor camera back '+diag);
  checks.push('Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back');
- await button.click();
+ await toggle();
  // ---- Edit: one state, two views; an Inspector-level change shows in the Game view at once ------------------------
  const hue=(selector,name)=>page.locator(selector).evaluate((c,name)=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(name==='green'?g>110&&g>r*1.8&&g>b*1.8:r>110&&r>g*1.8&&r>b*1.8)n++}return n},name);
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
@@ -293,11 +307,11 @@ try{
  assert.equal(popup.isClosed(),true,'back to floating closes the separate window');
  checks.push(`3D separate browser window: the game image (${Math.round(lit*100)} % lit) in its own window; clicking it gives the Game the focus and its keyboard drives the game; back to floating closes it`);
  // Without the window, the same Play shows the game camera in the main view (control).
- await button.click();assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
+ await toggle();assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
  await page.locator('#gameTab').click();
  const controlGap=await until(page,`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye;const d=Math.hypot(...e.map((v,i)=>v-arg[i]));return d>1&&d`,editorEye,20000).catch(()=>0);
  assert.ok(controlGap>1,'control: the Game tab alone shows the game camera');
- await button.click();
+ await toggle();
  await page.screenshot({path:path.join(output,'game-view-3d.png')});
  await stopPlay(page);
  assert.equal(await snapshot(page),authored3d,'Stop gives back the authored 3D scene');
@@ -309,7 +323,7 @@ try{
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  assert.equal(await page.locator('#gameViewDetach').getAttribute('aria-pressed'),'true','window preference restored after reload');
- await page.locator('#gameViewDetach').click();
+ await toggle();
  assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('warlike.gameView.detached.v1'))).open,false);
  checks.push('window preference stored apart from projects (warlike.gameView.detached.v1) and restored after reload');
 

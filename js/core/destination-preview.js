@@ -29,21 +29,25 @@ export function previewGroupDestination(key,entities,members,center,mode,options
  const plan=planGroupDestination(entities,members,center,mode,{shape:options.shape,spacing:options.spacing,forward:options.forward||undefined});
  if(!plan.members.length){cancelGroupDestination(id);return plan}
  const byId=new Map(members.map(o=>[o.id,o])),three=mode==='3d';
+ const standing=(/** @type {any} */m)=>m.elevation!=null?m.elevation:(Number(byId.get(m.id)?.elevation3d)||0);
  showGhosts(id,plan.members.filter(m=>m.slot).map(m=>{
   const slot=/** @type {{x:number,y:number}} */(m.slot),source=byId.get(m.id),spec=/** @type {any} */({source,x:slot.x,y:slot.y,state:m.accepted?'valid':'invalid',pose:options.pose||'rest',clip:options.clip,time:options.time});
-  if(three)spec.rotation=plan.facing;
+  // On the relief of the destination (ground, water, ice — FP.01 elevation); on flat scenes, navigation keeps the
+  // unit's height, so that is where it will stand.
+  if(three){spec.rotation=plan.facing;spec.elevation3d=standing(m)}
   if(Number.isFinite(options.opacity))spec.opacity=options.opacity;
   return spec;
  }));
  if(options.markers!==false){
   const radius=Math.max(12,plan.spacing*.3),list=/** @type {any[]} */([]);
   for(const m of plan.members){
-   const slot=m.slot;if(!slot)continue;const color=m.accepted?PREVIEW_COLORS.valid:PREVIEW_COLORS.invalid,at={x:slot.x,y:slot.y,h:three?(Number(byId.get(m.id)?.elevation3d)||0)*64:0};
+   const slot=m.slot;if(!slot)continue;const color=m.accepted?PREVIEW_COLORS.valid:PREVIEW_COLORS.invalid,at={x:slot.x,y:slot.y,h:three?standing(m)*64:0};
    list.push({type:'ring',at,radius,color,dashed:true});
    list.push({type:'line',from:m.id,to:at,color,alpha:.6,dashed:true});
   }
   const front=plan.members.reduce((p,m)=>m.slot?{x:p.x+m.slot.x,y:p.y+m.slot.y,k:p.k+1}:p,{x:0,y:0,k:0});
-  if(front.k){const c={x:front.x/front.k,y:front.y/front.k},ahead=plan.spacing*.9+radius;list.push({type:'arrow',at:{x:c.x+plan.forward.x*ahead,y:c.y+plan.forward.y*ahead,h:three?(Number(members[0]?.elevation3d)||0)*64:0},forward:plan.forward,length:Math.max(48,plan.spacing),color:PREVIEW_COLORS.valid})}
+  if(front.k){const c={x:front.x/front.k,y:front.y/front.k},ahead=plan.spacing*.9+radius;const heights=plan.members.filter(m=>m.slot).map(standing),h=heights.reduce((a,b)=>a+b,0)/Math.max(1,heights.length);
+  list.push({type:'arrow',at:{x:c.x+plan.forward.x*ahead,y:c.y+plan.forward.y*ahead,h:three?h*64:0},forward:plan.forward,length:Math.max(48,plan.spacing),color:PREVIEW_COLORS.valid})}
   showMarkers(id,list);
  }else clearMarkers(id);
  previews.set(id,{plan,members:[...members],mode,face:options.face!==false});

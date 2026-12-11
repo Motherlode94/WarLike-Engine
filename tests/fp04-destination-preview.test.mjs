@@ -77,3 +77,13 @@ public class C : MonoBehaviour {
  pointer.buttons.clear();pointer.pressed.clear();pointer.released.add(1);rt.update(.02,ctx);rt.late();if(rt.errors.length)throw Error(rt.errors.join('\n'));
  assert.equal(manager.warScripts[0].runtime.fields.sent,6);assert.deepEqual(agentState(g[0]).destination,m.slot,'exactly the previewed place');assert.deepEqual(ghostGroups(),[]);
 });
+
+test('FP.04 ghosts, rings and lines stand on the relief of the destination, not at the unit\'s height',()=>{
+ reset();const t={id:900,type:'terrain3d',elevation3d:0,solid3d:true,terrainHeightfield:{schema:'warlike.terrain.heightfield.v1',resolution:3,size:20,height:4,offsetX:0,offsetZ:0,heights:[0,0,0,.25,.25,.25,.5,.5,.5]}};
+ const g=[1,2].map(id=>{const o=unit(id,-64+id*64,-448);o.elevation3d=0;return o}),scene=[t,...g];
+ const plan=previewGroupDestination('p',scene,g,{x:0,y:400},'3d',{shape:'line',spacing:96});
+ assert.ok(plan.members.every(m=>m.accepted&&m.elevation>.5),JSON.stringify(plan.members.map(m=>m.elevation)));
+ for(const gh of ghostObjects(scene,'3d')){const m=plan.members.find(q=>q.id===gh._ghost.sourceId);assert.equal(gh.elevation3d,m.elevation,'ghost on the ground there')}
+ const rings=markerStrips(scene,'3d').filter(s=>s.points.length>2);
+ assert.ok(rings.length&&rings.every(s=>s.points.every(p=>p[2]>.5*64)),'rings drawn at the destination height');
+});

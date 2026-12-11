@@ -1,4 +1,5 @@
 import {animatorDrivesPose,animatorMoveHandled,animatorRuntimeHooks,animatorScriptIk,scriptQuaternionToEngine} from './animator-api.js';
+import {glbUniformScale3d,glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {inspectTransformMask} from './animation-mask.js';
 import {inspectHumanoidAvatar,humanoidMaskRoots,createHumanoidAvatar} from './humanoid-avatar.js';
 import {rotationQuaternion3d} from './collider-3d.js';
@@ -95,10 +96,19 @@ export const hasSkeletalPreview=owner=>previews.has(owner);
 export function clearSkeletalPreview(owner){if(owner)previews.delete(owner);else previews=new WeakMap()}
 export function resetSkeletalRuntime(){frames=new WeakMap();clearSkeletalPreview()}
 export function skeletalFrame(owner){return frames.get(owner)}
-const rawScale=(owner,g)=>Math.min(owner.w/64/g.normalizedSize[0],owner.h/64/g.normalizedSize[1],(owner.depth3d||owner.h)/64/g.normalizedSize[2])/g.normalizationScale;
+const rawScale=(owner,g)=>{const scale=glbUniformScale3d({w:owner.w/64,h:owner.h/64,d:(owner.depth3d??owner.h)/64},g.normalizedSize)/g.normalizationScale;if(!Number.isFinite(scale)||scale<=0)throw Error('Échelle GLB non inversible');return scale};
 const objectRotation=o=>{const q=rotationQuaternion3d(o);return [q.x,q.y,q.z,q.w]};
-export function modelToWorld(owner,g,value){const scale=rawScale(owner,g),center=g.normalizationCenter,rotated=rotate(objectRotation(owner),mul(sub(value,center),scale));return add(rotated,[(owner.x+owner.w/2)/64,(owner.elevation3d||0)+g.normalizedSize[1]*g.normalizationScale*scale/2,(owner.y+(owner.depth3d||owner.h)/2)/64]);}
-export function worldToModel(owner,g,value){const origin=[(owner.x+owner.w/2)/64,(owner.elevation3d||0)+g.normalizedSize[1]*g.normalizationScale*rawScale(owner,g)/2,(owner.y+(owner.depth3d||owner.h)/2)/64];return add(mul(rotate(inverse(objectRotation(owner)),sub(value,origin)),1/rawScale(owner,g)),g.normalizationCenter);}
+// Flat animated meshes use the renderer's per-axis fit and padded authoring
+// handle origin. Source-space points remain planar; no synthetic thickness.
+const flatPlacement=(owner,g)=>{
+ const p=glbVisualPlacement3d({x:(owner.x+owner.w/2)/64,z:(owner.y+(owner.depth3d??owner.h)/2)/64,w:Math.max(.25,owner.w/64),h:Math.max(.2,owner.h/64),d:Math.max(.25,(owner.depth3d??owner.w*.8)/64)},owner.elevation3d??0,g.normalizedSize);
+ p.scale=p.scale.map(v=>v/g.normalizationScale);
+ if(p.scale.some(v=>!Number.isFinite(v)||v<=0))throw Error('Échelle GLB non inversible');return p;
+};
+export function modelToWorld(owner,g,value){if(g.normalizedSize.includes(0)){const p=flatPlacement(owner,g);return add(rotate(objectRotation(owner),sub(value,g.normalizationCenter).map((v,i)=>v*p.scale[i])),p.position);}
+const scale=rawScale(owner,g),center=g.normalizationCenter,rotated=rotate(objectRotation(owner),mul(sub(value,center),scale));return add(rotated,[(owner.x+owner.w/2)/64,(owner.elevation3d||0)+g.normalizedSize[1]*g.normalizationScale*scale/2,(owner.y+(owner.depth3d||owner.h)/2)/64]);}
+export function worldToModel(owner,g,value){if(g.normalizedSize.includes(0)){const p=flatPlacement(owner,g);return add(rotate(inverse(objectRotation(owner)),sub(value,p.position)).map((v,i)=>v/p.scale[i]),g.normalizationCenter);}
+const origin=[(owner.x+owner.w/2)/64,(owner.elevation3d||0)+g.normalizedSize[1]*g.normalizationScale*rawScale(owner,g)/2,(owner.y+(owner.depth3d||owner.h)/2)/64];return add(mul(rotate(inverse(objectRotation(owner)),sub(value,origin)),1/rawScale(owner,g)),g.normalizationCenter);}
 function rootPosition(rig,clip,node,time){const duration=clip.duration,at=t=>position(sampleRigPose(rig,clip,t,{loop:false}),node);if(duration<=0)return at(0);const cycles=Math.floor(time/duration),local=Math.min(duration,Math.max(0,time-cycles*duration));/* not ((t%d)+d)%d: 0.9999999999999999 + 1 rounds to 2 and would read the cycle's start */return add(at(local),mul(sub(at(duration),at(0)),cycles));}
 const wrapAngle=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const yaw=q=>{const forward=rotate(q,[0,0,1]);return Math.atan2(forward[0],forward[2]);};

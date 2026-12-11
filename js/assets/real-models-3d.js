@@ -197,6 +197,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
  }
  const childNodes=new Set((json.nodes||[]).flatMap(n=>n.children||[]));
  const roots=json.scenes?.[json.scene||0]?.nodes||(json.nodes||[]).map((_,i)=>i).filter(i=>!childNodes.has(i)),parts=[],visiting=new Set(),materialWarnings=[];
+ let usableTriangles=0;
  const walk=(idx,parent,depth)=>{
   if(depth>64||visiting.has(idx))throw Error('Hiérarchie GLB cyclique ou trop profonde');
   if(parts.length>300)throw Error('GLB : trop de primitives');
@@ -277,10 +278,13 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
    const vertices=[],vertexColors=[];
    for(let i=0;i<idxs.length;i+=3){const points=[];
     for(let j=0;j<3;j++){const vi=idxs[i+j];if(vi>=pos.count||vi<0)throw Error('Index GLB invalide');points.push(transform(m,pos.data.slice(vi*3,vi*3+3)))}
+    if(!points.every(p=>p.every(value=>Number.isFinite(value)&&Number.isFinite(Math.fround(value)))))throw Error('Géométrie GLB non finie');
     const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const delta=(a,b)=>a.map((n,k)=>n-b[k]),normal=cross(delta(points[1],points[0]),delta(points[2],points[0]));
+    const stored=points.map(p=>p.map(Math.fround)),edges=[delta(stored[1],stored[0]),delta(stored[2],stored[0])],edgeScale=Math.max(...edges.flat().map(Math.abs));
+    if(edgeScale>0&&Number.isFinite(edgeScale)&&Math.hypot(...cross(...edges.map(e=>e.map(v=>v/edgeScale))))>1e-12)usableTriangles++;
     const len=Math.hypot(...normal)||1;const flat=normal.map(n=>n/len);
-    for(let j=0;j<3;j++){let n=flat;if(norm){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw)||1;n=raw.map(z=>z/l)}vertices.push(...points[j],...n);
+    for(let j=0;j<3;j++){let n=flat;if(norm){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw);if(l>0&&Number.isFinite(l))n=raw.map(z=>z/l)}vertices.push(...points[j],...n);
      if(colors){const offset=idxs[i+j]*colors.components;vertexColors.push(...colors.data.slice(offset,offset+3),colors.components===4?colors.data[offset+3]:1);}
 
     }
@@ -296,15 +300,17 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
   visiting.delete(idx);
  };
  for(const root of roots)walk(root,identity(),0);
- if(!parts.length)throw Error('Aucun triangle compatible dans ce GLB');
+ if(!parts.length||!usableTriangles)throw Error('Aucun triangle compatible dans ce GLB');
  // Compute bounds in one pass without duplicating every position in JS arrays.
  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
- for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++){const v=part.vertices[j+k];min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)}
- const size=max.map((n,k)=>Math.max(.0001,n-min[k])),center=max.map((n,k)=>(n+min[k])/2);
+ for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++){const v=part.vertices[j+k];if(!Number.isFinite(v))throw Error('Géométrie GLB non finie');min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)}
+ // Preserve exact flat axes. Positive extents retain the historical lower bound,
+ // so already-authored volumetric models keep their normalization and placement.
+ const sourceSize=max.map((n,k)=>n-min[k]),size=sourceSize.map(n=>n===0?0:Math.max(.0001,n)),center=max.map((n,k)=>n/2+min[k]/2);
  // A single uniform scale preserves proportions. Per-axis normalization turned humans into distorted blocks.
  const longest=Math.max(...size);
  for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++)part.vertices[j+k]=(part.vertices[j+k]-center[k])/longest;
- return {parts,rig,normalizationCenter:center,normalizationScale:longest,normalizedSize:size.map(value=>value/longest),triangleCount:parts.reduce((sum,p)=>sum+p.vertices.length/18,0),materialWarnings:[...new Set(materialWarnings)],source:json.asset?.generator||'glTF 2.0'};
+ return {parts,rig,sourceSize,normalizationCenter:center,normalizationScale:longest,normalizedSize:size.map(value=>value/longest),triangleCount:parts.reduce((sum,p)=>sum+p.vertices.length/18,0),materialWarnings:[...new Set(materialWarnings)],source:json.asset?.generator||'glTF 2.0'};
 }
 
 /** Bounded FIFO queue: a rejected task must release its slot too. */

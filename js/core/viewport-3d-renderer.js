@@ -38,7 +38,7 @@ import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
-import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
+import {glbVisualPlacement3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d} from './render-quality.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
@@ -1189,7 +1189,7 @@ view3d.lastViewport={width:w,height:h};
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
-      const dims=cached.normalizedSize||[1,1,1],factor=Math.min(bounds.w/dims[0],bounds.h/dims[1],bounds.d/dims[2]);
+      const dims=cached.normalizedSize||[1,1,1],factor=glbUniformScale3d(bounds,dims);
       bounds.y=(Number(o.elevation3d)||0)+dims[1]*factor/2;
       for(const child of state.entities){
        const socket=child.socket3d;

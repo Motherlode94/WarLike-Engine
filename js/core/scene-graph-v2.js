@@ -1,3 +1,4 @@
+import {glbVisualScale3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {multiplyMatrix4Math,invertMatrix4Math} from './math-kernel.js';
 // WarLike Core V2 — independent, versioned scene graph. No browser dependency.
@@ -353,8 +354,8 @@ export function placementSupport3d(entity,normal,{box,parts,normalizedSize}={}){
  const r={x:-q.x,y:-q.y,z:-q.z,w:q.w},t=[2*(r.y*n[2]-r.z*n[1]),2*(r.z*n[0]-r.x*n[2]),2*(r.x*n[1]-r.y*n[0])];
  const local=[n[0]+r.w*t[0]+r.y*t[2]-r.z*t[1],n[1]+r.w*t[1]+r.z*t[0]-r.x*t[2],n[2]+r.w*t[2]+r.x*t[1]-r.y*t[0]];
  let minimum=Infinity;
- if(parts?.length&&normalizedSize?.length===3&&normalizedSize.every(v=>Number.isFinite(v)&&v>0)){
-  const scale=[b.w/normalizedSize[0],b.h/normalizedSize[1],b.d/normalizedSize[2]];
+ if(parts?.length&&normalizedSize?.length===3&&normalizedSize.every(v=>Number.isFinite(v)&&v>=0)&&normalizedSize.some(v=>v>0)){
+  const scale=glbVisualScale3d(b,normalizedSize);
   for(const part of parts){const v=part.vertices;if(!v)continue;for(let i=0;i+2<v.length;i+=6){const dot=v[i]*scale[0]*local[0]+v[i+1]*scale[1]*local[1]+v[i+2]*scale[2]*local[2];if(Number.isFinite(dot)&&dot<minimum)minimum=dot}}
  }
  if(!Number.isFinite(minimum))minimum=-(Math.abs(local[0])*b.w+Math.abs(local[1])*b.h+Math.abs(local[2])*b.d)/2;
@@ -409,7 +410,7 @@ export function boneSocketPoint3d(parent,boneWorld,geometry,renderBox,quaternion
  if(!Array.isArray(boneWorld)||boneWorld.length!==16||!boneWorld.every(finite))throw Error('Pose osseuse invalide');
  const scale=geometry?.normalizationScale,center=geometry?.normalizationCenter,size=geometry?.normalizedSize;
  if(!Number.isFinite(scale)||scale<=0||!Array.isArray(center)||center.length!==3||!Array.isArray(size))throw Error('Normalisation GLB indisponible');
- const factor=Math.min(renderBox.w/size[0],renderBox.h/size[1],renderBox.d/size[2]);
+ const factor=glbUniformScale3d(renderBox,size);
  if(!Number.isFinite(factor)||factor<=0)throw Error('Échelle de rendu GLB invalide');
  const point=[0,1,2].map(i=>((boneWorld[12+i]-center[i])/scale)*factor+([0,1,2].reduce((total,axis)=>total+boneWorld[axis*4+i]*(Number(offset[axis])||0),0))*factor/scale);
  const q=quaternion,mag=Math.hypot(q.x,q.y,q.z,q.w);

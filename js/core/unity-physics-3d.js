@@ -5,6 +5,8 @@
 // Sizes and positions are metres; Center is relative to the object's bounds centre, as the other
 // WarLike 3D colliders. Rapier runs them (rapier-physics-3d.js); the built-in solver keeps its boxes.
 import {fitCharacterController,defaultCharacterController} from './character-controller-3d.js';
+import {glbVisualScale3d} from './glb-visual-transform-3d.js';
+import {rotationQuaternion3d} from './collider-3d.js';
 
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const on=(/** @type {any} */c)=>!!c&&typeof c==='object'&&c.enabled!==false;
@@ -116,9 +118,16 @@ export function meshColliderTriangles3d(o){
  if(!source)throw Error('Mesh Collider : maillage '+id+' pas encore chargé.');
  if(source.status==='error')throw Error('Mesh Collider : '+source.message);
  // A flat model (a plane) has a normalized size of 0 on one axis: its vertices are all 0 there.
- const e=extent(o),fit=(/** @type {number} */size,/** @type {number} */normalized)=>normalized>1e-6?size/normalized:1,scale=[fit(e.x,source.normalizedSize[0]),fit(e.y,source.normalizedSize[1]),fit(e.z,source.normalizedSize[2])];
+ const e=extent(o),flat=source.normalizedSize.includes(0),fit=(/** @type {number} */size,/** @type {number} */normalized)=>normalized>1e-6?size/normalized:1;
+ // Flat GLBs use the same visual handle bounds as objectBounds3d. The source
+ // vertices stay exactly planar; only the body's local origin offset is fitted.
+ const scale=flat?glbVisualScale3d({w:Math.max(.25,n(o.w,32)/64),h:Math.max(.2,n(o.h,32)/64),d:Math.max(.25,n(o.depth3d,n(o.w,32)*.8)/64)},source.normalizedSize):[fit(e.x,source.normalizedSize[0]),fit(e.y,source.normalizedSize[1]),fit(e.z,source.normalizedSize[2])];
+ const delta=flat?(Math.max(.2,n(o.h,32)/64)-n(o.h,32)/64)/2:0;
+ const q=rotationQuaternion3d(o),x=-q.x,y=-q.y,z=-q.z,w=q.w;
+ // R^-1 * world-Y offset: works for a horizontal or vertical rotated surface.
+ const t=[-2*z*delta,0,2*x*delta],shift=[w*t[0]+y*t[2],delta+z*t[0]-x*t[2],w*t[2]-y*t[0]];
  const vertices=new Float32Array(source.vertices.length),indices=new Uint32Array(source.vertices.length/3);
- for(let i=0;i<source.vertices.length;i++)vertices[i]=source.vertices[i]*scale[i%3];
+ for(let i=0;i<source.vertices.length;i++)vertices[i]=source.vertices[i]*scale[i%3]+shift[i%3];
  for(let i=0;i<indices.length;i++)indices[i]=i;
  return {vertices,indices};
 }

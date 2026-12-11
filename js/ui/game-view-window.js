@@ -63,6 +63,7 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
  'body.reference-engine:not(.hub-open) #gameDockMenu>summary{display:block!important;visibility:visible!important}'+
  '.game-dock-menu:not([open])>div{display:none}.game-dock-menu button{text-align:left;white-space:nowrap}'+
  '.scene-game-drag-target{outline:2px solid #4fa3ff;outline-offset:-2px}'+
+ 'body.scene-game-tab-drag :is(#leftSplitter,#rightSplitter,#projectSplitter,.scene-game-dock>.game-view-splitter){pointer-events:none!important}'+
  '.game-view-splitter:hover,.game-view-splitter:focus{background:#4fa3ff66}'+
  '.game-view-detach[aria-pressed=true]{color:#fff}'+
  '.game-view-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 8px;font-size:12px;border-bottom:1px solid #2c3440}'+
@@ -189,10 +190,14 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  if(center)new ResizeObserver(()=>{if(area.isConnected)controls[axis()].refresh()}).observe(center);
  const sceneTab=document.getElementById('sceneTab');
  let dragged=null;
+ const finishDockDrag=()=>{
+  dragged=null;document.body.classList.remove('scene-game-tab-drag');
+  viewport?.classList.remove('scene-game-drag-target');area.classList.remove('scene-game-drag-target');anchor?.parentElement?.classList.remove('scene-game-drag-target');
+ };
  const dragSource=(element,kind)=>{
   if(!element)return;element.draggable=true;element.title='Glisser vers un bord pour ancrer, au centre pour réunir les onglets';
-  element.addEventListener('dragstart',e=>{dragged=kind;e.dataTransfer.setData('application/x-warlike-dock',kind);e.dataTransfer.effectAllowed='move'});
-  element.addEventListener('dragend',()=>{dragged=null;viewport?.classList.remove('scene-game-drag-target');area.classList.remove('scene-game-drag-target')});
+  element.addEventListener('dragstart',e=>{dragged=kind;document.body.classList.add('scene-game-tab-drag');e.dataTransfer.setData('application/x-warlike-dock',kind);e.dataTransfer.effectAllowed='move'});
+  element.addEventListener('dragend',finishDockDrag);
  };
  dragSource(anchor,'game');dragSource(sceneTab,'scene');dragSource(title,'game');
  const dragTarget=element=>{
@@ -201,16 +206,18 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   element?.addEventListener('drop',e=>{
    if(!dragged)return;e.preventDefault();e.stopPropagation();
    const rect=(area.isConnected?area:viewport).getBoundingClientRect();
-   const edge=dockDropEdge(rect,e.clientX,e.clientY),kind=dragged;dragged=null;
-   viewport.classList.remove('scene-game-drag-target');area.classList.remove('scene-game-drag-target');
+   const edge=dockDropEdge(rect,e.clientX,e.clientY),kind=dragged;finishDockDrag();
    if(edge==='tabs'){setOpen(false);(kind==='game'?anchor:sceneTab)?.click()}
    else dockAt(kind==='game'?edge:oppositeDockEdge(edge));
   });
  };
  dragTarget(viewport);dragTarget(area);dragTarget(anchor?.parentElement);
  // Dropping directly on the tab strip always reunites the views.
- anchor?.parentElement?.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const kind=dragged;dragged=null;setOpen(false);(kind==='game'?anchor:sceneTab)?.click()},true);
- document.addEventListener('warlike:layout-reset',()=>{pref.edge='right';pref.split=.5;pref.layout='docked';setOpen(false)});
+ anchor?.parentElement?.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const kind=dragged;finishDockDrag();setOpen(false);(kind==='game'?anchor:sceneTab)?.click()},true);
+ document.addEventListener('dragend',finishDockDrag);
+ document.addEventListener('drop',finishDockDrag);
+ window.addEventListener('blur',finishDockDrag);
+ document.addEventListener('warlike:layout-reset',()=>{finishDockDrag();pref.edge='right';pref.split=.5;pref.layout='docked';setOpen(false)});
  // ---- Control bar ------------------------------------------------------------------------------------------------
  const view=pref.view,settings=detachedGameView.settings;
  const applyView=()=>{

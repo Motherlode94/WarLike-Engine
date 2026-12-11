@@ -78,10 +78,15 @@ try{
  assert.equal(await page.locator('#sceneGameDock > #gameViewWindow').count(),1,'first open is an in-flow dock, not a floating window');
  assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'right');
  // Native tab drag docks on the opposite edge; a drop onto the tab strip reunites the views.
- await page.locator('#gameTab').dragTo(page.locator('#viewport'),{targetPosition:{x:3,y:70}});
+ // Drop inside the left quarter, away from the adjacent Hierarchy resize handle.
+ // Resolve the target from actual viewport geometry, not a hard-coded 3px border.
+ const leftTarget=await page.locator('#viewport').evaluate(v=>({x:Math.round(v.clientWidth*.2),y:Math.round(v.clientHeight*.5)}));
+ await page.locator('#gameTab').dragTo(page.locator('#viewport'),{targetPosition:leftTarget,timeout:15000});
  assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'left');
- await page.locator('#gameTab').dragTo(page.locator('#sceneTab'));
+ assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('scene-game-tab-drag')),false,'resize handles restored after drop');
+ await page.locator('#gameTab').dragTo(page.locator('#sceneTab'),{timeout:15000});
  assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
+ assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('scene-game-tab-drag')),false,'resize handles restored after tab regrouping');
  await toggle();
  await page.locator('#gameViewWindow [data-layout="floating"]').click();
  assert.equal(await button.getAttribute('aria-pressed'),'true');

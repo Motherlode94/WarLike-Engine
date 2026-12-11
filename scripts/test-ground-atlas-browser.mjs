@@ -20,7 +20,7 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.WARLIKE_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
  const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
  context.on('page',p=>{p.on('pageerror',e=>report.errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&/ground-atlases/.test(r.url()))report.failedTerrainRequests.push(r.url())})});
- page.on('pageerror',e=>report.errors.push(e.message));page.setDefaultTimeout(20000);
+ page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&/ground-atlases/.test(r.url()))report.failedTerrainRequests.push(r.url())});page.setDefaultTimeout(20000);
  console.log('Opening editor');await page.goto(origin,{waitUntil:'domcontentloaded',timeout:45000});console.log('Editor document ready');await page.locator('#hubOverlay .hub-window[data-simple-hub=\"true\"]').waitFor();
  await page.evaluate(async()=>{
   const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/'+p):import('/js/'+p);
@@ -29,8 +29,26 @@ try{
  });
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  console.log('Opening Project Assets pack');const folder=page.locator('[data-folder-id=\"warlike-collection-2d-warlike-ground-atlases-top\"]');await folder.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true});await folder.click();
- const id='warlike-ground-atlas-temperate-top-32',card=page.locator(`[data-asset-id="${id}"]`);
+ const id='warlike-ground-atlas-temperate-top-32',card=page.locator(`#visualPackItems [data-asset-id="${id}"]`);
  await card.waitFor({state:'visible'});await card.scrollIntoViewIfNeeded();await waitForBrowserCondition(page,id=>{const i=document.querySelector('[data-asset-id=\"'+id+'\"] img');return i?.complete&&i.naturalWidth>0},id);console.log('Preview decoded');
+ // Regression: the same packed thumbnail must resolve in every mounted preview surface.
+ await card.click();
+ await waitForBrowserCondition(page,()=>{const image=document.querySelector('.inspector-asset-preview');return image?.complete&&image.naturalWidth>0});
+ const previewState=await page.evaluate(async id=>{
+  const load=p=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/'+p):import('/js/'+p);
+  const {state}=await load('core/state.js'),before=JSON.stringify(state.entities);
+  const search=document.querySelector('#assetSearch');search.value=id;search.dispatchEvent(new Event('input',{bubbles:true}));
+  const card=document.querySelector('#assetGrid [data-asset-id="'+id+'"]');if(!card)throw Error('Legacy browser card missing');card.click();
+  for(const image of document.querySelectorAll('#assetGrid img,#assetPreview img'))image.loading='eager';
+  const pin=document.querySelector('.asset-placement-hotbar button');if(!pin||pin.disabled)throw Error('Pin action unavailable');pin.click();
+  return {before,after:JSON.stringify(state.entities)};
+ },id);
+ assert.equal(previewState.after,previewState.before,'preview and favorite selection must not change scene data');
+ await waitForBrowserCondition(page,id=>{
+  const images=[document.querySelector('#assetGrid [data-asset-id="'+id+'"] img'),document.querySelector('#assetPreview > img'),document.querySelector('.asset-placement-hotbar img')];
+  return images.every(i=>i?.complete&&i.naturalWidth>0&&i.src.startsWith('blob:'));
+ },id);
+ report.checks.push('Packed previews decode in Inspector, legacy grid, detail preview and favorites, without changing scene entities');
  await card.dragTo(page.locator('#canvas'),{targetPosition:{x:200,y:120}});
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.some(o=>o.tilemap2d)});
  assert.deepEqual(await page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities[0].tilemap2d.cells}),{});

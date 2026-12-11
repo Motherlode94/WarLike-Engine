@@ -1,0 +1,3 @@
+WarLike Originals ground atlas surfaces. Original deterministic procedural sources.
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+No third-party imagery, scene objects, external shadows or gameplay geometry.

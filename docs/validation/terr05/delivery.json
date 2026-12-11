@@ -1,0 +1,29 @@
+{
+  "lot": "TERR.05",
+  "base": "0fb248c43e34433b8a31fcb3a59434a8201cb03a",
+  "atlasPngs": 72,
+  "framesPerResolution": 1152,
+  "representedFramesTotal": 2304,
+  "uniqueFrameIds": 1152,
+  "looseTextures": 0,
+  "resourceBytes": 9164448,
+  "webpSheets": 1,
+  "contactSheets": 1,
+  "resolutions": [
+    {
+      "pixelsPerMetre": 64,
+      "atlases": 36,
+      "pngBytes": 5733610,
+      "decodedBytesIfAllLoaded": 27992064,
+      "largestDecodedAtlasBytes": 1148928
+    },
+    {
+      "pixelsPerMetre": 32,
+      "atlases": 36,
+      "pngBytes": 1653352,
+      "decodedBytesIfAllLoaded": 7741440,
+      "largestDecodedAtlasBytes": 313344
+    }
+  ],
+  "certification": "partial: criteria and limitations documented in delivery.md"
+}

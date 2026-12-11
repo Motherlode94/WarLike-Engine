@@ -1,3 +1,4 @@
+import {tileAtlasFrame2d,tileAtlasImage2d} from './tile-atlas-2d.js';
 import {look2d,drawNatureCells2d,drawVegetation2d,drawCaveBackdrop2d,isIsometric2d,cellCenter2d,cellAtPoint2d,drawIsoCells2d,drawIsoGrid2d,mapBounds2d} from './gaia-2d-look.js';
 export {isIsometric2d,cellCenter2d,cellAtPoint2d,mapBounds2d};
 import {scatterInstances2d} from './gaia-2d.js';
@@ -21,17 +22,11 @@ export const TILE_TYPES=Object.freeze({
 // A tilemap can list the tile kinds that collide (`solidKinds`, written by the side-view world
 // generator: its grass and earth are ground). Without it, each tile's own `solid` decides, as before.
 export const tileSolid2d=(map,kind)=>Array.isArray(map?.solidKinds)?map.solidKinds.includes(kind)||!!tileAtlasDefinition2d(map,kind)?.solid:!!TILE_TYPES[kind]?.solid||!!tileAtlasDefinition2d(map,kind)?.solid;
-const atlasCache=new Map();
 export function tileAtlasDefinition2d(map,kind){
  const atlas=map?.atlas,m=/^atlas:(\d+)$/.exec(kind);
  if(!atlas||!m||!Number.isInteger(atlas.columns)||!Number.isInteger(atlas.rows)||atlas.columns<1||atlas.rows<1||atlas.columns*atlas.rows>4096)return null;
- const index=Number(m[1]);if(index>=atlas.columns*atlas.rows)return null;
+ const index=Number(m[1]);if(index>=atlas.columns*atlas.rows||atlas.frames&&!tileAtlasFrame2d(atlas,index))return null;
  return {index,solid:atlas.solidTiles?.includes(index)===true};
-}
-function atlasImage(atlas){
- if(typeof Image==='undefined'||typeof atlas?.dataUrl!=='string'||!atlas.dataUrl.startsWith('data:image/png;base64,'))return null;
- if(!atlasCache.has(atlas.dataUrl)){if(atlasCache.size>=16)atlasCache.delete(atlasCache.keys().next().value);const image=new Image();image.src=atlas.dataUrl;atlasCache.set(atlas.dataUrl,image);}
- return atlasCache.get(atlas.dataUrl);
 }
 const validNumber=(v,fallback)=>Number.isFinite(Number(v))?Number(v):fallback;
 export const tileSizeFor=tilemap=>Math.max(8,Math.min(128,Math.round(validNumber(tilemap?.tileSize,32))));
@@ -101,8 +96,8 @@ export function tilemapColliders2d(entities){
 }
 // Draws an atlas tile into a box (isometric: the diamond's bounding box, bottom-aligned). False when not an atlas tile.
 function atlasDrawer(map,ctx){
- return (kind,bx,by,bw,bh)=>{const tile=tileAtlasDefinition2d(map,kind);if(!tile)return false;const image=atlasImage(map.atlas);
-  if(image?.complete&&image.naturalWidth){const fw=image.naturalWidth/map.atlas.columns,fh=image.naturalHeight/map.atlas.rows,h=bw*fh/fw;ctx.drawImage(image,tile.index%map.atlas.columns*fw,Math.floor(tile.index/map.atlas.columns)*fh,fw,fh,bx,by+bh-h,bw,h)}return true};
+ return (kind,bx,by,bw,bh)=>{const tile=tileAtlasDefinition2d(map,kind);if(!tile)return false;const image=tileAtlasImage2d(map.atlas);
+  if(image?.complete&&image.naturalWidth){const f=tileAtlasFrame2d(map.atlas,tile.index,image);if(f){const h=bw*f.height/f.width;ctx.drawImage(image,f.x,f.y,f.width,f.height,bx,by+bh-h,bw,h)}}return true};
 }
 // props: an array to receive the raised blocks and plants of an isometric map (depth-sorted with the objects).
 export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null,time=0,props=null}={}){
@@ -139,7 +134,7 @@ export function renderTilemap2d(ctx,entity,{editor=false,showGrid=true,view=null
   if((!type&&!atlasTile)||!m)continue;const col=Number(m[1]),row=Number(m[2]);
   if(col>=map.columns||row>=map.rows)continue;
   const px=x+col*size,py=y+row*size;
-  if(atlasTile){const image=atlasImage(map.atlas);if(image?.complete&&image.naturalWidth&&image.naturalHeight){const fw=image.naturalWidth/map.atlas.columns,fh=image.naturalHeight/map.atlas.rows;ctx.drawImage(image,atlasTile.index%map.atlas.columns*fw,Math.floor(atlasTile.index/map.atlas.columns)*fh,fw,fh,px,py,size,size);}continue;}ctx.fillStyle=type.color;ctx.fillRect(px,py,size,size);
+  if(atlasTile){const image=tileAtlasImage2d(map.atlas);if(image?.complete&&image.naturalWidth&&image.naturalHeight){const f=tileAtlasFrame2d(map.atlas,atlasTile.index,image);if(f)ctx.drawImage(image,f.x,f.y,f.width,f.height,px,py,size,size);}continue;}ctx.fillStyle=type.color;ctx.fillRect(px,py,size,size);
   if(type.solid){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px,py,size,Math.max(2,size*.16));}
  }}
  if(editor&&showGrid){

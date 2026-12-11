@@ -1,3 +1,4 @@
+import {tileAtlasEntity2d} from '../core/tile-atlas-2d.js';
 import {planEditorCreation} from '../core/editor-creation-plan.js';
 import {durableStorage} from '../core/durable-storage.js';
 // Unity: "drag the asset from the Project view to the Hierarchy or Scene view".
@@ -45,6 +46,7 @@ export function entityFromLibraryAsset(assetId,id,mode){
   o.name=asset.name;return o;
  }
  const asset=getAsset(assetId);if(!asset)return null;
+ const tilemap=tileAtlasEntity2d(asset,id);if(tilemap)return tilemap;
  // Same serialized shape as a Scene view drop (scene.js addPrefab).
  const o={id,name:asset.name,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false};
  if(solidCollider2d(o))o.boxCollider2d=defaultBoxCollider2d();

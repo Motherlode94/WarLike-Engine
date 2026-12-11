@@ -1,0 +1,11 @@
+tilemap with the mouse · 8 checks
+[
+ "TileMap tab: a Tilemap is created and selected, the example terrain is added and chosen",
+ "brush with the mouse: ends and middles choose themselves, and re-pick when a neighbour arrives",
+ "rectangle and line with the mouse",
+ "filling: a terrain is one zone",
+ "eraser: the neighbours close their ends",
+ "Ctrl+Z / Ctrl+Y: one stroke is one step",
+ "saved, reloaded, reopened: same cells, and the terrain still connects",
+ "Play: a body lands on the painted platform; Stop restores the scene"
+]

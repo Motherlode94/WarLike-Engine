@@ -9,16 +9,21 @@ function remember(){if(account)try{durableStorage.setItem(accountMapKey(account.
 function hydrate(id){remoteMap.clear();try{const saved=JSON.parse(durableStorage.getItem(accountMapKey(id))||sessionStorage.getItem(accountMapKey(id))||'[]');if(Array.isArray(saved))for(const [local,item] of saved){if(typeof local==='string'&&/^[0-9a-f-]{36}$/i.test(item?.id)&&Number.isInteger(item.revision)&&item.revision>0)remoteMap.set(local,item)}}catch{}}
 const idRegex=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
 let account=null,remoteMap=new Map(),busy=false,saveFingerprint='',lastAccount='',verified=false;
+// Invalidate outstanding responses whenever another tab changes the session.
+let sessionEpoch=0,recheckPending=false;
+function assertCurrent(epoch){if(epoch!==sessionEpoch)throw Error('Session modifiée pendant la requête. Réessaie après vérification.');}
 const encode=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const sha=async input=>encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input))));
 async function send(path,{method='GET',body,accountHeader=true}={}){
+ const epoch=sessionEpoch;
  const res=await fetch('/api/engine/'+path,{method,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{}),...(accountHeader&&account?{'X-Warlike-Engine-Account':account.userId}:{})},...(body?{body:JSON.stringify(body)}:{})});
  let output={};try{output=await res.json();}catch{}
+ assertCurrent(epoch);
  if(!res.ok){if([401,403,428].includes(res.status))clearIdentity();const error=Error((output.error||'Connexion WarLike indisponible')+' (HTTP '+res.status+').');error.status=res.status;throw error;}
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('API Engine indisponible : réponse non JSON. Vérifie le déploiement Cloudflare.');
  return output;
 }
-function clearIdentity(){verified=false;account=null;remoteMap.clear();saveFingerprint='';lastAccount='';render();}
+function clearIdentity(){sessionEpoch++;verified=false;account=null;remoteMap.clear();saveFingerprint='';lastAccount='';render();}
 function capture(){
  if(!hub.projectId)throw Error('Ouvre un projet avant la sauvegarde cloud.');
  if(!saveProject())throw Error('Sauvegarde locale impossible. Le projet ne sera pas envoyé.');
@@ -34,15 +39,19 @@ function render(){
  $('[data-account-status]').textContent=account?(verified?'Connecté : ':'Session à vérifier : ')+(account.displayName||account.userId)+' · espace privé Cloudflare':'Compte déconnecté · espace cloud verrouillé';
  $('[data-account-connect]').hidden=!!account&&verified;
  $('[data-account-check]').disabled=busy;
- for(const key of ['save','refresh','disconnect'])$('[data-account-'+key+']').disabled=!account||!verified||busy;
+ for(const key of ['save','refresh'])$('[data-account-'+key+']').disabled=!account||!verified||busy;
+ // A failed network check must not trap a user in a session they cannot close.
+ $('[data-account-disconnect]').disabled=busy||location.origin!==ENGINE_ORIGIN;
+ $('[data-account-connect]').disabled=busy;
  if(!account||!verified)$('[data-account-projects]').replaceChildren();
 }
 async function connect(){
  if(location.origin!==ENGINE_ORIGIN)throw Error('Pour associer ton compte, ouvre '+ENGINE_ORIGIN+' dans ce navigateur. Les sessions des aperçus et du site principal sont distinctes.');
  if(hub.projectId&&!saveProject())throw Error('Enregistre ton projet local avant de quitter Engine.');
- const verifier=encode(crypto.getRandomValues(new Uint8Array(32))),state=encode(crypto.getRandomValues(new Uint8Array(24)));
+ const epoch=sessionEpoch,verifier=encode(crypto.getRandomValues(new Uint8Array(32))),state=encode(crypto.getRandomValues(new Uint8Array(24)));
+ const challenge=await sha(verifier);assertCurrent(epoch);
  sessionStorage.setItem(PAIR_KEY,JSON.stringify({verifier,state,createdAt:Date.now()}));
- location.assign(SERVER+'/connect/engine?challenge='+encodeURIComponent(await sha(verifier))+'&state='+encodeURIComponent(state));
+ location.assign(SERVER+'/connect/engine?challenge='+encodeURIComponent(challenge)+'&state='+encodeURIComponent(state));
 }
 async function returnPairing(){
  const p=new URLSearchParams(location.hash.slice(1)),code=p.get('warlike_engine_pair');
@@ -56,7 +65,7 @@ async function returnPairing(){
 }
 async function identity(){
  const next=await send('me',{accountHeader:false});
- if(!idRegex.test(next.userId||'')||next.engineAccess!==true)throw Error('Compte Engine non vérifié.');
+ if(!idRegex.test(next.userId||'')||next.engineAccess!==true){clearIdentity();throw Error('Compte Engine non vérifié.');}
  if(account?.userId&&account.userId!==next.userId)clearIdentity();
  account=next;verified=true;
  if(lastAccount!==next.userId){hydrate(next.userId);saveFingerprint='';lastAccount=next.userId;}
@@ -100,7 +109,7 @@ async function list(){
  if(!data.projects?.length)region.textContent='Aucun jeu privé dans ce compte.';
 }
 const setMessage=text=>$('[data-account-error]').textContent=text;
-async function run(fn){if(busy)return;busy=true;render();setMessage('');try{await fn();}catch(e){setMessage(e.message||String(e));}finally{busy=false;render();}}
+async function run(fn){if(busy)return;busy=true;render();setMessage('');try{await fn();}catch(e){setMessage(e.message||String(e));}finally{busy=false;render();if(recheckPending){recheckPending=false;queueMicrotask(recheckSession);}}}
 async function save(){
  const expected=account?.userId;
  await identity();
@@ -121,6 +130,7 @@ async function restoreIdentity(){
  try{await identity();setMessage('Session WarLike vérifiée.');}
  catch(error){verified=false;render();setMessage(error.status===401?'Session Engine absente ou expirée. Clique sur Se connecter pour associer ton compte WarLike.':error.message||String(error));}
 }
+function recheckSession(){if(location.protocol==='https:'&&!document.hidden&&!busy)void run(restoreIdentity);}
 let workspaceMounted=false;
 export async function mountPrivateWorkspace(){
  const target=document.getElementById('hubCloudPanel');
@@ -137,11 +147,17 @@ export async function mountPrivateWorkspace(){
   try{await run(async()=>{await returnPairing();await restoreIdentity();});}catch(error){clearIdentity();setMessage(error.message||String(error));}
  }else{clearIdentity();setMessage('Connexion cloud uniquement sur le site HTTPS WarLike Engine.');}
  render();
- const recheck=()=>{if(!document.hidden&&!busy)void run(restoreIdentity);};
+ // Same condition as the first check: the Engine API exists on the HTTPS site only. Over http (local
+ // server, tests) a recheck at each focus or visibility change only produced 404 errors.
+ const recheck=()=>{if(location.protocol==='https:'&&!document.hidden&&!busy)void run(restoreIdentity);};
  window.addEventListener('focus',recheck);
  window.addEventListener('online',recheck);
  document.addEventListener('visibilitychange',recheck);
- sessionChannel?.addEventListener('message',()=>{verified=false;render();recheck();});
+ sessionChannel?.addEventListener('message',event=>{
+  if(event.data!=='changed')return;
+  clearIdentity();
+  if(busy)recheckPending=true;else recheck();
+ });
  setInterval(recheck,120000);
  // Autosave is active only with verified cloud identity; no invisible claim of ownership for legacy data.
  setInterval(()=>{if(!account||!verified||busy||!hub.projectId||!remoteMap.has(hub.projectId)||document.hidden)return;let raw;try{raw=durableStorage.getItem(PREFIX+hub.projectId)}catch{return}if(raw&&raw!==saveFingerprint)void run(save);},30000);

@@ -63,6 +63,38 @@ Start() {
 
 La condition de transition peut utiliser l’opérateur `trigger`. `Animator.ResetTrigger("attackRequest")` l’annule. `Animator.Play("attack")` force un état par identifiant ; un second argument facultatif règle la durée du forçage. En JS/TS, utilise les mêmes méthodes via `ctx.Animator` dans les callbacks. Les noms et types doivent correspondre aux déclarations du graphe. Cette syntaxe concerne le runtime Web. Le composant Animator C# natif est décrit plus bas.
 
+### API Animator commune : C#, WarScript et JavaScript
+
+Les trois langages de script du runtime Web passent par un seul répartiteur (`js/core/animator-api.js`) : mêmes appels, même sens, mêmes erreurs. En JavaScript, le script isolé lit une vue calculée à chaque image par ce même module, et ses écritures sont exécutées par ce répartiteur. `tests/animator-api-parity.test.mjs` fait tourner le même scénario dans les trois langages et exige des valeurs identiques.
+
+| Appel (WarScript / JS : `Animator.X`, `ctx.Animator.X`) | C# | Rôle |
+|---|---|---|
+| `StringToHash(texte)` | `Animator.StringToHash` | Hash stable d’un nom ou d’un chemin (26 bits, compatible avec toutes les données de script). |
+| `HasState(couche, état)` | idem | L’état existe-t-il ? |
+| `Play(état)`, `Play(état, secondes)` | idem | Forme WarLike : l’état est maintenu le temps indiqué (par défaut, un clip). |
+| `Play(état, couche, tempsNormalisé)` | idem | Forme Unity (3 arguments ou hash). |
+| `PlayInFixedTime(état, couche, secondes)` | idem | Démarre l’état à un temps en secondes. |
+| `CrossFade(état, secondes, décalage)` / `CrossFade(état, secondes, couche, décalage)` | idem | Fondu ; la **durée est en secondes** dans toutes les formes, le décalage est normalisé. |
+| `CrossFadeInFixedTime(état, secondes, couche, décalageSecondes)` | idem | Fondu, tout en secondes. |
+| `GetCurrentStateInfo(couche)`, `GetNextStateInfo(couche)` | `GetCurrentAnimatorStateInfo`, `GetNextAnimatorStateInfo` | Pendant un fondu, « current » est l’état de départ, « next » l’état d’arrivée. Champs : `normalizedTime`, `length`, `loop`, `speed`, `shortNameHash`, `fullPathHash`, `tagHash` ; en C# aussi `IsName`, `IsTag`. |
+| `GetTransitionInfo(couche)` | `GetAnimatorTransitionInfo` | `normalizedTime`, `duration` (secondes), `anyState`, `nameHash`, `fullPathHash`, `userNameHash`. |
+| `IsInTransition(couche)` | idem | Fondu en cours. |
+| `GetLayerCount()`, `GetLayerName(i)`, `GetLayerIndex(nom)`, `GetLayerWeight(i)`, `SetLayerWeight(i, poids)` | `layerCount`, idem | La couche de base pèse toujours 1. |
+| `SetFloat(nom, valeur, amortissement, deltaTime)` | idem | Valeur lissée comme dans Unity ; relue aussitôt par `GetFloat`. |
+| `GetParameterCount()` | `parameterCount` | Nombre de paramètres déclarés. |
+| `GetParameter(i)`, `GetParameters()` | `GetParameter(i)`, `parameters` | Paramètre déclaré : `name`, `nameHash`, `type` (`Float`, `Int`, `Bool`, `Trigger`), `defaultFloat`, `defaultInt`, `defaultBool`. |
+| `GetCurrentClipInfo(couche)`, `GetNextClipInfo(couche)` et leurs `…Count` | `GetCurrentAnimatorClipInfo`, `GetNextAnimatorClipInfo`, `…Count` | Clips joués par l’état et leur poids (plusieurs pour un mélange) : `clip.name`, `clip.length` (durée de l’état), `clip.isLooping`, `weight`. |
+| `GetSpeed()`, `SetSpeed(v)` | `speed` | Vitesse de l’Animator, de 0 à 10. |
+| `Rebind()` | idem | Repart de l’état d’entrée, paramètres par défaut. |
+
+Les états se désignent par identifiant, nom, **chemin complet** ou hash. Avec les sous-machines (AN.02), le chemin suit Unity : `Base Layer.Locomotion.Sol.Course` ; il départage deux états de même nom dans deux sous-machines. Les autres couches portent leur nom (`UpperBody.Viser`) ; tant qu’une couche joue un clip (avant AN.03), elle rapporte ce clip comme état.
+
+`Animator.IsName(nom)` et `Animator.GetNormalizedTime()` gardent leur sens WarLike : l’état dans lequel l’Animator est ou entre.
+
+Signaux : chaque changement d’état émet `animation:<état>:exit` puis `animation:<état>:enter` (une fois chacun), en plus des signaux de sous-machines `animation:machine:<id>:enter/exit`. La sortie est émise au début du fondu.
+
+Écart connu, non modifié : le pont C# natif .NET (`animator-commands`) lit la durée de `CrossFade` en fraction de clip, comme Unity, alors que le runtime Web l’a toujours lue en secondes. `CrossFadeInFixedTime` donne le même résultat partout.
+
 Le fonctionnement s’inspire des [transitions Unity](https://docs.unity3d.com/6000.1/Documentation/Manual/class-Transition.html), avec un modèle WarLike propre. Les fonctions avancées ajoutées ensuite sont décrites ci-dessous ; leur modèle reste distinct de Mecanim.
 
 ## Studio Squelette : poses et courbes
@@ -177,3 +209,28 @@ La première compilation native peut charger Roslyn et ses références : Play e
 Le transfert squelettique automatique rapproche désormais plusieurs noms d'os usuels des exports (ex. `LeftForeArm` / `leftLowerArm`, `Hips` / `pelvis`) en conservant la distinction gauche/droite. Pour éviter les rotations appliquées au mauvais os, les correspondances ambiguës, lorsqu'une même appellation normalisée apparaît plusieurs fois, sont ignorées. L'utilisateur doit alors compléter manuellement la table de correspondance. Cette amélioration ne garantit **pas** le transfert parfait de rigs incompatibles (axes, morphologie, rest pose et hiérarchie différents) ; les poses doivent être validées dans l'Animator avant de les exporter.
 
 Le viewport WebGL limite aussi désormais son nombre de pixels dessinés à environ 2560 × 1440, tout en respectant les proportions de la zone et la limite de ratio 2 sur les écrans à forte densité. Cette limite réduit la pression GPU potentielle sur les écrans haute résolution ; elle ne remplace pas l'optimisation des shaders, des textures, des draw calls ou des animations. Les tests `tests/animator-render-hardening.test.mjs` couvrent les alias d'os, les collisions de noms et le calcul de résolution.
+
+
+## Controllers partagés et révisions
+
+Les Controllers créés ou assignés depuis Project/Assets ou l'Inspector sont désormais liés en mode partagé. Modifie le graphe d'un objet puis utilise **Enregistrer Controller** dans son Inspector pour publier la nouvelle révision. Les instances liées et inchangées de la scène courante et des scènes sauvegardées reçoivent la révision automatiquement. Leurs paramètres, avatars, clips, Transform et autres composants sont conservés.
+
+Les anciens projets gardent le mode copie locale : coche **Controller partagé** pour activer la liaison. Décoche cette option pour conserver une variante locale. Si une instance contient des modifications locales ou une révision divergente, la publication ne les écrase pas ; l'Inspector signale la révision obsolète et propose la synchronisation explicite. Une instance partagée obsolète ne peut pas écraser la ressource sans résoudre sa divergence.
+
+Le Controller est une source commune d'authoring ; les graphes sérialisés par objet restent des instantanés compatibles avec l'export et les anciennes sauvegardes. Les états et horloges runtime demeurent indépendants. Ce changement ne crée pas encore de graphe partagé en mémoire ni d'édition d'asset indépendante du GameObject.
+
+## AN.02 — Entrées conditionnelles des sous-machines (première étape)
+
+Dans Animator, ouvrir les sous-machines d’états puis `Entry · transitions conditionnelles`. Une entrée peut viser un état enfant direct ou une sous-machine enfant directe. Ajouter une ou plusieurs conditions (ET) sur des paramètres Float, Int, Bool ou String ; l’ordre des entrées définit leur priorité. La première règle vraie est appliquée lors de l’entrée dans le groupe, sinon son entrée par défaut est conservée. Les sous-machines imbriquées résolvent leurs propres entrées à leur tour. Les paramètres Trigger ne sont pas consommés par ce mécanisme et sont exclus des règles Entry. Une édition de paramètres pendant qu’un état est actif ne le fait pas changer sans transition normale. Les anciens graphes sans `entryTransitions` gardent leur fonctionnement. La suppression d'un état cible et la dissolution d'un groupe lié à des règles Entry sont bloquées jusqu'au retrait des règles concernées. Il ne s'agit pas encore d'un nœud Exit complet ni d'un espace de navigation graphique par sous-machine.
+
+## AN.02b — Any State par sous-machine
+
+Dans les détails d'une transition dont la source est « Tous les états », choisir **Portée Any State** : tout le graphe ou une sous-machine précise. Une transition scoped n'est candidate que si l'état actif appartient à cette sous-machine, y compris ses descendants. La priorité est celle de l'ordre des transitions Any State existant ; les règles globales historiques restent inchangées. Pendant un fondu, la portée est celle de l'état cible actif. La destination peut être interne ou externe, et les transitions de groupe existantes restent disponibles. La représentation graphique indique la portée via le groupe source ; la dissolution d'un groupe référencé est bloquée. Les graphes sans `scopeMachineId` conservent leur comportement. Le nœud Exit explicite et la navigation graphique dédiée restent à implémenter.
+
+## AN.02c — Exit explicite d'une sous-machine
+
+Sélectionner un état dans une sous-machine, ouvrir Sous-machines d'états et choisir **Créer transition vers Exit**. Le nœud Exit apparaît dans le graphe ; modifier la destination dans les détails de la transition. La destination est un état ou une sous-machine sœur dans le niveau parent, jamais un état interne au groupe quitté. La transition conserve les conditions, le temps de sortie, le fondu, la priorité et les événements de sortie déjà gérés par le runtime. Exit ne joue pas de clip et n'est pas un état temporaire. Chaque route est stockée sous forme d'une transition existante avec `exitMachineId` facultatif et destination réelle `to` : pas de changement dans les API de scripts ni de migration des anciens graphes. Les transitions sortantes indépendantes du nœud Exit, le chaînage de plusieurs Exit et la navigation graphique par niveau ne sont pas inclus dans ce lot. La dissolution de groupes est bloquée tant que des routes Exit existent afin de ne pas réécrire leurs destinations silencieusement.
+
+## AN.02d — Navigation hiérarchique Animator
+
+La Vue globale historique reste disponible. Base Layer affiche les états racine et les sous-machines directes. Ouvrir un groupe affiche ses états directs, groupes enfants et le fil d'Ariane ; le bouton Machine parente revient au niveau supérieur. Les transitions traversant un niveau sont projetées sur le groupe enfant ou le portail parent. Les nouveaux états et clips ajoutés dans une sous-machine lui sont rattachés, et son Entry peut être choisi sans modifier celui de la racine. Les transitions Any State créées depuis le niveau actif reçoivent sa portée. Navigation conservée uniquement dans l'éditeur, sans changement du runtime ni du format de sauvegarde. Les coordonnées restent celles du graphe global ; les positions de groupes sont calculées à l'affichage. Les conditions Entry restent éditables dans les détails de sous-machine. Aucun test navigateur réel exécuté localement.

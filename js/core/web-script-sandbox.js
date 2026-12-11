@@ -1,4 +1,5 @@
 import {scriptWorkerMain} from './web-script-worker.js';
+import {animatorScriptView} from './animator-api.js';
 import {authorizeScripts} from './script-trust.js';
 import {createScriptApi,scriptActionStates} from './war-script-runtime.js';
 import {socketPoseSnapshot2d} from './script-api-sockets-2d.js';
@@ -6,13 +7,15 @@ import {tagsOf,cleanTag,MAX_TAGS_PER_OBJECT} from './object-tags.js';
 
 const scalars=['x','y','elevation3d','rotation','rotationX3d','rotationY3d','rotationZ3d','lightIntensity','enabled','visible','lightEnabled'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
+// Calls that take a fourth argument (Unity's SetFloat damping, CrossFade layer and offset).
+const FOUR_ARGUMENTS=new Set(['Socket.Attach','Animator.SetFloat','Animator.CrossFade','Animator.CrossFadeInFixedTime']);
 export function boundedScriptData(value,limit=65536,{maxNodes=8192,maxKeys=2048}={}){
  let count=0;const seen=new Set();
  function visit(v,depth){if(++count>maxNodes||depth>10)throw Error('Données JS/TS trop complexes.');if(v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e8||typeof v==='string'&&v.length<=4096)return;if(!v||typeof v!=='object'||seen.has(v)||Object.keys(v).length>maxKeys)throw Error('Données JS/TS invalides.');seen.add(v);for(const [k,item] of Object.entries(v)){if(forbidden.has(k))throw Error('Champ JS/TS réservé.');visit(item,depth+1)}seen.delete(v)}
  visit(value,0);if(JSON.stringify(value).length>limit)throw Error('Données JS/TS trop volumineuses.');return value;
 }
 // Deliberately excludes asset blobs, project settings, credentials and source records.
-function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','rigidbody3d'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}
+function entitySnapshot(e){const value={id:e.id,name:String(e.name||'').slice(0,200),type:String(e.type||'').slice(0,80)};for(const k of scalars)if(e[k]!==undefined)value[k]=e[k];for(const k of ['w','h','rigidbody3d'])if(e[k]!==undefined)try{value[k]=structuredClone(boundedScriptData(e[k],8192))}catch{}if(e.animatorGraph&&Array.isArray(e.webScripts)&&e.webScripts.length)try{const view=animatorScriptView(e);if(view)value.animator=structuredClone(boundedScriptData(view,65536))}catch{}
  // Tags (Tags.Has, Tags.Count… read them in the worker): short cleaned names only, and whether the object is out of play.
  const tags=[...new Set(tagsOf(e).map(cleanTag).filter(Boolean))].slice(0,MAX_TAGS_PER_OBJECT);if(tags.length)value.tags=tags;if(e._sequenceDestroyed)value.destroyed=true;
  // Sprite Socket 2D (Socket.AttachedTo reads it in the worker): enabled and target only.
@@ -21,8 +24,8 @@ export function validateScriptReply(reply,entries){
  if(!reply||!Array.isArray(reply.commands)||reply.commands.length>1024||!Array.isArray(reply.states)||reply.states.length>entries.length)throw Error('Réponse du sandbox invalide.');
  boundedScriptData(reply,Math.max(256*1024,entries.length*512),{maxNodes:8192+entries.length*16,maxKeys:Math.max(2048,entries.length)});const seen=new Set();
  for(const s of reply.states){if(!Number.isInteger(s.index)||!entries[s.index]||seen.has(s.index)||typeof s.error!=='string'||typeof s.started!=='boolean'||typeof s.awakened!=='boolean'||s.active!==undefined&&typeof s.active!=='boolean')throw Error('État du sandbox invalide.');seen.add(s.index);boundedScriptData(s.fields,16384)}
- const calls=new Set(['Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Particles.Play','Particles.Stop','Particles.Emit','Tags.Add','Tags.Remove','Tags.SetActive','Materials.SetColor','Materials.Clear','Materials.ApplyPalette','Socket.Attach','Socket.Detach']);
- for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>(c.name==='Socket.Attach'?4:3))throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
+ const calls=new Set(['Move','Rotate','Log','Get','Set','Signal','gameObject.SetActive','Animator.Play','Animator.PlayInFixedTime','Animator.CrossFadeInFixedTime','Animator.SetLayerWeight','Animator.Rebind','Animator.SetFloat','Animator.SetInteger','Animator.SetBool','Animator.SetTrigger','Animator.ResetTrigger','Animator.CrossFade','Animator.SetSpeed','Particles.Play','Particles.Stop','Particles.Emit','Tags.Add','Tags.Remove','Tags.SetActive','Materials.SetColor','Materials.Clear','Materials.ApplyPalette','Socket.Attach','Socket.Detach']);
+ for(const c of reply.commands){if(!Number.isInteger(c.index)||!entries[c.index]||!Array.isArray(c.args)||c.args.length>(FOUR_ARGUMENTS.has(c.name)?4:3))throw Error('Commande JS/TS invalide.');if(c.op==='entity'){if(!scalars.includes(c.name)||c.args.length!==1)throw Error('Propriété JS/TS interdite : '+c.name);const value=c.args[0];if(['enabled','visible','lightEnabled'].includes(c.name)?typeof value!=='boolean':typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e8)throw Error('Valeur JS/TS invalide.');}else if(c.op==='write'){if(!['enabled','transform.position'].includes(c.name)||c.args.length!==1)throw Error('Écriture JS/TS interdite.');}else if(c.op!=='call'||!calls.has(c.name))throw Error('Capacité JS/TS interdite.');}
  return reply;
 }
 /**

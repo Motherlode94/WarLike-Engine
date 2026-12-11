@@ -30,7 +30,8 @@ export function inspectAnimatorGraph(graph){
 
  for(const s of graph.states){
   if(!s||typeof s.id!=='string'||!s.id||s.id.length>80||ids.has(s.id)){errors.push('Identifiant d’état vide ou dupliqué.');continue}ids.add(s.id);
-  if(typeof s.clip!=='string'||!s.clip||s.clip.length>160)errors.push('Clip d’état absent.');
+  if(typeof s.clip!=='string'||s.clip.length>160||(!s.clip&&s.motionNone!==true))errors.push('Clip d’état absent.');
+  if(s.motionNone!=null&&typeof s.motionNone!=='boolean'||s.motionNone===true&&(s.clip!==''||s.blend?.length||s.blend2d?.length))errors.push('État sans Motion invalide.');
   if(s.duration!=null&&(!Number.isFinite(s.duration)||s.duration<.05||s.duration>3600)||s.speed!=null&&(!Number.isFinite(s.speed)||s.speed<.05||s.speed>4))errors.push('Durée ou vitesse d’état invalide.');
   // Unity Animation State: Speed (Parameter), Motion Time (Parameter), Cycle Offset (Parameter).
   if(['speedParameter','timeParameter','cycleOffsetParameter'].some(key=>s[key]!=null&&s[key]!==''&&!safeParameter(s[key]))||s.cycleOffset!=null&&(!Number.isFinite(s.cycleOffset)||s.cycleOffset<0||s.cycleOffset>1))errors.push('Paramètre de vitesse, Motion Time ou Cycle Offset invalide.');
@@ -45,6 +46,7 @@ export function inspectAnimatorGraph(graph){
  for(const layer of Array.isArray(graph.layers)?graph.layers:[])if(layer?.avatarMask&&!humanoidMasks.includes(layer.avatarMask))errors.push('Masque humanoïde de couche inconnu.');
  for(const t of graph.transitions){
   if(!t||!known(t.to)||t.from!=='*'&&!known(t.from))errors.push('Transition vers un état absent.');
+  if(t?.scopeMachineId!=null&&(t.from!=='*'||typeof t.scopeMachineId!=='string'||!Array.isArray(graph.machines)||!graph.machines.some(m=>m?.id===t.scopeMachineId)))errors.push('Portée Any State invalide.');
   if(!Array.isArray(t?.conditions)||t.conditions.length>12||t.conditions.some(c=>!c||!safeParameter(c.parameter)||!['==','!=','>','>=','<','<=','trigger'].includes(c.operator||'==')||c.operator!=='trigger'&&!['number','string','boolean'].includes(typeof c.value)||typeof c.value==='number'&&!Number.isFinite(c.value)))errors.push('Conditions de transition invalides.');
   if(t?.interruptionSource!=null&&!transitionOrigins.includes(t.interruptionSource))errors.push('Source d’interruption invalide.');
   if(t?.blend!=null&&(!Number.isFinite(t.blend)||t.blend<0||t.blend>3)||t?.hasExitTime&&(!Number.isFinite(t.exitTime)||t.exitTime<0||t.exitTime>100)||t?.offset!=null&&(!Number.isFinite(t.offset)||t.offset<0||t.offset>1))errors.push('Fondu, temps de sortie ou décalage invalide.');
@@ -55,6 +57,7 @@ export function inspectAnimatorGraph(graph){
  return [...new Set(errors)];
 }
 export function animatorBlendSamples(state,parameters){
+ if(state.motionNone===true)return [{clip:'',rest:true,weight:1}];
  if(state.blend2d?.length)return blendSamples2d(state.blend2d,n(parameters[state.parameterX]),n(parameters[state.parameterY]));
  const points=(state.blend||[]).filter(p=>p&&typeof p.clip==='string'&&Number.isFinite(Number(p.threshold))).sort((a,b)=>a.threshold-b.threshold).slice(0,16);
  if(!points.length)return [{clip:state.clip||'idle',weight:1}];const value=n(parameters[state.parameter||'speed']);if(value<=points[0].threshold)return [{clip:points[0].clip,weight:1}];if(value>=points.at(-1).threshold)return [{clip:points.at(-1).clip,weight:1}];
@@ -69,7 +72,7 @@ let tracks=new WeakMap();
 export function resetAnimators(){tracks=new WeakMap()}
 export function noteAnimatorAction(owner,action='attack',duration=.45){owner._animatorAction={action:String(action).slice(0,40),remaining:clamp(n(duration,.45),.05,10)}}
 export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEvent=()=>{}}={}){
- const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1);let track=tracks.get(owner);if(!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id)){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};tracks.set(owner,track);onEvent({type:'signal',value:'animation:'+track.id+':enter'},owner);for(const id of machineAncestors(graph,track.id).reverse())onEvent({type:'signal',value:'animation:machine:'+id+':enter'},owner)}
+ const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1);let track=tracks.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};tracks.set(owner,track)}
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
  const declared=Object.fromEntries((graph.parameters||[]).map(p=>[p.name,p.default]));
  const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
@@ -84,6 +87,8 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const onGround=touching||landed||mode!=='2d'&&track.air<=ANIMATOR_AIRBORNE_3D.time&&Math.abs(vertical)<=ANIMATOR_AIRBORNE_3D.speed;
  const p={...declared,airTime:track.air,moveX:vx*Math.cos(localYaw)+vz*Math.sin(localYaw),moveY:-vx*Math.sin(localYaw)+vz*Math.cos(localYaw),speed:Math.min(60,speed),vertical,grounded:onGround,flight:!!owner.heroState?.flight,dead:n(owner.stats?.health??owner.hp,100)<=0,casting:!!action&&action.remaining>0&&action.action!=='attack',attacking:!!action&&action.remaining>0&&action.action==='attack',action:action?.action||'',...owner.animatorParameters,...parameters};
  if(preview){p.moveX=n(graph.previewX);p.moveY=n(graph.previewY);p.speed=n(graph.previewSpeed,4.2);p.grounded=true;p.vertical=0}
+ const resolveEntry=id=>resolveMachineState(graph,id,rule=>rule.conditions.every(c=>matches(c,p)));
+ if(initializing){track.id=resolveEntry(graph.entry);onEvent({type:'signal',value:'animation:'+track.id+':enter'},owner);for(const id of machineAncestors(graph,track.id).reverse())onEvent({type:'signal',value:'animation:machine:'+id+':enter'},owner)}
  // Animator.speed scales the whole controller; a state's Speed can be multiplied by a parameter.
  const animatorSpeed=clamp(n(graph.speed,1),0,10),tick=frame*animatorSpeed;
  const rate=s=>animatorSpeed*clamp(n(s.speed,1),.05,4)*(s.speedParameter?clamp(n(p[s.speedParameter],1),0,10):1);
@@ -93,9 +98,12 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const active=track.previous&&track.blend<1?track.transition:null,source=active?.interruptionSource??'current';
  const sourceIds=!active?[track.id]:source==='none'?[]:source==='current'?[active.from]:source==='next'?[track.id]:source==='nextThenCurrent'?[track.id,active.from]:[active.from,track.id];
  const fromMatches=(t,id)=>t.from===id||t.from?.startsWith('@')&&machineAncestors(graph,id).includes(t.from.slice(1));
- const candidates=[...graph.transitions.filter(t=>t.from==='*'),...sourceIds.flatMap(id=>graph.transitions.filter(t=>t.from!=='*'&&fromMatches(t,id)))];
- const transition=candidates.find(t=>{const index=graph.transitions.indexOf(t);return (!active||t.from==='*'||!active.orderedInterruption||index<active.index)&&exitReady(t)&&t.conditions.every(c=>matches(c,p))&&(resolveMachineState(graph,t.to)!==track.id||t.canTransitionToSelf)});
- const forcing=!p.dead&&forced?.remaining>0&&graph.states.some(s=>s.id===forced.stateId),next=forcing?forced.stateId:resolveMachineState(graph,transition?.to)||track.id;
+ // Global Any State keeps its historic priority. Scoped rules participate in the
+ // same ordered list only while the current leaf belongs to the machine (including descendants).
+ const activeMachines=machineAncestors(graph,track.id);
+ const candidates=[...graph.transitions.filter(t=>t.from==='*'&&(!t.scopeMachineId||activeMachines.includes(t.scopeMachineId))),...sourceIds.flatMap(id=>graph.transitions.filter(t=>t.from!=='*'&&fromMatches(t,id)))];
+ const transition=candidates.find(t=>{const index=graph.transitions.indexOf(t);return (!active||t.from==='*'||!active.orderedInterruption||index<active.index)&&exitReady(t)&&t.conditions.every(c=>matches(c,p))&&(resolveEntry(t.to)!==track.id||t.canTransitionToSelf)});
+ const forcing=!p.dead&&forced?.remaining>0&&graph.states.some(s=>s.id===forced.stateId),next=forcing?forced.stateId:resolveEntry(transition?.to)||track.id;
  if(next!==track.id||forcing&&forced.restart||!forcing&&transition?.canTransitionToSelf){
   const oldMachines=machineAncestors(graph,track.id),newMachines=machineAncestors(graph,next);for(const id of oldMachines.filter(id=>!newMachines.includes(id)))onEvent({type:'signal',value:'animation:machine:'+id+':exit'},owner);for(const id of newMachines.filter(id=>!oldMachines.includes(id)).reverse())onEvent({type:'signal',value:'animation:machine:'+id+':enter'},owner);
   const composite=track.previous&&track.blend<1?[...(track.previous.composite||animatorBlendSamples(track.previous.state,track.previous.parameters).map(s=>({...s,time:track.previous.time,loop:track.previous.state.loop!==false,...(animatorStateMirrored(track.previous.state,track.previous.parameters)?{mirror:true}:{})}))).map(s=>({...s,weight:s.weight*(1-track.blend)})),...animatorBlendSamples(current,p).map(s=>({...s,time:track.time,loop:current.loop!==false,weight:s.weight*track.blend,...(animatorStateMirrored(current,p)?{mirror:true}:{})}))]:null;
@@ -104,6 +112,8 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   track.previous={state:current,time:track.time,parameters:track.parameters||p,composite,footIK:track.footIK||0};track.id=next;current=graph.states.find(s=>s.id===next);
   track.time=forcing?(forced.offset||0)*durationOf(current):clamp(n(transition?.offset),0,1)*durationOf(current);track.blend=0;track.duration=clamp(n(forcing?forced.fade??transition?.blend:transition?.blend,.18),0,3)*(!forcing&&transition?.fixedDuration===false?durationOf(track.previous.state):1);track.serial++;
   if(forcing)forced.restart=false;else for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
+  // State exit, in the same naming as the state and machine signals: the state left, then the state entered.
+  onEvent({type:'signal',value:'animation:'+track.previous.state.id+':exit'},owner);
   onEvent({type:'signal',value:'animation:'+next+':enter'},owner);
  }
  track.elapsed+=tick;const before=track.time;track.time+=frame*rate(current);track.blend=track.duration?Math.min(1,track.blend+tick/track.duration):1;const duration=durationOf(current);
@@ -116,14 +126,14 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const playTime=motionTime??track.time+cycleOffset;
  // Foot IK fades with the transition, like the poses do.
  const footIK=(current.footIK===true?1:0)*track.blend+(track.previous?n(track.previous.footIK)*(1-track.blend):0);track.footIK=footIK;
- const samples=animatorBlendSamples(current,p);owner._animatorFrame={...(animatorStateMirrored(current,p)?{mirror:true}:{}),...(footIK>0?{footIK}:{}),stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
- if(mode==='2d'&&!preview)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
+ const samples=animatorBlendSamples(current,p);owner._animatorFrame={...(animatorStateMirrored(current,p)?{mirror:true}:{}),...(footIK>0?{footIK}:{}),stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,transitionDuration:track.previous&&track.blend<1?n(track.duration):0,transitionIndex:track.previous&&track.blend<1&&track.transition?n(track.transition.index,-1):-1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
+ if(mode==='2d'&&!preview&&current.motionNone!==true)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
  if(action&&!preview){action.remaining=Math.max(0,action.remaining-frame);if(!action.remaining)delete owner._animatorAction}
  track.lastX=n(owner.x);track.lastY=n(owner.y);track.lastZ=n(owner.elevation3d);track.parameters=p;return owner._animatorFrame;
 }
 export function animatorPoseOptions(frame,clips,mapping={}){
  // A mirrored sample is flagged; nothing is added to the others, so poses of older graphs are sampled exactly as before.
- const convert=(samples,time,loop,mirror=false)=>samples.map(s=>({clip:resolveAnimationClip(clips,s.clip,mapping),weight:s.weight,time,loop,...(mirror||s.mirror===true?{mirror:true}:{})})).filter(s=>s.clip);
+ const convert=(samples,time,loop,mirror=false)=>samples.map(s=>({clip:s.rest===true?null:resolveAnimationClip(clips,s.clip,mapping),...(s.rest===true?{rest:true}:{}),weight:s.weight,time,loop,...(mirror||s.mirror===true?{mirror:true}:{})})).filter(s=>s.clip||s.rest);
  const samples=convert(frame.samples,frame.time,frame.loop,frame.mirror===true),previous=frame.previous?{samples:frame.previous.composite?frame.previous.composite.flatMap(s=>convert([s],s.time,s.loop)):convert(animatorBlendSamples(frame.previous.state,frame.previous.parameters),frame.previous.time,frame.previous.state.loop!==false,animatorStateMirrored(frame.previous.state,frame.previous.parameters))}:null;
  const layers=(frame.layers||[]).filter(l=>l.enabled!==false).map(l=>{const clip=resolveAnimationClip(clips,l.clip,mapping),reference=l.referenceClip?resolveAnimationClip(clips,l.referenceClip,mapping):null;if(l.referenceClip&&!reference)throw Error('Clip de référence additif absent : '+l.referenceClip);return {...l,clip,weight:l.weight*(l.weightParameter?clamp(n(frame.parameters?.[l.weightParameter]),0,1):1),referenceClip:reference,referenceTime:n(l.referenceTime)*n(reference?.duration),time:(l.syncPhase?n(frame.normalizedTime)*n(clip?.duration):(frame.layerTime??frame.time))*n(l.speed,1)+n(l.offset)*n(clip?.duration)}}).filter(l=>l.clip);return {samples,previous,blend:frame.blend,layers,loop:frame.loop,...(frame.footIK>0?{footIK:frame.footIK}:{})};
 }

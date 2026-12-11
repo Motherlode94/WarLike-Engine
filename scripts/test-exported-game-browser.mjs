@@ -29,7 +29,13 @@ const hero={id:2,name:'Héros',type:'mesh3d',tags:['Player'],assetId:asset.id,mo
 const performer={id:3,name:'01 · Pose',type:'mesh3d',assetId:local.id,model3dId:local.id,x:700,y:500,w:48,h:96,depth3d:48,elevation3d:0,rotation:0,collision3d:false};
 const crate=prefab3d('free-survival-kit-box-open',4,550,850);Object.assign(crate,{name:'Caisse Rigidbody',w:64,h:64,depth3d:64,elevation3d:3,collision3d:true,rigidbody3d:defaultRigidbody3d()});
 const camera={id:5,name:'Main Camera',type:'object',x:500,y:1100,w:24,h:24,depth3d:24,elevation3d:6,rotation:180,rotationX3d:25,visible:false,collision3d:false,sceneCamera3d:{...defaultSceneCamera(),mode:'fixed'}};
-const demo={entities:[floor,hero,performer,crate,camera],camera:{x:0,y:0,zoom:1}};
+// Animator API parity in the exported game: a JavaScript script (isolated Worker) and a WarScript read the same
+// Animator through the engine's single dispatcher and must agree (state path hash of a sub-machine state).
+const animated={id:6,name:'Animator API',type:'object',x:900,y:500,w:24,h:24,depth3d:24,elevation3d:0,visible:false,collision3d:false,
+ animatorGraph:{enabled:true,entry:'@groupe',parameters:[],machines:[{id:'groupe',name:'Groupe',entry:'repos'}],states:[{id:'repos',name:'Repos',clip:'idle',duration:1,loop:true,machineId:'groupe'}],transitions:[]},
+ warScripts:[{scriptId:'export-animator-wls',name:'AnimatorApi.wls',source:'Update() {\n    Set("wsHash", Animator.StringToHash("Base Layer.Groupe.Repos"));\n    Set("wsPath", Animator.GetCurrentStateInfo(0).fullPathHash);\n}\n',values:{}}],
+ webScripts:[{scriptId:'export-animator-js',name:'animator-api.js',language:'javascript',source:'export function Update(ctx){const A=ctx.Animator;ctx.Set("jsHas",A.HasState(0,A.StringToHash("Base Layer.Groupe.Repos"))?1:0);ctx.Set("jsPath",A.GetCurrentStateInfo(0).fullPathHash);}',values:{}}]};
+const demo={entities:[floor,hero,performer,crate,camera,animated],camera:{x:0,y:0,zoom:1}};
 const fetcher=async url=>{
  const filename=decodeURIComponent(url.pathname);
  try{const data=await readFile(filename);return {ok:true,json:async()=>JSON.parse(data),text:async()=>data.toString(),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.length)};}catch{return {ok:false};}
@@ -61,7 +67,7 @@ try{
  const snapshot=()=>page.evaluate(async()=>{
   const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js')),{view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js')),{sequenceRuntime}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/logic-sequences.js'):import('/js/core/logic-sequences.js')),{rapierStatus}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/rapier-physics-3d.js'):import('/js/core/rapier-physics-3d.js'));
   const hero=state.entities.find(o=>o.tags?.includes('Player')),crate=state.entities.find(o=>o.name==='Caisse Rigidbody');
-  return {playing:state.playing,hero:{x:hero.x,y:hero.y,assetId:hero.assetId},crate:{elevation:crate.elevation3d},jsFrames:sequenceRuntime.globals.jsFrames,scriptErrors:[...(hero.warScripts||[]),...(hero.webScripts||[])].map(s=>s.runtime?.error).filter(Boolean),glError:view3d.gl?.getError(),renderError:view3d.error,rapier:rapierStatus()};
+  return {playing:state.playing,hero:{x:hero.x,y:hero.y,assetId:hero.assetId},crate:{elevation:crate.elevation3d},jsFrames:sequenceRuntime.globals.jsFrames,animatorApi:['wsHash','wsPath','jsHas','jsPath'].map(k=>sequenceRuntime.globals[k]),scriptErrors:[...(hero.warScripts||[]),...(hero.webScripts||[])].map(s=>s.runtime?.error).filter(Boolean),glError:view3d.gl?.getError(),renderError:view3d.error,rapier:rapierStatus()};
  });
  await page.getByRole('button',{name:'Jouer',exact:true}).waitFor();
  await page.screenshot({path:path.join(output,'menu.png'),timeout:20000});
@@ -72,6 +78,7 @@ try{
  const moved=await snapshot();assert(Math.hypot(moved.hero.x-initial.hero.x,moved.hero.y-initial.hero.y)>1);
  assert(moved.crate.elevation<3,'Rapier makes the Rigidbody crate fall');
  assert(moved.jsFrames>0);assert.deepEqual(moved.scriptErrors,[]);
+ {const [wsHash,wsPath,jsHas,jsPath]=moved.animatorApi;assert.equal(jsHas,1,'JS HasState by path hash in the export');assert(wsHash>0);assert.equal(wsPath,wsHash,'WarScript reads the sub-machine path hash');assert.equal(jsPath,wsHash,'JavaScript (Worker) reads the same hash as WarScript');}
  await page.screenshot({path:path.join(output,'playing.png'),timeout:20000});
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Sauvegarder',exact:true}).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('warlike.save.v1:export-verification:quick'))),savedHero=saved.entities.find(o=>o.tags?.includes('Player'));

@@ -1,6 +1,6 @@
 // @ts-check
 import {applyGripCommand} from './skeletal-animation.js';
-import {animatorStateInfo} from './animator-graph.js';
+import * as animatorApi from './animator-api.js';
 import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
@@ -9,6 +9,7 @@ import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
+import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
@@ -42,11 +43,11 @@ export const UNITY_VALUE_TYPES=Object.freeze(['Vector2','Vector3','Quaternion','
 export const UNITY_COMPONENT_TYPES=Object.freeze(['Transform','Rigidbody','Rigidbody2D','CharacterController','Collider','BoxCollider','SphereCollider','CapsuleCollider','MeshCollider','Collider2D','BoxCollider2D','CircleCollider2D','CapsuleCollider2D','PolygonCollider2D','EdgeCollider2D','Animator','AudioSource','Light','Camera','SpriteRenderer','ParticleSystem','NavMeshAgent','MonoBehaviour','Component','Behaviour',
  // Unity UI (UnityEngine.UI, TextMeshPro)
  'RectTransform','Canvas','CanvasGroup','Text','TMP_Text','TextMeshProUGUI','Image','RawImage','Button','Toggle','Slider','Scrollbar','Dropdown','TMP_Dropdown','InputField','TMP_InputField','ScrollRect']);
-export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect','AnimatorStateInfo']);
+export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_TYPES,'Collision','Collision2D','ContactPoint','ContactPoint2D','RaycastHit','RaycastHit2D','Scene','Coroutine','IEnumerator','WaitForSeconds','WaitForSecondsRealtime','WaitForFixedUpdate','WaitForEndOfFrame','WaitUntil','WaitWhile','Object','Bounds','Ray','UnityEvent','Rect','AnimatorStateInfo','AnimatorTransitionInfo','AnimatorClipInfo','AnimationClip','AnimatorControllerParameter']);
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
- KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
+ KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
  RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
  LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft']
 });
@@ -80,14 +81,18 @@ export const UNITY_MEMBERS=Object.freeze({
  Rigidbody2D:{...common,velocity:V2,linearVelocity:V2,angularVelocity:F,mass:F,gravityScale:F,isKinematic:B,bodyType:'RigidbodyType2D',freezeRotation:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V2,rotation:F},
  CharacterController:{...common,isGrounded:B,velocity:V3,collisionFlags:I,height:F,radius:F,slopeLimit:F,stepOffset:F,skinWidth:F,center:V3},
  Collider:{...common,isTrigger:B,attachedRigidbody:'Rigidbody'},Collider2D:{...common,isTrigger:B,attachedRigidbody:'Rigidbody2D'},
- AnimatorStateInfo:{normalizedTime:F,length:F,loop:B,speed:F},
- Animator:{...common,speed:F},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ AnimatorStateInfo:{normalizedTime:F,length:F,loop:B,speed:F,speedMultiplier:F,shortNameHash:I,fullPathHash:I,nameHash:I,tagHash:I},
+ AnimatorTransitionInfo:{normalizedTime:F,duration:F,nameHash:I,fullPathHash:I,userNameHash:I,anyState:B},
+ AnimatorClipInfo:{clip:'AnimationClip',weight:F},AnimationClip:{name:S,length:F,isLooping:B},
+ AnimatorControllerParameter:{name:S,nameHash:I,type:'AnimatorControllerParameterType',defaultFloat:F,defaultInt:I,defaultBool:B},
+ Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
  Collision:{gameObject:GO,transform:T,collider:'Collider',rigidbody:'Rigidbody',relativeVelocity:V3,contactCount:I,impulse:V3},
  Collision2D:{gameObject:GO,transform:T,collider:'Collider2D',otherCollider:'Collider2D',rigidbody:'Rigidbody2D',relativeVelocity:V2,contactCount:I},
  ContactPoint:{point:V3,normal:V3,separation:F},ContactPoint2D:{point:V2,normal:V2,separation:F},
+ Ray:{origin:V3,direction:V3},
  RaycastHit:{point:V3,normal:V3,distance:F,collider:'Collider',transform:T,rigidbody:'Rigidbody',gameObject:GO},
  RaycastHit2D:{point:V2,normal:V2,distance:F,fraction:F,collider:'Collider2D',transform:T,rigidbody:'Rigidbody2D'},
  Scene:{name:S,buildIndex:I,isLoaded:B},
@@ -114,11 +119,11 @@ export const UNITY_METHODS=Object.freeze({
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',CrossFade:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',IsInTransition:B},
- AnimatorStateInfo:{IsName:B},
+ Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
+ AnimatorStateInfo:{IsName:B,IsTag:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
- Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
+ Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
  Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
@@ -136,7 +141,7 @@ export const UNITY_STATICS=Object.freeze({
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
- Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
+ Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,SphereCastAll:'RaycastHit[]',CapsuleCast:B,CapsuleCastAll:'RaycastHit[]',BoxCast:B,OverlapCapsule:'Collider[]',CheckCapsule:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
@@ -145,8 +150,9 @@ export const UNITY_STATICS=Object.freeze({
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]'}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
- Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
+ Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',CircleCastAll:'RaycastHit2D[]',BoxCast:'RaycastHit2D',CapsuleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
  LayerMask:{props:{},methods:{GetMask:I,NameToLayer:I,LayerToName:S}},
+ Animator:{props:{},methods:{StringToHash:I}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
  SceneManager:{props:{sceneCount:I},methods:{LoadScene:'void',GetActiveScene:'Scene'}},
@@ -157,6 +163,19 @@ export const UNITY_STATICS=Object.freeze({
  Object:{props:{},methods:{Instantiate:'*',Destroy:'void',FindObjectOfType:'*',FindObjectsOfType:'*',DontDestroyOnLoad:'void'}}
 });
 /** Static properties a script may assign. */
+const NOT_HANDLED=animatorApi.ANIMATOR_NOT_HANDLED;
+/** C# names of the Animator calls that differ from the shared dispatcher's. */
+const ANIMATOR_CS=/** @type {Record<string,string>} */({GetCurrentAnimatorStateInfo:'GetCurrentStateInfo',GetNextAnimatorStateInfo:'GetNextStateInfo',GetAnimatorTransitionInfo:'GetTransitionInfo',
+ GetCurrentAnimatorClipInfo:'GetCurrentClipInfo',GetNextAnimatorClipInfo:'GetNextClipInfo',GetCurrentAnimatorClipInfoCount:'GetCurrentClipInfoCount',GetNextAnimatorClipInfoCount:'GetNextClipInfoCount'});
+/**
+ * Animator calls from C#: the shared dispatcher of animator-api.js (the one WarScript and JavaScript use), with its
+ * results wrapped in Unity's types (AnimatorStateInfo, AnimatorTransitionInfo).
+ * @param {any} o @param {string} name @param {any[]} args
+ */
+function animatorCall(o,name,args){
+ const method=ANIMATOR_CS[name]||name,r=animatorApi.callAnimator(o,method,args);
+ return r===NOT_HANDLED?r:animatorApi.animatorScriptValue(method,r);
+}
 export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
 export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
@@ -364,15 +383,11 @@ export function createUnityApi(env){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
    if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
-   const raw=two?box2(o):box3(o),b=inflate>0?{min:v3(raw.min.x-inflate,raw.min.y-inflate,n(raw.min.z)-(two?0:inflate)),max:v3(raw.max.x+inflate,raw.max.y+inflate,n(raw.max.z)+(two?0:inflate))}:raw;let t0=0,t1=max,axisHit=-1,sign=0;
-   for(const [i,k] of /** @type {Array<[number,'x'|'y'|'z']>} */([[0,'x'],[1,'y'],[2,'z']])){
-    if(two&&k==='z')continue;
-    const o0=n(origin[k]),dk=n(d[k]),lo=n(b.min[k]),hi=n(b.max[k]);
-    if(Math.abs(dk)<1e-12){if(o0<lo||o0>hi){t0=Infinity;break}continue}
-    let a=(lo-o0)/dk,c=(hi-o0)/dk,s=-Math.sign(dk);if(a>c)[a,c]=[c,a];
-    if(a>t0){t0=a;axisHit=i;sign=s}t1=Math.min(t1,c);if(t0>t1)break;
-   }
-   if(t0<=t1&&t0<=max&&t0>=0){const hit={o,distance:t0,normal:axisHit<0?v3(-d.x,-d.y,-n(d.z)):v3(axisHit===0?sign:0,axisHit===1?sign:0,axisHit===2?sign:0)};if(all)all.push({...hit,point:add(origin,scale(d,t0))});if(!best||t0<best.distance)best=hit}
+   // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
+   // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
+   const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
+   const cast=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);
+   if(cast){const hit={o,distance:cast.distance,normal:two?v3(cast.normal.x,cast.normal.y,0):v3(cast.normal.x,cast.normal.y,cast.normal.z)};if(all)all.push({...hit,point:add(origin,scale(d,cast.distance))});if(!best||cast.distance<best.distance)best=hit}
   }
   if(all)all.sort((p,q)=>p.distance-q.distance);
   return best&&{...best,point:add(origin,scale(d,best.distance))};
@@ -391,7 +406,7 @@ export function createUnityApi(env){
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
  const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(()=>{const b=two?box2(o):box3(o),q=v3(clamp(c.x,b.min.x,b.max.x),clamp(c.y,b.min.y,b.max.y),two?0:clamp(n(c.z),b.min.z,b.max.z));return len(sub(q,two?v3(c.x,c.y,0):c))<=r})());
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),two?roundedBox2d(o,unity()):roundedBox3d(o))<=r+1e-9);
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -519,7 +534,10 @@ export function createUnityApi(env){
  /** @param {any} r @param {string} name */
  function getNative(r,name){
   const t=r.$native;
-  if(t==='AnimatorStateInfo'){if(['normalizedTime','length','loop','speed'].includes(name))return r[name];throw Error('AnimatorStateInfo n’a pas de membre '+name+'.')}
+  if(t==='Ray'){if(name==='origin'||name==='direction')return structuredClone(r[name]);throw Error('Ray n’a pas de membre '+name+'.')}
+  if(t==='AnimatorClipInfo'||t==='AnimationClip'||t==='AnimatorControllerParameter'){const own=/** @type {Record<string,string[]>} */({AnimatorClipInfo:['clip','weight'],AnimationClip:['name','length','isLooping'],AnimatorControllerParameter:['name','nameHash','type','defaultFloat','defaultInt','defaultBool']})[t];if(own.includes(name))return r[name];throw Error(t+' n’a pas de membre '+name+'.')}
+  if(t==='AnimatorTransitionInfo'){if(['normalizedTime','duration','nameHash','fullPathHash','userNameHash','anyState'].includes(name))return r[name];throw Error('AnimatorTransitionInfo n’a pas de membre '+name+'.')}
+  if(t==='AnimatorStateInfo'){if(['normalizedTime','length','loop','speed','speedMultiplier','shortNameHash','fullPathHash','nameHash','tagHash'].includes(name))return r[name]??0;throw Error('AnimatorStateInfo n’a pas de membre '+name+'.')}
   if(t==='Rect'){if(['x','y','width','height'].includes(name))return r[name];if(name==='xMin')return r.x;if(name==='yMin')return r.y;if(name==='xMax')return r.x+r.width;if(name==='yMax')return r.y+r.height;if(name==='center')return v2(r.x+r.width/2,r.y+r.height/2);if(name==='size')return v2(r.width,r.height);throw Error('Rect n’a pas de membre '+name+'.')}
   if(t==='Collision'||t==='Collision2D'||t==='RaycastHit'||t==='RaycastHit2D'||t==='ContactPoint'||t==='ContactPoint2D'||t==='Scene'){
    if(Object.hasOwn(r,name))return structuredClone(r[name]);
@@ -570,6 +588,10 @@ export function createUnityApi(env){
    if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name))return n(c[name]);if(name==='center')return v3(n(c.centerX),n(c.centerY),n(c.centerZ))}
   if(t.includes('Collider')){const key=r.key||componentKeys[t]?.(o,three());if(name==='isTrigger')return !!(key&&o[key]?.isTrigger);if(name==='attachedRigidbody')return component(o,t.endsWith('2D')?'Rigidbody2D':'Rigidbody')}
   if(t==='Animator'&&name==='speed')return n(o.animatorGraph?.speed,1);
+  if(t==='Animator'&&name==='layerCount')return animatorApi.animatorLayerCount(o);
+  if(t==='Animator'&&name==='parameterCount')return animatorApi.animatorParameterCount(o);
+  if(t==='Animator'&&name==='parameters')return animatorApi.animatorScriptValue('GetParameters',animatorApi.animatorParameterInfos(o));
+  if(t==='Animator'&&(name==='isInitialized'||name==='hasBoundPlayables'))return !!o._animatorFrame;
   if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return o.audioSpatial===false?0:1}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent,st=agentState(o);
    if(name==='destination')return st.destination?fromAgentPx(o,st.destination):worldOf(o);if(name==='remainingDistance')return remainingDistance(o,agentMode());
@@ -638,7 +660,8 @@ export function createUnityApi(env){
   if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
   if(!isNative(obj))throw Error('Pas de méthode '+name+' sur cette valeur.');
   const r=obj,t=r.$native;
-  if(t==='AnimatorStateInfo'){if(name==='IsName')return typeof args[0]==='string'&&args[0]!==''&&(r.stateId===args[0]||r.name===args[0]);throw Error('AnimatorStateInfo n’a pas de méthode '+name+'.')}
+  if(t==='AnimatorTransitionInfo')throw Error('AnimatorTransitionInfo n’a pas de méthode '+name+'.');
+  if(t==='AnimatorStateInfo'){if(name==='IsName')return typeof args[0]==='string'&&args[0]!==''&&animatorApi.stateInfoIsName(r,args[0]);if(name==='IsTag')return animatorApi.stateInfoIsTag(r,args[0]);throw Error('AnimatorStateInfo n’a pas de méthode '+name+'.')}
   if(t==='Rect'){if(name==='Contains'){const p=vec(args[0]);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height}throw Error('Rect n’a pas de méthode '+name+'.')}
   if(t==='UnityEvent')return uiEvent(r,name,args);
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}
@@ -715,15 +738,17 @@ export function createUnityApi(env){
    if(args.length!==1)throw Error('Une valeur de prise requise.');
    const value=args[0];applyGripCommand(o,name,name==='SetGripOffset'||name==='SetGripRotation'?[value?.x,value?.y,value?.z]:value);return null;
   }
-  if(t==='Animator'&&(name==='GetCurrentAnimatorStateInfo'||name==='IsInTransition')){
-   if(args.length>1||args.length===1&&args[0]!==0)throw Error('Animator : seule la couche de base 0 est prise en charge.');
-   const info=animatorStateInfo(o);if(name==='IsInTransition')return info?.inTransition===true;
-   return {$native:'AnimatorStateInfo',...(info||{stateId:'',name:'',normalizedTime:0,length:0,loop:false,speed:0})};
-  }
+  if(t==='Animator'){const r=animatorCall(o,name,args);if(r!==NOT_HANDLED)return r}
   if(t==='Animator'||t==='AudioSource'||t==='ParticleSystem'){if(!env.scripts?.legacy)throw Error(t+' indisponible ici.');
    const legacyName=(t==='Animator'?'Animator.':t==='AudioSource'?'Audio.':'Particles.')+(t==='AudioSource'&&name==='Pause'?'Stop':t==='AudioSource'&&name==='UnPause'?'Play':name);
    return env.scripts.legacy(o,legacyName,args)}
   if(t==='Camera'){
+   if(name==='ScreenPointToRay'){
+    const p=vec(args[0]);
+    const ray=env.ctx?.screenPointToRay3d?.(o.id,p.x,p.y);
+    if(!three()||!ray)throw Error('ScreenPointToRay : caméra de jeu 3D active et image rendue requises.');
+    return {$native:'Ray',origin:v3(.../** @type {[number,number,number]} */(ray.origin)),direction:v3(.../** @type {[number,number,number]} */(ray.direction))};
+   }
    if(name==='ScreenToWorldPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('ScreenToWorldPoint : caméra 2D seulement.');const x=(p.x-cam.x)/cam.zoom,y=(cam.height-p.y-cam.y)/cam.zoom;return unity()?v3(x/64,-y/64,0):v3(x/64,y/64,0)}
    if(name==='WorldToScreenPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('WorldToScreenPoint : caméra 2D seulement.');const x=p.x*64,y=(unity()?-p.y:p.y)*64;return v3(x*cam.zoom+cam.x,cam.height-(y*cam.zoom+cam.y),0)}
   }
@@ -749,7 +774,7 @@ export function createUnityApi(env){
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
    case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');break}
    case 'Screen':{const c=env.ctx?.camera2d;if(member==='width')return Math.round(n(c?.width,globalThis.innerWidth||1280));if(member==='height')return Math.round(n(c?.height,globalThis.innerHeight||720));break}
-   case 'Camera':if(member==='main'){const cam=entities().find(o=>three()?o.sceneCamera3d:o.camera2d)||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
+   case 'Camera':if(member==='main'){const cam=(three()&&env.ctx?.activeCamera3dId!==undefined?byId(env.ctx.activeCamera3dId):entities().find(o=>three()?o.sceneCamera3d:o.camera2d))||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
    case 'SceneManager':if(member==='sceneCount')return 1;break;
   }
   return fail(name);
@@ -930,6 +955,45 @@ export function createUnityApi(env){
      if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x-hit.normal.x*radius,hit.point.y-hit.normal.y*radius),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:sub(hit.point,scale(hit.normal,radius)),normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      return !!hit}
+    // Swept volumes on the real collider shapes (physics-queries.js), Unity signatures:
+    //   Physics.CapsuleCast(p1, p2, radius, direction, out hit, maxDistance, layerMask)   (and …All without out)
+    //   Physics.SphereCastAll(origin, radius, direction, maxDistance, layerMask)
+    //   Physics.BoxCast(center, halfExtents, direction, out hit, orientation, maxDistance, layerMask)
+    //   Physics2D.CircleCastAll(origin, radius, direction, distance, layerMask)
+    //   Physics2D.BoxCast(origin, size, angle, direction, distance, layerMask)
+    //   Physics2D.CapsuleCast(origin, size, capsuleDirection, angle, direction, distance, layerMask)
+    // The hit point is on the collider, the normal is its surface normal (ground, wall, ledge, slope).
+    if(m==='CapsuleCast'||m==='CapsuleCastAll'||m==='SphereCastAll'||m==='CircleCastAll'||m==='BoxCast'||(two&&m==='CapsuleCast')){
+     let /** @type {any[]} */centres=[],radius=0,dir,i,outIndex=-1,/** @type {any} */boxShape=null;
+     if(m==='SphereCastAll'||m==='CircleCastAll'){const o=vec(a[0]);radius=Math.max(0,num(a[1]));dir=vec(a[2]);centres=[two?v3(o.x,o.y,0):o];i=3}
+     else if(m==='BoxCast'&&two){const o=vec(a[0]),s=vec(a[1]);dir=vec(a[3]);boxShape={centre:v3(o.x,o.y,0),half:v3(Math.abs(s.x)/2,Math.abs(s.y)/2,0),q:{x:0,y:0,z:Math.sin(num(a[2])*deg/2),w:Math.cos(num(a[2])*deg/2)}};centres=[];radius=0;i=4}
+     else if(m==='BoxCast'){const c=vec(a[0]),h=vec(a[1]);dir=vec(a[2]);i=3;if(a[i]?.$out){outIndex=i;i++}const rot=a[i]&&typeof a[i]==='object'&&'w' in a[i]?a[i]:null;if(rot||a[i]===null)i++;boxShape={centre:c,half:v3(Math.abs(h.x),Math.abs(h.y),Math.abs(h.z)),q:rot?{x:n(rot.x),y:n(rot.y),z:n(rot.z),w:n(rot.w,1)}:undefined};centres=[];radius=0}
+     else if(two){const o=vec(a[0]),s=vec(a[1]),horizontal=isEnum(a[2])?String(a[2].value)==='Horizontal':String(a[2])==='Horizontal';dir=vec(a[4]);radius=(horizontal?s.y:s.x)/2;const half=Math.max(0,(horizontal?s.x:s.y)/2-radius);
+      // The capsule's axis, turned by the angle argument (degrees) around its origin.
+      const angle=num(a[3])*deg,ax=horizontal?Math.cos(angle):-Math.sin(angle),ay=horizontal?Math.sin(angle):Math.cos(angle);
+      centres=capsuleSpheres(v3(o.x-ax*half,o.y-ay*half,0),v3(o.x+ax*half,o.y+ay*half,0),radius);i=5}
+     else{centres=capsuleSpheres(vec(a[0]),vec(a[1]),Math.max(1e-3,num(a[2])));radius=Math.max(0,num(a[2]));dir=vec(a[3]);i=4}
+     if(m==='CapsuleCast'&&!two&&a[i]?.$out){outIndex=i;i++}
+     const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1,d=normalize(two?v3(dir.x,dir.y,0):dir);
+     const hits=[];
+     for(const o of entities()){
+      if(o===self()||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+      const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
+      const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
+      if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
+     }
+     hits.sort((p,q)=>p.distance-q.distance);
+     const native=(/** @type {any} */h)=>two?{$native:'RaycastHit2D',hit:true,point:h.point,normal:h.normal,distance:h.distance,fraction:Number.isFinite(max)?h.distance/max:0,otherId:h.o.id}:{$native:'RaycastHit',point:h.point,normal:h.normal,distance:h.distance,otherId:h.o.id};
+     if(m.endsWith('All'))return {$array:two?'RaycastHit2D':'RaycastHit',items:hits.map(native)};
+     const first=hits[0];
+     if(two)return first?native(first):{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0,otherId:0};
+     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=first?native(first):{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
+     return !!first}
+    if(m==='OverlapCapsule'||m==='CheckCapsule'){
+     const p1=vec(a[0]),p2=vec(a[1]),r=Math.max(0,num(a[2])),mask=typeof a[3]==='number'?a[3]:undefined,samples=capsuleSpheres(p1,p2,Math.max(1e-3,r));
+     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&samples.some(c=>distanceToRoundedBox(c,roundedBox3d(o))<=r+1e-9))
+      .map(o=>component(o,'Collider')||{$native:'Collider',id:o.id,name:String(o.name||'')});
+     if(m==='CheckCapsule')return found.length>0;return {$array:'Collider',items:found}}
     // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
     if((m==='OverlapBox'&&!two)||m==='CheckBox'||m==='OverlapBoxAll'){
      const c=vec(a[0]),e=vec(a[1]),half=two?v3(e.x/2,e.y/2,0):e,mask=typeof a[two?3:3]==='number'?a[3]:undefined;
@@ -941,6 +1005,7 @@ export function createUnityApi(env){
      const found=overlap(c,r,two,mask).map(o=>component(o,two?'Collider2D':'Collider')||{$native:two?'Collider2D':'Collider',id:o.id,name:String(o.name||'')});
      if(m==='CheckSphere')return found.length>0;if(m==='OverlapCircle'||m==='OverlapPoint'||m==='OverlapBox')return found[0]||null;return {$array:two?'Collider2D':'Collider',items:found}}
     break}
+   case 'Animator':if(m==='StringToHash')return animatorApi.stringToHash(String(a[0]??''));break;
    case 'LayerMask':{
     if(m==='NameToLayer')return nameToLayer(String(a[0]));
     if(m==='LayerToName'){const i=Math.trunc(num(a[0]));return layerNames()[i]||''}

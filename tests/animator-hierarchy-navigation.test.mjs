@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {animatorMachineView} from '../js/core/animator-advanced.js';
+const graph={states:[{id:'root'},{id:'a',machineId:'outer'},{id:'b',machineId:'inner'},{id:'c',machineId:'other'}],machines:[{id:'outer',name:'Outer'},{id:'inner',parentId:'outer'},{id:'other'}]};
+test('global overview and base layer remain separate',()=>{assert.equal(animatorMachineView(graph).directStates.length,4);const v=animatorMachineView(graph,'');assert.deepEqual(v.directStates.map(s=>s.id),['root']);assert.deepEqual(v.children.map(m=>m.id),['outer','other']);assert.equal(v.project('b'),'@outer');});
+test('nested view exposes direct children, breadcrumbs and parent gateway',()=>{const v=animatorMachineView(graph,'outer');assert.deepEqual(v.directStates.map(s=>s.id),['a']);assert.deepEqual(v.children.map(m=>m.id),['inner']);assert.equal(v.project('a'),'a');assert.equal(v.project('b'),'@inner');assert.equal(v.project('root'),'$parent');assert.equal(v.project('@other'),'$parent');const child=animatorMachineView(graph,'inner');assert.deepEqual(child.chain.map(m=>m.id),['outer','inner']);assert.equal(child.project('a'),'$parent');assert.equal(child.project('b'),'b');});
+test('removed machine falls back to global view without mutating graph',()=>{const before=JSON.stringify(graph),v=animatorMachineView(graph,'missing');assert.equal(v.level,null);assert.equal(v.project('missing'),null);assert.equal(JSON.stringify(graph),before);});

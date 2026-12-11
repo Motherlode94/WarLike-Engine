@@ -33,7 +33,47 @@ export function scriptWorkerMain(){
    Rotate:(...args)=>{command(entry,'call','Rotate',args);if(args.length===1)e.rotation=(e.rotation||0)+args[0];else{e.rotationX3d=(e.rotationX3d||0)+args[0];e[three?'rotation':'rotationY3d']=(e[three?'rotation':'rotationY3d']||0)+args[1];e[three?'rotationZ3d':'rotation']=(e[three?'rotationZ3d':'rotation']||0)+args[2]}},
    Log:value=>command(entry,'call','Log',[String(value).slice(0,4096)]),Get:key=>ctx.globals[key]??0,Set:(key,value)=>{ctx.globals[key]=value;command(entry,'call','Set',[key,value])},Signal:key=>command(entry,'call','Signal',[key]),
    GetComponent:key=>e[key]===undefined?undefined:readonly(clone(e[key])),get enabled(){return c.enabled!==false},set enabled(value){c.enabled=value;command(entry,'write','enabled',[value])},get isActiveAndEnabled(){return c.enabled!==false&&e.enabled!==false}};
-  b.Animator=Object.fromEntries(['Play','CrossFade','SetSpeed','SetFloat','SetInteger','SetBool','SetTrigger','ResetTrigger'].map(method=>[method,(...args)=>command(entry,'call','Animator.'+method,args)]));
+  // Animator: the same calls as C# and WarScript. Writes are commands run by the engine's single Animator dispatcher
+  // (animator-api.js); reads answer from the view the engine computes each frame with that same module (e.animator).
+  // A write that changes a readable value is mirrored at once, so it reads back in the same frame.
+  {const view=()=>{if(!e.animator)throw Error('Composant Animator absent.');return e.animator};
+   const crc=(()=>{const t=new Int32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c}return t})();
+   const hash=text=>{let c=-1;for(const byte of new TextEncoder().encode(String(text??'')))c=crc[(c^byte)&255]^(c>>>8);return (c^-1)>>>6};
+   const layer=(method,value)=>{const v=view(),i=value===undefined?0:Math.trunc(Number(value));if(!Number.isFinite(i)||!v.layers[i])throw Error('Animator.'+method+' : couche '+value+' absente.');return v.layers[i]};
+   const param=(method,key)=>{const v=view();if(typeof key==='number'){const name=v.parameterHashes[String(key|0)];if(!name)throw Error('Paramètre Animator absent pour ce hash.');return name}if(typeof key!=='string'||!key||key.length>80||['__proto__','prototype','constructor'].includes(key))throw Error('Nom de variable ou de signal invalide.');return key};
+   const send=(method,args)=>{command(entry,'call','Animator.'+method,args);return null};
+   const damped=(name,target,time,delta)=>{const v=view(),current=Number(v.parameters[name])||0,velocity=Number(v.damp[name])||0,omega=2/time,x=omega*delta,exp=1/(1+x+.48*x*x+.235*x*x*x),change=current-target,temp=(velocity+omega*change)*delta;let next=target+(change+temp)*exp;v.damp[name]=(velocity-omega*temp)*exp;if((target-current>0)===(next>target)){next=target;v.damp[name]=0}return next};
+   const copy=value=>JSON.parse(JSON.stringify(value));
+   b.Animator={
+    StringToHash:text=>hash(text),
+    Play:(...args)=>send('Play',args),CrossFade:(...args)=>send('CrossFade',args),PlayInFixedTime:(...args)=>send('PlayInFixedTime',args),CrossFadeInFixedTime:(...args)=>send('CrossFadeInFixedTime',args),Rebind:()=>send('Rebind',[]),
+    SetFloat:(...args)=>{const name=param('SetFloat',args[0]);if(typeof args[1]==='number'&&Number.isFinite(args[1]))view().parameters[name]=args.length===4&&args[2]>0&&args[3]>0?damped(name,args[1],args[2],args[3]):args[1];return send('SetFloat',args)},
+    SetInteger:(...args)=>{const name=param('SetInteger',args[0]);if(Number.isInteger(args[1]))view().parameters[name]=args[1];return send('SetInteger',args)},
+    SetBool:(...args)=>{const name=param('SetBool',args[0]);if(typeof args[1]==='boolean')view().parameters[name]=args[1];return send('SetBool',args)},
+    SetTrigger:(...args)=>{view().parameters[param('SetTrigger',args[0])]=true;return send('SetTrigger',args)},
+    ResetTrigger:(...args)=>{view().parameters[param('ResetTrigger',args[0])]=false;return send('ResetTrigger',args)},
+    GetFloat:key=>Number(view().parameters[param('GetFloat',key)])||0,
+    GetInteger:key=>Math.trunc(Number(view().parameters[param('GetInteger',key)])||0),
+    GetBool:key=>view().parameters[param('GetBool',key)]===true,
+    GetParameterCount:()=>view().parameterCount,
+    GetParameter:i=>{const info=view().parametersInfo[Math.trunc(Number(i))];if(!info)throw Error('Animator.GetParameter : paramètre '+i+' absent.');return copy(info)},
+    GetParameters:()=>copy(view().parametersInfo),
+    GetCurrentClipInfo:l=>copy(layer('GetCurrentClipInfo',l).currentClips),GetNextClipInfo:l=>copy(layer('GetNextClipInfo',l).nextClips),
+    GetCurrentClipInfoCount:l=>layer('GetCurrentClipInfoCount',l).currentClips.length,GetNextClipInfoCount:l=>layer('GetNextClipInfoCount',l).nextClips.length,
+    HasState:(l,key)=>{const L=view().layers[Math.trunc(Number(l))];return !!L&&L.stateHashes.includes(typeof key==='number'?key|0:hash(key))},
+    GetCurrentStateInfo:l=>copy(layer('GetCurrentStateInfo',l).current),
+    GetNextStateInfo:l=>copy(layer('GetNextStateInfo',l).next),
+    GetTransitionInfo:l=>copy(layer('GetTransitionInfo',l).transition),
+    IsInTransition:l=>layer('IsInTransition',l).inTransition,
+    IsName:name=>{const v=view();if(typeof name!=='string')throw Error('Animator.IsName attend un nom d’état.');return !!v.stateId&&(v.stateId===name||v.stateName===name)},
+    GetNormalizedTime:()=>view().normalizedTime,
+    GetLayerCount:()=>view().layers.length,
+    GetLayerName:i=>view().layers[Math.trunc(Number(i))]?.name??'',
+    GetLayerIndex:name=>view().layers.findIndex(L=>L.name===String(name)),
+    GetLayerWeight:i=>{const i0=Math.trunc(Number(i));return i0===0?1:view().layers[i0]?.weight??0},
+    SetLayerWeight:(i,w)=>{const L=view().layers[Math.trunc(Number(i))];if(L&&Math.trunc(Number(i))>0&&Number.isFinite(w))L.weight=Math.max(0,Math.min(1,w));return send('SetLayerWeight',[i,w])},
+    GetSpeed:()=>view().speed,
+    SetSpeed:(...args)=>{if(Number.isFinite(args[0])&&args[0]>=0&&args[0]<=10)view().speed=args[0];return send('SetSpeed',args)}};}
   // Tags as groups: reads come from this frame's snapshot; Add, Remove and SetActive are commands,
   // mirrored on the snapshot so the rest of the frame sees them. A wrong call is refused here.
   {const reserved=['__proto__','prototype','constructor'],tagsOf=o=>Array.isArray(o?.tags)?o.tags:[];

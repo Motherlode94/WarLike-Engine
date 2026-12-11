@@ -31,7 +31,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.animatorControllers=restoreAnimatorControllerAssets(value.animatorControllers);
   next.nativeAnimationAssets=value.nativeAnimationAssets===undefined?[]:clone(value.nativeAnimationAssets);
   if(Array.isArray(value.scripts)){const seen=new Set();for(const raw of value.scripts){try{const s=validateScript(raw);if(!seen.has(s.id)){seen.add(s.id);next.scripts.push(s)}}catch{}}}
-  if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)).slice(0,64));
+  if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;
   if(['rapier','builtin'].includes(value.physics3d))next.physics3d=value.physics3d;
   // 2D physics: Rapier 2D for projects created since December 2026; older projects, saved without this
@@ -39,7 +39,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.physics2d=['rapier','builtin'].includes(value.physics2d)?value.physics2d:'builtin';
   // Lighting window (render settings); absent in older projects = historical rendering.
   next.lighting=sanitizeRenderSettings(value.lighting);
-  if(Array.isArray(value.variables))next.variables=value.variables.filter(v=>v&&safeKey(v.name)&&variableTypes.includes(v.type)).slice(0,128).map(clone);
+  if(Array.isArray(value.variables))next.variables=value.variables.filter(v=>v&&safeKey(v.name)&&variableTypes.includes(v.type)).map(clone);
  }
  next.genre=resolveGameGenre(value?.genre??genre,entities||next.scenes.find(s=>s.id===next.activeSceneId)?.entities||[]);
  Object.assign(gameProject,next);return gameProject;

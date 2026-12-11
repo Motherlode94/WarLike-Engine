@@ -112,6 +112,8 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   track.previous={state:current,time:track.time,parameters:track.parameters||p,composite,footIK:track.footIK||0};track.id=next;current=graph.states.find(s=>s.id===next);
   track.time=forcing?(forced.offset||0)*durationOf(current):clamp(n(transition?.offset),0,1)*durationOf(current);track.blend=0;track.duration=clamp(n(forcing?forced.fade??transition?.blend:transition?.blend,.18),0,3)*(!forcing&&transition?.fixedDuration===false?durationOf(track.previous.state):1);track.serial++;
   if(forcing)forced.restart=false;else for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
+  // State exit, in the same naming as the state and machine signals: the state left, then the state entered.
+  onEvent({type:'signal',value:'animation:'+track.previous.state.id+':exit'},owner);
   onEvent({type:'signal',value:'animation:'+next+':enter'},owner);
  }
  track.elapsed+=tick;const before=track.time;track.time+=frame*rate(current);track.blend=track.duration?Math.min(1,track.blend+tick/track.duration):1;const duration=durationOf(current);
@@ -124,7 +126,7 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const playTime=motionTime??track.time+cycleOffset;
  // Foot IK fades with the transition, like the poses do.
  const footIK=(current.footIK===true?1:0)*track.blend+(track.previous?n(track.previous.footIK)*(1-track.blend):0);track.footIK=footIK;
- const samples=animatorBlendSamples(current,p);owner._animatorFrame={...(animatorStateMirrored(current,p)?{mirror:true}:{}),...(footIK>0?{footIK}:{}),stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
+ const samples=animatorBlendSamples(current,p);owner._animatorFrame={...(animatorStateMirrored(current,p)?{mirror:true}:{}),...(footIK>0?{footIK}:{}),stateId:current.id,name:current.name,clip:current.clip,samples,time:playTime,stateTime:track.time,speed:animatorSpeed,inTransition:!!track.previous&&track.blend<1,transitionDuration:track.previous&&track.blend<1?n(track.duration):0,transitionIndex:track.previous&&track.blend<1&&track.transition?n(track.transition.index,-1):-1,layerTime:track.elapsed,delta:motionTime==null?frame*rate(current):0,machinePath:machineAncestors(graph,current.id),normalizedTime:playTime/duration,duration,loop:current.loop!==false,blend:track.blend,previous:track.previous,parameters:p,layers:(graph.layers||[]).slice(0,4).map(l=>({...l,...(l.maskId?{transformMask:graph.masks.find(m=>m.id===l.maskId).mask}:{})}))};
  if(mode==='2d'&&!preview&&current.motionNone!==true)owner.animation=samples.reduce((a,b)=>a.weight>b.weight?a:b).clip;
  if(action&&!preview){action.remaining=Math.max(0,action.remaining-frame);if(!action.remaining)delete owner._animatorAction}
  track.lastX=n(owner.x);track.lastY=n(owner.y);track.lastZ=n(owner.elevation3d);track.parameters=p;return owner._animatorFrame;

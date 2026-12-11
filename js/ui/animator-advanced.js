@@ -104,3 +104,102 @@ export function renderAdvancedAnimator(host,graph,selected,{el,field,check,butto
   renderBlendPlot(blend,selected,2,{el,save,render,previewOwner,previewMode,previewValid});
  }host.append(blend);
 }
+
+
+/** Editor-only, read-only view of the last evaluated frame. No Animator API calls
+ * that advance time, no new scene state, and no references to mutable frame objects.
+ */
+const debugNumber=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
+const debugWeight=value=>Math.max(0,Math.min(1,debugNumber(value)));
+const debugSamples=(samples,factor=1)=>(Array.isArray(samples)?samples:[]).filter(s=>s&&debugWeight(s.weight)>0).map(s=>({clip:s.rest===true?'Pose de repos':String(s.clip||'—'),weight:debugWeight(s.weight)*factor}));
+export function animatorDebugSnapshot(owner,playing=false){
+ const graph=owner?.animatorGraph;
+ if(!graph)return {mode:'no-controller',layers:[],parameters:[]};
+ const mode=owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed||graph.enabled===false?'disabled':playing?'play':owner.animatorPreview?'preview':'idle';
+ const frame=mode==='play'||mode==='preview'?owner._animatorFrame:null;
+ const values=frame?.parameters||{},declared=Array.isArray(graph.parameters)?graph.parameters:[];
+ const keys=[...new Set([...declared.map(p=>p.name),...Object.keys(values)])].sort();
+ const parameters=keys.map(name=>{
+  const declaration=declared.find(p=>p.name===name),value=values[name];
+  return {name,type:declaration?.type||typeof value,defaultValue:declaration?.default??null,value:frame&&Object.hasOwn(values,name)&&['number','boolean','string'].includes(typeof value)?value:null};
+ });
+ const layerFrame=(index,name,weight,enabled,f,kind,config)=>{
+  const result={index,name,weight,enabled,kind,status:enabled?(f?'sampled':'no-frame'):'disabled',stateId:null,state:null,previous:null,normalizedTime:null,time:null,duration:null,loop:null,transition:null,samples:[],previousSamples:[],syncPhase:config?.syncPhase===true};
+  if(!enabled||!f)return result;
+  result.stateId=f.stateId??null;result.state=f.name||f.stateId||null;result.normalizedTime=debugNumber(f.normalizedTime);result.time=debugNumber(f.time);result.duration=debugNumber(f.duration);result.loop=f.loop!==false;
+  const transitioning=!!f.inTransition&&!!f.previous;
+  const alpha=transitioning?debugWeight(f.blend):1;
+  result.samples=debugSamples(f.samples,alpha);
+  if(transitioning){
+   const p=f.previous;result.previous=p.state?.name||p.state?.id||null;
+   result.transition={progress:alpha,duration:debugNumber(f.transitionDuration),index:Number.isInteger(f.transitionIndex)?f.transitionIndex:-1};
+   result.previousSamples=debugSamples(p.composite||(p.state?animatorBlendSamples(p.state,p.parameters||{}):[]),1-alpha);
+  }
+  return result;
+ };
+ const layers=[layerFrame(0,'Base Layer',1,mode!=='disabled',frame,'machine')];
+ for(const [i,l] of (graph.layers||[]).slice(0,4).entries()){
+  const evaluated=frame?.layers?.[i],machine=l.stateMachine??(Array.isArray(l.states)?l:null),config=evaluated||l,enabled=mode!=='disabled'&&l.enabled!==false&&machine?.enabled!==false&&config.enabled!==false;
+  const weight=debugWeight(config.weight??1)*(config.weightParameter&&frame?debugWeight(values[config.weightParameter]):1);
+  const name=String(l.name||'Layer '+(i+1));
+  if(machine)layers.push(layerFrame(i+1,name,weight,enabled,evaluated?.frame,'machine',config));
+  else{
+   const clip=layerFrame(i+1,name,weight,enabled,null,'clip',config);
+   if(enabled&&evaluated&&frame&&config.clip){clip.status='sampled';clip.stateId=String(config.clip);clip.state=clip.stateId;clip.samples=[{clip:clip.state,weight:1}];}
+   layers.push(clip);
+  }
+ }
+ return {mode,layers,parameters};
+}
+export function createAnimatorDebuggerPanel({el,button}){
+ const panel=el('div','animator-debugger'),header=el('div','creative-toolbar'),summary=el('p','animator-layer-note'),contents=el('div'),historyView=el('div','creative-card');
+ panel.setAttribute('aria-label','Animator Debugger');panel.append(el('h3','','Animator Debugger'),header,summary,contents,historyView);
+ let frozen=false,context=null,lastMode=null,lastGraph=null,history=[],observed=new Map(),lastRendered='';
+ const pause=button(header,'Figer le diagnostic',()=>{frozen=!frozen;pause.textContent=frozen?'Reprendre le diagnostic':'Figer le diagnostic';pause.setAttribute('aria-pressed',String(frozen));lastRendered='';},false);
+ pause.setAttribute('aria-pressed','false');
+ button(header,'Effacer historique',()=>{history=[];observed.clear();historyView.replaceChildren();lastRendered='';},false);
+ panel.append(el('small','animator-layer-note','Échantillonnage de la dernière frame (≈150 ms). Figer ne met pas le jeu en pause. Les transitions très brèves peuvent ne pas être observées.'));
+ const number=v=>v==null?'—':Number.isFinite(v)?v.toFixed(2):String(v);
+ const percent=v=>v==null?'—':Math.round(v*100)+' %';
+ const appendSamples=(host,label,samples)=>{
+  if(!samples.length)return;
+  host.append(el('small','',label));
+  for(const sample of samples){
+   const row=el('div','creative-field'),bar=el('progress');bar.max=1;bar.value=sample.weight;bar.setAttribute('aria-label',sample.clip+' · '+percent(sample.weight));bar.style.width='100%';
+   row.append(el('span','',sample.clip+' · '+percent(sample.weight)),bar);host.append(row);
+  }
+ };
+ return {element:panel,update(owner,playing){
+  if(panel.hidden||!panel.isConnected)return;
+  const snapshot=animatorDebugSnapshot(owner,playing);
+  if(context!==owner||lastGraph!==owner?.animatorGraph||lastMode!==snapshot.mode){
+   context=owner;lastGraph=owner?.animatorGraph;lastMode=snapshot.mode;history=[];observed.clear();lastRendered='';frozen=false;pause.textContent='Figer le diagnostic';pause.setAttribute('aria-pressed','false');
+  }
+  if(frozen)return;
+  for(const layer of snapshot.layers){
+   const signature=JSON.stringify([layer.status,layer.stateId,layer.previous,layer.transition?.index??null]);
+   if(observed.has(layer.index)&&observed.get(layer.index)!==signature){
+    history.unshift(layer.name+' · '+(layer.previous?layer.previous+' → ':'')+(layer.state||layer.status));
+    if(history.length>32)history.length=32;
+   }
+   observed.set(layer.index,signature);
+  }
+  const key=JSON.stringify([snapshot,history]);if(key===lastRendered)return;lastRendered=key;
+  summary.textContent=({play:'Play · dernière frame évaluée',preview:'Aperçu scène · dernière frame évaluée',idle:'Édition · lance Play ou active l’aperçu scène',disabled:'Animator ou objet désactivé','no-controller':'Aucun contrôleur'})[snapshot.mode];
+  const cards=[];
+  for(const l of snapshot.layers){
+   const card=el('div','creative-card');
+   card.append(el('strong','',l.name+' · '+(l.kind==='clip'?'Clip':'Machine')+' · poids '+percent(l.weight)),el('p','',l.status==='sampled'?(l.previous?l.previous+' → ':'')+(l.state||'—'):l.status==='disabled'?'Désactivée':'Aucune frame évaluée'));
+   if(l.status==='sampled'&&l.kind==='machine'){
+    card.append(el('small','','Temps de pose '+number(l.time)+' s / '+number(l.duration)+' s · normalisé '+number(l.normalizedTime)+(l.loop?' · boucle':'')));
+    if(l.transition)card.append(el('small','','Transition '+percent(l.transition.progress)+' · durée '+number(l.transition.duration)+' s · '+(l.transition.index<0?'commande / index indisponible':'index '+l.transition.index)));
+   }
+   if(l.syncPhase)card.append(el('small','animator-layer-note','Synchronisation de phase configurée'));
+   appendSamples(card,'Contribution source',l.previousSamples);appendSamples(card,l.transition?'Contribution cible':'Clips évalués',l.samples);cards.push(card);
+  }
+  const params=el('div','creative-card');params.append(el('strong','','Paramètres · valeur évaluée'));
+  for(const p of snapshot.parameters)params.append(el('p','',p.name+' ('+p.type+') : '+(p.value===null?'—':String(p.value))+(p.defaultValue===null?'':' · défaut '+String(p.defaultValue))));
+  contents.replaceChildren(...cards,params);
+  historyView.replaceChildren(el('strong','','Historique des changements observés · '+history.length+'/32'),...(history.length?history.map(line=>el('p','',line)):[el('p','animator-layer-note','Aucun changement observé.')]));
+ }};
+}

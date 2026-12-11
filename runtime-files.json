@@ -14113,6 +14113,7 @@
     "js/ui/animation-library.js",
     "js/ui/animator-3d.js",
     "js/ui/animator-advanced.js",
+    "js/ui/animator-blend-motion-preview.js",
     "js/ui/annotation-editor.js",
     "js/ui/asset-credits.js",
     "js/ui/asset-hierarchy-drop.js",

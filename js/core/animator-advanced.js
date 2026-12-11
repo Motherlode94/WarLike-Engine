@@ -2,10 +2,26 @@
 // projected edge weights outside the convex hull. Exact control points are exact.
 const normalizedWeights=values=>{const kept=values.filter(p=>p.weight>1e-8),total=kept.reduce((sum,p)=>sum+p.weight,0);return total>0?kept.map(p=>({...p,weight:p.weight/total})):[];};
 export function blendSamples2d(points,x,y){
- const distance=p=>(p.x-x)**2+(p.y-y)**2,sorted=points.slice().sort((a,b)=>distance(a)-distance(b));if(!sorted.length)return [];if(distance(sorted[0])<1e-12)return [{clip:sorted[0].clip,weight:1}];if(sorted.length===1)return [{clip:sorted[0].clip,weight:1}];let best=null;
- for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length;j++)for(let k=j+1;k<sorted.length;k++){const a=sorted[i],b=sorted[j],c=sorted[k],det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);if(Math.abs(det)<1e-10)continue;const u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/det,v=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/det,w=1-u-v;if(Math.min(u,v,w)<-1e-8)continue;const score=distance(a)+distance(b)+distance(c);if(!best||score<best.score)best={score,values:[{clip:a.clip,weight:Math.max(0,u)},{clip:b.clip,weight:Math.max(0,v)},{clip:c.clip,weight:Math.max(0,w)}]};}
- if(best)return normalizedWeights(best.values);let edge;
- for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){const a=points[i],b=points[j],dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;if(!length)continue;const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/length)),d=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;if(!edge||d<edge.d||d===edge.d&&length<edge.length)edge={d,length,values:[{clip:a.clip,weight:1-t},{clip:b.clip,weight:t}]};}return edge?normalizedWeights(edge.values):[{clip:sorted[0].clip,weight:1}];
+ // Compute each distance once per query. Stable sorting preserves authored tie order.
+ const ranked=points.map(point=>({point,distance:(point.x-x)**2+(point.y-y)**2})).sort((a,b)=>a.distance-b.distance);
+ if(!ranked.length)return [];
+ if(ranked[0].distance<1e-12||ranked.length===1)return [{clip:ranked[0].point.clip,weight:1}];
+ let best=null;
+ for(let i=0;i<ranked.length;i++)for(let j=i+1;j<ranked.length;j++)for(let k=j+1;k<ranked.length;k++){
+  const ra=ranked[i],rb=ranked[j],rc=ranked[k],score=ra.distance+rb.distance+rc.distance;
+  // Only a strictly better score can replace the existing triangle.
+  if(best&&!(score<best.score))continue;
+  const a=ra.point,b=rb.point,c=rc.point,det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+  if(Math.abs(det)<1e-10)continue;
+  const u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/det,v=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/det,w=1-u-v;
+  if(Math.min(u,v,w)<-1e-8)continue;
+  best={score,values:[{clip:a.clip,weight:Math.max(0,u)},{clip:b.clip,weight:Math.max(0,v)},{clip:c.clip,weight:Math.max(0,w)}]};
+ }
+ if(best)return normalizedWeights(best.values);
+ // Keep the original edge traversal and tie-breaking for points outside the hull.
+ let edge;
+ for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){const a=points[i],b=points[j],dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;if(!length)continue;const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/length)),d=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;if(!edge||d<edge.d||d===edge.d&&length<edge.length)edge={d,length,values:[{clip:a.clip,weight:1-t},{clip:b.clip,weight:t}]};}
+ return edge?normalizedWeights(edge.values):[{clip:ranked[0].point.clip,weight:1}];
 }
 export function machineAncestors(graph,stateId){const result=[],seen=new Set();let id=graph.states.find(s=>s?.id===stateId)?.machineId;while(id&&!seen.has(id)){seen.add(id);result.push(id);id=(Array.isArray(graph.machines)?graph.machines:[]).find(m=>m?.id===id)?.parentId}return result;}
 // Resolve an authored default entry, or select the first matching conditional Entry

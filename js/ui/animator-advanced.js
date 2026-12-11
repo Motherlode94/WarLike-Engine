@@ -1,5 +1,68 @@
 import {state} from '../core/state.js';
+import {animatorBlendSamples} from '../core/animator-graph.js';
 import {inspectMachines,machineEntryTargets,machineAncestors,machineExitTargets} from '../core/animator-advanced.js';
+
+// The preview uses the same sampling function as the runtime. No Animator tick,
+// entity parameters, play state or persisted controller data is changed by a probe.
+const numericParameter=name=>typeof name==='string'&&/^[-a-zA-Z0-9_]{1,40}$/.test(name)&&!['__proto__','constructor','prototype'].includes(name);
+const roundBlend=value=>Math.round(value*1000)/1000;
+const blendPoints=(selected,dimension)=>dimension===1?selected.blend:selected.blend2d;
+function blendPointAvailable(points,index,dimension,x,y){
+ return Number.isFinite(x)&&(dimension===1||Number.isFinite(y))&&!points.some((p,i)=>i!==index&&(dimension===1?p.threshold===x:p.x===x&&p.y===y));
+}
+function renderBlendPlot(host,selected,dimension,{el,save,render}){
+ const points=blendPoints(selected,dimension);
+ if(!points?.length)return;
+ const xs=points.map(p=>dimension===1?p.threshold:p.x),ys=dimension===1?[0]:points.map(p=>p.y);
+ if([...xs,...ys].some(v=>!Number.isFinite(v)))return;
+ const limits=values=>{const lo=Math.min(...values),hi=Math.max(...values),pad=Math.max(.1,(hi-lo)*.15);return lo===hi?[lo-1,hi+1]:[lo-pad,hi+pad]};
+ const [left,right]=limits(xs),[bottom,top]=limits(ys);
+ if(![left,right,bottom,top,right-left,top-bottom].every(Number.isFinite))return;
+ const height=dimension===1?96:240,plot=el('div','creative-card'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.classList.add('skeletal-curve');svg.setAttribute('viewBox','0 0 240 '+height);svg.setAttribute('aria-label',dimension===1?'Positions du Blend Tree 1D':'Positions du Blend Tree 2D');svg.style.touchAction='none';svg.style.width='100%';
+ const shape=(tag,attrs)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.append(n);return n};
+ const px=x=>20+(x-left)/(right-left)*200,py=y=>dimension===1?height/2:20+(top-y)/(top-bottom)*(height-40);
+ const position=e=>{const matrix=svg.getScreenCTM();if(!matrix)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());return {x:roundBlend(left+Math.max(0,Math.min(1,(p.x-20)/200))*(right-left)),y:dimension===1?0:roundBlend(top-Math.max(0,Math.min(1,(p.y-20)/(height-40)))*(top-bottom))}};
+ if(dimension===1)shape('line',{x1:20,y1:height/2,x2:220,y2:height/2,stroke:'currentColor','stroke-opacity':.6});
+ else{shape('rect',{x:20,y:20,width:200,height:height-40,fill:'none',stroke:'currentColor','stroke-opacity':.4});if(left<=0&&right>=0)shape('line',{x1:px(0),x2:px(0),y1:20,y2:height-20,stroke:'currentColor','stroke-opacity':.35});if(bottom<=0&&top>=0)shape('line',{x1:20,x2:220,y1:py(0),y2:py(0),stroke:'currentColor','stroke-opacity':.35});}
+ const status=el('p','animator-layer-note'),weights=el('div','animator-layer-note'),probe=shape('circle',{r:5,fill:'none',stroke:'#e5b263','stroke-width':2,'pointer-events':'none'});
+ const probeAt=(x,y)=>{probe.setAttribute('cx',String(px(x)));probe.setAttribute('cy',String(py(y)));status.textContent='Aperçu local · '+(dimension===1?x:x+' / '+y);const previewState=dimension===1?{...selected,blend2d:undefined}:{...selected,blend:undefined};const parameters=dimension===1?{[selected.parameter||'speed']:x}:{[selected.parameterX||'moveX']:x,[selected.parameterY||'moveY']:y};const samples=animatorBlendSamples(previewState,parameters);weights.replaceChildren(...samples.map(s=>el('div','',s.clip+' · '+Math.round(s.weight*100)+' %')));};
+ probeAt(xs[0],ys[0]);svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=position(e);if(p)probeAt(p.x,p.y)});
+ points.forEach((point,index)=>{
+  const x=dimension===1?point.threshold:point.x,y=dimension===1?0:point.y;
+  const marker=shape('circle',{cx:px(x),cy:py(y),r:6,fill:'#64b5f6',stroke:'currentColor','stroke-width':1});
+  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=point.clip+' ('+x+(dimension===1?'':', '+y)+')';marker.append(title);
+  marker.style.cursor=state.playing?'default':'grab';marker.setAttribute('data-blend-point',String(index));
+  marker.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;e.stopPropagation();probeAt(x,y);
+   if(state.playing)return;
+   marker.setPointerCapture(e.pointerId);let candidate={x,y},moved=false;
+   const move=event=>{const p=position(event);if(!p)return;candidate=p;moved=true;marker.setAttribute('cx',String(px(p.x)));marker.setAttribute('cy',String(py(p.y)));};
+   const end=event=>{marker.removeEventListener('pointermove',move);marker.removeEventListener('pointerup',end);marker.removeEventListener('pointercancel',end);if(event.type==='pointerup'&&moved&&!state.playing&&blendPoints(selected,dimension)===points&&points[index]===point&&blendPointAvailable(points,index,dimension,candidate.x,candidate.y)){if(dimension===1)point.threshold=candidate.x;else{point.x=candidate.x;point.y=candidate.y;}save('Déplacer point Blend Tree');render();}else{marker.setAttribute('cx',String(px(x)));marker.setAttribute('cy',String(py(y)));}};
+   marker.addEventListener('pointermove',move);marker.addEventListener('pointerup',end);marker.addEventListener('pointercancel',end);
+  });
+ });
+ plot.append(svg,status,weights,el('small','animator-layer-note','Cliquer pour sonder les poids. Déplacer un point pour modifier ses coordonnées hors Play. Les champs numériques permettent aussi une édition au clavier.'));host.append(plot);
+}
+export function renderBlendTree1d(host,selected,options){
+ const {el,field,check,button,save,render,clipChoices=[]}=options;
+ const panel=el('details');panel.open=!!selected.blend?.length;panel.append(el('summary','','Blend Tree 1D'));
+ check(panel,'Mélange de locomotion 1D',!!selected.blend?.length,v=>{if(v){if(selected.motionNone){delete selected.motionNone;selected.clip='idle';}delete selected.blend2d;selected.blend=[{clip:'idle',threshold:0},{clip:'walk',threshold:4.2},{clip:'run',threshold:7}];selected.parameter='speed';}else delete selected.blend;render()});
+ if(selected.blend?.length){
+  field(panel,'Paramètre 1D',selected.parameter||'speed',v=>{if(numericParameter(v))selected.parameter=v;render()},{type:'text'});
+  renderBlendPlot(panel,selected,1,options);
+  const choices=[...new Set([...clipChoices,...selected.blend.map(p=>p.clip)])];
+  for(const [i,item] of selected.blend.entries()){
+   const row=el('div','creative-card');
+   field(row,'Clip de mélange '+(i+1),item.clip,v=>{if(v)item.clip=v;render()},{type:'text',choices});
+   field(row,'Seuil 1D '+(i+1),item.threshold,v=>{if(blendPointAvailable(selected.blend,i,1,v,0))item.threshold=v;render()});
+   if(selected.blend.length>1)button(row,'Retirer le point 1D '+(i+1),()=>{selected.blend.splice(i,1);save('Retirer point 1D');render()});panel.append(row);
+  }
+  if(selected.blend.length<16)button(panel,'Ajouter un point 1D',()=>{let threshold=0;while(selected.blend.some(p=>p.threshold===threshold))threshold++;selected.blend.push({clip:selected.clip||choices[0]||'idle',threshold});save('Ajouter point 1D');render()});
+ }
+ host.append(panel);
+}
+
 function renderMachineEntries(host,graph,machine,{el,field,button,save,render,parameters:sharedParameters}){
  const panel=el('details');panel.open=!!machine.entryTransitions?.length;panel.append(el('summary','','Entry · transitions conditionnelles'));
  panel.append(el('p','animator-layer-note','Premier résultat vrai, sinon entrée par défaut. Les paramètres Trigger ne sont pas utilisés par Entry.'));
@@ -35,7 +98,7 @@ export function renderAdvancedAnimator(host,graph,selected,{el,field,check,butto
  for(const machine of graph.machines){const card=el('div','creative-card');field(card,'Nom de la sous-machine '+machine.id,machine.name,v=>{machine.name=v;save('Nom de sous-machine')},{type:'text'});field(card,'Parent de '+machine.id,machine.parentId||'',v=>{const old=machine.parentId;machine.parentId=v||null;if(inspectMachines(graph).length)machine.parentId=old;save('Parent de sous-machine');render()},{choices:[{value:'',label:'Racine du graphe'},...graph.machines.filter(m=>m!==machine).map(m=>({value:m.id,label:m.name||m.id}))]});const children=[...graph.states.filter(s=>s.machineId===machine.id).map(s=>({value:s.id,label:s.name})),...graph.machines.filter(m=>m.parentId===machine.id).map(m=>({value:'@'+m.id,label:'▱ '+m.name}))];field(card,'Entrée de '+machine.id,machine.entry,v=>{const old=machine.entry;machine.entry=v;if(inspectMachines(graph).length)machine.entry=old;save('Entrée de sous-machine');render()},{choices:children});renderMachineEntries(card,graph,machine,{el,field,button,save,render,parameters});const exitTargets=machineExitTargets(graph,machine.id);if(machineAncestors(graph,selected.id).includes(machine.id)&&exitTargets.length)button(card,'Créer transition vers Exit',()=>{if(graph.transitions.length>=96)return;graph.transitions.push({from:selected.id,to:exitTargets[0].value,exitMachineId:machine.id,conditions:[],hasExitTime:true,exitTime:1,blend:.18});save('Créer transition Exit');render()});if(machine.entryTransitions?.length||graph.machines.some(m=>m.entryTransitions?.some(t=>t.to==='@'+machine.id))||graph.transitions.some(t=>t.scopeMachineId===machine.id||t.exitMachineId!=null))card.append(el('p','animator-layer-note','Retire les transitions Entry, Any State liées et les routes Exit avant de dissoudre un groupe.'));else button(card,'Dissoudre '+machine.name,()=>{for(const s of graph.states)if(s.machineId===machine.id)s.machineId=machine.parentId||undefined;for(const m of graph.machines)if(m.parentId===machine.id)m.parentId=machine.parentId||null;for(const t of graph.transitions){if(t.to==='@'+machine.id)t.to=machine.entry;if(t.from==='@'+machine.id)t.from='*';}for(const m of graph.machines)if(m.entry==='@'+machine.id)m.entry=machine.entry;if(graph.entry==='@'+machine.id)graph.entry=machine.entry;graph.machines=graph.machines.filter(m=>m!==machine);save('Dissoudre sous-machine');render()});groups.append(card);}
  button(groups,'Grouper cet état dans une sous-machine',()=>{if(graph.machines.length>=16)return;const id='group-'+Date.now().toString(36),parentId=selected.machineId||null;for(const machine of graph.machines){if(machine.entry===selected.id)machine.entry='@'+id;for(const t of machine.entryTransitions||[])if(t.to===selected.id)t.to='@'+id;}if(!parentId&&graph.entry===selected.id)graph.entry='@'+id;for(const t of graph.transitions)if(t.exitMachineId&&t.to===selected.id)t.to='@'+id;selected.machineId=id;graph.machines.push({id,name:'Groupe '+graph.machines.length,parentId,entry:selected.id});save('Créer sous-machine');render()});host.append(groups);
  const blend=el('details');blend.open=!!selected.blend2d;blend.append(el('summary','','Blend Tree 2D'));check(blend,'Activer le mélange 2D',!!selected.blend2d,v=>{if(v){if(selected.motionNone){delete selected.motionNone;selected.clip='idle';}delete selected.blend;selected.blend2d=[{clip:'idle',x:0,y:0},{clip:'walk',x:-1,y:0},{clip:'walk',x:1,y:0},{clip:'run',x:0,y:1},{clip:'walk',x:0,y:-1}];selected.parameterX='moveX';selected.parameterY='moveY';}else delete selected.blend2d;save('Mélange 2D');render()});
- if(selected.blend2d){for(const [key,label] of [['parameterX','Paramètre horizontal 2D'],['parameterY','Paramètre vertical 2D']])field(blend,label,selected[key],v=>{selected[key]=v;save('Paramètre 2D')},{type:'text'});const choices=[...new Set([...clipChoices,selected.clip,'idle','walk','run',...selected.blend2d.map(p=>p.clip)])];for(const [index,point] of selected.blend2d.entries()){const card=el('div','creative-card');field(card,'Clip 2D '+(index+1),point.clip,v=>point.clip=v,{type:'text',choices});field(card,'Coordonnée X 2D '+(index+1),point.x,v=>point.x=v);field(card,'Coordonnée Y 2D '+(index+1),point.y,v=>point.y=v);button(card,'Retirer le point 2D '+(index+1),()=>{if(selected.blend2d.length>1){selected.blend2d.splice(index,1);save('Retirer point 2D');render()}});blend.append(card);}button(blend,'Ajouter un point 2D',()=>{if(selected.blend2d.length>=16)return;let x=0;while(selected.blend2d.some(p=>p.x===x&&p.y===0))x++;selected.blend2d.push({clip:'walk',x,y:0});save('Ajouter point 2D');render()});
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('skeletal-curve');svg.setAttribute('viewBox','0 0 240 240');svg.setAttribute('aria-label','Positions du Blend Tree 2D');const extent=Math.max(1,...selected.blend2d.flatMap(p=>[Math.abs(p.x),Math.abs(p.y)]));for(const point of selected.blend2d){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',120+point.x/extent*100);dot.setAttribute('cy',120-point.y/extent*100);dot.setAttribute('r','5');const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=point.clip+' ('+point.x+', '+point.y+')';dot.append(title);svg.append(dot);}blend.prepend(svg);
+ if(selected.blend2d){for(const [key,label] of [['parameterX','Paramètre horizontal 2D'],['parameterY','Paramètre vertical 2D']])field(blend,label,selected[key],v=>{if(numericParameter(v)&&v!==selected[key==='parameterX'?'parameterY':'parameterX'])selected[key]=v;render()},{type:'text'});const choices=[...new Set([...clipChoices,selected.clip,'idle','walk','run',...selected.blend2d.map(p=>p.clip)])];for(const [index,point] of selected.blend2d.entries()){const card=el('div','creative-card');field(card,'Clip 2D '+(index+1),point.clip,v=>{if(v)point.clip=v;render()},{type:'text',choices});field(card,'Coordonnée X 2D '+(index+1),point.x,v=>{if(blendPointAvailable(selected.blend2d,index,2,v,point.y))point.x=v;render()});field(card,'Coordonnée Y 2D '+(index+1),point.y,v=>{if(blendPointAvailable(selected.blend2d,index,2,point.x,v))point.y=v;render()});button(card,'Retirer le point 2D '+(index+1),()=>{if(selected.blend2d.length>1){selected.blend2d.splice(index,1);save('Retirer point 2D');render()}});blend.append(card);}button(blend,'Ajouter un point 2D',()=>{if(selected.blend2d.length>=16)return;let x=0;while(selected.blend2d.some(p=>p.x===x&&p.y===0))x++;selected.blend2d.push({clip:'walk',x,y:0});save('Ajouter point 2D');render()});
+  renderBlendPlot(blend,selected,2,{el,save,render});
  }host.append(blend);
 }

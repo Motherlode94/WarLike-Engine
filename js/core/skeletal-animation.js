@@ -1,4 +1,4 @@
-import {animatorDrivesPose} from './animator-api.js';
+import {animatorDrivesPose,animatorMoveHandled,animatorRuntimeHooks} from './animator-api.js';
 import {glbUniformScale3d,glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {inspectTransformMask} from './animation-mask.js';
 import {inspectHumanoidAvatar,humanoidMaskRoots,createHumanoidAvatar} from './humanoid-avatar.js';
@@ -127,14 +127,26 @@ function rootYaw(rig,clip,node,time){
  return cycles*profile.integrals.at(-1)+profile.integrals[left]+wrapAngle(profile.at(local)-profile.angles[left]);
 }
 function inverseTransformPoint(matrix,point){const a=matrix[0],b=matrix[4],c=matrix[8],d=matrix[1],e=matrix[5],f=matrix[9],g=matrix[2],h=matrix[6],i=matrix[10],det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);if(Math.abs(det)<1e-12)return point;const [x,y,z]=sub(point,Array.from(matrix.slice(12,15)));return [((e*i-f*h)*x+(c*h-b*i)*y+(b*f-c*e)*z)/det,((f*g-d*i)*x+(a*i-c*g)*y+(c*d-a*f)*z)/det,((d*h-e*g)*x+(b*g-a*h)*y+(a*e-b*d)*z)/det];}
+/** Applies a root motion (world delta in model units, yaw in degrees) as the engine does: collisions, position, yaw. */
+export function applyRootMotionDelta(owner,motion,entities=[]){
+ const delta=motion.position;if(motion.collision)moveBody3d(owner,delta[0]*64,delta[2]*64,delta[1]*64,entities);else {owner.x+=delta[0]*64;owner.y+=delta[2]*64;owner.elevation3d=(owner.elevation3d||0)+delta[1];}
+ owner._rootMotionDelta=delta;if(motion.rotation){owner.rotation=(Number(owner.rotation)||0)+motion.yaw;owner._rootMotionYaw=motion.yaw;}
+}
+animatorRuntimeHooks.applyRootMotion=applyRootMotionDelta;
 export function stepSkeletalAnimation(owner,dt,{entities=[],mode='3d'}={}){
  const config=owner.animationRig,g=animationGeometry(owner);if(!config||config.enabled===false||!g?.rig)return;const clips=skeletalClips(owner,g.rig),graph=animatorDrivesPose(owner);let frame=frames.get(owner)||{time:0};const before=frame.time;
  if(!graph&&config.playOnStart){const clip=clips.find(c=>c.name===config.activeClip);if(!clip)return;frame={...frame,clip:clip.name,time:Math.min(1e12,before+dt),loop:config.clips.find(c=>c.name===clip.name)?.loop!==false};}else if(!graph)return;
- frames.set(owner,frame);const root=config.rootMotion;if(mode!=='3d'||!root?.enabled)return;const node=g.rig.nodes.findIndex(n=>n.name===root.bone);if(node<0)return;let delta=[0,0,0],turn=0;
+ frames.set(owner,frame);owner._animatorRootMotion=null;const root=config.rootMotion,handled=animatorMoveHandled(owner);
+ // Computed when applied by the engine (applyRootMotion) or handed to a script's OnAnimatorMove (Unity: « Handled by Script »).
+ if(mode!=='3d'||!root||!(root.enabled||handled&&root.bone))return;const node=g.rig.nodes.findIndex(n=>n.name===root.bone);if(node<0)return;let delta=[0,0,0],turn=0;
  // Animator: all the animation time advanced since the last root motion (automatic step and Animator.Update), consumed once.
  const rootWindow=graph?Number(owner._animatorRootPending??owner._animatorFrame.delta)||0:0;if(graph)owner._animatorRootPending=0;
  const samples=graph?owner._animatorFrame.samples:[{clip:frame.clip,weight:1}];for(const sample of samples){if(sample.rest===true)continue;const clip=resolveAnimationClip(clips,sample.clip,owner.animationMap||{});if(!clip)continue;const after=graph?owner._animatorFrame.time:frame.time,from=graph?Math.max(0,after-(rootWindow||dt)):before,loop=graph?owner._animatorFrame.loop:frame.loop;const a=rootPosition(g.rig,clip,node,loop?from:Math.min(clip.duration,from)),b=rootPosition(g.rig,clip,node,loop?after:Math.min(clip.duration,after));delta=add(delta,mul(sub(b,a),sample.weight));if(root.rotation)turn+=(rootYaw(g.rig,clip,node,loop?after:Math.min(clip.duration,after))-rootYaw(g.rig,clip,node,loop?from:Math.min(clip.duration,from)))*sample.weight;}
- const selected=(root.axes||['x','z']);delta=rotate(objectRotation(owner),mul(delta.map((v,i)=>selected.includes(['x','y','z'][i])?v:0),rawScale(owner,g)));if(root.collision!==false)moveBody3d(owner,delta[0]*64,delta[2]*64,delta[1]*64,entities);else {owner.x+=delta[0]*64;owner.y+=delta[2]*64;owner.elevation3d=(owner.elevation3d||0)+delta[1];}owner._rootMotionDelta=delta;if(root.rotation){owner.rotation=(Number(owner.rotation)||0)-turn*180/Math.PI;owner._rootMotionYaw=-turn*180/Math.PI;}
+ const selected=(root.axes||['x','z']);delta=rotate(objectRotation(owner),mul(delta.map((v,i)=>selected.includes(['x','y','z'][i])?v:0),rawScale(owner,g)));
+ // The frame's root motion: read by scripts (Animator.deltaPosition / deltaRotation); applied here unless a script's
+ // OnAnimatorMove takes it over (it then applies it itself, or calls Animator.ApplyBuiltinRootMotion()).
+ const motion={position:delta,yaw:root.rotation?-turn*180/Math.PI:0,rotation:!!root.rotation,dt:rootWindow||dt,collision:root.collision!==false};owner._animatorRootMotion=motion;
+ if(!handled)applyRootMotionDelta(owner,motion,entities);
 }
 // ---- Animator state · Mirror and Foot IK ------------------------------------------
 // Humanoid roles of the bones: the avatar set on the object, else the one found from bone names.

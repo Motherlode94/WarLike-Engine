@@ -219,11 +219,17 @@ export function animatorParameterInfo(owner,index){
 export const animatorParameterInfos=owner=>(owner?.animatorGraph?.parameters||[]).map((_,i)=>animatorParameterInfo(owner,i)).filter(Boolean);
 
 // ---- Execution control: enabled, root motion, update mode, state kept on disable, manual Update -----------------------
-/** Animator update modes: Normal follows Time.timeScale, UnscaledTime keeps animating when the game is paused. */
-export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','UnscaledTime']);
+/**
+ * Animator update modes: Normal follows Time.timeScale once per frame; AnimatePhysics advances in the fixed steps of
+ * FixedUpdate (Time.fixedDeltaTime = 0.02 s, as many per frame as FixedUpdate runs); UnscaledTime follows real time
+ * and keeps animating when the game is paused.
+ */
+export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','AnimatePhysics','UnscaledTime']);
+export const ANIMATOR_FIXED_STEP=.02;
 /** The Play loop's event sink and mode, so that Animator.Update(dt) sends its events where a normal frame does. */
-export const animatorRuntimeHooks={mode:'3d',onEvent:(/** @type {any} */_event,/** @type {any} */_owner)=>{}};
-export const animatorUpdateMode=owner=>owner?.animatorGraph?.updateMode==='UnscaledTime'?'UnscaledTime':'Normal';
+export const animatorRuntimeHooks={mode:'3d',onEvent:(/** @type {any} */_event,/** @type {any} */_owner)=>{},
+ /** @type {any[]} */entities:[],/** Set by skeletal-animation.js: applies a root motion as the engine does. */applyRootMotion:(/** @type {any} */_owner,/** @type {any} */_motion,/** @type {any[]} */_entities)=>{}};
+export const animatorUpdateMode=owner=>{const m=owner?.animatorGraph?.updateMode;return m==='UnscaledTime'||m==='AnimatePhysics'?m:'Normal'};
 /** Neutral by default: an Animator switched off and on keeps its state, as WarLike always did; false resets it (Unity's default). */
 export const animatorKeepsStateOnDisable=owner=>owner?.animatorGraph?.keepAnimatorStateOnDisable!==false;
 export const animatorAppliesRootMotion=owner=>owner?.animationRig?.rootMotion?.enabled===true;
@@ -273,6 +279,27 @@ function manualUpdate(owner,dt){
  if(off){g.enabled=true;owner._animatorDrivenByHand=true}
  try{let left=apply;do{const step=Math.min(.1,left);stepCounted(owner,step,{mode:animatorRuntimeHooks.mode,onEvent:animatorRuntimeHooks.onEvent});left-=step}while(left>1e-9)}
  finally{if(off)g.enabled=false}
+}
+
+// ---- Root motion seen by scripts: OnAnimatorMove, deltaPosition, deltaRotation --------------------------------------
+/**
+ * A script defining OnAnimatorMove takes the root motion over (Unity's « Handled by Script »): the engine computes it
+ * but does not apply it; the script reads deltaPosition / deltaRotation and moves the object itself, or calls
+ * ApplyBuiltinRootMotion(). Each script runtime says whether it has such an active script on the object.
+ * @param {any} owner @param {string} source @param {boolean} on
+ */
+export function setAnimatorMoveHandler(owner,source,on){if(!owner)return;if(on)(owner._animatorMoveBy??={})[source]=true;else if(owner._animatorMoveBy){delete owner._animatorMoveBy[source];if(!Object.keys(owner._animatorMoveBy).length)delete owner._animatorMoveBy}}
+export const animatorMoveHandled=owner=>!!owner?._animatorMoveBy&&Object.values(owner._animatorMoveBy).some(Boolean);
+/** This frame's root motion: world movement (Unity units: x, height, depth) and yaw in degrees; zero without one. */
+export function animatorRootMotion(owner){
+ const m=owner?._animatorRootMotion,p=m?.position||[0,0,0],yaw=n(m?.yaw),dt=n(m?.dt),r=yaw*Math.PI/360;
+ return {deltaPosition:{x:n(p[0]),y:n(p[1]),z:n(p[2])},deltaRotation:{x:0,y:Math.sin(r),z:0,w:Math.cos(r)},yaw,dt,
+  velocity:dt>0?{x:n(p[0])/dt,y:n(p[1])/dt,z:n(p[2])/dt}:{x:0,y:0,z:0},angularVelocity:{x:0,y:dt>0?yaw*Math.PI/180/dt:0,z:0}};
+}
+/** Animator.ApplyBuiltinRootMotion: applies this frame's root motion as the engine would have (collisions included). */
+export function applyBuiltinRootMotion(owner){
+ const m=owner?._animatorRootMotion;if(!m||m.applied)return false;m.applied=true;
+ animatorRuntimeHooks.applyRootMotion(owner,m,animatorRuntimeHooks.entities);return true;
 }
 
 /** Animator.Rebind: the state machine starts again from its entry state, parameters back to their defaults. */
@@ -369,12 +396,17 @@ export function callAnimator(owner,method,args=[]){
   case 'GetNextClipInfoCount':return animatorClipInfo(owner,'next',layerOf(owner,args[0],method)).length;
   case 'GetParameter':{const info=animatorParameterInfo(owner,args[0]);if(!info)throw Error('Animator.GetParameter : paramètre '+args[0]+' absent.');return info}
   case 'GetParameters':return animatorParameterInfos(owner);
+  case 'GetDeltaPosition':return animatorRootMotion(owner).deltaPosition;
+  case 'GetDeltaRotation':return animatorRootMotion(owner).deltaRotation;
+  case 'GetVelocity':return animatorRootMotion(owner).velocity;
+  case 'GetAngularVelocity':return animatorRootMotion(owner).angularVelocity;
+  case 'ApplyBuiltinRootMotion':applyBuiltinRootMotion(owner);return null;
   case 'GetEnabled':return owner.animatorGraph.enabled!==false;
   case 'SetEnabled':if(typeof args[0]!=='boolean')throw Error('Animator.SetEnabled attend un booléen.');owner.animatorGraph.enabled=args[0];return null;
   case 'GetApplyRootMotion':return animatorAppliesRootMotion(owner);
   case 'SetApplyRootMotion':if(typeof args[0]!=='boolean')throw Error('Animator.applyRootMotion attend un booléen.');if(!setAnimatorRootMotion(owner,args[0]))throw Error('Animator.applyRootMotion : aucun root motion configuré (os racine) dans l’Animation Rig.');return null;
   case 'GetUpdateMode':return animatorUpdateMode(owner);
-  case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
+  case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal, AnimatePhysics ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
   case 'GetKeepStateOnDisable':return animatorKeepsStateOnDisable(owner);
   case 'SetKeepStateOnDisable':if(typeof args[0]!=='boolean')throw Error('Animator.keepAnimatorStateOnDisable attend un booléen.');owner.animatorGraph.keepAnimatorStateOnDisable=args[0];return null;
   case 'Update':{
@@ -409,6 +441,7 @@ export function animatorScriptView(owner){
  return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
   // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
   parametersInfo:animatorParameterInfos(owner),
+  rootMotion:animatorRootMotion(owner),
   enabled:g.enabled!==false,applyRootMotion:animatorAppliesRootMotion(owner),updateMode:animatorUpdateMode(owner),keepStateOnDisable:animatorKeepsStateOnDisable(owner),
   stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
 }

@@ -1,4 +1,5 @@
 // Sprite-sheet animation driven by rendering time; no gameplay state duplication.
+import {animatorBlendSamples,animatorStateMirrored,animatorPosePhase} from './animator-graph.js';
 const finite=(v,fallback)=>Number.isFinite(Number(v))?Number(v):fallback;
 export const defaultSpriteAnimation2d=()=>({enabled:false,frames:4,fps:8,loop:true,preview:false});
 export function spriteSheetFrame2d(animation,timeSeconds,playing=false){
@@ -15,7 +16,7 @@ export function spriteSheetFrame2d(animation,timeSeconds,playing=false){
  const frame=Math.max(0,Math.floor(elapsed));
  return {index:animation.loop===false?Math.min(count-1,frame):frame%count,count};
 }
-export function drawSpriteSheet2d(ctx,image,entity,timeSeconds,playing=false){
+function drawSpriteSheetBase2d(ctx,image,entity,timeSeconds,playing=false){
  if(!image?.complete||!image.naturalWidth||!image.naturalHeight)return false;
  const source=tintedSpriteImage2d(image,spriteTint2d(entity),entity.spriteRenderer2d?.materialMask);
  const base=entity.spriteAnimation2d;
@@ -40,6 +41,68 @@ export function drawSpriteSheet2d(ctx,image,entity,timeSeconds,playing=false){
  const manual=!playing&&animation?.enabled&&!animation.preview&&Number.isInteger(animation.editorFrame)?Math.max(0,Math.min(Math.max(1,Math.min(256,Math.floor(finite(animation.frames,1))))-1,animation.editorFrame)):null;
  const width=manual===null?frameWidth:image.naturalWidth/Math.max(1,Math.min(256,Math.floor(finite(animation.frames,1))));
  if(width<1)return false;ctx.drawImage(source,(manual??index)*width,0,width,image.naturalHeight,entity.x,entity.y,entity.w,entity.h);
+ return true;
+}
+
+/** Real duration of a named sprite clip, including variable-length grid cells. */
+export function spriteClipDuration2d(clip){
+ const count=Math.max(1,Math.min(256,clip.grid?.sequence?.length||Math.floor(finite(clip.frames,1))));
+ const fps=Math.max(.1,Math.min(120,finite(clip.fps,8))),durations=clip.grid?.durations;
+ return (Array.isArray(durations)&&durations.length===count&&durations.every(v=>Number.isFinite(v)&&v>=.1&&v<=100)?durations.reduce((a,b)=>a+b,0):count)/fps;
+}
+const unitWeight=v=>Math.max(0,Math.min(1,finite(v,0)));
+/** @param {any} entity */
+export function spriteLayerDrawPlan2d(entity){
+ const base=entity?.spriteAnimation2d,frame=entity?._animatorFrame;
+ if(!base?.enabled||!Array.isArray(base.clips)||!Array.isArray(frame?.layers))return [];
+ const clips=new Map(base.clips.map(c=>[c.name,c])),plan=[];
+ for(const layer of frame.layers){
+  if(layer.spriteComposite!==true||layer.enabled===false)continue;
+  const weight=unitWeight(layer.weight)*(layer.weightParameter?unitWeight(frame.parameters?.[layer.weightParameter]):1);
+  if(!weight)continue;
+  const machine=layer.stateMachine??(Array.isArray(layer.states)?layer:null);
+  const own=layer.frame;
+  if(machine&&!own)continue;
+  const append=(samples,time,loop,mirror,factor)=>{
+   for(const sample of samples||[]){
+    const clip=clips.get(sample.clip),alpha=weight*factor*unitWeight(sample.weight);
+    if(!clip||sample.rest===true||!alpha)continue;
+    const duration=spriteClipDuration2d(clip);
+    const seconds=layer.syncPhase===true?animatorPosePhase(frame)*duration:finite(sample.time??time,0);
+    plan.push({clip,alpha,time:seconds,loop:layer.syncPhase===true?false:sample.loop??loop??clip.loop!==false,mirror:sample.mirror===true||mirror===true});
+   }
+  };
+  if(own){
+   const blend=own.previous?unitWeight(own.blend):1;
+   if(own.previous&&blend<1){const p=own.previous;if(p.composite)append(p.composite,p.time,p.state.loop!==false,false,1-blend);
+    else append(animatorBlendSamples(p.state,p.parameters),p.time,p.state.loop!==false,animatorStateMirrored(p.state,p.parameters),1-blend);}
+   append(own.samples,own.time,own.loop,own.mirror,blend);
+  }else{
+   const clip=clips.get(layer.clip);if(!clip)continue;
+   const duration=spriteClipDuration2d(clip),time=finite(frame.layerTime??frame.time,0)*finite(layer.speed,1)+finite(layer.offset,0)*duration;
+   append([{clip:layer.clip,weight:1}],time,layer.loop??clip.loop!==false,false,1);
+  }
+ }
+ return plan;
+}
+/** Draw the base sheet unchanged, then opt-in alpha overlays in Controller order.
+ * Overlay frames must be authored on the same atlas with transparent backgrounds.
+ * The surrounding renderer already applies the base sprite flip and opacity.
+ */
+export function drawSpriteSheet2d(ctx,image,entity,timeSeconds,playing=false){
+ const drawn=drawSpriteSheetBase2d(ctx,image,entity,timeSeconds,playing);
+ if(!drawn||!playing||!entity._animatorFrame?.layers?.some(l=>l.spriteComposite===true))return drawn;
+ for(const item of spriteLayerDrawPlan2d(entity)){
+  const animation={...entity.spriteAnimation2d,...item.clip,enabled:true,grid:item.clip.grid,preview:false,loop:item.loop};
+  // Isolate draw-only data: no scene mutation, no new GameObject or animator tick.
+  const overlay={...entity,spriteAnimation2d:animation,_animatorFrame:null};
+  ctx.save();
+  try{
+   ctx.globalAlpha*=item.alpha;
+   if(item.mirror!==(entity._animatorFrame?.mirror===true)){ctx.translate(2*entity.x+entity.w,0);ctx.scale(-1,1);}
+   drawSpriteSheetBase2d(ctx,image,overlay,item.time,true);
+  }finally{ctx.restore();}
+ }
  return true;
 }
 

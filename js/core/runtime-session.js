@@ -1,3 +1,4 @@
+import {clearAllGhosts} from './ghost-preview.js';
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
 import {syncTransformHierarchy3d,syncTransformHierarchy2d,keepTransformPoses2d,resetTransformHierarchy} from './transform-hierarchy.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
@@ -49,7 +50,7 @@ export function startRuntimeSession(){
  stopRuntimeSession();Object.assign(runtimeSession,{backend:gameProject.runtimeBackend||'web',phase:'ready',error:'',frame:0});
  initializeWebComponents(state.entities,sequenceRuntime.globals);announce();
 }
-export function stopRuntimeSession(){resetTransformHierarchy();
+export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();
  const stopNative=runtimeSession.backend==='native'&&nativeCanStop&&revision!==null,stoppedRevision=revision;
  // Invalidate pending responses before any script OnDestroy/cleanup can throw.
  runtimeSession.generation++;runtimeSession.phase='stopped';runtimeSession.busy=false;

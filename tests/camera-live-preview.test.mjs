@@ -7,7 +7,7 @@ const gizmos=readFileSync(new URL('../js/core/gizmos-3d.js',import.meta.url),'ut
 test('Camera Preview renders actual GLB/material draw closures to separate WebGL framebuffer',()=>{
  assert.match(viewport,/gl\.createFramebuffer\(\)/);
  assert.match(viewport,/sceneCameraView\(selectedCamera/);
- assert.match(viewport,/for\(const entry of opaqueDraws\)entry\.draw\(\)/);
+ assert.match(viewport,/for\(const entry of opaqueDraws\)(?:if\(!entry\.ghostShadow\))?entry\.draw\(\)/);
  assert.match(viewport,/gl\.readPixels\(0,0,pw,ph/);
  assert.match(viewport,/gl\.bindFramebuffer\(gl\.FRAMEBUFFER,null\)/);
  assert.match(viewport,/preview\.dataset\.liveRenderer='webgl'/);

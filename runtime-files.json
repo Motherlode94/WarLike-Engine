@@ -13916,6 +13916,7 @@
     "js/core/game-time.js",
     "js/core/game-view-detached.js",
     "js/core/gameplay-input.js",
+    "js/core/ghost-preview.js",
     "js/core/gizmos-2d.js",
     "js/core/gizmos-3d.js",
     "js/core/glb-visual-transform-3d.js",

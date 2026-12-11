@@ -19,6 +19,7 @@ import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-cam
 import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
+import {ghostObjects,ghostShade} from './ghost-preview.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
@@ -657,7 +658,7 @@ export function createRenderer3d(vp){
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
- const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
+ const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Free each shared texture exactly once, including assets removed mid-stream.
  const disposeModel=entry=>{
@@ -873,6 +874,8 @@ view3d.lastViewport={width:w,height:h};
    objects.sort((a,b)=>depth(a)-depth(b)||order.get(a.id)-order.get(b.id));
   }
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
+  // FP.02 ghosts: translucent stand-ins of real objects (not entities), drawn after their sources.
+  objects.push(...ghostObjects(state.entities,'3d'));
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
@@ -989,7 +992,7 @@ view3d.lastViewport={width:w,height:h};
    // Mesh Renderer › Cast Shadows: Off leaves the shadow pass, Shadows Only leaves the visible pass.
    const casting=shadowCasting(o);if(casting==='off')inShadow=false;else if(casting==='shadowsOnly')shadowOnly=true;
    // The editor's stand-in box of a Light or Audio Source (no model) casts no shadow: it is not in the game.
-   const helper=!!(o.lightType||o.audioEnabled)&&!o.assetId&&!o.model3dId;if(helper)inShadow=false;
+   const helper=!!(o.lightType||o.audioEnabled)&&!o.assetId&&!o.model3dId;if(helper||o._ghost&&!o._ghost.castShadows)inShadow=false;
    // Unity LOD Group (culled below its screen height) and Billboard (faces the camera) in Play.
    if(state.playing&&o.lodGroup&&lodCulled(o,cam,h))continue;
    if(state.playing&&o.billboard&&o.billboard.enabled!==false)o.rotation=billboardRotation(o,cam);
@@ -1127,13 +1130,13 @@ view3d.lastViewport={width:w,height:h};
     if(cullShadowFrame&&sphere&&!shadowOnly&&inShadow&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
    }
    // Past culling: drawn (or casting a shadow into the view) — what Animator.cullingMode reads.
-   markRendered(o);
+   if(!o._ghost)markRendered(o);
    const shape=o.model3dId?'glb':get3dAsset(o.assetId)?.shape;
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
     // Shared GLB buffers may belong to differently posed instances. Upload the
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
-    const unshadowed=!receivesShadows(o),fade=o._survivalPreview?.5:occlusionFade?.get(o.id)||0;
+    const unshadowed=!receivesShadows(o),fade=o._ghost?Math.max(.001,o._ghost.opacity):o._survivalPreview?.5:occlusionFade?.get(o.id)||0;if(o._ghost)shade=ghostShade(o,shade);
     if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!helper&&!affineCorrection3d(o)}catch{}
      if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
@@ -1148,6 +1151,11 @@ view3d.lastViewport={width:w,height:h};
      model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
      if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!fade,o)}
+    // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
+    if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
+     if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
+     bind(mesh);model(p,scale,shade,angle,o);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+    }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
    if(textMeshActive(o)){
@@ -1168,7 +1176,8 @@ view3d.lastViewport={width:w,height:h};
     if(cached?.status==='ready'){
      let posed=null,socketPose=null;const rig=cached.geometry.rig;if(rig)cacheAnimationGeometry(id,cached.geometry);
      const sampleForSockets=(...args)=>{socketPose=sampleEntityRigPose(...args);return socketPose};
-     if(rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
+     const ghost=o._ghost;
+     if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
       if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers})}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
@@ -1185,11 +1194,31 @@ view3d.lastViewport={width:w,height:h};
      // Scene view at rest (outside Play, no preview): the first image of the animation the game starts with
      // (the Animator's entry state, else the object's own state), still. The character stands in the Scene
      // as it does on the first frame of the game, so a weapon on a hand socket sits where it will in Play.
-     if(!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
+     if(!ghost&&!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
       const rest=editorRestPoseOptions(o,rig);
       if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
      }else if(animationStates.get(o)?.rest)animationStates.delete(o);
-     if(rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
+     if(!ghost&&rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
+     // A ghost shows its source's pose of this frame ('current') or the model's bind pose ('rest').
+     // A ghost's still pose is deformed into its own buffers once (per model and pose): the model's shared buffers
+     // hold whatever pose was uploaded last (its source's, for one), so a ghost never draws them unposed.
+     // 'rest': the first image of the animation the object starts with (as the Scene view), else the bind pose;
+     // 'clip': one image of a named clip; 'bind': the bind (T) pose; 'current' falls back to 'rest' when its
+     // source was not posed this frame (outside the view).
+     if(ghost){
+      if(ghost.pose==='current')posed=ghostPoses.get(o._ghostSource)||null;
+      if(!posed&&rig){
+       const key=ghost.pose==='current'?'rest':ghost.pose+'|'+ghost.clip+'|'+ghost.time;let track=animationStates.get(o);
+       if(!track||track.ghostGeometry!==cached.geometry||track.ghostKey!==key){
+        track={ghostGeometry:cached.geometry,ghostKey:key,buffers:[],posed:null};animationStates.set(o,track);
+        let options=null;
+        if(ghost.pose==='clip'){const clip=skeletalClips(o,rig).find(c=>c.name===ghost.clip);if(clip)options={samples:[{clip,time:ghost.time,weight:1,loop:true}]}}
+        else if(ghost.pose!=='bind')options=editorRestPoseOptions(o,rig);
+        track.posed=deformGlbParts(cached.geometry,options?sampleEntityRigPose(o,cached.geometry,options,state.entities):sampleRigPose(rig,null,0),{buffers:track.buffers});
+       }
+       posed=track.posed;
+      }
+     }else if(posed)ghostPoses.set(o,posed);
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
@@ -1227,7 +1256,7 @@ view3d.lastViewport={width:w,height:h};
        }catch(/** @type {any} */error){if(!child._socketWarning){console.warn('[WarLike Socket]',child.name,error);child._socketWarning=true}}
       }
      }
-     if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
+     if(ghost){}else if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
      for(const [partIndex,part] of cached.parts.entries()){
       const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
@@ -1451,7 +1480,7 @@ view3d.lastViewport={width:w,height:h};
      gl.uniform3fv(u.eye,pose.eye);gl.uniform3fv(u.forward,pose.forward);gl.uniform3fv(u.right,pose.right);gl.uniform3fv(u.up,pose.up);
      gl.uniform1f(u.aspect,rect.width/rect.height);setProjectionUniforms(gl,u,pose);
      gl.uniform3fv(u.flashPos,pose.eye);gl.uniform3fv(u.flashDir,pose.forward);
-     for(const entry of opaqueDraws)entry.draw();
+     for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
      const sorted=transparentDraws.map(entry=>({entry,d:V.dot(V.sub(entry.world,pose.eye),pose.forward)})).sort((a,b)=>b.d-a.d);
      for(const {entry} of sorted)entry.draw();
      gl.depthMask(true);gl.disable(gl.BLEND);
@@ -1514,7 +1543,7 @@ view3d.lastViewport={width:w,height:h};
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
       // The draw closures contain GLB geometry, texture bindings, PBR settings
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
-      for(const entry of opaqueDraws)entry.draw();
+      for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
       gl.depthMask(true);gl.disable(gl.BLEND);
       for(const entry of transparentDraws)entry.draw();
       const bytes=new Uint8Array(pw*ph*4);

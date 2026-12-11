@@ -143,6 +143,7 @@ export const playerModules=[
   "js/core/game-time.js",
   "js/core/game-view-detached.js",
   "js/core/gameplay-input.js",
+  "js/core/ghost-preview.js",
   "js/core/glb-visual-transform-3d.js",
   "js/core/gltf-animation.js",
   "js/core/hdr-radiance-3d.js",

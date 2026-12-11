@@ -1,0 +1,71 @@
+{
+  "status": "BASELINE",
+  "rendererSource": "0735a44588638999c4f6f5a6728c2da621485b02",
+  "metrics": {
+    "emptyRoot": {
+      "differentPixels": 0,
+      "maximumChannelDelta": 0
+    },
+    "haloOff": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "camera": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "rig": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "audio": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "light": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "textOff": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "forceField": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "haloGlow": {
+      "differentPixels": 60158,
+      "maximumChannelDelta": 122
+    },
+    "realCube": {
+      "differentPixels": 11720,
+      "maximumChannelDelta": 47
+    },
+    "realGlb": {
+      "differentPixels": 7420,
+      "maximumChannelDelta": 148
+    },
+    "2d_haloOff": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    },
+    "2d_textOff": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    },
+    "2d_forceField": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    },
+    "2d_haloOn": {
+      "differentPixels": 28498,
+      "maximumChannelDelta": 188
+    },
+    "2d_legacyBox": {
+      "differentPixels": 4096,
+      "maximumChannelDelta": 169
+    }
+  },
+  "errors": []
+}

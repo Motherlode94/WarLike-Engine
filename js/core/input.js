@@ -1,3 +1,5 @@
+import {hasObjectSprite2d} from './object-visual.js';
+import {textMeshActive} from './text-mesh.js';
 import {placeOnIso2d} from './isometric-2d.js';
 import {gameProject} from './game-project.js';
 import {snapshotPose2d,propagatePose2d} from './local-transform-editor.js';
@@ -34,7 +36,7 @@ const selectionOrder=()=>state.selected.map(id=>state.entities.find(o=>o.id===id
 // A world point in the object's unturned frame (where its collider rectangle is defined).
 const unturned2d=(o,p)=>{if(gameProject.physics2d!=='rapier')return p;const l=spriteWorldToLocal2d(o,p);return {x:l.x+(Number(o.x)||0),y:l.y+(Number(o.y)||0)}};
 // An object on a raised isometric cell is drawn higher by its lift (ISO.09): it is picked where it is seen.
-export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.editorHidden&&spriteContains2d(o,o._isoLift2d?{...point,y:point.y+o._isoLift2d}:point))||null;
+export const pickEntity2d=(entities,point)=>[...entities].reverse().find(o=>!o.editorHidden&&(hasObjectSprite2d(o)||o.camera2d||textMeshActive(o))&&spriteContains2d(o,o._isoLift2d?{...point,y:point.y+o._isoLift2d}:point))||null;
 export const selectInRect=(entities,rect,contain=false)=>entities.filter(e=>!e.editorHidden&&touchesSelection(e,rect,contain)).map(e=>e.id);
 export function attachInput(canvas,host){
  let drag=null,space=false;

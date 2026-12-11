@@ -31,7 +31,7 @@ try{
  });
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  console.log('Opening Project Assets pack');const folder=page.locator('[data-folder-id=\"warlike-collection-2d-warlike-'+family+'-top\"]');await folder.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true});await folder.click();
- const id='warlike-'+family+'-atlas-top-32',card=page.locator(`[data-asset-id="${id}"]`);
+ const id='warlike-'+family+'-atlas-top-32',card=page.locator(`#visualPackItems [data-asset-id="${id}"]`);
  await card.waitFor({state:'visible'});await card.scrollIntoViewIfNeeded();await waitForBrowserCondition(page,id=>{const i=document.querySelector('[data-asset-id=\"'+id+'\"] img');return i?.complete&&i.naturalWidth>0},id);console.log('Preview decoded');
  await card.dragTo(page.locator('#canvas'),{targetPosition:{x:200,y:120}});
  await waitForBrowserCondition(page,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.entities.some(o=>o.tilemap2d)});
@@ -99,23 +99,35 @@ try{
   const {state,notify}=await load('core/state.js'),{prefab3d}=await load('assets/catalog-3d.js'),{defaultSceneCamera}=await load('core/scene-camera-3d.js'),{view3d,focusScene3d}=await load('core/viewport-3d-shared.js'),{gameProject}=await load('core/game-project.js');
   state.entities=ids.map((id,i)=>Object.assign(prefab3d(id,i+1,i*180,0),{w:160,h:.08,depth3d:160,collision3d:false,solid3d:false,elevation3d:0}));
   state.entities.push({id:4,name:'Main Camera',type:'object',x:250,y:590,w:24,h:24,elevation3d:7,rotation:180,rotationX3d:40,visible:false,collision3d:false,sceneCamera3d:{...defaultSceneCamera(),mode:'fixed'}});
-  state.nextId=5;state.selected=[];focusScene3d();view3d.pitch=.9;view3d.radius=11;notify();
+  if(ids[0].startsWith('warlike-coastal-surfaces-')){
+   const {createLake,lakeEntity}=await load('core/gaia-water.js');
+   state.entities.push({id:6,name:'Independent Gaia support',type:'mesh3d',x:-128,y:-320,w:768,h:64,depth3d:768,elevation3d:-.2,visible:true,collision3d:false,terrainHeightfield:{schema:'warlike.terrain.heightfield.v1',resolution:17,size:12,height:1,heights:Array(289).fill(0),paint:Array(289).fill('sand'),offsetX:4,offsetZ:1}});
+   state.entities.push(lakeEntity(7,createLake({x:4,z:1,level:.25,radius:3.5,style:'clear'}),{name:'Independent Gaia Water'}));
+  }
+  state.nextId=8;state.selected=[];focusScene3d();view3d.pitch=.9;view3d.radius=11;notify();
   return JSON.parse(JSON.stringify({entities:state.entities,camera:state.camera,mode:'3d',project:gameProject}));
  },samples);
  if(await p3.locator('#hubOverlay').isVisible())await p3.locator('#hubClose').click();
  const materialStatus=async(p)=>p.evaluate(async ids=>{
   const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
-  return {glError:view3d.gl?.getError(),renderError:view3d.error,models:view3d.modelDiagnostics?.().filter(m=>ids.includes(m.id))||[]};
+  return {glError:view3d.gl?.getError(),renderError:view3d.error,water:view3d.lastWaterStats||null,models:view3d.modelDiagnostics?.().filter(m=>ids.includes(m.id))||[]};
  },samples);
  const waitMaterials=async p=>waitForBrowserCondition(p,async ids=>{
   const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
   return ids.every(id=>view3d.modelDiagnostics?.().some(m=>m.id===id&&m.textureStatus==='complete'&&m.texturesLoaded===m.texturesTotal));
  },samples,{timeout:60000});
- await waitMaterials(p3);report.pbrScene=await materialStatus(p3);
+ const measure=async p=>p.evaluate(async()=>{
+  const {view3d}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/viewport-3d-shared.js'):import('/js/core/viewport-3d-shared.js'));
+  let previous=view3d.lastViewport,frames=0;const start=performance.now();
+  for(let i=0;i<60;i++){await new Promise(r=>requestAnimationFrame(r));if(view3d.lastViewport!==previous){frames++;previous=view3d.lastViewport}}
+  const elapsedMs=performance.now()-start,memory=performance.memory;
+  return {observedViewportFrames:frames,elapsedMs,observedFramesPerSecond:frames*1000/elapsedMs,javascriptHeapEstimate:memory?{usedBytes:memory.usedJSHeapSize,totalBytes:memory.totalJSHeapSize,limitBytes:memory.jsHeapSizeLimit}:null};
+ });
+ await waitMaterials(p3);report.pbrScene=await materialStatus(p3);report.performance={scene3d:await measure(p3)};
  assert.equal(report.pbrScene.glError,0);assert(report.pbrScene.models.every(m=>m.maps.some(keys=>['normal','metallicRoughness','occlusion'].every(k=>keys.includes(k)))&&!m.warnings.length));
  await p3.screenshot({path:path.join(out,'pbr-scene.png')});
  await p3.locator('#play').click();await waitForBrowserCondition(p3,async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return state.playing});
- await waitMaterials(p3);report.pbrPlay=await materialStatus(p3);assert.equal(report.pbrPlay.glError,0);await p3.screenshot({path:path.join(out,'pbr-play.png')});await p3.locator('#play').click();
+ await waitMaterials(p3);report.pbrPlay=await materialStatus(p3);report.performance.play3d=await measure(p3);assert.equal(report.pbrPlay.glError,0);await p3.screenshot({path:path.join(out,'pbr-play.png')});await p3.locator('#play').click();
  await waitForBrowserCondition(p3,async()=>!(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.playing);
  assert.deepEqual(await p3.evaluate(async()=>JSON.parse(JSON.stringify((await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'))).state.entities))),input3d.entities);await p3.close();
  const build3=await exportGamePackage(input3d,{fetcher}),bytes3=await build3.blob.arrayBuffer(),dv3=new DataView(bytes3);let cursor=0;const included3=[];
@@ -123,9 +135,13 @@ try{
  report.export3dBytes=bytes3.byteLength;report.export3dFamilyFiles=included3.filter(n=>n.startsWith('assets/free/warlike/'+family+'/'));
  assert.equal(report.export3dFamilyFiles.filter(n=>n.endsWith('.glb')).length,3);assert.equal(report.export3dFamilyFiles.filter(n=>n.endsWith('.png')).length,12);
  const g3=await context.newPage();await g3.setViewportSize({width:1200,height:800});await g3.goto(origin+'/export/3d/',{waitUntil:'load'});await g3.evaluate(async()=>{(await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/render-quality.js'):import('/js/core/render-quality.js'))).setRenderQuality({graphics3d:'legacy',shadows3d:false,exposure3d:1,fog3d:0})});await g3.getByRole('button',{name:'Jouer',exact:true}).click();
- await waitMaterials(g3);report.pbrExport=await materialStatus(g3);assert.equal(report.pbrExport.glError,0);assert(report.pbrExport.models.every(m=>!m.warnings.length));
+ await waitMaterials(g3);report.pbrExport=await materialStatus(g3);report.performance.export3d=await measure(g3);assert.equal(report.pbrExport.glError,0);assert(report.pbrExport.models.every(m=>!m.warnings.length));
  await g3.screenshot({path:path.join(out,'pbr-export.png')});
  report.pbrQuality={profile:'legacy',shadows:false,viewport:[1200,800]};
+ if(family==='coastal-surfaces'){
+  for(const phase of [report.pbrScene,report.pbrPlay,report.pbrExport])assert(phase.water?.['7']?.triangles>0,'Independent Gaia Water must produce real water triangles');
+  report.checks.push('Independent Gaia Water lake draws real water triangles above separate coastal GLBs in Scene, Play and offline export');
+ }
  report.checks.push('Three representative PBR samples load Base/Normal/ORM in Scene, Play and actual 3D ZIP, with no material/WebGL error');
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.failedTerrainRequests,[]);report.result='PASS';
 }catch(error){report.failure=error.stack;try{const pages=browser?.contexts()[0]?.pages();if(pages?.length)await pages[0].screenshot({path:path.join(out,'failure.png'),timeout:10000})}catch{}throw error}finally{await writeFile(path.join(out,'browser-report.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}

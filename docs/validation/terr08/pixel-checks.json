@@ -1,0 +1,1 @@
+{"lot": "TERR.08", "result": "PASS", "texturesChecked": 112, "sampleMeshes": 28, "atlasesChecked": 6, "uniqueFrameIds": 360, "maximumNormalLengthError": 0.006636952745543656, "seams": "exact opposite edges and matching cardinal transition boundaries", "browserAcceptance": "separate evidence required"}

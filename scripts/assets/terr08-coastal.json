@@ -1,0 +1,218 @@
+{
+  "id": "coastal-surfaces",
+  "lot": "TERR.08",
+  "name": "Littoraux et zones humides",
+  "symbol": "CoastalSurface",
+  "seed": 80801,
+  "exactFlatBounds": true,
+  "profiles": [
+    {
+      "id": "dry-sand",
+      "name": "Sable sec",
+      "pattern": "sand",
+      "color": [
+        194,
+        174,
+        128
+      ],
+      "contrast": 35,
+      "amplitude": 0.008,
+      "roughness": 0.94
+    },
+    {
+      "id": "wet-sand",
+      "name": "Sable humide",
+      "pattern": "sand",
+      "color": [
+        140,
+        125,
+        92
+      ],
+      "contrast": 31,
+      "amplitude": 0.005,
+      "roughness": 0.54
+    },
+    {
+      "id": "tropical-beach",
+      "name": "Plage tropicale",
+      "pattern": "sand",
+      "color": [
+        216,
+        202,
+        155
+      ],
+      "contrast": 30,
+      "amplitude": 0.006,
+      "roughness": 0.9
+    },
+    {
+      "id": "coastal-pebbles",
+      "name": "Galets côtiers",
+      "pattern": "gravel",
+      "color": [
+        139,
+        135,
+        118
+      ],
+      "contrast": 78,
+      "amplitude": 0.028,
+      "roughness": 0.86
+    },
+    {
+      "id": "coastal-rock",
+      "name": "Roche côtière",
+      "pattern": "rock",
+      "color": [
+        113,
+        118,
+        111
+      ],
+      "contrast": 82,
+      "amplitude": 0.04,
+      "roughness": 0.84
+    },
+    {
+      "id": "shallow-seabed",
+      "name": "Fond marin peu profond",
+      "pattern": "sand",
+      "color": [
+        163,
+        156,
+        111
+      ],
+      "contrast": 35,
+      "amplitude": 0.011,
+      "roughness": 0.64
+    },
+    {
+      "id": "marine-sediment",
+      "name": "Sédiments marins",
+      "pattern": "soil",
+      "color": [
+        136,
+        132,
+        103
+      ],
+      "contrast": 28,
+      "amplitude": 0.007,
+      "roughness": 0.7
+    },
+    {
+      "id": "mangrove-mud",
+      "name": "Boue de mangrove",
+      "pattern": "soil",
+      "color": [
+        77,
+        73,
+        48
+      ],
+      "contrast": 47,
+      "amplitude": 0.018,
+      "roughness": 0.48
+    },
+    {
+      "id": "marsh-soil",
+      "name": "Sol marécageux",
+      "pattern": "soil",
+      "color": [
+        83,
+        88,
+        57
+      ],
+      "contrast": 40,
+      "amplitude": 0.016,
+      "roughness": 0.57
+    },
+    {
+      "id": "lake-shore",
+      "name": "Rivage lacustre",
+      "pattern": "gravel",
+      "color": [
+        140,
+        134,
+        103
+      ],
+      "contrast": 54,
+      "amplitude": 0.021,
+      "roughness": 0.78
+    },
+    {
+      "id": "river-bank",
+      "name": "Berge fluviale",
+      "pattern": "soil",
+      "color": [
+        131,
+        104,
+        72
+      ],
+      "contrast": 52,
+      "amplitude": 0.022,
+      "roughness": 0.79
+    },
+    {
+      "id": "wet-clay",
+      "name": "Argile humide",
+      "pattern": "soil",
+      "color": [
+        148,
+        117,
+        86
+      ],
+      "contrast": 33,
+      "amplitude": 0.013,
+      "roughness": 0.59
+    },
+    {
+      "id": "organic-silt",
+      "name": "Limon organique",
+      "pattern": "soil",
+      "color": [
+        89,
+        83,
+        60
+      ],
+      "contrast": 31,
+      "amplitude": 0.01,
+      "roughness": 0.68
+    },
+    {
+      "id": "beach-gravel",
+      "name": "Gravier de plage",
+      "pattern": "gravel",
+      "color": [
+        172,
+        159,
+        130
+      ],
+      "contrast": 66,
+      "amplitude": 0.022,
+      "roughness": 0.88
+    }
+  ],
+  "transitions": [
+    {
+      "id": "sand-rock",
+      "name": "Sable / roche",
+      "from": "coastal-rock",
+      "to": "dry-sand"
+    },
+    {
+      "id": "dry-wet-sand",
+      "name": "Sable sec / humide",
+      "from": "dry-sand",
+      "to": "wet-sand"
+    },
+    {
+      "id": "earth-mud",
+      "name": "Terre / boue",
+      "from": "river-bank",
+      "to": "mangrove-mud"
+    },
+    {
+      "id": "sand-water-mask",
+      "name": "Sable / eau indépendante (alpha)",
+      "from": "wet-sand",
+      "to": null
+    }
+  ]
+}

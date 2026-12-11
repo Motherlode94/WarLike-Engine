@@ -1,0 +1,289 @@
+{
+  "family": "coastal-surfaces",
+  "result": "PASS",
+  "checks": [
+    "Project Assets: WebP preview and real drag to Scene create an empty TileMap",
+    "Mouse paints a padded atlas frame in Scene View",
+    "Top and Gaia-compatible iso: Scene/Play pixel signatures agree; Stop restores authored scene",
+    "Saved project reopens with identical atlas pixel signatures",
+    "Actual ZIP runs its player bundle with exactly two PNGs; exported pixel signature agrees",
+    "Independent Gaia Water lake draws real water triangles above separate coastal GLBs in Scene, Play and offline export",
+    "Three representative PBR samples load Base/Normal/ORM in Scene, Play and actual 3D ZIP, with no material/WebGL error"
+  ],
+  "errors": [],
+  "failedTerrainRequests": [],
+  "sceneSignature": {
+    "hash": 659014580,
+    "opaque": 74752
+  },
+  "exportBytes": 45326172,
+  "exportAtlases": [
+    "assets/free/warlike/coastal-surfaces/atlas-iso-32.png",
+    "assets/free/warlike/coastal-surfaces/atlas-top-32.png"
+  ],
+  "pbrScene": {
+    "glError": 0,
+    "renderError": null,
+    "water": {
+      "7": {
+        "triangles": 176,
+        "falls": 0,
+        "flooded": 69,
+        "frozen": false,
+        "steam": 0
+      }
+    },
+    "models": [
+      {
+        "id": "warlike-coastal-surfaces-dry-sand-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-tropical-beach-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "metallicRoughness",
+            "occlusion",
+            "normal"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-beach-gravel-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "scene3d": {
+      "observedViewportFrames": 13,
+      "elapsedMs": 1383.3000000000466,
+      "observedFramesPerSecond": 9.397816814862692,
+      "javascriptHeapEstimate": {
+        "usedBytes": 47400000,
+        "totalBytes": 76600000,
+        "limitBytes": 3760000000
+      }
+    },
+    "play3d": {
+      "observedViewportFrames": 60,
+      "elapsedMs": 2906.1999999999534,
+      "observedFramesPerSecond": 20.64551648200432,
+      "javascriptHeapEstimate": {
+        "usedBytes": 47400000,
+        "totalBytes": 76600000,
+        "limitBytes": 3760000000
+      }
+    },
+    "export3d": {
+      "observedViewportFrames": 60,
+      "elapsedMs": 8461.299999999814,
+      "observedFramesPerSecond": 7.091108931251855,
+      "javascriptHeapEstimate": {
+        "usedBytes": 20500000,
+        "totalBytes": 31200000,
+        "limitBytes": 3760000000
+      }
+    }
+  },
+  "pbrPlay": {
+    "glError": 0,
+    "renderError": null,
+    "water": {
+      "7": {
+        "triangles": 176,
+        "falls": 0,
+        "flooded": 69,
+        "frozen": false,
+        "steam": 0
+      }
+    },
+    "models": [
+      {
+        "id": "warlike-coastal-surfaces-dry-sand-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-tropical-beach-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "metallicRoughness",
+            "occlusion",
+            "normal"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-beach-gravel-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "export3dBytes": 45460291,
+  "export3dFamilyFiles": [
+    "assets/free/warlike/coastal-surfaces/beach-gravel-256.glb",
+    "assets/free/warlike/coastal-surfaces/beach-gravel-albedo-256.png",
+    "assets/free/warlike/coastal-surfaces/beach-gravel-height-256.png",
+    "assets/free/warlike/coastal-surfaces/beach-gravel-normal-256.png",
+    "assets/free/warlike/coastal-surfaces/beach-gravel-orm-256.png",
+    "assets/free/warlike/coastal-surfaces/dry-sand-256.glb",
+    "assets/free/warlike/coastal-surfaces/dry-sand-albedo-256.png",
+    "assets/free/warlike/coastal-surfaces/dry-sand-height-256.png",
+    "assets/free/warlike/coastal-surfaces/dry-sand-normal-256.png",
+    "assets/free/warlike/coastal-surfaces/dry-sand-orm-256.png",
+    "assets/free/warlike/coastal-surfaces/tropical-beach-256.glb",
+    "assets/free/warlike/coastal-surfaces/tropical-beach-albedo-256.png",
+    "assets/free/warlike/coastal-surfaces/tropical-beach-height-256.png",
+    "assets/free/warlike/coastal-surfaces/tropical-beach-normal-256.png",
+    "assets/free/warlike/coastal-surfaces/tropical-beach-orm-256.png"
+  ],
+  "pbrExport": {
+    "glError": 0,
+    "renderError": null,
+    "water": {
+      "7": {
+        "triangles": 176,
+        "falls": 0,
+        "flooded": 69,
+        "frozen": false,
+        "steam": 0
+      }
+    },
+    "models": [
+      {
+        "id": "warlike-coastal-surfaces-dry-sand-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-tropical-beach-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      },
+      {
+        "id": "warlike-coastal-surfaces-beach-gravel-256",
+        "status": "ready",
+        "geometryReady": true,
+        "textureStatus": "complete",
+        "texturesLoaded": 4,
+        "texturesTotal": 4,
+        "triangles": 2,
+        "warnings": [],
+        "message": null,
+        "maps": [
+          [
+            "normal",
+            "metallicRoughness",
+            "occlusion"
+          ]
+        ]
+      }
+    ]
+  },
+  "pbrQuality": {
+    "profile": "legacy",
+    "shadows": false,
+    "viewport": [
+      1200,
+      800
+    ]
+  }
+}

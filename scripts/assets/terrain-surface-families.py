@@ -218,7 +218,7 @@ def build(config):
             models.append({'id': 'warlike-'+family+'-'+p['id']+'-'+str(size), 'name': p['name']+' · Surface '+str(size), 'shape': 'glb',
                            'url': prefix+glb.name, 'thumbnailUrl': prefix+'previews/'+p['id']+'.webp', 'category': 'Nature', 'family': family,
                            'pack': 'warlike-'+family, 'packName': 'WarLike · '+config['name'], 'author': 'WarLike Originals', 'collection': 'WarLike Originals',
-                           'license': 'CC0-1.0', 'size': [1, .001, 1], 'triangles': 2, 'bytes': glb.stat().st_size, 'sha256': digest(glb),
+                           'license': 'CC0-1.0', 'size': [1, 0 if config.get('exactFlatBounds') else .001, 1], 'triangles': 2, 'bytes': glb.stat().st_size, 'sha256': digest(glb),
                            'textureFiles': [prefix+m['file'] for m in maps.values()], 'tags': ['terrain', 'surface', config['lot'], p['id']],
                            'materialRoughness': 1, 'materialMetallic': 1, 'collision3d': False})
     for ppm in [64, 32]:
@@ -244,7 +244,8 @@ def build(config):
                 cb = field(pb, u, v, config['seed']+profiles.index(pb)*101)[0] if pb else np.zeros_like(ca)
                 for mask in range(16):
                     weight = patch_mask(u, v, mask)
-                    rgb = ca*(1-weight[..., None])+cb*weight[..., None]
+                    # PNG uses straight alpha: keep the original sand RGB under a shoreline fade.
+                    rgb = ca if pb is None else ca*(1-weight[..., None])+cb*weight[..., None]
                     alpha = inside*255*(1-weight if pb is None else 1)
                     tiles.append(np.dstack([rgb, alpha]))
                     frames.append({'id': family+'-'+transition['id']+'-'+view+'-'+str(mask), 'label': transition['name']+' · '+str(mask), 'transition': transition['id'], 'mask': mask})

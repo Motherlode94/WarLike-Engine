@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "sheets": [
+    "atlas-0.webp"
+  ],
+  "items": {
+    "dry-sand.webp": [
+      0,
+      0,
+      0,
+      128,
+      128
+    ],
+    "wet-sand.webp": [
+      0,
+      128,
+      0,
+      128,
+      128
+    ],
+    "tropical-beach.webp": [
+      0,
+      256,
+      0,
+      128,
+      128
+    ],
+    "coastal-pebbles.webp": [
+      0,
+      384,
+      0,
+      128,
+      128
+    ],
+    "coastal-rock.webp": [
+      0,
+      512,
+      0,
+      128,
+      128
+    ],
+    "shallow-seabed.webp": [
+      0,
+      640,
+      0,
+      128,
+      128
+    ],
+    "marine-sediment.webp": [
+      0,
+      768,
+      0,
+      128,
+      128
+    ],
+    "mangrove-mud.webp": [
+      0,
+      896,
+      0,
+      128,
+      128
+    ],
+    "marsh-soil.webp": [
+      0,
+      0,
+      128,
+      128,
+      128
+    ],
+    "lake-shore.webp": [
+      0,
+      128,
+      128,
+      128,
+      128
+    ],
+    "river-bank.webp": [
+      0,
+      256,
+      128,
+      128,
+      128
+    ],
+    "wet-clay.webp": [
+      0,
+      384,
+      128,
+      128,
+      128
+    ],
+    "organic-silt.webp": [
+      0,
+      512,
+      128,
+      128,
+      128
+    ],
+    "beach-gravel.webp": [
+      0,
+      640,
+      128,
+      128,
+      128
+    ],
+    "atlas-top-64.webp": [
+      0,
+      768,
+      128,
+      128,
+      128
+    ],
+    "atlas-iso-64.webp": [
+      0,
+      896,
+      128,
+      128,
+      128
+    ],
+    "atlas-side-64.webp": [
+      0,
+      0,
+      256,
+      128,
+      128
+    ],
+    "atlas-top-32.webp": [
+      0,
+      128,
+      256,
+      128,
+      128
+    ],
+    "atlas-iso-32.webp": [
+      0,
+      256,
+      256,
+      128,
+      128
+    ],
+    "atlas-side-32.webp": [
+      0,
+      384,
+      256,
+      128,
+      128
+    ]
+  }
+}

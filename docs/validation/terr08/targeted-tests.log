@@ -1,0 +1,23 @@
+✔ all 72 published PNGs have exact hashes, bounds, UVs and protected borders (1056.600336ms)
+✔ legacy embedded atlas and padded URL atlas use their own crop, with no implicit collisions (2.774196ms)
+✔ Web export includes the used atlas and excludes all other editions and previews (3.703611ms)
+✔ TERR.08 shoreline masks retain straight-alpha sand RGB and leave water placement independent (387.574646ms)
+✔ TERR.07: road geometry and independent markings keep their source triangles, real textures and neutral prefabs (139.7128ms)
+✔ TERR.07: all cardinal road junctions join exact pixels at 64 and 32 px/m; isometric images use their own projection (1525.523176ms)
+✔ TERR.07: export carries only selected road PNGs or the selected GLB and shared PBR inputs (8.436245ms)
+✔ alpine-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (1326.146985ms)
+✔ alpine-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (33.310976ms)
+✔ coastal-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (1216.578333ms)
+✔ coastal-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (43.570641ms)
+✔ urban-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (1586.844353ms)
+✔ urban-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (33.84059ms)
+✔ every previews folder holds only its atlas: no loose thumbnails to blow the Pages file limit (94.677769ms)
+✔ URLs outside a sheet are returned unchanged (remote, imported and user thumbnails) (0.810182ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5292.131518

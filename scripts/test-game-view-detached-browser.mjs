@@ -176,7 +176,9 @@ try{
  assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),false,'still not playing');
  await page.locator('#sceneTab').click();
  const backGap=await until(page,`const d=await (async()=>{${far}})();return d<0.5?'ok':false`,editorEye,20000).catch(()=>false);
- assert.ok(backGap,'Scene tab gives the editor camera back');
+ // On failure, say where the cameras are (CI only shows the message).
+ const diag=backGap?'':JSON.stringify(await run(page,`const {view3d}=await L('core/viewport-3d.js');const {playView}=await L('core/play-view.js');const {detachedGameView}=await L('core/game-view-detached.js');const a=view3d.lastCamera.eye.slice();await new Promise(r=>setTimeout(r,500));return {eye:a,eyeLater:view3d.lastCamera.eye,editorEye:arg,yaw:view3d.yaw,pitch:view3d.pitch,radius:view3d.radius,target:view3d.target,playView,detached:detachedGameView.enabled,sceneTab:document.querySelector('#sceneTab')?.className,gameTab:document.querySelector('#gameTab')?.className}`,editorEye));
+ assert.ok(backGap,'Scene tab gives the editor camera back '+diag);
  checks.push('Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back');
  await button.click();
  // ---- Edit: one state, two views; an Inspector-level change shows in the Game view at once ------------------------

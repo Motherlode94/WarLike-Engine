@@ -1,6 +1,20 @@
-# FP.02 — Runtime Ghost Renderer
+# Future Position & Ghost Preview System
 
-`js/core/ghost-preview.js` draws translucent stand-ins ("ghosts") of real objects where they would stand: the destination of a formation, a placement, a planned move. It is a generic tool (WL-ENGINE-001): it shows objects, it gives no order.
+A generic system (WL-ENGINE-001) to show, before anything is committed, where objects will be and what they will look like there. It shows; it never gives an order. Games use it under several names, all built from the same pieces:
+
+| Use in games | What it is here |
+|---|---|
+| Formation Preview | FP.01 `planGroupDestination` (where each member goes) + FP.02 ghosts at those places |
+| Destination Ghost | an FP.02 ghost at a future position |
+| Placement Ghost | an FP.02 ghost with `state: 'valid'` / `'invalid'` |
+| Ghost Pose | an FP.02 ghost with `pose: 'clip'` (one image of an animation) |
+| Drag-to-Orient | the facing (`forward`, `rotation`) set by dragging — input helper in FP.04 |
+
+Parts: FP.01 Future Position (nav-mesh-agent.js, `docs/nav-group-formations.md`), FP.02 Ghost Renderer (this page), FP.03 Path Renderer, FP.04 C#, WarScript, JavaScript and WarNode API.
+
+## FP.02 — Ghost Renderer
+
+`js/core/ghost-preview.js` draws translucent stand-ins ("ghosts") of real objects where they would stand: the destination of a formation, a placement, a planned move.
 
 ```js
 import {showGhosts,clearGhosts} from './ghost-preview.js';

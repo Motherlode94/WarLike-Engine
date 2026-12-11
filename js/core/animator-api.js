@@ -118,7 +118,7 @@ export const stateInfoIsTag=(info,tag)=>!!info?.tag&&info.tag===String(tag);
 export function animatorTransitionInfoUnity(owner,layer=0){
  const frame=owner?._animatorFrame;
  if(n(layer)!==0||!inTransition(frame))return {normalizedTime:0,duration:0,nameHash:0,fullPathHash:0,userNameHash:0,anyState:false,durationUnit:'Fixed'};
- const graph=owner.animatorGraph,from=String(frame.previous.state?.name||frame.previous.state?.id||''),to=String(frame.name||frame.stateId||''),t=graph?.transitions?.[frame.transition?.index];
+ const graph=owner.animatorGraph,from=String(frame.previous.state?.name||frame.previous.state?.id||''),to=String(frame.name||frame.stateId||''),t=frame.transitionIndex>=0?graph?.transitions?.[frame.transitionIndex]:null;
  return {normalizedTime:clamp(n(frame.blend),0,1),duration:n(frame.transitionDuration),nameHash:hashOf(from+' -> '+to),fullPathHash:hashOf(BASE_LAYER+'.'+from+' -> '+BASE_LAYER+'.'+to),userNameHash:t?.name?hashOf(String(t.name)):0,anyState:t?.from==='*',durationUnit:'Fixed'};
 }
 

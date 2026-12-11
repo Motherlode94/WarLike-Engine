@@ -187,7 +187,9 @@ function animatorCall(/** @type {any} */env,o,name,args){
   case 'PlayInFixedTime':known(args[0]);need(api.playAnimator(o,args[0],{layer:layerArg(args[1]),time:Number(args[2]??0),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null;
   case 'CrossFadeInFixedTime':known(args[0]);need(api.crossFadeAnimatorUnity(o,args[0],Number(args[1]??.25),{layer:layerArg(args[2]),offset:Number(args[3]??0),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null;
   case 'Play':if(hash||args.length===3||!env.scripts?.legacy){known(args[0]);need(api.playAnimator(o,args[0],{layer:layerArg(args[1]),time:Number(args[2]??0)}),'Animator : seule la couche de base est prise en charge.');return null}break;
-  case 'CrossFade':if(hash||args.length>=4||!env.scripts?.legacy){known(args[0]);need(api.crossFadeAnimatorUnity(o,args[0],Number(args[1]??.25),{layer:layerArg(args[2]),offset:Number(args[3]??0)}),'Animator : seule la couche de base est prise en charge.');return null}break;
+  // WarLike's CrossFade takes its duration in seconds whatever the arity (the 2- and 3-argument forms always
+  // did); the time offset stays normalized, as in Unity.
+  case 'CrossFade':if(hash||args.length>=4||!env.scripts?.legacy){known(args[0]);const target=api.animatorStateFor(o,args[0]);need(api.crossFadeAnimatorUnity(o,args[0],Number(args[1]??.25),{layer:layerArg(args[2]),offset:Number(args[3]??0)*Math.max(.05,Number(target?.duration??1)||1),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null}break;
   case 'SetFloat':if(hash||args.length===4||!env.scripts?.legacy){need(Number.isFinite(args[1]),'Animator.SetFloat attend un nombre.');need(api.setAnimatorFloat(o,args[0],args[1],args[2]??null,args[3]??null),'Paramètre Animator ou type incompatible.');return null}break;
   case 'SetBool':if(hash||!env.scripts?.legacy){need(api.setAnimatorBool(o,args[0],args[1]),'Paramètre Animator ou type incompatible.');return null}break;
   case 'SetInteger':if(hash||!env.scripts?.legacy){need(api.setAnimatorInteger(o,args[0],args[1]),'Paramètre Animator ou type incompatible.');return null}break;

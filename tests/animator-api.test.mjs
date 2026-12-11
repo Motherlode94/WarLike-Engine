@@ -93,3 +93,14 @@ test('state changes become animator:enter / animator:exit signals (StateMachineB
  api.playAnimator(o,'Attack');step();
  assert.deepEqual(events,['animator:enter:Idle','animator:exit:Idle','animator:enter:Attack']);
 });
+
+test('transition info reports the real duration, AnyState and the transition name',()=>{
+ resetAnimators();const o=actor();
+ o.animatorGraph.transitions.push({from:'*',to:'attack',name:'Hit',conditions:[{parameter:'jump',operator:'trigger'}],blend:.4});
+ run(o,2);api.setAnimatorTriggerBy(o,'jump');run(o,2);
+ const t=api.animatorTransitionInfoUnity(o);
+ assert.equal(t.duration,.4);assert.equal(t.anyState,true);assert.equal(t.userNameHash,api.stringToHash('Hit'));
+ run(o,20);assert.equal(api.animatorTransitionInfoUnity(o).duration,0,'no transition: empty info');
+ resetAnimators();const w=actor();run(w,2);api.setAnimatorFloat(w,'speed',1);run(w,2);
+ const walk=api.animatorTransitionInfoUnity(w);assert.equal(walk.duration,.2);assert.equal(walk.anyState,false);
+});

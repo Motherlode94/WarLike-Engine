@@ -14183,6 +14183,7 @@
     "js/ui/render-quality-low.js",
     "js/ui/resizable-window.js",
     "js/ui/responsive-editor.js",
+    "js/ui/scene-game-dock.js",
     "js/ui/scene-overlay-2d.js",
     "js/ui/scene-view-toolbar.js",
     "js/ui/script-studio.js",

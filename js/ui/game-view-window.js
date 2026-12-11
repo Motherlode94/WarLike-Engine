@@ -59,6 +59,8 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
  '.compact-workspace[data-compact-panel=scene] .scene-game-dock{flex:1;min-height:0}'+
  '.game-dock-menu{position:relative;flex:none}.game-dock-menu>summary{cursor:pointer;white-space:nowrap;list-style:none;padding:3px 6px;border:1px solid var(--wl-theme-border,#59616b);border-radius:3px;font-size:11px}'+
  '.game-dock-menu>div{position:absolute;right:0;top:100%;z-index:500;min-width:180px;padding:4px;display:grid;gap:2px;background:var(--wl-theme-panel,#333);border:1px solid var(--wl-theme-border,#59616b)}'+
+ 'body.reference-engine:not(.hub-open) .scene-actions>#gameDockMenu{display:block!important;visibility:visible!important;flex:none}'+
+ 'body.reference-engine:not(.hub-open) #gameDockMenu>summary{display:block!important;visibility:visible!important}'+
  '.game-dock-menu:not([open])>div{display:none}.game-dock-menu button{text-align:left;white-space:nowrap}'+
  '.scene-game-drag-target{outline:2px solid #4fa3ff;outline-offset:-2px}'+
  '.game-view-splitter:hover,.game-view-splitter:focus{background:#4fa3ff66}'+
@@ -165,7 +167,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  const clearBounds=()=>{for(const key of ['left','top','width','height','right','bottom','min-width','min-height','max-width','max-height'])panel.style.removeProperty(key)};
  const controls={};
  for(const [which,handle] of Object.entries(splitters)){
-  controls[which]=bindPanelSplitter(handle,{axis:which,getValue:()=>pref.split*extent(which),setValue:v=>{pref.split=Math.min(.8,Math.max(.2,v/extent(which)));area.style.setProperty('--scene-game-first',pref.split*100+'%')},getLimits:()=>({min:extent(which)*.2,max:extent(which)*.8}),defaultValue:0,onEnd:()=>writePref(pref)});
+  controls[which]=bindPanelSplitter(handle,{axis:which,getValue:()=>pref.split*extent(which),setValue:v=>{pref.split=Math.min(.8,Math.max(.2,v/extent(which)));area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`)},getLimits:()=>({min:extent(which)*.2,max:extent(which)*.8}),defaultValue:0,onEnd:()=>writePref(pref)});
   // A double click restores half of the available space, not a hard-coded pixel size.
   handle.addEventListener('dblclick',()=>{pref.split=.5;placeDocked();writePref(pref)});
  }

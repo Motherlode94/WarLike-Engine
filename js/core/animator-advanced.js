@@ -25,6 +25,19 @@ export function resolveMachineState(graph,id,accept=null){
 export function machineEntryTargets(graph,machineId){
  return [...graph.states.filter(s=>s?.machineId===machineId).map(s=>({value:s.id,label:s.name||s.id})),...(Array.isArray(graph.machines)?graph.machines:[]).filter(m=>m?.parentId===machineId).map(m=>({value:'@'+m.id,label:'▱ '+(m.name||m.id)}))];
 }
+// Exit is an instantaneous routing node, never an animated state. The serialized
+// transition retains its actual destination for existing runtime and scripting APIs.
+export function machineExitTargets(graph,machineId){
+ const machines=Array.isArray(graph.machines)?graph.machines:[],machine=machines.find(m=>m?.id===machineId);
+ if(!machine)return [];
+ const parent=machine.parentId||null;
+ return [...graph.states.filter(s=>s&&(s.machineId||null)===parent).map(s=>({value:s.id,label:s.name||s.id})),...machines.filter(m=>m&&m.id!==machineId&&(m.parentId||null)===parent).map(m=>({value:'@'+m.id,label:'▱ '+(m.name||m.id)}))];
+}
+export function inspectMachineExit(graph,t){
+ if(t?.exitMachineId==null)return [];
+ if(typeof t.exitMachineId!=='string'||!machineAncestors(graph,t.from).includes(t.exitMachineId)||!machineExitTargets(graph,t.exitMachineId).some(x=>x.value===t.to))return ['Transition Exit invalide : état source interne et destination dans la machine parente requis.'];
+ return [];
+}
 const validEntryCondition=(graph,c)=>!!c&&typeof c.parameter==='string'&&/^[-a-zA-Z0-9_]{1,40}$/.test(c.parameter)&&!['__proto__','constructor','prototype'].includes(c.parameter)&&!(Array.isArray(graph.parameters)&&graph.parameters.some(p=>p?.name===c.parameter&&p.type==='trigger'))&&['==','!=','>','>=','<','<='].includes(c.operator||'==')&&['number','string','boolean'].includes(typeof c.value)&&(typeof c.value!=='number'||Number.isFinite(c.value));
 export function inspectMachineEntries(graph,machine){
  if(machine.entryTransitions==null)return [];
@@ -35,5 +48,5 @@ export function inspectMachineEntries(graph,machine){
 }
 export function inspectMachines(graph){const errors=[],machines=graph.machines||[];if(!Array.isArray(machines)||machines.length>16)return ['16 sous-machines maximum.'];const ids=new Set();for(const machine of machines){if(!machine||typeof machine.id!=='string'||!/^[-a-zA-Z0-9_]{1,40}$/.test(machine.id)||ids.has(machine.id)){errors.push('Identifiant de sous-machine invalide.');continue}ids.add(machine.id);}
  for(const machine of machines){if(!machine)continue;if(machine.parentId&&!ids.has(machine.parentId))errors.push('Sous-machine parente absente.');let current=machine,visited=new Set();while(current){if(visited.has(current.id)){errors.push('Sous-machines cycliques.');break}visited.add(current.id);current=machines.find(m=>m?.id===current.parentId);}const entry=resolveMachineState(graph,'@'+machine.id);if(!entry||!machineAncestors(graph,entry).includes(machine.id))errors.push('Entrée de sous-machine hors de son groupe.');errors.push(...inspectMachineEntries(graph,machine));}
- for(const state of graph.states)if(state?.machineId&&!ids.has(state.machineId))errors.push('Sous-machine de l’état absente.');return [...new Set(errors)];}
+ for(const state of graph.states)if(state?.machineId&&!ids.has(state.machineId))errors.push('Sous-machine de l’état absente.');for(const t of Array.isArray(graph.transitions)?graph.transitions:[])errors.push(...inspectMachineExit(graph,t));return [...new Set(errors)];}
 export const transitionOrigins=['none','current','next','currentThenNext','nextThenCurrent'];

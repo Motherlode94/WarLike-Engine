@@ -242,6 +242,7 @@ export const playerModules=[
   "js/core/text-mesh.js",
   "js/core/tilemap-2d.js",
   "js/core/timeline-preview.js",
+  "js/core/transform-hierarchy.js",
   "js/core/transform-scale.js",
   "js/core/ui-canvas-layout.js",
   "js/core/ui-events.js",

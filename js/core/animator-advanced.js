@@ -73,3 +73,16 @@ export function animatorMachineView(graph,scope=null){
  }
  return {level,chain,directStates,children,project};
 }
+
+// Editor helpers use the actual serialized layer graph, not a second UI model.
+export function animatorLayerGraph(layer){return layer?.stateMachine??(Array.isArray(layer?.states)?layer:null)}
+export function createAnimatorLayerMachine(layer={},duration=1){
+ if(animatorLayerGraph(layer))throw Error('Cette couche possède déjà une machine.');
+ const clip=typeof layer.clip==='string'?layer.clip:'',id='entry-state';
+ return {entry:id,states:[{id,name:clip||'New State',clip,...(!clip?{motionNone:true}:{}),loop:layer.loop!==false,speed:1,duration:Number.isFinite(duration)?Math.max(.05,Math.min(3600,duration)):1,...(Number.isFinite(layer.offset)&&layer.offset>0?{cycleOffset:Math.min(1,layer.offset)}:{}),x:240,y:160,events:[]}],transitions:[],machines:[]};
+}
+export function animatorLayerName(controller,index){return index<0?'Base Layer':String(controller.layers?.[index]?.name||'Layer '+(index+1))}
+export function uniqueAnimatorLayerName(controller,name,except=-1){
+ if(typeof name!=='string'||!name.trim()||name.trim().length>80)return false;
+ const key=name.trim().toLowerCase();return key!=='base layer'&&!(controller.layers||[]).some((_,i)=>i!==except&&animatorLayerName(controller,i).toLowerCase()===key);
+}

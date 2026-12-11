@@ -1,5 +1,5 @@
 import {IsolatedWebScripts} from './web-script-sandbox.js';
-import {setAnimatorMoveHandler} from './animator-api.js';
+import {setAnimatorMoveHandler,animatorIkLayers} from './animator-api.js';
 import {SOCKET2D_SCRIPT_CALLS} from './script-api-sockets-2d.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {createScriptApi} from './war-script-runtime.js';
@@ -23,7 +23,7 @@ export function inspectWebScripts(entities,project){const issues=[];
  }return issues;
 }
 const loadModule=async()=>{throw Error('Les scripts JS/TS nécessitent le Worker isolé du navigateur.');};
-const hooks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','GetDeltaPosition','GetDeltaRotation','GetVelocity','GetAngularVelocity','ApplyBuiltinRootMotion','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnDestroy:['OnDestroy','onDestroy']};
+const hooks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','SetIKPosition','SetIKPositionWeight','SetIKRotation','SetIKRotationWeight','GetIKPosition','GetIKPositionWeight','GetIKRotation','GetIKRotationWeight','SetIKHintPosition','SetIKHintPositionWeight','GetIKHintPosition','GetIKHintPositionWeight','SetLookAtPosition','SetLookAtWeight','GetDeltaPosition','GetDeltaRotation','GetVelocity','GetAngularVelocity','ApplyBuiltinRootMotion','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnAnimatorIK:['OnAnimatorIK','onAnimatorIK'],OnDestroy:['OnDestroy','onDestroy']};
 const movesAnimator=(/** @type {any} */entry)=>!!entry.entity?.animatorGraph&&hooks.OnAnimatorMove.some(key=>typeof entry.module?.[key]==='function');
 export class WebScriptRuntime {
  constructor({load=loadModule}={}){this.load=load;this.sandbox=null;this.instances=[];this.generation=0;this.elapsed=0;this.fixed=0;this.context=null;this.errors=[]}
@@ -71,7 +71,7 @@ export class WebScriptRuntime {
   }
   if(generation===this.generation)this.instances=entries;
  }
- invoke(entry,hook,cleanup=false){if(entry.failed&&!cleanup)return;try{const method=hooks[hook].map(key=>entry.module[key]).find(f=>typeof f==='function');if(method){const result=method(entry.binding);if(result?.then)throw Error('Les méthodes de cycle de vie JS/TS doivent être synchrones.');}serializable(entry.binding.fields);entry.component.runtime.fields=structuredClone(entry.binding.fields)}catch(error){this.report(entry,error)}}
+ invoke(entry,hook,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{const method=hooks[hook].map(key=>entry.module[key]).find(f=>typeof f==='function');if(method){const result=method(entry.binding,...args);if(result?.then)throw Error('Les méthodes de cycle de vie JS/TS doivent être synchrones.');}serializable(entry.binding.fields);entry.component.runtime.fields=structuredClone(entry.binding.fields)}catch(error){this.report(entry,error)}}
  phase(entry,method){try{if(method==='activation')entry.lifecycle.refresh();else if(method)entry.lifecycle.run(method);else entry.lifecycle.start()}catch(error){this.report(entry,error)}}
  update(dt,ctx,options){if(this.sandbox?.failure)throw this.sandbox.failure;if(this.isolated)return this.sandbox.phase('update',dt,ctx,options);const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.fixed+=delta;
   this.instances=this.instances.filter(entry=>{Object.assign(entry.context,ctx);entry.binding.entities=ctx.entities;entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;if(!entry.attached()){entry.lifecycle.dispose();return false}return true});
@@ -81,7 +81,7 @@ export class WebScriptRuntime {
   for(const entry of this.instances){entry.clock.delta=delta;this.phase(entry,'Update')}
   {const movers=new Set(this.instances.filter(e=>e.lifecycle?.active&&movesAnimator(e)).map(e=>e.entity));for(const o of this.animatorMovers||[])if(!movers.has(o))setAnimatorMoveHandler(o,'javascript',false);for(const o of movers)setAnimatorMoveHandler(o,'javascript',true);this.animatorMovers=movers;}
  }
- late(options){if(this.isolated)return this.sandbox.phase('late',this.sandbox.dt,this.sandbox.ctx,options);for(const entry of this.instances)if(entry.lifecycle?.active&&movesAnimator(entry))this.phase(entry,'OnAnimatorMove');for(const entry of this.instances)this.phase(entry,'LateUpdate')}
+ late(options){if(this.isolated)return this.sandbox.phase('late',this.sandbox.dt,this.sandbox.ctx,options);for(const entry of this.instances)if(entry.lifecycle?.active&&movesAnimator(entry))this.phase(entry,'OnAnimatorMove');for(const entry of this.instances)if(entry.lifecycle?.active&&entry.entity?.animatorGraph&&hooks.OnAnimatorIK.some(key=>typeof entry.module?.[key]==='function'))for(const layer of animatorIkLayers(entry.entity))this.invoke(entry,'OnAnimatorIK',false,[layer]);for(const entry of this.instances)this.phase(entry,'LateUpdate')}
  stop(){for(const o of this.animatorMovers||[])setAnimatorMoveHandler(o,'javascript',false);this.animatorMovers=new Set();this.sandbox?.stop();this.sandbox=null;this.generation++;for(const entry of this.instances)entry.lifecycle.dispose();this.instances=[];this.elapsed=0;this.fixed=0;this.context=null;this.errors=[]}
 }
 export const webScriptRuntime=new WebScriptRuntime();

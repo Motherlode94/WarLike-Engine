@@ -1,0 +1,37 @@
+✔ no browser script waits on an async predicate with waitForFunction (61.341291ms)
+✔ the scripts that use the shared helper import it, and the helper awaits its predicate (263.333058ms)
+✔ the separate Game view is off by default, active in Edit and Play once open, never in a built game (5.626665ms)
+✔ in Edit the Game pass is the preview through the game camera; Scene pass and focus are restored (1.4359ms)
+✔ both views are drawn game first, then scene, and the focused view is restored even if a pass throws (0.952961ms)
+✔ the game image is fitted to the Game view, cropped to the chosen aspect, scaled and moved (5.781137ms)
+✔ the « Display » camera and Gizmos apply to the Game pass only (0.494399ms)
+✔ 2D: each pass draws through its own camera and the focused camera stays in state.camera (0.554883ms)
+✔ 3D: swapping the cameras for one pass keeps an editor camera drag in progress (0.522509ms)
+✔ Mute Audio silences the game in the editor without changing the volume (12.048497ms)
+✔ a point of the Game view maps back to the game screen through aspect, bars, scale and pan (1.300213ms)
+✔ Game view pointer events reach the game only while the Game view has the focus (3.939731ms)
+✔ two views, one simulation step: only the Game pass advances animations and particles (dt 0 for the Scene pass) (1.955397ms)
+✔ all 72 published PNGs have exact hashes, bounds, UVs and protected borders (1439.583427ms)
+✔ legacy embedded atlas and padded URL atlas use their own crop, with no implicit collisions (4.204182ms)
+✔ Web export includes the used atlas and excludes all other editions and previews (5.470589ms)
+✔ 3D: CapsuleCast, SphereCastAll, BoxCast, OverlapCapsule on real collider shapes, with surface normals (40.940216ms)
+✔ 2D: CircleCastAll, BoxCast and CapsuleCast on 2D colliders (6.540121ms)
+✔ 2D: CapsuleCast applies its angle, BoxCast keeps its corners (6.5277ms)
+✔ ray against a box: distance, surface normal and contact point (8.094562ms)
+✔ ray against a rotated box: the normal follows the rotation (slopes, ramps) (0.588128ms)
+✔ sphere cast is exact: it stops at distance minus radius, on edges and corners too (3.667924ms)
+✔ capsule colliders (Character Controller) and capsule casts (6.998688ms)
+✔ ledge and step detection: a downward ray finds the top of an obstacle and its height (4.154923ms)
+✔ box casts: a box swept against a wall stops at its half depth (0.514518ms)
+✔ box casts keep their corners and edges (no inscribed-sphere approximation) (0.69754ms)
+✔ distance to colliders (overlap tests) and 2D rounded colliders (1.031927ms)
+✔ every previews folder holds only its atlas: no loose thumbnails to blow the Pages file limit (109.614081ms)
+✔ URLs outside a sheet are returned unchanged (remote, imported and user thumbnails) (0.436571ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2302.758305

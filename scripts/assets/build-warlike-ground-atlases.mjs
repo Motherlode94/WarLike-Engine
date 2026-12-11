@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {deflateSync} from 'node:zlib';
@@ -19,6 +20,7 @@ export function encodeGroundAtlasPng({width,height,data}){
  const rows=Buffer.alloc(height*(width*4+1));for(let y=0;y<height;y++)rows.set(data.subarray(y*width*4,(y+1)*width*4),y*(width*4+1)+1);
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows,{level:6})),chunk('IEND',Buffer.alloc(0))]);
 }
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
 await mkdir(out,{recursive:true});
 const atlases=[];
 for(const biome of Object.keys(BIOME_COLORS))for(const view of GROUND_ATLAS_VIEWS){
@@ -28,3 +30,4 @@ for(const biome of Object.keys(BIOME_COLORS))for(const view of GROUND_ATLAS_VIEW
 }
 await writeFile(join(out,'manifest-'+ppm+'.json'),JSON.stringify({schema:'warlike.ground-atlases.v1',pixelsPerMetre:ppm,atlases},null,2)+'\n');
 console.log('Generated '+atlases.length+' atlases and '+atlases.reduce((n,a)=>n+a.frames.length,0)+' frames');
+}

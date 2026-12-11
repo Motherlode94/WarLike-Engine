@@ -23,7 +23,7 @@ test('64 px/m atlas is deterministic; variants have distinct samples',()=>{
  const a=buildGroundAtlas('temperate','top',64),b=buildGroundAtlas('temperate','top',64);
  assert.deepEqual(a,b);
  const [f,g]=a.frames;
- assert.notDeepEqual(Array.from({length:16},(_,i)=>pixel(a,f.x+i,f.y)),Array.from({length:16},(_,i)=>pixel(a,g.x+i,g.y)));
+ assert.notDeepEqual(Array.from({length:16},(_,i)=>pixel(a,f.x+16+i,f.y+32)),Array.from({length:16},(_,i)=>pixel(a,g.x+16+i,g.y+32)));
  assert.throws(()=>buildGroundAtlas('unknown','top',64));
  assert.throws(()=>buildGroundAtlas('temperate','top',128));
 });

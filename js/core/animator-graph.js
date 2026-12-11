@@ -73,6 +73,9 @@ export const animatorStateMirrored=(state,parameters={})=>{if(!state)return fals
 export const spriteFlipX2d=o=>!!o?.flipX!==(o?._animatorFrame?.mirror===true);
 let tracks=new WeakMap(),layerTracks=new WeakMap();
 export function resetAnimators(){tracks=new WeakMap();layerTracks=new WeakMap()}
+// Commands and stepping address the same per-instance child graph.
+function layerTrackStore(owner){const graph=owner.animatorGraph;let store=layerTracks.get(owner);if(!store||store.graph!==graph){store={graph,children:new Map()};layerTracks.set(owner,store);}return store;}
+function layerTrackOwner(owner,layer){const own=layerMachine(layer);if(!own)return null;const store=layerTrackStore(owner);let child=store.children.get(layer);if(!child||child.animatorGraph!==own){child={animatorGraph:own};store.children.set(layer,child);}return child;}
 export function noteAnimatorAction(owner,action='attack',duration=.45){owner._animatorAction={action:String(action).slice(0,40),remaining:clamp(n(duration,.45),.05,10)}}
 function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEvent=()=>{},clockScale=1,signalPrefix='animation:'}={}){
  const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1);let track=tracks.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};tracks.set(owner,track)}
@@ -139,11 +142,11 @@ function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEv
 export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEvent=()=>{}}={}){
  const frame=stepSingleAnimator(owner,dt,{mode,preview,parameters,onEvent});if(!frame)return frame;
  const graph=owner.animatorGraph;if(!graph.layers?.some(l=>layerMachine(l))) {layerTracks.delete(owner);return frame;}
- let store=layerTracks.get(owner);if(!store||store.graph!==graph){store={graph,children:new Map()};layerTracks.set(owner,store);}
+ const store=layerTrackStore(owner);
  const keep=new Set();
  for(const [i,layer] of graph.layers.entries()){
   const own=layerMachine(layer);if(!own)continue;keep.add(layer);
-  let child=store.children.get(layer);if(!child||child.animatorGraph!==own){child={animatorGraph:own};store.children.set(layer,child);}
+  const child=layerTrackOwner(owner,layer);
   if(layer.enabled===false||own.enabled===false){frame.layers[i].frame=null;continue;}
   child.animatorParameters={...frame.parameters};
   const sampled=stepSingleAnimator(child,dt,{mode,preview:false,parameters:{},clockScale:frame.speed*(own===layer?1:n(layer.speed,1)),signalPrefix:'animation:layer:'+(i+1)+':',onEvent:event=>onEvent(event,owner)});
@@ -160,7 +163,7 @@ export function animatorPoseOptions(frame,clips,mapping={}){
  const layers=(frame.layers||[]).filter(l=>l.enabled!==false&&(!layerMachine(l)||l.frame)).map(l=>{const clip=resolveAnimationClip(clips,l.clip,mapping),reference=l.referenceClip?resolveAnimationClip(clips,l.referenceClip,mapping):null;if(l.referenceClip&&!reference)throw Error('Clip de référence additif absent : '+l.referenceClip);const machine=l.frame?animatorPoseOptions(l.frame,clips,mapping):null;return {...l,clip,weight:l.weight*(l.weightParameter?clamp(n(frame.parameters?.[l.weightParameter]),0,1):1),referenceClip:reference,referenceTime:n(l.referenceTime)*n(reference?.duration),time:(l.syncPhase?n(frame.normalizedTime)*n(clip?.duration):(frame.layerTime??frame.time))*n(l.speed,1)+n(l.offset)*n(clip?.duration),...(machine?{samples:machine.samples,previous:machine.previous,blend:machine.blend}:{})}}).filter(l=>l.samples?.length||l.clip&&!layerMachine(l));return {samples,previous,blend:frame.blend,layers,loop:frame.loop,...(frame.footIK>0?{footIK:frame.footIK}:{})};
 }
 
-export function playAnimatorState(owner,stateId,duration=null,{fade=null,offset=0}={}){const state=owner.animatorGraph?.states.find(s=>s.id===stateId);if(!state)return false;owner._animatorForced={stateId,restart:true,fade,offset:clamp(n(offset),0,1),remaining:Math.max(.05,Math.min(10,n(duration??state.duration??1,1)))};return true}
+export function playAnimatorState(owner,stateId,duration=null,{fade=null,offset=0,layer=0}={}){if(!owner?.animatorGraph||!Number.isInteger(layer)||layer<0)return false;const target=layer===0?owner:layerTrackOwner(owner,owner.animatorGraph.layers?.[layer-1]);const state=target?.animatorGraph?.states?.find(s=>s.id===stateId);if(!state)return false;target._animatorForced={stateId,restart:true,fade,offset:clamp(n(offset),0,1),remaining:Math.max(.05,Math.min(10,n(duration??state.duration??1,1)))};return true}
 export function setAnimatorParameter(owner,key,value){if(!safeParameter(key)||!['string','number','boolean'].includes(typeof value)||typeof value==='number'&&!Number.isFinite(value))return false;const declaration=owner.animatorGraph?.parameters?.find(p=>p.name===key);if(declaration&&(['float','int'].includes(declaration.type)?typeof value!=='number'||declaration.type==='int'&&!Number.isInteger(value):['bool','trigger'].includes(declaration.type)?typeof value!=='boolean':typeof value!=='string'))return false;owner.animatorParameters??={};owner.animatorParameters[key]=value;return true}
 
 export const setAnimatorTrigger=(owner,key)=>setAnimatorParameter(owner,key,true);

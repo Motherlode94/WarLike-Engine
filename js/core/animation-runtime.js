@@ -7,7 +7,7 @@ import {gameTime} from './game-time.js';
 export function resetAnimationRuntime(){resetAnimators();resetAnimationClips();resetSkeletalRuntime()}
 const animatorWasOn=new WeakMap();
 export function stepEntityAnimations(entities,dt,{mode='3d',preview=false,visualOnly=false,onEvent=()=>{}}={}){
- if(!preview){animatorRuntimeHooks.mode=mode;animatorRuntimeHooks.onEvent=onEvent;}
+ if(!preview){animatorRuntimeHooks.mode=mode;animatorRuntimeHooks.onEvent=onEvent;animatorRuntimeHooks.entities=entities;}
  for(const owner of entities){
   if(owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed)continue;
   if(!preview&&!visualOnly)stepAnimationClip(owner,dt,{onEvent});

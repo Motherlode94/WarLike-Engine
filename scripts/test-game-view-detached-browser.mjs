@@ -29,6 +29,8 @@ public class FrameCounter : MonoBehaviour {
     public int frames;
     void Update() { frames++; }
 }`;
+// The game advanced past `from` frames: polled (two 3D views in software rendering can take longer than a fixed wait).
+const gameAdvances=async(page,id,from,timeout=20000)=>{const end=Date.now()+timeout;for(;;){if(await frames(page,id)>from)return true;if(Date.now()>end)return false;await page.waitForTimeout(100)}};
 const frames=(page,id)=>run(page,`const {state}=await L('core/state.js');const o=state.entities.find(e=>e.id===arg);return o?.warScripts?.[0]?.runtime?.fields?.frames??-1`,id);
 const focus=page=>run(page,`const {playView}=await L('core/play-view.js');return playView.mode`);
 // Fraction of pixels of the Game window canvas that are not black: the game image was copied there.
@@ -89,11 +91,11 @@ try{
  const cams2d=await run(page,`const [{state},{camera2dViews}]=await Promise.all([L('core/state.js'),L('core/play-view.js')]);return {game:{...state.camera},editor:camera2dViews.editor&&{...camera2dViews.editor}}`);
  assert.ok(cams2d.editor,'the Scene pass has its editor camera');
  assert.ok(Math.abs(cams2d.editor.x-40)<1&&Math.abs(cams2d.editor.y-30)<1,'editor camera where it was before Play: '+JSON.stringify(cams2d.editor));
- const f0=await frames(page,1);await page.waitForTimeout(400);const f1=await frames(page,1);assert.ok(f1>f0,'game runs with the Game focused');
+ const f0=await frames(page,1);assert.ok(await gameAdvances(page,1,f0),'game runs with the Game focused');
  // Clicking the main viewport gives the focus to the Scene; the game keeps running.
  await page.locator('#viewport').click({position:{x:200,y:200}});
  assert.equal(await focus(page),'scene');
- const f2=await frames(page,1);await page.waitForTimeout(400);assert.ok(await frames(page,1)>f2,'game runs with the Scene focused');
+ const f2=await frames(page,1);assert.ok(await gameAdvances(page,1,f2),'game runs with the Scene focused');
  await page.waitForTimeout(200);assert.ok(await colourPixels(page,'#gameViewWindow canvas',PLAYER)>20,'Game window still shows the game with the Scene focused');
  await page.locator('#gameViewWindow .game-view-body').click();
  assert.equal(await focus(page),'game','clicking the Game window gives it the focus');
@@ -145,7 +147,7 @@ try{
  const isoImg={gameHero:await colourPixels(page,'#gameViewWindow canvas',CRATE),gameDiamond:await yellowPixels('#gameViewWindow canvas'),sceneHero:await colourPixels(page,'#canvas',CRATE),sceneDiamond:await yellowPixels('#canvas')};
  assert.ok(isoImg.gameHero>20&&isoImg.sceneHero>20,'2.5D: the hero in both views '+JSON.stringify(isoImg));
  assert.ok(isoImg.sceneDiamond>10&&isoImg.gameDiamond===0,'2.5D: the selection diamond in the Scene view only '+JSON.stringify(isoImg));
- const i0=await frames(page,2);await page.waitForTimeout(400);assert.ok(await frames(page,2)>i0,'2.5D game runs');
+ const i0=await frames(page,2);assert.ok(await gameAdvances(page,2,i0),'2.5D game runs');
  await page.screenshot({path:path.join(output,'game-view-iso.png')});
  await stopPlay(page);
  assert.equal(await snapshot(page),authoredIso,'Stop gives back the authored 2.5D scene');
@@ -270,10 +272,10 @@ try{
  const mainEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastSceneCamera.eye.slice()`);
  const d=Math.hypot(...mainEye.map((v,i)=>v-editorEye[i]));
  assert.ok(d<0.5,`main view keeps the editor camera in Play (moved ${d.toFixed(2)})`);
- const g0=await frames(page,40);await page.waitForTimeout(400);assert.ok(await frames(page,40)>g0,'3D game runs');
+ const g0=await frames(page,40);assert.ok(await gameAdvances(page,40,g0),'3D game runs');
  await page.locator('#viewport').click({position:{x:300,y:300}});
  assert.equal(await focus(page),'scene');
- const g1=await frames(page,40);await page.waitForTimeout(400);assert.ok(await frames(page,40)>g1,'3D game runs with the Scene focused');
+ const g1=await frames(page,40);assert.ok(await gameAdvances(page,40,g1),'3D game runs with the Scene focused');
  // Separate browser window: the game in its own window, its keyboard drives the game.
  const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('#gameViewWindow [data-layout="window"]').click()]);
  await popup.waitForLoadState();
@@ -292,9 +294,9 @@ try{
  checks.push(`3D separate browser window: the game image (${Math.round(lit*100)} % lit) in its own window; clicking it gives the Game the focus and its keyboard drives the game; back to floating closes it`);
  // Without the window, the same Play shows the game camera in the main view (control).
  await button.click();assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
- await page.locator('#gameTab').click();await page.waitForTimeout(400);
- const controlEye=await run(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.lastCamera.eye.slice()`);
- assert.ok(Math.hypot(...controlEye.map((v,i)=>v-editorEye[i]))>1,'control: the Game tab alone shows the game camera');
+ await page.locator('#gameTab').click();
+ const controlGap=await until(page,`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye;const d=Math.hypot(...e.map((v,i)=>v-arg[i]));return d>1&&d`,editorEye,20000).catch(()=>0);
+ assert.ok(controlGap>1,'control: the Game tab alone shows the game camera');
  await button.click();
  await page.screenshot({path:path.join(output,'game-view-3d.png')});
  await stopPlay(page);

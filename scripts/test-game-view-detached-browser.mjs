@@ -161,8 +161,10 @@ try{
  await until(page,`const {view3d}=await L('core/viewport-3d.js');return view3d.enabled&&!!view3d.lastCamera`);
  // A distinctive editor camera, far from the game camera.
  await run(page,`const {view3d}=await L('core/viewport-3d.js');Object.assign(view3d,{target:[40,3,-25],yaw:2.2,pitch:.9,radius:60})`);
- // Wait until the editor camera has settled (a slow runner may still be drawing the previous pose).
- const editorEye=await until(page,`const {view3d}=await L('core/viewport-3d.js');const a=view3d.lastCamera.eye.slice();await new Promise(r=>setTimeout(r,250));const b=view3d.lastCamera.eye;return Math.hypot(...a.map((v,i)=>v-b[i]))<1e-6&&a`,null,20000);
+ // Moving the orbit camera does not by itself ask for a new frame: ask for one, then wait until the frame drawn
+ // really is the editor camera (60 m from its target), not an older image.
+ await run(page,`const {notify}=await L('core/state.js');notify()`);
+ const editorEye=await until(page,`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye,t=view3d.target;return Math.abs(Math.hypot(e[0]-t[0],e[1]-t[1],e[2]-t[2])-view3d.radius)<0.5&&e.slice()`,null,20000);
  // Game tab outside Play (Game view in the main viewport, not separate): the scene through the game camera,
  // and Play does not start.
  if(await button.getAttribute('aria-pressed')==='true')await button.click();

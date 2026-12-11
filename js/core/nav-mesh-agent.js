@@ -362,3 +362,68 @@ export function createEnvironmentQuery(entities){
  }
  return {sample,segment};
 }
+
+
+/**
+ * FP.01a: read-only destination planning for active navigation components.
+ * All planar coordinates/spacing are scene pixels (64 px/m). Elevation is metres.
+ * The plan is a snapshot, not an order or a reservation: dynamic occupancy can change.
+ * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center
+ * @param {'2d'|'3d'} mode
+ * @param {{shape?:string,spacing?:number,forward?:{x:number,y:number},maxAttempts?:number}} [options]
+ */
+export function planFuturePositions(entities,members,center,mode,options={}){
+ if(!Array.isArray(entities)||!Array.isArray(members))throw new TypeError('Expected scene objects and members');
+ if(!['2d','3d'].includes(mode)||!Number.isFinite(center?.x)||!Number.isFinite(center?.y))throw new RangeError('Invalid future position plane or center');
+ const shape=options.shape??'grid',requested=options.spacing??96,maxAttempts=options.maxAttempts??8;
+ if(!['grid','line','column','wedge'].includes(shape)||!Number.isFinite(requested)||requested<=0||!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>8)throw new RangeError('Invalid future position options');
+ if(options.forward&&(!Number.isFinite(options.forward.x)||!Number.isFinite(options.forward.y)||!Number.isFinite(Math.hypot(options.forward.x,options.forward.y))))throw new RangeError('Invalid forward direction');
+ const unique=[...new Set(members)],scene=new Set(entities),group=unique.filter(o=>scene.has(o)&&on(o));
+ if(group.length>128)throw new RangeError('128 navigation members maximum');
+ const excluded=unique.filter(o=>!group.includes(o)).map(o=>o?.id??null);
+ const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
+ const direction=options.forward??{x:center.x-origin.x,y:center.y-origin.y},length=Math.hypot(direction.x,direction.y);
+ if(!Number.isFinite(length))throw new RangeError('Invalid approach direction');
+ const forward=length>1e-6?{x:direction.x/length,y:direction.y/length}:{x:0,y:1};
+ const radii=group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX);
+ const spacing=Math.max(requested,Math.max(0,...radii)*2+16);
+ const slots=formationSlots(group.length,center,forward,shape,spacing);
+ if(!Number.isFinite(spacing)||slots.some(s=>!Number.isFinite(s.x)||!Number.isFinite(s.y)))throw new RangeError('Future position extent is not finite');
+ const free=new Set(slots),terrains=mode==='3d'?navTerrains(entities):[],water=mode==='3d'?createWaterQuery(entities):null;
+ const environment=mode==='3d'?createEnvironmentQuery(entities):null;
+ const results=[];
+ for(const [index,o] of group.entries()){
+  const start=agentPoint(o,mode),radius=radii[index],c=o.navMeshAgent,slope=n(o.characterController?.slopeLimit,45);
+  const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)];
+  const ordered=[...free].sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
+  const attempts=[];let destination=null,distance=null,elevation=null,slotIndex=null;
+  /** @type {ReturnType<typeof calculateAgentPath>['points']} */
+  let path=[];
+  for(const slot of ordered.slice(0,maxAttempts)){
+   const attemptIndex=slots.indexOf(slot);
+   // Pathfinders allow recovery from blocked start/goal cells. Validate the actual
+   // endpoint independently with the full navigation radius before accepting it.
+   if(obstacles.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius)){
+    attempts.push({slotIndex:attemptIndex,reason:'occupied'});continue;
+   }
+   let height=null;
+   if(mode==='3d'){
+    const sample=environment?.sample({x:slot.x/PX,z:slot.y/PX});
+    const ground=sample?.height??null,wet=water?.at(slot.x/PX,slot.y/PX),swim=navTravelMode(c)!=='land'?navSwimSurface(water,terrains,slot,c):null;
+    if(!navMediumSegment(water,terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope)){
+     attempts.push({slotIndex:attemptIndex,reason:'surface'});continue;
+    }
+    const surface=swim??(wet?.phase.frozen?Math.max(ground??-Infinity,wet.level):ground);
+    // Flat legacy scenes have no heightfield; do not invent a ground elevation.
+    height=surface===null?null:surface+n(c.baseOffset);
+   }
+   const route=calculateAgentPath(entities,o,slot,mode),last=route.points.at(-1)??start;
+   if(!route.success||!Number.isFinite(route.length)||!route.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1){
+    attempts.push({slotIndex:attemptIndex,reason:'unreachable'});continue;
+   }
+   destination={...slot};path=route.points.map(p=>({...p}));distance=route.length;elevation=height;slotIndex=attemptIndex;free.delete(slot);break;
+  }
+  results.push({id:o.id,accepted:destination!==null,slotIndex,start:{...start},destination,elevation,distance,path,attempts,reason:destination!==null?null:attempts.length?'no-valid-slot':'no-free-slot'});
+ }
+ return {mode,shape,center:{...center},forward,headingDegrees:Math.atan2(forward.x,forward.y)*180/Math.PI,spacing,excluded,slots:slots.map(s=>({...s})),results};
+}

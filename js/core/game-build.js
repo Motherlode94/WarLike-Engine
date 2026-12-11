@@ -1,4 +1,4 @@
-import {getAsset as getSpriteAsset} from '../assets/catalog.js';
+import {getAsset as getSpriteAsset,catalog as spriteCatalog} from '../assets/catalog.js';
 import {playerBundleRuntimeFiles} from './player-bundle-files.js';
 import {MAX_SCENE_MODEL_BYTES} from '../assets/model-capacity.js';
 import {portableModelBytes,portableModelDescriptor} from './portable-assets.js';
@@ -85,9 +85,10 @@ export function gameRuntimeModels(data){
 export function gameRuntimeFiles(files,data){
  const usedModels=new Set(),toolPreviews=new Set(),toolPreviewDirs=new Set(),toolIds=new Set();
  const usedAtlases=new Set();
+ const surfaceRoots=[...new Set(spriteCatalog.filter(a=>a.tileAtlas2d?.url?.startsWith('./assets/free/warlike/')).map(a=>a.tileAtlas2d.url.slice(2).replace(/[^/]+$/,'')))];
  const atlasRefs=value=>{
   if(typeof value==='string'){
-   if(value.startsWith('./assets/free/warlike/ground-atlases/'))usedAtlases.add(value.slice(2));
+   if(value.startsWith('./assets/free/warlike/'))usedAtlases.add(value.slice(2));
    const source=getSpriteAsset(value)?.tileAtlas2d?.url;if(source?.startsWith('./assets/'))usedAtlases.add(source.slice(2));
   }else if(Array.isArray(value))value.forEach(atlasRefs);
   else if(value&&typeof value==='object')Object.values(value).forEach(atlasRefs);
@@ -98,7 +99,7 @@ export function gameRuntimeFiles(files,data){
  // JavaScript: the minified player bundle and the few files it loads beside it.
  const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{
-  if(name.startsWith('assets/free/warlike/ground-atlases/'))return usedAtlases.has(name);
+  if(surfaceRoots.some(root=>name.startsWith(root)))return usedAtlases.has(name)||usedModels.has(name);
   // Uncatalogued source assets are not runtime dependencies; include registered models and their textures only.
   if(name.startsWith('assets/free/warlike/realistic-assets/')&&!usedModels.has(name))return false;
   if(/\.m?js$/.test(name)&&!modules.has(name))return false;

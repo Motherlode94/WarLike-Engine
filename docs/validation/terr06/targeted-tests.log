@@ -1,0 +1,25 @@
+✔ all 72 published PNGs have exact hashes, bounds, UVs and protected borders (1525.574128ms)
+✔ legacy embedded atlas and padded URL atlas use their own crop, with no implicit collisions (4.005817ms)
+✔ Web export includes the used atlas and excludes all other editions and previews (5.315469ms)
+✔ alpine-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (1178.315187ms)
+✔ alpine-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (20.8543ms)
+✔ every previews folder holds only its atlas: no loose thumbnails to blow the Pages file limit (107.45037ms)
+✔ URLs outside a sheet are returned unchanged (remote, imported and user thumbnails) (0.794704ms)
+✔ a platform painted cell by cell gets its left edge, middle and right edge by itself (5.012532ms)
+✔ erasing or replacing a cell re-edges its neighbours (1.680792ms)
+✔ painting the terrain over itself changes nothing, and fill treats the terrain as one area (3.371114ms)
+✔ each layout maps the sixteen neighbour masks to tiles that exist in the atlas (1.020693ms)
+✔ a tile belongs to one terrain only, and removing a terrain keeps the painted cells (39.004465ms)
+✔ maps saved before terrains, or with a damaged terrain list, behave as before (1.794026ms)
+✔ terrain cells collide through their tiles, and only the active layer is reconnected (4.080418ms)
+✔ the editor paints terrains through the shared core and ships a sample that exists (1.372585ms)
+✔ 36 atlas profiles contain 1152 unique frames per resolution (4483.150223ms)
+✔ 64 px/m atlas is deterministic; variants have distinct samples (583.273798ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5261.679476

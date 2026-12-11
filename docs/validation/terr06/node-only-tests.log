@@ -1,0 +1,15 @@
+✔ no browser script waits on an async predicate with waitForFunction (20.021913ms)
+✔ the scripts that use the shared helper import it, and the helper awaits its predicate (258.969892ms)
+✔ all 72 published PNGs have exact hashes, bounds, UVs and protected borders (1013.553674ms)
+✔ legacy embedded atlas and padded URL atlas use their own crop, with no implicit collisions (2.983026ms)
+✔ Web export includes the used atlas and excludes all other editions and previews (3.756999ms)
+✔ alpine-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (1000.716916ms)
+✔ alpine-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (20.255488ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1896.343804

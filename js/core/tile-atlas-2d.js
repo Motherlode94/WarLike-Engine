@@ -29,5 +29,5 @@ export function tileAtlasEntity2d(asset,id){
  const atlas=asset?.tileAtlas2d;if(!tileAtlasSource2d(atlas))return null;
  const size=atlas.pixelsPerMetre===64?64:32,iso=atlas.projection==='iso';
  return {id,name:asset.name,type:'tilemap',assetId:asset.id,x:0,y:0,w:20*size,h:12*size,visible:true,solid2d:false,collision3d:false,
-  tilemap2d:{tileSize:size,columns:20,rows:12,cells:{},visible:true,...(iso?{layout:'isometric'}:{}),atlas:structuredClone(atlas)}};
+  tilemap2d:{tileSize:size,columns:20,rows:12,cells:{},visible:true,...(Array.isArray(atlas.terrains)?{terrains:structuredClone(atlas.terrains)}:{}),...(iso?{layout:'isometric'}:{}),atlas:structuredClone(atlas)}};
 }

@@ -1,0 +1,29 @@
+{
+  "lot": "TERR.06",
+  "branch": "feat/terr06-alpine-surfaces-20261211",
+  "base": "f7f4d13bb9c2d25ce41ec48ba904f32a0b7bed46",
+  "dependsOn": "TERR.05",
+  "profiles": 11,
+  "pbrTextures": 88,
+  "atlasPngs": 6,
+  "sampleGlbs": 22,
+  "framesPerResolution": 228,
+  "resolutions": {
+    "pbr": [
+      512,
+      256
+    ],
+    "atlasesPixelsPerMetre": [
+      64,
+      32
+    ]
+  },
+  "resourceFiles": 121,
+  "resourceBytes": 13588476,
+  "decodedAtlasBytes": {
+    "64": 5540096,
+    "32": 1532160
+  },
+  "browser3dSamples": 3,
+  "certification": "partial; see delivery.md"
+}

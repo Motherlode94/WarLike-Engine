@@ -1,0 +1,20 @@
+{
+  "id": "alpine-surfaces", "lot": "TERR.06", "name": "Montagnes et neige", "symbol": "AlpineSurface", "seed": 60601,
+  "profiles": [
+    {"id":"alpine-rock","name":"Roche alpine","pattern":"rock","color":[118,122,126],"accent":[161,157,150],"amplitude":0.055,"roughness":0.82,"contrast":67},
+    {"id":"snowy-rock","name":"Roche enneigée","pattern":"rock","color":[142,150,155],"accent":[238,243,243],"amplitude":0.045,"roughness":0.8,"contrast":75},
+    {"id":"fresh-snow","name":"Neige fraîche","pattern":"snow","color":[236,242,246],"accent":[248,250,252],"amplitude":0.009,"roughness":0.94,"contrast":22},
+    {"id":"packed-snow","name":"Neige compacte","pattern":"snow","color":[210,220,226],"amplitude":0.004,"roughness":0.62,"contrast":34},
+    {"id":"slush","name":"Neige fondante","pattern":"slush","color":[174,184,185],"accent":[98,108,104],"amplitude":0.012,"roughness":0.28,"contrast":55},
+    {"id":"ice","name":"Glace","pattern":"ice","color":[137,183,203],"accent":[218,237,240],"amplitude":0.005,"roughness":0.16,"contrast":45},
+    {"id":"permafrost","name":"Pergélisol","pattern":"cracked","color":[116,121,118],"accent":[83,94,96],"amplitude":0.019,"roughness":0.72,"contrast":64},
+    {"id":"tundra","name":"Toundra","pattern":"tundra","color":[114,120,82],"accent":[136,143,109],"amplitude":0.014,"roughness":0.9,"contrast":57},
+    {"id":"frozen-soil","name":"Terre gelée","pattern":"cracked","color":[123,111,97],"accent":[165,178,180],"amplitude":0.022,"roughness":0.76,"contrast":57},
+    {"id":"scree","name":"Éboulis","pattern":"scree","color":[139,137,129],"accent":[170,163,150],"amplitude":0.045,"roughness":0.9,"contrast":80},
+    {"id":"mountain-path","name":"Chemin montagneux","pattern":"gravel","color":[141,126,104],"amplitude":0.018,"roughness":0.86,"contrast":64}
+  ],
+  "transitions": [
+    {"id":"rock-snow","name":"Roche / neige","from":"alpine-rock","to":"fresh-snow"},
+    {"id":"soil-ice","name":"Terre / glace","from":"frozen-soil","to":"ice"}
+  ]
+}

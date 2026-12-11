@@ -179,7 +179,7 @@ export function initTilemapEditor2d(canvas){
   const previous=map.atlas;applyAtlas.disabled=true;atlasStatus.textContent='Chargement…';
   try{const img=new Image();img.src=tileAtlasSource2d(source);await img.decode();
    if(state.playing||selected()!==owner||map.atlas!==previous||atlasInUse(map))return;
-   map.atlas=structuredClone(source);record('TileSet · Atlas WarLike');notify();select.value='atlas:0';refreshPalette();atlasStatus.textContent=source.projection==='side'?'Matières de profil : sans bords ni dessus de plateforme.':'Atlas prêt à peindre.';
+   map.atlas=structuredClone(source);if(Array.isArray(source.terrains))map.terrains=structuredClone(source.terrains);record('TileSet · Atlas WarLike');notify();select.value='atlas:0';refreshPalette();atlasStatus.textContent=source.projection==='side'?'Matières de profil : sans bords ni dessus de plateforme.':'Atlas prêt à peindre.';
   }catch{atlasStatus.textContent='Chargement de l’atlas impossible.'}finally{applyAtlas.disabled=false}
  };
  applyAtlas.onclick=()=>installAtlas(catalog.find(a=>a.id===builtins.value));

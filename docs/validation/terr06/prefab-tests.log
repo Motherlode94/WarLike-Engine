@@ -1,0 +1,12 @@
+✔ no browser script waits on an async predicate with waitForFunction (128.759761ms)
+✔ the scripts that use the shared helper import it, and the helper awaits its predicate (279.791928ms)
+✔ alpine-surfaces: published maps, sample GLBs, atlases, normal convention and exact border pixels (891.465739ms)
+✔ alpine-surfaces: native catalogue GLBs expose real material maps; transition tools remain serializable (23.061834ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1795.764502

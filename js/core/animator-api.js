@@ -46,13 +46,12 @@ export function animatorLayerMachine(owner,index){
  const g=owner?.animatorGraph;if(!g)return null;const i=Math.trunc(n(index,-1));
  if(i===0||i===-1)return {index:0,name:BASE_LAYER,graph:g,frame:owner._animatorFrame||null,layer:null};
  const l=layers(owner)[i-1];if(!l)return null;
- const own=Array.isArray(l.states)?l:Array.isArray(l.stateMachine?.states)?l.stateMachine:null;
+ const own=Array.isArray(l.stateMachine?.states)?l.stateMachine:Array.isArray(l.states)?l:null;
  return {index:i,name:layerLabel(l,i),graph:own,frame:own?owner._animatorFrame?.layers?.[i-1]?.frame??null:null,layer:l};
 }
 
 // ---- States: names, hierarchical paths and hashes ------------------------------------------------------------------
 const statesOf=g=>Array.isArray(g?.states)?g.states:[];
-const states=owner=>statesOf(owner?.animatorGraph);
 const machineLabel=(g,id)=>String((Array.isArray(g?.machines)?g.machines:[]).find(m=>m?.id===id)?.name||id);
 const nameOf=s=>String(s?.name||s?.id||'');
 /** Unity's full path of a state: layer, enclosing sub-machines (outermost first), state. @param {any} g @param {any} state */
@@ -110,27 +109,33 @@ export const getAnimatorValue=(owner,key)=>{const name=animatorParameterName(own
 
 // ---- Playing states ----------------------------------------------------------------------------------------------
 const lengthOf=s=>Math.max(.05,n(s?.duration,1));
+// Unity-style -1 resolves the first matching machine in layer order. Legacy
+// WarLike overloads without a layer continue to target Base Layer explicitly.
+function playbackTarget(owner,key,layer=-1){
+ if(!Number.isInteger(layer)||layer<-1)return null;
+ const indices=layer===-1?Array.from({length:animatorLayerCount(owner)},(_,i)=>i):[layer];
+ for(const index of indices){const machine=animatorLayerMachine(owner,index),state=animatorStateFor(owner,key,index);if(machine?.graph&&state)return {machine,state};}
+ return null;
+}
 /**
  * Play(state, layer = -1, normalizedTime = 0) and PlayInFixedTime(state, layer, fixedTime): jump to the state now,
- * at that time (normalized, or seconds for the fixed-time variant). Layer 0 or -1 (the state machine).
+ * at that time (normalized, or seconds for the fixed-time variant). -1 finds the first matching machine.
  */
 export function playAnimator(owner,key,{layer=-1,time=0,fixed=false}={}){
- if(![0,-1].includes(Math.trunc(n(layer,-1))))return false;// other layers get their machines with AN.03
- const state=animatorStateFor(owner,key);if(!state)return false;
+ const target=playbackTarget(owner,key,layer);if(!target)return false;const {machine,state}=target;
  const offset=fixed?n(time)/lengthOf(state):n(time);
- return playAnimatorState(owner,state.id,null,{fade:0,offset:clamp(offset-Math.floor(offset)*(state.loop===false?0:1),0,1)});
+ return playAnimatorState(owner,state.id,null,{layer:machine.index,fade:0,offset:clamp(offset-Math.floor(offset)*(state.loop===false?0:1),0,1)});
 }
 /**
  * CrossFade(state, normalizedTransitionDuration, layer, normalizedTimeOffset) — the duration is a fraction of the
  * current state's length, as in Unity — and CrossFadeInFixedTime(state, seconds, layer, fixedTimeOffset).
  */
 export function crossFadeAnimatorUnity(owner,key,duration,{layer=-1,offset=0,fixed=false}={}){
- if(![0,-1].includes(Math.trunc(n(layer,-1))))return false;
- const state=animatorStateFor(owner,key);if(!state)return false;
- const currentId=owner?._animatorFrame?.stateId,current=states(owner).find(s=>s.id===currentId)||null;
+ const target=playbackTarget(owner,key,layer);if(!target)return false;const {machine,state}=target;
+ const currentId=machine.frame?.stateId,current=statesOf(machine.graph).find(s=>s.id===currentId)||null;
  const seconds=fixed?n(duration,.25):n(duration,.25)*lengthOf(current);
  const start=fixed?n(offset)/lengthOf(state):n(offset);
- return playAnimatorState(owner,state.id,null,{fade:clamp(seconds,0,3),offset:clamp(start,0,1)});
+ return playAnimatorState(owner,state.id,null,{layer:machine.index,fade:clamp(seconds,0,3),offset:clamp(start,0,1)});
 }
 
 // ---- State and transition information (Unity semantics) ----------------------------------------------------------
@@ -320,22 +325,19 @@ export function callAnimator(owner,method,args=[]){
   case 'Play':{
    const unity=args.length===3||typeof args[0]==='number';
    if(args.length<1||args.length>3||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error(unity?'Animator.Play attend un état, une couche et un temps normalisé.':'Animator.Play attend un état et une durée facultative.');
-   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
-   if(unity){if(!playAnimator(owner,state.id,{layer:layerArg(args[1]),time:args[2]??0}))throw Error('Animator.Play : seule la couche de base a une machine à états.');return null}
-   if(!playAnimatorState(owner,state.id,args[1]))throw stateMissing(args[0]);return null;
+   if(unity){if(!playAnimator(owner,args[0],{layer:layerArg(args[1]),time:args[2]??0}))throw stateMissing(args[0]);return null}
+   const state=animatorStateFor(owner,args[0],0);if(!state||!playAnimatorState(owner,state.id,args[1]))throw stateMissing(args[0]);return null;
   }
   case 'CrossFade':{
    const unity=args.length===4||typeof args[0]==='number';
    if(args.length<1||args.length>4||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');
-   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
-   const layer=unity?layerArg(args[2]):-1,offset=unity?args[3]??0:args[2]??0;
-   if(!crossFadeAnimatorUnity(owner,state.id,args[1]??.25,{layer,offset:n(offset)*lengthOf(state),fixed:true}))throw Error('Animator.CrossFade : seule la couche de base a une machine à états.');return null;
+   const layer=unity?layerArg(args[2]):0,offset=unity?args[3]??0:args[2]??0,target=playbackTarget(owner,args[0],layer);
+   if(!target||!crossFadeAnimatorUnity(owner,target.state.id,args[1]??.25,{layer:target.machine.index,offset:n(offset)*lengthOf(target.state),fixed:true}))throw stateMissing(args[0]);return null;
   }
   case 'PlayInFixedTime':case 'CrossFadeInFixedTime':{
    if(args.length<1||args.length>4||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error('Animator.'+method+' attend un état, puis '+(method==='PlayInFixedTime'?'une couche et des secondes.':'des secondes, une couche et un décalage en secondes.'));
-   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
-   const ok=method==='PlayInFixedTime'?playAnimator(owner,state.id,{layer:layerArg(args[1]),time:args[2]??0,fixed:true}):crossFadeAnimatorUnity(owner,state.id,args[1]??.25,{layer:layerArg(args[2]),offset:args[3]??0,fixed:true});
-   if(!ok)throw Error('Animator.'+method+' : seule la couche de base a une machine à états.');return null;
+   const ok=method==='PlayInFixedTime'?playAnimator(owner,args[0],{layer:layerArg(args[1]),time:args[2]??0,fixed:true}):crossFadeAnimatorUnity(owner,args[0],args[1]??.25,{layer:layerArg(args[2]),offset:args[3]??0,fixed:true});
+   if(!ok)throw stateMissing(args[0]);return null;
   }
   case 'HasState':return animatorHasState(owner,args[0],args[1]);
   case 'SetFloat':case 'SetInteger':case 'SetBool':{

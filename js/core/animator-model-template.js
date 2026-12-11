@@ -104,7 +104,8 @@ export function inspectAnimatorClipBindings(graph,clips){
   for(const p of state.blend2d||[])check(p.clip,'Blend 2D '+state.id);
  }
  for(const [i,layer] of (graph.layers||[]).entries()){
-  check(layer.clip,'Couche '+i);
+  const own=layer.stateMachine??(Array.isArray(layer.states)?layer:null);
+  if(own){for(const state of own.states){if(!state.motionNone)check(state.clip,'Couche '+i+' · état '+state.id);for(const p of [...(state.blend||[]),...(state.blend2d||[])])check(p.clip,'Couche '+i+' · blend '+state.id);}}else check(layer.clip,'Couche '+i);
   if(layer.referenceClip)check(layer.referenceClip,'Référence additive '+i);
  }
  return [...new Set(issues)];

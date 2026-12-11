@@ -177,3 +177,12 @@ La première compilation native peut charger Roslyn et ses références : Play e
 Le transfert squelettique automatique rapproche désormais plusieurs noms d'os usuels des exports (ex. `LeftForeArm` / `leftLowerArm`, `Hips` / `pelvis`) en conservant la distinction gauche/droite. Pour éviter les rotations appliquées au mauvais os, les correspondances ambiguës, lorsqu'une même appellation normalisée apparaît plusieurs fois, sont ignorées. L'utilisateur doit alors compléter manuellement la table de correspondance. Cette amélioration ne garantit **pas** le transfert parfait de rigs incompatibles (axes, morphologie, rest pose et hiérarchie différents) ; les poses doivent être validées dans l'Animator avant de les exporter.
 
 Le viewport WebGL limite aussi désormais son nombre de pixels dessinés à environ 2560 × 1440, tout en respectant les proportions de la zone et la limite de ratio 2 sur les écrans à forte densité. Cette limite réduit la pression GPU potentielle sur les écrans haute résolution ; elle ne remplace pas l'optimisation des shaders, des textures, des draw calls ou des animations. Les tests `tests/animator-render-hardening.test.mjs` couvrent les alias d'os, les collisions de noms et le calcul de résolution.
+
+
+## Controllers partagés et révisions
+
+Les Controllers créés ou assignés depuis Project/Assets ou l'Inspector sont désormais liés en mode partagé. Modifie le graphe d'un objet puis utilise **Enregistrer Controller** dans son Inspector pour publier la nouvelle révision. Les instances liées et inchangées de la scène courante et des scènes sauvegardées reçoivent la révision automatiquement. Leurs paramètres, avatars, clips, Transform et autres composants sont conservés.
+
+Les anciens projets gardent le mode copie locale : coche **Controller partagé** pour activer la liaison. Décoche cette option pour conserver une variante locale. Si une instance contient des modifications locales ou une révision divergente, la publication ne les écrase pas ; l'Inspector signale la révision obsolète et propose la synchronisation explicite. Une instance partagée obsolète ne peut pas écraser la ressource sans résoudre sa divergence.
+
+Le Controller est une source commune d'authoring ; les graphes sérialisés par objet restent des instantanés compatibles avec l'export et les anciennes sauvegardes. Les états et horloges runtime demeurent indépendants. Ce changement ne crée pas encore de graphe partagé en mémoire ni d'édition d'asset indépendante du GameObject.

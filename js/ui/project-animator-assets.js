@@ -1,5 +1,5 @@
 // Project/Assets lists the canonical project-owned Animator Controllers, not
-// editor-only placeholder documents. Scene objects keep their runtime snapshots.
+// editor-only placeholder documents. Linked scene objects follow published revisions while retaining runtime snapshots.
 import {renameNativeAnimationAsset,removeNativeAnimationAsset,nativeAnimationLinkStatus,synchronizeNativeAnimationLink,updateNativeAnimationAsset,nativeAnimationDragType,applyNativeAnimationDrop,nativeAnimationAssets,createNativeAnimationAsset,duplicateNativeAnimationAsset,importNativeAnimationAsset,assignNativeAnimationAsset} from '../core/native-animation-assets.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {gameProject} from '../core/game-project.js';
@@ -19,7 +19,7 @@ export function applyAnimatorControllerToObject(project,object,controllerId,{con
  if(!object||typeof controllerId!=='string'||!controllerId)throw Error('GameObject ou Controller manquant.');
  if(!animatorControllerAssets(project).some(a=>a.id===controllerId))throw Error('Animator Controller absent du projet actif.');
  if(object.animatorGraph&&!confirmReplace(object,controllerId))return false;
- assignAnimatorControllerAsset(project,object,controllerId);
+ assignAnimatorControllerAsset(project,object,controllerId,{shared:true});
  return true;
 }
 
@@ -100,7 +100,7 @@ export function createNativeAnimatorControllerFromSelection(){
  if(state.playing)throw Error('Arrête Play avant de créer un Controller.');
  const object=state.entities.find(o=>o.id===state.selected.at(-1));
  if(!object?.animatorGraph)throw Error('Sélectionne un GameObject possédant un Animator.');
- const asset=createAnimatorControllerAsset(gameProject,object);
+ const asset=createAnimatorControllerAsset(gameProject,object,{shared:true});
  record('Créer Animator Controller dans Project/Assets');notify();
  return asset;
 }

@@ -248,7 +248,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  for(const input of [resW,resH])input.addEventListener('change',()=>{view[input.dataset.setting]=Math.max(16,Math.min(8192,Math.round(Number(input.value)||16)));save()});
  fit.addEventListener('change',()=>{view.fit=fit.checked;save()});
  scale.addEventListener('input',()=>{view.scale=Number(scale.value);save()});
- maximize.addEventListener('change',()=>{view.maximizeOnPlay=maximize.checked;save()});
+ maximize.addEventListener('change',()=>{view.maximizeOnPlay=maximize.checked;save();syncMaximize()});
  mute.addEventListener('change',()=>{view.mute=mute.checked;save()});
  stats.addEventListener('change',()=>{view.stats=stats.checked;save()});
  gizmos.addEventListener('change',()=>{view.gizmos=gizmos.checked;save()});
@@ -279,15 +279,33 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   statsBox.textContent=formatPerfCounter(fresh?perfCounterStats(recent,{cull:view3d.lastCullStats}):perfCounterStats(frames)).join('\n');
  };
  requestAnimationFrame(statTick);
- // Maximize on Play: the Game view covers the central area during Play and gives it back at Stop.
- let wasPlaying=false;
+ // Maximize on Play is a temporary presentation state, not a new floating window preference.
+ // Save inline geometry (including priorities from makeWindowResizable) exactly once.
+ // Restore on ANY exit from automatic maximize, including unchecking during Play, Stop, close and redock.
+ const maximizeKeys=['left','top','width','height','right','bottom'];
+ let floatingRestore=null;
+ const restoreFloatingBounds=()=>{
+  if(!floatingRestore)return;
+  const previous=floatingRestore;floatingRestore=null;
+  for(const [key,value,priority] of previous){
+   if(value)panel.style.setProperty(key,value,priority);else panel.style.removeProperty(key);
+  }
+ };
  const syncMaximize=()=>{
   const on=pref.open&&view.maximizeOnPlay&&state.playing&&pref.layout!=='window';
+  const floating=on&&pref.layout==='floating';
+  if(!floating)restoreFloatingBounds();
   panel.classList.toggle('game-view-maximized',on);
   area.classList.toggle('game-dock-maximized',on&&pref.layout==='docked');
-  if(on&&pref.layout==='floating'){const bounds=center?.getBoundingClientRect(),k=zoom();if(bounds)Object.assign(panel.style,{left:bounds.left/k+'px',top:bounds.top/k+'px',width:bounds.width/k+'px',height:bounds.height/k+'px',right:'auto'})}
-  else if(wasPlaying&&!state.playing&&pref.layout==='floating')for(const key of ['left','top','width','height','right'])panel.style.removeProperty(key);
-  wasPlaying=state.playing;
+  if(floating){
+   const bounds=center?.getBoundingClientRect(),k=zoom();
+   if(bounds){
+    if(!floatingRestore)floatingRestore=maximizeKeys.map(key=>[key,panel.style.getPropertyValue(key),panel.style.getPropertyPriority(key)]);
+    for(const [key,value] of Object.entries({left:bounds.left/k+'px',top:bounds.top/k+'px',width:bounds.width/k+'px',height:bounds.height/k+'px',right:'auto',bottom:'auto'})){
+     if(panel.style.getPropertyValue(key)!==value||panel.style.getPropertyPriority(key)!=='important')panel.style.setProperty(key,value,'important');
+    }
+   }
+  }
  };
 
  // ---- State ------------------------------------------------------------------------------------------------------
@@ -303,6 +321,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   if(popupIdle){popupIdle.textContent=message;popupIdle.hidden=live}
   if(popupCanvas)popupCanvas.hidden=!live;
   // The window layout keeps a small panel in the editor to switch back; docked and floating show the game.
+  if(!open||pref.layout!=='floating')restoreFloatingBounds();
   panel.hidden=!open;panel.classList.toggle('game-view-docked',open&&pref.layout==='docked');
   panel.classList.toggle('game-view-focused',live&&playView.mode==='game');
   if(open&&pref.layout==='docked')placeDocked();else undock();
@@ -310,7 +329,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   refreshDisplay();applyView();
   const missing=open&&noCamera()&&settings.cameraId==null;warning.hidden=!missing;
   warning.textContent=missing?(workspace.mode==='3d'?'Aucune caméra de jeu ne produit d’image : ajoutez une Caméra de scène (ou un joueur suivi en Play).':'Aucune Camera2D : l’aperçu montre la caméra de l’éditeur.'):'';
-  if(open)syncMaximize();else area.classList.remove('game-dock-maximized');
+  syncMaximize();
  }
  function setLayout(layout){
   if(!GAME_VIEW_LAYOUTS.includes(layout))return false;
@@ -334,6 +353,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  viewport?.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('scene'))sync()},true);
  for(const type of ['warlike:change','warlike:play-view'])document.addEventListener(type,sync);
  document.getElementById('play')?.addEventListener('click',()=>queueMicrotask(sync));
+ window.addEventListener('resize',syncMaximize);
  window.addEventListener('pagehide',closePopup);
  // A separate browser window cannot be reopened without a click: after a reload it comes back floating.
  if(pref.layout==='window')pref.layout='docked';

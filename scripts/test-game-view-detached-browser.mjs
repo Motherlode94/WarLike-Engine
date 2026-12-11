@@ -245,11 +245,16 @@ try{
  await page.locator('#gameViewWindow input[data-setting="maximizeOnPlay"]').check();
  checks.push(`Game control bar: 4:3 with side bars, custom 2560×1080, Scale ×2 then the image moved (${panned.slice(1).map(Math.round)}), Fit, Stats (FPS), Mute Audio, Display (${options.length-1} camera)`);
  const authored3d=await snapshot(page);// after the Edit changes above: they belong to the authored scene
+ const floatingRect=await page.locator('#gameViewWindow').boundingBox();
+ assert.ok(floatingRect&&floatingRect.width>0,'floating window bounds before Play');
  await startPlay(page);
  assert.equal(await focus(page),'game');
  // Maximize on Play: the Game view covers the central area.
  await until(page,`const a=document.querySelector('#viewport').parentElement.getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return Math.abs(a.width-g.width)<4&&Math.abs(a.left-g.left)<4`);
  await page.locator('#gameViewWindow input[data-setting="maximizeOnPlay"]').uncheck();
+ await until(page,`const r=document.querySelector('#gameViewWindow').getBoundingClientRect();return ['x','y','width','height'].every(k=>Math.abs(r[k]-arg[k])<4)`,floatingRect,10000);
+ assert.equal(await page.locator('#gameViewWindow').evaluate(p=>p.classList.contains('game-view-maximized')),false,'unchecking Maximize on Play restores the previous window immediately');
+ checks.push('Maximize on Play: turning the option off during Play restores the exact previous floating geometry');
  // Pause: the game stops, both views keep drawing the same state, and a change shows in the Game view.
  await page.locator('#editorPause').click();
  await run(page,`const {state,notify}=await L('core/state.js');state.entities.find(e=>e.id===40).color='#00ff00';notify()`);

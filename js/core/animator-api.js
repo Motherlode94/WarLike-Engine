@@ -219,12 +219,17 @@ export function animatorParameterInfo(owner,index){
 export const animatorParameterInfos=owner=>(owner?.animatorGraph?.parameters||[]).map((_,i)=>animatorParameterInfo(owner,i)).filter(Boolean);
 
 // ---- Execution control: enabled, root motion, update mode, state kept on disable, manual Update -----------------------
-/** Animator update modes: Normal follows Time.timeScale, UnscaledTime keeps animating when the game is paused. */
-export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','UnscaledTime']);
+/**
+ * Animator update modes: Normal follows Time.timeScale once per frame; AnimatePhysics advances in the fixed steps of
+ * FixedUpdate (Time.fixedDeltaTime = 0.02 s, as many per frame as FixedUpdate runs); UnscaledTime follows real time
+ * and keeps animating when the game is paused.
+ */
+export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','AnimatePhysics','UnscaledTime']);
+export const ANIMATOR_FIXED_STEP=.02;
 /** The Play loop's event sink and mode, so that Animator.Update(dt) sends its events where a normal frame does. */
 export const animatorRuntimeHooks={mode:'3d',onEvent:(/** @type {any} */_event,/** @type {any} */_owner)=>{},
  /** @type {any[]} */entities:[],/** Set by skeletal-animation.js: applies a root motion as the engine does. */applyRootMotion:(/** @type {any} */_owner,/** @type {any} */_motion,/** @type {any[]} */_entities)=>{}};
-export const animatorUpdateMode=owner=>owner?.animatorGraph?.updateMode==='UnscaledTime'?'UnscaledTime':'Normal';
+export const animatorUpdateMode=owner=>{const m=owner?.animatorGraph?.updateMode;return m==='UnscaledTime'||m==='AnimatePhysics'?m:'Normal'};
 /** Neutral by default: an Animator switched off and on keeps its state, as WarLike always did; false resets it (Unity's default). */
 export const animatorKeepsStateOnDisable=owner=>owner?.animatorGraph?.keepAnimatorStateOnDisable!==false;
 export const animatorAppliesRootMotion=owner=>owner?.animationRig?.rootMotion?.enabled===true;
@@ -402,7 +407,7 @@ export function callAnimator(owner,method,args=[]){
   case 'GetApplyRootMotion':return animatorAppliesRootMotion(owner);
   case 'SetApplyRootMotion':if(typeof args[0]!=='boolean')throw Error('Animator.applyRootMotion attend un booléen.');if(!setAnimatorRootMotion(owner,args[0]))throw Error('Animator.applyRootMotion : aucun root motion configuré (os racine) dans l’Animation Rig.');return null;
   case 'GetUpdateMode':return animatorUpdateMode(owner);
-  case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
+  case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal, AnimatePhysics ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
   case 'GetKeepStateOnDisable':return animatorKeepsStateOnDisable(owner);
   case 'SetKeepStateOnDisable':if(typeof args[0]!=='boolean')throw Error('Animator.keepAnimatorStateOnDisable attend un booléen.');owner.animatorGraph.keepAnimatorStateOnDisable=args[0];return null;
   case 'Update':{

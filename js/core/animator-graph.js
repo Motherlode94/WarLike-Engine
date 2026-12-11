@@ -43,7 +43,15 @@ export function inspectAnimatorGraph(graph,allowLayers=true){
   if(s.blend!=null){if(!Array.isArray(s.blend)||s.blend.length>16||s.blend.some(p=>!p||typeof p.clip!=='string'||!p.clip||!Number.isFinite(p.threshold))||new Set(s.blend.map(p=>p?.threshold)).size!==s.blend.length||s.parameter!=null&&!safeParameter(s.parameter))errors.push('Mélange 1D invalide : clips, seuils distincts et paramètre attendus.');}
  }
  const machineErrors=inspectMachines(graph);errors.push(...machineErrors);if(!resolveMachineState(graph,graph.entry))errors.push('État d’entrée absent.');
- const known=id=>ids.has(id)||typeof id==='string'&&id.startsWith('@')&&!!resolveMachineState(graph,id);
+ // Repeated sub-machine endpoints need resolution only once per validation.
+ // No cache survives a call, so in-place graph edits remain immediately visible.
+ const knownMachines=new Map();
+ const known=id=>{
+  if(ids.has(id))return true;
+  if(typeof id!=='string'||!id.startsWith('@'))return false;
+  if(!knownMachines.has(id))knownMachines.set(id,!!resolveMachineState(graph,id));
+  return knownMachines.get(id);
+ };
  for(const layer of Array.isArray(graph.layers)?graph.layers:[])if(layer?.avatarMask&&!humanoidMasks.includes(layer.avatarMask))errors.push('Masque humanoïde de couche inconnu.');
  for(const t of graph.transitions){
   if(!t||!known(t.to)||t.from!=='*'&&!known(t.from))errors.push('Transition vers un état absent.');
@@ -77,6 +85,25 @@ export function resetAnimators(){tracks=new WeakMap();layerTracks=new WeakMap()}
 function layerTrackStore(owner){const graph=owner.animatorGraph;let store=layerTracks.get(owner);if(!store||store.graph!==graph){store={graph,children:new Map()};layerTracks.set(owner,store);}return store;}
 function layerTrackOwner(owner,layer){const own=layerMachine(layer);if(!own)return null;const store=layerTrackStore(owner);let child=store.children.get(layer);if(!child||child.animatorGraph!==own){child={animatorGraph:own};store.children.set(layer,child);}return child;}
 export function noteAnimatorAction(owner,action='attack',duration=.45){owner._animatorAction={action:String(action).slice(0,40),remaining:clamp(n(duration,.45),.05,10)}}
+export function findAnimatorTransition(graph,stateId,sourceIds,accept){
+ // Read only within this evaluation: edits made before the next tick are visible.
+ const transitions=graph.transitions;
+ let activeMachines;
+ for(const t of transitions){
+  if(t.from!=='*')continue;
+  if(t.scopeMachineId&&!(activeMachines??=machineAncestors(graph,stateId)).includes(t.scopeMachineId))continue;
+  if(accept(t))return t;
+ }
+ for(const id of sourceIds){
+  let ancestors;
+  for(const t of transitions){
+   if(t.from==='*')continue;
+   if(t.from!==id&&!(t.from?.startsWith('@')&&(ancestors??=machineAncestors(graph,id)).includes(t.from.slice(1))))continue;
+   if(accept(t))return t;
+  }
+ }
+ return undefined;
+}
 function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEvent=()=>{},clockScale=1,signalPrefix='animation:'}={}){
  const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1);let track=tracks.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};tracks.set(owner,track)}
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
@@ -103,12 +130,8 @@ function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEv
  const exitReady=t=>{if(!t.hasExitTime)return true;const prior=track.previous,source=prior&&(t.from===prior.state.id||t.from?.startsWith('@')&&machineAncestors(graph,prior.state.id).includes(t.from.slice(1)))?prior.state:current,elapsed=source===current?track.time:prior.time,duration=durationOf(source),after=elapsed+frame*rate(source),at=t.exitTime;if(source.loop!==false&&at<1)return animationEventsBetween([{time:at}],elapsed,after,duration,{loop:true,normalized:true}).length>0;return after/duration+1e-9>=at;};
  const active=track.previous&&track.blend<1?track.transition:null,source=active?.interruptionSource??'current';
  const sourceIds=!active?[track.id]:source==='none'?[]:source==='current'?[active.from]:source==='next'?[track.id]:source==='nextThenCurrent'?[track.id,active.from]:[active.from,track.id];
- const fromMatches=(t,id)=>t.from===id||t.from?.startsWith('@')&&machineAncestors(graph,id).includes(t.from.slice(1));
- // Global Any State keeps its historic priority. Scoped rules participate in the
- // same ordered list only while the current leaf belongs to the machine (including descendants).
- const activeMachines=machineAncestors(graph,track.id);
- const candidates=[...graph.transitions.filter(t=>t.from==='*'&&(!t.scopeMachineId||activeMachines.includes(t.scopeMachineId))),...sourceIds.flatMap(id=>graph.transitions.filter(t=>t.from!=='*'&&fromMatches(t,id)))];
- const transition=candidates.find(t=>{const index=graph.transitions.indexOf(t);return (!active||t.from==='*'||!active.orderedInterruption||index<active.index)&&exitReady(t)&&t.conditions.every(c=>matches(c,p))&&(resolveEntry(t.to)!==track.id||t.canTransitionToSelf)});
+ // Any State remains first; interruption sources retain their original order.
+ const transition=findAnimatorTransition(graph,track.id,sourceIds,t=>(!active||t.from==='*'||!active.orderedInterruption||graph.transitions.indexOf(t)<active.index)&&exitReady(t)&&t.conditions.every(c=>matches(c,p))&&(resolveEntry(t.to)!==track.id||t.canTransitionToSelf));
  const forcing=!p.dead&&forced?.remaining>0&&graph.states.some(s=>s.id===forced.stateId),next=forcing?forced.stateId:resolveEntry(transition?.to)||track.id;
  if(next!==track.id||forcing&&forced.restart||!forcing&&transition?.canTransitionToSelf){
   const oldMachines=machineAncestors(graph,track.id),newMachines=machineAncestors(graph,next);for(const id of oldMachines.filter(id=>!newMachines.includes(id)))onEvent({type:'signal',value:signalPrefix+'machine:'+id+':exit'},owner);for(const id of newMachines.filter(id=>!oldMachines.includes(id)).reverse())onEvent({type:'signal',value:signalPrefix+'machine:'+id+':enter'},owner);

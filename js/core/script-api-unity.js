@@ -87,7 +87,7 @@ export const UNITY_MEMBERS=Object.freeze({
  AnimatorTransitionInfo:{normalizedTime:F,duration:F,nameHash:I,fullPathHash:I,userNameHash:I,anyState:B},
  AnimatorClipInfo:{clip:'AnimationClip',weight:F},AnimationClip:{name:S,length:F,isLooping:B},
  AnimatorControllerParameter:{name:S,nameHash:I,type:'AnimatorControllerParameterType',defaultFloat:F,defaultInt:I,defaultBool:B},
- Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',keepAnimatorStateOnDisable:B,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',keepAnimatorStateOnDisable:B,deltaPosition:V3,deltaRotation:'Quaternion',velocity:V3,angularVelocity:V3,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
@@ -121,7 +121,7 @@ export const UNITY_METHODS=Object.freeze({
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
+ Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',ApplyBuiltinRootMotion:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
  AnimatorStateInfo:{IsName:B,IsTag:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
@@ -626,6 +626,7 @@ export function createUnityApi(env){
   if(t.includes('Collider')){const key=r.key||componentKeys[t]?.(o,three());if(name==='isTrigger')return !!(key&&o[key]?.isTrigger);if(name==='attachedRigidbody')return component(o,t.endsWith('2D')?'Rigidbody2D':'Rigidbody')}
   if(t==='Animator'&&name==='speed')return n(o.animatorGraph?.speed,1);
   if(t==='Animator'&&name==='applyRootMotion')return animatorApi.animatorAppliesRootMotion(o);
+  if(t==='Animator'&&['deltaPosition','deltaRotation','velocity','angularVelocity'].includes(name)){const m=/** @type {any} */(animatorApi.animatorRootMotion(o))[name];return name==='deltaRotation'?{...m}:v3(m.x,m.y,m.z)}
   if(t==='Animator'&&name==='updateMode')return {$enum:'AnimatorUpdateMode',value:animatorApi.animatorUpdateMode(o)};
   if(t==='Animator'&&name==='keepAnimatorStateOnDisable')return animatorApi.animatorKeepsStateOnDisable(o);
   if(t==='Animator'&&name==='layerCount')return animatorApi.animatorLayerCount(o);

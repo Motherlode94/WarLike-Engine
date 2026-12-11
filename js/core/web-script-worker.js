@@ -3,7 +3,7 @@
 export function scriptWorkerMain(){
  const send=postMessage.bind(self),listen=addEventListener.bind(self),clone=structuredClone.bind(self),importCode=async source=>{const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{return await import(url)}finally{URL.revokeObjectURL(url)}};
  const readonly=value=>{if(value&&typeof value==='object'){for(const item of Object.values(value))readonly(item);Object.freeze(value)}return value};
- const callbacks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnDestroy:['OnDestroy','onDestroy']};
+ const callbacks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnDestroy:['OnDestroy','onDestroy']};
  let entries=[],elapsed=0,fixed=0,commands=[],ctx,readonlyEntities;
  const safe=value=>{const text=JSON.stringify(value);if(text?.length>16384)throw Error('Champs limités à 16 Ko.');return JSON.parse(text)};
  const command=(entry,op,name,args)=>{if(commands.length>=1024)throw Error('1024 commandes maximum par image.');commands.push({index:entry.index,op,name,args:safe(args)})};
@@ -20,7 +20,8 @@ export function scriptWorkerMain(){
   entry.failed=true;entry.error='OnEnable/OnDisable changent l’activation en boucle.';
  };
  const start=entry=>{activation(entry);if(entry.active&&!entry.started){entry.started=true;invoke(entry,'Start');activation(entry)}};
- const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activation(entry)}};
+ const movesAnimator=entry=>typeof entry.module?.OnAnimatorMove==='function'||typeof entry.module?.onAnimatorMove==='function';
+const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activation(entry)}};
  const dispose=entry=>{if(entry.destroyed)return;entry.destroyed=true;if(entry.active){entry.active=false;invoke(entry,'OnDisable',true)}if(entry.awakened)invoke(entry,'OnDestroy',true)};
  function bind(entry){
   const e=entry.entity,c=entry.component,three=ctx.mode==='3d';
@@ -73,6 +74,9 @@ export function scriptWorkerMain(){
     GetLayerWeight:i=>{const i0=Math.trunc(Number(i));return i0===0?1:view().layers[i0]?.weight??0},
     SetLayerWeight:(i,w)=>{const L=view().layers[Math.trunc(Number(i))];if(L&&Math.trunc(Number(i))>0&&Number.isFinite(w))L.weight=Math.max(0,Math.min(1,w));return send('SetLayerWeight',[i,w])},
     GetSpeed:()=>view().speed,
+    GetDeltaPosition:()=>copy(view().rootMotion.deltaPosition),GetDeltaRotation:()=>copy(view().rootMotion.deltaRotation),
+    GetVelocity:()=>copy(view().rootMotion.velocity),GetAngularVelocity:()=>copy(view().rootMotion.angularVelocity),
+    ApplyBuiltinRootMotion:()=>send('ApplyBuiltinRootMotion',[]),
     GetEnabled:()=>view().enabled,SetEnabled:value=>{if(typeof value==='boolean')view().enabled=value;return send('SetEnabled',[value])},
     GetApplyRootMotion:()=>view().applyRootMotion,SetApplyRootMotion:value=>send('SetApplyRootMotion',[value]),
     GetUpdateMode:()=>view().updateMode,SetUpdateMode:value=>{if(value==='Normal'||value==='UnscaledTime')view().updateMode=value;return send('SetUpdateMode',[value])},
@@ -133,14 +137,15 @@ export function scriptWorkerMain(){
     for(const entry of entries){const info=ctx.enabled[entry.index],incoming=!info?null:Number.isInteger(info.entity)?ctx.entities[info.entity]:ctx.entities.find(e=>e.id===entry.entity.id);if(!incoming){dispose(entry);continue}entry.entity=incoming;entry.component.enabled=info.enabled;entry.delta=payload.dt;bind(entry)}
     const live=entries.filter(e=>!e.destroyed);
     if(type==='stop')for(const e of live)dispose(e);
-    else if(type==='late')for(const e of live)run(e,'LateUpdate');
+    // OnAnimatorMove after the animation step (this frame's root motion is in the view), every script's before any LateUpdate.
+    else if(type==='late'){for(const e of live)if(e.entity?.animator&&movesAnimator(e))run(e,'OnAnimatorMove');for(const e of live)run(e,'LateUpdate')}
     else{
      for(const e of live)activation(e);for(const e of live)start(e);
      while(fixed>=.02-1e-8){fixed-=.02;for(const e of live){e.delta=.02;run(e,'FixedUpdate')}}
      for(const e of live){e.delta=payload.dt;run(e,'Update')}
     }
    }
-   send({id,ok:true,commands,states:entries.map(e=>({index:e.index,fields:safe(e.fields),started:!!e.started,awakened:!!e.awakened,active:e.active===true&&!e.destroyed,error:e.error||''}))});
+   send({id,ok:true,commands,states:entries.map(e=>({index:e.index,fields:safe(e.fields),started:!!e.started,awakened:!!e.awakened,active:e.active===true&&!e.destroyed,animatorMove:movesAnimator(e),error:e.error||''}))});
   }catch(error){send({id,ok:false,error:String(error.message||error).slice(0,1000)})}
  });
  send({ready:true});

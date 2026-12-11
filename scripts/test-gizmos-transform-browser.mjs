@@ -81,6 +81,12 @@ async function undoRedo(before,after){
 // Test-side column-major multiplication. The oracle does not call the engine's
 // hierarchy or transformation helpers to calculate expected descendant poses.
 function mul(a,b){return Array.from({length:16},(_,i)=>{const row=i%4,col=Math.floor(i/4);let sum=0;for(let k=0;k<4;k++)sum+=a[k*4+row]*b[col*4+k];return sum;});}
+// Pivot frame (Unity's transform): the centre the renderer draws and turns the object about, at half its size from x/y,
+// the offset taken through the matrix's linear part (scale included). Independent of the engine's helpers.
+function pivotShift(m,o){const h=[(o.w??32)/128,(o.h??32)/128,(o.depth3d??o.h??32)/128],cols=[0,4,8].map(i=>[m[i],m[i+1],m[i+2]]);
+ const l=cols.map(c=>(c[0]*h[0]+c[1]*h[1]+c[2]*h[2])/(Math.hypot(...c)||1));return [0,1,2].map(r=>m[r]*l[0]+m[r+4]*l[1]+m[r+8]*l[2])}
+function pivot(m,o){const s=pivotShift(m,o),f=[...m];f[12]+=s[0];f[13]+=s[1];f[14]+=s[2];return f}
+function fromPivot(f,o){const s=pivotShift(f,o),m=[...f];m[12]-=s[0];m[13]-=s[1];m[14]-=s[2];return m}
 function matrix(o){
  if(o.worldMatrix3d)return o.worldMatrix3d;
  const [x,y,z]=[o.rotationX3d,-o.rotation,o.rotationZ3d].map(v=>v*Math.PI/180),cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
@@ -95,7 +101,8 @@ function hierarchy(before,after){
   const ratios=['w','h','depth3d'].map(k=>parent[k]/oldParent[k]);
   const local=previous.localMatrix3d.map((v,i)=>i%4<3?v*ratios[i%4]:v);
   child.localMatrix3d.forEach((v,i)=>near(v,local[i],'Independent local scale/pose '+id+':'+i));
-  const expected=mul(matrix(parent),local);
+  // Unity: the child follows the parent's pivot (the centre it turns and scales about), not its x/y corner.
+  const expected=fromPivot(mul(pivot(matrix(parent),parent),local),child);
   child.worldMatrix3d.forEach((v,i)=>near(v,expected[i],'Independent hierarchy oracle '+id+':'+i));
   near(child.x,expected[12]*64,'Child X');near(child.elevation3d,expected[13],'Child height');near(child.y,expected[14]*64,'Child Z');
  }

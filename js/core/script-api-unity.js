@@ -1,6 +1,8 @@
 // @ts-check
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
+import {syncTransformHierarchy3d} from './transform-hierarchy.js';
+import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
@@ -85,7 +87,7 @@ export const UNITY_MEMBERS=Object.freeze({
  AnimatorTransitionInfo:{normalizedTime:F,duration:F,nameHash:I,fullPathHash:I,userNameHash:I,anyState:B},
  AnimatorClipInfo:{clip:'AnimationClip',weight:F},AnimationClip:{name:S,length:F,isLooping:B},
  AnimatorControllerParameter:{name:S,nameHash:I,type:'AnimatorControllerParameterType',defaultFloat:F,defaultInt:I,defaultBool:B},
- Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',cullingMode:'AnimatorCullingMode',keepAnimatorStateOnDisable:B,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',cullingMode:'AnimatorCullingMode',keepAnimatorStateOnDisable:B,deltaPosition:V3,deltaRotation:'Quaternion',velocity:V3,angularVelocity:V3,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
@@ -114,12 +116,12 @@ const comp={GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetCom
 export const UNITY_METHODS=Object.freeze({
  Vector3:{Normalize:'void',Set:'void',ToString:S,Equals:B},Vector2:{Normalize:'void',Set:'void',ToString:S,Equals:B},Quaternion:{ToString:S},Color:{ToString:S},
  GameObject:{SetActive:'void',CompareTag:B,GetComponent:'*',TryGetComponent:B,AddComponent:'*',GetComponentInChildren:'*',GetComponentInParent:'*',SendMessage:'void',BroadcastMessage:'void'},
- Transform:{...comp,Translate:'void',Rotate:'void',RotateAround:'void',LookAt:'void',TransformPoint:V3,InverseTransformPoint:V3,TransformDirection:V3,InverseTransformDirection:V3,GetChild:T,Find:T,SetParent:'void',IsChildOf:B,DetachChildren:'void',SetPositionAndRotation:'void'},
+ Transform:{...comp,Translate:'void',Rotate:'void',RotateAround:'void',LookAt:'void',TransformPoint:V3,InverseTransformPoint:V3,TransformDirection:V3,InverseTransformDirection:V3,TransformVector:V3,InverseTransformVector:V3,GetChild:T,Find:T,SetParent:'void',IsChildOf:B,DetachChildren:'void',SetPositionAndRotation:'void',GetSiblingIndex:I,SetSiblingIndex:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void'},
  Rigidbody:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',AddExplosionForce:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsSleeping:B},
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
+ Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',ApplyBuiltinRootMotion:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
  AnimatorStateInfo:{IsName:B,IsTag:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
@@ -330,7 +332,8 @@ export function createUnityApi(env){
  const flipY=()=>!three()&&unity();
  // ---- Positions (metres). Unity frame: centre, y up in 2D. Historical frame: corner, screen y in 2D.
  const worldOf=(/** @type {any} */o)=>{
-  if(three()){const c=unity();return v3((n(o.x)+(c?n(o.w,32)/2:0))/64,n(o.elevation3d)+(c?n(o.h,32)/128:0),(n(o.y)+(c?n(o.depth3d??o.h,32)/2:0))/64)}
+  // Unity axes: the pivot (centre) of the object, scale inherited from parents included (scene-graph-v2 pivot frames).
+  if(three()){if(unity()){const f=pivotFrame3d(hasAffinePose(o)?o.worldMatrix3d:legacyReferenceMatrix3d(o),o);return v3(f[12],f[13],f[14])}return v3(n(o.x)/64,n(o.elevation3d),n(o.y)/64)}
   // 2D: transform.position is the sprite pivot, as in Unity (rectangle centre by default).
   if(unity()){const u=spritePivotUnit2d(o);return v3((n(o.x)+n(o.w,32)*u.x)/64,-(n(o.y)+n(o.h,32)*u.y)/64,0)}
   return v3(n(o.x)/64,n(o.y)/64,0);
@@ -342,7 +345,7 @@ export function createUnityApi(env){
  const descendants=(/** @type {any} */root)=>{const out=/** @type {any[]} */([]),stack=[root.id];while(stack.length){const id=stack.pop();for(const o of entities())if(o.parentId===id&&!out.includes(o)){out.push(o);stack.push(o.id)}}return out};
  const setWorld=(/** @type {any} */o,/** @type {Vec} */p)=>{
   const before=worldOf(o);
-  if(three()){const c=unity();o.x=p.x*64-(c?n(o.w,32)/2:0);o.elevation3d=p.y-(c?n(o.h,32)/128:0);o.y=n(p.z)*64-(c?n(o.depth3d??o.h,32)/2:0)}
+  if(three()){if(unity()){/* move by the pivot's offset: the world matrix (scale, shear) follows, see updateEditorEntityHierarchy3d */const d=sub(p,before);o.x=n(o.x)+d.x*64;o.elevation3d=n(o.elevation3d)+d.y;o.y=n(o.y)+n(d.z)*64}else{o.x=p.x*64;o.elevation3d=p.y;o.y=n(p.z)*64}}
   else if(unity()){const u=spritePivotUnit2d(o);o.x=p.x*64-n(o.w,32)*u.x;o.y=-p.y*64-n(o.h,32)*u.y}
   else{o.x=p.x*64;o.y=p.y*64}
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
@@ -522,16 +525,50 @@ export function createUnityApi(env){
   throw Error('UnityEvent n’a pas de méthode '+name+'.');
  }
  // ---- Members of values and objects
- /** @param {any} obj @param {string} name */
+ // 3D hierarchy, as in Unity: a transform write marks it, the next read (or method) brings the children onto their
+ // parents first — immediate for the script, one pass for many writes (transform-hierarchy.js).
+ let hierarchyDirty=false;
+ const inHierarchy=(/** @type {any} */o)=>!!o&&(o.parentId!==null&&o.parentId!==undefined||entities().some(e=>e.parentId===o.id));
+ const flushHierarchy=()=>{if(hierarchyDirty&&three()){hierarchyDirty=false;syncTransformHierarchy3d(entities(),{playing:true})}};
+ // Unity's local space: rotation and scale of the parent (lossyScale), both ways.
+ /** @returns {Vec} */
+ const lossyOf=(/** @type {any} */o)=>get(ref('Transform',o),'lossyScale');
+ const invRot=(/** @type {any} */q)=>({x:-q.x,y:-q.y,z:-q.z,w:q.w});
+ const scaleBy=(/** @type {Vec} */v,/** @type {Vec} */k,divide=false)=>v3(divide?v.x/(k.x||1):v.x*k.x,divide?v.y/(k.y||1):v.y*k.y,divide?n(v.z)/(n(k.z,1)||1):n(v.z)*n(k.z,1));
+ /** Point/vector of the local space of `o` to world (vector: no translation), and back. */
+ /** @returns {Vec} */
+ const toWorld=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const scaled=scaleBy(v,lossyOf(o)),d=three()?rotateVec(rotationOf(o),scaled):dirOf(o,scaled);return point?add(worldOf(o),d):d};
+ /** @returns {Vec} */
+ const toLocal=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const d=point?sub(v,worldOf(o)):v;const r=three()?rotateVec(invRot(rotationOf(o)),d):(()=>{const a=-n(eulerOf(o).z)*deg;return v3(d.x*Math.cos(a)-d.y*Math.sin(a),d.x*Math.sin(a)+d.y*Math.cos(a),0)})();return scaleBy(r,lossyOf(o),true)};
+ /** Siblings in Hierarchy order (the scene's order): the parent's children, or the roots. */
+ const siblingsOf=(/** @type {any} */o)=>entities().filter(e=>(e.parentId??null)===(o.parentId??null)&&!e._sequenceDestroyed);
+ /** Moves `o` to `index` among its siblings, in the scene's order (Hierarchy, GetChild). */
+ const setSibling=(/** @type {any} */o,/** @type {number} */index)=>{
+  const list=entities(),others=siblingsOf(o).filter(e=>e!==o),i=Math.max(0,Math.min(others.length,Math.trunc(index)));
+  list.splice(list.indexOf(o),1);
+  const anchor=others[i]??null,at=anchor?list.indexOf(anchor):(others.length?list.indexOf(others[others.length-1])+1:list.length);
+  list.splice(at,0,o);
+ };
+ /** Re-parents keeping the world pose (Unity's default): the 3D local matrix is computed again from the world. */
+ const reparent=(/** @type {any} */o,/** @type {any} */p)=>{
+  const old=o.parentId??null;if(p===o||p&&descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');
+  flushHierarchy();o.parentId=p?p.id:null;delete o.localMatrix3d;hierarchyDirty=true;
+  if((p?.id??null)!==old){
+   for(const e of [o,...descendants(o)])env.scripts?.send?.(e.id,'OnTransformParentChanged',[]);
+   for(const id of [old,p?.id??null])if(id!==null)env.scripts?.send?.(id,'OnTransformChildrenChanged',[]);
+  }
+ };
+ /** @param {any} obj @param {string} name @returns {any} */
  function get(obj,name){
   if(obj===null||obj===undefined)throw Error('NullReferenceException : '+name+' sur une référence null.');
+  if(hierarchyDirty)flushHierarchy();
   if(isQuaternion(obj)){if(name==='eulerAngles')return toEuler(obj);if(name==='normalized')return qnorm(obj);if('xyzw'.includes(name)&&name.length===1)return obj[name]}
   else if(isColor(obj)){if('rgba'.includes(name)&&name.length===1)return n(obj[name],1)}
   else if(isVector(obj)){if(name==='magnitude')return len(obj);if(name==='sqrMagnitude')return dot(obj,obj);if(name==='normalized')return same2(obj,normalize(obj));if(name==='x'||name==='y')return obj[name];if(name==='z'&&'z' in obj)return obj.z}
   else if(isNative(obj))return getNative(obj,name);
   throw Error('Pas de membre '+name+' sur cette valeur.');
  }
- /** @param {any} r @param {string} name */
+ /** @param {any} r @param {string} name @returns {any} */
  function getNative(r,name){
   const t=r.$native;
   if(t==='Ray'){if(name==='origin'||name==='direction')return structuredClone(r[name]);throw Error('Ray n’a pas de membre '+name+'.')}
@@ -564,7 +601,7 @@ export function createUnityApi(env){
   }
   if(t==='Transform'){
    if(name==='position')return worldOf(o);if(name==='eulerAngles')return eulerOf(o);if(name==='rotation')return rotationOf(o);
-   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?rotateVec({x:-rotationOf(p).x,y:-rotationOf(p).y,z:-rotationOf(p).z,w:rotationOf(p).w},sub(worldOf(o),worldOf(p))):worldOf(o)}
+   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?toLocal(p,worldOf(o)):worldOf(o)}
    if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
    if(name==='localRotation'){const p=o.parentId!=null?byId(o.parentId):null;if(!p)return rotationOf(o);const q=rotationOf(p);return qmul({x:-q.x,y:-q.y,z:-q.z,w:q.w},rotationOf(o))}
    if(name==='localScale'||name==='lossyScale'){if(!unity())return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));const mode=three()?'3d':'2d';const base=scaleBase(o,mode);const local=three()||name==='lossyScale'?{w:sizeOf(o,'w')/base.w,h:sizeOf(o,'h')/base.h,depth3d:three()?sizeOf(o,'depth3d')/base.depth3d:1}:inspectorLocalScale(entities(),o,mode);const m=o.worldMatrix3d;const k=three()&&name==='lossyScale'&&Array.isArray(m)?[Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])]:[1,1,1];return v3(local.w*k[0],local.h*k[1],(three()?local.depth3d:1)*k[2]);}
@@ -589,6 +626,7 @@ export function createUnityApi(env){
   if(t.includes('Collider')){const key=r.key||componentKeys[t]?.(o,three());if(name==='isTrigger')return !!(key&&o[key]?.isTrigger);if(name==='attachedRigidbody')return component(o,t.endsWith('2D')?'Rigidbody2D':'Rigidbody')}
   if(t==='Animator'&&name==='speed')return n(o.animatorGraph?.speed,1);
   if(t==='Animator'&&name==='applyRootMotion')return animatorApi.animatorAppliesRootMotion(o);
+  if(t==='Animator'&&['deltaPosition','deltaRotation','velocity','angularVelocity'].includes(name)){const m=/** @type {any} */(animatorApi.animatorRootMotion(o))[name];return name==='deltaRotation'?{...m}:v3(m.x,m.y,m.z)}
   if(t==='Animator'&&name==='updateMode')return {$enum:'AnimatorUpdateMode',value:animatorApi.animatorUpdateMode(o)};
   if(t==='Animator'&&name==='cullingMode')return {$enum:'AnimatorCullingMode',value:animatorApi.animatorCullingMode(o)};
   if(t==='Animator'&&name==='keepAnimatorStateOnDisable')return animatorApi.animatorKeepsStateOnDisable(o);
@@ -612,6 +650,7 @@ export function createUnityApi(env){
  const activeInHierarchy=(/** @type {any} */o)=>{let p=o;while(p){if(p.enabled===false)return false;p=p.parentId!=null?byId(p.parentId):null}return true};
  /** @param {any} obj @param {string} name @param {any} value */
  function set(obj,name,value){
+  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
   if(isVector(obj)||isQuaternion(obj)||isColor(obj)){if(typeof value!=='number')throw Error(name+' : nombre attendu.');if(!(name in obj)&&!(name==='a'&&isColor(obj)))throw Error('Pas de membre '+name+'.');obj[name]=value;return}
   if(!isNative(obj))throw Error('Pas de membre '+name+' sur cette valeur.');
   const r=obj,t=r.$native,o=live(r);
@@ -623,11 +662,11 @@ export function createUnityApi(env){
   if(t==='GameObject'&&name==='layer'){o.layer=clamp(Math.trunc(num(value)),0,31);return}
   if(t==='Transform'){
    if(name==='position'){setWorld(o,vec(value));return}
-   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?add(worldOf(p),rotateVec(rotationOf(p),vec(value))):vec(value));return}
+   if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?toWorld(p,vec(value)):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
    if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
-   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three())setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
-   if(name==='parent'){if(value===null){o.parentId=null;return}const p=live(value);if(p===o||descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');o.parentId=p.id;return}
+   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);hierarchyDirty=true;flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
+   if(name==='parent'){reparent(o,value===null?null:live(value));return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}
    if(name==='right'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(v.y,v.x)/deg));return}
    if(name==='up'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(-v.x,v.y)/deg));return}
@@ -663,6 +702,8 @@ export function createUnityApi(env){
  }
  /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] */
  function invoke(obj,name,args,generic,outs){
+  if(hierarchyDirty)flushHierarchy();
+  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
   if(isVector(obj)){if(name==='ToString')return unityText(obj);if(name==='Normalize'){const r=normalize(obj);obj.x=r.x;obj.y=r.y;if('z' in obj)obj.z=r.z;return null}if(name==='Set'){obj.x=num(args[0]);obj.y=num(args[1]);if('z' in obj)obj.z=n(args[2]);return null}if(name==='Equals')return unityBinary('==',obj,args[0])}
   if(isQuaternion(obj)||isColor(obj)){if(name==='ToString')return unityText(obj)}
   if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
@@ -705,15 +746,30 @@ export function createUnityApi(env){
     const q=euler(e.x,e.y,n(e.z));setEuler(o,toEuler(space&&space.value==='World'?qmul(q,rotationOf(o)):qmul(rotationOf(o),q)));return null}
    if(name==='RotateAround'){const p=vec(args[0]),ax=vec(args[1]),a=num(args[2]),q=three()?axisAngle(ax,a):axisAngle(v3(0,0,1),a);setWorld(o,add(p,rotateVec(q,sub(worldOf(o),p))));if(three())setEuler(o,toEuler(qmul(q,rotationOf(o))));else setEuler(o,v3(0,0,n(eulerOf(o).z)+a));return null}
    if(name==='LookAt'){const target=isNative(args[0])?worldOf(live(args[0])):vec(args[0]),d=sub(target,worldOf(o));if(three())setEuler(o,toEuler(lookRotation(d,args[1]?vec(args[1]):v3(0,1,0))));else setEuler(o,v3(0,0,Math.atan2(d.y,d.x)/deg));return null}
-   if(name==='TransformPoint')return add(worldOf(o),three()?rotateVec(rotationOf(o),vec(args[0])):dirOf(o,vec(args[0])));
-   if(name==='InverseTransformPoint'){const d=sub(vec(args[0]),worldOf(o));return three()?rotateVec({...rotationOf(o),x:-rotationOf(o).x,y:-rotationOf(o).y,z:-rotationOf(o).z},d):(()=>{const a=-n(eulerOf(o).z)*deg;return v3(d.x*Math.cos(a)-d.y*Math.sin(a),d.x*Math.sin(a)+d.y*Math.cos(a),0)})()}
+   if(name==='TransformPoint')return toWorld(o,vec(args[0]));
+   if(name==='TransformVector')return toWorld(o,vec(args[0]),false);
+   if(name==='InverseTransformVector')return toLocal(o,vec(args[0]),false);
+   if(name==='GetSiblingIndex')return siblingsOf(o).indexOf(o);
+   if(name==='SetSiblingIndex'){setSibling(o,num(args[0]));env.scripts?.send?.(o.parentId??-1,'OnTransformChildrenChanged',[]);return null}
+   if(name==='SetAsFirstSibling'){setSibling(o,0);return null}
+   if(name==='SetAsLastSibling'){setSibling(o,Infinity);return null}
+   if(name==='InverseTransformPoint')return toLocal(o,vec(args[0]));
    if(name==='TransformDirection')return three()?rotateVec(rotationOf(o),vec(args[0])):dirOf(o,vec(args[0]));
    if(name==='InverseTransformDirection'){const q=rotationOf(o);return rotateVec({x:-q.x,y:-q.y,z:-q.z,w:q.w},vec(args[0]))}
    if(name==='GetChild'){const kids=entities().filter(e=>e.parentId===o.id&&!e._sequenceDestroyed),i=Math.trunc(num(args[0]));if(i<0||i>=kids.length)throw Error('GetChild : index '+i+' hors limites ('+kids.length+' enfants).');return ref('Transform',kids[i])}
-   if(name==='Find'){const kid=descendants(o).find(e=>e.name===String(args[0])&&!e._sequenceDestroyed);return ref('Transform',kid)}
-   if(name==='SetParent'){set(r,'parent',args[0]===null?null:args[0]);return null}
+   if(name==='Find'){
+    // Unity: a direct child by name, or a path « A/B/C » from child to child. A plain name not among the direct
+    // children is still looked for deeper, as WarLike always did (existing scripts).
+    const path=String(args[0]),alive=(/** @type {any} */e)=>!e._sequenceDestroyed,childrenOf=(/** @type {any} */x)=>entities().filter(e=>e.parentId===x.id&&alive(e));
+    let at=o;for(const part of path.split('/').filter(Boolean)){at=childrenOf(at).find(e=>e.name===part);if(!at)break}
+    if(!at&&!path.includes('/'))at=descendants(o).find(e=>e.name===path&&alive(e));
+    return at&&at!==o?ref('Transform',at):null}
+   if(name==='SetParent'){
+    // SetParent(parent, worldPositionStays = true). false: the local position, rotation and scale are kept.
+    if(args[1]===false){const lp=get(r,'localPosition'),lr=get(r,'localEulerAngles'),ls=get(r,'localScale');reparent(o,args[0]===null?null:live(args[0]));flushHierarchy();set(r,'localPosition',lp);set(r,'localEulerAngles',lr);set(r,'localScale',ls);return null}
+    reparent(o,args[0]===null?null:live(args[0]));return null}
    if(name==='IsChildOf'){const p=live(args[0]);let c=o;while(c){if(c===p)return true;c=c.parentId!=null?byId(c.parentId):null}return false}
-   if(name==='DetachChildren'){for(const e of entities())if(e.parentId===o.id)e.parentId=null;return null}
+   if(name==='DetachChildren'){for(const e of entities().filter(e=>e.parentId===o.id))reparent(e,null);return null}
    if(name==='SetPositionAndRotation'){setWorld(o,vec(args[0]));setEuler(o,toEuler(args[1]));return null}
   }
   if(t==='Rigidbody'){

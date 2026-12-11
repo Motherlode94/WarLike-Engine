@@ -1,0 +1,40 @@
+✔ no browser script waits on an async predicate with waitForFunction (104.563205ms)
+✔ the scripts that use the shared helper import it, and the helper awaits its predicate (272.188913ms)
+✔ all 72 published PNGs have exact hashes, bounds, UVs and protected borders (1357.473999ms)
+✔ legacy embedded atlas and padded URL atlas use their own crop, with no implicit collisions (4.868118ms)
+✔ Web export includes the used atlas and excludes all other editions and previews (4.592748ms)
+✔ every previews folder holds only its atlas: no loose thumbnails to blow the Pages file limit (46.680718ms)
+✔ URLs outside a sheet are returned unchanged (remote, imported and user thumbnails) (0.800129ms)
+✔ seeded terrain is reproducible and never mutates authored map (19.181541ms)
+✔ sparse patterns serialize, stamp onto active layer and reject out-of-bounds atomically (2.953912ms)
+✔ tilemap painting is sparse, correctly snapped and undo-serializable (3.2337ms)
+✔ physics uses solid painted tiles without one GameObject per tile (1.519133ms)
+✔ non-solid tiles do not block player movement (0.244306ms)
+✔ tilemap rendering paints sparse tiles and optional editor grid (0.510582ms)
+✔ sprite sheet animation advances and clamps in non-loop mode (0.251512ms)
+✔ sprite sheet renders the selected source frame without modifying image (5.042296ms)
+✔ SpriteFrames grid supports ordered cells from multiple rows and retains a static first frame (0.451192ms)
+✔ WB2D rectangle, line and connected fill use sparse serialized cells (1.745528ms)
+✔ named sprite clips retain independent sequences, fps and loop flags (1.066287ms)
+✔ atlas collision flags survive JSON roundtrip and respect layer collision settings (4.849409ms)
+✔ Animator named SpriteFrames clip renders using state time without mutating authored selection (0.328597ms)
+✔ weighted sprite frames persist and manual editor selection never overrides Play (0.394194ms)
+✔ a platform painted cell by cell gets its left edge, middle and right edge by itself (4.526374ms)
+✔ erasing or replacing a cell re-edges its neighbours (1.620112ms)
+✔ painting the terrain over itself changes nothing, and fill treats the terrain as one area (2.727571ms)
+✔ each layout maps the sixteen neighbour masks to tiles that exist in the atlas (0.827829ms)
+✔ a tile belongs to one terrain only, and removing a terrain keeps the painted cells (65.501198ms)
+✔ maps saved before terrains, or with a damaged terrain list, behave as before (1.134841ms)
+✔ terrain cells collide through their tiles, and only the active layer is reconnected (0.642468ms)
+✔ the editor paints terrains through the shared core and ships a sample that exists (1.141238ms)
+✔ road width clips at boundaries and district repeats sparse patterns (1.761499ms)
+✔ 36 atlas profiles contain 1152 unique frames per resolution (4996.056309ms)
+✔ 64 px/m atlas is deterministic; variants have distinct samples (630.538695ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6365.054684

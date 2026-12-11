@@ -290,21 +290,18 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
   }
-  if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');if(method==='Play'){if(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!Number.isFinite(args[1]))throw Error('Animator.Play attend un état et une durée facultative.');if(!playAnimatorState(entity,args[0],args[1]))throw Error('État Animator absent : '+args[0]);return null;}if(method==='CrossFade'){if(args.length<1||args.length>3||typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');if(!crossFadeAnimator(entity,args[0],args[1]??.25,args[2]??0))throw Error('État Animator absent : '+args[0]);return null;}
-   if(method==='PlayInFixedTime'||method==='CrossFadeInFixedTime'){if(typeof args[0]!=='string'||args.slice(1).some(v=>!Number.isFinite(v)))throw Error('Animator.'+method+' attend un état et des secondes.');const ok=method==='PlayInFixedTime'?animatorApi.playAnimator(entity,args[0],{time:args[1]??0,fixed:true}):animatorApi.crossFadeAnimatorUnity(entity,args[0],args[1]??.25,{offset:args[2]??0,fixed:true});if(!ok)throw Error('État Animator absent : '+args[0]);return null;}
-   if(method==='GetLayerWeight')return animatorApi.getAnimatorLayerWeight(entity,args[0]);
-   if(method==='SetLayerWeight'){if(args.length!==2||!animatorApi.setAnimatorLayerWeight(entity,args[0],args[1]))throw Error('Animator.SetLayerWeight attend une couche et un poids.');return null;}
-   if(method==='GetLayerCount')return animatorApi.animatorLayerCount(entity);
-   if(method==='GetNextStateName')return animatorApi.animatorStateInfoUnity(entity,'next').name;
-   if(method==='GetTransitionProgress')return animatorApi.animatorTransitionInfoUnity(entity).normalizedTime;
-   if(method==='Rebind'){animatorApi.rebindAnimator(entity);return null;}
-   if(['GetFloat','GetInteger','GetBool'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const value=getAnimatorParameter(entity,key(args[0]));return method==='GetBool'?value===true:method==='GetInteger'?Math.trunc(Number(value)||0):Number(value)||0;}
+  if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');
+   // One dispatcher for WarScript, JavaScript and C# (animator-api.js): same calls, same meaning, same errors.
+   const shared=animatorApi.callAnimator(entity,method,args);
+   // State and transition information: the same Unity types as in C# (fields read the same way: info.fullPathHash…).
+   if(method==='GetCurrentStateInfo'||method==='GetNextStateInfo')return {$native:'AnimatorStateInfo',...shared};
+   if(method==='GetTransitionInfo')return {$native:'AnimatorTransitionInfo',...shared};
+   if(shared!==animatorApi.ANIMATOR_NOT_HANDLED)return shared;
    if(method==='IsName'){if(args.length!==1||typeof args[0]!=='string')throw Error('Animator.IsName attend un nom d’état.');return animatorIsName(entity,args[0]);}
    if(method==='GetNormalizedTime')return animatorStateInfo(entity)?.normalizedTime??0;
-   if(method==='IsInTransition')return animatorStateInfo(entity)?.inTransition===true;
    if(method==='GetSpeed')return Number(entity.animatorGraph.speed??1);
    if(method==='SetSpeed'){if(args.length!==1||!setAnimatorSpeed(entity,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;}
-   if(['SetTrigger','ResetTrigger'].includes(method)){if(args.length!==1)throw Error(method+' attend un nom de paramètre.');const accepted=(method==='SetTrigger'?setAnimatorTrigger:resetAnimatorTrigger)(entity,key(args[0]));if(!accepted)throw Error('Trigger Animator invalide.');return null;}const valid=method==='SetBool'?typeof args[1]==='boolean':method==='SetInteger'?Number.isInteger(args[1]):method==='SetFloat'&&typeof args[1]==='number'&&Number.isFinite(args[1]);if(args.length!==2||!valid||!setAnimatorParameter(entity,key(args[0]),args[1]))throw Error('Paramètre Animator ou type incompatible.');return null;}
+   throw Error('Paramètre Animator ou type incompatible.');}// unknown method: same message as before
   // Particle System, same calls from WarScript, JavaScript and TypeScript.
   if(name.startsWith('Tags.'))return callTagsScript(entity,ctx,name.slice(5),args,{setActive:setActiveSelf});
   // Colours per material name of this object's 3D model (a faction, a team, a paint job).

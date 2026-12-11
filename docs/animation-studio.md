@@ -63,6 +63,35 @@ Start() {
 
 La condition de transition peut utiliser l’opérateur `trigger`. `Animator.ResetTrigger("attackRequest")` l’annule. `Animator.Play("attack")` force un état par identifiant ; un second argument facultatif règle la durée du forçage. En JS/TS, utilise les mêmes méthodes via `ctx.Animator` dans les callbacks. Les noms et types doivent correspondre aux déclarations du graphe. Cette syntaxe concerne le runtime Web. Le composant Animator C# natif est décrit plus bas.
 
+### API Animator commune : C#, WarScript et JavaScript
+
+Les trois langages de script du runtime Web passent par un seul répartiteur (`js/core/animator-api.js`) : mêmes appels, même sens, mêmes erreurs. En JavaScript, le script isolé lit une vue calculée à chaque image par ce même module, et ses écritures sont exécutées par ce répartiteur. `tests/animator-api-parity.test.mjs` fait tourner le même scénario dans les trois langages et exige des valeurs identiques.
+
+| Appel (WarScript / JS : `Animator.X`, `ctx.Animator.X`) | C# | Rôle |
+|---|---|---|
+| `StringToHash(texte)` | `Animator.StringToHash` | Hash stable d’un nom ou d’un chemin (26 bits, compatible avec toutes les données de script). |
+| `HasState(couche, état)` | idem | L’état existe-t-il ? |
+| `Play(état)`, `Play(état, secondes)` | idem | Forme WarLike : l’état est maintenu le temps indiqué (par défaut, un clip). |
+| `Play(état, couche, tempsNormalisé)` | idem | Forme Unity (3 arguments ou hash). |
+| `PlayInFixedTime(état, couche, secondes)` | idem | Démarre l’état à un temps en secondes. |
+| `CrossFade(état, secondes, décalage)` / `CrossFade(état, secondes, couche, décalage)` | idem | Fondu ; la **durée est en secondes** dans toutes les formes, le décalage est normalisé. |
+| `CrossFadeInFixedTime(état, secondes, couche, décalageSecondes)` | idem | Fondu, tout en secondes. |
+| `GetCurrentStateInfo(couche)`, `GetNextStateInfo(couche)` | `GetCurrentAnimatorStateInfo`, `GetNextAnimatorStateInfo` | Pendant un fondu, « current » est l’état de départ, « next » l’état d’arrivée. Champs : `normalizedTime`, `length`, `loop`, `speed`, `shortNameHash`, `fullPathHash`, `tagHash` ; en C# aussi `IsName`, `IsTag`. |
+| `GetTransitionInfo(couche)` | `GetAnimatorTransitionInfo` | `normalizedTime`, `duration` (secondes), `anyState`, `nameHash`, `fullPathHash`, `userNameHash`. |
+| `IsInTransition(couche)` | idem | Fondu en cours. |
+| `GetLayerCount()`, `GetLayerName(i)`, `GetLayerIndex(nom)`, `GetLayerWeight(i)`, `SetLayerWeight(i, poids)` | `layerCount`, idem | La couche de base pèse toujours 1. |
+| `SetFloat(nom, valeur, amortissement, deltaTime)` | idem | Valeur lissée comme dans Unity ; relue aussitôt par `GetFloat`. |
+| `GetParameterCount()` | `parameterCount` | Nombre de paramètres déclarés. |
+| `Rebind()` | idem | Repart de l’état d’entrée, paramètres par défaut. |
+
+Les états se désignent par identifiant, nom, **chemin complet** ou hash. Avec les sous-machines (AN.02), le chemin suit Unity : `Base Layer.Locomotion.Sol.Course` ; il départage deux états de même nom dans deux sous-machines. Les autres couches portent leur nom (`UpperBody.Viser`) ; tant qu’une couche joue un clip (avant AN.03), elle rapporte ce clip comme état.
+
+`Animator.IsName(nom)` et `Animator.GetNormalizedTime()` gardent leur sens WarLike : l’état dans lequel l’Animator est ou entre.
+
+Signaux : chaque changement d’état émet `animation:<état>:exit` puis `animation:<état>:enter` (une fois chacun), en plus des signaux de sous-machines `animation:machine:<id>:enter/exit`. La sortie est émise au début du fondu.
+
+Écart connu, non modifié : le pont C# natif .NET (`animator-commands`) lit la durée de `CrossFade` en fraction de clip, comme Unity, alors que le runtime Web l’a toujours lue en secondes. `CrossFadeInFixedTime` donne le même résultat partout.
+
 Le fonctionnement s’inspire des [transitions Unity](https://docs.unity3d.com/6000.1/Documentation/Manual/class-Transition.html), avec un modèle WarLike propre. Les fonctions avancées ajoutées ensuite sont décrites ci-dessous ; leur modèle reste distinct de Mecanim.
 
 ## Studio Squelette : poses et courbes

@@ -161,42 +161,19 @@ export const UNITY_STATICS=Object.freeze({
  Object:{props:{},methods:{Instantiate:'*',Destroy:'void',FindObjectOfType:'*',FindObjectsOfType:'*',DontDestroyOnLoad:'void'}}
 });
 /** Static properties a script may assign. */
-const NOT_HANDLED=Symbol('notHandled');
+const NOT_HANDLED=animatorApi.ANIMATOR_NOT_HANDLED;
+/** C# names of the Animator calls that differ from the shared dispatcher's. */
+const ANIMATOR_CS=/** @type {Record<string,string>} */({GetCurrentAnimatorStateInfo:'GetCurrentStateInfo',GetNextAnimatorStateInfo:'GetNextStateInfo',GetAnimatorTransitionInfo:'GetTransitionInfo'});
 /**
- * Unity Animator calls served by animator-api.js: hashes (Animator.StringToHash), Play/CrossFade with Unity's layer
- * and time arguments, the fixed-time variants, next state and transition information, layers and Rebind. Calls
- * written the older WarLike way (Play(state, seconds), CrossFade(state, seconds)) keep going to the legacy bridge.
+ * Animator calls from C#: the shared dispatcher of animator-api.js (the one WarScript and JavaScript use), with its
+ * results wrapped in Unity's types (AnimatorStateInfo, AnimatorTransitionInfo).
  * @param {any} o @param {string} name @param {any[]} args
  */
-function animatorCall(/** @type {any} */env,o,name,args){
- if(!o.animatorGraph)throw Error('Composant Animator absent.');
- const api=animatorApi,hash=typeof args[0]==='number',layerArg=(/** @type {any} */v)=>v===undefined?-1:Math.trunc(Number(v));
- const need=(/** @type {boolean} */ok,/** @type {string} */msg)=>{if(!ok)throw Error(msg)};
- const known=(/** @type {any} */key)=>need(!!api.animatorStateFor(o,key),'État Animator absent : '+key);
- const layer0=(/** @type {any} */v)=>{const l=v===undefined?0:Math.trunc(Number(v));need(l>=0&&l<api.animatorLayerCount(o),'Animator : couche '+v+' absente.');return l};
- switch(name){
-  case 'GetCurrentAnimatorStateInfo':case 'GetNextAnimatorStateInfo':{const l=layer0(args[0]);return {$native:'AnimatorStateInfo',...api.animatorStateInfoUnity(o,name==='GetNextAnimatorStateInfo'?'next':'current',l)}}
-  case 'GetAnimatorTransitionInfo':return {$native:'AnimatorTransitionInfo',...api.animatorTransitionInfoUnity(o,layer0(args[0]))};
-  case 'IsInTransition':return layer0(args[0])===0&&!!o._animatorFrame?.inTransition&&!!o._animatorFrame?.previous;
-  case 'HasState':return api.animatorHasState(o,Number(args[0]),Number(args[1]));
-  case 'GetLayerName':return api.animatorLayerName(o,args[0]);
-  case 'GetLayerIndex':return api.animatorLayerIndex(o,args[0]);
-  case 'GetLayerWeight':return api.getAnimatorLayerWeight(o,args[0]);
-  case 'SetLayerWeight':need(api.setAnimatorLayerWeight(o,args[0],Number(args[1])),'Animator.SetLayerWeight : couche ou poids invalide.');return null;
-  case 'Rebind':api.rebindAnimator(o);return null;
-  case 'PlayInFixedTime':known(args[0]);need(api.playAnimator(o,args[0],{layer:layerArg(args[1]),time:Number(args[2]??0),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null;
-  case 'CrossFadeInFixedTime':known(args[0]);need(api.crossFadeAnimatorUnity(o,args[0],Number(args[1]??.25),{layer:layerArg(args[2]),offset:Number(args[3]??0),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null;
-  case 'Play':if(hash||args.length===3||!env.scripts?.legacy){known(args[0]);need(api.playAnimator(o,args[0],{layer:layerArg(args[1]),time:Number(args[2]??0)}),'Animator : seule la couche de base est prise en charge.');return null}break;
-  // WarLike's CrossFade takes its duration in seconds whatever the arity (the 2- and 3-argument forms always
-  // did); the time offset stays normalized, as in Unity.
-  case 'CrossFade':if(hash||args.length>=4||!env.scripts?.legacy){known(args[0]);const target=api.animatorStateFor(o,args[0]);need(api.crossFadeAnimatorUnity(o,args[0],Number(args[1]??.25),{layer:layerArg(args[2]),offset:Number(args[3]??0)*Math.max(.05,Number(target?.duration??1)||1),fixed:true}),'Animator : seule la couche de base est prise en charge.');return null}break;
-  case 'SetFloat':if(hash||args.length===4||!env.scripts?.legacy){need(Number.isFinite(args[1]),'Animator.SetFloat attend un nombre.');need(api.setAnimatorFloat(o,args[0],args[1],args[2]??null,args[3]??null),'Paramètre Animator ou type incompatible.');return null}break;
-  case 'SetBool':if(hash||!env.scripts?.legacy){need(api.setAnimatorBool(o,args[0],args[1]),'Paramètre Animator ou type incompatible.');return null}break;
-  case 'SetInteger':if(hash||!env.scripts?.legacy){need(api.setAnimatorInteger(o,args[0],args[1]),'Paramètre Animator ou type incompatible.');return null}break;
-  case 'SetTrigger':case 'ResetTrigger':if(hash||!env.scripts?.legacy){need((name==='SetTrigger'?api.setAnimatorTriggerBy:api.resetAnimatorTriggerBy)(o,args[0]),'Trigger Animator invalide.');return null}break;
-  case 'GetFloat':case 'GetBool':case 'GetInteger':if(hash||!env.scripts?.legacy){const v=api.getAnimatorValue(o,args[0]);return name==='GetBool'?v===true:name==='GetInteger'?Math.trunc(Number(v)||0):Number(v)||0}break;
- }
- return NOT_HANDLED;
+function animatorCall(o,name,args){
+ const method=ANIMATOR_CS[name]||name,r=animatorApi.callAnimator(o,method,args);
+ if(method==='GetCurrentStateInfo'||method==='GetNextStateInfo')return {$native:'AnimatorStateInfo',...r};
+ if(method==='GetTransitionInfo')return {$native:'AnimatorTransitionInfo',...r};
+ return r;
 }
 export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
@@ -758,7 +735,7 @@ export function createUnityApi(env){
    if(args.length!==1)throw Error('Une valeur de prise requise.');
    const value=args[0];applyGripCommand(o,name,name==='SetGripOffset'||name==='SetGripRotation'?[value?.x,value?.y,value?.z]:value);return null;
   }
-  if(t==='Animator'){const r=animatorCall(env,o,name,args);if(r!==NOT_HANDLED)return r}
+  if(t==='Animator'){const r=animatorCall(o,name,args);if(r!==NOT_HANDLED)return r}
   if(t==='Animator'||t==='AudioSource'||t==='ParticleSystem'){if(!env.scripts?.legacy)throw Error(t+' indisponible ici.');
    const legacyName=(t==='Animator'?'Animator.':t==='AudioSource'?'Audio.':'Particles.')+(t==='AudioSource'&&name==='Pause'?'Stop':t==='AudioSource'&&name==='UnPause'?'Play':name);
    return env.scripts.legacy(o,legacyName,args)}

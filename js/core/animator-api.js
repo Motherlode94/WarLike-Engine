@@ -4,31 +4,76 @@
 //   GetCurrentAnimatorStateInfo / GetNextAnimatorStateInfo / GetAnimatorTransitionInfo (Unity's meaning:
 //   during a transition « current » is the source state, « next » the destination), layers (count, name,
 //   index, weight), HasState, parameters, Rebind.
+// The same functions serve C# (script-api-unity.js), WarScript and JavaScript (war-script-runtime.js), so the three
+// languages cannot drift apart.
+// Paths follow the sub-machines of AN.02 (machines with parentId, states with machineId):
+//   « Base Layer.Locomotion.Ground.Run ». Every read by layer goes through animatorLayerMachine() — the one place that
+//   AN.03 (a state machine per layer) extends.
 // Generic engine tool: no gameplay here (WL-ENGINE-001).
 import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger} from './animator-graph.js';
+import {machineAncestors} from './animator-advanced.js';
 
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BASE_LAYER='Base Layer';
 
 // ---- Hashes ------------------------------------------------------------------------------------------------------
 const CRC=(()=>{const t=new Int32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c}return t})();
-/** Animator.StringToHash: a stable 32-bit signed hash of the name (CRC-32 of its UTF-8 bytes). @param {string} text */
+/**
+ * Animator.StringToHash: a stable hash of the name — the CRC-32 of its UTF-8 bytes kept to 26 bits (0…67 108 863), so
+ * that it stays under the 1e8 bound of script data and passes everywhere a script number goes (the JavaScript
+ * sandbox, fields, saves). Values differ from Unity's numbers; scripts compare hashes with StringToHash, as in Unity.
+ * @param {string} text
+ */
 export function stringToHash(text){
  let c=-1;for(const byte of new TextEncoder().encode(String(text??'')))c=CRC[(c^byte)&255]^(c>>>8);
- return (c^-1)|0;
+ return ((c^-1)>>>6);
 }
 const hashCache=new Map();
 const hashOf=text=>{let h=hashCache.get(text);if(h===undefined){h=stringToHash(text);if(hashCache.size<4096)hashCache.set(text,h)}return h};
 
-// ---- Names and hashes → states and parameters ----------------------------------------------------------------------
-const states=owner=>Array.isArray(owner?.animatorGraph?.states)?owner.animatorGraph.states:[];
-/** Names a state answers to: its id, its name, and their « Base Layer. » full paths. */
-const stateNames=s=>[...new Set([s.id,s.name].filter(v=>typeof v==='string'&&v))].flatMap(v=>[v,BASE_LAYER+'.'+v]);
-/** The state a name, a full path or a hash designates (Unity accepts all three). @param {any} owner @param {string|number} key */
-export function animatorStateFor(owner,key){
- if(typeof key==='number')return states(owner).find(s=>stateNames(s).some(name=>hashOf(name)===(key|0)))||null;
- const name=String(key??'');const short=name.startsWith(BASE_LAYER+'.')?name.slice(BASE_LAYER.length+1):name;
- return states(owner).find(s=>s.id===short||s.name===short)||null;
+// ---- Layers and their state machines ---------------------------------------------------------------------------
+const layers=owner=>Array.isArray(owner?.animatorGraph?.layers)?owner.animatorGraph.layers:[];
+const layerLabel=(l,i)=>String(l?.name||('Layer '+i));
+/**
+ * The state machine of a layer and its live frame. Layer 0 is the graph itself. Today the other layers play a clip
+ * (no machine: graph null). AN.03 gives a layer its own machine: a layer carrying `states` (or `stateMachine.states`)
+ * is read like the base layer, with its frame in owner._animatorFrame.layers[i-1].frame (same shape as the base frame).
+ * @param {any} owner @param {number} index
+ * @returns {{index:number,name:string,graph:any,frame:any,layer:any}|null}
+ */
+export function animatorLayerMachine(owner,index){
+ const g=owner?.animatorGraph;if(!g)return null;const i=Math.trunc(n(index,-1));
+ if(i===0||i===-1)return {index:0,name:BASE_LAYER,graph:g,frame:owner._animatorFrame||null,layer:null};
+ const l=layers(owner)[i-1];if(!l)return null;
+ const own=Array.isArray(l.states)?l:Array.isArray(l.stateMachine?.states)?l.stateMachine:null;
+ return {index:i,name:layerLabel(l,i),graph:own,frame:own?owner._animatorFrame?.layers?.[i-1]?.frame??null:null,layer:l};
+}
+
+// ---- States: names, hierarchical paths and hashes ------------------------------------------------------------------
+const statesOf=g=>Array.isArray(g?.states)?g.states:[];
+const states=owner=>statesOf(owner?.animatorGraph);
+const machineLabel=(g,id)=>String((Array.isArray(g?.machines)?g.machines:[]).find(m=>m?.id===id)?.name||id);
+const nameOf=s=>String(s?.name||s?.id||'');
+/** Unity's full path of a state: layer, enclosing sub-machines (outermost first), state. @param {any} g @param {any} state */
+export function animatorStatePath(g,state,layerName=BASE_LAYER){
+ const chain=machineAncestors(g,state.id).reverse();
+ return [layerName,...chain.map(id=>machineLabel(g,id)),nameOf(state)].join('.');
+}
+/** Everything a state answers to: id, name, full path by names and by ids. */
+function stateKeys(g,state,layerName){
+ const chain=machineAncestors(g,state.id).reverse();
+ return [...new Set([state.id,nameOf(state),animatorStatePath(g,state,layerName),[layerName,...chain,state.id].join('.')].filter(Boolean))];
+}
+/**
+ * The state a name, an id, a full path or a hash designates, in a layer's machine (Unity accepts names, paths and
+ * hashes; a path tells apart two states of the same name in different sub-machines).
+ * @param {any} owner @param {string|number} key
+ */
+export function animatorStateFor(owner,key,layer=0){
+ const m=animatorLayerMachine(owner,layer);if(!m?.graph)return null;const list=statesOf(m.graph);
+ if(typeof key==='number')return list.find(s=>stateKeys(m.graph,s,m.name).some(k=>hashOf(k)===(key|0)))||null;
+ const wanted=String(key??'');if(!wanted)return null;
+ return list.find(s=>s.id===wanted)||list.find(s=>stateKeys(m.graph,s,m.name).includes(wanted))||null;
 }
 /** The parameter a name or a hash designates (declared, or already set). @param {any} owner @param {string|number} key */
 export function animatorParameterName(owner,key){
@@ -37,7 +82,7 @@ export function animatorParameterName(owner,key){
  return names.find(name=>typeof name==='string'&&hashOf(name)===(key|0))??'';
 }
 /** Animator.HasState(layer, stateID). @param {any} owner @param {number} layer @param {number} hash */
-export const animatorHasState=(owner,layer,hash)=>n(layer)===0&&!!animatorStateFor(owner,hash|0);
+export const animatorHasState=(owner,layer,hash)=>!!animatorStateFor(owner,Number(hash)|0,layer);
 export const animatorParameterCount=owner=>(owner?.animatorGraph?.parameters||[]).length;
 
 // ---- Parameters --------------------------------------------------------------------------------------------------
@@ -69,7 +114,7 @@ const lengthOf=s=>Math.max(.05,n(s?.duration,1));
  * at that time (normalized, or seconds for the fixed-time variant). Layer 0 or -1 (the state machine).
  */
 export function playAnimator(owner,key,{layer=-1,time=0,fixed=false}={}){
- if(![0,-1].includes(Math.trunc(n(layer,-1))))return false;
+ if(![0,-1].includes(Math.trunc(n(layer,-1))))return false;// other layers get their machines with AN.03
  const state=animatorStateFor(owner,key);if(!state)return false;
  const offset=fixed?n(time)/lengthOf(state):n(time);
  return playAnimatorState(owner,state.id,null,{fade:0,offset:clamp(offset-Math.floor(offset)*(state.loop===false?0:1),0,1)});
@@ -88,45 +133,49 @@ export function crossFadeAnimatorUnity(owner,key,duration,{layer=-1,offset=0,fix
 }
 
 // ---- State and transition information (Unity semantics) ----------------------------------------------------------
-const EMPTY_STATE={stateId:'',name:'',tag:'',normalizedTime:0,length:0,loop:false,speed:0,speedMultiplier:1,shortNameHash:0,fullPathHash:0,nameHash:0,tagHash:0};
-function stateInfo(state,time,speed){
+const EMPTY_STATE={stateId:'',name:'',fullPath:'',tag:'',normalizedTime:0,length:0,loop:false,speed:0,speedMultiplier:1,shortNameHash:0,fullPathHash:0,nameHash:0,tagHash:0};
+function stateInfo(g,state,time,speed,layerName){
  if(!state)return {...EMPTY_STATE};
- const length=lengthOf(state),name=String(state.name||state.id),tag=typeof state.tag==='string'?state.tag:'';
- return {stateId:state.id,name,tag,normalizedTime:length?time/length:0,length,loop:state.loop!==false,speed:n(state.speed,1),speedMultiplier:n(speed,1),
-  shortNameHash:hashOf(name),fullPathHash:hashOf(BASE_LAYER+'.'+name),nameHash:hashOf(BASE_LAYER+'.'+name),tagHash:tag?hashOf(tag):0};
+ const length=lengthOf(state),name=nameOf(state),fullPath=animatorStatePath(g,state,layerName),tag=typeof state.tag==='string'?state.tag:'';
+ return {stateId:state.id,name,fullPath,tag,normalizedTime:length?time/length:0,length,loop:state.loop!==false,speed:n(state.speed,1),speedMultiplier:n(speed,1),
+  shortNameHash:hashOf(name),fullPathHash:hashOf(fullPath),nameHash:hashOf(fullPath),tagHash:tag?hashOf(tag):0};
 }
 const inTransition=frame=>!!frame?.inTransition&&!!frame.previous;
 /**
- * GetCurrentAnimatorStateInfo / GetNextAnimatorStateInfo for layer 0: during a transition the current state is the
- * source and the next state the destination; outside a transition « next » is empty (all zero), as in Unity.
+ * GetCurrentAnimatorStateInfo / GetNextAnimatorStateInfo: during a transition the current state is the source and
+ * the next state the destination; outside a transition « next » is empty (all zero), as in Unity.
+ * A layer without a state machine (before AN.03) reports its clip as its state.
  * @param {any} owner @param {'current'|'next'} which
  */
 export function animatorStateInfoUnity(owner,which='current',layer=0){
- const frame=owner?._animatorFrame;if(!frame)return {...EMPTY_STATE};
- if(n(layer)>0){const l=frame.layers?.[n(layer)-1];if(!l||which==='next')return {...EMPTY_STATE};return {...EMPTY_STATE,stateId:String(l.clip||''),name:String(l.clip||''),normalizedTime:n(frame.layerTime),length:1,loop:true,speed:n(l.speed,1),shortNameHash:hashOf(String(l.clip||'')),fullPathHash:hashOf(String(l.name||'Layer '+layer)+'.'+String(l.clip||'')),nameHash:hashOf(String(l.name||'Layer '+layer)+'.'+String(l.clip||''))}}
- const destination=states(owner).find(s=>s.id===frame.stateId)||null;
- if(inTransition(frame)){
-  if(which==='next')return stateInfo(destination,n(frame.stateTime),frame.speed);
-  return stateInfo(frame.previous.state,n(frame.previous.time),frame.speed);
+ const m=animatorLayerMachine(owner,layer);if(!m)return {...EMPTY_STATE};
+ if(!m.graph){
+  const clip=String(m.layer?.clip||'');if(which==='next'||!clip||!owner._animatorFrame)return {...EMPTY_STATE};
+  const path=m.name+'.'+clip;
+  return {...EMPTY_STATE,stateId:clip,name:clip,fullPath:path,normalizedTime:n(owner._animatorFrame.layerTime),length:1,loop:true,speed:n(m.layer.speed,1),shortNameHash:hashOf(clip),fullPathHash:hashOf(path),nameHash:hashOf(path)};
  }
- return which==='next'?{...EMPTY_STATE}:stateInfo(destination,n(frame.stateTime),frame.speed);
+ const frame=m.frame;if(!frame)return {...EMPTY_STATE};
+ const destination=statesOf(m.graph).find(s=>s.id===frame.stateId)||null;
+ if(inTransition(frame))return which==='next'?stateInfo(m.graph,destination,n(frame.stateTime),frame.speed,m.name):stateInfo(m.graph,frame.previous.state,n(frame.previous.time),frame.speed,m.name);
+ return which==='next'?{...EMPTY_STATE}:stateInfo(m.graph,destination,n(frame.stateTime),frame.speed,m.name);
 }
 /** AnimatorStateInfo.IsName: the state's name, id or full path. */
-export const stateInfoIsName=(info,name)=>!!info?.stateId&&[info.stateId,info.name,BASE_LAYER+'.'+info.name,BASE_LAYER+'.'+info.stateId].includes(String(name));
+export const stateInfoIsName=(info,name)=>!!info?.stateId&&[info.stateId,info.name,info.fullPath].includes(String(name));
 export const stateInfoIsTag=(info,tag)=>!!info?.tag&&info.tag===String(tag);
-/** GetAnimatorTransitionInfo(0): progress of the running transition, or an empty one. */
+const EMPTY_TRANSITION={normalizedTime:0,duration:0,nameHash:0,fullPathHash:0,userNameHash:0,anyState:false,durationUnit:'Fixed'};
+/** GetAnimatorTransitionInfo(layer): progress, duration and origin of the running transition, or an empty one. */
 export function animatorTransitionInfoUnity(owner,layer=0){
- const frame=owner?._animatorFrame;
- if(n(layer)!==0||!inTransition(frame))return {normalizedTime:0,duration:0,nameHash:0,fullPathHash:0,userNameHash:0,anyState:false,durationUnit:'Fixed'};
- const graph=owner.animatorGraph,from=String(frame.previous.state?.name||frame.previous.state?.id||''),to=String(frame.name||frame.stateId||''),t=frame.transitionIndex>=0?graph?.transitions?.[frame.transitionIndex]:null;
- return {normalizedTime:clamp(n(frame.blend),0,1),duration:n(frame.transitionDuration),nameHash:hashOf(from+' -> '+to),fullPathHash:hashOf(BASE_LAYER+'.'+from+' -> '+BASE_LAYER+'.'+to),userNameHash:t?.name?hashOf(String(t.name)):0,anyState:t?.from==='*',durationUnit:'Fixed'};
+ const m=animatorLayerMachine(owner,layer),frame=m?.frame;
+ if(!m?.graph||!inTransition(frame))return {...EMPTY_TRANSITION};
+ const from=frame.previous.state,to=statesOf(m.graph).find(s=>s.id===frame.stateId),t=frame.transitionIndex>=0?m.graph.transitions?.[frame.transitionIndex]:null;
+ return {normalizedTime:clamp(n(frame.blend),0,1),duration:n(frame.transitionDuration),nameHash:hashOf(nameOf(from)+' -> '+nameOf(to)),
+  fullPathHash:hashOf(animatorStatePath(m.graph,from,m.name)+' -> '+(to?animatorStatePath(m.graph,to,m.name):'')),userNameHash:t?.name?hashOf(String(t.name)):0,anyState:t?.from==='*',durationUnit:'Fixed'};
 }
 
 // ---- Layers ------------------------------------------------------------------------------------------------------
-const layers=owner=>Array.isArray(owner?.animatorGraph?.layers)?owner.animatorGraph.layers:[];
 export const animatorLayerCount=owner=>owner?.animatorGraph?1+layers(owner).length:0;
-export const animatorLayerName=(owner,index)=>{const i=Math.trunc(n(index,-1));if(i===0)return BASE_LAYER;const l=layers(owner)[i-1];return l?String(l.name||('Layer '+i)):''};
-export const animatorLayerIndex=(owner,name)=>{const wanted=String(name);if(wanted===BASE_LAYER)return 0;const i=layers(owner).findIndex((l,k)=>String(l?.name||('Layer '+(k+1)))===wanted);return i<0?-1:i+1};
+export const animatorLayerName=(owner,index)=>{const i=Math.trunc(n(index,-1));if(i===0)return BASE_LAYER;const l=layers(owner)[i-1];return l?layerLabel(l,i):''};
+export const animatorLayerIndex=(owner,name)=>{const wanted=String(name);if(wanted===BASE_LAYER)return 0;const i=layers(owner).findIndex((l,k)=>layerLabel(l,k+1)===wanted);return i<0?-1:i+1};
 /** The base layer always weighs 1 (Unity). */
 export const getAnimatorLayerWeight=(owner,index)=>{const i=Math.trunc(n(index,-1));if(i===0)return 1;const l=layers(owner)[i-1];return l?n(l.weight,1):0};
 export function setAnimatorLayerWeight(owner,index,weight){
@@ -141,19 +190,114 @@ export function rebindAnimator(owner){
  delete owner.animatorParameters;delete owner._animatorDamp;delete owner._animatorForced;delete owner._animatorFrame;return true;
 }
 
-// ---- State callbacks (StateMachineBehaviour OnStateEnter / OnStateExit) ------------------------------------------
-const lastStates=new WeakMap();
-/**
- * After a step: the state the Animator left and the one it entered, if it changed (or entered its first state).
- * The runtime turns them into signals « animator:exit:<state> » and « animator:enter:<state> » that Blueprints,
- * sequences and scripts can listen to, like Unity's StateMachineBehaviour callbacks.
- * @param {any} owner @returns {{entered:string,exited:string}|null}
- */
-export function animatorStateChange(owner){
- const id=owner?._animatorFrame?.stateId;if(!id)return null;
- const before=lastStates.get(owner);if(before?.id===id&&before.graph===owner.animatorGraph)return null;
- lastStates.set(owner,{id,graph:owner.animatorGraph});
- const name=s=>String(states(owner).find(x=>x.id===s)?.name||s||'');
- return {entered:name(id),exited:before&&before.graph===owner.animatorGraph?name(before.id):''};
+
+// ---- One dispatcher for C#, WarScript and JavaScript ---------------------------------------------------------------
+/** Returned by callAnimator for a method it does not serve (the caller goes on with its own). */
+export const ANIMATOR_NOT_HANDLED=Symbol('animatorNotHandled');
+const FORBIDDEN=['constructor','prototype','__proto__'];
+/** A state: a name, an id, a full path (up to 200 characters) or a hash. */
+const stateKeyOk=v=>typeof v==='number'?Number.isFinite(v):typeof v==='string'&&!!v&&v.length<=200&&!FORBIDDEN.includes(v);
+/** A parameter: a name (as before: 80 characters, no reserved word) or a hash. */
+function parameterKey(owner,v){
+ if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Nom de variable ou de signal invalide.');const name=animatorParameterName(owner,v);if(!name)throw Error('Paramètre Animator absent pour ce hash.');return name}
+ if(typeof v!=='string'||!v||v.length>80||FORBIDDEN.includes(v))throw Error('Nom de variable ou de signal invalide.');return v;
 }
-export const resetAnimatorStateChanges=owner=>{lastStates.delete(owner)};
+const layerArg=v=>v===undefined?-1:Math.trunc(Number(v));
+const finite=(...values)=>values.every(v=>v===undefined||Number.isFinite(v));
+function layerOf(owner,v,method){
+ const l=v===undefined?0:Math.trunc(Number(v));
+ if(!Number.isFinite(l)||l<0||l>=animatorLayerCount(owner))throw Error('Animator.'+method+' : couche '+v+' absente.');return l;
+}
+const stateMissing=key=>Error('État Animator absent : '+key);
+/**
+ * Every Animator call of the three scripting languages, with one meaning:
+ *  - Play(state) / Play(state, seconds held) — WarLike; Play(state, layer, normalizedTime) — Unity (3 arguments, or a hash).
+ *  - CrossFade(state, seconds, normalizedOffset) — WarLike; CrossFade(state, seconds, layer, normalizedOffset) (4 arguments,
+ *    or a hash). The duration is in seconds in every form (the 4-argument form included).
+ *  - PlayInFixedTime(state, layer, seconds) and CrossFadeInFixedTime(state, seconds, layer, secondsOffset) — Unity.
+ *  - StringToHash, HasState(layer, state), Set/Get parameters by name or hash (SetFloat with dampTime and deltaTime),
+ *    GetCurrentStateInfo / GetNextStateInfo / GetTransitionInfo (layer), IsInTransition(layer), GetNormalizedTime(layer),
+ *    GetLayerCount / GetLayerName / GetLayerIndex / GetLayerWeight / SetLayerWeight, GetParameterCount, Rebind.
+ * States are named by id, name, full path (« Base Layer.Machine.State ») or hash. Errors are thrown with a message.
+ * @param {any} owner @param {string} method @param {any[]} args
+ */
+export function callAnimator(owner,method,args=[]){
+ if(!owner?.animatorGraph)throw Error('Composant Animator absent.');
+ switch(method){
+  case 'StringToHash':return stringToHash(String(args[0]??''));
+  case 'Play':{
+   const unity=args.length===3||typeof args[0]==='number';
+   if(args.length<1||args.length>3||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error(unity?'Animator.Play attend un état, une couche et un temps normalisé.':'Animator.Play attend un état et une durée facultative.');
+   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
+   if(unity){if(!playAnimator(owner,state.id,{layer:layerArg(args[1]),time:args[2]??0}))throw Error('Animator.Play : seule la couche de base a une machine à états.');return null}
+   if(!playAnimatorState(owner,state.id,args[1]))throw stateMissing(args[0]);return null;
+  }
+  case 'CrossFade':{
+   const unity=args.length===4||typeof args[0]==='number';
+   if(args.length<1||args.length>4||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error('Animator.CrossFade attend un état, une durée et un décalage facultatifs.');
+   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
+   const layer=unity?layerArg(args[2]):-1,offset=unity?args[3]??0:args[2]??0;
+   if(!crossFadeAnimatorUnity(owner,state.id,args[1]??.25,{layer,offset:n(offset)*lengthOf(state),fixed:true}))throw Error('Animator.CrossFade : seule la couche de base a une machine à états.');return null;
+  }
+  case 'PlayInFixedTime':case 'CrossFadeInFixedTime':{
+   if(args.length<1||args.length>4||!stateKeyOk(args[0])||!finite(...args.slice(1)))throw Error('Animator.'+method+' attend un état, puis '+(method==='PlayInFixedTime'?'une couche et des secondes.':'des secondes, une couche et un décalage en secondes.'));
+   const state=animatorStateFor(owner,args[0]);if(!state)throw stateMissing(args[0]);
+   const ok=method==='PlayInFixedTime'?playAnimator(owner,state.id,{layer:layerArg(args[1]),time:args[2]??0,fixed:true}):crossFadeAnimatorUnity(owner,state.id,args[1]??.25,{layer:layerArg(args[2]),offset:args[3]??0,fixed:true});
+   if(!ok)throw Error('Animator.'+method+' : seule la couche de base a une machine à états.');return null;
+  }
+  case 'HasState':return animatorHasState(owner,args[0],args[1]);
+  case 'SetFloat':case 'SetInteger':case 'SetBool':{
+   const valid=method==='SetBool'?typeof args[1]==='boolean':method==='SetInteger'?Number.isInteger(args[1]):typeof args[1]==='number'&&Number.isFinite(args[1]);
+   const damped=method==='SetFloat'&&args.length===4;
+   if(!(args.length===2||damped)||!valid||damped&&!finite(args[2],args[3]))throw Error('Paramètre Animator ou type incompatible.');
+   const name=parameterKey(owner,args[0]);
+   const ok=damped?setAnimatorFloat(owner,name,args[1],args[2],args[3]):setAnimatorParameter(owner,name,args[1]);
+   if(!ok)throw Error('Paramètre Animator ou type incompatible.');return null;
+  }
+  case 'SetTrigger':case 'ResetTrigger':{
+   if(args.length!==1)throw Error(method+' attend un nom de paramètre.');
+   if(!(method==='SetTrigger'?setAnimatorTrigger:resetAnimatorTrigger)(owner,parameterKey(owner,args[0])))throw Error('Trigger Animator invalide.');return null;
+  }
+  case 'GetFloat':case 'GetInteger':case 'GetBool':{
+   if(args.length!==1)throw Error(method+' attend un nom de paramètre.');
+   const value=getAnimatorValue(owner,parameterKey(owner,args[0]));
+   return method==='GetBool'?value===true:method==='GetInteger'?Math.trunc(Number(value)||0):Number(value)||0;
+  }
+  case 'GetParameterCount':return animatorParameterCount(owner);
+  case 'GetCurrentStateInfo':return animatorStateInfoUnity(owner,'current',layerOf(owner,args[0],method));
+  case 'GetNextStateInfo':return animatorStateInfoUnity(owner,'next',layerOf(owner,args[0],method));
+  case 'GetTransitionInfo':return animatorTransitionInfoUnity(owner,layerOf(owner,args[0],method));
+  case 'IsInTransition':{const m=animatorLayerMachine(owner,layerOf(owner,args[0],method));return !!m?.graph&&inTransition(m.frame)}
+  case 'GetLayerCount':return animatorLayerCount(owner);
+  case 'GetLayerName':return animatorLayerName(owner,args[0]);
+  case 'GetLayerIndex':return animatorLayerIndex(owner,args[0]);
+  case 'GetLayerWeight':return getAnimatorLayerWeight(owner,args[0]);
+  case 'SetLayerWeight':if(args.length!==2||!setAnimatorLayerWeight(owner,args[0],args[1]))throw Error('Animator.SetLayerWeight attend une couche et un poids entre 0 et 1.');return null;
+  case 'Rebind':rebindAnimator(owner);return null;
+ }
+ return ANIMATOR_NOT_HANDLED;
+}
+
+// ---- Read-only view for isolated JavaScript (the Worker cannot call the engine) ------------------------------------
+/**
+ * What the reads of a JavaScript Animator need, computed here each frame by the same functions as C# and WarScript:
+ * the Worker answers GetCurrentStateInfo, HasState, GetFloat… from it, without a logic of its own.
+ * @param {any} owner
+ */
+export function animatorScriptView(owner){
+ const g=owner?.animatorGraph;if(!g)return null;
+ const frame=owner._animatorFrame,count=animatorLayerCount(owner),params={};
+ for(const p of Array.isArray(g.parameters)?g.parameters:[])if(typeof p?.name==='string')params[p.name]=getAnimatorValue(owner,p.name);
+ for(const [k,v] of Object.entries(owner.animatorParameters||{}))params[k]=v;
+ const parameterHashes={};for(const name of Object.keys(params))parameterHashes[String(hashOf(name))]=name;
+ const layerViews=[];
+ for(let i=0;i<count;i++){
+  const m=animatorLayerMachine(owner,i);
+  const stateHashes=m?.graph?statesOf(m.graph).flatMap(s=>stateKeys(m.graph,s,m.name).map(hashOf)):[];
+  layerViews.push({name:animatorLayerName(owner,i),weight:getAnimatorLayerWeight(owner,i),current:animatorStateInfoUnity(owner,'current',i),next:animatorStateInfoUnity(owner,'next',i),
+   transition:animatorTransitionInfoUnity(owner,i),inTransition:!!m?.graph&&inTransition(m.frame),stateHashes:[...new Set(stateHashes)].slice(0,512)});
+ }
+ return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
+  // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
+  stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
+}

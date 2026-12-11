@@ -15,7 +15,7 @@ const run=(o,frames,dt=.05)=>{for(let i=0;i<frames;i++)stepAnimator(o,dt,{mode:'
 test('StringToHash is stable, signed 32-bit, and states answer to name, full path and hash',()=>{
  assert.equal(api.stringToHash('Idle'),api.stringToHash('Idle'));
  assert.notEqual(api.stringToHash('Idle'),api.stringToHash('Run'));
- assert.equal(api.stringToHash('Idle')|0,api.stringToHash('Idle'));
+ const h=api.stringToHash('Idle');assert.ok(Number.isInteger(h)&&h>=0&&h<1e8,'fits the script data bound: '+h);
  const o=actor();resetAnimators();
  assert.equal(api.animatorStateFor(o,'Base Layer.Run').id,'run');
  assert.equal(api.animatorStateFor(o,api.stringToHash('Run')).id,'run');
@@ -86,12 +86,15 @@ test('Rebind restarts the state machine from its entry state with default parame
  assert.equal(o._animatorFrame.stateId,'idle');assert.equal(api.getAnimatorValue(o,'speed'),0);
 });
 
-test('state changes become animator:enter / animator:exit signals (StateMachineBehaviour)',()=>{
+test('a state change sends one exit and one enter signal, in the engine naming (no duplicates)',()=>{
  resetAnimators();const o=actor(),events=[];
- const step=()=>stepEntityAnimations([o],.05,{onEvent:e=>{if(String(e.value).startsWith('animator:'))events.push(e.value)}});
- step();step();assert.deepEqual(events,['animator:enter:Idle']);
- api.playAnimator(o,'Attack');step();
- assert.deepEqual(events,['animator:enter:Idle','animator:exit:Idle','animator:enter:Attack']);
+ const step=()=>stepEntityAnimations([o],.05,{onEvent:e=>{if(e.type==='signal'&&/^animation:[^:]+:(enter|exit)$/.test(e.value))events.push(e.value)}});
+ step();step();events.length=0;// the first state's own enter belongs to the graph start (AN.02)
+ api.playAnimator(o,'Attack');step();step();
+ assert.deepEqual(events,['animation:idle:exit','animation:attack:enter']);
+ for(let i=0;i<20;i++)step();events.length=0;
+ api.playAnimator(o,'Run');for(let i=0;i<10;i++)step();
+ assert.deepEqual(events,['animation:attack:exit','animation:run:enter'],'one exit and one enter per change');
 });
 
 test('transition info reports the real duration, AnyState and the transition name',()=>{
@@ -103,4 +106,39 @@ test('transition info reports the real duration, AnyState and the transition nam
  run(o,20);assert.equal(api.animatorTransitionInfoUnity(o).duration,0,'no transition: empty info');
  resetAnimators();const w=actor();run(w,2);api.setAnimatorFloat(w,'speed',1);run(w,2);
  const walk=api.animatorTransitionInfoUnity(w);assert.equal(walk.duration,.2);assert.equal(walk.anyState,false);
+});
+
+test('sub-machines (AN.02): full paths, path hashes and two states with the same name',()=>{
+ resetAnimators();
+ const o={id:9,x:0,y:0,elevation3d:0,animatorGraph:{enabled:true,entry:'@locomotion',parameters:[{name:'speed',type:'float',default:0}],
+  machines:[{id:'locomotion',name:'Locomotion',entry:'@ground'},{id:'ground',name:'Ground',parentId:'locomotion',entry:'idle'},{id:'air',name:'Air',parentId:'locomotion',entry:'fall'}],
+  states:[{id:'idle',name:'Idle',clip:'idle',duration:1,machineId:'ground'},{id:'run',name:'Run',clip:'run',duration:1,machineId:'ground'},
+   {id:'fall',name:'Fall',clip:'fall',duration:1,machineId:'air'},{id:'airRun',name:'Run',clip:'airrun',duration:1,machineId:'air'}],transitions:[]}};
+ run(o,1);
+ assert.equal(api.animatorStatePath(o.animatorGraph,o.animatorGraph.states[1]),'Base Layer.Locomotion.Ground.Run');
+ assert.equal(api.animatorStateFor(o,'Base Layer.Locomotion.Air.Run').id,'airRun','the path picks the right « Run »');
+ assert.equal(api.animatorStateFor(o,api.stringToHash('Base Layer.Locomotion.Ground.Run')).id,'run');
+ assert.equal(api.animatorStateFor(o,'Base Layer.locomotion.air.airRun').id,'airRun','paths by ids work too');
+ assert.ok(api.animatorHasState(o,0,api.stringToHash('Base Layer.Locomotion.Air.Fall')));
+ const info=api.animatorStateInfoUnity(o);
+ assert.equal(info.fullPath,'Base Layer.Locomotion.Ground.Idle');
+ assert.equal(info.fullPathHash,api.stringToHash('Base Layer.Locomotion.Ground.Idle'));
+ assert.ok(api.stateInfoIsName(info,'Base Layer.Locomotion.Ground.Idle')&&api.stateInfoIsName(info,'Idle'));
+ assert.ok(!api.stateInfoIsName(info,'Base Layer.Idle'),'a nested state is not at the root');
+ assert.ok(api.playAnimator(o,'Base Layer.Locomotion.Air.Run'));run(o,1,.001);
+ assert.equal(o._animatorFrame.stateId,'airRun');
+});
+
+test('layers before AN.03 report their clip; a layer carrying its own machine is read like the base layer',()=>{
+ resetAnimators();const o=actor();run(o,2);
+ const clipLayer=api.animatorStateInfoUnity(o,'current',1);
+ assert.equal(clipLayer.name,'wave');assert.equal(clipLayer.fullPath,'UpperBody.wave');
+ assert.equal(api.animatorLayerMachine(o,1).graph,null,'no machine on this layer yet');
+ // Shape AN.03 will produce: a machine on the layer and its frame next to the layer's sample.
+ o.animatorGraph.layers[0]={name:'UpperBody',weight:1,states:[{id:'aim',name:'Aim',clip:'aim',duration:1}],transitions:[]};
+ o._animatorFrame.layers=[{frame:{stateId:'aim',stateTime:.5,speed:1,inTransition:false,previous:null}}];
+ const layered=api.animatorStateInfoUnity(o,'current',1);
+ assert.equal(layered.fullPath,'UpperBody.Aim');assert.equal(layered.normalizedTime,.5);
+ assert.equal(api.animatorStateFor(o,'UpperBody.Aim',1).id,'aim');
+ assert.ok(api.animatorHasState(o,1,api.stringToHash('UpperBody.Aim')));
 });

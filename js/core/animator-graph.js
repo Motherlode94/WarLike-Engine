@@ -106,6 +106,8 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   track.previous={state:current,time:track.time,parameters:track.parameters||p,composite,footIK:track.footIK||0};track.id=next;current=graph.states.find(s=>s.id===next);
   track.time=forcing?(forced.offset||0)*durationOf(current):clamp(n(transition?.offset),0,1)*durationOf(current);track.blend=0;track.duration=clamp(n(forcing?forced.fade??transition?.blend:transition?.blend,.18),0,3)*(!forcing&&transition?.fixedDuration===false?durationOf(track.previous.state):1);track.serial++;
   if(forcing)forced.restart=false;else for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
+  // State exit, in the same naming as the state and machine signals: the state left, then the state entered.
+  onEvent({type:'signal',value:'animation:'+track.previous.state.id+':exit'},owner);
   onEvent({type:'signal',value:'animation:'+next+':enter'},owner);
  }
  track.elapsed+=tick;const before=track.time;track.time+=frame*rate(current);track.blend=track.duration?Math.min(1,track.blend+tick/track.duration):1;const duration=durationOf(current);

@@ -165,3 +165,43 @@ test('clips of a blend state, parameters and speed: same values in C#, WarScript
   assert.deepEqual(js,cs,'JavaScript (isolated Worker) = C#');
  }finally{currentGraph=graph;currentKeys=KEYS}
 });
+
+// Execution control — same values in the three languages (JavaScript's Update is a command run before the next frame).
+const CONTROL_KEYS=['um','keep','nt','en'];
+const CONTROL_CS=`using UnityEngine;
+public class Probe : MonoBehaviour {
+ public int f; public int um; public int keep; public float nt; public int en;
+ void Update(){
+  Animator a = GetComponent<Animator>();
+  if(f == 0){ a.updateMode = AnimatorUpdateMode.UnscaledTime; a.keepAnimatorStateOnDisable = false; a.Update(0.25f); }
+  if(f == 1){ um = a.updateMode == AnimatorUpdateMode.UnscaledTime ? 1 : 0; keep = a.keepAnimatorStateOnDisable ? 1 : 0;
+   nt = a.GetCurrentAnimatorStateInfo(0).normalizedTime; en = a.enabled ? 1 : 0; }
+  f = f + 1;
+ }
+}`;
+const CONTROL_WS=`public int f;
+Update() {
+ if(f == 0){ Animator.SetUpdateMode("UnscaledTime"); Animator.SetKeepStateOnDisable(false); Animator.Update(0.25); }
+ if(f == 1){
+  if(Animator.GetUpdateMode() == "UnscaledTime"){ Set("um", 1); } else { Set("um", 0); }
+  if(Animator.GetKeepStateOnDisable()){ Set("keep", 1); } else { Set("keep", 0); }
+  Set("nt", Animator.GetCurrentStateInfo(0).normalizedTime);
+  if(Animator.GetEnabled()){ Set("en", 1); } else { Set("en", 0); }
+ }
+ f = f + 1;
+}`;
+const CONTROL_JS=`let f=0;
+export function Update(ctx){const A=ctx.Animator;
+ if(f===0){A.SetUpdateMode("UnscaledTime");A.SetKeepStateOnDisable(false);A.Update(0.25)}
+ if(f===1){ctx.Set("um",A.GetUpdateMode()==="UnscaledTime"?1:0);ctx.Set("keep",A.GetKeepStateOnDisable()?1:0);ctx.Set("nt",A.GetCurrentStateInfo(0).normalizedTime);ctx.Set("en",A.GetEnabled()?1:0)}
+ f++}`;
+
+test('execution control (updateMode, keepAnimatorStateOnDisable, Update, enabled): same values in the three languages',async()=>{
+ currentKeys=CONTROL_KEYS;
+ try{
+  const cs=runWarScript(CONTROL_CS,true),ws=runWarScript(CONTROL_WS,false),js=await runJavaScript(CONTROL_JS);
+  assert.equal(cs.um,1);assert.equal(cs.keep,0);assert.equal(cs.en,1);assert.ok(Math.abs(cs.nt-.225)<1e-9,'0.1 + 0.25 + 0.1 s of a 2 s clip: '+cs.nt);
+  assert.deepEqual(ws,cs,'WarScript = C#');
+  assert.deepEqual(js,cs,'JavaScript (isolated Worker) = C#');
+ }finally{currentKeys=KEYS}
+});

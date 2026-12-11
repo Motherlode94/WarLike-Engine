@@ -73,6 +73,11 @@ export function scriptWorkerMain(){
     GetLayerWeight:i=>{const i0=Math.trunc(Number(i));return i0===0?1:view().layers[i0]?.weight??0},
     SetLayerWeight:(i,w)=>{const L=view().layers[Math.trunc(Number(i))];if(L&&Math.trunc(Number(i))>0&&Number.isFinite(w))L.weight=Math.max(0,Math.min(1,w));return send('SetLayerWeight',[i,w])},
     GetSpeed:()=>view().speed,
+    GetEnabled:()=>view().enabled,SetEnabled:value=>{if(typeof value==='boolean')view().enabled=value;return send('SetEnabled',[value])},
+    GetApplyRootMotion:()=>view().applyRootMotion,SetApplyRootMotion:value=>send('SetApplyRootMotion',[value]),
+    GetUpdateMode:()=>view().updateMode,SetUpdateMode:value=>{if(value==='Normal'||value==='UnscaledTime')view().updateMode=value;return send('SetUpdateMode',[value])},
+    GetKeepStateOnDisable:()=>view().keepStateOnDisable,SetKeepStateOnDisable:value=>{if(typeof value==='boolean')view().keepStateOnDisable=value;return send('SetKeepStateOnDisable',[value])},
+    Update:dt=>send('Update',[dt]),
     SetSpeed:(...args)=>{if(Number.isFinite(args[0])&&args[0]>=0&&args[0]<=10)view().speed=args[0];return send('SetSpeed',args)}};}
   // Tags as groups: reads come from this frame's snapshot; Add, Remove and SetActive are commands,
   // mirrored on the snapshot so the rest of the frame sees them. A wrong call is refused here.

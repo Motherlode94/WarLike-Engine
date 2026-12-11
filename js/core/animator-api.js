@@ -10,7 +10,7 @@
 //   « Base Layer.Locomotion.Ground.Run ». Every read by layer goes through animatorLayerMachine() — the one place that
 //   AN.03 (a state machine per layer) extends.
 // Generic engine tool: no gameplay here (WL-ENGINE-001).
-import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,animatorBlendSamples,setAnimatorSpeed} from './animator-graph.js';
+import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,animatorBlendSamples,setAnimatorSpeed,stepAnimator} from './animator-graph.js';
 import {machineAncestors} from './animator-advanced.js';
 
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -212,6 +212,24 @@ export function animatorParameterInfo(owner,index){
 }
 export const animatorParameterInfos=owner=>(owner?.animatorGraph?.parameters||[]).map((_,i)=>animatorParameterInfo(owner,i)).filter(Boolean);
 
+// ---- Execution control: enabled, root motion, update mode, state kept on disable, manual Update -----------------------
+/** Animator update modes: Normal follows Time.timeScale, UnscaledTime keeps animating when the game is paused. */
+export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','UnscaledTime']);
+/** The Play loop's event sink and mode, so that Animator.Update(dt) sends its events where a normal frame does. */
+export const animatorRuntimeHooks={mode:'3d',onEvent:(/** @type {any} */_event,/** @type {any} */_owner)=>{}};
+export const animatorUpdateMode=owner=>owner?.animatorGraph?.updateMode==='UnscaledTime'?'UnscaledTime':'Normal';
+/** Neutral by default: an Animator switched off and on keeps its state, as WarLike always did; false resets it (Unity's default). */
+export const animatorKeepsStateOnDisable=owner=>owner?.animatorGraph?.keepAnimatorStateOnDisable!==false;
+export const animatorAppliesRootMotion=owner=>owner?.animationRig?.rootMotion?.enabled===true;
+/**
+ * Animator.applyRootMotion: switches the root motion of the model's animation rig (its bone and axes are set in the
+ * Animation Rig). Without a rig root motion, there is nothing to apply: refused.
+ */
+export function setAnimatorRootMotion(owner,on){
+ const root=owner?.animationRig?.rootMotion;if(!root||typeof root!=='object')return false;
+ if(on===true&&!root.bone)return false;root.enabled=on===true;return true;
+}
+
 /** Animator.Rebind: the state machine starts again from its entry state, parameters back to their defaults. */
 export function rebindAnimator(owner){
  if(!owner?.animatorGraph)return false;
@@ -309,6 +327,22 @@ export function callAnimator(owner,method,args=[]){
   case 'GetNextClipInfoCount':return animatorClipInfo(owner,'next',layerOf(owner,args[0],method)).length;
   case 'GetParameter':{const info=animatorParameterInfo(owner,args[0]);if(!info)throw Error('Animator.GetParameter : paramètre '+args[0]+' absent.');return info}
   case 'GetParameters':return animatorParameterInfos(owner);
+  case 'GetEnabled':return owner.animatorGraph.enabled!==false;
+  case 'SetEnabled':if(typeof args[0]!=='boolean')throw Error('Animator.SetEnabled attend un booléen.');owner.animatorGraph.enabled=args[0];return null;
+  case 'GetApplyRootMotion':return animatorAppliesRootMotion(owner);
+  case 'SetApplyRootMotion':if(typeof args[0]!=='boolean')throw Error('Animator.applyRootMotion attend un booléen.');if(!setAnimatorRootMotion(owner,args[0]))throw Error('Animator.applyRootMotion : aucun root motion configuré (os racine) dans l’Animation Rig.');return null;
+  case 'GetUpdateMode':return animatorUpdateMode(owner);
+  case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
+  case 'GetKeepStateOnDisable':return animatorKeepsStateOnDisable(owner);
+  case 'SetKeepStateOnDisable':if(typeof args[0]!=='boolean')throw Error('Animator.keepAnimatorStateOnDisable attend un booléen.');owner.animatorGraph.keepAnimatorStateOnDisable=args[0];return null;
+  case 'Update':{
+   if(args.length!==1||!Number.isFinite(args[0])||args[0]<0||args[0]>1)throw Error('Animator.Update attend une durée de 0 à 1 seconde.');
+   // As in Unity, Update evaluates even a disabled Animator (driven by hand); steps of at most 0.1 s, the engine's frame bound.
+   const g=owner.animatorGraph,off=g.enabled===false;if(off)g.enabled=true;
+   try{let left=args[0];do{const step=Math.min(.1,left);stepAnimator(owner,step,{mode:animatorRuntimeHooks.mode,onEvent:animatorRuntimeHooks.onEvent});left-=step}while(left>1e-9)}
+   finally{if(off)g.enabled=false}
+   return null;
+  }
   case 'GetSpeed':return n(owner.animatorGraph.speed,1);
   case 'SetSpeed':if(args.length!==1||!setAnimatorSpeed(owner,args[0]))throw Error('Animator.SetSpeed attend une vitesse de 0 à 10.');return null;
  }
@@ -337,6 +371,7 @@ export function animatorScriptView(owner){
  return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
   // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
   parametersInfo:animatorParameterInfos(owner),
+  enabled:g.enabled!==false,applyRootMotion:animatorAppliesRootMotion(owner),updateMode:animatorUpdateMode(owner),keepStateOnDisable:animatorKeepsStateOnDisable(owner),
   stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
 }
 

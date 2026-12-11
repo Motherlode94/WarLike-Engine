@@ -85,6 +85,13 @@ Les trois langages de script du runtime Web passent par un seul répartiteur (`j
 | `GetParameter(i)`, `GetParameters()` | `GetParameter(i)`, `parameters` | Paramètre déclaré : `name`, `nameHash`, `type` (`Float`, `Int`, `Bool`, `Trigger`), `defaultFloat`, `defaultInt`, `defaultBool`. |
 | `GetCurrentClipInfo(couche)`, `GetNextClipInfo(couche)` et leurs `…Count` | `GetCurrentAnimatorClipInfo`, `GetNextAnimatorClipInfo`, `…Count` | Clips joués par l’état et leur poids (plusieurs pour un mélange) : `clip.name`, `clip.length` (durée de l’état), `clip.isLooping`, `weight`. |
 | `GetSpeed()`, `SetSpeed(v)` | `speed` | Vitesse de l’Animator, de 0 à 10. |
+| `GetEnabled()`, `SetEnabled(b)` | `enabled` | Active ou coupe l’Animator. |
+| `GetUpdateMode()`, `SetUpdateMode("Normal" \| "UnscaledTime")` | `updateMode` (`AnimatorUpdateMode`) | `UnscaledTime` suit le temps réel : l’Animator continue pendant une pause (`Time.timeScale = 0`). `AnimatePhysics` n’est pas pris en charge. |
+| `GetKeepStateOnDisable()`, `SetKeepStateOnDisable(b)` | `keepAnimatorStateOnDisable` | Par défaut (réglage absent), l’état est conservé quand l’Animator est coupé puis réactivé, comme WarLike l’a toujours fait ; `false` le fait repartir de l’entrée, paramètres par défaut (défaut d’Unity). |
+| `GetApplyRootMotion()`, `SetApplyRootMotion(b)` | `applyRootMotion` | Active le root motion de l’Animation Rig ; refusé si aucun os racine n’est réglé. |
+| `Update(secondes)` | `Update(float)` | Avance l’Animator tout de suite (0 à 1 s), même coupé, avec ses événements ; utile pour un Animator piloté à la main. |
+
+`cullingMode` n’existe pas : le moteur n’a pas encore l’information de visibilité par caméra dans la boucle d’animation.
 | `Rebind()` | idem | Repart de l’état d’entrée, paramètres par défaut. |
 
 Les états se désignent par identifiant, nom, **chemin complet** ou hash. Avec les sous-machines (AN.02), le chemin suit Unity : `Base Layer.Locomotion.Sol.Course` ; il départage deux états de même nom dans deux sous-machines. Les autres couches portent leur nom (`UpperBody.Viser`) ; tant qu’une couche joue un clip (avant AN.03), elle rapporte ce clip comme état.

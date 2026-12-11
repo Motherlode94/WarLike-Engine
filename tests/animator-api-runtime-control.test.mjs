@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resetAnimators} from '../js/core/animator-graph.js';
-import {stepEntityAnimations} from '../js/core/animation-runtime.js';
+import {stepEntityAnimations,resetAnimationRuntime} from '../js/core/animation-runtime.js';
 import {gameTime,advanceGameTime,resetGameTime} from '../js/core/game-time.js';
 import * as api from '../js/core/animator-api.js';
 
@@ -23,7 +23,7 @@ test('UnscaledTime keeps animating while Time.timeScale = 0; Normal stays frozen
  assert.ok(unscaled._animatorFrame.stateTime>u0+.2,'UnscaledTime: still animating');
  api.callAnimator(unscaled,'SetUpdateMode',[{$enum:'AnimatorUpdateMode',value:'Normal'}]);
  assert.equal(unscaled.animatorGraph.updateMode,undefined,'Normal is the default: nothing stored');
- assert.throws(()=>api.callAnimator(unscaled,'SetUpdateMode',['AnimatePhysics']),/Normal ou UnscaledTime/);
+ assert.throws(()=>api.callAnimator(unscaled,'SetUpdateMode',['Fixed']),/Normal, AnimatePhysics ou UnscaledTime/);
  resetGameTime();
 });
 
@@ -113,4 +113,22 @@ test('Update(0) evaluates without advancing and does not skip the frame step',()
  const o=fresh();
  for(let i=0;i<10;i++)playFrame(o,.05,{update:()=>api.callAnimator(o,'Update',[0])});
  assert.ok(Math.abs(o.x-.5*64)<1e-6,'same as normal frames: '+o.x);
+});
+
+test('AnimatePhysics advances in the fixed steps of FixedUpdate (0.02 s), as many per frame as FixedUpdate runs',()=>{
+ resetAnimators();resetSkeletalRuntime();resetGameTime();resetAnimationRuntime();
+ const physics=actor(),normal={...actor(),id:2},events=[];
+ physics.animatorGraph.states[0].events=[{time:.5,type:'signal',value:'half'}];
+ api.callAnimator(physics,'SetUpdateMode',['AnimatePhysics']);assert.equal(api.callAnimator(physics,'GetUpdateMode',[]),'AnimatePhysics');
+ // 60 FPS: some frames have no fixed step, some one; the total follows the fixed clock.
+ const frames=[];for(let i=0;i<30;i++){const dt=advanceGameTime(1/60);const before=physics._animatorFrame?.stateTime??0;stepEntityAnimations([physics,normal],dt,{onEvent:e=>events.push(e.value)});frames.push(+((physics._animatorFrame?.stateTime??0)-before).toFixed(6))}
+ assert.ok(frames.some(d=>d===0)&&frames.some(d=>Math.abs(d-.02)<1e-9),'frames without and with a fixed step: '+frames.join(','));
+ assert.ok(frames.every(d=>Math.abs(d/.02-Math.round(d/.02))<1e-6),'only whole 0.02 s steps');
+ const fixedTime=physics._animatorFrame.stateTime,normalTime=normal._animatorFrame.stateTime;
+ assert.ok(Math.abs(normalTime-.5)<1e-9,'Normal: 30 × 1/60 = 0.5 s');
+ assert.ok(Math.abs(fixedTime-Math.floor(.5/.02+1e-6)*.02)<1e-9,'AnimatePhysics: whole fixed steps of the elapsed time: '+fixedTime);
+ assert.equal(events.filter(e=>e==='half').length,1,'events once');
+ // Time.timeScale = 0 pauses the fixed cycle too.
+ gameTime.scale=0;const held=physics._animatorFrame.stateTime;for(let i=0;i<5;i++){const dt=advanceGameTime(1/60);stepEntityAnimations([physics],dt)}
+ assert.equal(physics._animatorFrame.stateTime,held);resetGameTime();
 });

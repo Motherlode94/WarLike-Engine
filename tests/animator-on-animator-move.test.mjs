@@ -101,3 +101,15 @@ test('JavaScript (isolated Worker): OnAnimatorMove in the late phase, same value
   sandbox.stop();assert.equal(api.animatorMoveHandled(o),false);
  }finally{globalThis.self=saved.self;globalThis.postMessage=saved.postMessage;globalThis.addEventListener=saved.addEventListener;globalThis.Blob=saved.Blob;URL.createObjectURL=saved.create;URL.revokeObjectURL=saved.revoke}
 });
+
+test('AnimatePhysics + OnAnimatorMove: one root motion per frame, whatever the number of fixed steps',()=>{
+ fresh();const o=walker();o.animatorGraph.updateMode='AnimatePhysics';
+ // Engine-applied: 0.5 s in frames of 0.05 s (2 or 3 fixed steps of 0.02 s each) moves 0.5 unit, never more.
+ for(let i=0;i<10;i++){advanceGameTime(.05);stepEntityAnimations([o],.05)}
+ assert.ok(Math.abs(o.x-32)<0.7,'engine-applied root motion not doubled: '+o.x);
+ // Handled by a script: one delta per frame, summing to the same distance, ApplyBuiltinRootMotion applying it once.
+ fresh();const h=walker();h.animatorGraph.updateMode='AnimatePhysics';api.setAnimatorMoveHandler(h,'test',true);let sum=0;
+ for(let i=0;i<10;i++){advanceGameTime(.05);stepEntityAnimations([h],.05);sum+=api.animatorRootMotion(h).deltaPosition.x;api.callAnimator(h,'ApplyBuiltinRootMotion',[])}
+ assert.ok(Math.abs(sum-.5)<.011,'deltaPosition sums to the animated time: '+sum);
+ assert.ok(Math.abs(h.x-sum*64)<1e-6,'applied once per frame: '+h.x);
+});

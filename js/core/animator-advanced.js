@@ -8,8 +8,32 @@ export function blendSamples2d(points,x,y){
  for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){const a=points[i],b=points[j],dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;if(!length)continue;const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/length)),d=(x-a.x-t*dx)**2+(y-a.y-t*dy)**2;if(!edge||d<edge.d||d===edge.d&&length<edge.length)edge={d,length,values:[{clip:a.clip,weight:1-t},{clip:b.clip,weight:t}]};}return edge?normalizedWeights(edge.values):[{clip:sorted[0].clip,weight:1}];
 }
 export function machineAncestors(graph,stateId){const result=[],seen=new Set();let id=graph.states.find(s=>s?.id===stateId)?.machineId;while(id&&!seen.has(id)){seen.add(id);result.push(id);id=(Array.isArray(graph.machines)?graph.machines:[]).find(m=>m?.id===id)?.parentId}return result;}
-export function resolveMachineState(graph,id){const seen=new Set();while(id?.startsWith('@')){if(seen.has(id))return null;seen.add(id);id=(Array.isArray(graph.machines)?graph.machines:[]).find(m=>m&&'@'+m.id===id)?.entry;}return graph.states.some(s=>s?.id===id)?id:null;}
+// Resolve an authored default entry, or select the first matching conditional Entry
+// for each visited sub-machine. The predicate is optional: editing/validation still
+// resolves the stable default, and old graphs keep their original behaviour.
+export function resolveMachineState(graph,id,accept=null){
+ const seen=new Set(),machines=Array.isArray(graph.machines)?graph.machines:[];
+ while(typeof id==='string'&&id.startsWith('@')){
+  if(seen.has(id))return null;seen.add(id);
+  const machine=machines.find(m=>m&&'@'+m.id===id);
+  if(!machine)return null;
+  const entry=accept&&Array.isArray(machine.entryTransitions)?machine.entryTransitions.find(rule=>rule&&accept(rule)):null;
+  id=entry?entry.to:machine.entry;
+ }
+ return graph.states.some(s=>s?.id===id)?id:null;
+}
+export function machineEntryTargets(graph,machineId){
+ return [...graph.states.filter(s=>s?.machineId===machineId).map(s=>({value:s.id,label:s.name||s.id})),...(Array.isArray(graph.machines)?graph.machines:[]).filter(m=>m?.parentId===machineId).map(m=>({value:'@'+m.id,label:'▱ '+(m.name||m.id)}))];
+}
+const validEntryCondition=(graph,c)=>!!c&&typeof c.parameter==='string'&&/^[-a-zA-Z0-9_]{1,40}$/.test(c.parameter)&&!['__proto__','constructor','prototype'].includes(c.parameter)&&!(Array.isArray(graph.parameters)&&graph.parameters.some(p=>p?.name===c.parameter&&p.type==='trigger'))&&['==','!=','>','>=','<','<='].includes(c.operator||'==')&&['number','string','boolean'].includes(typeof c.value)&&(typeof c.value!=='number'||Number.isFinite(c.value));
+export function inspectMachineEntries(graph,machine){
+ if(machine.entryTransitions==null)return [];
+ if(!Array.isArray(machine.entryTransitions)||machine.entryTransitions.length>32)return ['32 transitions Entry maximum par sous-machine.'];
+ const targets=new Set(machineEntryTargets(graph,machine.id).map(t=>t.value));
+ if(machine.entryTransitions.some(rule=>!rule||!targets.has(rule.to)||!Array.isArray(rule.conditions)||!rule.conditions.length||rule.conditions.length>12||rule.conditions.some(c=>!validEntryCondition(graph,c))))return ['Transition Entry invalide : enfant direct et conditions non-Trigger requis.'];
+ return [];
+}
 export function inspectMachines(graph){const errors=[],machines=graph.machines||[];if(!Array.isArray(machines)||machines.length>16)return ['16 sous-machines maximum.'];const ids=new Set();for(const machine of machines){if(!machine||typeof machine.id!=='string'||!/^[-a-zA-Z0-9_]{1,40}$/.test(machine.id)||ids.has(machine.id)){errors.push('Identifiant de sous-machine invalide.');continue}ids.add(machine.id);}
- for(const machine of machines){if(!machine)continue;if(machine.parentId&&!ids.has(machine.parentId))errors.push('Sous-machine parente absente.');let current=machine,visited=new Set();while(current){if(visited.has(current.id)){errors.push('Sous-machines cycliques.');break}visited.add(current.id);current=machines.find(m=>m?.id===current.parentId);}const entry=resolveMachineState(graph,'@'+machine.id);if(!entry||!machineAncestors(graph,entry).includes(machine.id))errors.push('Entrée de sous-machine hors de son groupe.');}
+ for(const machine of machines){if(!machine)continue;if(machine.parentId&&!ids.has(machine.parentId))errors.push('Sous-machine parente absente.');let current=machine,visited=new Set();while(current){if(visited.has(current.id)){errors.push('Sous-machines cycliques.');break}visited.add(current.id);current=machines.find(m=>m?.id===current.parentId);}const entry=resolveMachineState(graph,'@'+machine.id);if(!entry||!machineAncestors(graph,entry).includes(machine.id))errors.push('Entrée de sous-machine hors de son groupe.');errors.push(...inspectMachineEntries(graph,machine));}
  for(const state of graph.states)if(state?.machineId&&!ids.has(state.machineId))errors.push('Sous-machine de l’état absente.');return [...new Set(errors)];}
 export const transitionOrigins=['none','current','next','currentThenNext','nextThenCurrent'];

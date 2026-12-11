@@ -1,5 +1,6 @@
 // @ts-check
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
+import {tileAtlasEntity2d} from './tile-atlas-2d.js';
 import {placeOnIso2d} from './isometric-2d.js';
 import {setSiblingEdge} from './editor-sibling-order.js';
 import {createProductionValidationScene} from './production-validation-scene.js';
@@ -46,6 +47,7 @@ export function addEntity(type='object'){if(state.playing)return;const id=state.
  */
 export function prefab2dEntity(assetId,id){
  const asset=getAsset(assetId);if(!asset)return null;
+ const tilemap=tileAtlasEntity2d(asset,id);if(tilemap)return tilemap;
  /** @type {SceneObject} */
  const item={id:0,x:0,y:0};Object.assign(item,{id,name:asset.name+' '+id,type:'prefab',assetId:asset.id,x:120+(id%10)*25,y:100+(id%7)*25,w:asset.width,h:asset.height,color:'#6f9eaf',animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1,animationPreview:false,animationAuto:false});
  if(solidCollider2d(item))item.boxCollider2d=defaultBoxCollider2d();

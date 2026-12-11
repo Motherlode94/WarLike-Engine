@@ -10,6 +10,7 @@ const groups={
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Sockets 2D':['socketAttach','socketDetach','socketRead'],
+ 'Destination & aperçu':['selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination'],
  'Physique':['addForce','setVelocity'],
  'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
@@ -23,6 +24,7 @@ const groups={
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
 };
 export const instructionLabels={
+ selectInDragRect:'Sélection · rectangle tracé à la souris (tag)',previewGroupAtPointer:'Destination · aperçu au clic, glisser pour orienter',confirmGroupDestination:'Destination · confirmer l’aperçu (ordre exact)',cancelGroupDestination:'Destination · annuler l’aperçu',
  socketAttach:'Socket 2D · Attacher à un point animé',socketDetach:'Socket 2D · Détacher',socketRead:'Socket 2D · Lire position et rotation',
  sequenceFlow:'Sequence · plusieurs sorties dans l’ordre',forLoop:'For Loop · répéter de First à Last',whileLoop:'While Loop · tant que la condition est vraie',forEachWithTag:'For Each · chaque objet avec un tag',doOnce:'Do Once · une seule fois',flipFlop:'Flip Flop · alterner A et B',
  gate:'Gate · laisser passer ou bloquer',forEachArray:'For Each Loop · chaque élément d’un array',castTo:'Cast To · tag, script ou composant',callCustomEvent:'Appeler un événement · Custom Event',
@@ -50,7 +52,7 @@ export const instructionLabels={
  setLight:'Allumer / éteindre la lumière',setAudio:'Activer / couper le son',
 };
 export const conditionLabels={hasComponent:'Possède un composant · Has Component',isVisible:'Est visible',isPlayer:'Est le joueur · Is Player',keyHeld:'Touche maintenue · Is Key Pressed',distanceToObjectLess:'Distance à un objet inférieure à',distanceToObjectGreater:'Distance à un objet supérieure à',directorPlaying:'Timeline en lecture',aboveElevation:'Hauteur supérieure à · 3D',dataBoolean:'Résultat booléen du graphe',animatorStateIs:'État Animator actif',always:'Toujours vrai',variable:'Variable globale',localVariable:'Variable locale',distanceLess:'Joueur à proximité',distanceGreater:'Joueur éloigné',hasTag:'Possède un tag',tagMissing:'Tag absent',tagCountAtLeast:'Groupe · au moins N objets portent le tag',tagNoneLeft:'Groupe · plus aucun objet ne porte le tag',objectEnabled:'Objet activé',randomChance:'Probabilité',entityExists:'Objet présent',timerRunning:'Compte à rebours actif',timerExpired:'Temps écoulé',saveExists:'Sauvegarde disponible',distanceToPointLess:'Proche d’un point',distanceToPointGreater:'Éloigné d’un point',gameTimeAbove:'Temps de jeu supérieur à',objectType:'Type d’objet',};
-export const eventLabels={customEvent:'Événement personnalisé · Custom Event',update:'À chaque image · On Update',keyUp:'Au relâchement d’une touche',becameVisible:'Quand l’objet devient visible',becameInvisible:'Quand l’objet devient invisible',directorStopped:'À la fin de la Timeline',start:'Au démarrage',interact:'À l’interaction',enter:'À l’entrée dans la zone',exit:'À la sortie de la zone',keyDown:'À l’appui d’une touche',actionDown:'À l’appui d’une action',actionHeld:'Pendant une action maintenue',actionUp:'Au relâchement d’une action',interval:'À intervalle régulier',signal:'À la réception d’un signal',variableChanged:'Quand une variable change',timerExpired:'Quand le temps est écoulé',triggerEnter2d:'Trigger 2D · entrée',triggerStay2d:'Trigger 2D · maintien',triggerExit2d:'Trigger 2D · sortie',collisionEnter2d:'Collision 2D · contact',collisionStay2d:'Collision 2D · maintien',collisionExit2d:'Collision 2D · séparation'};
+export const eventLabels={mouseDown:'Bouton de souris pressé · GetMouseButtonDown',mouseHeld:'Bouton de souris maintenu · GetMouseButton',mouseUp:'Bouton de souris relâché · GetMouseButtonUp',customEvent:'Événement personnalisé · Custom Event',update:'À chaque image · On Update',keyUp:'Au relâchement d’une touche',becameVisible:'Quand l’objet devient visible',becameInvisible:'Quand l’objet devient invisible',directorStopped:'À la fin de la Timeline',start:'Au démarrage',interact:'À l’interaction',enter:'À l’entrée dans la zone',exit:'À la sortie de la zone',keyDown:'À l’appui d’une touche',actionDown:'À l’appui d’une action',actionHeld:'Pendant une action maintenue',actionUp:'Au relâchement d’une action',interval:'À intervalle régulier',signal:'À la réception d’un signal',variableChanged:'Quand une variable change',timerExpired:'Quand le temps est écoulé',triggerEnter2d:'Trigger 2D · entrée',triggerStay2d:'Trigger 2D · maintien',triggerExit2d:'Trigger 2D · sortie',collisionEnter2d:'Collision 2D · contact',collisionStay2d:'Collision 2D · maintien',collisionExit2d:'Collision 2D · séparation'};
 const words=value=>String(value).replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
 // A node removed from WarLike keeps a readable name in old graphs, marked as removed.
 const removedTables={event:REMOVED_BLUEPRINT_EVENTS,condition:REMOVED_BLUEPRINT_CONDITIONS,action:REMOVED_BLUEPRINT_ACTIONS};
@@ -65,6 +67,10 @@ export const targetable=type=>!['sequenceFlow','forLoop','whileLoop','forEachWit
 export function actionFields(type){
  if(type==='socketAttach')return [{key:'otherId',label:'ID de l’objet animé (sprite avec sockets)',type:'number',default:0},{key:'value',label:'Nom du socket',type:'text',default:'hand'},{key:'rotationOffset',label:'Rotation offset · degrés (90 pour une Light 2D)',type:'number',default:0}];
  if(type==='socketDetach')return [];
+ // FP.04 Destination Ghost Preview: generic nodes; the game's events (Input actions) decide which buttons drive them.
+ if(type==='selectInDragRect')return [{key:'value',label:'Tag des objets sélectionnables',type:'text',default:'Unit'},{key:'selectTag',label:'Tag donné aux objets sélectionnés',type:'text',default:'Selected'},{key:'button',label:'Bouton de souris du rectangle (0 gauche, 1 droit, 2 milieu)',type:'number',default:0},{key:'color',label:'Couleur des anneaux de sélection',type:'text',default:'#f2e3a0'}];
+ if(type==='previewGroupAtPointer')return [{key:'value',label:'Tag du groupe',type:'text',default:'Selected'},{key:'shape',label:'Formation',type:'select',choices:['line','grid','column','wedge']},{key:'spacing',label:'Espacement (m)',type:'number',default:1.4},{key:'button',label:'Bouton de souris maintenu (0 gauche, 1 droit, 2 milieu)',type:'number',default:1},{key:'dragMin',label:'Glisser minimal pour orienter (m)',type:'number',default:.75}];
+ if(type==='confirmGroupDestination'||type==='cancelGroupDestination')return [];
  if(type==='socketRead')return [{key:'otherId',label:'ID de l’objet animé · 0 = cet objet',type:'number',default:0},{key:'value',label:'Nom du socket',type:'text',default:'hand'},{key:'resultKey',label:'Préfixe des variables locales (_x, _y, _rotation, _exists)',type:'text',default:'socket'}];
  if(type==='sequenceFlow')return [{key:'value',label:'Nombre de sorties (2 à 6)',type:'number',default:2}];
  if(type==='forLoop')return [{key:'first',label:'First Index',type:'number',default:0},{key:'last',label:'Last Index (inclus)',type:'number',default:3}];
@@ -133,6 +139,7 @@ export function eventFields(type){
  if(['interact','enter','exit'].includes(type))fields.push({key:'radius',label:'Rayon de la zone',type:'number',default:96});
  if(['interact','keyDown','keyUp'].includes(type))fields.push({key:'key',label:'Touche',type:'text',default:'e'});
  if(['signal','timerExpired','customEvent'].includes(type))fields.push({key:'signal',label:type==='signal'?'Nom du signal':type==='customEvent'?'Nom de l’événement · appelé par « Appeler un événement »':'Identifiant',type:'text'});
+ if(['mouseDown','mouseHeld','mouseUp'].includes(type))fields.push({key:'key',label:'Bouton (Unity : 0 gauche, 1 droit, 2 milieu)',type:'number',default:0});
  if(['actionDown','actionHeld','actionUp'].includes(type))fields.push({key:'key',label:'Nom de l’action · Input Actions de cet objet',type:'text',default:'interact'});
  if(type==='directorStopped')fields.push({key:'signal',label:'ID de l’objet Playable Director · vide = cet objet',type:'text',default:''});
  if(type==='interval')fields.push({key:'interval',label:'Intervalle (secondes)',type:'number',default:2});

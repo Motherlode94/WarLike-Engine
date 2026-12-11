@@ -10,7 +10,16 @@ A generic system (WL-ENGINE-001) to show, before anything is committed, where ob
 | Ghost Pose | an FP.02 ghost with `pose: 'clip'` (one image of an animation) |
 | Drag-to-Orient | the facing (`forward`, `rotation`) set by dragging — input helper in FP.04 |
 
-Parts: FP.01 Future Position (nav-mesh-agent.js, `docs/nav-group-formations.md`), FP.02 Ghost Renderer (this page), FP.03 Path Renderer, FP.04 C#, WarScript, JavaScript and WarNode API.
+Parts: FP.01 Future Position (nav-mesh-agent.js, `docs/nav-group-formations.md`), FP.02 Ghost Renderer (this page), FP.03 ground markers, FP.04 Destination Ghost Preview with its C#, WarScript, JavaScript and WarNode API.
+
+There is one solver: `planGroupDestination`. The checks of FP.01a (PR #733, Future Position Solver) are merged into it:
+- the arrival point, checked with the agent's full radius (`occupied`);
+- the ground at the destination: its medium and a slope under the Slope Limit (`surface`);
+- the real elevation at the destination: ground, water it swims on, or ice, plus Base Offset;
+- a path that really ends on the place (`unreachable`);
+- each attempt with its reason, and a reason for every refusal (`no-valid-slot`, `no-free-slot`).
+
+Ghosts, rings and lines stand on the relief of the destination. On flat scenes without a heightfield, navigation keeps the unit's own height, which is therefore where it will stand.
 
 ## FP.02 — Ghost Renderer
 
@@ -56,7 +65,7 @@ Navigation details:
 - Automatic re-paths keep the arrival facing.
 - The moving agents' clearance now matches the path planner's (0.8 × radius). A stricter check could stop an agent on the path it had been given, and lock two agents for ever.
 
-### Scripts (C#, WarScript with Unity axes)
+### C# and WarScript (Unity axes)
 
 | Call | Does |
 |---|---|
@@ -72,3 +81,30 @@ Fixed on the way, for every 3D game:
 - **Mouse in 3D scripts.** The WebGL canvas covered the canvas the scripts listened to, so in 3D `Input.mousePosition`, `GetMouseButton` and `ScreenPointToRay(Input.mousePosition)` saw no click and no movement.
 - **Mouse button numbers.** They now follow Unity: `GetMouseButton(1)` is the right button, 2 the middle one.
 - **`Camera.WorldToScreenPoint` in 3D.** It works with the live game camera; it used to be 2D only.
+
+### JavaScript (isolated Worker)
+
+The Worker cannot read the page or cast rays, so every frame the engine gives it a read-only snapshot (`script-pointer-snapshot.js`):
+- the mouse: `ctx.Input.mousePosition`, `GetMouseButton` / `Down` / `Up` and `GetMouseButtonDownPosition`, with Unity numbers and Unity screen pixels;
+- the world point under the mouse, `ctx.Input.MouseGround()`, and under a press point, `ctx.Input.MouseGroundAtPress(button)`. C# gets the same point from `Camera.ScreenPointToRay` and `Physics.Raycast`. The value is null when nothing is there;
+- the screen position of tagged objects: `ctx.FindObjectsWithTag(tag)` and `ctx.Camera.ScreenPositionOf(object)`.
+
+The preview calls are the same as in C#: `ctx.Navigation.PreviewGroupDestination(units, center, shape, spacing, forward)`, `ConfirmGroupDestination()`, `CancelGroupDestination()`, `ctx.Markers.Rings(units, color)` and `Clear()`. The engine runs them after the frame, with the same API. Points use the JavaScript coordinates: metres, 3D x / height / z, 2D x / y.
+
+### WarNode (Blueprint)
+
+- Events **Bouton de souris pressé / maintenu / relâché** (`mouseDown`, `mouseHeld`, `mouseUp`, with the button number).
+- **Sélection · rectangle tracé à la souris** (`selectInDragRect`): adds a tag to the tagged objects inside the dragged rectangle, removes it from the others, and puts rings under the selection.
+- **Destination · aperçu au clic, glisser pour orienter** (`previewGroupAtPointer`): previews the group of a tag at the ground point where the button was pressed, facing the drag (from a minimal distance).
+- **Destination · confirmer l'aperçu** and **annuler l'aperçu** (`confirmGroupDestination`, `cancelGroupDestination`).
+
+### 2D readability
+
+In 2D, a plain-colour sprite is pulled towards the ghost's colour, as in 3D: a multiply only darkens, and a dark ghost vanishes on a ground of the same hue. Every 2D ghost also has a glow of its colour around its silhouette, so a green ghost stays readable on grass.
+
+### Tests
+
+- `scripts/test-destination-preview-browser.mjs`: 3D, in an exported game, with the real mouse and a C# game script.
+- `scripts/test-destination-preview-2d-browser.mjs`: 2D and isometric, in exported games, with the real mouse and WarNode.
+- `tests/fp04-javascript-parity.test.mjs`: the real Worker code runs the same flow.
+- `tests/fp04-warnode-parity.test.mjs`: the four nodes.

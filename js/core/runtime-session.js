@@ -1,4 +1,5 @@
 import {clearAllGhosts} from './ghost-preview.js';
+import {setScriptPointerContext} from './script-pointer-snapshot.js';
 import {clearAllMarkers} from './ground-markers.js';
 import {clearDestinationPreviews} from './destination-preview.js';
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
@@ -93,6 +94,7 @@ const worldToScreenPoint3d=(id,p)=>{
  return {x:rect.x+q.x,y:rect.y+rect.height-q.y,z:q.depth};
 };
 const scriptContext=()=>({time:gameTime,pointer:pointerState,activeCamera3dId:activeSceneCamera(state.entities)?.id??null,screenPointToRay3d,worldToScreenPoint3d,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+setScriptPointerContext(()=>state.playing?scriptContext():null);
 // Where an animation FX appears: the middle of the object.
 const fxCenter=(o,mode)=>{const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;return {x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,64)*.55:0}};
 const animationEvent=(event,owner)=>{if(event.type==='signal')emitSequenceSignal(String(event.value||'animation:event').slice(0,100),owner.id);else if(event.type==='fx')emitFx(event.value||'energy',fxCenter(owner,workspace.mode),{...event.options,color:event.color||event.options?.color,mode:workspace.mode,ownerId:owner.id});else if(event.type==='sound')playSound(String(event.value||'impact'),{gain:.5,cooldown:.08});};

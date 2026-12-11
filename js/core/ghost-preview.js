@@ -111,7 +111,10 @@ export function ghostObjects(entities,mode){
    if(mode!=='3d'){
     // 2D tint: the Sprite Renderer's own multiply tint, pulled towards the ghost's colour.
     if(tint){const base=typeof source.spriteRenderer2d?.tint==='string'&&HEX.test(source.spriteRenderer2d.tint)?rgb(source.spriteRenderer2d.tint):[1,1,1],k=o._ghost.strength;
-     o.spriteRenderer2d={...(source.spriteRenderer2d||{}),tint:'#'+base.map((b,i)=>Math.round(clamp(b*(1-k+k*tint[i]))*255).toString(16).padStart(2,'0')).join('')}}
+     o.spriteRenderer2d={...(source.spriteRenderer2d||{}),tint:'#'+base.map((b,i)=>Math.round(clamp(b*(1-k+k*tint[i]))*255).toString(16).padStart(2,'0')).join('')};
+     // A plain-colour sprite is pulled towards the tint (as in 3D), not multiplied: multiplying only darkens, and a
+     // dark ghost vanishes on a ground of the same hue (green on grass).
+     if(typeof source.color==='string'&&HEX.test(source.color)){const c=rgb(source.color);o.color='#'+c.map((v,i)=>Math.round(clamp(v*(1-k)+tint[i]*k)*255).toString(16).padStart(2,'0')).join('');o.spriteRenderer2d.tint='#ffffff'}}
     // 2D rest pose: the first image of the sprite's animation.
     // 2D still poses: the first image of the sprite's animation, or one image of a named clip.
     const base=source.spriteAnimation2d;

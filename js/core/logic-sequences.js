@@ -1,3 +1,5 @@
+import {pointerState} from './pointer-state.js';
+import {pointerSnapshot,screenPositionOf,callPreviewFromJs,scriptPointerContext} from './script-pointer-snapshot.js';
 import {callSocket2dScript,socketPose2d} from './script-api-sockets-2d.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import {setProceduralValue} from './procedural-runtime.js';
@@ -34,7 +36,7 @@ import {updateStandardComponents,resetStandardComponents,playDirector,pauseDirec
 import {applyImpulse3d} from './physics-3d.js';
 // WarLike Sequences — no-code event, branch, instruction and signal runtime.
 // Independent of the legacy 2D Visual Logic component; works in either workspace.
-export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','interval','signal','variableChanged','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
+export const sequenceEvents=['start','interact','enter','exit','keyDown','actionDown','actionHeld','actionUp','mouseDown','mouseHeld','mouseUp','interval','signal','variableChanged','timerExpired','triggerEnter2d','triggerStay2d','triggerExit2d','collisionEnter2d','collisionStay2d','collisionExit2d'];
 // Game Creator–style triggers: On Update, On Key Up, On Become Visible / Invisible, On Director Stopped.
 sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","directorStopped");
 export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','timerRunning','timerExpired','saveExists'];
@@ -43,7 +45,7 @@ sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanc
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
-sequenceInstructions.push('socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
+sequenceInstructions.push('selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
 // Compiled forms of Gate Open / Close / Toggle and Do Once Reset (never placed by hand).
@@ -287,6 +289,25 @@ function execute(job,ctx,actionsLeft){
   case 'spawnObject':{const template=ctx.entities.find(o=>o.id===number(val));if(!template)throw Error('Objet modèle introuvable');if(ctx.entities.length>=10000)throw Error('Limite de 10000 objets atteinte');const copy=structuredClone(template);copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...ctx.entities.map(o=>o.id))+1;copy.name=String(a.name||template.name+' · instance');copy.x=number(a.x,template.x+40);copy.y=number(a.y,template.y);copy.playable3d=false;delete copy._sequenceDestroyed;delete copy.sequenceLocal;delete copy.sequenceLocalTypes;ctx.entities.push(copy);break}
  case 'socketAttach':callSocket2dScript(entity,ctx,'Socket.Attach',[targetObject.id,number(a.otherId)>0?number(a.otherId):entity.id,String(val??''),...(a.rotationOffset===undefined||a.rotationOffset===''?[]:[number(a.rotationOffset)])]);break;
  case 'socketDetach':callSocket2dScript(entity,ctx,'Socket.Detach',[targetObject.id]);break;
+ // FP.04 Destination Ghost Preview (WarNode): the same tools as C#, WarScript and JavaScript, on the live mouse.
+ case 'selectInDragRect':case 'previewGroupAtPointer':case 'confirmGroupDestination':case 'cancelGroupDestination':{
+  const live=scriptPointerContext();if(!live)throw Error('Souris et caméra du jeu disponibles en Play seulement.');
+  if(a.type==='confirmGroupDestination'){callPreviewFromJs(entity,live,'Navigation.ConfirmGroupDestination',[]);break}
+  if(a.type==='cancelGroupDestination'){callPreviewFromJs(entity,live,'Navigation.CancelGroupDestination',[]);break}
+  const snap=pointerSnapshot(live),button=Math.max(0,Math.min(2,Math.trunc(Number(a.button??(a.type==='selectInDragRect'?0:1)))||0));if(!snap)break;
+  const tagged=(/** @type {string} */tag)=>ctx.entities.filter((/** @type {any} */o)=>Array.isArray(o.tags)&&o.tags.includes(tag)&&o.enabled!==false&&!o._sequenceDestroyed);
+  if(a.type==='selectInDragRect'){
+   const from=snap.pressedAt[button]||snap.position,to=snap.position,mark=String(a.selectTag||'Selected').slice(0,60),inside=[];
+   for(const o of tagged(String(a.value||'Unit'))){const q=screenPositionOf(live,o),hit=!!q&&q.x>=Math.min(from.x,to.x)&&q.x<=Math.max(from.x,to.x)&&q.y>=Math.min(from.y,to.y)&&q.y<=Math.max(from.y,to.y);
+    o.tags=hit?[...new Set([...(o.tags||[]),mark])]:(o.tags||[]).filter((/** @type {string} */t)=>t!==mark);if(hit)inside.push(o.id)}
+   callPreviewFromJs(entity,live,'Markers.Rings',[inside,String(a.color||'#f2e3a0')]);break;
+  }
+  const anchor=snap.groundAt[button],now=snap.ground,group=tagged(String(a.value||'Selected')).map((/** @type {any} */o)=>o.id);
+  if(!anchor||!group.length)break;
+  const three=ctx.mode==='3d',dx=now?now.x-anchor.x:0,dz=now?(three?now.z-anchor.z:now.y-anchor.y):0,drag=Math.hypot(dx,dz)>=Math.max(0,Number(a.dragMin??.75));
+  const forward=drag?(three?{x:dx,y:0,z:dz}:{x:dx,y:dz,z:0}):{x:0,y:0,z:0};
+  callPreviewFromJs(entity,live,'Navigation.PreviewGroupDestination',[group,{center:anchor,shape:String(a.shape||'line'),spacing:Number(a.spacing??1.4),forward}]);break;
+ }
  case 'socketRead':{const prefix=String(a.resultKey||'socket').trim();if(!safeKey(prefix))throw Error('Nom de résultat invalide.');const pose=socketPose2d(ctx.entities,number(a.otherId)>0?number(a.otherId):targetObject.id,String(val??''));const locals=job.frames?.at(-1)?.locals||(entity.sequenceLocal??={});locals[prefix+'_exists']=!!pose;locals[prefix+'_x']=pose?pose.x/64:0;locals[prefix+'_y']=pose?pose.y/64:0;locals[prefix+'_rotation']=pose?pose.angle:0;break}
  case 'lookAtObject':{const other=a.otherRole==='player'||!(number(a.otherId)>0)?ctx.player:ctx.entities.find(o=>o.id===number(a.otherId));if(!other||other===targetObject)throw Error('Cible du regard introuvable');const dx=(number(other.x)+number(other.w)/2)-(number(targetObject.x)+number(targetObject.w)/2),dy=(number(other.y)+number(other.h)/2)-(number(targetObject.y)+number(targetObject.h)/2);if(Math.hypot(dx,dy)>1e-6)targetObject.rotation=Math.atan2(dx,-dy)*180/Math.PI+number(val);break}
  case 'rotateBy':targetObject.rotation=number(targetObject.rotation)+number(val,90);break;
@@ -404,6 +425,11 @@ export function updateSequences(dt,ctx){
   // An explicit request (touch button, co-op partner) fires the interaction of that object for that actor.
   case 'interact':{const request=interactions.find(r=>r.targetId===o.id);if(request)eventPlayer=objects.find(p=>p.id===request.actorId)||player;trigger=!!request||isInside&&newKey;break}
   case 'keyDown':trigger=newKey;break;
+  // Mouse buttons in the game view (Unity numbers: 0 left, 1 right, 2 middle), as Input.GetMouseButtonDown / … / Up.
+  case 'mouseDown':case 'mouseHeld':case 'mouseUp':{
+   const b=Math.max(0,Math.min(4,Math.trunc(Number(s.key)||0)));
+   trigger=s.event==='mouseHeld'?pointerState.buttons.has(b):s.event==='mouseDown'?pointerState.pressed.has(b):pointerState.released.has(b);break;
+  }
   case 'actionDown':case 'actionHeld':case 'actionUp':{
    const name=String(s.key||''),held=inputActionPressed(o,name,keys),before=inputActionPressed(o,name,rt.pressed),edge=inputActionPressed(o,name,ctx.pressedKeys);
    trigger=s.event==='actionHeld'?held:s.event==='actionDown'?!before&&(held||edge):!held&&(before||edge);break;

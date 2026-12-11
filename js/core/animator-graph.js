@@ -46,6 +46,7 @@ export function inspectAnimatorGraph(graph){
  for(const layer of Array.isArray(graph.layers)?graph.layers:[])if(layer?.avatarMask&&!humanoidMasks.includes(layer.avatarMask))errors.push('Masque humanoïde de couche inconnu.');
  for(const t of graph.transitions){
   if(!t||!known(t.to)||t.from!=='*'&&!known(t.from))errors.push('Transition vers un état absent.');
+  if(t?.scopeMachineId!=null&&(t.from!=='*'||typeof t.scopeMachineId!=='string'||!Array.isArray(graph.machines)||!graph.machines.some(m=>m?.id===t.scopeMachineId)))errors.push('Portée Any State invalide.');
   if(!Array.isArray(t?.conditions)||t.conditions.length>12||t.conditions.some(c=>!c||!safeParameter(c.parameter)||!['==','!=','>','>=','<','<=','trigger'].includes(c.operator||'==')||c.operator!=='trigger'&&!['number','string','boolean'].includes(typeof c.value)||typeof c.value==='number'&&!Number.isFinite(c.value)))errors.push('Conditions de transition invalides.');
   if(t?.interruptionSource!=null&&!transitionOrigins.includes(t.interruptionSource))errors.push('Source d’interruption invalide.');
   if(t?.blend!=null&&(!Number.isFinite(t.blend)||t.blend<0||t.blend>3)||t?.hasExitTime&&(!Number.isFinite(t.exitTime)||t.exitTime<0||t.exitTime>100)||t?.offset!=null&&(!Number.isFinite(t.offset)||t.offset<0||t.offset>1))errors.push('Fondu, temps de sortie ou décalage invalide.');
@@ -97,7 +98,10 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
  const active=track.previous&&track.blend<1?track.transition:null,source=active?.interruptionSource??'current';
  const sourceIds=!active?[track.id]:source==='none'?[]:source==='current'?[active.from]:source==='next'?[track.id]:source==='nextThenCurrent'?[track.id,active.from]:[active.from,track.id];
  const fromMatches=(t,id)=>t.from===id||t.from?.startsWith('@')&&machineAncestors(graph,id).includes(t.from.slice(1));
- const candidates=[...graph.transitions.filter(t=>t.from==='*'),...sourceIds.flatMap(id=>graph.transitions.filter(t=>t.from!=='*'&&fromMatches(t,id)))];
+ // Global Any State keeps its historic priority. Scoped rules participate in the
+ // same ordered list only while the current leaf belongs to the machine (including descendants).
+ const activeMachines=machineAncestors(graph,track.id);
+ const candidates=[...graph.transitions.filter(t=>t.from==='*'&&(!t.scopeMachineId||activeMachines.includes(t.scopeMachineId))),...sourceIds.flatMap(id=>graph.transitions.filter(t=>t.from!=='*'&&fromMatches(t,id)))];
  const transition=candidates.find(t=>{const index=graph.transitions.indexOf(t);return (!active||t.from==='*'||!active.orderedInterruption||index<active.index)&&exitReady(t)&&t.conditions.every(c=>matches(c,p))&&(resolveEntry(t.to)!==track.id||t.canTransitionToSelf)});
  const forcing=!p.dead&&forced?.remaining>0&&graph.states.some(s=>s.id===forced.stateId),next=forcing?forced.stateId:resolveEntry(transition?.to)||track.id;
  if(next!==track.id||forcing&&forced.restart||!forcing&&transition?.canTransitionToSelf){

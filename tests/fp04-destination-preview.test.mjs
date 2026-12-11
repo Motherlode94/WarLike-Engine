@@ -87,3 +87,33 @@ test('FP.04 ghosts, rings and lines stand on the relief of the destination, not 
  const rings=markerStrips(scene,'3d').filter(s=>s.points.length>2);
  assert.ok(rings.length&&rings.every(s=>s.points.every(p=>p[2]>.5*64)),'rings drawn at the destination height');
 });
+
+test('FP.05 the scene changes between Preview and Confirm: each place is checked again, never moved; an invalid place gives no order and keeps the previous one',()=>{
+ reset();const g=squad(),scene=[...g];
+ // Earlier orders, before the preview.
+ for(const [i,o] of g.entries()){agentState(o).destination={x:-500-i,y:-500};agentState(o).path=[{x:-500-i,y:-500}]}
+ const before=new Map(g.map(o=>[o.id,JSON.stringify(agentState(o))]));
+ const plan=previewGroupDestination('p',scene,g,{x:900,y:600},'3d',{shape:'line',spacing:96,forward:{x:0,y:-1}});
+ const shown=new Map(plan.members.map(m=>[m.id,{...m.slot}]));
+ assert.ok(plan.members.every(m=>m.accepted));
+ // The scene changes: a wall on member A's place, a body outside the group on member B's place.
+ const [a,b]=plan.members;
+ scene.push({id:90,name:'New wall',type:'mesh3d',x:a.slot.x-40,y:a.slot.y-40,w:80,h:128,depth3d:80,elevation3d:0,solid3d:true,collision3d:true});
+ scene.push({id:91,name:'Visitor',type:'mesh3d',x:b.slot.x-16,y:b.slot.y-16,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:defaultNavMeshAgent()});
+ const results=confirmGroupDestination('p',scene);
+ const ra=results.find(r=>r.id===a.id),rb=results.find(r=>r.id===b.id);
+ assert.deepEqual([ra.accepted,ra.reason,ra.destination],[false,'occupied',null],'wall on the place');
+ assert.deepEqual([rb.accepted,rb.reason],[false,'occupied'],'a body outside the group on the place');
+ for(const id of [a.id,b.id])assert.equal(JSON.stringify(agentState(g.find(o=>o.id===id))),before.get(id),'no new order, the previous one kept');
+ const sent=results.filter(r=>r.accepted);assert.equal(sent.length,4);
+ for(const r of sent){assert.deepEqual(r.destination,shown.get(r.id),'exactly the place shown');assert.deepEqual(agentState(g.find(o=>o.id===r.id)).destination,shown.get(r.id))}
+ assert.deepEqual(ghostGroups(),[],'preview removed after Confirm');
+});
+
+test('FP.05 one solver: planFuturePositions (#733 API) is planGroupDestination with its own result shape',async()=>{
+ const {planFuturePositions,planGroupDestination}=await import('../js/core/nav-mesh-agent.js');
+ const g=squad(),opts={shape:'wedge',spacing:90,forward:{x:1,y:1}};
+ const a=planFuturePositions(g,g,{x:700,y:300},'3d',opts),b=planGroupDestination(g,g,{x:700,y:300},'3d',opts);
+ assert.deepEqual(a.results.map(r=>[r.id,r.accepted,r.destination,r.attempts]),b.members.map(m=>[m.id,m.accepted,m.destination,m.attempts]));
+ assert.equal(a.headingDegrees,b.facing);assert.deepEqual(a.slots,b.slots);
+});

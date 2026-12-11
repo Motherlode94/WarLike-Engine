@@ -58,7 +58,7 @@ Browser test: `scripts/test-ghost-preview-browser.mjs` covers the 3D Scene view 
 - a ghost at its future place, facing the formation: green where it can go, red where it cannot (FP.02);
 - a dashed ring under the ghost and a dashed line from the member to it, with an arrow for the facing (FP.03).
 
-Nothing is ordered. Call it again as the pointer moves: the same preview is updated. `confirmGroupDestination` gives exactly the plan shown as orders. Each member goes to the place of its ghost, the members refused in red are not ordered, and every member turns to the formation's facing once it has arrived (`applyGroupPlan {face:true}`). `cancelGroupDestination` removes the preview without giving any order.
+Nothing is ordered. Call it again as the pointer moves: the same preview is updated. `confirmGroupDestination` gives exactly the plan shown as orders. **FP.05:** if the scene has changed since the preview, each place is checked again with the same check as the plan (`checkGroupPlace`). A place is never moved. A member whose place has become invalid (`occupied`, `surface`, `unreachable`) gets no new order and keeps its previous one. The reason is in the result. Each member goes to the place of its ghost, the members refused in red are not ordered, and every member turns to the formation's facing once it has arrived (`applyGroupPlan {face:true}`). `cancelGroupDestination` removes the preview without giving any order.
 
 Navigation details:
 - Planning a group never lets its own members block one another: they leave together.

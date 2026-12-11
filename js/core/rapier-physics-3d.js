@@ -11,7 +11,7 @@ import {validRoadJunction,roadJunctionBuffers3d,roadJunctionPlateaus3d} from './
 import {updateAffineEditorPose3d,affineCorrection3d,legacyReferenceMatrix3d,hasAffinePose} from './scene-graph-v2.js';
 import {characterBody3d,colliderGeometry3d,colliderPosition3d,rotationQuaternion3d,quaternionEuler3d,affineBoxHull3d,affineHullSignature3d} from './collider-3d.js';
 import {installCollisionBackend3d,releaseCollisionBackend3d} from './collision-backend-3d.js';
-import {unityColliderShapes3d,hasUnityCollider3d,meshColliderTriangles3d,wheelRapierSettings,wheelState,articulationLinks} from './unity-physics-3d.js';
+import {unityColliderShapes3d,hasUnityCollider3d,meshColliderTriangles3d,meshColliderOffset3d,wheelRapierSettings,wheelState,articulationLinks} from './unity-physics-3d.js';
 let activeScene=null;
 export const activeRapierScene3d=()=>activeScene;
 let rapier=null,initPromise=null,loadError=null;
@@ -75,14 +75,14 @@ function controllerFor(world,o){
 }
 // One Unity collider as a Rapier collider description, in body-local metres.
 function unityColliderDesc(RAPIER,shape,o,isDynamic){
- let desc;
+ let desc,meshOffset=null;
  if(shape.kind==='box')desc=RAPIER.ColliderDesc.cuboid(shape.half.x,shape.half.y,shape.half.z);
  else if(shape.kind==='sphere')desc=RAPIER.ColliderDesc.ball(shape.radius);
  else if(shape.kind==='capsule'){
   desc=RAPIER.ColliderDesc.capsule(shape.halfHeight,shape.radius);
   const r=Math.SQRT1_2;if(shape.direction==='x')desc.setRotation?.({x:0,y:0,z:r,w:r});else if(shape.direction==='z')desc.setRotation?.({x:r,y:0,z:0,w:r});
  }else{
-  const mesh=meshColliderTriangles3d(o);
+  const mesh=meshColliderTriangles3d(o);meshOffset=mesh.offset;
   // Unity: a non-convex Mesh Collider cannot move under physics; it is made convex, as Unity requires.
   if(shape.convex||isDynamic){
    if(typeof RAPIER.ColliderDesc.convexHull!=='function')throw Error('Mesh Collider convexe : convex hull Rapier indisponible.');
@@ -92,10 +92,10 @@ function unityColliderDesc(RAPIER,shape,o,isDynamic){
    desc=RAPIER.ColliderDesc.trimesh(mesh.vertices,mesh.indices);
   }
  }
- desc.setTranslation?.(shape.center.x,shape.center.y,shape.center.z);
+ desc.setTranslation?.(shape.center.x+(meshOffset?.x||0),shape.center.y+(meshOffset?.y||0),shape.center.z+(meshOffset?.z||0));
  desc.setFriction?.(shape.friction);desc.setRestitution?.(shape.bounciness);
  if(shape.isTrigger){desc.setSensor?.(true);if(RAPIER.ActiveCollisionTypes?.ALL!=null)desc.setActiveCollisionTypes?.(RAPIER.ActiveCollisionTypes.ALL)}
- return {desc,shape};
+ return {desc,shape,flatMesh:meshOffset!==null};
 }
 // A joint whose Connected Body is empty holds the object to the world, at its place when Play starts.
 function worldAnchorBody(world,RAPIER,o){const p=colliderPosition3d(o);return world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(p.x,p.y,p.z))}
@@ -196,10 +196,10 @@ export function createRapierScene(RAPIER,entities,gravity=15){
   const body=world.createRigidBody(desc);
   // Offset was already baked into affine hull vertices.
   const mass=Math.max(.01,n(o.rigidbody3d?.enabled?o.rigidbody3d.mass:o.articulationBody?.mass,1));
-  let collider,extraColliders=[];
+  let collider,extraColliders=[],flatMeshBindings=[];
   if(unityDescs){
    // Unity splits the body's mass among its colliders; a Rigidbody's material is the colliders' own.
-   const colliders=unityDescs.map(({desc})=>{if(isDynamic)desc.setMass?.(mass/unityDescs.length);return world.createCollider(desc,body)});
+   const colliders=unityDescs.map(({desc,shape,flatMesh})=>{if(isDynamic)desc.setMass?.(mass/unityDescs.length);const collider=world.createCollider(desc,body);if(flatMesh)flatMeshBindings.push({collider,center:shape.center});return collider});
    collider=colliders[0];extraColliders=colliders.slice(1);
   }else{
    if(!affine&&!terrainGeometry)colliderDesc.setTranslation?.(g.offset.x,g.offset.y,g.offset.z);
@@ -216,7 +216,7 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    }
   }
   const controller=isCharacter||o.ai?.enabled?controllerFor(world,o):null;
-  actors.set(o.id,{body,collider,extraColliders,controller,entity:o,geometry:g,width:n(o.w,32)/64,depth:n(o.depth3d,o.h||32)/64,height:n(o.h,32)/64,isDynamic,isKinematic,isCharacter,config:bodyConfig(o),affineHullSignature:affine?.signature||null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:rotation});
+  actors.set(o.id,{body,collider,extraColliders,flatMeshBindings,controller,entity:o,geometry:g,width:n(o.w,32)/64,depth:n(o.depth3d,o.h||32)/64,height:n(o.h,32)/64,isDynamic,isKinematic,isCharacter,config:bodyConfig(o),affineHullSignature:affine?.signature||null,lastPosition:scenePosition(o),lastVelocity:velocity(o),lastRotation:rotation});
  }
  for(const o of entities){const j=o.joint3d;if(!j||j.enabled===false)continue;const a=actors.get(o.id),b=actors.get(Number(j.targetId));if(!a||!b||a===b){errors.push(o.name+' : cible d’articulation invalide.');continue}
   try{
@@ -339,7 +339,7 @@ export function synchronizeRapierScene(scene,entities){
   if(!r.isDynamic||changed(scenePosition(o),r.lastPosition)){
    if(changed(pos,r.body.translation())){r.body.setTranslation(pos,true);if(r.isKinematic)r.body.setNextKinematicTranslation?.(pos)}
   }
-  if(changed(rotation,r.lastRotation)){r.body.setRotation?.(rotation,true);r.body.setNextKinematicRotation?.(rotation);r.lastRotation=rotation}
+  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation?.(rotation,true);r.body.setNextKinematicRotation?.(rotation);r.lastRotation=rotation}
   if(r.isDynamic&&changed(velocity(o),r.lastVelocity)){const v=velocity(o);r.body.setLinvel({x:v.x/64,y:v.y,z:v.z/64},true);r.lastVelocity=v}
   r.lastPosition=scenePosition(o);
  }
@@ -385,12 +385,19 @@ export function moveRapierCharacter3d(scene,o,dx,dy,dz,{ignore=null,entities=nul
  scene.world.propagateModifiedBodyPositionsToColliders?.();
  return {blockedX:Math.abs(v.x-requested.x)>.001,blockedY:Math.abs(v.z-requested.z)>.001,blockedZ:Math.abs(v.y-requested.y)>.001,grounded:o.grounded3d,ceiling:requested.y>0&&v.y<requested.y-.001,groundNormal,hits:[]};
 }
+// Flat geometry stays unchanged. Its presentation-origin correction is a
+// collider-local translation, refreshed for both the frame sync and immediate queries.
+function refreshFlatMeshOffsets3d(actor){
+ if(!actor.flatMeshBindings?.length)return;
+ const offset=meshColliderOffset3d(actor.entity);if(!offset)return;
+ for(const {collider,center} of actor.flatMeshBindings)collider.setTranslationWrtParent({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z});
+}
 function refreshRapierQueryPoses3d(scene){
  for(const r of scene.actors.values()){
   const o=r.entity;if(!included(o))continue;
   const position=terrainPose(o),rotation=rotationQuaternion3d(o);
   if(changed(position,r.body.translation()))r.body.setTranslation(position,true);
-  if(changed(rotation,r.lastRotation)){r.body.setRotation(rotation,true);r.lastRotation=rotation;}
+  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation(rotation,true);r.lastRotation=rotation;}
  }
  scene.world.propagateModifiedBodyPositionsToColliders?.();
 }

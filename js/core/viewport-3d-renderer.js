@@ -1,5 +1,6 @@
 // @ts-check
 import {animatorDrivesPose} from './animator-api.js';
+import {beginVisibilityFrame,markRendered} from './render-visibility.js';
 import {hasObjectMesh3d} from './object-visual.js';
 // WarLike 3D viewport — WebGL renderer: shaders, meshes, GLB buffers, HDRI/IBL, shadows, post-processing
 // and the drawing of one image (renderFrame3d). Used by the editor and by the game player.
@@ -38,7 +39,7 @@ import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
-import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
+import {glbVisualPlacement3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d} from './render-quality.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
@@ -776,6 +777,7 @@ export function createRenderer3d(vp){
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
+  beginVisibilityFrame(now);
   nativeFrame++;
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
@@ -1124,6 +1126,8 @@ view3d.lastViewport={width:w,height:h};
     }
     if(cullShadowFrame&&sphere&&!shadowOnly&&inShadow&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
    }
+   // Past culling: drawn (or casting a shadow into the view) — what Animator.cullingMode reads.
+   markRendered(o);
    const shape=o.model3dId?'glb':get3dAsset(o.assetId)?.shape;
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
     // Shared GLB buffers may belong to differently posed instances. Upload the
@@ -1189,7 +1193,7 @@ view3d.lastViewport={width:w,height:h};
      if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
-      const dims=cached.normalizedSize||[1,1,1],factor=Math.min(bounds.w/dims[0],bounds.h/dims[1],bounds.d/dims[2]);
+      const dims=cached.normalizedSize||[1,1,1],factor=glbUniformScale3d(bounds,dims);
       bounds.y=(Number(o.elevation3d)||0)+dims[1]*factor/2;
       for(const child of state.entities){
        const socket=child.socket3d;

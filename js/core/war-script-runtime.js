@@ -564,6 +564,8 @@ export class WarScriptRuntime {
  late(){this.disposeDetached(this.context);
   // OnAnimatorMove, as in Unity: after the animation step (root motion computed), every script's before any LateUpdate.
   for(const entry of this.instances.values())if(entry.lifecycle&&entry.attached()&&entry.lifecycle.active&&entry.entity?.animatorGraph&&entry.program?.methods&&Object.hasOwn(entry.program.methods,'OnAnimatorMove'))this.phase(entry,'OnAnimatorMove');
+  // Then OnAnimatorIK(layerIndex): the base layer and the « IK Pass » layers; the IK it sets is solved on this frame's pose.
+  for(const entry of this.instances.values())if(entry.lifecycle&&entry.attached()&&entry.lifecycle.active&&entry.entity?.animatorGraph&&entry.program?.methods&&Object.hasOwn(entry.program.methods,'OnAnimatorIK'))for(const layer of animatorApi.animatorIkLayers(entry.entity))this.invoke(entry,'OnAnimatorIK',false,[layer]);
   for(const entry of this.instances.values())if(entry.lifecycle){if(!entry.attached()){this.disposeDetached(this.context);continue;}this.phase(entry,'LateUpdate')}this.disposeDetached(this.context)}
  /** Tells the engine which objects have an active script with OnAnimatorMove: their root motion is left to it. */
  markAnimatorMovers(){

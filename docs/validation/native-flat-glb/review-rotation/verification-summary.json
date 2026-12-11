@@ -1,0 +1,34 @@
+{
+  "kind": "execution-summary",
+  "date": "2026-12-11",
+  "targeted": {
+    "passed": 54,
+    "failed": 0
+  },
+  "physicsAndGlb": {
+    "passed": 205,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "backwardGeometry": {
+    "models": 4716,
+    "volumetric": 4653,
+    "flat": 63,
+    "trianglesAndVerticesUnchanged": true,
+    "volumetricNormalizationUnchanged": true
+  },
+  "browser": {
+    "result": "PASS",
+    "checks": 7,
+    "errors": [],
+    "realRapierWasmInPlayAndOfflineExport": true,
+    "axes": [
+      0,
+      1,
+      2
+    ],
+    "frameSynchronizationAndImmediateQueries": true,
+    "distanceErrorAssertionMetres": 0.00001
+  },
+  "detail": "Summary of completed local checks; raw logs and updated captures await environment recovery."
+}

@@ -13,21 +13,26 @@ export function calibrateModelScene3d(entities,id,geometry,{axis='longest',metre
  const source=entities.find(o=>o.id===id),size=geometry?.normalizedSize;
  if(!source.model3dId||source.meshShape!=='glb')throw Error('Sélectionne un modèle GLB.');
  if(!['longest',...Object.keys(axes)].includes(axis)||!Number.isFinite(metres)||metres<.01||metres>10000||typeof enableCollider!=='boolean')throw Error('Dimension requise : de 0,01 à 10 000 mètres.');
- if(!Array.isArray(size)||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>0)||!geometry.parts?.length)throw Error('Géométrie GLB indisponible.');
+ if(!Array.isArray(size)||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>=0)||!size.some(v=>v>0)||!geometry.parts?.length)throw Error('Géométrie GLB indisponible.');
  if(!modelDimensionMetres3d(source).every(v=>Number.isFinite(v)&&v>0)||![source.x,source.y,source.elevation3d??0].every(Number.isFinite))throw Error('Transform du modèle invalide.');
  if(advancedColliders.some(k=>source[k]&&source[k].enabled!==false))throw Error('Le modèle possède un autre collider actif. Ajuste ce composant ou désactive-le avant de créer la boîte englobante.');
  const correction=affineCorrection3d(source);
  if(correction?.some((v,i)=>Math.abs(v-identity[i])>1e-7))throw Error('Cette transformation affine doit être calibrée avec son collider affine existant.');
  for(const part of geometry.parts){if(!part.vertices?.length||part.vertices.length%6||!part.vertices.every(Number.isFinite))throw Error('Sommets du modèle invalides.');}
- const reference=axis==='longest'?Math.max(...size):size[axes[axis]],dimensions=size.map(v=>v/reference*metres);
- if(dimensions.some(v=>!Number.isFinite(v)||v<.001||v>10000))throw Error('Dimensions résultantes hors limites.');
+ const reference=axis==='longest'?Math.max(...size):size[axes[axis]];
+ if(!(reference>0))throw Error('Cet axe du modèle est plat : choisis un axe non nul ou la dimension maximale.');
+ const dimensions=size.map(v=>v/reference*metres);
+ if(dimensions.some(v=>!Number.isFinite(v)||v<0||v>10000))throw Error('Dimensions résultantes hors limites.');
  if(enableCollider&&dimensions.some(v=>v<MIN_AUTO_COLLIDER_SIZE_3D))throw Error('Boîte automatique : chaque dimension doit mesurer au moins 0,015625 m. Augmente la taille ou laisse la boîte désactivée.');
  const autoBox=source.collision3d!==false&&source.collider3d?.enabled!==false&&source.collider3d?.shape==='box'&&['width','height','depth','offsetX','offsetY','offsetZ'].every(k=>source.collider3d[k]===0);
  const oldCollider=autoBox?colliderGeometry3d(source):null;
  const next=structuredClone(entities),object=next.find(o=>o.id===id),oldSupport=placementSupport3d(source,[0,1,0],oldCollider?{box:oldCollider}:geometry);
  const centerX=source.x+source.w/2,centerZ=source.y+(source.depth3d??source.h)/2;
  const bottom=(source.elevation3d||0)+source.h/128+oldSupport.minimum;
- setHierarchySize3d(next,object,{w:dimensions[0]*64,h:dimensions[1]*64,depth3d:dimensions[2]*64});
+ // A flat source axis has no geometry to resize. Keep the existing authoring
+ // handle extent; rendered vertices and returned source dimensions stay flat.
+ const authored=modelDimensionMetres3d(source);
+ setHierarchySize3d(next,object,Object.fromEntries(['w','h','depth3d'].map((key,i)=>[key,(size[i]===0?authored[i]:dimensions[i])*64])));
  const support=placementSupport3d(object,[0,1,0],enableCollider?{}:geometry);
  object.x=centerX-object.w/2;object.y=centerZ-object.depth3d/2;
  object.elevation3d=bottom-object.h/128-support.minimum;

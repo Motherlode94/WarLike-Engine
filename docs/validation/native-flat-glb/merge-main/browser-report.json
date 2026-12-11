@@ -1,0 +1,923 @@
+{
+  "result": "PASS",
+  "checks": [
+    "GLB geometry is drawable while material images are still pending",
+    "Three zero-thickness axes and a volumetric control imported through the GLB field; exact zero bounds and all PBR maps retained",
+    "Real triangle clicks select each flat orientation; mouse translation gizmos remain finite and Undo restores the authored object",
+    "Production WebGL draws all three flat orientations and the volumetric control through a fixed orthographic camera",
+    "Play/Stop restores the authored scene; IndexedDB reload preserves all material factors, image/UV hashes and rendered responses",
+    "Real Rapier WASM keeps flat colliders aligned after live XYZ rotations in Play and offline export, through frame sync and immediate queries",
+    "Extracted offline Web export retains all four GLBs, material/texture/UV data and WebGL responses within 6/255 RGB"
+  ],
+  "errors": [],
+  "stages": {
+    "streaming": {
+      "id": "local-mxj5pl4s-vs7jpn",
+      "status": "loading",
+      "geometryReady": true,
+      "textureStatus": "streaming",
+      "texturesLoaded": 0,
+      "texturesTotal": 5,
+      "triangles": 2,
+      "warnings": [],
+      "message": null,
+      "maps": [
+        []
+      ]
+    },
+    "play": {
+      "diagnostics": [
+        {
+          "id": "local-mxj5pl1t-386wb8",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "occlusion",
+              "metallicRoughness",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl4s-vs7jpn",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl6s-olxwza",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl88-hxpa5s",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 768,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        }
+      ],
+      "pixels": {
+        "flat-axis-0": [
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ]
+        ],
+        "flat-axis-1": [
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ]
+        ],
+        "flat-axis-2": [
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            79
+          ]
+        ],
+        "complete": [
+          [
+            70,
+            49,
+            36
+          ],
+          [
+            71,
+            50,
+            36
+          ],
+          [
+            69,
+            49,
+            36
+          ],
+          [
+            73,
+            51,
+            37
+          ],
+          [
+            67,
+            47,
+            34
+          ]
+        ]
+      }
+    },
+    "reopened": {
+      "pixels": {
+        "flat-axis-0": [
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ]
+        ],
+        "flat-axis-1": [
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ]
+        ],
+        "flat-axis-2": [
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            79
+          ]
+        ],
+        "complete": [
+          [
+            70,
+            49,
+            36
+          ],
+          [
+            71,
+            50,
+            36
+          ],
+          [
+            69,
+            49,
+            36
+          ],
+          [
+            73,
+            51,
+            37
+          ],
+          [
+            67,
+            47,
+            34
+          ]
+        ]
+      },
+      "maxRgbDelta": 0
+    },
+    "exported": {
+      "diagnostics": [
+        {
+          "id": "local-mxj5pl1t-386wb8",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl4s-vs7jpn",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl6s-olxwza",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 2,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        },
+        {
+          "id": "local-mxj5pl88-hxpa5s",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 5,
+          "texturesTotal": 5,
+          "triangles": 768,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "occlusion",
+              "emissive"
+            ]
+          ]
+        }
+      ],
+      "pixels": {
+        "flat-axis-0": [
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ],
+          [
+            68,
+            74,
+            90
+          ]
+        ],
+        "flat-axis-1": [
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ],
+          [
+            69,
+            48,
+            36
+          ]
+        ],
+        "flat-axis-2": [
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            80
+          ],
+          [
+            62,
+            66,
+            79
+          ]
+        ],
+        "complete": [
+          [
+            70,
+            49,
+            36
+          ],
+          [
+            71,
+            50,
+            36
+          ],
+          [
+            69,
+            49,
+            36
+          ],
+          [
+            73,
+            51,
+            37
+          ],
+          [
+            67,
+            47,
+            34
+          ]
+        ]
+      },
+      "maxRgbDelta": 0
+    }
+  },
+  "bounds": [
+    {
+      "axis": 0,
+      "size": [
+        0,
+        1,
+        1
+      ],
+      "triangles": 2
+    },
+    {
+      "axis": 1,
+      "size": [
+        1,
+        0,
+        1
+      ],
+      "triangles": 2
+    },
+    {
+      "axis": 2,
+      "size": [
+        1,
+        1,
+        0
+      ],
+      "triangles": 2
+    },
+    {
+      "axis": null,
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "triangles": 768
+    }
+  ],
+  "physicsPlay": [
+    {
+      "axis": 0,
+      "synchronize": false,
+      "maxDistanceError": 4.76837158203125e-7
+    },
+    {
+      "axis": 0,
+      "synchronize": true,
+      "maxDistanceError": 4.76837158203125e-7
+    },
+    {
+      "axis": 1,
+      "synchronize": false,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 1,
+      "synchronize": true,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 2,
+      "synchronize": false,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 2,
+      "synchronize": true,
+      "maxDistanceError": 2.384185791015625e-7
+    }
+  ],
+  "export": {
+    "files": 2833,
+    "bytes": 44023148
+  },
+  "physicsExport": [
+    {
+      "axis": 0,
+      "synchronize": false,
+      "maxDistanceError": 4.76837158203125e-7
+    },
+    {
+      "axis": 0,
+      "synchronize": true,
+      "maxDistanceError": 4.76837158203125e-7
+    },
+    {
+      "axis": 1,
+      "synchronize": false,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 1,
+      "synchronize": true,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 2,
+      "synchronize": false,
+      "maxDistanceError": 2.384185791015625e-7
+    },
+    {
+      "axis": 2,
+      "synchronize": true,
+      "maxDistanceError": 2.384185791015625e-7
+    }
+  ],
+  "materials": {
+    "flat-axis-0": {
+      "warnings": [],
+      "parts": [
+        {
+          "name": "Matériau 0",
+          "color": [
+            0.65,
+            0.35,
+            0.12,
+            1
+          ],
+          "metallic": 0.8,
+          "roughness": 0.65,
+          "emissive": [
+            0.04,
+            0.02,
+            0.01
+          ],
+          "unlit": false,
+          "normalScale": 1,
+          "occlusionStrength": 0.7,
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.5,
+          "base": {
+            "image": "d71ebe2c06816ee1b4b8f7de3f5ba2041952219f3ba48f78d9c2fa69539f1ba1",
+            "mime": "image/png",
+            "wrap": [
+              10497,
+              10497
+            ],
+            "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+          },
+          "maps": {
+            "normal": {
+              "image": "a44b61e01bce8b54f93c3599501dcdc09c26bdc6ee13e1bd4822f98719d55633",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "metallicRoughness": {
+              "image": "181942aa1874bd22b5b38dd60535ab2573c088df73405af11635e6130a5e9a1a",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "occlusion": {
+              "image": "d2f1587e14052df6882918604a83f2ec5d2d55cc1378c3540ae031c47cedf698",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "emissive": {
+              "image": "897ceb164fe4f395f563948cf25d35f6701363332e032f9638f4576c2855e2d0",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            }
+          }
+        }
+      ]
+    },
+    "flat-axis-1": {
+      "warnings": [],
+      "parts": [
+        {
+          "name": "Matériau 0",
+          "color": [
+            0.65,
+            0.35,
+            0.12,
+            1
+          ],
+          "metallic": 0.8,
+          "roughness": 0.65,
+          "emissive": [
+            0.04,
+            0.02,
+            0.01
+          ],
+          "unlit": false,
+          "normalScale": 1,
+          "occlusionStrength": 0.7,
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.5,
+          "base": {
+            "image": "d71ebe2c06816ee1b4b8f7de3f5ba2041952219f3ba48f78d9c2fa69539f1ba1",
+            "mime": "image/png",
+            "wrap": [
+              10497,
+              10497
+            ],
+            "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+          },
+          "maps": {
+            "normal": {
+              "image": "a44b61e01bce8b54f93c3599501dcdc09c26bdc6ee13e1bd4822f98719d55633",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "metallicRoughness": {
+              "image": "181942aa1874bd22b5b38dd60535ab2573c088df73405af11635e6130a5e9a1a",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "occlusion": {
+              "image": "d2f1587e14052df6882918604a83f2ec5d2d55cc1378c3540ae031c47cedf698",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "emissive": {
+              "image": "897ceb164fe4f395f563948cf25d35f6701363332e032f9638f4576c2855e2d0",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            }
+          }
+        }
+      ]
+    },
+    "flat-axis-2": {
+      "warnings": [],
+      "parts": [
+        {
+          "name": "Matériau 0",
+          "color": [
+            0.65,
+            0.35,
+            0.12,
+            1
+          ],
+          "metallic": 0.8,
+          "roughness": 0.65,
+          "emissive": [
+            0.04,
+            0.02,
+            0.01
+          ],
+          "unlit": false,
+          "normalScale": 1,
+          "occlusionStrength": 0.7,
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.5,
+          "base": {
+            "image": "d71ebe2c06816ee1b4b8f7de3f5ba2041952219f3ba48f78d9c2fa69539f1ba1",
+            "mime": "image/png",
+            "wrap": [
+              10497,
+              10497
+            ],
+            "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+          },
+          "maps": {
+            "normal": {
+              "image": "a44b61e01bce8b54f93c3599501dcdc09c26bdc6ee13e1bd4822f98719d55633",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "metallicRoughness": {
+              "image": "181942aa1874bd22b5b38dd60535ab2573c088df73405af11635e6130a5e9a1a",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "occlusion": {
+              "image": "d2f1587e14052df6882918604a83f2ec5d2d55cc1378c3540ae031c47cedf698",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            },
+            "emissive": {
+              "image": "897ceb164fe4f395f563948cf25d35f6701363332e032f9638f4576c2855e2d0",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "95d89f812afabc4ce6ff8034b04ba36f42842c5a74c4e084a48230217c901a69"
+            }
+          }
+        }
+      ]
+    },
+    "complete": {
+      "warnings": [],
+      "parts": [
+        {
+          "name": "Matériau 0",
+          "color": [
+            0.65,
+            0.35,
+            0.12,
+            1
+          ],
+          "metallic": 0.8,
+          "roughness": 0.65,
+          "emissive": [
+            0.04,
+            0.02,
+            0.01
+          ],
+          "unlit": false,
+          "normalScale": 1,
+          "occlusionStrength": 0.7,
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.5,
+          "base": {
+            "image": "d71ebe2c06816ee1b4b8f7de3f5ba2041952219f3ba48f78d9c2fa69539f1ba1",
+            "mime": "image/png",
+            "wrap": [
+              10497,
+              10497
+            ],
+            "uv": "0f761af3a3e164f61ed7a34f0a33e0119b0f659d7943818e16b9ddcdea27cf14"
+          },
+          "maps": {
+            "normal": {
+              "image": "a44b61e01bce8b54f93c3599501dcdc09c26bdc6ee13e1bd4822f98719d55633",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "0f761af3a3e164f61ed7a34f0a33e0119b0f659d7943818e16b9ddcdea27cf14"
+            },
+            "metallicRoughness": {
+              "image": "181942aa1874bd22b5b38dd60535ab2573c088df73405af11635e6130a5e9a1a",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "0f761af3a3e164f61ed7a34f0a33e0119b0f659d7943818e16b9ddcdea27cf14"
+            },
+            "occlusion": {
+              "image": "d2f1587e14052df6882918604a83f2ec5d2d55cc1378c3540ae031c47cedf698",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "0f761af3a3e164f61ed7a34f0a33e0119b0f659d7943818e16b9ddcdea27cf14"
+            },
+            "emissive": {
+              "image": "897ceb164fe4f395f563948cf25d35f6701363332e032f9638f4576c2855e2d0",
+              "mime": "image/png",
+              "wrap": [
+                10497,
+                10497
+              ],
+              "uv": "0f761af3a3e164f61ed7a34f0a33e0119b0f659d7943818e16b9ddcdea27cf14"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

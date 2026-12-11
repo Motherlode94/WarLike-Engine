@@ -106,7 +106,7 @@ Le moteur conserve 64 unités de scène par mètre. WarScript agit sur les même
 
 WarScript v2 n’est pas un compilateur C#. Il prend en charge les **boucles `while` bornées** par le budget d'exécution ainsi que la forme `class ... : MonoBehaviour`, mais n’implémente pas les imports, bibliothèques .NET, boucles `for` / `foreach`, tableaux, héritages personnalisés, paramètres de méthodes ni coroutines. Les messages de collision sont sans paramètre (voir WS.27). Une boucle sans terminaison échoue avec un diagnostic de ligne/colonne plutôt que de bloquer l’éditeur. La conversion C# génère un compteur de sécurité pour les boucles `while`. Pour du C# complet, choisir `.cs` et `MonoBehaviour` dans le runtime .NET.
 
-Chaque script est limité à 64 Ko, 64 champs et 32 méthodes ; chaque appel de cycle de vie a un budget de 4096 opérations et une profondeur de 8 appels. Maximum : 8 scripts attachés par objet et 64 actifs par scène. Une erreur arrête le composant concerné et s’affiche dans Console ; les autres composants continuent. Corriger puis relancer Play.
+Chaque script WarScript est limité à 64 Ko et 12 000 symboles ; les champs et méthodes n’ont pas de plafond de nombre distinct. Chaque appel de cycle de vie conserve son budget de 4096 opérations et sa profondeur de 8 appels. Le nombre de scripts attachés par objet et actifs par scène n’a plus de plafond fixe. Une erreur arrête le composant concerné et s’affiche dans Console ; les autres composants continuent. Corriger puis relancer Play.
 
 Voir aussi : [Animation Studio et API Animator](animation-studio.md).
 

@@ -18,11 +18,13 @@ export function createEditorPlayCamera(view,{enter=()=>{},leave=()=>{}}={}){
   }
  }
  // Scene view in Play: true shows the editor camera, false the game camera. No effect outside Play.
- sync.setSceneView=on=>{
+ // keepDrag: the detached Game view (game-view-detached.js) swaps the cameras twice per image; a drag of
+ // the editor camera in progress must survive it.
+ sync.setSceneView=(on,{keepDrag=false}={})=>{
   if(!active||!!on===sceneView||!snapshot)return false;
   if(on){game=fields(view);Object.assign(view,snapshot,{target:snapshot.target.slice(),followPlayer:false})}
   else{snapshot={...fields(view),followPlayer:snapshot.followPlayer};if(game)Object.assign(view,game,{target:game.target.slice()})}
-  sceneView=!!on;view.drag=null;return true;
+  sceneView=!!on;if(!keepDrag)view.drag=null;return true;
  };
  sync.sceneView=()=>sceneView;
  return sync;

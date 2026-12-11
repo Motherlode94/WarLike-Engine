@@ -50,3 +50,26 @@ export function inspectMachines(graph){const errors=[],machines=graph.machines||
  for(const machine of machines){if(!machine)continue;if(machine.parentId&&!ids.has(machine.parentId))errors.push('Sous-machine parente absente.');let current=machine,visited=new Set();while(current){if(visited.has(current.id)){errors.push('Sous-machines cycliques.');break}visited.add(current.id);current=machines.find(m=>m?.id===current.parentId);}const entry=resolveMachineState(graph,'@'+machine.id);if(!entry||!machineAncestors(graph,entry).includes(machine.id))errors.push('Entrée de sous-machine hors de son groupe.');errors.push(...inspectMachineEntries(graph,machine));}
  for(const state of graph.states)if(state?.machineId&&!ids.has(state.machineId))errors.push('Sous-machine de l’état absente.');for(const t of Array.isArray(graph.transitions)?graph.transitions:[])errors.push(...inspectMachineExit(graph,t));return [...new Set(errors)];}
 export const transitionOrigins=['none','current','next','currentThenNext','nextThenCurrent'];
+
+// Editor navigation only: project a state or machine endpoint onto the current
+// level. An endpoint outside the viewed machine uses the parent gateway.
+export function animatorMachineView(graph,scope=null){
+ const machines=Array.isArray(graph.machines)?graph.machines:[],byId=new Map(machines.filter(Boolean).map(m=>[m.id,m]));
+ const valid=scope===null||scope===''||byId.has(scope),level=valid?scope:null;
+ const chain=[],seen=new Set();let id=level;
+ while(id&&byId.has(id)&&!seen.has(id)){seen.add(id);const m=byId.get(id);chain.unshift(m);id=m.parentId;}
+ const directStates=level===null?graph.states:graph.states.filter(s=>(s.machineId||'')===level);
+ const children=level===null?machines:machines.filter(m=>(m.parentId||'')===level);
+ function project(endpoint){
+  if(typeof endpoint!=='string')return null;
+  const isMachine=endpoint.startsWith('@'),machine=isMachine?byId.get(endpoint.slice(1)):null,leaf=isMachine?null:graph.states.find(s=>s.id===endpoint);
+  if(!machine&&!leaf)return null;
+  if(level===null)return endpoint;
+  if(machine?.id===level)return '$parent';
+  if(leaf&&(leaf.machineId||'')===level)return endpoint;
+  let cursor=machine?.id||leaf?.machineId,visited=new Set();
+  while(cursor&&byId.has(cursor)&&!visited.has(cursor)){visited.add(cursor);const m=byId.get(cursor);if((m.parentId||'')===level)return '@'+m.id;if(cursor===level)break;cursor=m.parentId;}
+  return '$parent';
+ }
+ return {level,chain,directStates,children,project};
+}

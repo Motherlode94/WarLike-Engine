@@ -3,13 +3,13 @@
 export function scriptWorkerMain(){
  const send=postMessage.bind(self),listen=addEventListener.bind(self),clone=structuredClone.bind(self),importCode=async source=>{const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{return await import(url)}finally{URL.revokeObjectURL(url)}};
  const readonly=value=>{if(value&&typeof value==='object'){for(const item of Object.values(value))readonly(item);Object.freeze(value)}return value};
- const callbacks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnDestroy:['OnDestroy','onDestroy']};
+ const callbacks={Awake:['Awake','awake'],Start:['Start','start'],OnEnable:['OnEnable','onEnable'],OnDisable:['OnDisable','onDisable'],FixedUpdate:['FixedUpdate','fixedUpdate'],Update:['Update','update'],LateUpdate:['LateUpdate','lateUpdate'],OnAnimatorMove:['OnAnimatorMove','onAnimatorMove'],OnAnimatorIK:['OnAnimatorIK','onAnimatorIK'],OnDestroy:['OnDestroy','onDestroy']};
  let entries=[],elapsed=0,fixed=0,commands=[],ctx,readonlyEntities;
  const safe=value=>{const text=JSON.stringify(value);if(text?.length>16384)throw Error('Champs limités à 16 Ko.');return JSON.parse(text)};
  const command=(entry,op,name,args)=>{if(commands.length>=1024)throw Error('1024 commandes maximum par image.');commands.push({index:entry.index,op,name,args:safe(args)})};
- const invoke=(entry,hook,cleanup=false)=>{
+ const invoke=(entry,hook,cleanup=false,args=[])=>{
   if(entry.failed&&!cleanup)return;
-  try{const method=callbacks[hook].map(k=>entry.module[k]).find(f=>typeof f==='function');if(method){const result=method(entry.binding);if(result?.then)throw Error('Callbacks synchrones requis.');}entry.fields=safe(entry.binding.fields)}
+  try{const method=callbacks[hook].map(k=>entry.module[k]).find(f=>typeof f==='function');if(method){const result=method(entry.binding,...args);if(result?.then)throw Error('Callbacks synchrones requis.');}entry.fields=safe(entry.binding.fields)}
   catch(error){entry.failed=true;entry.error=String(error.message||error).slice(0,1000)}
  };
  const activation=entry=>{
@@ -21,7 +21,7 @@ export function scriptWorkerMain(){
  };
  const start=entry=>{activation(entry);if(entry.active&&!entry.started){entry.started=true;invoke(entry,'Start');activation(entry)}};
  const movesAnimator=entry=>typeof entry.module?.OnAnimatorMove==='function'||typeof entry.module?.onAnimatorMove==='function';
-const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activation(entry)}};
+const run=(entry,hook,args=[])=>{start(entry);if(entry.active){invoke(entry,hook,false,args);activation(entry)}};
  const dispose=entry=>{if(entry.destroyed)return;entry.destroyed=true;if(entry.active){entry.active=false;invoke(entry,'OnDisable',true)}if(entry.awakened)invoke(entry,'OnDestroy',true)};
  function bind(entry){
   const e=entry.entity,c=entry.component,three=ctx.mode==='3d';
@@ -44,7 +44,7 @@ const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activa
    const param=(method,key)=>{const v=view();if(typeof key==='number'){const name=v.parameterHashes[String(key|0)];if(!name)throw Error('Paramètre Animator absent pour ce hash.');return name}if(typeof key!=='string'||!key||key.length>80||['__proto__','prototype','constructor'].includes(key))throw Error('Nom de variable ou de signal invalide.');return key};
    const send=(method,args)=>{command(entry,'call','Animator.'+method,args);return null};
    const damped=(name,target,time,delta)=>{const v=view(),current=Number(v.parameters[name])||0,velocity=Number(v.damp[name])||0,omega=2/time,x=omega*delta,exp=1/(1+x+.48*x*x+.235*x*x*x),change=current-target,temp=(velocity+omega*change)*delta;let next=target+(change+temp)*exp;v.damp[name]=(velocity-omega*temp)*exp;if((target-current>0)===(next>target)){next=target;v.damp[name]=0}return next};
-   const copy=value=>JSON.parse(JSON.stringify(value));
+   const copy=value=>JSON.parse(JSON.stringify(value));const ikMirror={};
    b.Animator={
     StringToHash:text=>hash(text),
     Play:(...args)=>send('Play',args),CrossFade:(...args)=>send('CrossFade',args),PlayInFixedTime:(...args)=>send('PlayInFixedTime',args),CrossFadeInFixedTime:(...args)=>send('CrossFadeInFixedTime',args),Rebind:()=>send('Rebind',[]),
@@ -74,6 +74,10 @@ const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activa
     GetLayerWeight:i=>{const i0=Math.trunc(Number(i));return i0===0?1:view().layers[i0]?.weight??0},
     SetLayerWeight:(i,w)=>{const L=view().layers[Math.trunc(Number(i))];if(L&&Math.trunc(Number(i))>0&&Number.isFinite(w))L.weight=Math.max(0,Math.min(1,w));return send('SetLayerWeight',[i,w])},
     GetSpeed:()=>view().speed,
+    // IK (in OnAnimatorIK): commands for the engine, mirrored here so the script reads back what it set this frame.
+    ...Object.fromEntries(['SetIKPosition','SetIKPositionWeight','SetIKRotation','SetIKRotationWeight','SetIKHintPosition','SetIKHintPositionWeight'].map(m=>[m,(goal,value)=>{(ikMirror[m.replace('Set','')]??={})[typeof goal==='object'&&goal?goal.value:goal]=copy(value);return send(m,[goal,value])}])),
+    ...Object.fromEntries([['GetIKPosition',{x:0,y:0,z:0}],['GetIKPositionWeight',0],['GetIKRotation',{x:0,y:0,z:0,w:1}],['GetIKRotationWeight',0],['GetIKHintPosition',{x:0,y:0,z:0}],['GetIKHintPositionWeight',0]].map(([m,zero])=>[m,goal=>copy(ikMirror[m.replace('Get','')]?.[typeof goal==='object'&&goal?goal.value:goal]??zero)])),
+    SetLookAtPosition:p=>send('SetLookAtPosition',[p]),SetLookAtWeight:(...args)=>send('SetLookAtWeight',args),
     GetDeltaPosition:()=>copy(view().rootMotion.deltaPosition),GetDeltaRotation:()=>copy(view().rootMotion.deltaRotation),
     GetVelocity:()=>copy(view().rootMotion.velocity),GetAngularVelocity:()=>copy(view().rootMotion.angularVelocity),
     ApplyBuiltinRootMotion:()=>send('ApplyBuiltinRootMotion',[]),
@@ -138,7 +142,8 @@ const run=(entry,hook)=>{start(entry);if(entry.active){invoke(entry,hook);activa
     const live=entries.filter(e=>!e.destroyed);
     if(type==='stop')for(const e of live)dispose(e);
     // OnAnimatorMove after the animation step (this frame's root motion is in the view), every script's before any LateUpdate.
-    else if(type==='late'){for(const e of live)if(e.entity?.animator&&movesAnimator(e))run(e,'OnAnimatorMove');for(const e of live)run(e,'LateUpdate')}
+    // Then OnAnimatorIK(layerIndex) for the base layer and the « IK Pass » layers, before LateUpdate (Unity's order).
+    else if(type==='late'){for(const e of live)if(e.entity?.animator&&movesAnimator(e))run(e,'OnAnimatorMove');for(const e of live)if(e.entity?.animator&&(typeof e.module?.OnAnimatorIK==='function'||typeof e.module?.onAnimatorIK==='function'))for(const layer of e.entity.animator.ikLayers||[0])run(e,'OnAnimatorIK',[layer]);for(const e of live)run(e,'LateUpdate')}
     else{
      for(const e of live)activation(e);for(const e of live)start(e);
      while(fixed>=.02-1e-8){fixed-=.02;for(const e of live){e.delta=.02;run(e,'FixedUpdate')}}

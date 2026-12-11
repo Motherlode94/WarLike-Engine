@@ -332,6 +332,7 @@ const stateMissing=key=>Error('État Animator absent : '+key);
  */
 export function callAnimator(owner,method,args=[]){
  if(!owner?.animatorGraph)throw Error('Composant Animator absent.');
+ if(ikMethods.has(method))return ikCall(owner,method,args);
  switch(method){
   case 'StringToHash':return stringToHash(String(args[0]??''));
   case 'Play':{
@@ -434,7 +435,7 @@ export function animatorScriptView(owner){
  return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
   // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
   parametersInfo:animatorParameterInfos(owner),
-  rootMotion:animatorRootMotion(owner),
+  rootMotion:animatorRootMotion(owner),ikLayers:animatorIkLayers(owner),
   enabled:g.enabled!==false,applyRootMotion:animatorAppliesRootMotion(owner),updateMode:animatorUpdateMode(owner),keepStateOnDisable:animatorKeepsStateOnDisable(owner),
   stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
 }
@@ -456,4 +457,78 @@ export function animatorScriptValue(method,value){
   case 'GetParameters':return {$list:'AnimatorControllerParameter',fixed:true,items:value.map(parameterNative)};
  }
  return value;
+}
+
+// ---- Inverse kinematics from scripts: OnAnimatorIK, SetIKPosition, SetLookAt… -----------------------------------------
+/** Unity's AvatarIKGoal and AvatarIKHint, mapped to the humanoid avatar's chains (humanoid-avatar.js). */
+export const IK_GOALS=Object.freeze({LeftHand:['leftUpperArm','leftLowerArm','leftHand'],RightHand:['rightUpperArm','rightLowerArm','rightHand'],LeftFoot:['leftUpperLeg','leftLowerLeg','leftFoot'],RightFoot:['rightUpperLeg','rightLowerLeg','rightFoot']});
+export const IK_HINTS=Object.freeze({LeftElbow:'LeftHand',RightElbow:'RightHand',LeftKnee:'LeftFoot',RightKnee:'RightFoot'});
+/**
+ * IK values a script sets (in OnAnimatorIK, as in Unity), stamped with the frame: they hold for that frame and the next
+ * one (JavaScript commands arrive a frame later), then expire — a script that stops setting them releases the pose.
+ * @param {any} owner
+ */
+function ikOf(owner){
+ let ik=owner._animatorIk;if(!ik||typeof ik!=='object')ik=owner._animatorIk={goals:{},hints:{},lookAt:null};
+ return ik;
+}
+const fresh=entry=>!!entry&&gameTime.frame-entry.frame<=1;
+const enumValue=(v,table,what)=>{const name=typeof v==='object'&&v?String(v.value):String(v);if(!Object.hasOwn(table,name))throw Error(what+' inconnu : '+name+'.');return name};
+const vec3=(v,what)=>{if(!v||![v.x,v.y,v.z].every(Number.isFinite))throw Error(what+' attend un Vector3.');return {x:v.x,y:v.y,z:v.z}};
+const quat=(v,what)=>{if(!v||![v.x,v.y,v.z,v.w].every(Number.isFinite))throw Error(what+' attend un Quaternion.');const l=Math.hypot(v.x,v.y,v.z,v.w)||1;return {x:v.x/l,y:v.y/l,z:v.z/l,w:v.w/l}};
+const weight=(v,what)=>{if(!Number.isFinite(v))throw Error(what+' attend un poids.');return clamp(v,0,1)};
+/** The IK the pose applies this frame (skeletal-animation.js): fresh goals and look-at only. @param {any} owner */
+export function animatorScriptIk(owner){
+ const ik=owner?._animatorIk;if(!ik)return null;
+ const goals=Object.entries(ik.goals).filter(([,g])=>fresh(g)&&(g.positionWeight>0||g.rotationWeight>0)).map(([name,g])=>{
+  const hint=Object.entries(IK_HINTS).find(([,goal])=>goal===name)?.[0],h=hint&&fresh(ik.hints[hint])&&ik.hints[hint].weight>0?ik.hints[hint]:null;
+  return {name,chain:IK_GOALS[name],position:g.position,positionWeight:g.positionWeight,rotation:g.rotation,rotationWeight:g.rotationWeight,hint:h?.position??null};
+ });
+ const lookAt=fresh(ik.lookAt)&&ik.lookAt.weight>0&&ik.lookAt.position?ik.lookAt:null;
+ return goals.length||lookAt?{goals,lookAt}:null;
+}
+function ikCall(owner,method,args){
+ const ik=ikOf(owner),frame=gameTime.frame;
+ const goalEntry=name=>ik.goals[name]&&ik.goals[name].frame===frame?ik.goals[name]:(ik.goals[name]={frame,position:ik.goals[name]?.position??{x:0,y:0,z:0},positionWeight:0,rotation:ik.goals[name]?.rotation??{x:0,y:0,z:0,w:1},rotationWeight:0});
+ switch(method){
+  case 'SetIKPosition':goalEntry(enumValue(args[0],IK_GOALS,'AvatarIKGoal')).position=vec3(args[1],method);return null;
+  case 'SetIKPositionWeight':goalEntry(enumValue(args[0],IK_GOALS,'AvatarIKGoal')).positionWeight=weight(args[1],method);return null;
+  case 'SetIKRotation':goalEntry(enumValue(args[0],IK_GOALS,'AvatarIKGoal')).rotation=quat(args[1],method);return null;
+  case 'SetIKRotationWeight':goalEntry(enumValue(args[0],IK_GOALS,'AvatarIKGoal')).rotationWeight=weight(args[1],method);return null;
+  case 'GetIKPosition':return {...(ik.goals[enumValue(args[0],IK_GOALS,'AvatarIKGoal')]?.position??{x:0,y:0,z:0})};
+  case 'GetIKPositionWeight':{const g=ik.goals[enumValue(args[0],IK_GOALS,'AvatarIKGoal')];return fresh(g)?g.positionWeight:0}
+  case 'GetIKRotation':return {...(ik.goals[enumValue(args[0],IK_GOALS,'AvatarIKGoal')]?.rotation??{x:0,y:0,z:0,w:1})};
+  case 'GetIKRotationWeight':{const g=ik.goals[enumValue(args[0],IK_GOALS,'AvatarIKGoal')];return fresh(g)?g.rotationWeight:0}
+  case 'SetIKHintPosition':{const name=enumValue(args[0],IK_HINTS,'AvatarIKHint');const h=ik.hints[name]?.frame===frame?ik.hints[name]:(ik.hints[name]={frame,position:{x:0,y:0,z:0},weight:0});h.position=vec3(args[1],method);return null}
+  case 'SetIKHintPositionWeight':{const name=enumValue(args[0],IK_HINTS,'AvatarIKHint');const h=ik.hints[name]?.frame===frame?ik.hints[name]:(ik.hints[name]={frame,position:ik.hints[name]?.position??{x:0,y:0,z:0},weight:0});h.weight=weight(args[1],method);return null}
+  case 'GetIKHintPosition':return {...(ik.hints[enumValue(args[0],IK_HINTS,'AvatarIKHint')]?.position??{x:0,y:0,z:0})};
+  case 'GetIKHintPositionWeight':{const h=ik.hints[enumValue(args[0],IK_HINTS,'AvatarIKHint')];return fresh(h)?h.weight:0}
+  case 'SetLookAtPosition':{const l=ik.lookAt?.frame===frame?ik.lookAt:(ik.lookAt={frame,position:null,weight:0,bodyWeight:0,headWeight:1,eyesWeight:0,clampWeight:.5});l.position=vec3(args[0],method);return null}
+  case 'SetLookAtWeight':{
+   // SetLookAtWeight(weight, bodyWeight = 0, headWeight = 1, eyesWeight = 0, clampWeight = 0.5), as in Unity.
+   const l=ik.lookAt?.frame===frame?ik.lookAt:(ik.lookAt={frame,position:ik.lookAt?.position??null,weight:0,bodyWeight:0,headWeight:1,eyesWeight:0,clampWeight:.5});
+   l.weight=weight(args[0],method);l.bodyWeight=args[1]===undefined?0:weight(args[1],method);l.headWeight=args[2]===undefined?1:weight(args[2],method);
+   l.eyesWeight=args[3]===undefined?0:weight(args[3],method);l.clampWeight=args[4]===undefined?.5:weight(args[4],method);return null;
+  }
+ }
+ return ANIMATOR_NOT_HANDLED;
+}
+const ikMethods=new Set(['SetIKPosition','SetIKPositionWeight','SetIKRotation','SetIKRotationWeight','GetIKPosition','GetIKPositionWeight','GetIKRotation','GetIKRotationWeight','SetIKHintPosition','SetIKHintPositionWeight','GetIKHintPosition','GetIKHintPositionWeight','SetLookAtPosition','SetLookAtWeight']);
+export const isAnimatorIkMethod=method=>ikMethods.has(method);
+/** Layers whose OnAnimatorIK runs: the base layer, and the layers marked « IK Pass » (Unity). @param {any} owner */
+export const animatorIkLayers=owner=>owner?.animatorGraph?[0,...(owner.animatorGraph.layers||[]).map((l,i)=>l?.ikPass===true?i+1:-1).filter(i=>i>0)]:[];
+/**
+ * A script quaternion (Unity, as transform.rotation) to the engine's model rotation [x, y, z, w]: through the Euler angles
+ * the script API gives an object (toEuler in script-api-unity.js), then the engine's own composition (collider-3d.js),
+ * so an IK rotation equal to some object's transform.rotation points the bone exactly like that object.
+ * @param {{x:number,y:number,z:number,w:number}} q
+ */
+export function scriptQuaternionToEngine(q){
+ const l=Math.hypot(q.x,q.y,q.z,q.w)||1,m={x:q.x/l,y:q.y/l,z:q.z/l,w:q.w/l},deg=180/Math.PI;
+ const sinX=clamp(2*(m.w*m.x-m.y*m.z),-1,1),ex=Math.asin(sinX);let ey,ez;
+ if(Math.abs(sinX)<.9999){ey=Math.atan2(2*(m.w*m.y+m.x*m.z),1-2*(m.x*m.x+m.y*m.y));ez=Math.atan2(2*(m.w*m.z+m.x*m.y),1-2*(m.x*m.x+m.z*m.z))}
+ else{ey=Math.atan2(-2*(m.x*m.z-m.w*m.y),1-2*(m.y*m.y+m.z*m.z));ez=0}
+ // rotationQuaternion3d({rotationX3d:ex, rotation:ey, rotationZ3d:ez}) — Y(−yaw)·X·Z, the renderer's clockwise yaw.
+ const x=ex/2,y=-ey/2,z=ez/2,a=Math.sin(x),b=Math.sin(y),c=Math.sin(z),A=Math.cos(x),B=Math.cos(y),C=Math.cos(z);
+ return [B*a*C+b*A*c,b*A*C-B*a*c,B*A*c-b*a*C,B*A*C+b*a*c];
 }

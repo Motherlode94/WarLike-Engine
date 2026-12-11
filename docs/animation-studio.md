@@ -95,6 +95,18 @@ Les trois langages de script du runtime Web passent par un seul répartiteur (`j
 
 **`OnAnimatorMove`** : un script actif qui définit `OnAnimatorMove()` (C#, WarScript, JavaScript : `export function OnAnimatorMove(ctx)`) prend le root motion en charge, comme le « Handled by Script » d’Unity. Le moteur le calcule (même si `applyRootMotion` est coupé, à condition qu’un os racine soit réglé) mais ne l’applique pas ; le script le lit et déplace l’objet lui-même, ou appelle `ApplyBuiltinRootMotion()`. Appel après l’étape d’animation, tous les `OnAnimatorMove` avant le premier `LateUpdate`. Script coupé ou arrêt du jeu : le moteur reprend la main. En JavaScript isolé, la prise en charge est connue à partir de l’image qui suit le démarrage du script.
 
+**`OnAnimatorIK(layerIndex)`** : appelé après l’étape d’animation (et après `OnAnimatorMove`), avant tout `LateUpdate`, pour la couche de base et pour chaque couche marquée `ikPass: true` (« IK Pass » d’Unity). Dans ce rappel, le script fixe la cinématique inverse résolue sur la pose de l’image, sur les chaînes de l’avatar humanoïde :
+
+| Appel (WarScript / JS : `Animator.X`, `ctx.Animator.X`) | C# | Rôle |
+|---|---|---|
+| `SetIKPosition(but, position)`, `SetIKPositionWeight(but, poids)` | idem, `AvatarIKGoal` | Main ou pied (`LeftHand`, `RightHand`, `LeftFoot`, `RightFoot`) vers une position monde. |
+| `SetIKRotation(but, rotation)`, `SetIKRotationWeight(but, poids)` | idem | Oriente la main ou le pied comme un objet de même `transform.rotation`. |
+| `SetIKHintPosition(indice, position)`, `SetIKHintPositionWeight(…)` | idem, `AvatarIKHint` | Coude ou genou (`LeftElbow`, `RightElbow`, `LeftKnee`, `RightKnee`) : sens de pliage. |
+| `SetLookAtPosition(point)`, `SetLookAtWeight(poids, corps, tête, yeux, limite)` | idem | La tête (et la poitrine selon `corps`) regarde le point ; `limite` borne l’angle. |
+| `GetIKPosition…`, `GetIKRotation…`, `GetIKHintPosition…` | idem | Relit ce qui a été fixé dans l’image. |
+
+Les valeurs valent pour l’image où elles sont fixées et la suivante (les commandes JavaScript arrivent une image plus tard), puis expirent : un script qui cesse de les fixer libère la pose, comme dans Unity. L’IK de script s’applique en dernier, après l’IK du rig, l’IK des pieds et les prises.
+
 **Une seule progression par image.** L’étape automatique de la boucle de jeu et `Animator.Update(dt)` partagent le même budget : appelé dans `Update`, `Update(dt)` remplace l’étape de l’image ; appelé dans `LateUpdate` (après l’étape), il n’ajoute que le temps au-delà de celui déjà écoulé, soit max(étape, dt) pour l’image. Un Animator coupé n’avance que par `Update(dt)` et garde alors sa dernière pose, comme dans Unity. Le root motion suit tout le temps réellement avancé depuis sa dernière application (étapes et `Update` compris) : jamais appliqué deux fois, jamais perdu entre deux pas. Les événements sont émis une fois par passage. Même règle en C#, WarScript et JavaScript (en JavaScript isolé, les commandes d’`Update` sont appliquées avant l’étape d’animation, celles de `LateUpdate` après).
 
 `cullingMode` n’existe pas : le moteur n’a pas encore l’information de visibilité par caméra dans la boucle d’animation.

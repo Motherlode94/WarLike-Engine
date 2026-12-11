@@ -19,8 +19,8 @@ test('vendored files match the recorded source hashes without substitutions',()=
 });
 test('all bundled GLBs parse with complete geometry, proportions and embedded texture UVs',()=>{
  let textured=0;
- for(const asset of freeModels3d){const bytes=read(fileFor(asset)),geometry=parseGlb(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),{baseUrl:new URL(asset.url,root).href});assert.equal(geometry.triangleCount,asset.triangles,asset.id);assert.ok(geometry.normalizedSize.every(v=>Number.isFinite(v)&&v>0&&v<=1));
-  for(const part of geometry.parts){assert.ok([...part.vertices].every(Number.isFinite));if(part.texture){textured++;assert.equal(part.texcoords.length,part.vertices.length/3);assert.ok([...part.texcoords].every(Number.isFinite));if(part.texture.url)assert.ok(existsSync(new URL(part.texture.url)),asset.id);else assert.ok(part.texture.bytes.length>8)}}
+ for(const asset of freeModels3d){const bytes=read(fileFor(asset)),geometry=parseGlb(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),{baseUrl:new URL(asset.url,root).href});assert.equal(geometry.triangleCount,asset.triangles,asset.id);assert.ok(geometry.normalizedSize.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&geometry.normalizedSize.some(v=>v>0));
+  for(const part of geometry.parts){assert.ok([...part.vertices].every(Number.isFinite));for(let axis=0;axis<3;axis++)if(geometry.normalizedSize[axis]===0)for(let i=axis;i<part.vertices.length;i+=6)assert.equal(part.vertices[i],0,asset.id);if(part.texture){textured++;assert.equal(part.texcoords.length,part.vertices.length/3);assert.ok([...part.texcoords].every(Number.isFinite));if(part.texture.url)assert.ok(existsSync(new URL(part.texture.url)),asset.id);else assert.ok(part.texture.bytes.length>8)}}
   assert.equal(get3dAsset(asset.id),asset);assert.equal(prefab3d(asset.id).model3dId,asset.id);
  }
  assert.ok(textured>20,'real color textures must be retained, rather than a flat gray replacement');

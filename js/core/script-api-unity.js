@@ -18,6 +18,8 @@ import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
+import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination,destinationPreview} from './destination-preview.js';
+import {showMarkers,clearMarkers} from './ground-markers.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -142,13 +144,14 @@ export const UNITY_STATICS=Object.freeze({
  Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,SmoothDamp:F,SmoothDampAngle:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
- Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B}},
+ Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B,GetMouseButtonDownPosition:V3}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,SphereCastAll:'RaycastHit[]',CapsuleCast:B,CapsuleCastAll:'RaycastHit[]',BoxCast:B,OverlapCapsule:'Collider[]',CheckCapsule:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
- Navigation:{props:{},methods:{SetGroupDestination:I}},
+ Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3}},
+ Markers:{props:{},methods:{Rings:I,Clear:'void'}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]'}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
@@ -814,6 +817,8 @@ export function createUnityApi(env){
     return {$native:'Ray',origin:v3(.../** @type {[number,number,number]} */(ray.origin)),direction:v3(.../** @type {[number,number,number]} */(ray.direction))};
    }
    if(name==='ScreenToWorldPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('ScreenToWorldPoint : caméra 2D seulement.');const x=(p.x-cam.x)/cam.zoom,y=(cam.height-p.y-cam.y)/cam.zoom;return unity()?v3(x/64,-y/64,0):v3(x/64,y/64,0)}
+   // 3D: the live game camera's image (Unity bottom-left pixels, z = depth along the view; z < 0 behind the camera).
+   if(name==='WorldToScreenPoint'&&three()){const p=vec(args[0]),r=env.ctx?.worldToScreenPoint3d?.(o.id,{x:n(p.x),y:n(p.y),z:n(p.z)});if(!r)throw Error('WorldToScreenPoint : caméra de jeu 3D active et image rendue requises.');return v3(r.x,r.y,r.z)}
    if(name==='WorldToScreenPoint'){const p=vec(args[0]),cam=env.ctx?.camera2d;if(three()||!cam)throw Error('WorldToScreenPoint : caméra 2D seulement.');const x=p.x*64,y=(unity()?-p.y:p.y)*64;return v3(x*cam.zoom+cam.x,cam.height-(y*cam.zoom+cam.y),0)}
   }
   throw Error(t+' n’a pas de méthode '+name+'.');
@@ -903,6 +908,38 @@ export function createUnityApi(env){
      const members=a[0].items.filter((/** @type {any} */r)=>isNative(r)&&r.$native==='GameObject').map((/** @type {any} */r)=>byId(r.id)).filter((/** @type {any} */o)=>o&&activeInHierarchy(o));
      return setGroupDestination(entities(),members,toAgentPx(self(),p),agentMode(),{shape,spacing:spacing*64}).filter(r=>r.accepted).length;
     }
+    // FP.04 Destination Ghost Preview: PreviewGroupDestination(group, center, shape, spacing[, forward]) shows where
+    // each would go (ghosts green / red, rings, lines, facing arrow) and gives no order — call it again while the
+    // player drags; ConfirmGroupDestination() gives exactly the plan shown (arrival facing included);
+    // CancelGroupDestination() removes it. One preview per script object. forward: Vector3.zero = from the group.
+    if(m==='PreviewGroupDestination'){
+     if(!unity())throw Error('Navigation.PreviewGroupDestination requiert les axes Unity.');
+     if(!a[0]||!Array.isArray(a[0].items)||a[0].$list!=='GameObject')throw Error('Navigation : GameObject[] requis.');
+     const p=vec(a[1]),shape=String(a[2]??'grid'),spacing=num(a[3]??1.5),f=a[4]!=null?vec(a[4]):v3();
+     if(!['grid','line','column','wedge'].includes(shape)||!Number.isFinite(spacing)||spacing<=0||spacing>100)throw Error('Navigation : formation ou espacement invalide.');
+     const members=a[0].items.filter((/** @type {any} */r)=>isNative(r)&&r.$native==='GameObject').map((/** @type {any} */r)=>byId(r.id)).filter((/** @type {any} */o)=>o&&activeInHierarchy(o));
+     const forward=three()?{x:n(f.x),y:n(f.z)}:{x:n(f.x),y:-n(f.y)};
+     const plan=previewGroupDestination('nav-preview:'+self().id,entities(),members,toAgentPx(self(),p),agentMode(),{shape,spacing:spacing*64,forward:Math.hypot(forward.x,forward.y)>1e-6?forward:null});
+     return plan?plan.members.filter(r=>r.accepted).length:0;
+    }
+    if(m==='ConfirmGroupDestination')return confirmGroupDestination('nav-preview:'+self().id,entities()).filter(r=>r.accepted).length;
+    if(m==='CancelGroupDestination'){cancelGroupDestination('nav-preview:'+self().id);return}
+    if(m==='GetPreviewDestination'){
+     const o=a[0]&&isNative(a[0])?byId(a[0].id):null,plan=destinationPreview('nav-preview:'+self().id),entry=o&&plan?.members.find(r=>r.id===o.id);
+     if(!entry?.slot)return v3();
+     return three()?v3(entry.slot.x/64,n(o.elevation3d),entry.slot.y/64):v3(entry.slot.x/64,-entry.slot.y/64,0);
+    }
+    break}
+   case 'Markers':{
+    // FP.03 ground markers for scripts: Rings(targets, "#rrggbb") puts a ring under each object, following it (a
+    // selection); Clear() removes them. One set per script object.
+    const key='markers:'+self().id;
+    if(m==='Rings'){
+     const items=Array.isArray(a[0]?.items)?a[0].items:[],color=typeof a[1]==='string'?a[1]:'#f2e3a0';
+     const targets=items.filter((/** @type {any} */r)=>isNative(r)&&r.$native==='GameObject').map((/** @type {any} */r)=>byId(r.id)).filter(Boolean);
+     return showMarkers(key,targets.map((/** @type {any} */o)=>({type:'ring',at:o.id,radius:Math.max(12,Math.max(n(o.w,32),n(o.depth3d??o.h,32))*.45),color})));
+    }
+    if(m==='Clear'){clearMarkers(key);return}
     break}
    case 'Placement':{
     // The rules of the editor's object brush, for games that place things while they run (building, decor…):
@@ -982,6 +1019,9 @@ export function createUnityApi(env){
     }
     if(m==='GetAxis'||m==='GetAxisRaw')return axis(String(a[0]));
     if(m==='GetButton')return button(String(a[0]),'held');if(m==='GetButtonDown')return button(String(a[0]),'down');if(m==='GetButtonUp')return button(String(a[0]),'up');
+    // Where a mouse button was last pressed (Unity screen pixels, bottom-left origin): with Input.mousePosition, a drag
+    // (drag to orient, rectangle selection…). Vector3.zero before any press.
+    if(m==='GetMouseButtonDownPosition'){const p=pointerState(),at=p.pressedAt?.get?.(Math.trunc(num(a[0])));return at?v3(n(at.x),n(p.screenHeight)-n(at.y),0):v3()}
     if(m.startsWith('GetMouseButton')){const k={$enum:'KeyCode',value:'Mouse'+Math.trunc(num(a[0]))};return m==='GetMouseButton'?keyHeld(k):m==='GetMouseButtonDown'?keyDown(k):keyUp(k)}
     break}
    case 'Physics':case 'Physics2D':{

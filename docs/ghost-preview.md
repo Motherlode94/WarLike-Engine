@@ -38,3 +38,37 @@ clearGhosts('formation');
 A ghost is not a GameObject. It is not in the scene, is never saved, has no collider, Rigidbody, script or navigation, and physics, picking and `Animator.cullingMode` never see it. Groups are named per tool. Every ghost is removed when Play stops.
 
 Browser test: `scripts/test-ghost-preview-browser.mjs` covers the 3D Scene view and Play (on an animated skinned GLB) and 2D Scene and Play.
+
+## FP.03 — Ground markers
+
+`js/core/ground-markers.js` draws, in 2D and 3D, temporary marks on the ground with the Line Renderer's strip renderer: `ring` (solid or dashed, around a point or under an object it follows), `line`, `path` and `arrow`. Like ghosts, markers live in named groups, are never entities and are removed when Play stops. Scripts: `Markers.Rings(GameObject[] targets, "#rrggbb")` puts a ring under each object and follows it (a selection); `Markers.Clear()`.
+
+## FP.04 — Destination Ghost Preview
+
+`js/core/destination-preview.js` links the parts. While the player is still choosing, `previewGroupDestination` computes the plan (FP.01) and shows, for each member:
+- a ghost at its future place, facing the formation: green where it can go, red where it cannot (FP.02);
+- a dashed ring under the ghost and a dashed line from the member to it, with an arrow for the facing (FP.03).
+
+Nothing is ordered. Call it again as the pointer moves: the same preview is updated. `confirmGroupDestination` gives exactly the plan shown as orders. Each member goes to the place of its ghost, the members refused in red are not ordered, and every member turns to the formation's facing once it has arrived (`applyGroupPlan {face:true}`). `cancelGroupDestination` removes the preview without giving any order.
+
+Navigation details:
+- Planning a group never lets its own members block one another: they leave together.
+- Automatic re-paths keep the arrival facing.
+- The moving agents' clearance now matches the path planner's (0.8 × radius). A stricter check could stop an agent on the path it had been given, and lock two agents for ever.
+
+### Scripts (C#, WarScript with Unity axes)
+
+| Call | Does |
+|---|---|
+| `Navigation.PreviewGroupDestination(GameObject[] group, Vector3 center, string shape, float spacing, Vector3 forward)` | Shows or updates the preview. `forward = Vector3.zero`: facing from the group towards the centre. Returns how many places are reachable. |
+| `Navigation.GetPreviewDestination(GameObject unit)` | Where that unit's ghost stands (metres). |
+| `Navigation.ConfirmGroupDestination()` | Gives the plan shown. Returns how many units were sent. |
+| `Navigation.CancelGroupDestination()` | Removes the preview. |
+| `Input.GetMouseButtonDownPosition(int button)` | Where that button was last pressed (Unity screen pixels). With `Input.mousePosition`, it gives a drag: orient a formation, draw a selection rectangle. |
+
+The engine provides the tools. The game decides the inputs, the selection and what a move means. The browser test's own game script is a complete example: a left drag selects, a right press shows the preview, a right drag orients it and releasing the button confirms. See `.validation-tools/destination-preview/Commander.cs`, written by `scripts/test-destination-preview-browser.mjs`. The test runs in an exported game with real mouse events.
+
+Fixed on the way, for every 3D game:
+- **Mouse in 3D scripts.** The WebGL canvas covered the canvas the scripts listened to, so in 3D `Input.mousePosition`, `GetMouseButton` and `ScreenPointToRay(Input.mousePosition)` saw no click and no movement.
+- **Mouse button numbers.** They now follow Unity: `GetMouseButton(1)` is the right button, 2 the middle one.
+- **`Camera.WorldToScreenPoint` in 3D.** It works with the live game camera; it used to be 2D only.

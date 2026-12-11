@@ -147,8 +147,9 @@ test('Game view pointer events reach the game only while the Game view has the f
  reset();state.playing=true;resetPointerState();
  assert.equal(feedGamePointer('down',{x:10,y:20,width:800,height:400},{button:2}),true);
  assert.deepEqual([pointerState.screenX,pointerState.screenY,pointerState.screenWidth,pointerState.screenHeight],[10,20,800,400]);
- assert.ok(pointerState.pressed.has(2),'right click reaches the game (RTS orders)');
- feedGamePointer('up',null,{button:2});assert.ok(pointerState.released.has(2));
+ // Unity numbering (0 left, 1 right, 2 middle): the browser's right button (2) is Input.GetMouseButton(1).
+ assert.ok(pointerState.pressed.has(1),'right click reaches the game (RTS orders)');
+ feedGamePointer('up',null,{button:2});assert.ok(pointerState.released.has(1));
  setPlayView('scene');resetPointerState();
  assert.equal(feedGamePointer('down',{x:1,y:1,width:10,height:10},{button:0}),false,'Scene focused: no gameplay click');
  assert.equal(pointerState.pressed.size,0);

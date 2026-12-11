@@ -19,14 +19,14 @@ const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v
 const clamp=(/** @type {number} */v,/** @type {number} */a,/** @type {number} */b)=>Math.min(b,Math.max(a,v));
 export const defaultNavMeshAgent=()=>({enabled:true,travelMode:'land',swimSpeed:2,waterDraft:.3,speed:3.5,angularSpeed:120,acceleration:8,stoppingDistance:0,autoBraking:true,radius:.5,height:2,baseOffset:0,updateRotation:true});
 export const navMeshAgentLabels=Object.freeze({enabled:'Actif',travelMode:'Milieu de déplacement',swimSpeed:'Vitesse de nage (m/s)',waterDraft:'Tirant d’eau (m)',speed:'Speed (m/s)',angularSpeed:'Angular Speed (°/s)',acceleration:'Acceleration (m/s²)',stoppingDistance:'Stopping Distance (m)',autoBraking:'Auto Braking',radius:'Radius (m)',height:'Height (m)',baseOffset:'Base Offset (m)',updateRotation:'Update Rotation · tourner vers la marche'});
-/** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean}} AgentState */
+/** @typedef {{destination:{x:number,y:number}|null,path:{x:number,y:number,offMeshLink?:number}[],vx:number,vy:number,stopped:boolean,failed:boolean,facing?:number|null}} AgentState */
 /** @type {WeakMap<object,AgentState>} */
 const states=new WeakMap();
 /** @type {WeakMap<object,number>} */
 const retryDelay=new WeakMap();
 const on=(/** @type {any} */o)=>!!o?.navMeshAgent&&o.navMeshAgent.enabled!==false&&o.enabled!==false&&!o._sequenceDestroyed;
 /** @param {any} o @returns {AgentState} */
-export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false};states.set(o,s)}return s}
+export function agentState(o){let s=states.get(o);if(!s){s={destination:null,path:[],vx:0,vy:0,stopped:false,failed:false,facing:null};states.set(o,s)}return s}
 /** The agent's point on the ground plane, in scene pixels: centre in 3D (x, depth), pivot in 2D (x, y). */
 /** @param {any} o @param {string} mode */
 export function agentPoint(o,mode){return mode==='3d'?{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.depth3d,n(o.h,32))/2}:spritePivot2d(o)}
@@ -143,12 +143,12 @@ export function navMediumSegment(query,terrains,a,b,radius,slope,c){
 }
 
 /** Dynamic obstacle footprints, in scene pixels; ignore vertically separated bodies.
- * @param {any[]} entities @param {any} agent @param {string} mode
+ * @param {any[]} entities @param {any} agent @param {string} mode @param {Set<any>|null} [ignore] bodies left out
  */
-export function navDynamicObstacles(entities,agent,mode){
+export function navDynamicObstacles(entities,agent,mode,ignore=null){
  const rects=[];
  for(const o of entities){
-  if(o===agent||!activeBody3d(o))continue;
+  if(o===agent||ignore?.has(o)||!activeBody3d(o))continue;
   const moving=on(o)||(mode==='3d'?o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic:o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic');
   if(!moving)continue;
   if(mode==='3d'){
@@ -203,10 +203,11 @@ export function navObstacles(entities,agent,mode){
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
-export function calculateAgentPath(entities,o,target,mode){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
- const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
+ const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -230,10 +231,10 @@ export function calculateAgentPath(entities,o,target,mode){
  for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
  return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
 }
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode */
-export function setAgentDestination(entities,o,target,mode){
- const result=calculateAgentPath(entities,o,target,mode),s=agentState(o);
- s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;return result.success;
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
+export function setAgentDestination(entities,o,target,mode,options={}){
+ const result=calculateAgentPath(entities,o,target,mode,options),s=agentState(o);
+ s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;return result.success;
 }
 /** Remaining distance along the path, in metres. */
 /** @param {any} o @param {string} mode */
@@ -255,7 +256,8 @@ export function updateNavMeshAgents(entities,dt,mode){
   const swim=mode==='3d'&&navTravelMode(c)!=='land'&&navSwimSurface(water,surfaces,p,c)!==null;
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
-  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
+  // Automatic retries keep the order's arrival facing (a new order from a script clears it).
+  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
   // Corners reached this frame are passed.
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5))s.path.shift();
   const remaining=remainingDistance(o,mode)*PX;
@@ -269,10 +271,16 @@ export function updateNavMeshAgents(entities,dt,mode){
   // Acceleration towards the wanted velocity.
   const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
   if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
-  if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;continue}
-  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX)){
+  if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;
+   // Arrival facing (applyGroupPlan {face:true}): once stopped at the destination, turn to it at Angular Speed.
+   // It stays the order's facing until the next order: an agent nudged after it turned turns back.
+   if(s.facing!=null&&!s.path.length&&mode==='3d'&&c.updateRotation!==false){const current=n(o.rotation),d=((s.facing-current)%360+540)%360-180,turn=Math.max(0,n(c.angularSpeed,120))*frame;o.rotation=Math.abs(d)<=turn?s.facing:current+Math.sign(d)*turn}
+   continue}
+  // Same clearance as the path planner (padding .8 × radius, calculateAgentPath): a stricter check here stopped an
+  // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
+  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
-   if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);setAgentDestination(entities,o,s.destination,mode)}
+   if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
   }
   if(mode==='3d'){
@@ -319,12 +327,14 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  * options.forward: the formation's facing (e.g. from a drag); default: from the group's centroid towards the centre.
  * @param {any[]} entities @param {any[]} members @param {{x:number,y:number}} center @param {string} mode
  * @param {{shape?:string,spacing?:number,forward?:{x:number,y:number}}} [options]
- * @returns {{center:{x:number,y:number},forward:{x:number,y:number},shape:string,spacing:number,slots:{x:number,y:number}[],members:{id:any,accepted:boolean,destination:{x:number,y:number}|null,start:{x:number,y:number},path:{x:number,y:number}[],length:number}[]}}
+ * Each member also has its slot (for a refused member: a slot left free, where it would have stood) and the plan a
+ * facing (degrees, the NavMeshAgent's yaw convention) for what faces `forward`.
+ * @returns {{center:{x:number,y:number},forward:{x:number,y:number},facing:number,shape:string,spacing:number,slots:{x:number,y:number}[],members:{id:any,accepted:boolean,destination:{x:number,y:number}|null,slot:{x:number,y:number}|null,start:{x:number,y:number},path:{x:number,y:number}[],length:number}[]}}
  */
 export function planGroupDestination(entities,members,center,mode,options={}){
  const shape=['grid','line','column','wedge'].includes(String(options.shape))?String(options.shape):'grid';
- const group=[...new Set(members)].filter(o=>entities.includes(o)&&on(o)).slice(0,128);
- const empty={center:{x:n(center?.x),y:n(center?.y)},forward:{x:0,y:1},shape,spacing:0,slots:[],members:[]};
+ const group=[...new Set(members)].filter(o=>entities.includes(o)&&on(o)).slice(0,128),together=new Set(group);
+ const empty={center:{x:n(center?.x),y:n(center?.y)},forward:{x:0,y:1},facing:0,shape,spacing:0,slots:[],members:[]};
  if(!group.length||!Number.isFinite(center?.x)||!Number.isFinite(center?.y))return empty;
  const origin=group.reduce((p,o)=>{const a=agentPoint(o,mode);return {x:p.x+a.x/group.length,y:p.y+a.y/group.length}},{x:0,y:0});
  const clearance=Math.max(...group.map(o=>Math.max(0,n(o.navMeshAgent.radius,.5))*PX));
@@ -336,10 +346,12 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  for(const o of group){
   const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
   let assigned=null,route=null;
-  for(const slot of ordered.slice(0,8)){const r=calculateAgentPath(entities,o,slot,mode);if(r.success){assigned=slot;route=r;free.delete(slot);break}}
-  planned.push({id:o.id,accepted:assigned!==null,destination:assigned?{x:assigned.x,y:assigned.y}:null,start:{x:p.x,y:p.y},path:route?route.points.map(q=>({x:q.x,y:q.y})):[],length:route?route.length:0});
+  for(const slot of ordered.slice(0,8)){const r=calculateAgentPath(entities,o,slot,mode,{ignore:together});if(r.success){assigned=slot;route=r;free.delete(slot);break}}
+  planned.push({id:o.id,accepted:assigned!==null,destination:assigned?{x:assigned.x,y:assigned.y}:null,slot:assigned?{x:assigned.x,y:assigned.y}:null,start:{x:p.x,y:p.y},path:route?route.points.map(q=>({x:q.x,y:q.y})):[],length:route?route.length:0});
  }
- return {center:{x:center.x,y:center.y},forward,shape,spacing,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+ // Refused members are shown where they would have stood: the slots nobody could take, in order.
+ const left=[...free];for(const m of planned)if(!m.slot){const q=left.shift();if(q)m.slot={x:q.x,y:q.y}}
+ return {center:{x:center.x,y:center.y},forward,facing:Math.atan2(forward.x,forward.y)*180/Math.PI,shape,spacing,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
 }
 /** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
  * All agents retain their individual travel profile, obstacle handling and terrain costs.
@@ -350,6 +362,23 @@ export function setGroupDestination(entities,members,center,mode,options={}){
  const plan=planGroupDestination(entities,members,center,mode,options),byId=new Map(members.map(o=>[o.id,o]));
  for(const m of plan.members){if(!m.accepted||!m.destination)continue;const s=agentState(byId.get(m.id));s.destination={...m.destination};s.path=m.path.map(q=>({...q}));s.failed=false;s.stopped=false}
  return plan.members.map(({id,accepted,destination})=>({id,accepted,destination}));
+}
+
+/**
+ * FP.04 — Gives a previewed plan as orders, exactly: each accepted member goes to the destination it was shown at
+ * (its path is computed again from where it stands now: it may have moved since the preview). With
+ * {face:true} it also turns to the plan's facing once it has arrived (Total War, Age of Empires IV: a formation
+ * faces where the player dragged, not the way it walked).
+ * @param {any[]} entities @param {any[]} members @param {ReturnType<typeof planGroupDestination>} plan @param {string} mode @param {{face?:boolean}} [options]
+ */
+export function applyGroupPlan(entities,members,plan,mode,options={}){
+ const byId=new Map(members.filter(o=>entities.includes(o)&&on(o)).map(o=>[o.id,o])),together=new Set(byId.values());
+ return plan.members.map(m=>{
+  const o=byId.get(m.id);if(!o||!m.accepted||!m.destination)return {id:m.id,accepted:false,destination:null};
+  const ok=setAgentDestination(entities,o,m.destination,mode,{ignore:together}),s=agentState(o);s.stopped=false;
+  s.facing=ok&&options.face&&Number.isFinite(plan.facing)?plan.facing:null;
+  return {id:m.id,accepted:ok,destination:ok?{...m.destination}:null};
+ });
 }
 
 /** Read-only Gaia environment snapshot. Public coordinates and distances are metres.

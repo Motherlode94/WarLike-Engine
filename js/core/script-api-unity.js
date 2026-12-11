@@ -47,7 +47,7 @@ export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_T
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
- KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
+ KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],AnimatorUpdateMode:['Normal','AnimatePhysics','UnscaledTime'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
  RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
  LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft']
 });
@@ -85,7 +85,7 @@ export const UNITY_MEMBERS=Object.freeze({
  AnimatorTransitionInfo:{normalizedTime:F,duration:F,nameHash:I,fullPathHash:I,userNameHash:I,anyState:B},
  AnimatorClipInfo:{clip:'AnimationClip',weight:F},AnimationClip:{name:S,length:F,isLooping:B},
  AnimatorControllerParameter:{name:S,nameHash:I,type:'AnimatorControllerParameterType',defaultFloat:F,defaultInt:I,defaultBool:B},
- Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
+ Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',keepAnimatorStateOnDisable:B,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
  SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
@@ -119,7 +119,7 @@ export const UNITY_METHODS=Object.freeze({
  Rigidbody2D:{...comp,AddForce:'void',AddRelativeForce:'void',AddTorque:'void',MovePosition:'void',MoveRotation:'void',Sleep:'void',WakeUp:'void',IsTouching:B},
  CharacterController:{...comp,Move:'CollisionFlags',SimpleMove:B},
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
- Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
+ Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
  AnimatorStateInfo:{IsName:B,IsTag:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
@@ -588,6 +588,9 @@ export function createUnityApi(env){
    if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name))return n(c[name]);if(name==='center')return v3(n(c.centerX),n(c.centerY),n(c.centerZ))}
   if(t.includes('Collider')){const key=r.key||componentKeys[t]?.(o,three());if(name==='isTrigger')return !!(key&&o[key]?.isTrigger);if(name==='attachedRigidbody')return component(o,t.endsWith('2D')?'Rigidbody2D':'Rigidbody')}
   if(t==='Animator'&&name==='speed')return n(o.animatorGraph?.speed,1);
+  if(t==='Animator'&&name==='applyRootMotion')return animatorApi.animatorAppliesRootMotion(o);
+  if(t==='Animator'&&name==='updateMode')return {$enum:'AnimatorUpdateMode',value:animatorApi.animatorUpdateMode(o)};
+  if(t==='Animator'&&name==='keepAnimatorStateOnDisable')return animatorApi.animatorKeepsStateOnDisable(o);
   if(t==='Animator'&&name==='layerCount')return animatorApi.animatorLayerCount(o);
   if(t==='Animator'&&name==='parameterCount')return animatorApi.animatorParameterCount(o);
   if(t==='Animator'&&name==='parameters')return animatorApi.animatorScriptValue('GetParameters',animatorApi.animatorParameterInfos(o));
@@ -643,6 +646,9 @@ export function createUnityApi(env){
   if(t==='CharacterController'){const c=o.characterController;if(!c)throw Error('CharacterController absent.');if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name)){c[name]=Math.max(0,num(value));return}if(name==='center'){const v=vec(value);c.centerX=v.x;c.centerY=v.y;c.centerZ=n(v.z);return}}
   if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
   if(t==='Animator'&&name==='speed'){o.animatorGraph.speed=clamp(num(value),0,10);return}
+  if(t==='Animator'&&name==='applyRootMotion'){animatorApi.callAnimator(o,'SetApplyRootMotion',[value]);return}
+  if(t==='Animator'&&name==='updateMode'){animatorApi.callAnimator(o,'SetUpdateMode',[value]);return}
+  if(t==='Animator'&&name==='keepAnimatorStateOnDisable'){animatorApi.callAnimator(o,'SetKeepStateOnDisable',[value]);return}
   if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatial=num(value)>.5;return}}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent;
    if(name==='destination'){setAgentDestination(entities(),o,toAgentPx(o,vec(value)),agentMode());return}if(name==='isStopped'){agentState(o).stopped=value===true;return}

@@ -132,3 +132,35 @@ test('AnimatePhysics advances in the fixed steps of FixedUpdate (0.02 s), as man
  gameTime.scale=0;const held=physics._animatorFrame.stateTime;for(let i=0;i<5;i++){const dt=advanceGameTime(1/60);stepEntityAnimations([physics],dt)}
  assert.equal(physics._animatorFrame.stateTime,held);resetGameTime();
 });
+
+// ---- cullingMode: what the renderers drew decides (render-visibility.js) ----------------------------------------------
+import {beginVisibilityFrame,markRendered,renderedRecently,resetRenderVisibility} from '../js/core/render-visibility.js';
+test('render visibility: nothing drawn yet = visible; two passes of one frame = one frame; one frame of lag',()=>{
+ resetRenderVisibility();const a={},b={};
+ assert.equal(renderedRecently(a),true,'before any frame: visible');
+ beginVisibilityFrame(100);markRendered(a);beginVisibilityFrame(100);// Game pass of the same frame
+ assert.equal(renderedRecently(a),true);assert.equal(renderedRecently(b),false);
+ beginVisibilityFrame(116);assert.equal(renderedRecently(a),false,'a frame drawn without it: culled');
+ markRendered(a);assert.equal(renderedRecently(a),true,'drawn again');
+ resetRenderVisibility();
+});
+
+test('cullingMode: CullCompletely stops an Animator nothing draws (state, events, root motion); the others go on',()=>{
+ resetAnimators();resetSkeletalRuntime();resetGameTime();resetAnimationRuntime();resetRenderVisibility();
+ const always=walker(),complete={...walker(),id:8},update={...walker(),id:9},events=[];
+ complete.animatorGraph={...complete.animatorGraph,states:[{...complete.animatorGraph.states[0],events:[{time:.05,type:'signal',value:'tick'}]}]};
+ api.callAnimator(complete,'SetCullingMode',['CullCompletely']);api.callAnimator(update,'SetCullingMode',[{$enum:'AnimatorCullingMode',value:'CullUpdateTransforms'}]);
+ assert.equal(api.callAnimator(complete,'GetCullingMode',[]),'CullCompletely');
+ assert.throws(()=>api.callAnimator(complete,'SetCullingMode',['Never']),/AlwaysAnimate, CullUpdateTransforms ou CullCompletely/);
+ let now=0;const frame=(drawn)=>{const dt=advanceGameTime(.1);stepEntityAnimations([always,complete,update],dt,{onEvent:e=>events.push(e.value)});beginVisibilityFrame(now+=16);for(const o of drawn)markRendered(o)};
+ frame([always,complete,update]);frame([always,complete,update]);// drawn: everything advances
+ const t=complete._animatorFrame.stateTime,x=complete.x;
+ for(let i=0;i<5;i++)frame([]);// off screen for 5 frames
+ assert.ok(Math.abs(complete._animatorFrame.stateTime-(t+.1))<1e-9,'one frame of lag, then stopped: '+complete._animatorFrame.stateTime);
+ assert.ok(Math.abs(complete.x-(x+6.4))<1e-6,'no root motion while culled: '+complete.x);
+ assert.ok(Math.abs(always.x-7*6.4)<1e-6&&Math.abs(update.x-7*6.4)<1e-6,'AlwaysAnimate and CullUpdateTransforms keep moving');
+ frame([complete]);frame([complete]);
+ assert.ok(complete._animatorFrame.stateTime>t+.15,'drawn again: it goes on');
+ assert.equal(events.filter(e=>e==='tick').length,1,'events not replayed');
+ resetRenderVisibility();
+});

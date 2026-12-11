@@ -205,6 +205,7 @@ export const playerModules=[
   "js/core/removed-components.js",
   "js/core/render-quality.js",
   "js/core/render-settings.js",
+  "js/core/render-visibility.js",
   "js/core/renderer.js",
   "js/core/runtime-capabilities.js",
   "js/core/runtime-profiler.js",

@@ -2,7 +2,8 @@ import {stepSkeletalAnimation,resetSkeletalRuntime} from './skeletal-animation.j
 import {stepAnimator,resetAnimators} from './animator-graph.js';
 import {stepAnimationClip,resetAnimationClips} from './animation-clips.js';
 import {controllerMode2d} from './physics-2d.js';
-import {animatorRuntimeHooks,animatorKeepsStateOnDisable,animatorUpdateMode,rebindAnimator,animatorAutoStep,ANIMATOR_FIXED_STEP} from './animator-api.js';
+import {animatorRuntimeHooks,animatorKeepsStateOnDisable,animatorUpdateMode,animatorCullingMode,rebindAnimator,animatorAutoStep,ANIMATOR_FIXED_STEP} from './animator-api.js';
+import {renderedRecently} from './render-visibility.js';
 import {gameTime} from './game-time.js';
 export function resetAnimationRuntime(){resetAnimators();resetAnimationClips();resetSkeletalRuntime();physicsClock=0}
 // The fixed cycle of FixedUpdate (0.02 s steps, counted from the same clamped frame time as the script runtimes):
@@ -15,6 +16,8 @@ export function stepEntityAnimations(entities,dt,{mode='3d',preview=false,visual
  const fixedSteps=preview?0:fixedStepsThisFrame(dt);
  for(const owner of entities){
   if(owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed)continue;
+  // CullCompletely: an Animator nothing has drawn does not advance (state, events, root motion) until it is drawn again.
+  if(!preview&&owner.animatorGraph&&animatorCullingMode(owner)==='CullCompletely'&&!renderedRecently(owner))continue;
   if(!preview&&!visualOnly)stepAnimationClip(owner,dt,{onEvent});
   if(owner.animatorGraph&&(!preview||owner.animatorPreview)){
    // Switched back on: the state is kept unless the Animator asks to start again (keepAnimatorStateOnDisable = false).

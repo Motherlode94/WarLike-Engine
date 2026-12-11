@@ -221,6 +221,13 @@ export const animatorParameterInfos=owner=>(owner?.animatorGraph?.parameters||[]
  */
 export const ANIMATOR_UPDATE_MODES=Object.freeze(['Normal','AnimatePhysics','UnscaledTime']);
 export const ANIMATOR_FIXED_STEP=.02;
+/**
+ * Animator culling modes (Unity's AnimatorCullingMode). AlwaysAnimate (default): always. CullUpdateTransforms: the
+ * state machine, its events and the root motion go on when nothing draws the object; the pose is not built (the
+ * renderer does not draw it). CullCompletely: nothing advances, root motion included, until the object is drawn again.
+ */
+export const ANIMATOR_CULLING_MODES=Object.freeze(['AlwaysAnimate','CullUpdateTransforms','CullCompletely']);
+export const animatorCullingMode=owner=>{const m=owner?.animatorGraph?.cullingMode;return ANIMATOR_CULLING_MODES.includes(m)?m:'AlwaysAnimate'};
 /** The Play loop's event sink and mode, so that Animator.Update(dt) sends its events where a normal frame does. */
 export const animatorRuntimeHooks={mode:'3d',onEvent:(/** @type {any} */_event,/** @type {any} */_owner)=>{}};
 export const animatorUpdateMode=owner=>{const m=owner?.animatorGraph?.updateMode;return m==='UnscaledTime'||m==='AnimatePhysics'?m:'Normal'};
@@ -378,6 +385,8 @@ export function callAnimator(owner,method,args=[]){
   case 'SetApplyRootMotion':if(typeof args[0]!=='boolean')throw Error('Animator.applyRootMotion attend un booléen.');if(!setAnimatorRootMotion(owner,args[0]))throw Error('Animator.applyRootMotion : aucun root motion configuré (os racine) dans l’Animation Rig.');return null;
   case 'GetUpdateMode':return animatorUpdateMode(owner);
   case 'SetUpdateMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_UPDATE_MODES.includes(mode))throw Error('Animator.updateMode : Normal, AnimatePhysics ou UnscaledTime.');if(mode==='Normal')delete owner.animatorGraph.updateMode;else owner.animatorGraph.updateMode=mode;return null}
+  case 'GetCullingMode':return animatorCullingMode(owner);
+  case 'SetCullingMode':{const mode=typeof args[0]==='object'&&args[0]?String(args[0].value):String(args[0]);if(!ANIMATOR_CULLING_MODES.includes(mode))throw Error('Animator.cullingMode : AlwaysAnimate, CullUpdateTransforms ou CullCompletely.');if(mode==='AlwaysAnimate')delete owner.animatorGraph.cullingMode;else owner.animatorGraph.cullingMode=mode;return null}
   case 'GetKeepStateOnDisable':return animatorKeepsStateOnDisable(owner);
   case 'SetKeepStateOnDisable':if(typeof args[0]!=='boolean')throw Error('Animator.keepAnimatorStateOnDisable attend un booléen.');owner.animatorGraph.keepAnimatorStateOnDisable=args[0];return null;
   case 'Update':{
@@ -412,7 +421,7 @@ export function animatorScriptView(owner){
  return {speed:n(g.speed,1),parameterCount:animatorParameterCount(owner),parameters:params,parameterHashes,damp:{...(owner._animatorDamp||{})},
   // Animator.IsName and GetNormalizedTime keep their WarLike meaning: the state the Animator is in (or entering).
   parametersInfo:animatorParameterInfos(owner),
-  enabled:g.enabled!==false,applyRootMotion:animatorAppliesRootMotion(owner),updateMode:animatorUpdateMode(owner),keepStateOnDisable:animatorKeepsStateOnDisable(owner),
+  enabled:g.enabled!==false,applyRootMotion:animatorAppliesRootMotion(owner),updateMode:animatorUpdateMode(owner),cullingMode:animatorCullingMode(owner),keepStateOnDisable:animatorKeepsStateOnDisable(owner),
   stateId:String(frame?.stateId||''),stateName:String(frame?.name||''),normalizedTime:n(frame?.normalizedTime),layers:layerViews};
 }
 

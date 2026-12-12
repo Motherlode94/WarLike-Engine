@@ -11,6 +11,7 @@ import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-dro
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
+import {readUiFontFile,registerUiFont} from '../core/ui-layout-components.js';
 import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 // Editor-only copies of the tested example sources; parity checked by unit tests.
@@ -194,6 +195,27 @@ export function mountProjectCreateBrowser(){
  // Keep the draggable project-owned Controllers in the always-visible Project dock.
  // Import/library panels can overflow the inner Project content area.
  mountAnimatorControllerProjectAssets(toolbar);
+ const fonts=document.createElement('details');fonts.className='warlike-project-font-assets';
+ const fontHeading=document.createElement('summary');fontHeading.textContent='Assets / Fonts';
+ const fontImport=document.createElement('input');fontImport.type='file';fontImport.accept='.woff2,.ttf,.otf';fontImport.setAttribute('aria-label','Importer Font Asset');
+ const variant=document.createElement('select');variant.setAttribute('aria-label','Variante de police');
+ for(const name of ['Regular','Bold','Italic','Bold Italic']){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variant.append(opt)}
+ const fontList=document.createElement('div'),fontMessage=document.createElement('p');
+ fonts.append(fontHeading,fontImport,variant,fontMessage,fontList);toolbar.append(fonts);
+ const redrawFonts=()=>{
+  fontImport.disabled=variant.disabled=state.playing; fontList.replaceChildren();
+  for(const a of gameProject.fontAssets||[]){if(!a?.id||!a?.name)continue;const row=document.createElement('div');row.textContent=a.name+' · '+(a.variant||'Regular');row.dataset.fontAssetId=a.id;fontList.append(row)}
+ };
+ fontImport.onchange=async()=>{
+  const file=fontImport.files?.[0],registry=gameProject.fontAssets,projectId=gameProject.id,style=variant.value;
+  if(!file||state.playing)return;
+  try{const data=await readUiFontFile(file);
+   if(state.playing||gameProject.id!==projectId||gameProject.fontAssets!==registry||!fontImport.isConnected)return;
+   registerUiFont(gameProject,{...data,variant:style});record('Importer Font Asset');notify();fontMessage.textContent='Police disponible dans Inspector.';
+  }catch(error){fontMessage.textContent=error.message}finally{fontImport.value=''}
+ };
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawFonts);
+ redrawFonts();
  mountEditorBehaviorAssets(toolbar);
  installPrefabDrops();installAssetHierarchyDrops();
  function draw(){

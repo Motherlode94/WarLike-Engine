@@ -168,7 +168,7 @@ export const webComponentDefinitions=[
  {id:'audioChorusFilter',name:'Audio Chorus Filter',category:'Audio',description:'Unity · Audio : chorus (voix doublées, modulation).',fieldLabels:audioLabels.audioChorusFilter,create:defaultAudioChorusFilter},
 ];
 // Extension registration rejects built-in IDs and preserves existing scene fields unchanged.
-export const registerWarLikeComponent=spec=>registerComponentManifest(spec,{builtinIds:webComponentDefinitions.map(d=>d.id)});
+export const registerWarLikeComponent=(/** @type {any} */spec,/** @type {any} */source=null)=>registerComponentManifest(spec,{builtinIds:webComponentDefinitions.map(d=>d.id),source});
 // Stable Inspector metadata: classification never depends on translated display names.
 export const inspectorCoreComponentIds=new Set(['collider2d','rigidbody2d','joint2d','effector2d','collider3d','rigidbody3d','joint3d','cameraRig']);
 export function inspectorComponentGroup(id){return inspectorCoreComponentIds.has(id)?(id==='cameraRig'?'render':'physics'):'extension'}
@@ -194,6 +194,8 @@ export function addObjectComponent(object,id,mode){
  }
  if(hasObjectComponent(object,id))return false;
  object[id]=definition.createFor?definition.createFor(object):definition.create();
+ // A plugin component remembers its pack: if the pack is missing later, the Inspector names it (data kept).
+ if(definition.source)object.pluginComponents={...(object.pluginComponents&&typeof object.pluginComponents==='object'?object.pluginComponents:{}),[id]:{pack:definition.source.pack,version:definition.source.version}};
  if(id==='collider2d')object.collision2d=true;
  // A body needs a collider: Unity's Box Collider, unless the object already has one (old Collider 3D included).
  const ensureCollider3d=()=>{if(!object.collider3d&&!uphys.hasUnityCollider3d(object))object.boxCollider=uphys.defaultBoxCollider();object.collision3d=true};
@@ -216,7 +218,9 @@ function reconcileResetComponent(object,id){
  if(id==='rigidbody3d'&&object.rigidbody3d&&(object.joint3d||object.constantForce))object.rigidbody3d.lockRotations=false;
 }
 export function resetObjectComponent(object,id){const definition=[...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].find(d=>d.id===id);if(!definition||!hasObjectComponent(object,id))return false;const previous=object[id];object[id]=definition.create();reconcileResetComponent(object,id,previous);return true}
-export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];if(id==='collider2d')object.collision2d=false;
+/** Removes the pack record of a plugin component (the component left the object). */
+export function forgetPluginComponent(object,id){if(!object?.pluginComponents||typeof object.pluginComponents!=='object')return;delete object.pluginComponents[id];if(!Object.keys(object.pluginComponents).length)delete object.pluginComponents}
+export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];forgetPluginComponent(object,id);if(id==='collider2d')object.collision2d=false;
  // Removing the last Unity 2D collider leaves the object without collision (not solid by its sprite).
  if(uphys2d.unityPhysics2dComponentIds.includes(id)&&!uphys2d.hasCollider2dComponent(object))object.collision2d=false;if(id==='collider3d')object.collision3d=false;if(id==='superhero')delete object.heroState;if(id==='survival')delete object.survivalState;return true}
 export {webComponentKinds as webDataComponentKinds} from './runtime-capabilities.js';

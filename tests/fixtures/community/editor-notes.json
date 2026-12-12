@@ -1,0 +1,26 @@
+{
+  "apiVersion": "1.1",
+  "id": "editor-notes",
+  "version": "1.0.0",
+  "name": "Editor Notes",
+  "author": "WarLike Examples",
+  "description": "Un composant de données pour annoter un GameObject : texte, couleur et priorité. Aucun code exécuté.",
+  "modes": ["2d", "3d"],
+  "components": [
+    {
+      "id": "editorNote",
+      "name": "Editor Note",
+      "category": "Plugins",
+      "description": "Note attachée à l’objet, lisible par l’équipe et par les scripts.",
+      "supportedModes": ["2d", "3d"],
+      "properties": {
+        "text": {"type": "string"},
+        "color": {"type": "color"},
+        "priority": {"type": "enum", "options": ["basse", "normale", "haute"]},
+        "reviewed": {"type": "boolean"}
+      },
+      "defaults": {"text": "À vérifier", "color": "#ffd166", "priority": "normale", "reviewed": false}
+    }
+  ],
+  "recipes": []
+}

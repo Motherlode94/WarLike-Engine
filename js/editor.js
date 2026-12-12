@@ -41,6 +41,7 @@ import {hydrateLibraryModels} from './core/library-transfer.js';
 import {registerLocalModel} from './assets/real-models-3d.js';
 import {initVisualAssetPacks} from './ui/visual-asset-packs.js';
 import {initCommunityManager} from './ui/community-manager.js';
+import {initPluginComponents} from './core/plugin-components.js';
 import {initGodotSceneImport} from './ui/godot-scene-import.js';
 import {initUnityPackageImport} from './ui/unitypackage-import.js';
 import {gameProject} from './core/game-project.js';
@@ -416,7 +417,7 @@ document.getElementById('menuAddComponent')?.addEventListener('click',()=>{
  document.getElementById('menuAddComponent')?.closest('details')?.removeAttribute('open');
 });
 initStudioMenus();
-initCommunityManager();
+initPluginComponents();initCommunityManager();
 initEditorAppearance();
 initEditorPalette();
 initCursorSettings();

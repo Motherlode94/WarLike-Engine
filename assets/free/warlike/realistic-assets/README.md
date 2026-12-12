@@ -73,6 +73,7 @@ structures/  bases/ · defenses/ · logistics/
 | `fuel-refinery` | FBX | basecolor, metallic, normal, roughness |
 | `helipad-outpost` | GLB | — |
 | `military-barracks` | FBX | basecolor, metallic, normal, roughness |
+| `military-prison-facility` | FBX | basecolor, metallic, normal, roughness |
 | `radar-station` | GLB | — |
 | `tactical-depot-hangar` | FBX | basecolor, metallic, normal, roughness |
 | `tactical-hq-bunker` | FBX | basecolor, metallic, normal, roughness |
@@ -104,7 +105,9 @@ structures/  bases/ · defenses/ · logistics/
 | `heavy-air-superiority-fighter` | FBX | basecolor |
 | `heavy-tactical-bomber` | FBX | basecolor |
 | `modern-fighter-jet` | FBX | basecolor |
+| `strategic-heavy-cargo-plane` | FBX | basecolor, metallic, normal, roughness |
 | `su57-felon-fighter` | FBX | basecolor, metallic, normal, roughness |
+| `tactical-transport-aircraft` | FBX | basecolor, metallic, normal, roughness |
 
 ### vehicles/artillery
 
@@ -291,9 +294,12 @@ Pour retrouver un fichier d’origine (export Meshy ou GLB nommé par UUID). Le 
 | `Meshy_AI_lowpoly_automated_ciws_turret_20261210_texture_71d0d61e` | `structures/defenses/ciws-turret` |
 | `Meshy_AI_lowpoly_military_barracks_structure_20261210_texture_533e3346` | `structures/bases/military-barracks` |
 | `Meshy_AI_lowpoly_military_fuel_refinery_20261210_texture_8684eccc` | `structures/bases/fuel-refinery` |
+| `Meshy_AI_lowpoly_military_prison_facility_20261210_texture_5ba7aa1f` | `structures/bases/military-prison-facility` |
 | `Meshy_AI_lowpoly_military_supply_depot_20261210_texture_fcaf04f3` | `structures/logistics/supply-depot` |
+| `Meshy_AI_lowpoly_strategic_heavy_cargo_plane_20261211_texture_bf1f5645` | `vehicles/aircraft/strategic-heavy-cargo-plane` |
 | `Meshy_AI_lowpoly_tactical_depot_hangar_20261210_texture_177e8ed0` | `structures/bases/tactical-depot-hangar` |
 | `Meshy_AI_lowpoly_tactical_hq_bunker_20261210_texture_c6f6ebf1` | `structures/bases/tactical-hq-bunker` |
+| `Meshy_AI_lowpoly_tactical_transport_aircraft_20261211_texture_7a50751e` | `vehicles/aircraft/tactical-transport-aircraft` |
 | `Meshy_AI_realistic_rebel_insurgent_tpose_20261210_texture_60f4cc09` | `characters/factions/rebel-insurgent` |
 | `a4b072cd-1be8-4861-ab12-dfa39d05ce82.glb` | `structures/bases/helipad-outpost/helipad-outpost.glb` |
 | `aa54f7f3-8e8e-4863-8ae7-7ef819158aba.glb` | `characters/generic/soldier-olive-backpack/soldier-olive-backpack_rigged.glb` |

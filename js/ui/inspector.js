@@ -48,6 +48,7 @@ import {workspace} from '../core/workspaces.js';
 import {lightTypes,validColor,lightShadowType,lightShadowStrength} from '../core/lighting.js';
 import {light2dSettings,LIGHT2D_LAYERS,LIGHT2D_OBJECT_LAYERS,lightLayerOf2d,lights2dActive} from '../core/light-2d.js';
 import {tagsOf,setTags,sceneTags} from '../core/object-tags.js';
+import {audioSpatialBlend} from '../core/audio.js';
 import {soundChoices,importSoundFile,previewSound,audioClips} from '../core/audio-sources.js';
 import {isProceduralLoop,proceduralLoopLabel} from '../core/procedural-loops.js';
 import {availableClips} from '../assets/animation-vfx.js';
@@ -853,13 +854,16 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  selectField(body,o,'audioMixerGroup','Output / Audio Mixer',groups);
  field(body,o,'audioGain','Volume 0–1');
  field(body,o,'audioRange','Range (meters)');
+ selectField(body,o,'audioSpatialModel','Spatial Model',[{value:'legacy',label:'Legacy XY stereo'},{value:'world3d',label:'3D listener-relative stereo'}]);
+ {const row=document.createElement('label'),input=document.createElement('input');row.className='property-row';input.type='range';input.min='0';input.max='1';input.step='.01';input.value=String(audioSpatialBlend(o));input.setAttribute('aria-label','Spatial Blend');input.title=input.value;input.onchange=()=>{o.audioSpatialBlend=Number(input.value);o.audioSpatial=o.audioSpatialBlend>0;record('Audio Spatial Blend');notify()};row.append(document.createTextNode('Spatial Blend 0–1'),input);body.append(row)}
+ field(body,o,'audioMinDistance','Min Distance (meters)');
  field(body,o,'audioInterval','Repeat seconds');
  const flags=document.createElement('div');flags.className='logic-flags';
  for(const [key,label,def] of [['audioLoop','Loop',true],['audioSpatial','Spatial Stereo',true]]){
   if(o[key]===undefined)o[key]=def;
   const row=document.createElement('label');row.className='logic-flag';
   const box=document.createElement('input');box.type='checkbox';box.checked=o[key]!==false;
-  box.onchange=()=>{o[key]=box.checked;record('Audio '+label);notify()};
+  box.onchange=()=>{o[key]=box.checked;if(key==='audioSpatial')delete o.audioSpatialBlend;record('Audio '+label);notify()};
   row.append(box,document.createTextNode(' '+label));flags.append(row);
  }
  // Doppler is opt-in: absent stays absent, so viewing an old source rewrites nothing.

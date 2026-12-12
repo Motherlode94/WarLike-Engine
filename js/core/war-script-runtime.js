@@ -21,6 +21,7 @@ import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-sy
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {playSound,syncAudioMixer,audioMixerDestination} from './audio.js';
+import {sourceSpatialMix} from './audio-sources.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
@@ -285,10 +286,10 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');
    if(name==='Audio.Play'||name==='Audio.Stop'){if(args.length)throw Error('Aucun argument attendu.');entity.audioEnabled=name==='Audio.Play';return null;}
    // AudioSource.PlayOneShot([clip name], [volumeScale]): one more sound on top, the Audio Source keeps playing.
-   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');syncAudioMixer(ctx.project?.audioMixerGroups);playSound(clip,{destination:audioMixerDestination(entity.audioMixerGroup),gain:Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});return null}
+   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');syncAudioMixer(ctx.project?.audioMixerGroups);const mix=entity.audioSpatialModel==='world3d'||Number.isFinite(entity.audioSpatialBlend)?sourceSpatialMix(entity,{mode:ctx.mode,entities:ctx.entities}):{gain:1,pan:0};if(entity.audioMuted===true||mix.gain<=0||Number(entity.audioGain??1)<=0||scale<=0)return null;playSound(clip,{destination:audioMixerDestination(entity.audioMixerGroup),pan:mix.pan,gain:mix.gain*Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});return null}
    if(args.length!==1)throw Error('Un argument attendu.');
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
-   if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
+   if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];delete entity.audioSpatialBlend;return null;}
   }
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');
    // One dispatcher for WarScript, JavaScript and C# (animator-api.js): same calls, same meaning, same errors.

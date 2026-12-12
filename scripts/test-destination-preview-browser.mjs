@@ -51,18 +51,27 @@ public class Commander : MonoBehaviour {
 }`;
 const COMMANDER=30,UNITS=[10,11,12,13,14,15];
 const {createCleanStarterScene3d}=await import(root+'/js/core/clean-starter-scene.js');
-const scene=createCleanStarterScene3d();
-const camera=scene.find(o=>o.id===1);Object.assign(camera,{x:0,y:900,elevation3d:16,rotation:180,rotationX3d:58});
+// The same flow seen from a perspective camera and from an isometric (orthographic) 3D camera: isometric is not
+// only 2D / 2.5D.
+const CAMERAS={perspective:{x:0,y:900,elevation3d:16,rotation:180,rotationX3d:58},
+ isometric:{x:896,y:896,elevation3d:14,rotation:135,rotationX3d:35.26,sceneCamera3d:{...createCleanStarterScene3d()[0].sceneCamera3d,projection:'orthographic',orthographicSize:7}}};
 const units=UNITS.map((id,i)=>({id,name:'Unit '+(i+1),type:'object',assetId:'primitive-capsule',tags:['Unit'],x:-352+(i%3)*80,y:224+Math.floor(i/3)*80,w:32,h:64,depth3d:32,elevation3d:.25,rotation:0,collision3d:false,color:'#c9b98a',navMeshAgent:{enabled:true,speed:3.5,acceleration:8,angularSpeed:360,radius:.4,height:1,stoppingDistance:0,autoBraking:true,updateRotation:true}}));
 const wall={id:20,name:'Wall',type:'object',assetId:'primitive-cube',x:192,y:-448,w:96,h:96,depth3d:256,elevation3d:.25,color:'#7d7468',collision3d:true,solid3d:true,navMeshObstacle:{enabled:true,carve:true}};
 const commander={id:COMMANDER,name:'Commander',type:'object',x:0,y:0,w:16,h:16,visible:false,warScripts:[{scriptId:'cmd',name:'Commander.wls',source,enabled:true,values:{},unityAxes:true}]};
+async function exportFor(label){
+const scene=createCleanStarterScene3d();
+const camera=scene.find(o=>o.id===1);Object.assign(camera,CAMERAS[label]);
 await writeFile(path.join(output,'Commander.cs'),source);
-const folder=await exportScene({entities:[...scene,...units,wall,commander],mode:'3d',id:'fp04-destination-preview',project:{scripts:[{id:'cmd',name:'Commander.wls',language:'warscript',source,revision:1}]}});
-const {server,origin}=await serve(folder);
+const folder=await exportScene({entities:[...scene,...units,wall,commander],mode:'3d',id:'fp04-destination-preview-'+label,project:{scripts:[{id:'cmd',name:'Commander.wls',language:'warscript',source,revision:1}]}});
+return serve(folder);
+}
 let browser;
 const I=p=>`globalThis.__WARLIKE_IMPORT__('js/core/${p}')`;
 try{
  browser=await launch();
+ for(const label of Object.keys(CAMERAS)){
+ const {server,origin}=await exportFor(label);
+ try{
  const context=await browser.newContext({viewport:{width:1280,height:800}});
  const page=await play(context,origin,{errors:report.errors});
  page.on('console',m=>{if(m.type()==='error')report.errors.push('console: '+m.text().slice(0,300))});
@@ -87,7 +96,7 @@ try{
  await until(page,async id=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const r=state.entities.find(e=>e.id===id)?.warScripts?.[0]?.runtime;if(r?.error)throw Error('Commander.cs: '+r.error);return r?.fields?.selectedCount>0},COMMANDER);
  const selected=await fields();assert.equal(selected.selectedCount,6,'the rectangle selects the six units '+JSON.stringify(selected));
  assert.ok((await look()).markers.some(k=>k.startsWith('markers:')),'selection rings shown');
- report.checks.push('Left drag (real mouse) selects the 6 units; the game script puts rings under them (Markers.Rings)');
+ report.checks.push(label+' camera · Left drag (real mouse) selects the 6 units; the game script puts rings under them (Markers.Rings)');
 
  // 2. Right press on a destination, then drag towards the east: the facing.
  const dest={x:-32,y:-128},east={x:-32+5*64,y:-128};
@@ -99,13 +108,13 @@ try{
  const half={x:(d.x+e.x)/2,y:(d.y+e.y)/2};await page.mouse.move(half.x,half.y,{steps:4});await frames(3);
  await page.mouse.move(e.x,e.y,{steps:6});await frames(4);
  const dragged=await look();
- await page.screenshot({path:path.join(output,'1-preview-drag.png')});
+ await page.screenshot({path:path.join(output,label+'-1-preview-drag.png')});
  assert.equal(dragged.ghosts.length,6);assert.ok(dragged.ghosts.every(g=>g.state==='valid'),'reachable places are green');
  assert.ok(Math.abs(dragged.plan.facing-90)<12,'the drag towards +X faces the formation east: '+dragged.plan.facing);
  for(const g of dragged.ghosts){const m=dragged.plan.members.find(q=>q.id===g.source);assert.ok(Math.hypot(g.x-m.slot.x,g.y-m.slot.y)<.5,'ghost at its computed place');assert.ok(Math.abs(((g.rotation-dragged.plan.facing)%360+540)%360-180)<.5,'ghost faces the formation')}
  assert.ok(dragged.units.every(u=>u.destination==null),'still no order while dragging');
  assert.notDeepEqual(pressed.plan.members.map(m=>m.slot),dragged.plan.members.map(m=>m.slot),'the drag re-oriented the formation');
- report.checks.push('Right press (real mouse) shows 6 green ghosts at the computed places; dragging re-orients them (facing '+dragged.plan.facing.toFixed(0)+'°); no unit moves before release');
+ report.checks.push(label+' camera · Right press (real mouse) shows 6 green ghosts at the computed places; dragging re-orients them (facing '+dragged.plan.facing.toFixed(0)+'°); no unit moves before release');
 
  // 3. Release: each unit goes exactly to its ghost and turns to the dragged facing; ghosts disappear.
  await page.mouse.up({button:'right'});await frames(3);
@@ -114,16 +123,16 @@ try{
  for(const u of released.units){const m=dragged.plan.members.find(q=>q.id===u.id);assert.deepEqual(u.destination,m.slot,'ordered exactly to its ghost place')}
  const arrived=await until(page,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {agentState}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');
   const list=state.entities.filter(o=>o.tags?.includes('Unit'));return list.every(o=>{const s=agentState(o);return !s.path.length&&Math.hypot(s.vx,s.vy)<.5&&Math.abs(((o.rotation-90)%360+540)%360-180)<3})?true:null},null,{timeout:60000}).then(()=>look());
- for(const u of arrived.units){const m=dragged.plan.members.find(q=>q.id===u.id);const off=Math.hypot(u.x-m.slot.x,u.y-m.slot.y);assert.ok(off<8,'unit '+u.id+' stands at its ghost place (off '+off.toFixed(1)+' px)')}
- await page.screenshot({path:path.join(output,'2-arrived.png')});
+ for(const u of arrived.units){const m=dragged.plan.members.find(q=>q.id===u.id);const off=Math.hypot(u.x-m.slot.x,u.y-m.slot.y);assert.ok(off<=1,'unit '+u.id+' stands exactly at its ghost place (off '+off.toFixed(1)+' px)')}
+ await page.screenshot({path:path.join(output,label+'-2-arrived.png')});
  const worst=Math.max(...arrived.units.map(u=>{const m=dragged.plan.members.find(q=>q.id===u.id);return Math.hypot(u.x-m.slot.x,u.y-m.slot.y)}));
- report.checks.push('Release (real mouse): 6 orders, ghosts gone; every unit reaches its ghost place (worst '+(worst/64*100).toFixed(1)+' cm) and faces the dragged direction');
+ report.checks.push(label+' camera · Release (real mouse): 6 orders, ghosts gone; every unit reaches its ghost place (worst '+(worst/64*100).toFixed(1)+' cm) and faces the dragged direction');
 
  // 4. Against the wall: unreachable places are red; on release only the green ones move.
  // Press on the ground just in front of the wall and drag east: the line runs north–south, half into the wall.
  const w=await screen(wall.x+wall.w/2,wall.y+wall.depth3d+40),we=await screen(wall.x+wall.w/2+5*64,wall.y+wall.depth3d+40);
  await page.mouse.move(w.x,w.y);await page.mouse.down({button:'right'});await frames(3);await page.mouse.move(we.x,we.y,{steps:6});await frames(4);
- const blocked=await look();await page.screenshot({path:path.join(output,'3-preview-wall.png')});
+ const blocked=await look();await page.screenshot({path:path.join(output,label+'-3-preview-wall.png')});
  const reds=blocked.ghosts.filter(g=>g.state==='invalid'),greens=blocked.ghosts.filter(g=>g.state==='valid');
  assert.ok(reds.length>0&&greens.length>0,'places inside the wall are red, the others green '+JSON.stringify([reds.length,greens.length]));
  const before=new Map(blocked.units.map(u=>[u.id,u]));
@@ -131,9 +140,12 @@ try{
  const after=await look(),refusedIds=blocked.plan.members.filter(m=>!m.accepted).map(m=>m.id);
  assert.equal((await fields()).sent,greens.length,'only reachable places are ordered');
  for(const id of refusedIds){const u=after.units.find(q=>q.id===id);assert.equal(u.destination?.x===before.get(id).destination?.x&&u.destination?.y===before.get(id).destination?.y,true,'a red unit gets no new order')}
- report.checks.push('Against a wall: '+reds.length+' red ghosts where no path exists, '+greens.length+' green; release orders only the green ones');
+ report.checks.push(label+' camera · Against a wall: '+reds.length+' red ghosts where no path exists, '+greens.length+' green; release orders only the green ones');
+ await context.close();
+ }finally{server.close()}
+ }
 
  assert.deepEqual(report.errors,[]);
  report.result='PASS';
 }catch(error){report.failure=String(error?.stack||error).slice(0,1800);process.exitCode=1}
-finally{await browser?.close();server.close();await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,1));console.log(JSON.stringify(report,null,1))}
+finally{await browser?.close();await writeFile(path.join(output,'report.json'),JSON.stringify(report,null,1));console.log(JSON.stringify(report,null,1))}

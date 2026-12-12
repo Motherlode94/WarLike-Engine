@@ -6,11 +6,11 @@ A generic system (WL-ENGINE-001) to show, before anything is committed, where ob
 |---|---|
 | Formation Preview | FP.01 `planGroupDestination` (where each member goes) + FP.02 ghosts at those places |
 | Destination Ghost | an FP.02 ghost at a future position |
-| Placement Ghost | an FP.02 ghost with `state: 'valid'` / `'invalid'` |
+| Placement Ghost | FP.06 Placement Ghost Preview (below) |
 | Ghost Pose | an FP.02 ghost with `pose: 'clip'` (one image of an animation) |
 | Drag-to-Orient | the facing (`forward`, `rotation`) set by dragging — input helper in FP.04 |
 
-Parts: FP.01 Future Position (nav-mesh-agent.js, `docs/nav-group-formations.md`), FP.02 Ghost Renderer (this page), FP.03 ground markers, FP.04 Destination Ghost Preview with its C#, WarScript, JavaScript and WarNode API.
+Parts: FP.06 Placement Ghost Preview (objects placed by the player: buildings, walls, decor); FP.01 Future Position (nav-mesh-agent.js, `docs/nav-group-formations.md`), FP.02 Ghost Renderer (this page), FP.03 ground markers, FP.04 Destination Ghost Preview with its C#, WarScript, JavaScript and WarNode API.
 
 There is one solver: `planGroupDestination`. The checks of FP.01a (PR #733, Future Position Solver) are merged into it:
 - the arrival point, checked with the agent's full radius (`occupied`);
@@ -108,3 +108,34 @@ In 2D, a plain-colour sprite is pulled towards the ghost's colour, as in 3D: a m
 - `scripts/test-destination-preview-2d-browser.mjs`: 2D and isometric, in exported games, with the real mouse and WarNode.
 - `tests/fp04-javascript-parity.test.mjs`: the real Worker code runs the same flow.
 - `tests/fp04-warnode-parity.test.mjs`: the four nodes.
+
+## FP.06 — Placement Ghost Preview
+
+For objects that do not walk there: a building, a wall, a piece of decor placed by the player. `js/core/placement-preview.js` shows a ghost of the object to place:
+- the ghost stands on the point, snapped and turned;
+- it is green where it fits, red where it is blocked or where the game refuses the place;
+- its footprint is outlined on the ground. It is the very area the overlap test checks.
+
+The rule is the editor brush's, `placementBlockedBy`. Ground, cameras, lights, UI and hidden objects never block.
+
+Confirming places a copy exactly where the ghost stood, as `Instantiate` makes it (children and scripts copied). The place is checked again first: if the scene has changed and the place is now blocked, or if the preview was red, nothing is created. Cancelling removes the preview. Every preview is removed when Play stops.
+
+| C#, WarScript (Unity axes) | Does |
+|---|---|
+| `Placement.Preview(GameObject source, Vector3 point, float rotationY = source's, float grid = 0, bool allowed = true)` | Shows or updates the ghost and creates nothing. In 3D the object's base stands on the point (the ground the player aims at); in 2D its foot does, on the isometric diamond under it. `allowed = false` lets the game refuse a place for its own reasons, such as cost or territory: the ghost is then red. Returns whether the place is free. |
+| `Placement.GetPreviewPosition()` | The snapped point. |
+| `Placement.Confirm()` | The copy, or `null` if nothing was created. |
+| `Placement.Cancel()` | Removes the ghost. |
+
+- **JavaScript:** `ctx.Placement.Preview(source, point, rotation, grid, allowed)`, `Confirm()` and `Cancel()`. The point is usually `ctx.Input.MouseGround()`, with its height set by the script.
+- **WarNode:** the nodes **Placement · aperçu sous la souris** (object id, grid, rotation, height), **Placement · confirmer** and **Placement · annuler**. Leave the height empty to stand on whatever is under the mouse (stacking); give a number to stand at that height (the ground).
+
+The game decides the object, the inputs, the costs, any extra rule, and the placement surface and height. Certification, evidence and the planned customizable footprint (rectangle, diamond, circle, polygon): `docs/fp06-placement-certification.md`.
+
+Tests:
+- `tests/fp06-placement-preview.test.mjs`: core, C#, JavaScript (real Worker code) and WarNode.
+- `scripts/test-placement-preview-browser.mjs`: exported games with the real mouse and keyboard. In 3D, a C# `Builder.cs` game script, seen from a perspective camera and from an **isometric 3D camera** (orthographic, turned 45°, tilted 35.26°); in isometric 2D, WarNode only. Isometric is not only 2D / 2.5D.
+
+### Exact arrival
+
+A NavMeshAgent now stops exactly on its destination: the last corner of its path, when the step is clear. It used to brake past it with no target and stop up to half a frame of travel away, more at a low frame rate. In the browser tests, every unit now stands on its ghost (0 cm), with the perspective camera, the isometric 3D camera and in 2D. `scripts/test-destination-preview-browser.mjs` runs its flow with both 3D cameras.

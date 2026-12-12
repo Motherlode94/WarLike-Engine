@@ -19,6 +19,7 @@ import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
 import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
 import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination,destinationPreview} from './destination-preview.js';
+import {previewPlacement,placementPreview,confirmPlacement,cancelPlacement} from './placement-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
@@ -152,7 +153,7 @@ export const UNITY_STATICS=Object.freeze({
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
  Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3}},
  Markers:{props:{},methods:{Rings:I,Clear:'void'}},
- Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]'}},
+ Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]',Preview:B,Confirm:GO,Cancel:'void',GetPreviewPosition:V3}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
  Physics2D:{props:{gravity:V2},methods:{Raycast:'RaycastHit2D',OverlapCircle:'Collider2D',OverlapCircleAll:'Collider2D[]',OverlapPoint:'Collider2D',OverlapBox:'Collider2D',OverlapBoxAll:'Collider2D[]',Linecast:'RaycastHit2D',RaycastAll:'RaycastHit2D[]',CircleCast:'RaycastHit2D',CircleCastAll:'RaycastHit2D[]',BoxCast:'RaycastHit2D',CapsuleCast:'RaycastHit2D',HasLineOfSight:B,IsInViewCone:B}},
@@ -967,6 +968,30 @@ export function createUnityApi(env){
      setWorld(probe,vec(a[1]));if(a[2]!==undefined){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
      const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
      return m==='CanPlace'?!blocker:ref('GameObject',blocker);
+    }
+    // FP.06 Placement Ghost Preview: Preview(source, position[, rotationY[, grid[, allowed]]]) shows a ghost of
+    // `source` standing on `position` (3D: its base on the point) (snapped on the grid / isometric diamond), green if it fits, red if blocked or not allowed by the
+    // game; nothing is created — call it again as the pointer moves. Confirm() creates the copy exactly there after
+    // checking the place again (null if blocked meanwhile, or shown red); Cancel() removes the preview.
+    if(m==='Preview'){
+     if(!isNative(a[0]))throw Error('Placement.Preview attend un GameObject (le modèle à placer).');
+     const source=live(a[0]),grid=Math.max(0,num(a[3]??0)),probe={...source,id:-1,parentId:null};
+     // The object stands on the point (its base on it, as the editor brush puts it on a surface): the point is where
+     // the player aims — the ground under the mouse. 2D: its foot (middle of the bottom edge) on the point, as the
+     // brush places a sprite and as the overlap test reads its isometric diamond.
+     const snapped=call('Placement.Snap',[a[1],grid]),sp=vec(snapped);
+     if(three()){setWorld(probe,sp);probe.elevation3d=n(sp.y)}else{probe.x=sp.x*64-n(source.w,32)/2;probe.y=(unity()?-1:1)*sp.y*64-n(source.h,32)}
+     if(a[2]!==undefined&&a[2]!==null){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     const plan=previewPlacement('placement:'+self().id,list,source,probe,three()?'3d':'2d',{allowed:a[4]!==false,meta:{position:vec(snapped)}});
+     return !!plan?.valid;
+    }
+    if(m==='GetPreviewPosition'){const p=placementPreview('placement:'+self().id);return p?.meta?.position?v3(n(p.meta.position.x),n(p.meta.position.y),n(p.meta.position.z)):v3()}
+    if(m==='Cancel'){cancelPlacement('placement:'+self().id);return}
+    if(m==='Confirm'){
+     if(!env.scripts?.instantiate)throw Error('Placement.Confirm : Instantiate indisponible ici.');
+     // As Instantiate(source, position, rotation): the same copy (children, scripts), at the place shown.
+     const r=confirmPlacement('placement:'+self().id,list,(/** @type {any} */src,/** @type {any} */plan)=>{const copy=env.scripts?.instantiate?.(src);if(!copy)return null;if(three()){setWorld(copy,vec(plan.meta.position));copy.elevation3d=plan.probe.elevation3d}else{copy.x=plan.probe.x;copy.y=plan.probe.y}copy.rotation=plan.probe.rotation;return copy});
+     return r.copy?ref('GameObject',r.copy):null;
     }
     break}
    case 'Procedural':{

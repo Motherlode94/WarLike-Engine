@@ -10,7 +10,7 @@ const groups={
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Sockets 2D':['socketAttach','socketDetach','socketRead'],
- 'Destination & aperçu':['selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination'],
+ 'Destination & aperçu':['selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','previewPlacementAtPointer','confirmPlacement','cancelPlacement'],
  'Physique':['addForce','setVelocity'],
  'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
@@ -24,6 +24,7 @@ const groups={
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
 };
 export const instructionLabels={
+ previewPlacementAtPointer:'Placement · aperçu sous la souris (vert libre, rouge bloqué)',confirmPlacement:'Placement · confirmer (crée la copie à la place montrée)',cancelPlacement:'Placement · annuler l’aperçu',
  selectInDragRect:'Sélection · rectangle tracé à la souris (tag)',previewGroupAtPointer:'Destination · aperçu au clic, glisser pour orienter',confirmGroupDestination:'Destination · confirmer l’aperçu (ordre exact)',cancelGroupDestination:'Destination · annuler l’aperçu',
  socketAttach:'Socket 2D · Attacher à un point animé',socketDetach:'Socket 2D · Détacher',socketRead:'Socket 2D · Lire position et rotation',
  sequenceFlow:'Sequence · plusieurs sorties dans l’ordre',forLoop:'For Loop · répéter de First à Last',whileLoop:'While Loop · tant que la condition est vraie',forEachWithTag:'For Each · chaque objet avec un tag',doOnce:'Do Once · une seule fois',flipFlop:'Flip Flop · alterner A et B',
@@ -71,6 +72,8 @@ export function actionFields(type){
  if(type==='selectInDragRect')return [{key:'value',label:'Tag des objets sélectionnables',type:'text',default:'Unit'},{key:'selectTag',label:'Tag donné aux objets sélectionnés',type:'text',default:'Selected'},{key:'button',label:'Bouton de souris du rectangle (0 gauche, 1 droit, 2 milieu)',type:'number',default:0},{key:'color',label:'Couleur des anneaux de sélection',type:'text',default:'#f2e3a0'}];
  if(type==='previewGroupAtPointer')return [{key:'value',label:'Tag du groupe',type:'text',default:'Selected'},{key:'shape',label:'Formation',type:'select',choices:['line','grid','column','wedge']},{key:'spacing',label:'Espacement (m)',type:'number',default:1.4},{key:'button',label:'Bouton de souris maintenu (0 gauche, 1 droit, 2 milieu)',type:'number',default:1},{key:'dragMin',label:'Glisser minimal pour orienter (m)',type:'number',default:.75}];
  if(type==='confirmGroupDestination'||type==='cancelGroupDestination')return [];
+ if(type==='previewPlacementAtPointer')return [{key:'otherId',label:'ID de l’objet à placer (modèle copié)',type:'number',default:0},{key:'grid',label:'Grille (m) · 0 = libre',type:'number',default:1},{key:'rotation',label:'Rotation (degrés)',type:'number',default:0},{key:'height',label:'Hauteur (m) · vide = sur ce qui est sous la souris, sinon posé à cette hauteur (le sol)',type:'text',default:''}];
+ if(type==='confirmPlacement'||type==='cancelPlacement')return [];
  if(type==='socketRead')return [{key:'otherId',label:'ID de l’objet animé · 0 = cet objet',type:'number',default:0},{key:'value',label:'Nom du socket',type:'text',default:'hand'},{key:'resultKey',label:'Préfixe des variables locales (_x, _y, _rotation, _exists)',type:'text',default:'socket'}];
  if(type==='sequenceFlow')return [{key:'value',label:'Nombre de sorties (2 à 6)',type:'number',default:2}];
  if(type==='forLoop')return [{key:'first',label:'First Index',type:'number',default:0},{key:'last',label:'Last Index (inclus)',type:'number',default:3}];

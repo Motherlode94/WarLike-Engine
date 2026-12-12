@@ -71,7 +71,7 @@ try{
    await until(page,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {agentState}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');return state.entities.filter(o=>o.navMeshAgent).every(o=>{const s=agentState(o);return !s.path.length&&Math.hypot(s.vx,s.vy)<.5})},null,{timeout:60000});
    const arrived=await look();await page.screenshot({path:path.join(output,sc.name+'-2-arrived.png')});
    const worst=Math.max(...arrived.units.map(u=>{const m=dragged.plan.members.find(q=>q.id===u.id);return Math.hypot(u.x-m.slot.x,u.y-m.slot.y)}));
-   assert.ok(worst<6,sc.name+': every unit at its ghost place (worst '+worst.toFixed(1)+' px)');
+   assert.ok(worst<=1,sc.name+': every unit at its ghost place (worst '+worst.toFixed(1)+' px)');
    report.checks.push(sc.name+' (exported game, real mouse, WarNode): rectangle selects 4 with rings; right press + drag shows 4 green ghosts oriented '+dragged.plan.facing.toFixed(0)+'°, no move before release; release sends each unit exactly to its ghost (worst '+worst.toFixed(1)+' px), ghosts removed'+(sc.name==='isometric'?'; ghosts y-sorted with the sprites':''));
    await context.close();
   }finally{server.close()}

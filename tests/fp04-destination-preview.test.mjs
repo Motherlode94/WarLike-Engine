@@ -32,7 +32,7 @@ test('FP.04 dragging updates the same preview; confirm sends each unit exactly w
  for(const r of results)assert.deepEqual(r.destination,shown.get(r.id),'same place as its ghost');
  assert.deepEqual(ghostGroups(),[]);assert.deepEqual(markerGroups(),[],'preview removed');
  for(let i=0;i<900;i++)updateNavMeshAgents(scene,1/30,'3d');
- for(const o of g){const p=agentPoint(o,'3d'),s=shown.get(o.id);assert.ok(Math.hypot(p.x-s.x,p.y-s.y)<=4,'arrived (within the agents\' arrival tolerance: half a frame of travel) '+JSON.stringify([p,s]));assert.ok(Math.abs(((o.rotation-90)%360+540)%360-180)<1,'faces the drag direction: '+o.rotation)}
+ for(const o of g){const p=agentPoint(o,'3d'),s=shown.get(o.id);assert.ok(Math.hypot(p.x-s.x,p.y-s.y)<=1,'arrived (within the agents\' arrival tolerance: half a frame of travel) '+JSON.stringify([p,s]));assert.ok(Math.abs(((o.rotation-90)%360+540)%360-180)<1,'faces the drag direction: '+o.rotation)}
 });
 
 test('FP.04 unreachable places are shown red, not ordered; cancel gives no order',()=>{

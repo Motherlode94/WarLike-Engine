@@ -166,7 +166,7 @@ function preview(event){
   view3d.assetPlacementPreview={...o,_survivalPreview:true};status(blocked?'Occupé par « '+blocked.name+' »':'');
   // FP.07: its footprint on the ground (the area the overlap test checks), green or red.
   const outline=footprintOutline(o,'3d'),h=(Number(o.elevation3d)||0)*64;
-  showMarkers('editor-brush',[{type:'path',points:[...outline,outline[0]].map(([x,z])=>({x:x*64,y:z*64,h})),color:blocked?'#ff6b6b':'#5be3a0',dashed:!!blocked}]);
+  showMarkers('editor-brush',[{type:'path',points:[...outline,outline[0]].map(([x,z])=>({x:x*64,y:z*64,h})),color:blocked?'#ff6b6b':'#5be3a0',dashed:!!blocked}],{editorOnly:true});
   return;
  }
  drawOverlay2d();

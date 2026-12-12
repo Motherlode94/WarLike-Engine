@@ -72,3 +72,38 @@ test('FP.07 Inspector warnings, component registered, preview outline = the test
  clearPlacementPreviews();clearAllMarkers();clearAllGhosts();
  assert.equal(convexHull([[0,0],[1,0],[1,1],[0,1],[.5,.5]]).length,4);assert.equal(convexOverlap([[0,0],[1,0],[1,1],[0,1]],[[1,0],[2,0],[2,1],[1,1]],.01),false,'touching edges do not overlap');
 });
+
+test('FP.07: editor-only marker groups (footprint gizmo, editor brush) are drawn in the Scene view only', async()=>{
+ const {showMarkers}=await import('../js/core/ground-markers.js');
+ const {state}=await import('../js/core/state.js');
+ const {playView}=await import('../js/core/play-view.js');
+ const {syncFootprintGizmos}=await import('../js/core/footprint-gizmo.js');
+ const saved={playing:state.playing,mode:playView.mode,preview:playView.preview};
+ const path={type:'path',points:[{x:0,y:0},{x:64,y:0}],color:'#ffd166'};
+ const strips=()=>markerStrips([],'2d').length;
+ try{
+  clearAllMarkers();showMarkers('editor-brush',[path],{editorOnly:true});
+  const views=[['Edit, Scene',false,'game',false,true],['Edit, Game tab',false,'game',true,false],['Play, Game view',true,'game',false,false],['Play, Scene view',true,'scene',false,true]];
+  for(const [name,playing,mode,preview,shown] of views){
+   Object.assign(state,{playing});Object.assign(playView,{mode,preview});
+   assert.equal(strips()>0,shown,name);
+  }
+  // A player-facing group (FP.06 placement preview) is drawn in every view.
+  showMarkers('placement:7',[path]);
+  Object.assign(state,{playing:true});Object.assign(playView,{mode:'game',preview:false});
+  assert.ok(strips()>0,'player preview in the Game view');
+  // Showing the same key again without the flag makes it a player group; clearing drops the flag.
+  clearAllMarkers();showMarkers('k',[path],{editorOnly:true});showMarkers('k',[path]);assert.ok(strips()>0);
+  // Exported game: never drawn, even if a group were flagged.
+  clearAllMarkers();Object.assign(state,{playing:false});Object.assign(playView,{mode:'game',preview:false});
+  globalThis.__WARLIKE_BUILD__=true;showMarkers('editor-brush',[path],{editorOnly:true});assert.equal(strips(),0,'exported game');
+  delete globalThis.__WARLIKE_BUILD__;assert.ok(strips()>0);
+  // The footprint gizmo is editor-only whatever the pass order: shown once, filtered per pass.
+  clearAllMarkers();
+  const o={id:5,x:0,y:0,w:64,h:64,placementFootprint:fp({shape:'circle',radius:40})};
+  syncFootprintGizmos([o],[5],'2d',true);assert.ok(strips()>0,'Scene view');
+  Object.assign(state,{playing:true});Object.assign(playView,{mode:'game'});
+  syncFootprintGizmos([o],[5],'2d',false);assert.equal(strips(),0,'Game view pass');
+  Object.assign(playView,{mode:'scene'});assert.ok(strips()>0,'Scene view pass after the Game view pass');
+ }finally{Object.assign(state,{playing:saved.playing});Object.assign(playView,{mode:saved.mode,preview:saved.preview});clearAllMarkers();delete globalThis.__WARLIKE_BUILD__}
+});

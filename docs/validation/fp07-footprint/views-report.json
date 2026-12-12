@@ -1,0 +1,7 @@
+{
+ "test": "footprint-views-browser",
+ "result": "FAIL",
+ "checks": [],
+ "errors": [],
+ "failure": "AssertionError [ERR_ASSERTION]: 2d {\"editScene\":464,\"editGameTab\":505,\"editDetachedScene\":464,\"editDetachedGame\":2,\"playDetachedScene\":464,\"playDetachedGame\":2,\"playerPreviewGame\":99,\"playGameView\":505,\"playSceneView\":464} — no outline expected in the Game view: editGameTab\n    at scenario (file:///home/claude/warlike-engine/scripts/test-footprint-views-browser.mjs:91:93)\n    at async file:///home/claude/warlike-engine/scripts/test-footprint-views-browser.mjs:112:2"
+}

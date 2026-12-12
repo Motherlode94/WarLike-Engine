@@ -7,7 +7,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey,gameProject} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -46,13 +46,25 @@ function syncSlicedGraphic(entry,url,e,r,scale){
  return true;
 }
 
+function syncMinimapGraphic(entry,e,r,entities,hidden){
+ if(e.kind!=='minimap'||hidden){entry.minimap?.canvas.remove();entry.minimap=null;return}
+ const el=entry.element,markers=uiMinimapMarkers(e,entities),url=e.sprite?urlFor(String(e.sprite)):'';
+ if(url){const style=uiImageStyle({},url);paint(el,'background',color(e.color,'#283e50')+' '+style.backgroundImage+' center / 100% 100% no-repeat')}
+ let s=entry.minimap;
+ if(!s){const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s=entry.minimap={canvas,key:''}}
+ const k=Math.min(1,1024/Math.max(r.width,r.height)),w=Math.max(1,Math.round(r.width*k)),h=Math.max(1,Math.round(r.height*k));
+ const key=JSON.stringify([r.width,r.height,w,h,e.mapMarkerSize,markers]);
+ if(s.key!==key){s.canvas.width=w;s.canvas.height=h;const ctx=s.canvas.getContext('2d');if(!ctx)return;ctx.setTransform(w/r.width,0,0,h/r.height,0,0);drawUiMinimapMarkers(ctx,e,{x:0,y:0,width:r.width,height:r.height},markers);s.key=key}
+ if(s.canvas.parentNode!==el)el.append(s.canvas);
+ el.style.pointerEvents='none';
+}
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
 }
 export function gameUiElements(entities,width,height){
  return uiLayoutTree(entities,width,height)
-  .filter(node=>['panel','text','button','image','rawImage','progress','scrollbar','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
+  .filter(node=>['panel','text','button','image','rawImage','minimap','progress','scrollbar','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire pour Game UI');
@@ -188,7 +200,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    paint(element,'color',color(e.textColor,'#ffffff'));
    const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
    if(e.kind==='progress'){element.max=bound?.max||1;element.value=bound?.value||0;element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
-   if(!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
+   if(e.kind!=='minimap'&&!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
    if(item.element.kind==='button'){
     element.disabled=e.interactable===false;
     element.style.opacity=e.interactable===false?'.55':'1';
@@ -208,7 +220,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(e.kind==='button'){const sprite=selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered}));if(sprite){const image=uiImageStyle({preserveAspect:e.preserveAspect},urlFor(sprite));if(image.backgroundImage)paint(element,'background',(tint?tint.color:color(e.color,'#283e50'))+' '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat')}}
    const slicedSprite=!item.hiddenGraphic&&e.imageType==='sliced'&&['image','panel','button'].includes(e.kind)?(e.kind==='button'?selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):e.sprite):'';
    syncSlicedGraphic(entry,slicedSprite?urlFor(String(slicedSprite)):'',e,rect,item.sliceScale||1);
-   if(item.element.kind==='panel')element.style.pointerEvents='none';
+   syncMinimapGraphic(entry,e,rect,entities,item.hiddenGraphic);
+   if(item.element.kind==='panel'||e.kind==='minimap')element.style.pointerEvents='none';
    if(controlKinds.has(item.element.kind))syncControl(element,item);
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
    element.style.opacity=String((e.interactable===false&&item.element.kind==='button'&&!tint?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));

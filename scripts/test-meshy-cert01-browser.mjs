@@ -76,8 +76,8 @@ try{
    await context.close();
    folder=await exportScene({entities:authored,mode:'3d',id:'meshy-cert01',title:'Meshy certificate'});
    const files=await readdir(folder,{recursive:true});
-   assert.ok(!files.some(f=>/\\.fbx$/i.test(f)),'FBX included in Web export');
-   const relative=a.url.replace(/^\\.\\//,'');
+   assert.ok(!files.some(f=>/\.fbx$/i.test(f)),'FBX included in Web export');
+   const relative=a.url.replace(/^\.\//,'');
    const exportedBytes=await readFile(path.join(folder,relative));
    assert.equal(hash(exportedBytes),row.sourceSha256,'Export changed the GLB');
    game=await serve(folder);const playerContext=await browser.newContext({viewport:{width:1440,height:960},deviceScaleFactor:1});

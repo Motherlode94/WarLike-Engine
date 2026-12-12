@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 55,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/naval/guided-missile-destroyer/guided-missile-destroyer.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3187,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3187,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3187,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7910332,
+      "sourceSha256": "acb1c0bc6102471c292fdcc9d4ad75f1e6aee431a55096cad1763c24deae0be2",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+      "url": "./assets/free/warlike/realistic-assets/weapons/launchers/at4-rocket-launcher/at4-rocket-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13043,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13043,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13043,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8081052,
+      "sourceSha256": "b4ab64a114956abe0247ad9a08a3692edcf90dba635aca6cb0c44e33c88a3930",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher",
+      "url": "./assets/free/warlike/realistic-assets/weapons/launchers/atgm-reinforced-tripod-launcher/atgm-reinforced-tripod-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5462,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5462,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5462,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8066296,
+      "sourceSha256": "694111aa846a75008a162ec9b3ade2e1456d056d2c0f412e102b0dca463eb1b6",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher",
+      "url": "./assets/free/warlike/realistic-assets/weapons/launchers/javelin-missile-launcher/javelin-missile-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 2324,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 2324,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 2324,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 6895328,
+      "sourceSha256": "6758b09e9dec6e6b6c888ee11984170f1bb96c0a3652dcc3c042d7d50f4a6f5a",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher",
+      "url": "./assets/free/warlike/realistic-assets/weapons/launchers/manpads-missile-launcher/manpads-missile-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5288,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5288,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5288,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 5815176,
+      "sourceSha256": "21f085d1eaf731e27163a1b85569cb5b6bffc725b555256ffa7d987e8605cf0a",
+      "visualReview": "PENDING"
+    }
+  ]
+}

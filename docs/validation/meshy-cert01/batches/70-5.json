@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 70,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+      "url": "./assets/free/warlike/realistic-assets/weapons/rifles/tactical-assault-rifle/tactical-assault-rifle.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13217,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13217,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13217,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8014712,
+      "sourceSha256": "a6758c6ad2fe328992c31d207081ea281564f7db88b4d5f8b64d05e044abe7fc",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+      "url": "./assets/free/warlike/realistic-assets/weapons/shotguns/combat-tactical-shotgun/combat-tactical-shotgun.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1970,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1970,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1970,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11355272,
+      "sourceSha256": "3f63b3c73def3212f33d9adb98bd2b342226702a7edc977a491661d9f5ba9fff",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+      "url": "./assets/free/warlike/realistic-assets/weapons/smgs/compact-smg-pdw/compact-smg-pdw.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8425672,
+      "sourceSha256": "e47a16352e67ca9946a808ad9432e7720089d120bdae0f065ed51e7c1d1237d3",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal",
+      "url": "./assets/free/warlike/realistic-assets/weapons/sniper-rifles/anti-materiel-rifle-50cal/anti-materiel-rifle-50cal.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12628,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8198808,
+      "sourceSha256": "2f7dc144e5ff6cca6f3dabf59d7f6893996c6524fabab21b9e4b9a17dd61065f",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle",
+      "url": "./assets/free/warlike/realistic-assets/weapons/sniper-rifles/sniper-rifle/sniper-rifle.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8522,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8522,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8522,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8757724,
+      "sourceSha256": "632719cf1f28b387ee24a9702d09d9471bdc2ecd9f16b4202e25cecbf6afca0f",
+      "visualReview": "PENDING"
+    }
+  ]
+}

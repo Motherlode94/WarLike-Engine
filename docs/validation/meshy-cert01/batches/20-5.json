@@ -1,0 +1,326 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 20,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker",
+      "url": "./assets/free/warlike/realistic-assets/structures/bases/tactical-hq-bunker/tactical-hq-bunker.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1390,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1390,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1390,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7135140,
+      "sourceSha256": "a7aa778024343db9ca91225ac26ad010d81a848e9027d7656f0b82f4d0d65805",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-defenses-ciws-turret-ciws-turret",
+      "url": "./assets/free/warlike/realistic-assets/structures/defenses/ciws-turret/ciws-turret.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-defenses-ciws-turret-ciws-turret",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5546,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-defenses-ciws-turret-ciws-turret",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5546,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-defenses-ciws-turret-ciws-turret",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5546,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 9252300,
+      "sourceSha256": "8543b4361f2f80ae661576d7bf6a58c1ba1b28553a8b0efc54a817a1428e3f51",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade",
+      "url": "./assets/free/warlike/realistic-assets/structures/defenses/concrete-barricade/concrete-barricade.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 2112,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 2112,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 2112,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "emissive"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 12527616,
+      "sourceSha256": "404a88edb5c34a8384463f77149b8287f6bb99c47f63bba03660690e7c729357",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint",
+      "url": "./assets/free/warlike/realistic-assets/structures/defenses/roadside-checkpoint/roadside-checkpoint.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 6929,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 6929,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 6929,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 15451376,
+      "sourceSha256": "71eb9b410c8396f53e800f6a90def7f19da0e49abffec948324d24224605049b",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station",
+      "url": "./assets/free/warlike/realistic-assets/structures/logistics/ammo-logistics-station/ammo-logistics-station.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 7836,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 7836,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 7836,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7934396,
+      "sourceSha256": "b2b76a0c3b60814ae836e257d042f2c4fb1364eaebe1bf8d21b82eab29f80dfc",
+      "visualReview": "PENDING"
+    }
+  ]
+}

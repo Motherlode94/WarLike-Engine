@@ -848,6 +848,9 @@ if(o.audioEnabled!==undefined||o.audioClip)component(root,'Audio Source',body=>{
  if(o.audioGain===undefined)o.audioGain=.6;
  if(o.audioRange===undefined)o.audioRange=18;
  if(o.audioInterval===undefined)o.audioInterval=3;
+ const groups=[{value:'master',label:'Master (direct)'},...(gameProject.audioMixerGroups||[]).map(g=>({value:g.id,label:g.name}))];
+ if(o.audioMixerGroup&&!groups.some(g=>g.value===o.audioMixerGroup))groups.push({value:o.audioMixerGroup,label:'Groupe absent — Master'});
+ selectField(body,o,'audioMixerGroup','Output / Audio Mixer',groups);
  field(body,o,'audioGain','Volume 0–1');
  field(body,o,'audioRange','Range (meters)');
  field(body,o,'audioInterval','Repeat seconds');

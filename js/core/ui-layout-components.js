@@ -414,3 +414,47 @@ export function uiEffectStyle(entity,kind,scale=1){
  return kind==='text'?{textShadow:offsets.map(([x,y,c])=>px(x)+' '+px(y)+' 0 '+c).join(', '),filter:''}
   :{textShadow:'',filter:offsets.map(([x,y,c])=>'drop-shadow('+px(x)+' '+px(y)+' 0 '+c+')').join(' ')};
 }
+
+// Generic, north-up map in scene ground-plane metres (64 scene units per metre).
+// Only explicitly selected entities appear; there is no genre, team or gameplay policy.
+export function uiMinimapBounds(e={}){
+ const x=n(e.mapMinX,-20),y=n(e.mapMinY,-20),right=n(e.mapMaxX,20),bottom=n(e.mapMaxY,20);
+ return right>x&&bottom>y&&Number.isFinite(right-x)&&Number.isFinite(bottom-y)?{x,y,width:right-x,height:bottom-y}:null;
+}
+export function uiMinimapProject(e,x,y){
+ const b=uiMinimapBounds(e);
+ if(!b||!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const u=(x-b.x)/b.width,v=(y-b.y)/b.height;
+ return u>=0&&u<=1&&v>=0&&v<=1?{u,v}:null;
+}
+export function uiMinimapUnproject(e,u,v){
+ const b=uiMinimapBounds(e);
+ if(!b||![u,v].every(Number.isFinite)||u<0||u>1||v<0||v>1)return null;
+ return {x:b.x+u*b.width,y:b.y+v*b.height};
+}
+export function uiMinimapTargetIds(e={}){
+ const raw=typeof e.mapTargets==='string'?e.mapTargets.slice(0,2048).split(/[\s,;]+/):[];
+ return [...new Set(raw.map(Number).filter(v=>Number.isSafeInteger(v)&&v>0))].slice(0,128);
+}
+export function uiMinimapMarkers(e,entities=[]){
+ const ids=new Set(uiMinimapTargetIds(e));
+ if(!ids.size)return [];
+ const fallback=typeof e.mapMarkerColor==='string'&&/^#[0-9a-f]{6}$/i.test(e.mapMarkerColor)?e.mapMarkerColor:'#48cba9',out=[];
+ for(const o of entities){
+  if(!ids.has(o?.id)||o.enabled===false||o._sequenceDestroyed||o.visible===false)continue;
+  const depth=e.mapPlane==='xz'?n(o.depth3d,n(o.h)):n(o.h);
+  if(!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
+  const p=uiMinimapProject(e,(o.x+n(o.w)/2)/64,(o.y+depth/2)/64);
+  if(p)out.push({id:o.id,...p,color:fallback});
+ }
+ return out;
+}
+export function drawUiMinimapMarkers(ctx,e,r,markers){
+ if(!(r.width>0&&r.height>0))return;
+ const size=clamp(e.mapMarkerSize??6,2,24);
+ ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.width,r.height);ctx.clip();
+ for(const marker of markers){
+  ctx.fillStyle=marker.color;ctx.beginPath();ctx.arc(r.x+marker.u*r.width,r.y+marker.v*r.height,size/2,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}

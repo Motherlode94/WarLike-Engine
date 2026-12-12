@@ -358,7 +358,7 @@ function menuSpec(){
     {...createItem('Text','ui-text'),enabled:()=>editing()},
     {...createItem('Image','ui-image'),enabled:()=>editing()},
     {...createItem('Button','ui-button'),enabled:()=>editing()},
-    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image'],['Mini-map','ui-minimap']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
     sep,
     createItem('Event System','event-system')
    ]),

@@ -3,7 +3,7 @@
 // depth (World Space, and Screen Space - Camera in 3D) and the 2D renderer can sort it with the sprites.
 // The interactive DOM overlay stays above it, transparent, for clicks, focus and typing.
 import {uiLayoutTree} from './ui-canvas-layout.js';
-import {uiTextStyle,uiFontFamily,uiFontVersion,uiFontElement,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions,drawUiNineSlice} from './ui-layout-components.js';
+import {uiTextStyle,uiFontFamily,uiFontVersion,uiFontElement,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
 import {gameProject} from './game-project.js';
 import {uiPointerState} from './ui-events.js';
 import {gameUiBinding} from './ui-game-overlay.js';
@@ -76,6 +76,10 @@ export function drawUiItems(ctx,items,entities){
    }else if(kind==='image'||kind==='panel'&&e.imageType==='sliced'&&e.sprite){
     const img=e.sprite?image(urlFor(String(e.sprite))):null;ctx.save();fillClip(ctx,e,r);
     if(img)drawImage(ctx,img,e,r,item.sliceScale||1);else{ctx.fillStyle=hex(e.color,'#283e50');ctx.fillRect(r.x,r.y,r.width,r.height)}ctx.restore();
+   }else if(kind==='minimap'){
+    ctx.fillStyle=hex(e.color,'#283e50');ctx.fillRect(r.x,r.y,r.width,r.height);
+    const img=e.sprite?image(urlFor(String(e.sprite))):null;if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height);
+    drawUiMinimapMarkers(ctx,e,r,uiMinimapMarkers(e,entities));
    }else if(kind==='rawImage'){const img=image(rawImageUrl(e.texture));if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height)}
    else if(kind==='progress'){const bound=gameUiBinding(e,entities),max=n(bound?.max,1)||1,v=clamp(n(bound?.value)/max,0,1);ctx.fillStyle='#1e2630';ctx.fillRect(r.x,r.y,r.width,r.height);ctx.fillStyle=hex(e.color,'#48cba9');ctx.fillRect(r.x,r.y,r.width*v,r.height)}
    else if(kind!=='text'&&kind!=='scrollRect'){ctx.fillStyle=hex(e.color,'#283e50');ctx.fillRect(r.x,r.y,r.width,r.height)}
@@ -114,7 +118,7 @@ export function rasterizeUiCanvas(id,items,size,entities,{maxSide=2048}={}){
  if(!globalThis.document)return null;
  const [w,h]=size;if(!(w>0&&h>0))return null;
  const k=Math.min(2,maxSide/Math.max(w,h)),pw=Math.max(1,Math.round(w*k)),ph=Math.max(1,Math.round(h*k));
- const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
+ const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.kind==='minimap'?uiMinimapMarkers(i.element,entities):null,i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
  let entry=rasters.get(id);
  if(entry&&entry.signature===signature)return {canvas:entry.canvas,version:entry.version,width:w,height:h};
  const canvas=entry?.canvas||document.createElement('canvas');canvas.width=pw;canvas.height=ph;

@@ -3,7 +3,7 @@
 // depth (World Space, and Screen Space - Camera in 3D) and the 2D renderer can sort it with the sprites.
 // The interactive DOM overlay stays above it, transparent, for clicks, focus and typing.
 import {uiLayoutTree} from './ui-canvas-layout.js';
-import {uiTextStyle,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions} from './ui-layout-components.js';
+import {uiTextStyle,uiFontFamily,uiFontVersion,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions} from './ui-layout-components.js';
 import {uiPointerState} from './ui-events.js';
 import {gameUiBinding} from './ui-game-overlay.js';
 import {urlFor} from '../assets/catalog.js';
@@ -32,7 +32,7 @@ function lines(ctx,text,width,wrap){
 /** @param {CanvasRenderingContext2D} ctx @param {any} e @param {{x:number,y:number,width:number,height:number}} r @param {string} content @param {string} colour */
 function drawText(ctx,e,r,content,colour){
  if(!content)return;const style=uiTextStyle(e),size=parseFloat(style.fontSize)||15;
- ctx.font=`${style.fontStyle==='italic'?'italic ':''}${style.fontWeight} ${size}px system-ui, sans-serif`;ctx.fillStyle=colour;
+ ctx.font=`${style.fontStyle==='italic'?'italic ':''}${style.fontWeight} ${size}px ${uiFontFamily(e)||'system-ui'}, sans-serif`;ctx.fillStyle=colour;
  const pad=e.kind==='text'?0:4,width=Math.max(1,r.width-pad*2),list=lines(ctx,content,width,style.whiteSpace==='pre-wrap'),lineHeight=size*1.2,total=list.length*lineHeight;
  const top=style.alignItems==='flex-start'?r.y:style.alignItems==='flex-end'?r.y+r.height-total:r.y+(r.height-total)/2;
  ctx.textBaseline='middle';ctx.textAlign=/** @type {CanvasTextAlign} */(style.textAlign);
@@ -112,7 +112,7 @@ export function rasterizeUiCanvas(id,items,size,entities,{maxSide=2048}={}){
  if(!globalThis.document)return null;
  const [w,h]=size;if(!(w>0&&h>0))return null;
  const k=Math.min(2,maxSide/Math.max(w,h)),pw=Math.max(1,Math.round(w*k)),ph=Math.max(1,Math.round(h*k));
- const signature=JSON.stringify([pw,ph,imageVersion,items.map(i=>[i.id,i.rect,i.element,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
+ const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),items.map(i=>[i.id,i.rect,i.element,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
  let entry=rasters.get(id);
  if(entry&&entry.signature===signature)return {canvas:entry.canvas,version:entry.version,width:w,height:h};
  const canvas=entry?.canvas||document.createElement('canvas');canvas.width=pw;canvas.height=ph;

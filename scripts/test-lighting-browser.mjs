@@ -68,11 +68,14 @@ try{
  await windowBox.locator('[data-lighting-create="spot-light-2d"]').click();
  await page.evaluate(new Function(`return (async()=>{const {state,notify}=await ${load('core/state.js')};const s=state.entities.find(o=>o.light2d?.lightType==='spot');Object.assign(s,{x:48,y:48,w:32,h:32});s.light2d.outerRadius=256;state.selected=[s.id];notify();return s.id})()`));
  await page.waitForTimeout(500);
- const spot=await page.evaluate(light,[[100,100],[664,64]]);
- assert.ok(spot[0]>base*.8&&Math.abs(spot[1]-base*.2)<12,'the spot lights the left sprite only: '+spot+' / '+base);
+ // Near the spot's centre (32 px), then further out (51 px, where its falloff has taken ~40 %), then the right
+ // sprite: bright, less bright, dimmed. (A single point at 51 px sat exactly on an 80 % threshold: the global 20 %
+ // plus the spot's ~60 % there, so the check failed or passed on rounding.)
+ const [near,mid,far]=await page.evaluate(light,[[64,96],[100,100],[664,64]]);const spot=[near,far];
+ assert.ok(near>base*.85&&mid<=near&&mid>far*3&&Math.abs(far-base*.2)<12,'the spot lights the left sprite only, fading out: '+[near,mid,far]+' / '+base);
  const globals=await page.evaluate(new Function(`return (async()=>(await ${load('core/state.js')}).state.entities.filter(o=>o.light2d?.lightType==='global').length)()`));
  assert.equal(globals,1,'adding a spot does not add a second Global Light 2D');
- checks.push('Ajouter une Spot Light 2D, placed on the left sprite: left '+spot[0]+', right '+spot[1]+' (Scene view)');
+ checks.push('Ajouter une Spot Light 2D, placed on the left sprite: left '+near+' near its centre, '+mid+' further out, right '+far+' (Scene view)');
  await page.screenshot({path:path.join(output,'editor-2d.png')});
  // The gizmo of the selected spot (#f4dc72) is drawn after the light, on the dark right side of its circle.
  const gizmo=await page.evaluate(new Function(`return (async()=>{const {state}=await ${load('core/state.js')};const canvas=document.getElementById('canvas'),c=state.camera,dpr=canvas.width/canvas.clientWidth,g=canvas.getContext('2d');let best=0;for(let a=0;a<64;a++){const t=a/64*Math.PI*2,x=64+256*Math.cos(t),y=64+256*Math.sin(t),d=g.getImageData(Math.round((x*c.zoom+c.x)*dpr)-2,Math.round((y*c.zoom+c.y)*dpr)-2,5,5).data;for(let i=0;i<d.length;i+=4)if(d[i]>120&&d[i+1]>100&&d[i]-d[i+2]>50)best++}return best})()`));

@@ -54,7 +54,8 @@ const TOOL_WINDOWS=Object.freeze({
  fx:{label:'FX',selector:'#fxStudio'},
  lighting:{label:'Lighting',selector:'#lightingWindow'},
  graphics:{label:'Qualité graphique',selector:'#graphicsQualityWindow'},
- mcp:{label:'MCP',selector:'#warlikeMcpBridge'}
+ mcp:{label:'MCP',selector:'#warlikeMcpBridge'},
+ packages:{label:'Package Manager',selector:'#warlikeCommunityManager'}
 });
 const DOCK_WINDOWS=Object.freeze({game:'Jeu',...Object.fromEntries(Object.entries(TOOL_WINDOWS).map(([kind,w])=>[kind,w.label]))});
 const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind)||Object.hasOwn(HOME,kind)||Object.hasOwn(DOCK_WINDOWS,kind);
@@ -177,7 +178,7 @@ function showGroupedTabs(){
   if(kind!==selected){panel.style.display='none';continue}
   panel.style.removeProperty('display');
   // Unity: a stack's tabs take the place of the title, on one row.
-  if(!document.getElementById('warlikeDockTabsStyle')){const st=document.createElement('style');st.id='warlikeDockTabsStyle';st.textContent='.dock-stacked>.warlike-dock-tabs+span:not([class]),.dock-stacked>.warlike-dock-tabs~strong:first-of-type{display:none!important}.dock-panel .warlike-dock-tabs>button,body.reference-engine .dock-panel .warlike-dock-tabs>button{white-space:nowrap;flex:0 1 auto;min-width:2.5em;overflow:hidden;text-overflow:ellipsis;padding:2px 5px!important;margin:0!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:16px!important;border:1px solid var(--wl-theme-border,#3a414b)!important;border-bottom:none!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:var(--wl-button-normal-fg,#b8c4be)!important;box-shadow:none!important}body.reference-engine .dock-panel .warlike-dock-tabs>button[aria-pressed=true],.dock-panel .warlike-dock-tabs>button[aria-pressed=true]{background:var(--wl-theme-panel,#2a3038)!important;color:var(--wl-button-selected-fg,#fff)!important;border-top:2px solid #4fa3ff!important}.dock-stacked>.dock-title-actions small{display:none}.dock-stacked::after{display:none!important}.dock-panel:not(.floating-panel) .dock-stacked .dock-size-button{display:none!important}';document.head.append(st)}
+  if(!document.getElementById('warlikeDockTabsStyle')){const st=document.createElement('style');st.id='warlikeDockTabsStyle';st.textContent='.dock-stacked>.warlike-dock-tabs+span:not([class]),.dock-stacked>.warlike-dock-tabs~:is(strong,h2,h3):first-of-type{display:none!important}.dock-panel .warlike-dock-tabs>button,body.reference-engine .dock-panel .warlike-dock-tabs>button{white-space:nowrap;flex:0 1 auto;min-width:2.5em;overflow:hidden;text-overflow:ellipsis;padding:2px 5px!important;margin:0!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:16px!important;border:1px solid var(--wl-theme-border,#3a414b)!important;border-bottom:none!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:var(--wl-button-normal-fg,#b8c4be)!important;box-shadow:none!important}body.reference-engine .dock-panel .warlike-dock-tabs>button[aria-pressed=true],.dock-panel .warlike-dock-tabs>button[aria-pressed=true]{background:var(--wl-theme-panel,#2a3038)!important;color:var(--wl-button-selected-fg,#fff)!important;border-top:2px solid #4fa3ff!important}.dock-stacked>.dock-title-actions small{display:none}.dock-stacked::after{display:none!important}.dock-panel:not(.floating-panel) .dock-stacked .dock-size-button{display:none!important}';document.head.append(st)}
   const bar=document.createElement('span');bar.className='warlike-dock-tabs';
   bar.style.cssText='flex:1 1 auto;display:inline-flex;align-self:stretch;align-items:flex-end;gap:0;flex-wrap:nowrap;min-width:0;max-width:100%;overflow:hidden;margin:0 6px 0 0';
   bar.dataset.dockStack=floating?'floating':layout.slots[kind];
@@ -495,7 +496,8 @@ const shownWindow=el=>el.tagName==='DIALOG'?el.hasAttribute('open'):!el.hidden;
 /** A tool window found in the page: the docking follows its `hidden` / `open` and places it. */
 function adoptToolWindow(kind,el){
  if(!el?.id||el.dataset.dockWindow)return;
- const handle=el.querySelector(':scope>header')||el.firstElementChild;if(!handle)return;
+ // Its title bar: a header of its own, or of its first wrapper (a dialog's shell), else its first child.
+ const handle=el.querySelector(':scope>header')||el.querySelector(':scope>*>header')||el.firstElementChild;if(!handle)return;
  el.dataset.dockWindow=kind;el.classList.add('dock-tool-window');handle.dataset.dockHandle=kind;
  const hide=()=>{if(el.tagName==='DIALOG')/** @type {HTMLDialogElement} */(el).close();else el.hidden=true};
  const follow=()=>{
@@ -840,7 +842,12 @@ export function initDocking(){
  if(!document.getElementById('warlikeDockToolStyle')){const st=document.createElement('style');st.id='warlikeDockToolStyle';
   st.textContent='.dock-tool-window.dock-panel{margin:0!important;box-sizing:border-box;transform:none!important;translate:none!important}'+
    '.dock-tool-window.dock-panel:not(.floating-panel){position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;transform:none!important;z-index:auto!important;resize:none!important;box-shadow:none!important;border-radius:0!important;overflow:auto!important}'+
-   '.dock-tool-window.dock-panel>[data-dock-handle]{cursor:move}';
+   '.dock-tool-window.dock-panel>[data-dock-handle]{cursor:move}'+
+   // Docked, the title bar (with its tabs) stays at the top while the content scrolls; the content takes the area's width.
+   '.dock-tool-window [data-dock-handle]{position:sticky!important;top:0;z-index:3;background:var(--wl-theme-panel,#2a3038)}'+
+   '.dock-tool-window.dock-panel:not(.floating-panel)>*{max-width:100%!important;min-width:0!important;box-sizing:border-box}'+
+   '.dock-tool-window.dock-panel:not(.floating-panel) :where(article,section,div,pre,p,ul,form){max-width:100%;min-width:0;box-sizing:border-box}'+
+   '.dock-tool-window.dock-panel:not(.floating-panel) :is(p,small,strong,h2,h3,pre){overflow-wrap:anywhere}';
   document.head.append(st)}
  if(!document.getElementById('warlikeDockMenuStyle')){const st=document.createElement('style');st.id='warlikeDockMenuStyle';st.textContent='[data-dock-handle]::after{display:none!important}.dock-tab-menu-button{min-width:0!important;padding:0 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}#dockTabMenu button:not(:disabled):hover{background:var(--wl-theme-accent,#3b6ea5)!important;color:#fff}';document.head.append(st)}
  initialized=true;

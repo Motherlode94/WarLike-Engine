@@ -1,0 +1,12 @@
+{
+ "test": "package-manager-browser",
+ "result": "PASS",
+ "checks": [
+  "Window › Package Manager: a window of the docking (not modal), docked as a tab beside the Inspector",
+  "Notes Review refused while Editor Notes is absent (named), installed once Editor Notes is; its dependency shown ✓",
+  "Editor Notes cannot be disabled while Notes Review uses it; Notes Review disabled — Review Stamp leaves Add Component, the object keeps « Alice », the Inspector names the pack",
+  "reload: Notes Review still disabled; enabled again — Review Stamp back in Add Component",
+  "uninstall: Editor Notes refused while Notes Review is installed, then both in order"
+ ],
+ "errors": []
+}

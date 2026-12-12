@@ -3,7 +3,7 @@
 // they appear in Add Component, their data is saved on the objects, an object keeps the pack it came from
 // (`pluginComponents`). Uninstalled, the components leave Add Component; the objects keep their data and the
 // Inspector names the missing pack (WL-COMPAT-001). Data only: no code runs (runtime « unverified »).
-import {onCommunityPacksChanged,installedCommunityPacks} from './community-plugins.js';
+import {onCommunityPacksChanged,activeCommunityPacks} from './community-plugins.js';
 import {registerWarLikeComponent} from './component-definitions.js';
 import {unregisterComponentManifest,componentSource} from './component-registry.js';
 
@@ -11,7 +11,7 @@ import {unregisterComponentManifest,componentSource} from './component-registry.
 const owned=new Map();
 let started=false;
 /** @param {any[]} packs */
-export function syncPluginComponents(packs=installedCommunityPacks()){
+export function syncPluginComponents(packs=activeCommunityPacks()){
  const wanted=new Map();
  for(const pack of packs)for(const component of pack.components||[])wanted.set(component.id,{pack,component});
  for(const [id,packId] of [...owned]){

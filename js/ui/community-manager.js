@@ -1,4 +1,4 @@
-import {loadCommunityPacks,installCommunityPack,uninstallCommunityPack,installedCommunityPacks,previewCommunityPack} from '../core/community-plugins.js';
+import {loadCommunityPacks,installCommunityPack,uninstallCommunityPack,installedCommunityPacks,previewCommunityPack,setCommunityPackEnabled,communityDependencyProblems,activeCommunityPacks} from '../core/community-plugins.js';
 import {communityCatalog,loadCatalogEntry} from '../core/community-catalog.js';
 import {state,notify} from '../core/state.js';
 let dialog;
@@ -10,7 +10,7 @@ export function initCommunityManager(){
  dialog=document.createElement('dialog');dialog.id='warlikeCommunityManager';
  const shell=document.createElement('section');shell.className='warlike-community-shell';
  const header=document.createElement('header');
- const title=document.createElement('h2');title.textContent='WarLike Open Ecosystem';
+ const title=document.createElement('h2');title.textContent='Package Manager · WarLike Open Ecosystem';
  const close=document.createElement('button');close.type='button';close.textContent='Fermer';close.onclick=()=>dialog.close();
  header.append(title,close);
  const description=document.createElement('p');description.textContent='Packs Blueprint sans code exécutable. Vérifie chaque manifest avant de l’installer.';
@@ -45,6 +45,7 @@ export function initCommunityManager(){
    'Compatible : '+information.pack.modes.map(mode=>mode.toUpperCase()).join(' / '),
    'État : '+(information.action==='install'?'Nouvelle installation':information.action==='upgrade'?'Mise à jour '+information.installedVersion+' → '+information.pack.version:information.action==='same-version'?'Déjà installé':'Version antérieure refusée'),
    'Permissions autorisées : '+information.permissions.join(' ; '),
+   ...(information.dependencies?.length?['Dépendances : '+information.dependencies.map(d=>d.id+' '+d.range+(d.ok?' ✓':' ✗ manquante')).join(', ')]:[]),
    'Recettes ('+information.recipes.length+') :',
    ...information.recipes.map(recipe=>' • '+recipe.name+' ['+recipe.modes.map(m=>m.toUpperCase()).join('/')+'] ('+recipe.event+') : '+recipe.actions.join(', ')),
    ...(information.components||[]).map(component=>' ◆ Composant '+component.name+' ['+component.modes.map(m=>m.toUpperCase()).join('/')+'] ('+component.category+') : '+component.properties.join(', '))
@@ -74,19 +75,29 @@ export function initCommunityManager(){
   const packs=installedCommunityPacks().filter(pack=>matches(pack.name,pack.author,pack.description,...pack.recipes.map(r=>r.name)));
   if(!packs.length){const empty=document.createElement('p');empty.textContent='Aucun pack installé pour ce filtre.';list.append(empty);return}
   for(const pack of packs){
-   const card=document.createElement('article');card.className='warlike-community-pack';
-   const heading=document.createElement('strong');heading.textContent=pack.name+' · v'+pack.version;
+   const card=document.createElement('article');card.className='warlike-community-pack';card.dataset.packId=pack.id;card.dataset.packEnabled=String(pack.enabled);if(!pack.enabled)card.style.opacity='.6';
+   const heading=document.createElement('strong');heading.textContent=pack.name+' · v'+pack.version+(pack.enabled?'':' · désactivé');
    const subtitle=document.createElement('small');subtitle.textContent='Par '+pack.author+' · '+pack.recipes.length+' recette(s) · '+pack.modes.map(m=>m.toUpperCase()).join('/');
    const desc=document.createElement('p');desc.textContent=pack.description||'Pack communautaire';
    const names=document.createElement('small');names.textContent=[pack.recipes.length?'Blueprint : '+pack.recipes.map(r=>r.name).join(', '):'',pack.components?.length?'Composants : '+pack.components.map(c=>c.name).join(', '):''].filter(Boolean).join(' · ');
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Désinstaller';
+   // PLUG.02: dependencies and their state; enable / disable without uninstalling.
+   const deps=document.createElement('small');deps.className='warlike-community-deps';
+   const problems=communityDependencyProblems(pack,activeCommunityPacks());
+   deps.textContent=Object.keys(pack.dependencies||{}).length?'Dépend de : '+Object.entries(pack.dependencies).map(([id,range])=>id+' '+range).join(', ')+(problems.length?' — manquant : '+problems.join(', '):' ✓'):'';
+   const toggle=document.createElement('button');toggle.type='button';toggle.dataset.packToggle=pack.id;toggle.textContent=pack.enabled?'Désactiver':'Activer';toggle.disabled=state.playing;
+   toggle.onclick=()=>{
+    if(state.playing){message('Arrête Play pour modifier les packs.');return}
+    try{setCommunityPackEnabled(pack.id,!pack.enabled);message((pack.enabled?'Pack désactivé : ':'Pack activé : ')+pack.name);render();notify()}
+    catch(error){message(error.message)}
+   };
+   const remove=document.createElement('button');remove.type='button';remove.dataset.packRemove=pack.id;remove.textContent='Désinstaller';
    remove.disabled=state.playing;
    remove.onclick=()=>{
     if(state.playing){message('Arrête Play pour modifier les packs.');return}
     try{uninstallCommunityPack(pack.id);message('Pack désinstallé : '+pack.name);preview.hidden=true;pending=null;render();notify()}
     catch(error){message(error.message)}
    };
-   card.append(heading,subtitle,desc,names,remove);list.append(card);
+   card.append(heading,subtitle,desc,names,deps,toggle,remove);list.append(card);
   }
  }
  confirm.onclick=()=>{
@@ -107,6 +118,7 @@ export function initCommunityManager(){
  row.append(label);
  shell.append(header,description,row,search,catalogHeading,catalog,installedHeading,list,preview,status);
  dialog.append(shell);document.body.append(dialog);
- open.addEventListener('click',()=>{preview.hidden=true;pending=null;render();dialog.showModal()});
- document.getElementById('warlikeOpenBlueprintBuilders')?.addEventListener('click',()=>{preview.hidden=true;pending=null;search.value='Builder';render();dialog.showModal();search.focus()});
+ // A window of the docking (Unity's Package Manager), not a modal box: PLUG.02.
+ open.addEventListener('click',()=>{preview.hidden=true;pending=null;render();if(!dialog.open)dialog.show()});
+ document.getElementById('warlikeOpenBlueprintBuilders')?.addEventListener('click',()=>{preview.hidden=true;pending=null;search.value='Builder';render();if(!dialog.open)dialog.show();search.focus()});
 }

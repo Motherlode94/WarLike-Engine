@@ -1,0 +1,21 @@
+{
+  "apiVersion": "1.1",
+  "id": "notes-review",
+  "version": "1.0.0",
+  "name": "Notes Review",
+  "author": "WarLike Examples",
+  "description": "Un tampon de relecture pour les objets annotés ; dépend du pack Editor Notes.",
+  "modes": ["2d", "3d"],
+  "dependencies": {"editor-notes": "^1.0.0"},
+  "components": [
+    {
+      "id": "reviewStamp",
+      "name": "Review Stamp",
+      "category": "Plugins",
+      "description": "Qui a relu l’objet, et quand.",
+      "supportedModes": ["2d", "3d"],
+      "properties": {"reviewer": {"type": "string"}, "round": {"type": "number", "min": 0, "max": 99}},
+      "defaults": {"reviewer": "", "round": 1}
+    }
+  ]
+}

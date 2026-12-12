@@ -403,6 +403,8 @@ function menuSpec(){
    action('Bibliothèque d’outils',()=>{const l=byId('warlikeToolLibrary');if(l){l.open=true;l.scrollIntoView({block:'nearest'})}},()=>!!byId('warlikeToolLibrary'))
   ],
   'Window':[
+   // Unity: Window › Package Manager (PLUG.02).
+   proxy('Package Manager','#warlikeOpenCommunity'),
    sub('General',[
     proxy('Scene','#sceneTab',{key:'Alt+1',claims:['#sceneTab','[data-studio-action="scene"]']}),
     proxy('Game','#gameTab',{key:'Alt+2'}),

@@ -63,9 +63,9 @@ export function audioListenerPose3d(entities=state.entities){
  const actor=ear||findPlayerActor(entities,{mode:'3d'});
  return actor?{position:audioPosition3d(actor),right:cameraBasis3d({...actor,sceneCamera3d:{orientation:'unity'}}).right}:{position:[0,0,0],right:[1,0,0]};
 }
-export function sourceSpatialMix(o,{mode=workspace.mode,listener=listenerPoint(),pose=null}={}){
+export function sourceSpatialMix(o,{mode=workspace.mode,listener=listenerPoint(),pose=null,entities=state.entities}={}){
  if(mode==='3d'&&o.audioSpatialModel==='world3d'){
-  const ear=pose||audioListenerPose3d(),p=audioPosition3d(o);
+  const ear=pose||audioListenerPose3d(entities),p=audioPosition3d(o);
   return audioSourceSpatialMix(o,p.map((v,i)=>v-ear.position[i]),ear.right);
  }
  return audioSourceSpatialMix(o,[(o.x+o.w/2-listener[0])/64,(o.y+o.h/2-listener[1])/64,0]);
@@ -106,7 +106,7 @@ export function updateAudioSources(now=performance.now()/1000){
    active.set(o.id,{source,gain,panner,out});last.set(o.id,now);
    source.onended=()=>{if(active.get(o.id)?.source===source)active.delete(o.id);source.disconnect();gain.disconnect();panner?.disconnect()};
    source.start();
-  }else if(o.audioClip!=='imported'&&!loopClip&&factor>.03){
+  }else if(o.audioClip!=='imported'&&!loopClip&&factor>.03&&level>0){
    const interval=o.audioLoop===false?Infinity:Math.max(.8,Number(o.audioInterval)||3);
    if(!last.has(o.id)||now-last.get(o.id)>=interval){playSound(o.audioClip||'vehicle',{gain:level*factor,pan:mix.pan,cooldown:0,destination:out});last.set(o.id,now)}
   }

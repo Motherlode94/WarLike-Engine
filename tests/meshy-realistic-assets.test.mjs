@@ -112,3 +112,17 @@ test('MESHY.05 converted GLBs sit next to their FBX source and keep its PNG text
   assert.ok(doc.images.every(image=>image.mimeType==='image/png'&&image.bufferView!==undefined),a.id+' embedded PNG');
  }
 });
+
+test('MESHY.CERT.02 every record declares its orientation as metadata',()=>{
+ const yaw={'+Z':0,'-X':90,'+X':-90,'-Z':180};
+ const count={confirmed:0,provisional:0,neutral:0};
+ for(const a of models){
+  const o=a.orientation;
+  assert.ok(o,a.id);assert.equal(o.up,'+Y',a.id);
+  assert.ok(Object.hasOwn(count,o.status),a.id);count[o.status]++;
+  if(o.status==='neutral'){assert.equal(o.forward,null,a.id);assert.equal(o.yawToForwardZ,null,a.id);}
+  else{assert.ok(Object.hasOwn(yaw,o.forward),a.id);assert.equal(o.yawToForwardZ,yaw[o.forward],a.id);}
+  if(a.category==='Characters')assert.equal(o.forward,'+Z',a.id);
+ }
+ assert.deepEqual(count,{confirmed:81,provisional:18,neutral:9});
+});

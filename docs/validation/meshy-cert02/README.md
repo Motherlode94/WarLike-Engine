@@ -199,3 +199,19 @@ La mise au sol de l'origine et la mise en mètres réels sont du même ordre : p
 
 - `audit-orientations-dimensions.csv` et `.json` : les 108 lignes complètes.
 - `planche-orientations-1.jpg` à `-4.jpg`, `planche-cas-douteux.jpg`.
+
+## Décision du 13 décembre 2026 et métadonnées
+
+Option 2 retenue par le propriétaire : l'orientation est **déclarée au catalogue** et sera lue par le moteur (intégration par ChatGPT, avec préservation des scènes existantes). Les GLB maîtres, textures, pivots, identifiants et chemins ne sont pas modifiés ; les tailles actuelles sont conservées jusqu'à la validation de la PR #774.
+
+Chaque fiche de `js/assets/warlike-realistic-assets.js` porte désormais :
+
+```json
+"orientation": {"up": "+Y", "forward": "-X", "status": "confirmed", "yawToForwardZ": 90}
+```
+
+- `forward` : avant du modèle dans son propre fichier (`+Z`, `-X`, `+X`, `-Z`), ou `null` pour un modèle neutre.
+- `yawToForwardZ` : rotation autour de +Y, en degrés, qui amènerait cet avant sur +Z (0, 90, −90, 180), ou `null`.
+- `status` : `confirmed` (81 modèles), `provisional` (18, à confirmer visuellement), `neutral` (9, sans avant identifiable).
+
+Convention de la rotation : pour un lacet θ, x′ = x·cos θ + z·sin θ et z′ = −x·sin θ + z·cos θ. Le moteur ne lit pas encore ce champ : l'ajouter ne change aucun comportement.

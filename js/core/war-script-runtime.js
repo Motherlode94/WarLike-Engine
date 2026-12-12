@@ -515,7 +515,7 @@ export class WarScriptRuntime {
   if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
   for(const l of this.uiListeners.slice()){
    if(l.id!==ev.id||l.event!==ev.type||l.owner.failed||!this.uiListeners.includes(l))continue;
-   try{l.owner.instance.callLambda(l.fn,ev.type==='click'?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
+   try{l.owner.instance.callLambda(l.fn,['click','pointerEnter','pointerExit'].includes(ev.type)?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
   }
  }
  /**

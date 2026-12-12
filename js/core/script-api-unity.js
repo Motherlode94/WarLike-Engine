@@ -106,12 +106,12 @@ export const UNITY_MEMBERS=Object.freeze({
  Canvas:{...common,sortingOrder:I},CanvasGroup:{...common,alpha:F,interactable:B,blocksRaycasts:B},
  Text:{...common,text:S,color:'Color',fontSize:I},TMP_Text:{...common,text:S,color:'Color',fontSize:F},TextMeshProUGUI:{...common,text:S,color:'Color',fontSize:F},
  Image:{...common,color:'Color',fillAmount:F,raycastTarget:B},RawImage:{...common,color:'Color'},
- Button:{...common,interactable:B,onClick:'UnityEvent'},
- Toggle:{...common,isOn:B,interactable:B,onValueChanged:'UnityEvent'},
- Slider:{...common,value:F,minValue:F,maxValue:F,wholeNumbers:B,normalizedValue:F,interactable:B,onValueChanged:'UnityEvent'},
- Scrollbar:{...common,value:F,size:F,interactable:B,onValueChanged:'UnityEvent'},
- Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},TMP_Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},
- InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},TMP_InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},
+ Button:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',interactable:B,onClick:'UnityEvent'},
+ Toggle:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',isOn:B,interactable:B,onValueChanged:'UnityEvent'},
+ Slider:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:F,minValue:F,maxValue:F,wholeNumbers:B,normalizedValue:F,interactable:B,onValueChanged:'UnityEvent'},
+ Scrollbar:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:F,size:F,interactable:B,onValueChanged:'UnityEvent'},
+ Dropdown:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:I,interactable:B,onValueChanged:'UnityEvent'},TMP_Dropdown:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:I,interactable:B,onValueChanged:'UnityEvent'},
+ InputField:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},TMP_InputField:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},
  ScrollRect:{...common,horizontal:B,vertical:B},
  Rect:{x:F,y:F,width:F,height:F,xMin:F,yMin:F,xMax:F,yMax:F,center:V2,size:V2},UnityEvent:{}
 });
@@ -309,7 +309,7 @@ const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|
 });
 const uiKind=(/** @type {any} */o,/** @type {string[]} */kinds)=>!!o.uiElement&&kinds.includes(o.uiElement.kind||'panel')&&!['uiToggle','uiSlider','uiScrollbar','uiDropdown','uiInputField','uiScrollRect'].some(k=>o[k]);
 const RECT_MEMBERS=new Set(['anchoredPosition','sizeDelta','anchorMin','anchorMax','pivot','rect','offsetMin','offsetMax']);
-const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueChanged:'valueChanged',onEndEdit:'endEdit'});
+const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueChanged:'valueChanged',onEndEdit:'endEdit',onPointerEnter:'pointerEnter',onPointerExit:'pointerExit'});
 export const unityComponentKnown=(/** @type {string} */t)=>Object.hasOwn(componentKeys,t);
 /** Engine data added by AddComponent<T>(). */
 const addable=/** @type {Record<string,(o:any)=>void>} */({

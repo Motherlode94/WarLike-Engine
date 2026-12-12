@@ -1,7 +1,7 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
-import {emitUiEvent,takeUiFocus,setUiPointerState} from './ui-events.js';
+import {emitUiEvent,takeUiFocus,setUiPointerState,createUiHover} from './ui-events.js';
 import {worldCanvasQuad,quadMatrix3d} from './ui-world-canvas.js';
 import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
@@ -80,6 +80,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  const ensure=(item)=>{
   let entry=elements.get(item.id),kind=item.element.kind;
   if(entry?.kind!==kind){
+   entry?.hover?.set(false,!root.inert&&!root.hidden);setUiPointerState(item.id,{hovered:false,pressed:false});
    entry?.element.remove();
    const element=controlKinds.has(kind)?createControl(kind,item,(value)=>{const current=elements.get(item.id)?.item;if(current)commitControl(current,value)}):document.createElement(kind==='button'?'button':kind==='progress'?'progress':'div');
    element.dataset.gameUiId=String(item.id);
@@ -104,7 +105,16 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     for(const type of ['pointerup','pointercancel','blur'])element.addEventListener(type,()=>{pointer.pressed=false;share()});
     element.addEventListener('focus',()=>{pointer.hovered=true;share()});element.addEventListener('blur',()=>{pointer.hovered=false;share()});
    }
-   elements.set(item.id,entry={element,kind,item});
+   const hover=kind==='button'||controlKinds.has(kind)&&kind!=='scrollRect'?createUiHover(item.id):null;
+   if(hover){
+    element.addEventListener('pointerenter',event=>{
+     if(event.pointerType==='touch'||root.hidden||root.inert||!element._hoverEligible)return;
+     hover.set(true);
+    });
+    element.addEventListener('pointerleave',()=>hover.set(false,!root.hidden&&!root.inert));
+    element.addEventListener('pointercancel',()=>hover.set(false,!root.hidden&&!root.inert));
+   }
+   elements.set(item.id,entry={element,kind,item,hover});
   }
   entry.item=item;
   return entry;
@@ -113,18 +123,20 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  const worldLayers=new Map();
  const update=(entities,{playing=false,edit=false,width=host.clientWidth,height=host.clientHeight,view=null}={})=>{
   if(!playing&&!edit||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
+   for(const entry of elements.values()){entry.hover?.set(false,false);entry.element._hoverEligible=false;setUiPointerState(entry.item.id,{hovered:false,pressed:false})}
    root.hidden=true;firstSelected=false;return [];
   }
   // Edit mode (Scene view): the same layout, shown but inert — no click, focus or signal.
   if(root.inert!==!playing){root.inert=!playing;root.dataset.mode=playing?'play':'edit'}
+  if(!playing)for(const entry of elements.values())entry.hover?.set(false,false);
   let items;entitiesRef=entities;
-  try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);root.hidden=true;return [];}
+  try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);for(const entry of elements.values())entry.hover?.set(false,false);root.hidden=true;return [];}
   root.hidden=items.length===0;
   const active=new Set(items.map(x=>x.id));
   // Unity Shadow / Outline: looked up only when the scene uses them.
   const effectOwners=entities.some(o=>o?.uiShadow||o?.uiOutline)?new Map(entities.map(o=>[o.id,o])):null,canvasScales=new Map();
   const canvasScaleOf=id=>{if(!canvasScales.has(id)){let scale=1;try{scale=uiCanvasScale(effectOwners.get(id)?.uiCanvas,width,height)}catch{}canvasScales.set(id,scale)}return canvasScales.get(id)};
-  for(const [id,entry] of elements)if(!active.has(id)){entry.element.remove();elements.delete(id);}
+  for(const [id,entry] of elements)if(!active.has(id)){entry.hover?.set(false,playing);setUiPointerState(id,{hovered:false,pressed:false});entry.element.remove();elements.delete(id);}
   const cameraCanvases=new Set(view?.mode==='3d'?entities.filter(e=>e.uiCanvas?.renderMode==='camera').map(e=>e.id):[]);
   // World Space: project each canvas's corners with the view's camera (hidden when behind it or unknown).
   const worldIds=new Set(items.filter(i=>i.world!=null).map(i=>i.world));
@@ -136,7 +148,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    layer.style.width=size[0]+'px';layer.style.height=size[1]+'px';layer.style.transform=matrix||'';layer.style.visibility=matrix?'':'hidden';
   }
   for(const item of items){
-   const {element}=ensure(item),{rect}=item,e=item.element;
+   const entry=ensure(item),{element}=entry,{rect}=item,e=item.element;
+   if(entry.hover)element.style.pointerEvents='auto';
    element.style.left=rect.x+'px';element.style.top=rect.y+'px';
    element.style.width=rect.width+'px';element.style.height=rect.height+'px';
    element.style.transform=rect.rotation?'rotate('+rect.rotation+'deg)':'';
@@ -172,6 +185,10 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    const clip=item.clip;
    element.style.clipPath=clip?`inset(${Math.max(0,clip.y-rect.y)}px ${Math.max(0,rect.x+rect.width-clip.x-clip.width)}px ${Math.max(0,rect.y+rect.height-clip.y-clip.height)}px ${Math.max(0,clip.x-rect.x)}px)`:'';
    if(clip&&(clip.width<=0||clip.height<=0))element.style.visibility='hidden';else element.style.visibility='';
+   if(entry.hover){
+    element._hoverEligible=playing&&item.interactable!==false&&e.interactable!==false&&e.control?.interactable!==false&&item.blocksRaycasts!==false&&!item.hiddenGraphic&&element.style.visibility!=='hidden'&&(item.world==null||worldLayers.get(item.world)?.style.visibility!=='hidden');
+    if(!element._hoverEligible)entry.hover.set(false,playing);
+   }
    // Drawn by the scene renderer (with depth / sorting): here only an invisible layer that takes the clicks.
    if(view?.rasterized&&(item.world!=null||view.mode==='3d'&&cameraCanvases.has(item.canvasId)))element.style.opacity='0';
   }
@@ -186,7 +203,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   else if(!firstSelected){const first=elements.get(Math.trunc(Number(events.firstSelectedId)||0)),target=first&&(first.element.matches('button')?first.element:first.element.querySelector('input,select'));if(target&&!target.disabled&&target.isConnected){target.focus({preventScroll:true});firstSelected=document.activeElement===target}else if(!first)firstSelected=true}
   return items;
  };
- return {root,update,destroy(){root.remove();elements.clear()},elements};
+ return {root,update,destroy(){for(const entry of elements.values()){entry.hover?.set(false,false);setUiPointerState(entry.item.id,{hovered:false,pressed:false})}root.remove();elements.clear()},elements};
 }
 
 export function gameUiHealthText(actor){

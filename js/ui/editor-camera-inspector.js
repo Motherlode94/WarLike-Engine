@@ -96,6 +96,7 @@ export function renderEditorCameraInspector(parent,object){
  field('depth','Depth · ordre de dessin',-100,100,1);
  viewportRectEditor();
  toggle('independent','Caméra indépendante · rendue en plus (split-screen, overlay)',false);
+ if(camera.independent===true){toggle('renderTexture','Sortie Render Texture · hors écran',false);if(camera.renderTexture===true){field('renderTextureWidth','Texture Width',64,512,1);field('renderTextureHeight','Texture Height',64,512,1);field('renderTextureFps','Texture FPS',1,10,1)}}
  toggle('enabled','Camera active');
  // Cinemachine-like controller: which camera is live and how it moves.
  section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');

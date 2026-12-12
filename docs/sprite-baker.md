@@ -55,3 +55,28 @@ wider than 2048. Browser execution and real master comparison are required
 before certification. Store planning, large atlas representation, textured
 materials and regeneration of the 38 affected assets are separate work;
 this change does not claim that oversized sprites are already usable in Engine.
+
+## BAKER.02 — Textured PBR capture (pending certification)
+
+Use `const baker = await createTexturedSpriteBaker(glbArrayBuffer)` from the
+same capture module, then use `capture` or `captureTiled` as before.
+The existing synchronous factory remains available for untextured assets.
+The async factory waits for all decoded images and uploads before returning;
+it rejects unsupported materials, missing images, oversized GPU textures
+and normal maps without derivative support rather than capturing placeholders.
+
+Base colour, metallic/roughness, normal, occlusion and emissive maps use
+the Engine GLB parser's per-map UVs (including supported texture transforms)
+and its existing PBR shader, with the same linear filtering and WebGL1
+non-power-of-two clamping. OPAQUE ignores sampled alpha; MASK uses the
+cutoff and a stencil coverage pass to make surviving samples opaque;
+BLEND retains the existing sorted straight-alpha capture. Supersampling
+still averages coverage. The async capture reports profile
+`war.sprite-capture.pbr.v2` and the same frame structure.
+
+This is a production-only API; the shared renderer and runtime are unchanged.
+Synthetic browser tests cover base texture, opaque alpha, mask coverage and
+tiled parity. Tests of each secondary map, mixed materials, actual Meshy
+GLBs, animated rigs and visual comparisons remain required before certification.
+The Store caller and texture-aware palette mask generation remain separate;
+a tint multiplied by a source texture is not a categorical RGB mask.

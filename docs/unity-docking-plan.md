@@ -19,7 +19,11 @@ Status (12/12/2026, branch `feat/unity-docking`, no PR yet):
   (`test-dock-splits-browser`, `test-dock-scene-browser`);
 - done — UI.DOCK.04: the Game view is a window of the same docking (no window manager of its own): same tab group
   as the Scene (Jeu shows the game camera without Play), beside it, under it, anywhere, floating on request;
-  Tester focuses it, Arrêter gives back the tabs, Maximize on Play only in Play (`test-game-window-browser`).
+  Tester focuses it, Arrêter gives back the tabs, Maximize on Play only in Play (`test-game-window-browser`);
+- done — UI.DOCK.05: the docking is the only window manager. Blueprint, C# Runtime, Script Studio, Squelette,
+  Animator, FX, Lighting, Qualité graphique and MCP open as before, then dock, stack, float, resize and keep their
+  place; their own window binding stays inactive (`test-dock-tools-browser`). Not windows, so not docked: the
+  Placement overlay inside the Scene view, the Gaia creation wizard (modal), the external assets section of Project.
 
 ## What Unity does (target)
 

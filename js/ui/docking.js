@@ -42,7 +42,21 @@ const DROP_EDGE=40;
 const TOOL_VIEWS=Object.freeze({console:'Console',animation:'Animation',timeline:'Timeline',spriteframes:'SpriteFrames',tilemap:'TileMap',tileset:'TileSet'});
 // UI.DOCK.04 — windows owned by other modules but placed by this docking only (no window manager of their own):
 // the Game view. Open, they dock, split, stack and float like the panels; closed, they keep their place for next time.
-const DOCK_WINDOWS=Object.freeze({game:'Jeu'});
+// UI.DOCK.05 — the tool windows too (Unity: every editor window docks): the docking is the only window manager.
+// Each is found by its element; it opens and closes as before (its module sets `hidden`, or `open` for a dialog), the
+// docking places it: floating where it was the first time, then wherever it was dropped, saved with the layout.
+const TOOL_WINDOWS=Object.freeze({
+ blueprint:{label:'Blueprint',selector:'#blueprintDialog'},
+ csharp:{label:'C# Runtime',selector:'#csharpRuntimePanel'},
+ scriptstudio:{label:'Script Studio',selector:'#scriptStudioPanel'},
+ skeletal:{label:'Squelette',selector:'#skeletalAnimationStudio'},
+ animator:{label:'Animator',selector:'#animatorGraphStudio'},
+ fx:{label:'FX',selector:'#fxStudio'},
+ lighting:{label:'Lighting',selector:'#lightingWindow'},
+ graphics:{label:'Qualité graphique',selector:'#graphicsQualityWindow'},
+ mcp:{label:'MCP',selector:'#warlikeMcpBridge'}
+});
+const DOCK_WINDOWS=Object.freeze({game:'Jeu',...Object.fromEntries(Object.entries(TOOL_WINDOWS).map(([kind,w])=>[kind,w.label]))});
 const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind)||Object.hasOwn(HOME,kind)||Object.hasOwn(DOCK_WINDOWS,kind);
 const panelLabel=kind=>PANEL_LABELS[kind]||TOOL_VIEWS[kind]||DOCK_WINDOWS[kind]||kind;
 function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of [...Object.keys(TOOL_VIEWS),...Object.keys(DOCK_WINDOWS)])if(SLOTS.includes(src[kind]))out[kind]=src[kind];for(const kind of Object.keys(HOME))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
@@ -90,11 +104,14 @@ function areasOf(slot){
  return [...byCell.keys()].sort((a,b)=>a-b).map(cell=>byCell.get(cell));
 }
 /** Renumbers the areas of every slot 0..n-1 (after a panel left), keeping their active tabs and sizes. */
+/** Every window placed in a slot (open, or remembered while closed), not floating. */
+function slotMembers(slot){return Object.keys(layout.slots).filter(kind=>layout.slots[kind]===slot&&!layout.float[kind]&&knownKind(kind)&&(Object.hasOwn(panelMap,kind)||!Object.hasOwn(TOOL_VIEWS,kind)))}
 function compactAreas(){
  if(compactWorkspace())return;
  for(const slot of SLOTS){
-  // A main panel not made yet (the Scene, made later in the start-up) keeps its area.
-  const members=[...dockedIn(slot),...Object.keys(HOME).filter(kind=>!Object.hasOwn(panelMap,kind)&&!layout.float[kind]&&layout.slots[kind]===slot)];
+  // Every window remembered in the slot keeps its area, open or not (a main panel made later in the start-up, a
+  // tool window closed for now): areas and their sizes are numbered over all of them.
+  const members=slotMembers(slot);
   const cells=[...new Set(members.map(kind=>layout.cells[kind]||0))].sort((a,b)=>a-b);
   const tabs={},sizes=[],old=layout.cellSizes[slot]||[];
   cells.forEach((cell,index)=>{
@@ -160,7 +177,7 @@ function showGroupedTabs(){
   if(kind!==selected){panel.style.display='none';continue}
   panel.style.removeProperty('display');
   // Unity: a stack's tabs take the place of the title, on one row.
-  if(!document.getElementById('warlikeDockTabsStyle')){const st=document.createElement('style');st.id='warlikeDockTabsStyle';st.textContent='.dock-stacked>.warlike-dock-tabs+span:not([class]){display:none!important}.dock-panel .warlike-dock-tabs>button,body.reference-engine .dock-panel .warlike-dock-tabs>button{white-space:nowrap;flex:0 1 auto;min-width:2.5em;overflow:hidden;text-overflow:ellipsis;padding:2px 5px!important;margin:0!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:16px!important;border:1px solid var(--wl-theme-border,#3a414b)!important;border-bottom:none!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:var(--wl-button-normal-fg,#b8c4be)!important;box-shadow:none!important}body.reference-engine .dock-panel .warlike-dock-tabs>button[aria-pressed=true],.dock-panel .warlike-dock-tabs>button[aria-pressed=true]{background:var(--wl-theme-panel,#2a3038)!important;color:var(--wl-button-selected-fg,#fff)!important;border-top:2px solid #4fa3ff!important}.dock-stacked>.dock-title-actions small{display:none}.dock-stacked::after{display:none!important}.dock-panel:not(.floating-panel) .dock-stacked .dock-size-button{display:none!important}';document.head.append(st)}
+  if(!document.getElementById('warlikeDockTabsStyle')){const st=document.createElement('style');st.id='warlikeDockTabsStyle';st.textContent='.dock-stacked>.warlike-dock-tabs+span:not([class]),.dock-stacked>.warlike-dock-tabs~strong:first-of-type{display:none!important}.dock-panel .warlike-dock-tabs>button,body.reference-engine .dock-panel .warlike-dock-tabs>button{white-space:nowrap;flex:0 1 auto;min-width:2.5em;overflow:hidden;text-overflow:ellipsis;padding:2px 5px!important;margin:0!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:16px!important;border:1px solid var(--wl-theme-border,#3a414b)!important;border-bottom:none!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:var(--wl-button-normal-fg,#b8c4be)!important;box-shadow:none!important}body.reference-engine .dock-panel .warlike-dock-tabs>button[aria-pressed=true],.dock-panel .warlike-dock-tabs>button[aria-pressed=true]{background:var(--wl-theme-panel,#2a3038)!important;color:var(--wl-button-selected-fg,#fff)!important;border-top:2px solid #4fa3ff!important}.dock-stacked>.dock-title-actions small{display:none}.dock-stacked::after{display:none!important}.dock-panel:not(.floating-panel) .dock-stacked .dock-size-button{display:none!important}';document.head.append(st)}
   const bar=document.createElement('span');bar.className='warlike-dock-tabs';
   bar.style.cssText='flex:1 1 auto;display:inline-flex;align-self:stretch;align-items:flex-end;gap:0;flex-wrap:nowrap;min-width:0;max-width:100%;overflow:hidden;margin:0 6px 0 0';
   bar.dataset.dockStack=floating?'floating':layout.slots[kind];
@@ -198,11 +215,11 @@ function dockSplit(kind,slot,cell,before){
  const panel=$(panelMap[kind]);if(panel?.hasAttribute('data-window-maximized'))panel.removeAttribute('data-window-maximized');
  ungroup(kind);delete layout.float[kind];delete layout.slots[kind];delete layout.cells[kind];
  compactAreas();
- const count=areasOf(slot).length,index=Math.max(0,Math.min(count,before?cell:cell+1));
+ const members=slotMembers(slot),count=new Set(members.map(cellOf)).size,index=Math.max(0,Math.min(count,before?cell:cell+1));
  const sizes=layout.cellSizes[slot]?.length===count?[...layout.cellSizes[slot]]:Array(count).fill(1);
  const shared=(sizes[Math.min(cell,count-1)]??1)/2;if(count)sizes[Math.min(cell,count-1)]=shared;
  sizes.splice(index,0,count?shared:1);
- for(const other of dockedIn(slot))if(cellOf(other)>=index)layout.cells[other]=cellOf(other)+1;
+ for(const other of members)if(cellOf(other)>=index)layout.cells[other]=cellOf(other)+1;
  const shifted={};for(const [key,value] of Object.entries(layout.cellTabs)){const [s,i]=key.split(':');shifted[s===slot&&Number(i)>=index?s+':'+(Number(i)+1):key]=value}layout.cellTabs=shifted;
  layout.slots[kind]=slot;layout.cells[kind]=index;layout.cellSizes[slot]=sizes;setActiveInArea(kind);
  applyLayout();save();return true;
@@ -225,15 +242,16 @@ function placeSlots(){
    for(const [property,value] of Object.entries(SLOT_GRID[slot]))box.style.setProperty(property,value,'important');
    // Floating panels never stay inside a split.
    for(const child of [...box.children])if(child.classList.contains('floating-panel'))(document.querySelector('.workspace')||document.body).append(child);
-   const sizes=layout.cellSizes[slot]?.length===areas.length?layout.cellSizes[slot]:areas.map(()=>1);
+   // Sizes are kept per area number (closed windows keep theirs).
+   const cellSizes=layout.cellSizes[slot]||[],sizeOf=members=>cellSizes[cellOf(members[0])]||1;
    const order=[];
    areas.forEach((members,index)=>{
-    if(index)order.push(areaSplitter(slot,index));
+    if(index)order.push(areaSplitter(slot,cellOf(areas[index-1][0]),cellOf(members[0])));
     for(const kind of members){
      const el=$(panelMap[kind]);if(!el)continue;
      el.dataset.dockSlot=slot;for(const property of SLOT_PROPS)el.style.removeProperty(property);
-     el.style.setProperty('flex',sizes[index]+' 1 0px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('min-height','0','important');
-     el.dataset.dockCell=String(index);el.classList.toggle('dock-away-from-home',true);order.push(el);
+     el.style.setProperty('flex',sizeOf(members)+' 1 0px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('min-height','0','important');
+     el.dataset.dockCell=String(cellOf(kind));el.classList.toggle('dock-away-from-home',true);order.push(el);
     }
    });
    box.replaceChildren(...order);
@@ -257,20 +275,23 @@ function placeSlots(){
  }
 }
 /** The bar between two areas of a split slot: drag to share the space. */
-function areaSplitter(slot,index){
- const bar=document.createElement('div');bar.className='dock-area-splitter';bar.dataset.slot=slot;bar.dataset.index=String(index);
+function areaSplitter(slot,before,after){
+ const bar=document.createElement('div');bar.className='dock-area-splitter';bar.dataset.slot=slot;bar.dataset.index=String(after);
  const row=ROW_SLOTS.has(slot);bar.setAttribute('role','separator');bar.setAttribute('aria-orientation',row?'vertical':'horizontal');bar.tabIndex=0;
  bar.style.cssText='flex:0 0 5px;background:var(--wl-theme-border,#2c3440);cursor:'+(row?'col-resize':'row-resize');
  bar.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;e.preventDefault();bar.setPointerCapture(e.pointerId);
   const box=bar.parentElement,boxRect=box.getBoundingClientRect(),total=row?boxRect.width:boxRect.height;
-  const sizes=[...(layout.cellSizes[slot]||[])],sum=sizes.reduce((a,b)=>a+b,0)||1,pair=sizes[index-1]+sizes[index],start=row?e.clientX:e.clientY,first=sizes[index-1];
+  const sizes=[...(layout.cellSizes[slot]||[])];sizes[before]??=1;sizes[after]??=1;
+  // The shown areas only (closed windows keep their sizes aside).
+  const shown=[...new Set([...box.children].filter(el=>el.dataset.dockCell).map(el=>Number(el.dataset.dockCell)))];
+  const sum=shown.reduce((a,cell)=>a+(sizes[cell]||1),0)||1,pair=sizes[before]+sizes[after],start=row?e.clientX:e.clientY,first=sizes[before];
   const move=ev=>{
    const delta=((row?ev.clientX:ev.clientY)-start)/total*sum,min=pair*.12;
-   sizes[index-1]=Math.min(pair-min,Math.max(min,first+delta));sizes[index]=pair-sizes[index-1];
-   for(const el of box.children)if(el.dataset.dockCell)el.style.setProperty('flex',sizes[Number(el.dataset.dockCell)]+' 1 0px','important');
+   sizes[before]=Math.min(pair-min,Math.max(min,first+delta));sizes[after]=pair-sizes[before];
+   for(const el of box.children)if(el.dataset.dockCell)el.style.setProperty('flex',(sizes[Number(el.dataset.dockCell)]||1)+' 1 0px','important');
   };
-  const up=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);layout.cellSizes[slot]=sizes;save()};
+  const up=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);layout.cellSizes[slot]=Array.from(sizes,v=>v||1);save()};
   bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
  });
  return bar;
@@ -285,7 +306,7 @@ function dropTarget(kind,x,y,dragged){
  const bar=Object.hasOwn(TOOL_VIEWS,kind)?under?.closest?.('#projectPanel .bottom-tabs'):null;
  if(bar)return {restore:true,element:bar};
  // A window dropped on the Scene's tab strip joins the Scene's tab group (the Game: « Scène | Jeu »).
- const sceneStrip=Object.hasOwn(DOCK_WINDOWS,kind)?under?.closest?.('#scenePanel .scene-tabs'):null;
+ const sceneStrip=kind==='game'?under?.closest?.('#scenePanel .scene-tabs'):null;
  if(sceneStrip)return {restore:true,element:sceneStrip};
  // An empty centre (the Scene moved away) takes a window again by its top edge, whatever now covers it.
  const middle=document.querySelector('.center-stack')?.getBoundingClientRect();
@@ -336,7 +357,7 @@ function applyLayout(){
  for(const [kind,id] of Object.entries(panelMap)){
   const el=$(id),f=layout.float[kind],button=document.querySelector('[data-dock-toggle="'+kind+'"]');
   if(!el)continue;
-  el.classList.toggle('floating-panel',!!f);if(f&&Number(el.style.zIndex||0)<1000)bringToFront(el);
+  el.classList.toggle('floating-panel',!!f);placeToolWindow(el,!!f);if(f&&Number(el.style.zIndex||0)<1000)bringToFront(el);
   if(f&&!el.hasAttribute('data-window-maximized')&&!el.dataset.dockPresentation){
    const viewport=viewportSize();
    const width=Math.min(Math.max(260,viewport.width-16),Math.max(260,f.width));
@@ -468,6 +489,38 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tabMenu)closeTabMen
 /** @type {Map<string,{panel:HTMLElement,onClose?:()=>void}>} */
 const dockWindows=new Map();
 const pendingWindows=new Set();
+/** @type {Map<string,Comment>} */
+const homes=new Map();
+const shownWindow=el=>el.tagName==='DIALOG'?el.hasAttribute('open'):!el.hidden;
+/** A tool window found in the page: the docking follows its `hidden` / `open` and places it. */
+function adoptToolWindow(kind,el){
+ if(!el?.id||el.dataset.dockWindow)return;
+ const handle=el.querySelector(':scope>header')||el.firstElementChild;if(!handle)return;
+ el.dataset.dockWindow=kind;el.classList.add('dock-tool-window');handle.dataset.dockHandle=kind;
+ const hide=()=>{if(el.tagName==='DIALOG')/** @type {HTMLDialogElement} */(el).close();else el.hidden=true};
+ const follow=()=>{
+  if(shownWindow(el)){
+   if(Object.hasOwn(panelMap,kind))return;
+   const k=uiScale(),r=el.getBoundingClientRect(),vp=viewportSize();
+   const width=clamp(Math.round(r.width/k)||640,320,Math.max(320,vp.width-24)),height=clamp(Math.round(r.height/k)||420,220,Math.max(220,vp.height-60));
+   const firstFloat={x:clamp(Math.round(r.left/k)||240,8,Math.max(8,vp.width-width-8)),y:clamp(Math.round(r.top/k)||120,35,Math.max(35,vp.height-height-8)),width,height};
+   openDockWindow(kind,el,{onClose:hide,firstFloat});
+   if(layout.float[kind])bringToFront(el);
+  }else closeDockWindow(kind);
+ };
+ new MutationObserver(follow).observe(el,{attributes:true,attributeFilter:['hidden','open']});
+ follow();
+}
+// A tool window's own CSS can place it with id rules and !important (fixed, full screen, centred): the docking's
+// place is written inline, which nothing overrides; cleared when the window closes.
+const TOOL_DOCKED={position:'relative',inset:'auto',left:'auto',top:'auto',right:'auto',bottom:'auto',width:'auto',height:'auto','max-width':'none','max-height':'none','min-width':'0','min-height':'0',transform:'none',translate:'none','z-index':'auto',margin:'0'};
+const TOOL_FLOATING={right:'auto',bottom:'auto',inset:'',transform:'none',translate:'none',margin:'0','max-width':'none','max-height':'none'};
+function placeToolWindow(el,floating){
+ if(!el?.dataset.dockWindow||!Object.hasOwn(TOOL_WINDOWS,el.dataset.dockWindow))return;
+ if(floating){for(const key of ['position','width','height','min-width','min-height','z-index'])if(el.style.getPropertyValue(key)===TOOL_DOCKED[key])el.style.removeProperty(key);for(const [key,value] of Object.entries(TOOL_FLOATING))if(value)el.style.setProperty(key,value,'important');else el.style.removeProperty(key)}
+ else for(const [key,value] of Object.entries(TOOL_DOCKED))if(!(key==='min-width'||key==='min-height')||!el.style.getPropertyValue(key))el.style.setProperty(key,value,'important');
+}
+function adoptToolWindows(){for(const [kind,w] of Object.entries(TOOL_WINDOWS))adoptToolWindow(kind,/** @type {HTMLElement|null} */(document.querySelector(w.selector)))}
 /** First place of a window: beside the Scene (edge left/right/top), or in the row under it (bottom). */
 function firstPlace(kind,edge='right'){
  if(edge==='bottom'){const cells=dockedIn('bottom').map(cellOf);layout.slots[kind]='bottom';layout.cells[kind]=cells.length?Math.max(...cells)+1:0;return}
@@ -480,18 +533,20 @@ function firstPlace(kind,edge='right'){
 /**
  * Opens a window in the docking: at its last place, else beside the Scene (`place.edge`), or floating at
  * `place.float` (a window torn out of the Scene's tab strip). Does nothing if it is already open.
- * @param {string} kind @param {HTMLElement} panel @param {{onClose?:()=>void,firstEdge?:string,place?:{edge?:string,float?:{x:number,y:number,width:number,height:number}}}} [options]
+ * @param {string} kind @param {HTMLElement} panel @param {{onClose?:()=>void,firstEdge?:string,firstFloat?:{x:number,y:number,width:number,height:number},place?:{edge?:string,float?:{x:number,y:number,width:number,height:number}}}} [options]
  */
-export function openDockWindow(kind,panel,{onClose,place,firstEdge}={}){
+export function openDockWindow(kind,panel,{onClose,place,firstEdge,firstFloat}={}){
  if(!Object.hasOwn(DOCK_WINDOWS,kind)||!panel?.id)return false;
  dockWindows.set(kind,{panel,onClose});
  if(Object.hasOwn(panelMap,kind)&&!place)return true;
  panel.classList.add('dock-panel');panel.hidden=false;
+ // Where it lives when closed (its module's place): it goes back there.
+ if(!homes.has(kind)){const home=document.createComment('dock-home:'+kind);panel.before(home);homes.set(kind,home)}
  panelMap[kind]=panel.id;
  if(!panel.dataset.dockBound){panel.dataset.dockBound='true';bindFloating(kind)}
  if(place?.float){ungroup(kind);layout.float[kind]={...place.float}}
  else if(place?.edge){ungroup(kind);delete layout.float[kind];firstPlace(kind,place.edge)}
- else if(!layout.float[kind]&&!SLOTS.includes(layout.slots[kind]))firstPlace(kind,firstEdge);
+ else if(!layout.float[kind]&&!SLOTS.includes(layout.slots[kind])){if(firstFloat)layout.float[kind]={...firstFloat};else firstPlace(kind,firstEdge)}
  if(!layout.float[kind])layout.cellTabs[(layout.slots[kind])+':'+cellOf(kind)]=kind;
  if(initialized){applyLayout();save()}else pendingWindows.add(kind);
  return true;
@@ -502,9 +557,9 @@ export function closeDockWindow(kind){
  const panel=dockWindows.get(kind).panel;
  ungroup(kind);delete panelMap[kind];
  panel.classList.remove('floating-panel','moving-panel','dock-away-from-home');
- for(const property of [...SLOT_PROPS,'flex','min-width','min-height','left','top','width','height','z-index'])panel.style.removeProperty(property);
+ for(const property of [...SLOT_PROPS,'flex','min-width','min-height','left','top','width','height','z-index',...Object.keys(TOOL_DOCKED)])panel.style.removeProperty(property);
  delete panel.dataset.dockSlot;delete panel.dataset.dockCell;
- document.body.append(panel);
+ const home=homes.get(kind);if(home?.isConnected)home.after(panel);else document.body.append(panel);
  if(initialized){applyLayout();save()}
  return true;
 }
@@ -601,7 +656,7 @@ function bindFloating(kind){
  const handle=document.querySelector('[data-dock-handle="'+kind+'"]');
  const button=document.querySelector('[data-dock-toggle="'+kind+'"]');
  if(!panel||!handle)return;
- const resizer=makeWindowResizable(panel,{enabled:()=>!!layout.float[kind],minWidth:260,minHeight:210,controls:false,onResize:rect=>{if(layout.float[kind]){Object.assign(layout.float[kind],rect);for(const member of groupFor(kind)||[])if(layout.float[member])Object.assign(layout.float[member],rect)}},onEnd:save});
+ const resizer=makeWindowResizable(panel,{owner:'docking',enabled:()=>!!layout.float[kind],minWidth:260,minHeight:210,controls:false,onResize:rect=>{if(layout.float[kind]){Object.assign(layout.float[kind],rect);for(const member of groupFor(kind)||[])if(layout.float[member])Object.assign(layout.float[member],rect)}},onEnd:save});
  const maximize=document.createElement('button');maximize.type='button';maximize.className='window-size-button dock-size-button';if(kind==='scene')maximize.hidden=true;maximize.textContent='⛶';maximize.setAttribute('aria-label','Agrandir '+kind);maximize.title='Agrandir / restaurer '+kind;maximize.setAttribute('aria-pressed','false');(handle.querySelector('.dock-title-actions')||handle).append(maximize);
  maximize.onclick=e=>{e.stopPropagation();if(!layout.float[kind])floatPanel(kind);bringToFront(panel);resizer.toggleMaximize()};
  const more=document.createElement('button');more.type='button';more.className='dock-tab-menu-button';more.dataset.dockMenuButton=kind;more.textContent='⋮';more.title='Options de l’onglet';more.setAttribute('aria-label','Options de l’onglet '+panelLabel(kind));
@@ -778,8 +833,15 @@ export function initDocking(){
  // The bottom dock owns Animation Studio's bounds. Treating its overflowing
  // content as a floating window recursively reapplies impossible coordinates.
  const bindWindows=()=>document.querySelectorAll('.blueprint-window,.warlike-animation-studio,.csharp-runtime-panel,.render-quality-panel').forEach(panel=>makeWindowResizable(panel,{enabled:()=>!panel.closest('#animationDockContent')&&(panel.id!=='blueprintDialog'||!document.body.classList.contains('reference-engine')),minWidth:panel.classList.contains('blueprint-window')?480:300,minHeight:240,storageKey:panel.id?'warlike.window.bounds.'+panel.id:undefined}));
- bindWindows();new MutationObserver(bindWindows).observe(document.body,{childList:true,subtree:true});
+ bindWindows();
+ adoptToolWindows();
+ new MutationObserver(()=>{bindWindows();adoptToolWindows()}).observe(document.body,{childList:true,subtree:true});
  // Unity: each area's title ends with the « ⋮ » tab menu; the old « ⋮⋮ » grip would repeat it.
+ if(!document.getElementById('warlikeDockToolStyle')){const st=document.createElement('style');st.id='warlikeDockToolStyle';
+  st.textContent='.dock-tool-window.dock-panel{margin:0!important;box-sizing:border-box;transform:none!important;translate:none!important}'+
+   '.dock-tool-window.dock-panel:not(.floating-panel){position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;transform:none!important;z-index:auto!important;resize:none!important;box-shadow:none!important;border-radius:0!important;overflow:auto!important}'+
+   '.dock-tool-window.dock-panel>[data-dock-handle]{cursor:move}';
+  document.head.append(st)}
  if(!document.getElementById('warlikeDockMenuStyle')){const st=document.createElement('style');st.id='warlikeDockMenuStyle';st.textContent='[data-dock-handle]::after{display:none!important}.dock-tab-menu-button{min-width:0!important;padding:0 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}#dockTabMenu button:not(:disabled):hover{background:var(--wl-theme-accent,#3b6ea5)!important;color:#fff}';document.head.append(st)}
  initialized=true;
  pendingWindows.clear();

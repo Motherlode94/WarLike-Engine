@@ -60,7 +60,11 @@ try{
  // ---- Off by default ------------------------------------------------------------------------------------------------
  const button=page.locator('#gameViewDetach');
  // The Game tab's « ⋮ » menu (Unity's tab menu): opened, then the item.
- const layoutItem=layout=>({click:async()=>{const menu=page.locator('#gameViewWindow .game-view-tab-menu');if(!await menu.evaluate(m=>m.open))await menu.locator('summary').click();await menu.locator('[data-layout="'+layout+'"]').click()}});
+ // « Ancrage ▾ » › Fenêtre flottante: the voluntary way to float the Game window (UI.DOCK.04).
+ const layoutItem=layout=>({click:async()=>{await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-layout="'+layout+'"]').click()}});
+ // A pointer drag (the docking follows pointer events), released on a point.
+ const dragTo=async(from,to)=>{const a=await page.locator(from).boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(a.x+a.width/2,a.y+a.height/2+40,{steps:4});if(typeof to==='function')to=await to();await page.mouse.move(to.x,to.y,{steps:12});await page.mouse.up();await page.waitForTimeout(150)};
+ const rectOf=selector=>page.locator(selector).evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}});
  const toggle=async()=>{await page.locator('#gameDockMenu > summary').click();await button.click()};
  assert.equal(await page.locator('.scene-tabs > .tab').count(),2,'Scene and Game are the only viewport tabs');
  assert.equal(await button.getAttribute('aria-pressed'),'false');
@@ -77,26 +81,22 @@ try{
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const authored2d=await snapshot(page);
  await toggle();
- assert.equal(await page.locator('#sceneGameDock > #gameViewWindow').count(),1,'first open is an in-flow dock, not a floating window');
- assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'right');
- // Native tab drag docks on the opposite edge; a drop onto the tab strip reunites the views.
- // Drop inside the left quarter, away from the adjacent Hierarchy resize handle.
- // Resolve the target from actual viewport geometry, not a hard-coded 3px border.
- const leftTarget=await page.locator('#viewport').evaluate(v=>({x:Math.round(v.clientWidth*.2),y:Math.round(v.clientHeight*.5)}));
- await page.locator('#gameViewTab').dragTo(page.locator('#viewport'),{targetPosition:leftTarget,timeout:15000});
- assert.equal(await page.locator('#sceneGameDock').getAttribute('data-edge'),'left');
- assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('scene-game-tab-drag')),false,'resize handles restored after drop');
+ // UI.DOCK.04: the Game view is a window of the workspace docking: first open, docked beside the Scene.
+ assert.equal(await page.locator('#dockSplit-center > #gameViewWindow').count(),1,'first open: docked beside the Scene, not a floating window');
+ {const sc=await rectOf('#scenePanel'),g=await rectOf('#gameViewWindow');assert.ok(g.left>=sc.right-1&&Math.abs(g.top-sc.top)<2,'Game on the right of the Scene '+JSON.stringify([sc,g]))}
+ // The Game tab dragged to the left edge of the Scene: the Game goes to the left of the Scene.
+ {const sc=await rectOf('#scenePanel');await dragTo('#gameViewTab',{x:sc.left+20,y:sc.top+sc.height/2})}
+ {const sc=await rectOf('#scenePanel'),g=await rectOf('#gameViewWindow');assert.ok(g.right<=sc.left+1&&Math.abs(g.top-sc.top)<2,'Game on the left of the Scene '+JSON.stringify([sc,g]))}
  // Unity: one Game tab only. Docked, it lives in the Game area's own strip, no longer in the Scene strip.
  assert.equal(await page.locator('#gameTab').isHidden(),true,'docked: no second Jeu tab in the Scene strip');
  assert.equal(await page.locator('#gameViewTab').isVisible(),true,'docked: the Game area has its own Jeu tab');
  {const bar=await page.locator('#gameViewWindow .game-view-toolbar').evaluate(b=>({h:b.clientHeight,sh:b.scrollHeight,tops:[...new Set([...b.children].filter(c=>!c.hidden).map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2)))]}));assert.ok(bar.h<=28&&bar.tops.length===1,'Game view toolbar on one row '+JSON.stringify(bar))}
- await page.locator('#gameViewTab').dragTo(page.locator('#sceneTab'),{timeout:15000});
+ await dragTo('#gameViewTab',async()=>{const t=await rectOf('#sceneTab');return {x:t.left+t.width/2,y:t.top+t.height/2}});
  assert.equal(await page.locator('#gameTab').isVisible(),true,'reunited: the Jeu tab is back in the Scene strip');
  assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
- assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('scene-game-tab-drag')),false,'resize handles restored after tab regrouping');
- await toggle();
  await layoutItem('floating').click();
  assert.equal(await button.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#gameViewWindow').evaluate(p=>p.classList.contains('floating-panel')),true,'Fenêtre flottante: a floating window of the docking');
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
  // Edit: the Game view already shows the scene; without a Camera2D it says it shows the editor camera.
  assert.equal(await page.locator('#gameViewWindow canvas').isVisible(),true,'Edit: the Game view draws');
@@ -137,7 +137,7 @@ try{
  const before=await page.locator('#viewport').evaluate(v=>v.getBoundingClientRect().width);
  await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-dock-edge="right"]').click();
  await until(page,`const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return g.left>=v.right-1&&g.width>100`);
- const docked=await page.evaluate(()=>{const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect(),c=document.querySelector('#canvas');return {view:v.width,game:g.width,top:Math.abs(v.top-g.top),canvas:c.clientWidth}});
+ const docked=await page.evaluate(()=>{const v=document.querySelector('#viewport').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect(),c=document.querySelector('#canvas');return {view:v.width,game:g.width,top:Math.abs(document.querySelector('#scenePanel').getBoundingClientRect().top-g.top),canvas:c.clientWidth}});
  assert.ok(docked.view<before*0.7&&Math.abs(docked.canvas-docked.view)<4&&docked.top<2,'docked layout: '+JSON.stringify({before,...docked}));
  await page.waitForTimeout(300);
  assert.ok(await colourPixels(page,'#gameViewWindow canvas',PLAYER)>20,'docked Game view shows the game');
@@ -211,6 +211,8 @@ try{
  assert.ok(backGap,'Scene tab gives the editor camera back '+diag);
  checks.push('Game tab outside Play: the scene through the game camera, Play not started; Scene tab gives the editor camera back');
  await toggle();
+ // A wide Game area (under the Scene) for the aspect checks below.
+ await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-dock-edge="bottom"]').click();
  // ---- Edit: one state, two views; an Inspector-level change shows in the Game view at once ------------------------
  const hue=(selector,name)=>page.locator(selector).evaluate((c,name)=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(name==='green'?g>110&&g>r*1.8&&g>b*1.8:r>110&&r>g*1.8&&r>b*1.8)n++}return n},name);
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
@@ -256,8 +258,8 @@ try{
  assert.ok(floatingRect&&floatingRect.width>0,'floating window bounds before Play');
  await startPlay(page);
  assert.equal(await focus(page),'game');
- // Maximize on Play: the Game view covers the central area.
- await until(page,`const a=document.querySelector('#viewport').parentElement.getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return Math.abs(a.width-g.width)<4&&Math.abs(a.left-g.left)<4`);
+ // Maximize on Play: the Game view covers the workspace (Unity).
+ await until(page,`const a=document.querySelector('.workspace').getBoundingClientRect(),g=document.querySelector('#gameViewWindow').getBoundingClientRect();return Math.abs(a.width-g.width)<4&&Math.abs(a.left-g.left)<4`);
  await page.locator('#gameViewWindow input[data-setting="maximizeOnPlay"]').uncheck();
  await until(page,`const r=document.querySelector('#gameViewWindow').getBoundingClientRect();return ['x','y','width','height'].every(k=>Math.abs(r[k]-arg[k])<4)`,floatingRect,10000);
  assert.equal(await page.locator('#gameViewWindow').evaluate(p=>p.classList.contains('game-view-maximized')),false,'unchecking Maximize on Play restores the previous window immediately');
@@ -307,22 +309,9 @@ try{
  await page.locator('#viewport').click({position:{x:300,y:300}});
  assert.equal(await focus(page),'scene');
  const g1=await frames(page,40);assert.ok(await gameAdvances(page,40,g1),'3D game runs with the Scene focused');
- // Separate browser window: the game in its own window, its keyboard drives the game.
- const [popup]=await Promise.all([page.waitForEvent('popup'),layoutItem('window').click()]);
- await popup.waitForLoadState();
- await until(page,`const m=await L('core/game-view-detached.js');return m.detachedGameView.canvas&&m.detachedGameView.canvas.ownerDocument!==document`);
- const lit=await (async()=>{const end=Date.now()+30000;for(;;){const v=await popup.evaluate(()=>{const c=document.querySelector('canvas');if(!c||c.hidden||c.width<10)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lit=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>24)lit++}return lit/n});if(v>0.05)return v;if(Date.now()>end)throw Error('separate window shows no game image');await page.waitForTimeout(100)}})();
- await popup.locator('canvas').click();
- assert.equal(await focus(page),'game','clicking the separate window gives the Game the focus');
- await popup.keyboard.down('KeyD');
- assert.equal(await run(page,`const {state}=await L('core/state.js');return state.keys.has('d')`),true,'a key held in the separate window reaches the game');
- await popup.keyboard.up('KeyD');
- assert.equal(await run(page,`const {state}=await L('core/state.js');return state.keys.has('d')`),false);
- await page.screenshot({path:path.join(output,'game-view-3d-editor-with-window.png')});await popup.screenshot({path:path.join(output,'game-view-3d-separate-window.png')});
- await layoutItem('floating').click();
- await until(page,`const m=await L('core/game-view-detached.js');return m.detachedGameView.canvas?.ownerDocument===document`);
- assert.equal(popup.isClosed(),true,'back to floating closes the separate window');
- checks.push(`3D separate browser window: the game image (${Math.round(lit*100)} % lit) in its own window; clicking it gives the Game the focus and its keyboard drives the game; back to floating closes it`);
+ // No separate browser window any more (UI.DOCK.04): the Game view is a window of the docking only.
+ assert.equal(await page.locator('#gameDockMenu').evaluate(m=>/autre écran|fenêtre séparée/i.test(m.textContent)),false,'no separate browser window offered');
+ checks.push('no separate browser window: the Game view is only a window of the docking');
  // Without the window, the same Play shows the game camera in the main view (control).
  await toggle();assert.equal(await page.locator('#gameViewWindow').isHidden(),true);
  await page.locator('#gameTab').click();

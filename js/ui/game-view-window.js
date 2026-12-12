@@ -1,9 +1,9 @@
-// Scene/Game docking: the existing Game renderer can share the central editor area or detach explicitly.
-// The main viewport stays the Scene view (editor camera, selection, gizmos); the Game view shows the game
-// through its cameras while it plays. Three layouts, chosen in the « ⋮ » menu of the Game view's tab (or by dragging the tab):
-//   floating  a window over the editor, moved and resized freely;
-//   docked    Scene on the left, Game on the right of the central area, with a splitter;
-//   window    a separate browser window (another screen), whose keyboard drives the game.
+// The Game view (Unity): a window of the workspace docking (docking.js), placed like the Scene, never by a window
+// manager of its own. Closed, it is the « Jeu » tab beside « Scène » (same tab group: the main view shows the game
+// camera, Play is not started). Open, it is its own area: dragged by its tab beside the Scene, under it, in a side
+// column, in a tab group, or floating (a voluntary drop outside the areas); dropped on the Scene's tab strip, it
+// joins the Scene's tab group again. Tester gives it the focus; Arrêter gives back the tabs active before Play;
+// Maximize on Play enlarges it over the workspace during Play only.
 // Clicking a view gives it the focus, as in Unity: the Game view receives the keyboard and the game input,
 // the main viewport the editor input. Editor preference only (open, layout, sizes): no project data.
 import {state} from '../core/state.js';
@@ -17,11 +17,11 @@ import {setEditorAudioMuted} from '../core/audio.js';
 import {runtimeProfiler} from '../core/runtime-profiler.js';
 import {perfCounterStats,formatPerfCounter} from '../core/perf-counter.js';
 import {view3d} from '../core/viewport-3d-shared.js';
-import {makeWindowResizable,bindPanelSplitter} from './resizable-window.js';
-import {readGameDockPreference,dockDropEdge,oppositeDockEdge,DOCK_EDGES,GAME_DOCK_PREF_KEY} from './scene-game-dock.js';
+import {readGameDockPreference,DOCK_EDGES,GAME_DOCK_PREF_KEY} from './scene-game-dock.js';
+import {openDockWindow,closeDockWindow,focusDockWindow,floatDockWindow,dockDockWindow,dockWindowState,startDockDrag,rememberDockTabs,restoreDockTabs,refreshDockLayout,toggleMaximizeScene} from './docking.js';
 
 export const GAME_VIEW_PREF_KEY=GAME_DOCK_PREF_KEY;
-export const GAME_VIEW_LAYOUTS=Object.freeze(['floating','docked','window']);
+export const GAME_VIEW_LAYOUTS=Object.freeze(['floating','docked']);
 const ASPECTS=[...Object.keys(GAME_VIEW_ASPECTS),'custom'];
 const toolbarDefaults={aspect:'free',width:1920,height:1080,scale:1,fit:true,maximizeOnPlay:false,mute:false,stats:false,gizmos:false};
 const readPref=()=>{
@@ -30,10 +30,12 @@ const readPref=()=>{
  if(!ASPECTS.includes(view.aspect))view.aspect='free';
  view.width=Math.max(16,Math.min(8192,Math.round(Number(view.width)||1920)));view.height=Math.max(16,Math.min(8192,Math.round(Number(view.height)||1080)));
  view.scale=Math.max(1,Math.min(5,Number(view.scale)||1));for(const k of ['fit','maximizeOnPlay','mute','stats','gizmos'])view[k]=view[k]===true||(k==='fit'&&view[k]!==false);
+ // A separate browser window (older « window » layout) is no longer offered: it opens docked.
  return {version:2,open:v.open===true,layout:GAME_VIEW_LAYOUTS.includes(v.layout)?v.layout:'docked',edge:DOCK_EDGES.includes(v.edge)?v.edge:'right',split:Number.isFinite(v.split)?Math.min(.8,Math.max(.2,v.split)):.5,view};
 };
 const writePref=pref=>{try{localStorage.setItem(GAME_VIEW_PREF_KEY,JSON.stringify(pref))}catch{}};
-const LABELS={floating:'Fenêtre flottante',docked:'Ancrer à côté de la Scène',window:'Ouvrir dans une fenêtre séparée (autre écran)'};
+const GAME_WINDOW_CSS='.game-view-window.dock-panel:not(.floating-panel){position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;z-index:auto!important;resize:none!important;box-shadow:none!important;border-radius:0!important}'+
+ '.game-view-window.dock-panel{display:flex;flex-direction:column}';
 
 const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46vw);height:min(360px,46vh)}'+
  '.game-view-window>header.game-view-tabstrip{display:flex;align-items:flex-end;gap:0;height:24px;min-height:24px;padding:0 2px 0 0;cursor:move;background:var(--wl-theme-panel-dark,#1e2329);border-bottom:1px solid #2c3440}'+
@@ -86,26 +88,16 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
 export function initGameViewWindow({viewport=document.getElementById('viewport'),anchor=document.getElementById('gameTab')}={}){
  if(document.getElementById('gameViewWindow'))return null;
  const pref=readPref();
- const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE;document.head.append(style);
+ const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE+GAME_WINDOW_CSS;document.head.append(style);
  const panel=document.createElement('section');panel.id='gameViewWindow';panel.className='creative-window game-view-window';panel.hidden=true;
  panel.setAttribute('role','region');panel.setAttribute('aria-label','Vue Jeu');
  // Unity: the Game view is a tab in its own area. Its strip holds the « Jeu » tab (dragged to dock it elsewhere,
  // or back onto the Scene tab strip to stack the two views again) and the tab's « ⋮ » menu; no extra title bar.
  const header=document.createElement('header');header.className='game-view-tabstrip';header.setAttribute('role','tablist');header.setAttribute('aria-label','Onglets de la zone Jeu');
  const title=document.createElement('span');title.id='gameViewTab';title.className='game-view-tab active';title.textContent='Jeu';title.setAttribute('role','tab');title.setAttribute('aria-selected','true');title.tabIndex=0;
- const tabMenu=document.createElement('details');tabMenu.className='game-view-tab-menu';
- const tabMenuButton=document.createElement('summary');tabMenuButton.textContent='⋮';tabMenuButton.title='Options de l’onglet Jeu';tabMenuButton.setAttribute('aria-label','Options de l’onglet Jeu');
- const layoutBar=document.createElement('div');layoutBar.className='game-view-layout';layoutBar.setAttribute('role','menu');layoutBar.setAttribute('aria-label','Disposition de la vue Jeu');
- tabMenu.append(tabMenuButton,layoutBar);
- const layoutButtons={};
- for(const layout of GAME_VIEW_LAYOUTS){const b=document.createElement('button');b.type='button';b.dataset.layout=layout;b.setAttribute('role','menuitemradio');b.textContent=LABELS[layout];layoutButtons[layout]=b;layoutBar.append(b)}
- const close=document.createElement('button');close.type='button';close.className='game-view-close-tab';close.setAttribute('role','menuitem');close.textContent='Fermer l’onglet (réunir avec la Scène)';close.setAttribute('aria-label','Réancrer Jeu en onglet');layoutBar.append(close);
+const actions=document.createElement('span');actions.className='dock-title-actions';
  const spacer=document.createElement('span');spacer.className='game-view-tab-spacer';
- header.append(title,spacer,tabMenu);
- // Right click on the tab opens the same menu, as in Unity.
- title.addEventListener('contextmenu',e=>{e.preventDefault();tabMenu.open=true});
- for(const item of layoutBar.querySelectorAll('button'))item.addEventListener('click',()=>{tabMenu.open=false});
- document.addEventListener('pointerdown',e=>{if(tabMenu.open&&!tabMenu.contains(e.target))tabMenu.open=false},true);
+ header.append(title,spacer,actions);
  const body=document.createElement('div');body.className='game-view-body';
  const canvas=document.createElement('canvas');canvas.className='game-view-canvas';canvas.setAttribute('aria-label','Image du jeu (caméras de jeu)');canvas.tabIndex=0;
  const idle=document.createElement('p');idle.className='game-view-idle';
@@ -130,15 +122,9 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  const stats=check('Stats ','stats','FPS, temps d’image, triangles et draw calls');
  const gizmos=check('Gizmos ','gizmos','Contours de sélection et repères de l’éditeur dans la vue Jeu');
  panel.append(header,bar,body);document.body.append(panel);
- makeWindowResizable(panel,{minWidth:280,minHeight:200,storageKey:'warlike.gameView.window.v1',moveHandle:header,enabled:()=>pref.layout==='floating'});
- const center=viewport?.parentElement;
- const area=document.createElement('div');area.id='sceneGameDock';area.className='scene-game-dock';
- const splitters={};
- for(const axis of ['x','y']){
-  const el=document.createElement('div');el.className='game-view-splitter';el.hidden=true;el.tabIndex=0;
-  el.setAttribute('role','separator');el.setAttribute('aria-orientation',axis==='x'?'vertical':'horizontal');
-  el.setAttribute('aria-label','Redimensionner les vues Scène et Jeu');splitters[axis]=el;
- }
+ header.dataset.dockHandle='game';
+ const sceneTab=document.getElementById('sceneTab');
+ // « Ancrage ▾ » (Window › Game): open the Game view beside the Scene, under it, or floating; or join the tabs.
  const menu=document.createElement('details');menu.id='gameDockMenu';menu.className='game-dock-menu';
  const summary=document.createElement('summary');summary.textContent='Ancrage ▾';summary.title='Disposition des vues Scène et Jeu';
  const menuBody=document.createElement('div');menu.append(summary,menuBody);
@@ -146,99 +132,29 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  button.textContent='Afficher les deux vues';button.title='Ancrer ou réunir les vues Scène et Jeu';menuBody.append(button);
  const addAction=(label,action)=>{const item=document.createElement('button');item.type='button';item.textContent=label;item.addEventListener('click',()=>{action();menu.open=false});menuBody.append(item);return item};
  addAction('Réunir les onglets',()=>setOpen(false));
- for(const [edge,label] of [['left','Jeu à gauche'],['right','Jeu à droite'],['top','Jeu en haut'],['bottom','Jeu en bas']]){
+ for(const [edge,label] of [['left','Jeu à gauche'],['right','Jeu à droite'],['bottom','Jeu en bas']]){
   const item=addAction(label,()=>dockAt(edge));item.dataset.dockEdge=edge;
  }
- addAction('Détacher la vue Jeu',()=>openInLayout('floating'));
- addAction('Ouvrir sur un autre écran',()=>openInLayout('window'));
+ addAction('Fenêtre flottante',()=>setLayout('floating')).dataset.layout='floating';
  (document.querySelector('.scene-actions')||anchor?.parentElement)?.append(menu);
  document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
- // ---- Separate browser window ------------------------------------------------------------------------------------
- let popup=null,popupCanvas=null,popupIdle=null;
- const forwardKey=event=>{
-  // The game reads the keyboard of the editor window (input.js): forward the keys typed in the Game window.
-  window.dispatchEvent(new KeyboardEvent(event.type,{key:event.key,code:event.code,repeat:event.repeat,ctrlKey:event.ctrlKey,shiftKey:event.shiftKey,altKey:event.altKey,metaKey:event.metaKey,bubbles:true,cancelable:true}));
-  if(state.playing&&[' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))event.preventDefault();
- };
- function openPopup(){
-  if(popup&&!popup.closed)return true;
-  popup=window.open('','warlikeGameView','popup=yes,width=960,height=600');
-  if(!popup)return false;
-  const doc=popup.document;doc.title='Jeu · WarLike';
-  doc.body.replaceChildren();doc.body.style.cssText='margin:0;background:#000;overflow:hidden;font:13px system-ui;color:#b8c4be';
-  popupCanvas=doc.createElement('canvas');popupCanvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;display:block';popupCanvas.setAttribute('aria-label','Image du jeu (caméras de jeu)');
-  popupIdle=doc.createElement('p');popupIdle.style.cssText='position:fixed;inset:0;margin:auto;height:2em;text-align:center';
-  doc.body.append(popupCanvas,popupIdle);
-  doc.addEventListener('keydown',forwardKey);doc.addEventListener('keyup',forwardKey);
-  popupCanvas.addEventListener('contextmenu',event=>event.preventDefault());bindGamePointer(popupCanvas,popup);
-  doc.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
-  popup.addEventListener('focus',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
-  popup.addEventListener('pagehide',()=>{if(pref.layout==='window'){popup=null;popupCanvas=null;popupIdle=null;setLayout('docked')}});
-  return true;
- }
- function closePopup(){const p=popup;popup=null;popupCanvas=null;popupIdle=null;try{if(p&&!p.closed)p.close()}catch{}}
-
- // ---- In-flow central dock: reuse the same panel and the editor's splitter infrastructure -----------------------
  const zoom=()=>parseFloat(getComputedStyle(document.body).zoom)||1;
- const axis=()=>['top','bottom'].includes(pref.edge)?'y':'x';
- const firstIsGame=()=>['left','top'].includes(pref.edge);
- const extent=which=>Math.max(1,which==='x'?area.clientWidth:area.clientHeight);
- const clearBounds=()=>{for(const key of ['left','top','width','height','right','bottom','min-width','min-height','max-width','max-height'])panel.style.removeProperty(key)};
- const controls={};
- for(const [which,handle] of Object.entries(splitters)){
-  controls[which]=bindPanelSplitter(handle,{axis:which,getValue:()=>pref.split*extent(which),setValue:v=>{pref.split=Math.min(.8,Math.max(.2,v/extent(which)));area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`)},getLimits:()=>({min:extent(which)*.2,max:extent(which)*.8}),defaultValue:0,onEnd:()=>writePref(pref)});
-  // A double click restores half of the available space, not a hard-coded pixel size.
-  handle.addEventListener('dblclick',()=>{pref.split=.5;placeDocked();writePref(pref)});
- }
- function placeDocked(){
-  if(!(pref.open&&pref.layout==='docked')||!viewport||!center)return;
-  // The Scene window can move (UI.DOCK): the Scene's current host, not the one seen at start-up.
-  if(!area.isConnected){clearBounds();viewport.parentElement.insertBefore(area,viewport);area.append(viewport)}
-  const which=axis(),handle=splitters[which],first=firstIsGame()?panel:viewport,last=firstIsGame()?viewport:panel;
-  area.dataset.axis=which;area.dataset.edge=pref.edge;
-  area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`);
-  if(area.children.length!==3||area.children[0]!==first||area.children[1]!==handle||area.children[2]!==last)area.replaceChildren(first,handle,last);
-  for(const [key,el] of Object.entries(splitters))el.hidden=key!==which;
-  controls[which].refresh();
- }
- function undock(){
-  if(!area.isConnected)return;
-  area.parentElement.insertBefore(viewport,area);document.body.append(panel);area.remove();area.classList.remove('game-dock-maximized');clearBounds();
-  for(const el of Object.values(splitters))el.hidden=true;
- }
- if(center)new ResizeObserver(()=>{if(area.isConnected)controls[axis()].refresh()}).observe(center);
- const sceneTab=document.getElementById('sceneTab');
- let dragged=null;
- const finishDockDrag=()=>{
-  dragged=null;document.body.classList.remove('scene-game-tab-drag');
-  viewport?.classList.remove('scene-game-drag-target');area.classList.remove('scene-game-drag-target');anchor?.parentElement?.classList.remove('scene-game-drag-target');
- };
- const dragSource=(element,kind)=>{
-  if(!element)return;element.draggable=true;element.title='Glisser vers un bord pour ancrer, au centre pour réunir les onglets';
-  element.addEventListener('dragstart',e=>{dragged=kind;document.body.classList.add('scene-game-tab-drag');e.dataTransfer.setData('application/x-warlike-dock',kind);e.dataTransfer.effectAllowed='move'});
-  element.addEventListener('dragend',finishDockDrag);
- };
- // The Scene tab is dragged by the workspace docking (UI.DOCK): the Scene window moves like any other window.
- dragSource(anchor,'game');dragSource(title,'game');
- const dragTarget=element=>{
-  element?.addEventListener('dragover',e=>{if(!dragged)return;e.preventDefault();e.dataTransfer.dropEffect='move';element.classList.add('scene-game-drag-target')});
-  element?.addEventListener('dragleave',()=>element.classList.remove('scene-game-drag-target'));
-  element?.addEventListener('drop',e=>{
-   if(!dragged)return;e.preventDefault();e.stopPropagation();
-   const rect=(area.isConnected?area:viewport).getBoundingClientRect();
-   const edge=dockDropEdge(rect,e.clientX,e.clientY),kind=dragged;finishDockDrag();
-   if(edge==='tabs'){setOpen(false);(kind==='game'?anchor:sceneTab)?.click()}
-   else dockAt(kind==='game'?edge:oppositeDockEdge(edge));
-  });
- };
- dragTarget(viewport);dragTarget(area);dragTarget(anchor?.parentElement);
- // Dropping directly on the tab strip always reunites the views.
- anchor?.parentElement?.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const kind=dragged;finishDockDrag();setOpen(false);(kind==='game'?anchor:sceneTab)?.click()},true);
- document.addEventListener('dragend',finishDockDrag);
- document.addEventListener('drop',finishDockDrag);
- window.addEventListener('blur',finishDockDrag);
- document.addEventListener('warlike:layout-reset',()=>{finishDockDrag();pref.edge='right';pref.split=.5;pref.layout='docked';setOpen(false)});
+ // Unity: the « Jeu » tab dragged out of the Scene's tab strip becomes the Game window, under the pointer.
+ let press=null;
+ anchor?.addEventListener('pointerdown',e=>{if(e.button===0)press={id:e.pointerId,x:e.clientX,y:e.clientY}});
+ window.addEventListener('pointermove',e=>{
+  if(!press||press.id!==e.pointerId)return;
+  const strip=anchor.parentElement?.getBoundingClientRect();
+  const out=strip?(e.clientY<strip.top-6||e.clientY>strip.bottom+10):Math.abs(e.clientY-press.y)>18;
+  if(!out&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<140)return;
+  press=null;
+  const k=zoom(),width=Math.round(Math.min(640,innerWidth/k*.45)),height=Math.round(Math.min(400,innerHeight/k*.45));
+  pendingPlace={float:{x:Math.max(8,e.clientX/k-60),y:Math.max(35,e.clientY/k-12),width,height}};
+  setOpen(true);startDockDrag('game',e);
+ });
+ window.addEventListener('pointerup',()=>{press=null});
+ document.addEventListener('warlike:layout-reset',()=>setOpen(false));
  // ---- Control bar ------------------------------------------------------------------------------------------------
  const view=pref.view,settings=detachedGameView.settings;
  const applyView=()=>{
@@ -300,54 +216,47 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   statsBox.textContent=formatPerfCounter(fresh?perfCounterStats(recent,{cull:view3d.lastCullStats}):perfCounterStats(frames)).join('\n');
  };
  requestAnimationFrame(statTick);
- // Maximize on Play is a temporary presentation state, not a new floating window preference.
- // Save inline geometry (including priorities from makeWindowResizable) exactly once.
- // Restore on ANY exit from automatic maximize, including unchecking during Play, Stop, close and redock.
- const maximizeKeys=['left','top','width','height','right','bottom'];
- let floatingRestore=null;
- const restoreFloatingBounds=()=>{
-  if(!floatingRestore)return;
-  const previous=floatingRestore;floatingRestore=null;
-  for(const [key,value,priority] of previous){
-   if(value)panel.style.setProperty(key,value,priority);else panel.style.removeProperty(key);
-  }
- };
+ // Maximize on Play (Unity): during Play only, the Game view covers the workspace (or, joined with the Scene, the
+ // Scene area takes the workspace); unchecked or at Stop, everything comes back at once, nothing left over the
+ // other windows.
+ const maximizeKeys=['position','left','top','width','height','right','bottom','z-index','max-width','max-height'];
+ const maximizedBy={window:false,scene:false};
  const syncMaximize=()=>{
-  const on=pref.open&&view.maximizeOnPlay&&state.playing&&pref.layout!=='window';
-  const floating=on&&pref.layout==='floating';
-  if(!floating)restoreFloatingBounds();
-  panel.classList.toggle('game-view-maximized',on);
-  area.classList.toggle('game-dock-maximized',on&&pref.layout==='docked');
-  if(floating){
-   const bounds=center?.getBoundingClientRect(),k=zoom();
-   if(bounds){
-    if(!floatingRestore)floatingRestore=maximizeKeys.map(key=>[key,panel.style.getPropertyValue(key),panel.style.getPropertyPriority(key)]);
-    for(const [key,value] of Object.entries({left:bounds.left/k+'px',top:bounds.top/k+'px',width:bounds.width/k+'px',height:bounds.height/k+'px',right:'auto',bottom:'auto'})){
-     if(panel.style.getPropertyValue(key)!==value||panel.style.getPropertyPriority(key)!=='important')panel.style.setProperty(key,value,'important');
-    }
+  const on=pref.open!==undefined&&view.maximizeOnPlay&&state.playing;
+  const windowOn=on&&pref.open;
+  panel.classList.toggle('game-view-maximized',windowOn);
+  if(windowOn)panel.dataset.dockPresentation='maximized';else delete panel.dataset.dockPresentation;
+  if(windowOn){
+   const ws=document.querySelector('.workspace')?.getBoundingClientRect(),k=zoom();
+   if(ws)for(const [key,value] of Object.entries({position:'fixed',left:ws.left/k+'px',top:ws.top/k+'px',width:ws.width/k+'px',height:ws.height/k+'px',right:'auto',bottom:'auto','z-index':'9700','max-width':'none','max-height':'none'})){
+    if(panel.style.getPropertyValue(key)!==value||panel.style.getPropertyPriority(key)!=='important')panel.style.setProperty(key,value,'important');
    }
-  }
+   maximizedBy.window=true;
+  }else if(maximizedBy.window){maximizedBy.window=false;for(const key of maximizeKeys)panel.style.removeProperty(key);refreshDockLayout()}
+  const sceneOn=on&&!pref.open;
+  if(sceneOn&&!maximizedBy.scene){maximizedBy.scene=true;toggleMaximizeScene(true)}
+  else if(!sceneOn&&maximizedBy.scene){maximizedBy.scene=false;toggleMaximizeScene(false)}
  };
 
  // ---- State ------------------------------------------------------------------------------------------------------
- const target=()=>pref.layout==='window'?popupCanvas:canvas;
+ const target=()=>canvas;
+ let pendingPlace=null,playTabs=null,wasPlaying=state.playing===true;
  function sync(){
-  const open=pref.open,live=detachedGameViewActive();
+  const open=pref.open;detachedGameView.canvas=open?target():null;const live=detachedGameViewActive();
   button.setAttribute('aria-pressed',String(open));button.classList.toggle('active',open);button.textContent=open?'Réunir Scène et Jeu':'Afficher les deux vues';
   document.body.classList.toggle('detached-game-view',open);
-  for(const [layout,b] of Object.entries(layoutButtons))b.setAttribute('aria-pressed',String(layout===pref.layout));
   const message=live?'':'Vue Jeu indisponible.';
-  idle.textContent=pref.layout==='window'?'Le jeu s’affiche dans la fenêtre séparée.':message;
-  idle.hidden=pref.layout!=='window'&&live;canvas.hidden=pref.layout==='window'||!live;
-  if(popupIdle){popupIdle.textContent=message;popupIdle.hidden=live}
-  if(popupCanvas)popupCanvas.hidden=!live;
-  // The window layout keeps a small panel in the editor to switch back; docked and floating show the game.
-  if(!open||pref.layout!=='floating')restoreFloatingBounds();
-  panel.hidden=!open;panel.classList.toggle('game-view-docked',open&&pref.layout==='docked');
+  idle.textContent=message;idle.hidden=live;canvas.hidden=!live;
+  // The docking places the window (docked, split, stacked or floating); closed, it keeps its place for next time.
+  if(open){openDockWindow('game',panel,{onClose:()=>setOpen(false),place:pendingPlace||undefined,firstEdge:pref.edge});pendingPlace=null}else closeDockWindow('game');
+  panel.hidden=!open;panel.classList.toggle('game-view-docked',open&&!dockWindowState('game').floating);
   // One « Jeu » tab only (Unity): while the Game view has its own area, its tab lives there, not in the Scene strip.
   if(anchor)anchor.hidden=open;
   panel.classList.toggle('game-view-focused',live&&playView.mode==='game');
-  if(open&&pref.layout==='docked')placeDocked();else undock();
+  // Tester gives the Game view the focus; Arrêter gives back the tabs that were active before Play.
+  if(state.playing&&!wasPlaying){playTabs=rememberDockTabs();if(open)focusDockWindow('game')}
+  else if(!state.playing&&wasPlaying){restoreDockTabs(playTabs);playTabs=null}
+  wasPlaying=state.playing===true;
   detachedGameView.canvas=open?target():null;
   refreshDisplay();applyView();
   const missing=open&&noCamera()&&settings.cameraId==null;warning.hidden=!missing;
@@ -356,21 +265,19 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  }
  function setLayout(layout){
   if(!GAME_VIEW_LAYOUTS.includes(layout))return false;
-  if(layout==='window'&&!openPopup()){title.textContent='Jeu · fenêtre bloquée';title.title='Le navigateur a bloqué la fenêtre séparée';return false}
-  if(layout!=='window')closePopup();
-  pref.layout=layout;title.textContent='Jeu';title.title='Glisser vers un bord pour ancrer, sur l’onglet Scène pour réunir · clic droit : options';writePref(pref);sync();return true;
+  pref.layout=layout;writePref(pref);
+  // Floating by request: inside the Scene's area, never over the Inspector or the Hierarchy.
+  const sceneBounds=()=>{const k=zoom(),r=document.getElementById('scenePanel')?.getBoundingClientRect();if(!r||r.width<50)return {x:240,y:120,width:560,height:360};const width=Math.round(r.width/k*.5),height=Math.round(r.height/k*.55);return {x:Math.round(r.right/k-width-16),y:Math.round(r.top/k+40),width,height}};
+  if(!pref.open){if(layout==='floating')pendingPlace={float:sceneBounds()};setOpen(true)}
+  else if(layout==='floating'){floatDockWindow('game');const b=sceneBounds();floatDockWindow('game',b)}else dockDockWindow('game');
+  sync();return true;
  }
  function setOpen(open){
   pref.open=!!open;detachedGameView.enabled=pref.open;
-  if(!pref.open)closePopup();
-  else if(pref.layout==='window'&&!openPopup())pref.layout='docked';
   writePref(pref);sync();
  }
- function dockAt(edge){pref.edge=edge;openInLayout('docked')}
- function openInLayout(layout){if(setLayout(layout))setOpen(true)}
+ function dockAt(edge){pref.edge=edge;pref.layout='docked';writePref(pref);if(pref.open){dockDockWindow('game',edge);sync()}else{pendingPlace={edge};setOpen(true)}}
  button.addEventListener('click',()=>{setOpen(!pref.open);menu.open=false});
- close.addEventListener('click',()=>setOpen(false));
- for(const [layout,b] of Object.entries(layoutButtons))b.addEventListener('click',()=>setLayout(layout));
  // Focus follows the click, as in Unity: the Game view drives the game, the main viewport edits.
  title.addEventListener('click',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
  panel.addEventListener('pointerdown',event=>{if(event.target.closest?.('header'))return;if(detachedGameViewActive()&&setPlayView('game'))sync()},true);
@@ -378,9 +285,6 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  for(const type of ['warlike:change','warlike:play-view'])document.addEventListener(type,sync);
  document.getElementById('play')?.addEventListener('click',()=>queueMicrotask(sync));
  window.addEventListener('resize',syncMaximize);
- window.addEventListener('pagehide',closePopup);
- // A separate browser window cannot be reopened without a click: after a reload it comes back floating.
- if(pref.layout==='window')pref.layout='docked';
  detachedGameView.enabled=pref.open;sync();
- return {panel,canvas,button,setOpen,setLayout,layout:()=>pref.layout,isOpen:()=>pref.open,popup:()=>popup};
+ return {panel,canvas,button,setOpen,setLayout,layout:()=>dockWindowState('game').floating?'floating':'docked',isOpen:()=>pref.open,popup:()=>null};
 }

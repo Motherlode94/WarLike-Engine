@@ -1,6 +1,6 @@
 // UI.DOCK.03 — The Scene is a window like the others (Unity), in a real browser (Chromium): dragged by its
 // « Scène » tab, it splits the left column or the row under it, with its toolbar; the emptied centre goes to the
-// panels under it; the Scene keeps drawing; the Game view docked beside the Scene follows it; dropped on the top
+// panels under it; the Scene keeps drawing; dropped on the top
 // edge of the centre, the Scene comes back; the layout survives a reload; « Réinitialiser » puts it back.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -91,10 +91,6 @@ try{
  assert.equal(await page.locator('#scenePanel #viewport').count(),1,'the Scene window holds its view');
  const start=await box(page,'#scenePanel');assert.ok(await magenta(page)>500,'Scene draws at start');
 
- // The Game view docked beside the Scene, before the Scene moves.
- await page.locator('#gameDockMenu > summary').click();await page.locator('#gameViewDetach').click();
- await page.locator('#gameViewWindow').waitFor({state:'visible'});
- assert.equal(await page.locator('#scenePanel #gameViewWindow').count(),1,'Game view docked inside the Scene window');
  // 1. Scene tab dropped on the bottom quarter of the Hierarchy: the left column splits; Project takes the centre.
  let h=await box(page,'#hierarchyPanel');
  const hint1=await dragFrom(page,await center(page,'#sceneTab'),{x:h.x+h.w/2,y:h.y+h.h*.88});
@@ -106,13 +102,6 @@ try{
  await page.waitForTimeout(300);assert.ok(await magenta(page)>300,'the Scene still draws in its new place');
  await page.screenshot({path:path.join(output,'1-scene-left.png')});
  checks.push('Scène tab dropped on the bottom quarter of the Hierarchy: Scene window (tabs, toolbar, view) under the Hierarchy, still drawing; Project takes the centre ('+Math.round(pr.h)+' px)');
-
- // 2. The Game view docked beside the Scene (opened before the move) follows the Scene window.
- assert.equal(await page.locator('#scenePanel #gameViewWindow').count(),1,'Game view docked inside the moved Scene window');
- assert.ok(await page.locator('#gameViewWindow canvas').isVisible(),'Game view shown');
- await page.locator('#gameViewWindow .game-view-tab-menu > summary').click();await page.locator('#gameViewWindow .game-view-close-tab').click();
- assert.equal(await page.locator('#gameViewWindow').isVisible(),false,'Game tab closed back into the Scene strip');
- checks.push('Game view docked beside the Scene: moves inside the Scene window; closed by its tab menu');
 
  // 3. Reload: the Scene comes back under the Hierarchy.
  await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();

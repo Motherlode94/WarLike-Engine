@@ -1,5 +1,6 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
+import {gameCursor,gameCursorCss,gameCursorActive} from './pointer-state.js';
 import {cameraRenderTextureFrame3d} from './scene-camera-3d.js';
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
 import {emitUiEvent,takeUiFocus,setUiPointerState,createUiHover} from './ui-events.js';
@@ -91,6 +92,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  root.setAttribute('aria-label','Interface du jeu WarLike');
  root.style.cssText='position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden';
  root.hidden=true;host.append(root);
+ const cursorStyle=document.createElement('style');cursorStyle.textContent='[data-warlike-game-cursor], [data-warlike-game-cursor] * {cursor:var(--warlike-game-cursor)!important}';root.append(cursorStyle);
+ const syncCursor=playing=>{const css=gameCursorActive(playing)?gameCursorCss(gameCursor,urlFor):'';if(css){if(host.style.getPropertyValue('--warlike-game-cursor')!==css)host.style.setProperty('--warlike-game-cursor',css);host.setAttribute('data-warlike-game-cursor','')}else{host.removeAttribute('data-warlike-game-cursor');host.style.removeProperty('--warlike-game-cursor')}};
  const elements=new Map();let entitiesRef=[];
  // Scroll Rect: the wheel scrolls the top-most Scroll Rect under the pointer,
  // also over its child items (Unity bubbles scroll events to the Scroll Rect).
@@ -194,6 +197,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  /** World Space canvases: one layer per canvas, placed with a perspective transform. @type {Map<number,HTMLElement>} */
  const worldLayers=new Map();
  const update=(entities,{playing=false,edit=false,width=host.clientWidth,height=host.clientHeight,view=null}={})=>{
+  syncCursor(playing&&Number.isFinite(width)&&Number.isFinite(height)&&width>0&&height>0);
   if(!playing&&!edit||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
    for(const entry of elements.values()){entry.hover?.set(false,false);entry.element._hoverEligible=false;setUiPointerState(entry.item.id,{hovered:false,pressed:false})}
    root.hidden=true;firstSelected=false;return [];
@@ -285,7 +289,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   else if(!firstSelected){const first=elements.get(Math.trunc(Number(events.firstSelectedId)||0)),target=first&&(first.element.matches('button')?first.element:first.element.querySelector('input,select'));if(target&&!target.disabled&&target.isConnected){target.focus({preventScroll:true});firstSelected=document.activeElement===target}else if(!first)firstSelected=true}
   return items;
  };
- return {root,update,destroy(){for(const entry of elements.values()){entry.hover?.set(false,false);setUiPointerState(entry.item.id,{hovered:false,pressed:false})}root.remove();elements.clear()},elements};
+ return {root,update,destroy(){syncCursor(false);for(const entry of elements.values()){entry.hover?.set(false,false);setUiPointerState(entry.item.id,{hovered:false,pressed:false})}root.remove();elements.clear()},elements};
 }
 
 export function gameUiHealthText(actor){

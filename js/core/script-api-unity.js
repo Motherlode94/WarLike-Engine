@@ -1,4 +1,5 @@
 // @ts-check
+import {gameCursor,setGameCursor} from './pointer-state.js';
 import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
@@ -146,6 +147,7 @@ export const UNITY_STATICS=Object.freeze({
  Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,SmoothDamp:F,SmoothDampAngle:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
+ Cursor:{props:{visible:B},methods:{SetCursor:'void'}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B,GetMouseButtonDownPosition:V3}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,SphereCastAll:'RaycastHit[]',CapsuleCast:B,CapsuleCastAll:'RaycastHit[]',BoxCast:B,OverlapCapsule:'Collider[]',CheckCapsule:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
@@ -183,7 +185,7 @@ function animatorCall(o,name,args){
  const method=ANIMATOR_CS[name]||name,r=animatorApi.callAnimator(o,method,args);
  return r===NOT_HANDLED?r:animatorApi.animatorScriptValue(method,r);
 }
-export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
+export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Cursor.visible','Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
 export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
  Instantiate:'*',Destroy:'void',DestroyImmediate:'void',DontDestroyOnLoad:'void',FindObjectOfType:'*',FindObjectsOfType:'*',print:'void'});
@@ -840,6 +842,7 @@ export function createUnityApi(env){
    case 'Mathf':{const c=/** @type {Record<string,number>} */({PI:Math.PI,Infinity:Number.MAX_VALUE,NegativeInfinity:-Number.MAX_VALUE,Epsilon:1.401298e-45,Deg2Rad:deg,Rad2Deg:1/deg})[member];if(c!==undefined)return c;break}
    case 'Random':{if(member==='value')return Math.random();if(member==='insideUnitCircle'){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());return v2(Math.cos(a)*r,Math.sin(a)*r)}if(member==='onUnitSphere'||member==='insideUnitSphere'){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u),r=member==='onUnitSphere'?1:Math.cbrt(Math.random());return v3(s*Math.cos(a)*r,s*Math.sin(a)*r,u*r)}if(member==='rotation')return qnorm({x:Math.random()-.5,y:Math.random()-.5,z:Math.random()-.5,w:Math.random()-.5});break}
    case 'Time':{const scale=n(env.ctx?.time?.scale,1);if(member==='deltaTime')return env.clock.delta;if(member==='fixedDeltaTime')return fixedDt;if(member==='time'||member==='timeSinceLevelLoad')return env.clock.elapsed;if(member==='unscaledDeltaTime')return Number.isFinite(env.ctx?.time?.unscaledDelta)?env.ctx.time.unscaledDelta:scale>0?env.clock.delta/scale:0;if(member==='unscaledTime')return Number.isFinite(env.ctx?.time?.unscaledTime)?env.ctx.time.unscaledTime:env.clock.elapsed;if(member==='timeScale')return scale;if(member==='realtimeSinceStartup')return (globalThis.performance?.now?.()??Date.now())/1000;if(member==='fixedTime'||member==='fixedUnscaledTime')return env.clock.elapsed;if(member==='frameCount')return n(env.ctx?.time?.frame);break}
+   case 'Cursor':if(member==='visible')return gameCursor.visible;break;
    case 'Input':{if(member==='mouseScrollDelta')return v2(0,n(pointerState().scroll));if(member==='mousePosition'){const p=pointerState();return v3(n(p.screenX),n(p.screenHeight)-n(p.screenY),0)}if(member==='anyKey')return (env.ctx?.keys?.size||0)>0||pointerState().down===true;if(member==='anyKeyDown')return (env.ctx?.pressedKeys?.size||0)>0;break}
    case 'Physics':if(member==='gravity')return v3(0,-n(env.ctx?.physics?.gravity3d,9.81),0);break;
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
@@ -855,6 +858,7 @@ export function createUnityApi(env){
  function write(name,value){
   if(name==='name'){self().name=String(value).slice(0,120);return}
   if(name==='tag'){set(ref('GameObject',self()),'tag',value);return}
+  if(name==='Cursor.visible'){if(typeof value!=='boolean')throw Error('Cursor.visible : booléen attendu.');gameCursor.visible=value;return}
   if(name==='Time.timeScale'){if(!env.ctx?.time)throw Error('Time.timeScale indisponible ici.');env.ctx.time.scale=clamp(num(value),0,100);return}
   if(name==='Application.targetFrameRate'){if(env.ctx?.time)env.ctx.time.targetFrameRate=Math.trunc(num(value));return}
   if(name==='Physics.gravity'||name==='Physics2D.gravity')throw Error(name+' se règle dans les réglages du projet (Rigidbody : Gravity).');
@@ -887,6 +891,7 @@ export function createUnityApi(env){
   switch(cls){
    case 'Object':return call(m,args,generic,outs);
    case 'Mathf':return mathf(m,a);
+   case 'Cursor':if(m==='SetCursor'){if(a.length!==2||!isVector(a[1]))throw Error('Cursor.SetCursor attend un ID asset et un Vector2.');setGameCursor(a[0],{x:num(a[1].x),y:num(a[1].y)});return null}break;
    case 'Sky':case 'Weather':{
     // Names are the parameters of environment-controls.js (« rayIntensity », « hazeDensity », « windStrength »…).
     const list=entities(),opts={playing:true};

@@ -11,6 +11,7 @@ import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-dro
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
+import {normalizeGameCursor} from '../core/pointer-state.js';
 import {readUiFontFile,registerUiFont} from '../core/ui-layout-components.js';
 import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
@@ -243,6 +244,17 @@ export function mountProjectCreateBrowser(){
  };
  for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawMixer);
  redrawMixer();
+ const cursor=document.createElement('details'),cursorHeading=document.createElement('summary');cursorHeading.textContent='Game Cursor';cursor.append(cursorHeading);toolbar.append(cursor);
+ const cursorInputs={};
+ for(const [key,label,type] of [['assetId','Cursor · ID asset 2D','text'],['hotspotX','Hotspot X · px','number'],['hotspotY','Hotspot Y · px','number'],['visible','Visible','checkbox']]){
+  const row=document.createElement('label'),input=document.createElement('input');input.type=type;input.setAttribute('aria-label',label);
+  if(type==='number'){input.min='0';input.max='127';input.step='1'}else if(type==='text')input.maxLength=160;
+  row.append(document.createTextNode(label+' '),input);cursor.append(row);cursorInputs[key]=input;
+  input.onchange=()=>{if(state.playing)return;gameProject.cursor=normalizeGameCursor({...gameProject.cursor,[key]:type==='checkbox'?input.checked:type==='number'?Number(input.value):input.value.trim()});record('Game Cursor '+key);notify()};
+ }
+ const redrawCursor=()=>{const value=normalizeGameCursor(gameProject.cursor);for(const [key,input] of Object.entries(cursorInputs)){input.disabled=state.playing;if(input.type==='checkbox')input.checked=value[key];else input.value=String(value[key])}};
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawCursor);
+ redrawCursor();
  mountEditorBehaviorAssets(toolbar);
  installPrefabDrops();installAssetHierarchyDrops();
  function draw(){

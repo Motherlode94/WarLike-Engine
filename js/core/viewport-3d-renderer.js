@@ -1526,7 +1526,7 @@ view3d.lastViewport={width:w,height:h};
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Secondary camera framebuffer incomplete');
      }
      gl.bindFramebuffer(gl.FRAMEBUFFER,secondaryTarget.framebuffer);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,pw,ph);
-     gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(...solar.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+     gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
      gl.useProgram(program);gl.uniform1i(u.shadowPass,0);cam=pose;
      gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
      gl.uniform1f(u.aspect,pw/ph);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);

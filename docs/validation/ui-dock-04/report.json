@@ -1,0 +1,27 @@
+{
+ "test": "game-window-browser",
+ "result": "PASS",
+ "checks": [
+  "2d: same tab group — Jeu shows the game camera without Play (no script ran), Scène gives editing back",
+  "2d: Jeu tab dragged to the right edge of the Scene — Scene | Game (442 | 444 px), no overlap, each window takes its clicks",
+  "2d: Game tab dropped on the bottom edge of the Scene — Game under the Scene, no overlap",
+  "2d: Game moved under the Hierarchy, resized by the area bar (598→504 px), docked again beside the Scene",
+  "2d: Game tabbed with the Inspector — Tester activates the Game tab and its focus, the game runs; Arrêter gives back the Inspector tab and the authored scene",
+  "2d: Maximize on Play — the Game covers the workspace in Play only; unchecked during Play its docked place comes back at once and the Inspector takes its clicks; Stop restores too",
+  "2d: Fenêtre flottante on request, over the Scene and not over the Inspector; its tab docks it again",
+  "2d: reload — the Game window back beside the Scene at the same place",
+  "2d: screenshots at 1366, 1440 and 1920 px, no overlap at any width",
+  "3d: same tab group — Jeu shows the game camera without Play (no script ran), Scène gives editing back",
+  "3d: Jeu tab dragged to the right edge of the Scene — Scene | Game (442 | 444 px), no overlap, each window takes its clicks",
+  "3d: Game tab dropped on the bottom edge of the Scene — Game under the Scene, no overlap",
+  "3d: Game moved under the Hierarchy, resized by the area bar (598→504 px), docked again beside the Scene",
+  "3d: Game tabbed with the Inspector — Tester activates the Game tab and its focus, the game runs; Arrêter gives back the Inspector tab and the authored scene",
+  "3d: Maximize on Play — the Game covers the workspace in Play only; unchecked during Play its docked place comes back at once and the Inspector takes its clicks; Stop restores too",
+  "3d: Fenêtre flottante on request, over the Scene and not over the Inspector; its tab docks it again",
+  "3d: reload — the Game window back beside the Scene at the same place",
+  "3d: screenshots at 1366, 1440 and 1920 px, no overlap at any width",
+  "older Game view preferences (docked at the bottom, separate « window ») open docked, without overlap",
+  "older workspace layout: opens with Scène | Jeu tabs, no overlap"
+ ],
+ "errors": []
+}

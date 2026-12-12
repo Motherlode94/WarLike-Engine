@@ -15,7 +15,11 @@ Status (12/12/2026, branch `feat/unity-docking`, no PR yet):
   bar become windows that dock, stack and float like the other panels; dropped on the Project tab bar they go back;
   a tab dragged out of a stack floats; Unity's tab menu (« ⋮ » or right click): Agrandir, Fermer l’onglet, Ajouter
   un onglet (`test-dock-views-browser`);
-- next — Unity's split model: dock on any edge of any area (not only the three slots).
+- done — UI.DOCK.03: Unity splits (areas in a column or a row, resizable), the Scene is a window
+  (`test-dock-splits-browser`, `test-dock-scene-browser`);
+- done — UI.DOCK.04: the Game view is a window of the same docking (no window manager of its own): same tab group
+  as the Scene (Jeu shows the game camera without Play), beside it, under it, anywhere, floating on request;
+  Tester focuses it, Arrêter gives back the tabs, Maximize on Play only in Play (`test-game-window-browser`).
 
 ## What Unity does (target)
 

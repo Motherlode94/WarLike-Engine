@@ -40,9 +40,12 @@ const DROP_EDGE=40;
 // drag the tab out of the bar. Torn out, they dock, stack and float like the other panels; dropped back on the bar
 // (or « ↩ »), they return to it. Saved as `torn` (list of views); their kinds only exist while torn out.
 const TOOL_VIEWS=Object.freeze({console:'Console',animation:'Animation',timeline:'Timeline',spriteframes:'SpriteFrames',tilemap:'TileMap',tileset:'TileSet'});
-const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind)||Object.hasOwn(HOME,kind);
-const panelLabel=kind=>PANEL_LABELS[kind]||TOOL_VIEWS[kind]||kind;
-function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of Object.keys(TOOL_VIEWS))if(SLOTS.includes(src[kind]))out[kind]=src[kind];for(const kind of Object.keys(HOME))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
+// UI.DOCK.04 — windows owned by other modules but placed by this docking only (no window manager of their own):
+// the Game view. Open, they dock, split, stack and float like the panels; closed, they keep their place for next time.
+const DOCK_WINDOWS=Object.freeze({game:'Jeu'});
+const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind)||Object.hasOwn(HOME,kind)||Object.hasOwn(DOCK_WINDOWS,kind);
+const panelLabel=kind=>PANEL_LABELS[kind]||TOOL_VIEWS[kind]||DOCK_WINDOWS[kind]||kind;
+function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of [...Object.keys(TOOL_VIEWS),...Object.keys(DOCK_WINDOWS)])if(SLOTS.includes(src[kind]))out[kind]=src[kind];for(const kind of Object.keys(HOME))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
 function plainObject(value){return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}
 function normalizeCells(value){const out={};for(const [kind,index] of Object.entries(plainObject(value)))if(knownKind(kind)&&Number.isInteger(index)&&index>=0&&index<16)out[kind]=index;return out}
 function normalizeCellTabs(value){const out={};for(const [key,kind] of Object.entries(plainObject(value)))if(/^(left|right|bottom|center):\d{1,2}$/.test(key)&&knownKind(kind))out[key]=kind;return out}
@@ -90,10 +93,12 @@ function areasOf(slot){
 function compactAreas(){
  if(compactWorkspace())return;
  for(const slot of SLOTS){
-  const cells=[...new Set(dockedIn(slot).map(kind=>layout.cells[kind]||0))].sort((a,b)=>a-b);
+  // A main panel not made yet (the Scene, made later in the start-up) keeps its area.
+  const members=[...dockedIn(slot),...Object.keys(HOME).filter(kind=>!Object.hasOwn(panelMap,kind)&&!layout.float[kind]&&layout.slots[kind]===slot)];
+  const cells=[...new Set(members.map(kind=>layout.cells[kind]||0))].sort((a,b)=>a-b);
   const tabs={},sizes=[],old=layout.cellSizes[slot]||[];
   cells.forEach((cell,index)=>{
-   for(const kind of dockedIn(slot))if((layout.cells[kind]||0)===cell)layout.cells[kind]=index;
+   for(const kind of members)if((layout.cells[kind]||0)===cell)layout.cells[kind]=index;
    const active=layout.cellTabs[slot+':'+cell]??(cell===0?layout.slotTabs[slot]:undefined);if(active)tabs[slot+':'+index]=active;
    sizes.push(old[cell]||1);
   });
@@ -279,6 +284,9 @@ function dropTarget(kind,x,y,dragged){
  if(dragged)dragged.style.removeProperty('pointer-events');
  const bar=Object.hasOwn(TOOL_VIEWS,kind)?under?.closest?.('#projectPanel .bottom-tabs'):null;
  if(bar)return {restore:true,element:bar};
+ // A window dropped on the Scene's tab strip joins the Scene's tab group (the Game: « Scène | Jeu »).
+ const sceneStrip=Object.hasOwn(DOCK_WINDOWS,kind)?under?.closest?.('#scenePanel .scene-tabs'):null;
+ if(sceneStrip)return {restore:true,element:sceneStrip};
  // An empty centre (the Scene moved away) takes a window again by its top edge, whatever now covers it.
  const middle=document.querySelector('.center-stack')?.getBoundingClientRect();
  if(middle&&Object.hasOwn(panelMap,'scene')&&slotEmpty('center')&&x>=middle.left&&x<=middle.right&&y>=middle.top&&y<=middle.top+DROP_EDGE)return {slot:'center',rect:{left:middle.left,top:middle.top,width:middle.width,height:Math.min(260,middle.height/2)}};
@@ -329,7 +337,7 @@ function applyLayout(){
   const el=$(id),f=layout.float[kind],button=document.querySelector('[data-dock-toggle="'+kind+'"]');
   if(!el)continue;
   el.classList.toggle('floating-panel',!!f);if(f&&Number(el.style.zIndex||0)<1000)bringToFront(el);
-  if(f&&!el.hasAttribute('data-window-maximized')){
+  if(f&&!el.hasAttribute('data-window-maximized')&&!el.dataset.dockPresentation){
    const viewport=viewportSize();
    const width=Math.min(Math.max(260,viewport.width-16),Math.max(260,f.width));
    const height=Math.min(Math.max(210,viewport.height-52),Math.max(210,f.height));
@@ -438,7 +446,7 @@ function openTabMenu(kind,x,y){
  const panel=$(panelMap[kind]);
  item(panel?.hasAttribute('data-window-maximized')?'Restaurer':'Agrandir',()=>panel?.querySelector('.dock-size-button')?.click(),{id:'maximize'});
  // Close Tab: a view goes back among the Project tabs (where Window › … opens it); the three main panels stay.
- item('Fermer l’onglet',()=>restoreView(kind),{disabled:!Object.hasOwn(TOOL_VIEWS,kind),id:'close'});
+ item('Fermer l’onglet',()=>{if(dockWindows.has(kind))dockWindows.get(kind).onClose?.();else restoreView(kind)},{disabled:!Object.hasOwn(TOOL_VIEWS,kind)&&!dockWindows.has(kind),id:'close'});
  separator();
  const head=document.createElement('div');head.textContent='Ajouter un onglet';head.style.cssText='padding:4px 16px;opacity:.7';menu.append(head);
  const choices=[...dockViews.keys()].filter(view=>kind==='project'?Object.hasOwn(panelMap,view):view!==kind&&!sameArea(view,kind));
@@ -456,6 +464,80 @@ function sameArea(a,b){
 }
 document.addEventListener('pointerdown',e=>{if(tabMenu&&!tabMenu.contains(e.target))closeTabMenu()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tabMenu)closeTabMenu()});
+// ---- Dock windows (the Game view) ---------------------------------------------------------------------------------
+/** @type {Map<string,{panel:HTMLElement,onClose?:()=>void}>} */
+const dockWindows=new Map();
+const pendingWindows=new Set();
+/** First place of a window: beside the Scene (edge left/right/top), or in the row under it (bottom). */
+function firstPlace(kind,edge='right'){
+ if(edge==='bottom'){const cells=dockedIn('bottom').map(cellOf);layout.slots[kind]='bottom';layout.cells[kind]=cells.length?Math.max(...cells)+1:0;return}
+ const sceneSlot=layout.slots.scene||'center',sceneCell=layout.cells.scene||0;
+ layout.slots[kind]=sceneSlot;
+ if(edge==='left'||edge==='top'){for(const other of Object.keys(layout.cells))if(layout.slots[other]===sceneSlot&&other!==kind&&(layout.cells[other]||0)>=sceneCell)layout.cells[other]=(layout.cells[other]||0)+1;layout.cells.scene=sceneCell+1;layout.cells[kind]=sceneCell}
+ else{for(const other of Object.keys(layout.cells))if(layout.slots[other]===sceneSlot&&other!==kind&&(layout.cells[other]||0)>sceneCell)layout.cells[other]=(layout.cells[other]||0)+1;layout.cells[kind]=sceneCell+1}
+ delete layout.cellSizes[sceneSlot];
+}
+/**
+ * Opens a window in the docking: at its last place, else beside the Scene (`place.edge`), or floating at
+ * `place.float` (a window torn out of the Scene's tab strip). Does nothing if it is already open.
+ * @param {string} kind @param {HTMLElement} panel @param {{onClose?:()=>void,firstEdge?:string,place?:{edge?:string,float?:{x:number,y:number,width:number,height:number}}}} [options]
+ */
+export function openDockWindow(kind,panel,{onClose,place,firstEdge}={}){
+ if(!Object.hasOwn(DOCK_WINDOWS,kind)||!panel?.id)return false;
+ dockWindows.set(kind,{panel,onClose});
+ if(Object.hasOwn(panelMap,kind)&&!place)return true;
+ panel.classList.add('dock-panel');panel.hidden=false;
+ panelMap[kind]=panel.id;
+ if(!panel.dataset.dockBound){panel.dataset.dockBound='true';bindFloating(kind)}
+ if(place?.float){ungroup(kind);layout.float[kind]={...place.float}}
+ else if(place?.edge){ungroup(kind);delete layout.float[kind];firstPlace(kind,place.edge)}
+ else if(!layout.float[kind]&&!SLOTS.includes(layout.slots[kind]))firstPlace(kind,firstEdge);
+ if(!layout.float[kind])layout.cellTabs[(layout.slots[kind])+':'+cellOf(kind)]=kind;
+ if(initialized){applyLayout();save()}else pendingWindows.add(kind);
+ return true;
+}
+/** Closes a window (it keeps its place for next time). */
+export function closeDockWindow(kind){
+ if(!Object.hasOwn(panelMap,kind)||!dockWindows.has(kind))return false;
+ const panel=dockWindows.get(kind).panel;
+ ungroup(kind);delete panelMap[kind];
+ panel.classList.remove('floating-panel','moving-panel','dock-away-from-home');
+ for(const property of [...SLOT_PROPS,'flex','min-width','min-height','left','top','width','height','z-index'])panel.style.removeProperty(property);
+ delete panel.dataset.dockSlot;delete panel.dataset.dockCell;
+ document.body.append(panel);
+ if(initialized){applyLayout();save()}
+ return true;
+}
+/** The window becomes the active tab of its area (or comes to the front when floating). */
+export function focusDockWindow(kind){
+ if(!Object.hasOwn(panelMap,kind))return false;
+ const panel=$(panelMap[kind]);
+ if(layout.float[kind]){for(const member of groupFor(kind)||[])layout.activeTabs[member]=kind;bringToFront(panel)}else setActiveInArea(kind);
+ applyLayout();return true;
+}
+/** Floats a window, at `bounds` (CSS px) when given — never over the side panels by accident. */
+export function floatDockWindow(kind,bounds){
+ if(!Object.hasOwn(panelMap,kind))return false;
+ if(bounds){ungroup(kind);layout.float[kind]={...bounds};applyLayout();save()}else floatPanel(kind);
+ bringToFront($(panelMap[kind]));return true;
+}
+export function dockDockWindow(kind,edge){
+ if(!Object.hasOwn(panelMap,kind))return false;
+ ungroup(kind);delete layout.float[kind];
+ if(edge||!SLOTS.includes(layout.slots[kind]))firstPlace(kind,edge);
+ setActiveInArea(kind);applyLayout();save();return true;
+}
+export function dockWindowState(kind){return {open:Object.hasOwn(panelMap,kind),floating:!!layout.float[kind],slot:layout.slots[kind]||null,cell:cellOf(kind)}}
+/** Starts dragging a window (already open and floating under the pointer). */
+export function startDockDrag(kind,event){panelDrags.get(kind)?.(event,{started:true})}
+/** The active tabs of every area (to give them back after Play). */
+export function rememberDockTabs(){return JSON.parse(JSON.stringify({slotTabs:layout.slotTabs,cellTabs:layout.cellTabs,activeTabs:layout.activeTabs}))}
+export function restoreDockTabs(snapshot){
+ if(!snapshot)return;
+ layout.slotTabs=normalizeSlotTabs(snapshot.slotTabs);layout.cellTabs=normalizeCellTabs(snapshot.cellTabs);layout.activeTabs={...snapshot.activeTabs};
+ applyLayout();save();
+}
+export function refreshDockLayout(){applyLayout()}
 /** Returns a torn-out view to the Project bar. */
 export function restoreView(kind){
  const view=dockViews.get(kind);if(!view)return false;
@@ -509,6 +591,7 @@ function ensureScenePanel(){
   st.textContent='#scenePanel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.center-stack>#scenePanel{grid-row:1/3;grid-column:1}'+
    '#scenePanel>.scene-header{flex:none}#scenePanel>:not(.scene-header){flex:1 1 0;min-height:0;min-width:0}'+
    'body.reference-engine .center-stack>#projectSplitter{grid-row:3}body.reference-engine .center-stack>#projectPanel{grid-row:4}'+
+   '#scenePanel .scene-header details[open]>:not(summary){z-index:9800!important}'+
    '#scenePanel.floating-panel{min-width:360px;min-height:260px}.dock-stacked #sceneTab{display:none!important}';
   document.head.append(st)}
  panelMap.scene='scenePanel';
@@ -580,7 +663,7 @@ function bindFloating(kind){
    const target=e?.clientX!==undefined?dropTarget(kind,e.clientX,e.clientY,panel):null;
    showDropHint(null);
    panel.classList.remove('moving-panel');document.body.classList.remove('dragging-window');
-   if(target?.restore){drag=null;restoreView(kind);return}
+   if(target?.restore){drag=null;if(dockWindows.has(kind))dockWindows.get(kind).onClose?.();else restoreView(kind);return}
    if(target?.group)groupPanels(kind,target.group);
    else if(target?.split)dockSplit(kind,target.slot,target.cell,target.split==='before');
    else if(target?.slot)dockInto(kind,target.slot,target.cell??0);
@@ -592,7 +675,8 @@ function bindFloating(kind){
  if(typeof ResizeObserver!=='undefined'){
   let pending=false;
   new ResizeObserver(()=>{
-   if(!layout.float[kind]||panel.hasAttribute('data-window-maximized')||panel.classList.contains('moving-panel')||pending)return;
+   // A temporary presentation (Maximize on Play) is not the window's size.
+   if(!layout.float[kind]||panel.hasAttribute('data-window-maximized')||panel.dataset.dockPresentation||panel.classList.contains('moving-panel')||pending)return;
    const rect=panel.getBoundingClientRect();
    if(rect.width>0&&rect.height>0){
     layout.float[kind].width=Math.round(rect.width/uiScale());
@@ -614,6 +698,7 @@ export function applyLayoutPreset(name){
  if(maximizedScene)toggleMaximizeScene(false);
  for(const kind of [...layout.torn])restoreView(kind);
  layout={leftWidth:preset.leftWidth,rightWidth:preset.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{},torn:[],cells:{},cellTabs:{},cellSizes:{}};
+ for(const kind of dockWindows.keys())if(Object.hasOwn(panelMap,kind))firstPlace(kind);
  const center=document.querySelector('.center-stack');
  if(center)center.style.setProperty('--project-height',preset.projectHeight+'px');
  try{localStorage.setItem('warlike.projectHeight',String(preset.projectHeight))}catch{}
@@ -697,6 +782,7 @@ export function initDocking(){
  // Unity: each area's title ends with the « ⋮ » tab menu; the old « ⋮⋮ » grip would repeat it.
  if(!document.getElementById('warlikeDockMenuStyle')){const st=document.createElement('style');st.id='warlikeDockMenuStyle';st.textContent='[data-dock-handle]::after{display:none!important}.dock-tab-menu-button{min-width:0!important;padding:0 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}#dockTabMenu button:not(:disabled):hover{background:var(--wl-theme-accent,#3b6ea5)!important;color:#fff}';document.head.append(st)}
  initialized=true;
+ pendingWindows.clear();
  applyLayout();window.addEventListener('resize',()=>applyLayout());
 }
 export function resetLayout(){
@@ -704,6 +790,7 @@ export function resetLayout(){
  // Otherwise stale tabGroups make later re-docking/grouping inconsistent.
  for(const kind of [...layout.torn])restoreView(kind);
  layout={leftWidth:defaults.leftWidth,rightWidth:defaults.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{},torn:[],cells:{},cellTabs:{},cellSizes:{}};
+ for(const kind of dockWindows.keys())if(Object.hasOwn(panelMap,kind))firstPlace(kind);
  const center=document.querySelector('.center-stack');
  center?.style.removeProperty('--project-height');
  try{localStorage.removeItem('warlike.projectHeight')}catch{}

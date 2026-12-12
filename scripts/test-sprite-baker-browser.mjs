@@ -25,15 +25,19 @@ try{
    const a=baker.capture(opts),b=baker.capture({...opts,materialColors:{Paint1:'#0055ff'}}),c=baker.capture({...opts,pixelsPerMeter:32});
    const count=f=>f.rgba.filter((v,i)=>i%4===3&&v===255).length;
    const png=await spriteFramePng(a);
+   const same=(a,b)=>a.rgba.every((v,i)=>Math.abs(v-b.rgba[i])<=(i%4===3?0:1));
+   const tiledParity=[1,2].every(supersample=>{const o={...opts,width:129,height:131,anchor:[64.5,65.5],clip:'Slide',time:.5,supersample,materialColors:{Paint1:'#0055ff'}};return same(baker.capture(o),baker.captureTiled({...o,tileSize:37}))});
+   const large=baker.captureTiled({width:2051,height:129,pixelsPerMeter:64,tileSize:1024});
+   const largeCount=count(large);
    const start=baker.capture({...opts,clip:'Slide',time:0}),end=baker.capture({...opts,clip:'Slide',time:1}),loop=baker.capture({...opts,clip:'Slide',time:1,loop:true});
    const centerX=f=>{let sum=0,count=0;for(let i=3;i<f.rgba.length;i+=4)if(f.rgba[i]===255){sum+=((i-3)/4)%f.width;count++}return sum/count};
    let clipped=false;try{baker.capture({...opts,width:64,height:64,clip:'Slide',time:1})}catch(e){clipped=String(e).includes('exceeds fixed capture frame')}
    const repeat=Array.from(start.rgba).every((v,i)=>v===loop.rgba[i]);
    doc.materials[0].alphaMode='BLEND';doc.materials[0].pbrMetallicRoughness.baseColorFactor[3]=.5;
-   const translucent=createSpriteBaker(encode());let glass;try{glass=Array.from(translucent.capture(opts).rgba.slice((64*128+64)*4,(64*128+64)*4+4))}finally{translucent.dispose()}
+   const translucent=createSpriteBaker(encode());let glass,glassParity;try{const g=translucent.capture(opts);glass=Array.from(g.rgba.slice((64*128+64)*4,(64*128+64)*4+4));glassParity=same(g,translucent.captureTiled({...opts,tileSize:47}))}finally{translucent.dispose()}
    let wrongClip=false;try{baker.capture({...opts,clip:'absent'})}catch{wrongClip=true}
-   return {a:count(a),c:count(c),corner:Array.from(a.rgba.slice(0,4)),center:Array.from(a.rgba.slice((64*128+64)*4,(64*128+64)*4+4)),recolored:Array.from(b.rgba.slice((64*128+64)*4,(64*128+64)*4+4)),png:png.type,wrongClip,shift:centerX(end)-centerX(start),repeat,clipped,glass,clips:baker.clips};
+   return {tiledParity,largeCount,glassParity,a:count(a),c:count(c),corner:Array.from(a.rgba.slice(0,4)),center:Array.from(a.rgba.slice((64*128+64)*4,(64*128+64)*4+4)),recolored:Array.from(b.rgba.slice((64*128+64)*4,(64*128+64)*4+4)),png:png.type,wrongClip,shift:centerX(end)-centerX(start),repeat,clipped,glass,clips:baker.clips};
   }finally{baker.dispose()}
  });
- assert.deepEqual(result.corner,[0,0,0,0]);assert.equal(result.center[3],255);assert.notDeepEqual(result.center,result.recolored);assert.equal(result.a,4096);assert.equal(result.c,1024);assert.equal(result.png,'image/png');assert.ok(result.wrongClip);assert.equal(result.shift,16);assert.ok(result.repeat);assert.ok(result.clipped);assert.deepEqual(result.clips,[{name:'Slide',duration:1}]);assert.ok(Math.abs(result.glass[3]-128)<=1,'half-alpha material');for(let i=0;i<3;i++)assert.ok(Math.abs(result.glass[i]-result.center[i])<=3,'straight alpha RGB');console.log('SB.01 capture browser checks passed',result);
+ assert.ok(result.tiledParity,'tiled animation / palette / 1x and 2x parity');assert.equal(result.largeCount,4096);assert.ok(result.glassParity,'tiled alpha blend parity');assert.deepEqual(result.corner,[0,0,0,0]);assert.equal(result.center[3],255);assert.notDeepEqual(result.center,result.recolored);assert.equal(result.a,4096);assert.equal(result.c,1024);assert.equal(result.png,'image/png');assert.ok(result.wrongClip);assert.equal(result.shift,16);assert.ok(result.repeat);assert.ok(result.clipped);assert.deepEqual(result.clips,[{name:'Slide',duration:1}]);assert.ok(Math.abs(result.glass[3]-128)<=1,'half-alpha material');for(let i=0;i<3;i++)assert.ok(Math.abs(result.glass[i]-result.center[i])<=3,'straight alpha RGB');console.log('SB.01 capture browser checks passed',result);
 }finally{await browser?.close();server.close()}

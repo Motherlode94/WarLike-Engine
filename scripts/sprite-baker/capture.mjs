@@ -4,7 +4,7 @@ import {program3d,setProjectionUniforms} from '../../js/core/viewport-3d-rendere
 import {parseGlb} from '../../js/assets/real-models-3d.js';
 import {deformGlbParts,sampleRigPose} from '../../js/core/gltf-animation.js';
 import {materialColorOverride,normalizeMaterialColors} from '../../js/core/model-material-colors.js';
-import {spriteCamera,straightSpritePixels} from './capture-math.mjs';
+import {spriteCamera,straightSpritePixels,spriteCaptureTiles,copySpriteTile} from './capture-math.mjs';
 
 export const SPRITE_CAPTURE_PROFILE='war.sprite-capture.v1';
 export function createSpriteBaker(glb){
@@ -41,7 +41,7 @@ export function createSpriteBaker(glb){
   const buffer=(values,dynamic=false)=>{const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');gpuBuffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,values,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return b};
   for(const p of geometry.parts)parts.push({p,buffer:buffer(p.vertices,!!rig),colorBuffer:p.vertexColors?buffer(p.vertexColors):null});
   const names=new Set(parts.map(({p})=>p.materialName));
-  function capture({width,height,pixelsPerMeter=64,yaw=0,pitch=0,pivot=[0,0,0],anchor,clip=null,time=0,loop=false,materialColors={},supersample=1}={}){
+  function capture({width,height,pixelsPerMeter=64,yaw=0,pitch=0,pivot=[0,0,0],anchor,clip=null,time=0,loop=false,materialColors={},supersample=1,tiled=false,tileSize=2048}={}){
    if(closed||gl.isContextLost())throw Error('Sprite Baker disposed or context lost');
    if(![1,2].includes(supersample)||!Number.isFinite(time)||time<0)throw Error('Invalid time or supersampling');
    const palette=normalizeMaterialColors(materialColors)||{};
@@ -53,9 +53,11 @@ export function createSpriteBaker(glb){
    const scale=geometry.normalizationScale,offset=geometry.normalizationCenter;
    if(!Array.isArray(pivot)||pivot.length!==3||!pivot.every(Number.isFinite))throw Error('Invalid pivot');
    const distance=Math.max(2,Math.hypot(...offset.map((v,k)=>v-pivot[k]))+scale*3);
-   const cam=spriteCamera({width,height,pixelsPerMeter,yaw,pitch,pivot,anchor,distance});
+   const cam=spriteCamera({width,height,pixelsPerMeter,yaw,pitch,pivot,anchor,distance,tiled});
    const sw=width*supersample,sh=height*supersample,limit=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-   if(sw>limit||sh>limit||sw*sh>16777216)throw Error('Capture exceeds GPU/pixel budget');
+   if(!tiled&&(sw>limit||sh>limit||sw*sh>16777216))throw Error('Capture exceeds GPU/pixel budget');
+   const tiles=tiled?spriteCaptureTiles(width,height,{tileSize,supersample,bufferLimit:limit,viewportLimit:gl.getParameter(gl.MAX_VIEWPORT_DIMS)}):[{x:0,y:0,width,height,viewport:[0,0,sw,sh]}];
+   const rgba=tiled?new Uint8ClampedArray(width*height*4):null;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
    const ordered=parts.map((entry,j)=>{
     const data=posed[j];let z=0;
@@ -65,9 +67,13 @@ export function createSpriteBaker(glb){
     }
     return {...entry,data,depth:z/(data.length/6)};
    });
-   canvas.width=sw;canvas.height=sh;
-   if(gl.drawingBufferWidth!==sw||gl.drawingBufferHeight!==sh)throw Error('Capture drawing buffer allocation failed');
-   gl.useProgram(program);gl.viewport(0,0,sw,sh);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.DITHER);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   let single;
+   for(const tile of tiles){
+   const tw=tile.width*supersample,th=tile.height*supersample;
+   canvas.width=tw;canvas.height=th;
+   if(gl.drawingBufferWidth!==tw||gl.drawingBufferHeight!==th)throw Error('Capture drawing buffer allocation failed');
+   gl.useProgram(program);gl.viewport(...tile.viewport);
+   if(!tile.viewport.every((v,k)=>gl.getParameter(gl.VIEWPORT)[k]===v))throw Error('GPU clamped tiled viewport');gl.disable(gl.SCISSOR_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.DITHER);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    v3('uEye',cam.eye);v3('uRight',cam.right);v3('uUp',cam.up);v3('uForward',cam.forward);f('uAspect',width/height);setProjectionUniforms(gl,{projectionFactor:u('uProjectionFactor'),nearClip:u('uNearClip'),farClip:u('uFarClip'),orthographic:u('uOrthographic'),orthoSize:u('uOrthoSize')},cam);
    v3('uPosition',offset);v3('uScale',[scale,scale,scale]);v4('uRotation',[0,0,0,1]);
    // Fixed, versioned studio light; no scene weather, post effects, grid, world or shadow pass.
@@ -86,11 +92,14 @@ export function createSpriteBaker(glb){
    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
    for(const entry of ordered.filter(e=>e.p.alphaMode==='BLEND').sort((a,b)=>b.depth-a.depth))draw(entry);
    gl.depthMask(true);gl.disable(gl.BLEND);
-   const bytes=new Uint8Array(sw*sh*4);gl.readPixels(0,0,sw,sh,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+   const bytes=new Uint8Array(tw*th*4);gl.readPixels(0,0,tw,th,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
    const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('WebGL capture failed: '+error);
-   return {profile:SPRITE_CAPTURE_PROFILE,width,height,pixelsPerMeter,anchor:cam.anchor,pivot:cam.pivot,yaw,pitch,clip,time,rgba:straightSpritePixels(bytes,width,height,supersample)};
+   const pixels=straightSpritePixels(bytes,tile.width,tile.height,supersample);
+   if(tiled)copySpriteTile(rgba,width,height,tile,pixels);else single=pixels;
+   }
+   return {profile:SPRITE_CAPTURE_PROFILE,width,height,pixelsPerMeter,anchor:cam.anchor,pivot:cam.pivot,yaw,pitch,clip,time,rgba:tiled?rgba:single};
   }
-  return {capture,dispose,materials:[...names],clips:(rig?.animations||[]).map(c=>({name:c.name,duration:c.duration})),bounds:{center:[...geometry.normalizationCenter],size:geometry.normalizedSize.map(v=>v*geometry.normalizationScale)}};
+  return {capture,captureTiled:(options={})=>capture({...options,tiled:true}),dispose,materials:[...names],clips:(rig?.animations||[]).map(c=>({name:c.name,duration:c.duration})),bounds:{center:[...geometry.normalizationCenter],size:geometry.normalizedSize.map(v=>v*geometry.normalizationScale)}};
  }catch(error){dispose();throw error}
 }
 export function spriteFramePng(frame){

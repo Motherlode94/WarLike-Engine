@@ -2,6 +2,9 @@
 // Extensions may attach data but must provide a separately verified runtime integration.
 // Definitions/functions remain in the registry, never serialized into the scene.
 const registry=new Map();
+// PLUG.01 — where a registered component comes from (a community pack): id → {pack, version, name}.
+/** @type {Map<string,{pack:string,version:string,name:string}>} */
+const sources=new Map();
 // Bumped on every change so caches derived from the registry can refresh.
 let registryVersion=0;
 export const componentRegistryVersion=()=>registryVersion;
@@ -37,23 +40,35 @@ export function validateComponentManifest(spec,builtinIds=[]){
  // Runtime is intentionally "unverified"; displaying a manifest does not implement behavior.
  return Object.freeze({id,name,category,description,modes:[...new Set(supportedModes)],runtime:'unverified',properties:safeClone(properties),defaults:safeClone(defaults)});
 }
-export function registerComponentManifest(spec,{builtinIds=[]}={}){
+export function registerComponentManifest(spec,{builtinIds=[],source=null}={}){
  const manifest=validateComponentManifest(spec,builtinIds);
  if(registry.has(manifest.id))throw Error('Component already registered: '+manifest.id);
- registry.set(manifest.id,manifest);registryVersion++;
+ registry.set(manifest.id,manifest);if(source)sources.set(manifest.id,{pack:String(source.pack),version:String(source.version),name:String(source.name||source.pack)});registryVersion++;
  return manifest.id;
 }
-export function unregisterComponentManifest(id){const removed=registry.delete(id);if(removed)registryVersion++;return removed}
+export function unregisterComponentManifest(id){const removed=registry.delete(id);sources.delete(id);if(removed)registryVersion++;return removed}
+/** The pack a registered component comes from, or null (engine or code registration). */
+export function componentSource(id){const source=sources.get(id);return source?{...source}:null}
+/**
+ * Plugin components on an object whose pack is not installed (or no longer declares them): their data stays on the
+ * object untouched (WL-COMPAT-001); the Inspector says which pack to install.
+ * @returns {{id:string,pack:string,version:string}[]}
+ */
+export function missingPluginComponents(object){
+ const used=object?.pluginComponents;if(!plain(used))return [];
+ return Object.entries(used).filter(([id,from])=>!registry.has(id)&&plain(from)&&Object.hasOwn(object,id)).map(([id,from])=>({id,pack:String(from.pack||'?'),version:String(from.version||'?')}));
+}
 export function getRegisteredComponentManifest(id){return registry.get(id)||null}
 export function getRegisteredComponentManifests(mode){
  return [...registry.values()].filter(x=>x.modes.includes(mode));
 }
 export function registeredComponentChoices(mode){
- return getRegisteredComponentManifests(mode).map(spec=>({
-  id:spec.id,name:spec.name,category:spec.category,description:spec.description+' · Runtime non intégré (données éditables uniquement).',
-  modes:spec.modes,runtime:'unverified',properties:spec.properties,extension:true,
-  create:()=>safeClone(spec.defaults)
- }));
+ return getRegisteredComponentManifests(mode).map(spec=>{
+  const source=sources.get(spec.id)||null;
+  return {id:spec.id,name:spec.name,category:spec.category,description:spec.description+(source?' · Pack '+source.name+' '+source.version+' · Données uniquement : conservées en Play et à l’export, sans comportement.':' · Runtime non intégré (données éditables uniquement).'),
+   modes:spec.modes,runtime:source?'data':'unverified',properties:spec.properties,extension:true,source:source?{...source}:null,
+   create:()=>safeClone(spec.defaults)};
+ });
 }
 
 // WarGame Creator: portable definition contract, distinct from scene instances.

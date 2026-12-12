@@ -1,7 +1,12 @@
 {
  "test": "footprint-views-browser",
- "result": "FAIL",
- "checks": [],
- "errors": [],
- "failure": "AssertionError [ERR_ASSERTION]: 2d {\"editScene\":464,\"editGameTab\":505,\"editDetachedScene\":464,\"editDetachedGame\":2,\"playDetachedScene\":464,\"playDetachedGame\":2,\"playerPreviewGame\":99,\"playGameView\":505,\"playSceneView\":464} — no outline expected in the Game view: editGameTab\n    at scenario (file:///home/claude/warlike-engine/scripts/test-footprint-views-browser.mjs:91:93)\n    at async file:///home/claude/warlike-engine/scripts/test-footprint-views-browser.mjs:112:2"
+ "result": "PASS",
+ "checks": [
+  "2d {\"editScene\":464,\"editGameTab\":0,\"editDetachedScene\":464,\"editDetachedGame\":0,\"playDetachedScene\":464,\"playDetachedGame\":0,\"playerPreviewGame\":99,\"playGameView\":0,\"playSceneView\":464}",
+  "iso {\"editScene\":543,\"editGameTab\":0,\"editDetachedScene\":368,\"editDetachedGame\":0,\"playDetachedScene\":368,\"playDetachedGame\":0,\"playerPreviewGame\":293,\"playGameView\":0,\"playSceneView\":543}",
+  "3d-perspective {\"editScene\":540,\"editGameTab\":0,\"editDetachedScene\":524,\"editDetachedGame\":0,\"playDetachedScene\":542,\"playDetachedGame\":0,\"playerPreviewGame\":62,\"playGameView\":0,\"playSceneView\":396}",
+  "3d-isometric {\"editScene\":540,\"editGameTab\":0,\"editDetachedScene\":524,\"editDetachedGame\":0,\"playDetachedScene\":486,\"playDetachedGame\":0,\"playerPreviewGame\":172,\"playGameView\":0,\"playSceneView\":316}",
+  "exported game: placement-footprint.js in the player, footprint-gizmo.js and its marker group absent"
+ ],
+ "errors": []
 }

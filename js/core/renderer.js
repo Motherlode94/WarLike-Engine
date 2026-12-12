@@ -82,6 +82,7 @@ const byLightLayer2d=draw=>{if(!light2dLayers){draw(ctx,state.entities);return}c
 // Isometric maps: their blocks and plants are drawn in depth order with the objects (foot = bottom of the object).
 const revealers=isoProps?isoRevealers2d(state.entities,{selected:editorOverlay2d?state.selected:[]}):[];const flushIsoProps=depth=>{if(!isoProps?.length)return;if(!isoSorted){isoProps.sort((a,b)=>a.y-b.y||a.x-b.x);isoSorted=true}while(isoProps.length&&isoProps[0].y<=depth){const p=isoProps.shift();lightLayer('props');if(p.fade&&isoOccludes2d(p,revealers)){ctx.save();ctx.globalAlpha*=p.fade;p.draw(ctx);ctx.restore()}else p.draw(ctx)}};
 // FP.02 ghosts are drawn among the sprites (same sort), never added to the scene.
+editorServices.syncFootprintGizmos(state.entities,state.selected,'2d',editorViewActive());
 const ghosts2d=ghostObjects(state.entities,'2d'),drawn2d=ghosts2d.length?[...state.entities,...ghosts2d]:state.entities;
 for(const o of sortRenderers2d(drawn2d,{ySort:ySort2d})){if(inactiveHidden?.has(o.id))continue;if(isoProps&&!o.tilemap2d&&o.visible!==false)flushIsoProps(ySortDepth2d(o));if(state.playing&&o.spriteMask&&o.spriteMask.enabled!==false)continue;if(!state.playing&&o.editorHidden)continue;lightLayer(lightLayerOf2d(o,{hud:worldUi2d.has(o.id)}));
   // World Space Canvas: its image is drawn here, sorted with the sprites (the overlay above it only takes the clicks).

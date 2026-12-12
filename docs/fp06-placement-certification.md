@@ -44,7 +44,7 @@ The object's base stands on the point the script gives. A C# or JavaScript scrip
 
 ## Known limit and planned follow-up
 
-**Isometric 2D footprint.** The footprint drawn and tested today is the sprite's rectangle (in isometric 2D, the overlap test uses the diamond under the foot). This is not a final limit. A follow-up lot will add a **customizable footprint, independent of the visual size**: rectangle, diamond, circle or polygon. It will be shared by the overlap test, the outline drawn on the ground and the editor brush.
+**Isometric 2D footprint — done in FP.07** (`docs/ghost-preview.md`, Placement Footprint). Before FP.07, the footprint drawn and tested was the sprite's rectangle (in isometric 2D, the overlap test uses the diamond under the foot). This is not a final limit. A follow-up lot will add a **customizable footprint, independent of the visual size**: rectangle, diamond, circle or polygon. It will be shared by the overlap test, the outline drawn on the ground and the editor brush.
 
 ## Also fixed
 

@@ -6,6 +6,7 @@ import * as animatorApi from './animator-api.js';
 import {syncTransformHierarchy3d} from './transform-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
+import {scriptHost} from './script-host.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
 import {placementBlockedBy,objectsInRadius} from './placement.js';
@@ -166,7 +167,7 @@ export const UNITY_STATICS=Object.freeze({
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
  SceneManager:{props:{sceneCount:I},methods:{LoadScene:'void',GetActiveScene:'Scene'}},
  PlayerPrefs:{props:{},methods:{SetInt:'void',GetInt:I,SetFloat:'void',GetFloat:F,SetString:'void',GetString:S,HasKey:B,DeleteKey:'void',DeleteAll:'void',Save:'void'}},
- Application:{props:{isPlaying:B,platform:S,targetFrameRate:I,productName:S},methods:{Quit:'void',OpenURL:'void'}},
+ Application:{props:{isPlaying:B,platform:S,targetFrameRate:I,productName:S,builtInPause:B},methods:{Quit:'void',OpenURL:'void'}},
  Screen:{props:{width:I,height:I},methods:{}},
  Camera:{props:{main:'Camera'},methods:{}},
  Object:{props:{},methods:{Instantiate:'*',Destroy:'void',FindObjectOfType:'*',FindObjectsOfType:'*',DontDestroyOnLoad:'void'}}
@@ -185,7 +186,7 @@ function animatorCall(o,name,args){
  const method=ANIMATOR_CS[name]||name,r=animatorApi.callAnimator(o,method,args);
  return r===NOT_HANDLED?r:animatorApi.animatorScriptValue(method,r);
 }
-export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Cursor.visible','Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
+export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Cursor.visible','Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Application.builtInPause','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
 export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
  Instantiate:'*',Destroy:'void',DestroyImmediate:'void',DontDestroyOnLoad:'void',FindObjectOfType:'*',FindObjectsOfType:'*',print:'void'});
@@ -435,7 +436,15 @@ export function createUnityApi(env){
  const buttons=/** @type {Record<string,any[]>} */({Jump:[' ','space'],Fire1:['control',{mouse:0}],Fire2:['alt',{mouse:1}],Fire3:['shift',{mouse:2}],Submit:['enter',' '],Cancel:['escape']});
  const button=(/** @type {string} */name,/** @type {'held'|'down'|'up'} */how)=>{const list=buttons[name];if(!list)throw Error('Bouton inconnu : '+name+' (Jump, Fire1, Fire2, Fire3, Submit, Cancel).');
   return list.some(k=>typeof k==='object'?(how==='held'?keyHeld({$enum:'KeyCode',value:'Mouse'+k.mouse}):how==='down'?keyDown({$enum:'KeyCode',value:'Mouse'+k.mouse}):keyUp({$enum:'KeyCode',value:'Mouse'+k.mouse})):how==='held'?has(env.ctx?.keys,[k]):how==='down'?keyDown(k):keyUp(k))};
- const axis=(/** @type {string} */name)=>{if(name==='Mouse X'||name==='Mouse Y')return n(pointerState()[name==='Mouse X'?'dx':'dy']);const a=axes[name];if(!a)throw Error('Axe inconnu : '+name+' (Horizontal, Vertical, Mouse X, Mouse Y).');return (has(env.ctx?.keys,a[1])?1:0)-(has(env.ctx?.keys,a[0])?1:0)};
+ // Analog sticks of the first pad that moves one (browser Gamepad API, after the dead zone). Y is up, as in Unity.
+ const stick=(/** @type {number} */index,/** @type {number} */sign)=>{for(const pad of Object.values(scriptHost.gamepadAxes)){const v=pad?.[index]||0;if(v)return v*sign}return 0};
+ const padAxes=/** @type {Record<string,[number,number]>} */({'Gamepad Left X':[0,1],'Gamepad Left Y':[1,-1],'Gamepad Right X':[2,1],'Gamepad Right Y':[3,-1]});
+ const axis=(/** @type {string} */name)=>{if(name==='Mouse X'||name==='Mouse Y')return n(pointerState()[name==='Mouse X'?'dx':'dy']);
+  if(padAxes[name])return stick(...padAxes[name]);
+  const a=axes[name];if(!a)throw Error('Axe inconnu : '+name+' (Horizontal, Vertical, Mouse X, Mouse Y, Gamepad Left X / Y, Gamepad Right X / Y).');
+  const keyboard=(has(env.ctx?.keys,a[1])?1:0)-(has(env.ctx?.keys,a[0])?1:0);
+  // Horizontal and Vertical follow the keyboard, else the left stick (Unity's default Input Manager does both).
+  return keyboard||(name==='Horizontal'?stick(0,1):name==='Vertical'?stick(1,-1):0)};
  // ---- Logs and misc
  const log=(/** @type {any} */v,level='info')=>{env.ctx?.log?.(unityText(v)??(v===null?'Null':String(v)),level,self());return null};
  const sceneOf=()=>{const p=env.ctx?.project,id=p?.activeSceneId,index=Math.max(0,(p?.scenes||[]).findIndex((/** @type {any} */s)=>s.id===id));return {$native:'Scene',name:String(p?.scenes?.[index]?.name||id||'Scene'),buildIndex:index,id}};
@@ -846,7 +855,7 @@ export function createUnityApi(env){
    case 'Input':{if(member==='mouseScrollDelta')return v2(0,n(pointerState().scroll));if(member==='mousePosition'){const p=pointerState();return v3(n(p.screenX),n(p.screenHeight)-n(p.screenY),0)}if(member==='anyKey')return (env.ctx?.keys?.size||0)>0||pointerState().down===true;if(member==='anyKeyDown')return (env.ctx?.pressedKeys?.size||0)>0;break}
    case 'Physics':if(member==='gravity')return v3(0,-n(env.ctx?.physics?.gravity3d,9.81),0);break;
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
-   case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');break}
+   case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');if(member==='builtInPause')return scriptHost.builtInPause;break}
    case 'Screen':{const c=env.ctx?.camera2d;if(member==='width')return Math.round(n(c?.width,globalThis.innerWidth||1280));if(member==='height')return Math.round(n(c?.height,globalThis.innerHeight||720));break}
    case 'Camera':if(member==='main'){const cam=(three()&&env.ctx?.activeCamera3dId!==undefined?byId(env.ctx.activeCamera3dId):entities().find(o=>three()?o.sceneCamera3d:o.camera2d))||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
    case 'SceneManager':if(member==='sceneCount')return 1;break;
@@ -860,6 +869,7 @@ export function createUnityApi(env){
   if(name==='tag'){set(ref('GameObject',self()),'tag',value);return}
   if(name==='Cursor.visible'){if(typeof value!=='boolean')throw Error('Cursor.visible : booléen attendu.');gameCursor.visible=value;return}
   if(name==='Time.timeScale'){if(!env.ctx?.time)throw Error('Time.timeScale indisponible ici.');env.ctx.time.scale=clamp(num(value),0,100);return}
+  if(name==='Application.builtInPause'){if(typeof value!=='boolean')throw Error('Application.builtInPause : booléen attendu.');scriptHost.builtInPause=value;return}
   if(name==='Application.targetFrameRate'){if(env.ctx?.time)env.ctx.time.targetFrameRate=Math.trunc(num(value));return}
   if(name==='Physics.gravity'||name==='Physics2D.gravity')throw Error(name+' se règle dans les réglages du projet (Rigidbody : Gravity).');
   throw Error(name+' n’est pas modifiable.');
@@ -1160,7 +1170,7 @@ export function createUnityApi(env){
     const map=/** @type {Record<string,string>} */({SetInt:'Save.SetInt',GetInt:'Save.GetInt',SetFloat:'Save.SetFloat',GetFloat:'Save.GetFloat',SetString:'Save.SetString',GetString:'Save.GetString',HasKey:'Save.HasKey',DeleteKey:'Save.DeleteKey',DeleteAll:'Save.DeleteAll'});
     if(m==='Save')return null;if(map[m]){const value=prefs(map[m],m.startsWith('Get')&&a.length===1?[a[0],m==='GetString'?'':0]:a);return m==='GetInt'?Math.trunc(n(value)):value}
     break}
-   case 'Application':if(m==='Quit'){env.ctx?.quit?.();return null}if(m==='OpenURL')throw Error('Application.OpenURL : utilise une offre de lien (composant Link Offer).');break;
+   case 'Application':if(m==='Quit'){(env.ctx?.quit||scriptHost.quit)?.();return null}if(m==='OpenURL')throw Error('Application.OpenURL : utilise une offre de lien (composant Link Offer).');break;
   }
   throw Error(name+' n’existe pas.');
  }

@@ -20,6 +20,7 @@ import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
 import {ghostObjects,ghostShade} from './ghost-preview.js';
+import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
@@ -876,6 +877,7 @@ view3d.lastViewport={width:w,height:h};
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // FP.02 ghosts: translucent stand-ins of real objects (not entities), drawn after their sources.
   objects.push(...ghostObjects(state.entities,'3d'));
+  editorServices.syncFootprintGizmos(state.entities,state.selected,'3d',editorViewActive());
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */

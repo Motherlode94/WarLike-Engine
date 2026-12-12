@@ -139,3 +139,30 @@ Tests:
 ### Exact arrival
 
 A NavMeshAgent now stops exactly on its destination: the last corner of its path, when the step is clear. It used to brake past it with no target and stop up to half a frame of travel away, more at a low frame rate. In the browser tests, every unit now stands on its ghost (0 cm), with the perspective camera, the isometric 3D camera and in 2D. `scripts/test-destination-preview-browser.mjs` runs its flow with both 3D cameras.
+
+## FP.07 — Placement Footprint
+
+An object's ground area for placement, **independent of its visual size**: a roof that overhangs, a round tower, an isometric house over several diamonds, a yard around a building. Add the **Placement Footprint** component (Inspector › Navigation).
+
+| Field | Meaning |
+|---|---|
+| Forme | Rectangle, diamond, circle, or convex polygon. A concave polygon is replaced by its convex hull, with a warning in the Inspector. |
+| Largeur, Profondeur | 0 = the object's own size. In 2D, the depth defaults to half the width (the 2:1 ground of isometric maps): a sprite's height is visual, not ground. |
+| Rayon | Of the circle. 0 = half of the smaller side. |
+| Polygone | `x,z ; x,z ; …` around the object's centre (3D, metres) or its foot (2D, pixels). |
+| Décalage X / Z | Moves the footprint relative to the object. |
+
+The footprint turns with the object. **One definition** is used everywhere:
+- by the overlap test (`placementBlockedBy`), so by the editor brush, `Placement.CanPlace` / `BlockedBy` and the Placement Ghost Preview;
+- by the outline on the ground: the preview, the editor brush, and the selected objects in the Scene view (editor only, through `editorServices`; never in an exported game).
+
+**Editor outlines stay in the Scene view.** The yellow outline of the selected objects and the editor brush outline are *editor-only* marker groups (`showMarkers(key, markers, {editorOnly:true})`, `ground-markers.js`). They are drawn only in a pass of the editor's Scene view: never in the Game view (the Game tab, or the detached Game view, in Edit or in Play), never in an exported game. This does not depend on the order in which the passes are drawn. The player's own placement preview (FP.06) is not editor-only: it still shows in the Game view and in the game.
+
+**Neutral by default (WL-COMPAT-001):** without the component, an object keeps its historical footprint, the turned rectangle (3D) or the rectangle / diamond under its foot (2D). A test compares 400 random cases: a default-size rectangle footprint gives exactly the historical answer.
+
+Tests:
+- `tests/fp07-placement-footprint.test.mjs`;
+- `scripts/test-footprint-views-browser.mjs`: 2D, 2.5D isometric, 3D perspective and 3D isometric. The outline is drawn in the Scene view (Edit, and Play) and is absent from the Game tab and from the detached Game view (Edit and Play), while the player's placement preview still shows in the Game view. The player bundle carries no editor gizmo.
+- `scripts/test-placement-footprint-browser.mjs`: exported 3D games, real mouse and keyboard, perspective and isometric cameras. At the same point, a square tower is red and a round tower (circle footprint) is green and built there.
+
+Evidence: `docs/validation/fp07-footprint/`.

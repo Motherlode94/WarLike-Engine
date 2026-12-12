@@ -16,7 +16,8 @@ import {readPrefabs,prefabMode} from '../core/prefab-library.js';
 import {instantiatePlacedPrefab} from '../core/editor-prefab-placement.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 import {placeEntityOnSurface3d,deleteEntitySubtrees} from '../core/scene-graph-v2.js';
-import {placementBrush,defaultPlacementBrush,placementVariation,spacingReached,placementBlockedBy,placeAt2d,snapPoint3d,scaleObject,objectsInRadius} from '../core/placement.js';
+import {placementBrush,defaultPlacementBrush,placementVariation,spacingReached,placementBlockedBy,footprintOutline,placeAt2d,snapPoint3d,scaleObject,objectsInRadius} from '../core/placement.js';
+import {showMarkers,clearMarkers} from '../core/ground-markers.js';
 
 const PREF='warlike.placement.brush.v1';
 // One brush per workspace: the grid is in metres in 3D and in scene units (px) in 2D.
@@ -37,7 +38,7 @@ export function setPlacementSource(source){
 }
 export function setPlacementActive(on){
  if(on&&!placementTool.active)placementTool.brush=readBrush();
- placementTool.active=!!on&&!state.playing;stroke=null;hover=null;view3d.assetPlacementPreview=null;
+ placementTool.active=!!on&&!state.playing;stroke=null;hover=null;view3d.assetPlacementPreview=null;clearMarkers('editor-brush');
  document.body.classList.toggle('placement-tool-active',placementTool.active);refreshPanel();drawOverlay2d();
 }
 
@@ -157,12 +158,15 @@ function move(event){
 function up(event){if(stroke&&event.pointerId===stroke.pointer){event.stopImmediatePropagation();finishStroke()}}
 function preview(event){
  if(workspace.mode==='3d'){
-  view3d.assetPlacementPreview=null;
+  view3d.assetPlacementPreview=null;clearMarkers('editor-brush');
   if(!event||event.shiftKey||placementTool.source?.kind!=='asset')return;
   const at=pointerTarget(event);if(!at)return;
   const made=placementCandidate(at,{preview:true});const o=made?.entities?.[0];if(!o)return;
   const blocked=placementTool.brush.avoidOverlap&&placementBlockedBy(state.entities,o,{mode:'3d'});
   view3d.assetPlacementPreview={...o,_survivalPreview:true};status(blocked?'Occupé par « '+blocked.name+' »':'');
+  // FP.07: its footprint on the ground (the area the overlap test checks), green or red.
+  const outline=footprintOutline(o,'3d'),h=(Number(o.elevation3d)||0)*64;
+  showMarkers('editor-brush',[{type:'path',points:[...outline,outline[0]].map(([x,z])=>({x:x*64,y:z*64,h})),color:blocked?'#ff6b6b':'#5be3a0',dashed:!!blocked}],{editorOnly:true});
   return;
  }
  drawOverlay2d();
@@ -187,7 +191,8 @@ function drawOverlay2d(){
   if(o.visible===false)continue;g.globalAlpha=.55;
   const src=o.assetId&&urlFor(o.assetId);let img=src&&images.get(src);if(src&&!img){img=new Image();img.onload=()=>drawOverlay2d();img.src=src;images.set(src,img)}
   if(img?.complete&&img.naturalWidth)g.drawImage(img,o.x,o.y,o.w,o.h);else{g.fillStyle=o.color||'#8195ef';g.fillRect(o.x,o.y,o.w,o.h)}
-  g.globalAlpha=1;g.strokeStyle=blocked?'#ff6b6b':'#5be3a0';g.lineWidth=2/c.zoom;g.strokeRect(o.x,o.y,o.w,o.h);
+  // FP.07: the footprint the overlap test uses (Placement Footprint, else the rectangle).
+  g.globalAlpha=1;g.strokeStyle=blocked?'#ff6b6b':'#5be3a0';g.lineWidth=2/c.zoom;const f=footprintOutline(o,'2d');g.beginPath();f.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();
  }
  status(blocked?'Occupé par « '+blocked.name+' »':'');
 }
@@ -240,7 +245,7 @@ export function initPlacementTool(){
   const canvas=document.getElementById(id);if(!canvas)continue;
   canvas.addEventListener('pointerdown',down,true);canvas.addEventListener('pointermove',move,true);
   canvas.addEventListener('pointerup',up,true);canvas.addEventListener('pointercancel',up,true);
-  canvas.addEventListener('pointerleave',()=>{hover=null;if(workspace.mode==='3d')view3d.assetPlacementPreview=null;drawOverlay2d()});
+  canvas.addEventListener('pointerleave',()=>{hover=null;if(workspace.mode==='3d'){view3d.assetPlacementPreview=null;clearMarkers('editor-brush')}drawOverlay2d()});
  }
  // The Project window says which asset or prefab is selected (cards of the Project window and of the asset library).
  document.addEventListener('warlike:inspect-asset',event=>{const id=event.detail?.id;lastAsset=id?{kind:event.detail?.kind==='prefab'?'prefab':'asset',id}:null;if(placementTool.active&&lastAsset)setPlacementSource(lastAsset)});

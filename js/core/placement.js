@@ -4,6 +4,7 @@
 // rotation and scale from a seed, and tells whether an object's footprint would overlap another object.
 // What is placed, where and when is decided by the user in the editor, or by the project's scripts.
 // Pure functions (no DOM); positions in scene units (2D) or metres (3D, 64 scene units = 1 m).
+import {hasCustomFootprint,footprintPolygon,convexOverlap} from './placement-footprint.js';
 import {isoCellAt2d,isoTilemaps2d} from './isometric-2d.js';
 
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
@@ -74,9 +75,11 @@ export function placementBlockedBy(entities,candidate,{mode='3d',ignore=[],margi
  if(mode==='2d'){
   const iso=isoTilemaps2d(entities).length>0,m=n(margin,.5);
   const cellOf=(/** @type {SceneObject} */o)=>{if(!iso)return null;const f={x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(o.h,32)};const c=isoCellAt2d(entities,f.x,f.y);return c?c.tilemap.id+':'+c.col+','+c.row:null};
-  const own=cellOf(candidate),a=footprint2d(candidate);
+  const own=cellOf(candidate),a=footprint2d(candidate),custom=hasCustomFootprint(candidate),A2=outline2d(candidate);
   for(const o of entities){
    if(skip.has(o.id)||!placementObstacle(o))continue;
+   // FP.07: a custom footprint (either object) is compared as a shape, not by cell.
+   if(custom||hasCustomFootprint(o)){if(convexOverlap(A2,outline2d(o),m))return o;continue}
    if(own){if(cellOf(o)===own)return o;continue}
    const b=footprint2d(o);
    if(a.x+m<b.x+b.w&&b.x+m<a.x+a.w&&a.y+m<b.y+b.h&&b.y+m<a.y+a.h)return o;
@@ -88,9 +91,25 @@ export function placementBlockedBy(entities,candidate,{mode='3d',ignore=[],margi
   if(skip.has(o.id)||!placementObstacle(o))continue;
   const B=footprint3d(o);
   if(A.y1<=B.y0+m||B.y1<=A.y0+m)continue;
+  // FP.07: a custom footprint (either object) is compared as a shape; otherwise the turned rectangles, as always.
+  if(hasCustomFootprint(candidate)||hasCustomFootprint(o)){if(convexOverlap(footprintOutline(candidate,'3d'),footprintOutline(o,'3d'),m))return o;continue}
   if(obbOverlap(A,B,m))return o;
  }
  return null;
+}
+
+/** The 2D footprint as a polygon (pixels): the custom one, else the object's rectangle. @param {SceneObject} o @returns {[number,number][]} */
+function outline2d(o){const c=footprintPolygon(o,'2d');if(c)return c;const r=footprint2d(o);return [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]]}
+/**
+ * The footprint the overlap test uses, as a polygon — the outline to draw on the ground. 3D: metres [x, z] (the
+ * custom footprint, else the turned rectangle); 2D: pixels [x, y] (the custom footprint, else the rectangle).
+ * @param {SceneObject} o @param {'2d'|'3d'|string} mode @returns {[number,number][]}
+ */
+export function footprintOutline(o,mode){
+ if(mode!=='3d')return outline2d(o);
+ const c=footprintPolygon(o,'3d');if(c)return c;
+ const F=footprint3d(o),corner=(/** @type {number} */sx,/** @type {number} */sz)=>/** @type {[number,number]} */([F.cx+sx*F.hx*F.axes[0][0]+sz*F.hz*F.axes[1][0],F.cz+sx*F.hx*F.axes[0][1]+sz*F.hz*F.axes[1][1]]);
+ return [corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1)];
 }
 
 // ---- Where the object goes -----------------------------------------------------------------------------------------

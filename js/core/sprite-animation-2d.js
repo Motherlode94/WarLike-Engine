@@ -165,7 +165,7 @@ let tintPixels2d=0,tintImageSerial2d=0;
 const tintImageKeys2d=new WeakMap();
 function tintImageKey2d(image){
  const url=image.currentSrc||image.src,previous=tintImageKeys2d.get(image);
- if(previous?.url===url)return previous.id;
+ if(previous&&previous.url===url)return previous.id;
  const id=++tintImageSerial2d;tintImageKeys2d.set(image,{url,id});return id;
 }
 /** Cache diagnostics: pixel count is an allocation bound, not a process memory reading. */

@@ -1,6 +1,6 @@
 import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,uiLayoutTree,resolveUiRect} from '../core/ui-canvas-layout.js';
 import {UI_ANCHOR_H,UI_ANCHOR_V,uiAnchorPresetOf,applyUiAnchorPreset,uiRectOffsets,setUiRectOffset} from '../core/ui-rect-edit.js';
-import {childAlignments,UI_FONT_MAX_BYTES,validateUiFontData,uiFontState} from '../core/ui-layout-components.js';
+import {childAlignments,readUiFontFile,registerUiFont,uiFontState,uiFontElement} from '../core/ui-layout-components.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {compileAttachedScript} from '../core/war-script-runtime.js';
@@ -188,28 +188,32 @@ export function renderUiComponentsInspector(root,entity){
   if(['text','button','panel','image','rawImage'].includes(kind)){
    number(body,'uiElement','fontSize','Font Size',1,300,1,15);
    const fontRow=document.createElement('div');fontRow.className='property-row';
-   const label=document.createElement('span');label.textContent='Font · WOFF2';
-   const file=document.createElement('input');file.type='file';file.accept='.woff2,font/woff2';file.disabled=state.playing;file.setAttribute('aria-label','Importer une police WOFF2');
-   const fontStatus=document.createElement('span');fontStatus.textContent=entity.uiElement.fontName||'Police système';
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer';remove.disabled=state.playing||!entity.uiElement.fontData;
-   remove.onclick=()=>{delete entity.uiElement.fontData;delete entity.uiElement.fontName;record('UI retirer police');notify()};
+   const label=document.createElement('span');label.textContent='Font Asset';
+   const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Font Asset');
+   const addOption=(value,text)=>{const opt=document.createElement('option');opt.value=value;opt.textContent=text;select.append(opt)};
+   addOption('',entity.uiElement.fontData?'Police locale historique':'Police système');
+   for(const asset of gameProject.fontAssets||[])if(asset?.id&&asset?.name)addOption(asset.id,asset.name+' · '+(asset.variant||'Regular'));
+   const current=entity.uiElement.fontAssetId||'';
+   if(current&&!Array.from(select.options).some(o=>o.value===current))addOption(current,'Police manquante : '+current);
+   select.value=current;
+   select.onchange=()=>{if(state.playing)return;if(select.value)entity.uiElement.fontAssetId=select.value;else delete entity.uiElement.fontAssetId;record('UI assigner police');notify()};
+   const file=document.createElement('input');file.type='file';file.accept='.woff2,.ttf,.otf';file.disabled=state.playing;file.setAttribute('aria-label','Importer une police');
+   const fontStatus=document.createElement('span');
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Police système';remove.disabled=state.playing||(!current&&!entity.uiElement.fontData);
+   remove.onclick=()=>{delete entity.uiElement.fontAssetId;delete entity.uiElement.fontData;delete entity.uiElement.fontName;record('UI retirer police');notify()};
    file.onchange=async()=>{
-    const chosen=file.files?.[0];if(!chosen)return;
-    const original=entity.uiElement;
+    const chosen=file.files?.[0],original=entity.uiElement,projectId=gameProject.id,registry=gameProject.fontAssets;
+    if(!chosen||state.playing)return;
     try{
-     if(chosen.size>UI_FONT_MAX_BYTES)throw Error('Police WOFF2 : maximum 512 Kio.');
-     const bytes=new Uint8Array(await chosen.arrayBuffer());
-     let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
-     const data='data:font/woff2;base64,'+btoa(binary);
-     if(!validateUiFontData(data))throw Error('Fichier WOFF2 invalide.');
-     // Validate browser decoding before changing any saved component.
-     const face=new FontFace('WarLikeFontImportCheck',bytes.buffer);await face.load();
-     if(!state.entities.includes(entity)||entity.uiElement!==original||state.playing)return;
-     original.fontData=data;original.fontName=chosen.name;record('UI importer police');notify();
+     const input=await readUiFontFile(chosen);
+     if(!state.entities.includes(entity)||entity.uiElement!==original||state.playing||gameProject.id!==projectId||gameProject.fontAssets!==registry)return;
+     const asset=registerUiFont(gameProject,input);
+     original.fontAssetId=asset.id;record('UI importer police partagée');notify();
     }catch(error){fontStatus.textContent=error instanceof Error?error.message:'Impossible de charger la police.'}
    };
-   fontRow.append(label,file,fontStatus,remove);body.append(fontRow);
-   if(entity.uiElement.fontData){const status=uiFontState(entity.uiElement);if(['failed','invalid','limit','unavailable'].includes(status.status)){const warning=document.createElement('p');warning.className='inspector-note';warning.textContent='Police non disponible : rendu système utilisé.';body.append(warning)}}
+   fontRow.append(label,select,file,fontStatus,remove);body.append(fontRow);
+   const fontState=uiFontState(uiFontElement(gameProject,entity.uiElement));
+   if(['failed','invalid','limit','unavailable'].includes(fontState.status)||(current&&!gameProject.fontAssets?.some(a=>a?.id===current))){const warning=document.createElement('p');warning.className='inspector-note';warning.textContent='Police non disponible : rendu de secours utilisé.';body.append(warning)}
    options(body,'uiElement','fontStyle','Font Style',[['','Semi-gras (historique)'],['normal','Normal'],['bold','Bold'],['italic','Italic'],['boldItalic','Bold And Italic']]);
    options(body,'uiElement','alignment','Alignment',childAlignments.map(v=>[v,v.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())]).sort((a,b)=>(a[0]==='middleCenter'?-1:0)-(b[0]==='middleCenter'?-1:0)));
    options(body,'uiElement','overflow','Overflow',[['wrap','Wrap'],['overflow','Overflow'],['truncate','Truncate']]);

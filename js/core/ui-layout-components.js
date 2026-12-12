@@ -220,17 +220,52 @@ export const UI_FONT_MAX_BYTES=512*1024;
 const fontCaches=new WeakMap();
 let fontVersion=0;
 export function uiFontVersion(){return fontVersion}
-export function validateUiFontData(value){
- if(typeof value!=='string'||value.length>Math.ceil(UI_FONT_MAX_BYTES/3)*4+32)return false;
- const prefix='data:font/woff2;base64,';
- if(!value.startsWith(prefix))return false;
+const fontPrefixes=['data:font/woff2;base64,','data:font/ttf;base64,','data:font/otf;base64,'];
+function fontBytes(value){
+ if(typeof value!=='string'||value.length>Math.ceil(UI_FONT_MAX_BYTES/3)*4+32)return null;
+ const prefix=fontPrefixes.find(p=>value.startsWith(p));if(!prefix)return null;
  const encoded=value.slice(prefix.length);
- if(!encoded||encoded.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return false;
+ if(!encoded||encoded.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return null;
  try{
-  const bytes=atob(encoded);
-  return bytes.length>=48&&bytes.length<=UI_FONT_MAX_BYTES&&bytes.slice(0,4)==='wOF2'
-   && new DataView(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer).getUint32(8)===bytes.length;
- }catch{return false}
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  if(bytes.length>UI_FONT_MAX_BYTES||bytes.length<12)return null;
+  const view=new DataView(bytes.buffer),magic=view.getUint32(0);
+  if(prefix===fontPrefixes[0]&&(magic!==0x774f4632||bytes.length<48||view.getUint32(8)!==bytes.length))return null;
+  if(prefix===fontPrefixes[1]&&magic!==0x00010000)return null;
+  if(prefix===fontPrefixes[2]&&magic!==0x4f54544f)return null;
+  return bytes;
+ }catch{return null}
+}
+export function validateUiFontData(value){return !!fontBytes(value)}
+export function fontAssetData(project,element){
+ if(!element?.fontAssetId)return element?.fontData;
+ const asset=project?.fontAssets?.find?.(a=>a?.id===element.fontAssetId);
+ return asset?.data||element.fontData;
+}
+export function uiFontElement(project,element){return element?.fontAssetId?{...element,fontData:fontAssetData(project,element)}:element}
+export function registerUiFont(project,{name,data,variant='Regular'}){
+ if(!validateUiFontData(data))throw Error('Police invalide');
+ if(typeof name!=='string'||!name.trim()||name.length>120)throw Error('Nom de police invalide');
+ if(!['Regular','Bold','Italic','Bold Italic'].includes(variant))throw Error('Variante invalide');
+ const assets=Array.isArray(project.fontAssets)?project.fontAssets:(project.fontAssets=[]);
+ const existing=assets.find(a=>a?.data===data);
+ if(existing)return existing;
+ if(assets.length>=64)throw Error('Maximum 64 polices par projet');
+ if(assets.reduce((n,a)=>n+(typeof a?.data==='string'?a.data.length:0),0)+data.length>4*1024*1024)throw Error('Budget de polices du projet dépassé (4 Mio encodés)');
+ let id;do{id='font-'+globalThis.crypto.randomUUID()}while(assets.some(a=>a?.id===id));
+ const asset={schema:'warlike.font.v1',id,name:name.trim(),variant,data};
+ assets.push(asset);return asset;
+}
+export async function readUiFontFile(file){
+ if(!file||file.size>UI_FONT_MAX_BYTES)throw Error('Police : maximum 512 Kio');
+ const ext=file.name.split('.').pop()?.toLowerCase();
+ if(!['woff2','ttf','otf'].includes(ext))throw Error('Format WOFF2, TTF ou OTF requis');
+ const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+ for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ const data='data:font/'+ext+';base64,'+btoa(binary);
+ if(!validateUiFontData(data))throw Error('Fichier de police invalide');
+ const face=new FontFace('WarLikeFontImportCheck',bytes.buffer);await face.load();
+ return {name:file.name,data};
 }
 export function uiFontState(element={},doc=globalThis.document){
  const source=element.fontData;
@@ -245,7 +280,7 @@ export function uiFontState(element={},doc=globalThis.document){
  const family='WarLikeEmbeddedUI'+(cache.size+1);
  entry={status:'loading',family:''};cache.set(source,entry);
  try{
-  const bytes=Uint8Array.from(atob(source.slice('data:font/woff2;base64,'.length)),c=>c.charCodeAt(0));
+  const bytes=fontBytes(source);
   const face=new FontFace(family,bytes.buffer);
   face.load().then(loaded=>{doc.fonts.add(loaded);entry.status='ready';entry.family=family;fontVersion++})
    .catch(()=>{entry.status='failed';fontVersion++;console.warn('WarLike: embedded UI font failed to load')});

@@ -1,4 +1,5 @@
 import {makeWindowResizable,bindPanelSplitter,dockedPanelWidths} from './resizable-window.js';
+import {upgradeGameViewToTabs} from './scene-game-dock.js';
 // WarLike Studio dockable and resizable editor windows.
 const storageKey='warlike.workspace.layout.v1';
 // UI-only upgrade, independent of saved projects and their entities.
@@ -66,6 +67,8 @@ function normalizeCellTabs(value){const out={};for(const [key,kind] of Object.en
 function normalizeCellSizes(value){const out={};for(const [slot,sizes] of Object.entries(plainObject(value)))if(SLOTS.includes(slot)&&Array.isArray(sizes)&&sizes.length<=16&&sizes.every(n=>Number.isFinite(n)&&n>0))out[slot]=sizes.map(n=>Math.min(Math.max(n,.05),20));return out}
 function normalizeSlotTabs(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const slot of SLOTS)if(knownKind(src[slot]))out[slot]=src[slot];return out}
 const defaults={leftWidth:205,rightWidth:325,float:{}};
+// Unity: Scene and Game share one tab group. A Game view left floating by an older layout goes back to its tab, once.
+upgradeGameViewToTabs(globalThis.localStorage,storageKey);
 let layout;
 try{layout={...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{layout={...defaults,float:{}}}
 layout.float=layout.float&&typeof layout.float==='object'&&!Array.isArray(layout.float)?layout.float:{};

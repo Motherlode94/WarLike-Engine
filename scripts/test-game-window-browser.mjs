@@ -240,6 +240,28 @@ try{
  await noOverlap(page,'older layout');
  checks.push('older workspace layout: opens with Scène | Jeu tabs, no overlap');
 
+ // 11. An older layout that left the Game view floating over the Scene (the first « Jeu » window) goes back to the
+ // « Scène | Jeu » tabs once, with a backup; a floating Game chosen afterwards is kept (Unity: one tab group by default).
+ const floatingLayout={leftWidth:205,rightWidth:325,float:{game:{x:640,y:130,width:560,height:360}},tabGroups:[],activeTabs:{},slots:{hierarchy:'left',inspector:'right',project:'bottom'},slotTabs:{},torn:[]};
+ const floatingPref={version:2,open:true,layout:'floating',edge:'right',split:.5};
+ await page.evaluate(([l,p])=>{localStorage.removeItem('warlike.gameView.tabs-upgrade.v3');localStorage.removeItem('warlike.gameView.before-tabs.v3');localStorage.setItem('warlike.workspace.layout.v1',JSON.stringify(l));localStorage.setItem('warlike.gameView.detached.v1',JSON.stringify(p))},[floatingLayout,floatingPref]);
+ await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
+ if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click().catch(()=>{});
+ assert.equal(await gameOpen(page),false,'floating Game view: back in the tab group');
+ assert.equal(await page.locator('#gameTab').isVisible(),true,'Jeu tab beside Scène');assert.equal(await page.locator('#sceneTab').isVisible(),true);
+ const stored=await page.evaluate(()=>({layout:JSON.parse(localStorage.getItem('warlike.workspace.layout.v1')),backup:JSON.parse(localStorage.getItem('warlike.gameView.before-tabs.v3')||'null'),flag:localStorage.getItem('warlike.gameView.tabs-upgrade.v3')}));
+ assert.equal(stored.layout.float.game,undefined);assert.equal(stored.flag,'done');assert.equal(JSON.parse(stored.backup.layout).float.game.x,640);
+ await noOverlap(page,'floating Game view upgraded');
+ await page.locator('#gameTab').click();assert.equal(await run(page,`const {playView}=await L('core/play-view.js');return playView.mode`),'game');
+ // Floating chosen afterwards stays on the next load.
+ await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-layout="floating"]').click();
+ assert.equal(await page.locator('#gameViewWindow').evaluate(e=>e.classList.contains('floating-panel')),true);
+ await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
+ if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click().catch(()=>{});
+ await until(page,`const e=document.getElementById('gameViewWindow');return e&&!e.hidden&&e.getBoundingClientRect().width>50`);
+ assert.equal(await page.locator('#gameViewWindow').evaluate(e=>e.classList.contains('floating-panel')),true,'a voluntary floating Game view is kept');
+ checks.push('older layout with the Game view floating over the Scene: back to Scène | Jeu tabs once, backup kept, later floating kept');
+
  assert.deepEqual(errors,[]);
  report.result='PASS';
 }catch(error){report.failure=String(error?.stack||error);throw error}

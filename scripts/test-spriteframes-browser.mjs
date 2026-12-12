@@ -37,5 +37,20 @@ try{browser=await chromium.launch({headless:true});const page=await browser.newP
  assert.ok(tint.neutral&&tint.cached);
  const near=(got,want)=>got.forEach((v,i)=>assert.ok(Math.abs(v-want[i])<=5,JSON.stringify({got,want})));
  near(tint.first,[200,50,0,64]);near(tint.second,[0,200,100,128]);near(tint.white,[200,100,50,64]);
+ const cache=await page.evaluate(async()=>{
+  const {drawSpriteSheet2d}=await import('/js/core/sprite-animation-2d.js');
+  const sheet=document.createElement('canvas');sheet.width=2048;sheet.height=2048;
+  const sc=sheet.getContext('2d');sc.fillStyle='#ffffff';sc.fillRect(0,0,2048,2048);
+  const image=new Image();image.src=sheet.toDataURL();await image.decode();
+  const ctx=document.querySelector('canvas').getContext('2d');
+  const proto=CanvasRenderingContext2D.prototype,original=proto.getImageData;let reads=0;
+  proto.getImageData=function(...args){reads++;return original.apply(this,args)};
+  const entities=Array.from({length:16},(_,i)=>({x:0,y:0,w:16,h:16,
+   spriteRenderer2d:{tint:'#'+(0x102030+i*0x070707).toString(16).padStart(6,'0')},
+   spriteAnimation2d:{enabled:true,frames:2,fps:1,loop:true,grid:{columns:16,rows:16,sequence:[0,1]}}}));
+  const render=()=>{for(const t of [0,1])for(const e of entities)if(!drawSpriteSheet2d(ctx,image,e,t,true))throw Error('Draw failed')};
+  try{render();const first=reads;render();return {first,second:reads-first}}finally{proto.getImageData=original}
+ });
+ assert.equal(cache.first,32);assert.equal(cache.second,0,'16 colors, two cells: no repeated readback on warm cache');
  console.log('SpriteFrames Canvas2D browser acceptance passed (including tint, alpha, cache and frame selection)');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

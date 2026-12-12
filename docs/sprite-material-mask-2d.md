@@ -16,3 +16,16 @@ Legacy `rgb-slot-weights` retains its existing three-channel behavior.
 The caller/importer must explicitly construct this new encoding; it is not
 automatically inferred from any existing mask. Store import, Inspector
 assignment and actual pilot/export remain to be verified.
+
+
+## FIX.BAKER.03 — Visible-region tint cache
+
+Sprite-sheet drawing now resolves the selected cell before recolouring and
+caches the source region with a one-pixel filtering gutter. The shared LRU
+retains its 8,388,608-pixel and 64-entry limits. The public full-image tint API
+is unchanged; oversized individual regions still fall back to the original
+source. A browser regression checks 16 distinct tints across two cells of a
+2048 × 2048 sheet, requiring no further readbacks on a second pass.
+This is a cache regression, not a measured FPS guarantee. Real masked
+helicopter animations, 1/5/6/9/16 palettes, memory, mask image eviction and
+offline export must be tested separately. The branch depends on FIX.BAKER.02.

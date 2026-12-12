@@ -121,18 +121,21 @@ try{
 
  // ---- 2D: editor camera and drag in the Scene view --------------------------------------------------------------
  await run(page,`const [{createProject},{state,notify},{gameProject}]=await Promise.all([L('core/project-hub.js'),L('core/state.js'),L('core/game-project.js')]);
-  createProject('Scène en Play 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg}];
+  createProject('Scène en Play 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg,revision:0,updatedAt:0}];
+  const {defaultSceneCamera2d}=await L('core/scene-camera-2d.js');
+  if(gameProject.behaviorPolicy!=='neutral-v1')throw Error('Expected neutral project');
   state.entities.splice(0,state.entities.length,
    {id:1,name:'Joueur',type:'object',tags:['Player'],x:2000,y:0,w:32,h:32,color:'#4060ff',warScripts:[{scriptId:'frame-counter',name:'FrameCounter.wls',enabled:true,values:{},unityAxes:true}]},
-   {id:2,name:'Caisse',type:'object',x:100,y:100,w:48,h:48,color:'#ff00ff'});
-  state.nextId=3;state.selected=[2];Object.assign(state.camera,{x:40,y:30,zoom:1});notify()`,counter);
+   {id:2,name:'Caisse',type:'object',x:100,y:100,w:48,h:48,color:'#ff00ff'},
+   {id:3,name:'Camera 2D',type:'object',x:2000,y:0,w:32,h:32,visible:false,solid2d:false,collision3d:false,camera2d:{...defaultSceneCamera2d(),mode:'follow',targetId:1,sizeMode:'legacyZoom',zoom:1}});
+  state.nextId=4;state.selected=[2];Object.assign(state.camera,{x:40,y:30,zoom:1});notify()`,counter);
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const editorCamera=await run(page,`const {state}=await L('core/state.js');return {...state.camera}`);
  await startPlay(page);
  await until(page,`const {state}=await L('core/state.js');return (state.entities.find(e=>e.id===1)?.warScripts?.[0]?.runtime?.fields?.frames||0)>3`);
  await page.waitForTimeout(400);
  const followed=await run(page,`const {state}=await L('core/state.js');return {...state.camera}`);
- assert.notDeepEqual([followed.x,followed.y],[editorCamera.x,editorCamera.y],'the game camera follows the player far away');
+ assert.notDeepEqual([followed.x,followed.y],[editorCamera.x,editorCamera.y],'the explicitly configured game camera follows its target far away');
  await page.locator('#sceneTab').click();
  const sceneCam=await run(page,`const [{state},{camera2dViews}]=await Promise.all([L('core/state.js'),L('core/play-view.js')]);return {drawn:{...state.camera},game:{...camera2dViews.game}}`);
  assert.deepEqual([sceneCam.drawn.x,sceneCam.drawn.y,sceneCam.drawn.zoom],[editorCamera.x,editorCamera.y,editorCamera.zoom],'the Scene view shows the editor camera from before Play');

@@ -75,7 +75,7 @@ export function createProject(name,type,assetPack='starter',genre='sandbox'){
  if(hub.projectId)saveProject();
  name=assertName(name);if(!['2d','3d'].includes(type))throw Error('Type de projet invalide.');
  const chosenGenre='sandbox'; // Fresh projects never install packaged games. Older authored projects are left intact.
- const id=uniqueId(),slots={};for(const mode of ['2d','3d']){slots[mode]=entry(mode==='2d'?defaults2d():defaults3d());slots[mode].game={...freshGameProject(),id,title:name,genre:'sandbox'}}
+ const id=uniqueId(),slots={};for(const mode of ['2d','3d']){slots[mode]=entry(mode==='2d'?defaults2d():defaults3d());slots[mode].game={...freshGameProject(),id,title:name,genre:'sandbox',behaviorPolicy:'neutral-v1'}}
  const data={workspaceMode:type,workspaces:slots};
  if(!restoreWorkspaces(data))throw Error('Impossible de créer le projet.');
  gameProject.id=id;gameProject.title=name;
@@ -98,7 +98,7 @@ export function chooseProjectGenre(id,genre){
  const meta=indexed().find(p=>p.id===id);if(!meta)return false;const active=hub.projectId===id,data=active?null:safeRead(PREFIX+id,null),mode=active?workspace.mode:(['2d','3d'].includes(data?.workspaceMode)?data.workspaceMode:meta.type);
  if(!genreCompatible(genre,mode))throw Error('Ce type de jeu est incompatible avec le projet '+String(mode).toUpperCase()+'.');
  if(active){const previous=gameProject.genre;gameProject.genre=genre;if(!saveProject()){gameProject.genre=previous;throw Error('Le type de jeu n’a pas pu être enregistré.')}notify();return true}
- const slot=data?.workspaces?.[mode];if(!slot)return false;slot.game={...freshGameProject(),id,title:data.name||meta.name,...slot.game,genre};data.genre=genre;durableStorage.setItem(PREFIX+id,JSON.stringify(data));meta.genre=genre;meta.type=mode;meta.updated=Date.now();saveMeta(meta);return true;
+ const slot=data?.workspaces?.[mode];if(!slot)return false;slot.game={...freshGameProject(),id,title:data.name||meta.name,behaviorPolicy:'legacy-v1',...slot.game,genre};data.genre=genre;durableStorage.setItem(PREFIX+id,JSON.stringify(data));meta.genre=genre;meta.type=mode;meta.updated=Date.now();saveMeta(meta);return true;
 }
 export function deleteProject(id){
  if(state.playing)throw Error('Arrête Play avant de supprimer.');

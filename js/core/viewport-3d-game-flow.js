@@ -20,7 +20,7 @@ import {editorPacer,editorPacing} from './frame-pacing.js';
 import {emitFx} from './fx-runtime.js';
 import {emitSequenceSignal,sequenceEntries,sequenceRuntime,updateSequences} from './logic-sequences.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
-import {gameProject} from './game-project.js';
+import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {groundHit3d,project3d} from './viewport-3d-picking.js';
 import {hasAnimationEditorPreviews} from './animation-clips.js';
@@ -85,7 +85,7 @@ export function createGameFlow3d(vp){
   rememberPlatforms3d(state.entities);
   profileScope('cloth3d',()=>stepCloth3d(state.entities,dt));
  };
- const isFps=vp.isFps=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
+ const isFps=vp.isFps=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  vp.boomDistance=null;vp.cameraFrame=1/60;let lastCameraActor=null;let lastCameraScene=null;let cameraHandoffRemaining=0;
  // The camera of the image. The Timeline shake track wobbles whichever camera draws it: a Scene Camera
  // (already shaken in transitionPose) or the default game camera, first person included.
@@ -101,7 +101,7 @@ export function createGameFlow3d(vp){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
    const actor=playableActor(state.entities);
-   if(!state.playing||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
+   if(!state.playing||!implicitPlayerBehaviors()||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
    const rig=cameraRigFor(actor);
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
    const boom=rig.collision?resolveCameraBoom(view3d.target,desired.eye,obstacles,{previousDistance:vp.boomDistance,dt:0}):{eye:desired.eye,distance:view3d.radius};
@@ -112,7 +112,7 @@ export function createGameFlow3d(vp){
   const right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
   return {eye,forward,right,up};
  }
- const playerTarget=()=>{const p=playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p)):null};
+ const playerTarget=()=>{if(!implicitPlayerBehaviors())return null;const p=playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p)):null};
 
  vp.physicsSession=null;let physicsGeneration=0;let physicsAccumulator=0;let lastFollowScene=null;
  const stopRapier=()=>{physicsGeneration++;disposeRapierScene(vp.physicsSession);vp.physicsSession=null;physicsAccumulator=0;resetCloth3d();};
@@ -156,7 +156,7 @@ export function createGameFlow3d(vp){
   }
  });
  // Free mouse look in Play around the player object (no click or pointer lock required).
- const shouldMouseLook=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
+ const shouldMouseLook=()=>implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
  const applyMouseLook=e=>{
   if(!shouldMouseLook()||e.pointerType==='touch')return;
   const rig=cameraRigFor(playableActor(state.entities));
@@ -171,7 +171,7 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
@@ -202,7 +202,7 @@ export function createGameFlow3d(vp){
    lastFollowScene=gameSession.currentSceneId;
   }
   if(!state.playing)lastFollowScene=null;
-  if(state.playing&&!scenePlayView()&&gameIsRunning()&&view3d.followPlayer){
+  if(implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&gameIsRunning()&&view3d.followPlayer){
    const actor=playableActor(state.entities),pt=playerTarget();
    if(pt){
     const sceneChanged=lastCameraScene!==null&&gameSession.currentSceneId!==lastCameraScene;

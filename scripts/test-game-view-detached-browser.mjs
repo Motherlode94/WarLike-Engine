@@ -73,7 +73,7 @@ try{
 
  // ---- 2D -----------------------------------------------------------------------------------------------------------
  await run(page,`const [{createProject},{state,notify},{gameProject}]=await Promise.all([L('core/project-hub.js'),L('core/state.js'),L('core/game-project.js')]);
-  createProject('Jeu séparé 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg}];
+  createProject('Jeu séparé 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg,revision:0,updatedAt:0}];
   state.entities.splice(0,state.entities.length,
    {id:1,name:'Joueur',type:'object',tags:['Player'],x:2000,y:0,w:32,h:32,color:'#4060ff',warScripts:[{scriptId:'frame-counter',name:'FrameCounter.wls',enabled:true,values:{},unityAxes:true}]},
    {id:2,name:'Caisse',type:'object',x:100,y:100,w:48,h:48,color:'#ff00ff'});
@@ -101,6 +101,19 @@ try{
  // Edit: the Game view already shows the scene; without a Camera2D it says it shows the editor camera.
  assert.equal(await page.locator('#gameViewWindow canvas').isVisible(),true,'Edit: the Game view draws');
  assert.match(await page.locator('#gameViewWindow .game-view-warning').innerText(),/Camera2D/,'no Camera2D warning');
+ // PURITY.01: a newly authored scene has no implicit follow camera, even in the detached view.
+ assert.equal(await run(page,`const {gameProject}=await L('core/game-project.js');return gameProject.behaviorPolicy`),'neutral-v1');
+ await startPlay(page);
+ const neutralStart=await frames(page,1);
+ assert.ok(await gameAdvances(page,1,neutralStart),'neutral project still runs its scripts');
+ assert.ok(await colourPixels(page,'#gameViewWindow canvas',CRATE)>20,'neutral Game view keeps the authored camera');
+ assert.equal(await colourPixels(page,'#gameViewWindow canvas',PLAYER),0,'Player tag alone never moves a neutral camera');
+ await stopPlay(page);
+ assert.equal(await snapshot(page),authored2d,'neutral Stop restores the authored scene');
+ checks.push('neutral 2D project: detached Game view uses the authored camera, Player tag does not trigger follow, scripts run, Stop restores scene');
+ // The original acceptance scenario exercises legacy saved projects without Camera2D.
+ // Restore a project document without the policy field, not a change to the runtime default.
+ await run(page,`const {gameProject,restoreGameProject}=await L('core/game-project.js');const old=structuredClone(gameProject);delete old.behaviorPolicy;restoreGameProject(old);if(gameProject.behaviorPolicy!=='legacy-v1')throw Error('Legacy policy not restored');if(gameProject.scripts.length!==1||gameProject.scripts[0].source!==old.scripts[0].source)throw Error('Legacy fixture script was lost on restore')`);
  await startPlay(page);
  assert.equal(await focus(page),'game','Play starts with the Game focused, as in Unity');
  await until(page,`const c=document.querySelector('#gameViewWindow canvas');return !c.hidden&&c.width>10`);

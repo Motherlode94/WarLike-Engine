@@ -1,0 +1,156 @@
+[
+ {
+  "id": "vehicles-drones-fpv-quadcopter-fpv-quadcopter",
+  "fmt": "glb",
+  "px": [
+   29,
+   11,
+   27
+  ],
+  "stretch": [
+   1,
+   1.16,
+   1
+  ]
+ },
+ {
+  "id": "weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+  "fmt": "fbx",
+  "px": [
+   9,
+   24,
+   64
+  ],
+  "stretch": [
+   1.78,
+   1,
+   1
+  ]
+ },
+ {
+  "id": "weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+  "fmt": "fbx",
+  "px": [
+   51,
+   19,
+   11
+  ],
+  "stretch": [
+   1,
+   1,
+   1.45
+  ]
+ },
+ {
+  "id": "weapons-pistols-military-service-pistol-military-service-pistol",
+  "fmt": "fbx",
+  "px": [
+   25,
+   20,
+   4
+  ],
+  "stretch": [
+   1,
+   1,
+   4
+  ]
+ },
+ {
+  "id": "weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+  "fmt": "fbx",
+  "px": [
+   60,
+   22,
+   6
+  ],
+  "stretch": [
+   1,
+   1,
+   2.67
+  ]
+ },
+ {
+  "id": "weapons-rifles-battle-rifle-762-battle-rifle-762",
+  "fmt": "fbx",
+  "px": [
+   67,
+   23,
+   8
+  ],
+  "stretch": [
+   1,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+  "fmt": "fbx",
+  "px": [
+   49,
+   23,
+   5
+  ],
+  "stretch": [
+   1,
+   1,
+   3.2
+  ]
+ },
+ {
+  "id": "weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+  "fmt": "fbx",
+  "px": [
+   48,
+   16,
+   4
+  ],
+  "stretch": [
+   1,
+   1,
+   4
+  ]
+ },
+ {
+  "id": "weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+  "fmt": "fbx",
+  "px": [
+   6,
+   24,
+   58
+  ],
+  "stretch": [
+   2.67,
+   1,
+   1
+  ]
+ },
+ {
+  "id": "weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+  "fmt": "fbx",
+  "px": [
+   4,
+   15,
+   64
+  ],
+  "stretch": [
+   4,
+   1,
+   1
+  ]
+ },
+ {
+  "id": "weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+  "fmt": "fbx",
+  "px": [
+   5,
+   22,
+   35
+  ],
+  "stretch": [
+   3.2,
+   1,
+   1
+  ]
+ }
+]

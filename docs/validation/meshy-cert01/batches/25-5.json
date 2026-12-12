@@ -1,0 +1,284 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 25,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-structures-logistics-supply-depot-supply-depot",
+      "url": "./assets/free/warlike/realistic-assets/structures/logistics/supply-depot/supply-depot.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-logistics-supply-depot-supply-depot",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9089,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-logistics-supply-depot-supply-depot",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9089,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-logistics-supply-depot-supply-depot",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9089,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8404132,
+      "sourceSha256": "f9e862b414e396f116ee027588c6a9d5a1155e018b69063c64e8da43eb442ef7",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/a10-cas-attack-plane/a10-cas-attack-plane.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14019,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14019,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14019,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3987372,
+      "sourceSha256": "4f5ca2366c400d9f4c484dda84b0f65f259577d034ed8b73b196a2dd27033ecd",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/heavy-air-superiority-fighter/heavy-air-superiority-fighter.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15233,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15233,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15233,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3999608,
+      "sourceSha256": "e55f9cb15a6e70983008b28e448405cc42471d853607e969a2cff0dcc9cad3b1",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/heavy-tactical-bomber/heavy-tactical-bomber.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14965,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14965,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14965,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3928628,
+      "sourceSha256": "4a1084dcfa23b9654ff98ce905c7f691af982679b488337138da1b8d33244f68",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/modern-fighter-jet/modern-fighter-jet.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15199,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15199,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15199,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3378788,
+      "sourceSha256": "08d076332ad77652a1c17de03fb7d4bb42291946c7360b180f5b9c01dc4c58a1",
+      "visualReview": "PENDING"
+    }
+  ]
+}

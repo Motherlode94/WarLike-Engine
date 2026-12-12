@@ -1,0 +1,2635 @@
+{
+ "engineCommit": "1acd6762d837fd234aafb536c83c12ddb661429a",
+ "harnessCommit": "81640355a3c6cac06c12e360d35607014974a790 + two-regex fix",
+ "browser": "Google Chrome for Testing 158.0.8127.107 (headless shell, SwiftShader software WebGL)",
+ "playwright": "1.62.1",
+ "node": "v22.23.5",
+ "date": "2026-12-12",
+ "models": [
+  {
+   "n": 1,
+   "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+   "url": "./assets/free/warlike/realistic-assets/characters/factions/hostile-commando/hostile-commando.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 9756200,
+   "sourceSha256": "eaf016f1f821f83429e8e58b6af8b45dae4ddfa9f16594d62a6489b416c9dbed",
+   "triangles": 8119,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8119,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8119,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8119,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 2,
+   "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+   "url": "./assets/free/warlike/realistic-assets/characters/factions/pmc-mercenary/pmc-mercenary.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7076268,
+   "sourceSha256": "5e48d533bf235a5036ecc8d57d74fe2d9392f6c2692f2768411d333e979cd02a",
+   "triangles": 3919,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3919,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3919,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3919,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 3,
+   "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+   "url": "./assets/free/warlike/realistic-assets/characters/factions/rebel-insurgent/rebel-insurgent.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11869736,
+   "sourceSha256": "4c665c28e06a64abcd858161b31a641d4935fe1994ce17c3188389784d369cb5",
+   "triangles": 9154,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9154,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9154,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9154,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 4,
+   "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+   "url": "./assets/free/warlike/realistic-assets/characters/factions/vehicle-crew/vehicle-crew.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4447764,
+   "sourceSha256": "9ec50aecc10df9ccf5c3c61e7ae114c5e7529d8a0ea5747ee18d0d3bef704b01",
+   "triangles": 15541,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15541,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15541,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15541,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 5,
+   "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/china-pla-soldier/china-pla-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11691960,
+   "sourceSha256": "faa943b578b9688302eacb7fb53f3a8b34717511dc0bdb202e4b741fee7084cf",
+   "triangles": 8518,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8518,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8518,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8518,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 6,
+   "id": "warlike-meshy-characters-nations-drc-soldier-drc-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/drc-soldier/drc-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 10843840,
+   "sourceSha256": "6bac0415f00008233eb705190d34d5b8fb960faec2fcdd5db3c2444b7872b4e3",
+   "triangles": 8181,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8181,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8181,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8181,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 7,
+   "id": "warlike-meshy-characters-nations-france-soldier-france-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/france-soldier/france-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11014640,
+   "sourceSha256": "d6b86d399c288aadcf2c1d81c85d5691d9c3730ea2d0c8f43c81ab0a57e8fe87",
+   "triangles": 8503,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8503,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8503,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8503,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 8,
+   "id": "warlike-meshy-characters-nations-germany-soldier-germany-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/germany-soldier/germany-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11771368,
+   "sourceSha256": "ba939ac4e3369cd3b1e8d8cb0798a157661581423c96bdf7f59f8038e9a45e75",
+   "triangles": 8804,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8804,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8804,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8804,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 9,
+   "id": "warlike-meshy-characters-nations-iran-soldier-iran-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/iran-soldier/iran-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11941760,
+   "sourceSha256": "e2b0fc7c742cd25c2c2581e1f582e3643edc4e6400b2e75b1cff8f5ed20881ce",
+   "triangles": 8853,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8853,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8853,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8853,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 10,
+   "id": "warlike-meshy-characters-nations-iraq-soldier-iraq-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/iraq-soldier/iraq-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 10752240,
+   "sourceSha256": "b4878cfdc1f14de9e450438ad7e0a25a2bcd473b39bb5c22648c1c2550df00bc",
+   "triangles": 9128,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9128,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9128,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9128,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 11,
+   "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/israel-soldier/israel-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 10978704,
+   "sourceSha256": "8a7cb3d4b720129b769a1dcbceb1307699df9374b5ff7fa984a05ef3e5480743",
+   "triangles": 8759,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8759,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8759,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8759,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 12,
+   "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/japan-jsdf-soldier/japan-jsdf-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11605952,
+   "sourceSha256": "20adb90de9ce6c64aa55fbd0033fbd49482041047955774b0c4f68271a3cd61c",
+   "triangles": 8428,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8428,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8428,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8428,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 13,
+   "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/russia-rifleman/russia-rifleman.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 10808992,
+   "sourceSha256": "fc26d31ee629cbc3a840b46f5bbaf578a26c6d87581bc775f9c7bc2404d0aa43",
+   "triangles": 4351,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4351,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4351,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4351,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 14,
+   "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/ukraine-soldier/ukraine-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 10508932,
+   "sourceSha256": "7618b79c1b530c311f3f8b2895a19f2017631b506f310404e0a20bee8b676de6",
+   "triangles": 9160,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9160,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9160,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9160,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 15,
+   "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/usa-army-soldier/usa-army-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11890592,
+   "sourceSha256": "50378f6552d959324607b1a1f69cde862f6f8e09c56be81a7f5b2f49d930cd64",
+   "triangles": 8698,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8698,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8698,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8698,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 16,
+   "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+   "url": "./assets/free/warlike/realistic-assets/characters/nations/usa-soldier/usa-soldier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11318080,
+   "sourceSha256": "32676508d6322e799543802046b4da9d365fd0776b81f80875b6293a8bc6b34e",
+   "triangles": 8837,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8837,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8837,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8837,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 17,
+   "id": "warlike-meshy-structures-bases-fuel-refinery-fuel-refinery",
+   "url": "./assets/free/warlike/realistic-assets/structures/bases/fuel-refinery/fuel-refinery.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8516220,
+   "sourceSha256": "0047ebe0b8c18943e2d2ae1daeff6e176e4c26d03c7bb108cb86cf87db65eee1",
+   "triangles": 10292,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 10292,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 10292,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 10292,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 18,
+   "id": "warlike-meshy-structures-bases-military-barracks-military-barracks",
+   "url": "./assets/free/warlike/realistic-assets/structures/bases/military-barracks/military-barracks.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8357204,
+   "sourceSha256": "49e07fa5a8465ae3a1146dd08eafd9aba19e4d40489f128f67029f3bfedd0941",
+   "triangles": 1182,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1182,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1182,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1182,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 19,
+   "id": "warlike-meshy-structures-bases-military-prison-facility-military-prison-facility",
+   "url": "./assets/free/warlike/realistic-assets/structures/bases/military-prison-facility/military-prison-facility.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7852932,
+   "sourceSha256": "a823c587a2b632360c9f1c7d0daef3b23662f9b48648fd4390857491f36460a2",
+   "triangles": 12328,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12328,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12328,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12328,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 20,
+   "id": "warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar",
+   "url": "./assets/free/warlike/realistic-assets/structures/bases/tactical-depot-hangar/tactical-depot-hangar.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 5645180,
+   "sourceSha256": "4812943f0d788a3d4f1b850448b1084710c94398242ca754adc41c342d0e7b1b",
+   "triangles": 936,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 936,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 936,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 936,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 21,
+   "id": "warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker",
+   "url": "./assets/free/warlike/realistic-assets/structures/bases/tactical-hq-bunker/tactical-hq-bunker.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7135140,
+   "sourceSha256": "a7aa778024343db9ca91225ac26ad010d81a848e9027d7656f0b82f4d0d65805",
+   "triangles": 1390,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1390,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1390,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1390,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 22,
+   "id": "warlike-meshy-structures-defenses-ciws-turret-ciws-turret",
+   "url": "./assets/free/warlike/realistic-assets/structures/defenses/ciws-turret/ciws-turret.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 9252300,
+   "sourceSha256": "8543b4361f2f80ae661576d7bf6a58c1ba1b28553a8b0efc54a817a1428e3f51",
+   "triangles": 5546,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5546,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5546,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5546,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 23,
+   "id": "warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade",
+   "url": "./assets/free/warlike/realistic-assets/structures/defenses/concrete-barricade/concrete-barricade.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 12527616,
+   "sourceSha256": "404a88edb5c34a8384463f77149b8287f6bb99c47f63bba03660690e7c729357",
+   "triangles": 2112,
+   "textures": 4,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 2112,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 2112,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 2112,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 24,
+   "id": "warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint",
+   "url": "./assets/free/warlike/realistic-assets/structures/defenses/roadside-checkpoint/roadside-checkpoint.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 15451376,
+   "sourceSha256": "71eb9b410c8396f53e800f6a90def7f19da0e49abffec948324d24224605049b",
+   "triangles": 6929,
+   "textures": 4,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 6929,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 6929,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 6929,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 25,
+   "id": "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station",
+   "url": "./assets/free/warlike/realistic-assets/structures/logistics/ammo-logistics-station/ammo-logistics-station.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7934396,
+   "sourceSha256": "b2b76a0c3b60814ae836e257d042f2c4fb1364eaebe1bf8d21b82eab29f80dfc",
+   "triangles": 7836,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 7836,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 7836,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 7836,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 26,
+   "id": "warlike-meshy-structures-logistics-supply-depot-supply-depot",
+   "url": "./assets/free/warlike/realistic-assets/structures/logistics/supply-depot/supply-depot.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8404132,
+   "sourceSha256": "f9e862b414e396f116ee027588c6a9d5a1155e018b69063c64e8da43eb442ef7",
+   "triangles": 9089,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9089,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9089,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9089,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 27,
+   "id": "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/a10-cas-attack-plane/a10-cas-attack-plane.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3987372,
+   "sourceSha256": "4f5ca2366c400d9f4c484dda84b0f65f259577d034ed8b73b196a2dd27033ecd",
+   "triangles": 14019,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14019,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14019,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14019,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 28,
+   "id": "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/heavy-air-superiority-fighter/heavy-air-superiority-fighter.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3999608,
+   "sourceSha256": "e55f9cb15a6e70983008b28e448405cc42471d853607e969a2cff0dcc9cad3b1",
+   "triangles": 15233,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15233,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15233,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15233,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 29,
+   "id": "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/heavy-tactical-bomber/heavy-tactical-bomber.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3928628,
+   "sourceSha256": "4a1084dcfa23b9654ff98ce905c7f691af982679b488337138da1b8d33244f68",
+   "triangles": 14965,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14965,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14965,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14965,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 30,
+   "id": "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/modern-fighter-jet/modern-fighter-jet.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3378788,
+   "sourceSha256": "08d076332ad77652a1c17de03fb7d4bb42291946c7360b180f5b9c01dc4c58a1",
+   "triangles": 15199,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15199,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15199,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15199,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 31,
+   "id": "warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/strategic-heavy-cargo-plane/strategic-heavy-cargo-plane.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7526536,
+   "sourceSha256": "0e45dba311676c5b627e7caf39cae549791fc75baf106278f0c6efe70b394e58",
+   "triangles": 4298,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4298,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4298,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4298,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 32,
+   "id": "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/su57-felon-fighter/su57-felon-fighter.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7869400,
+   "sourceSha256": "b187d3d4814fbe53ea4cadbb5704bc713ac4470ff3aa85d24c58411794ab79ba",
+   "triangles": 4145,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4145,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4145,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4145,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 33,
+   "id": "warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/tactical-transport-aircraft/tactical-transport-aircraft.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7290648,
+   "sourceSha256": "62272c34bc106d48288a10c100d416199a0e373eb667fc32c31bdfc357c939e5",
+   "triangles": 4510,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4510,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4510,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4510,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 34,
+   "id": "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mlrs-rocket-launcher/mlrs-rocket-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3881944,
+   "sourceSha256": "75f2f691cbc5dc3a09e4a1d03fb783c9c086dab92724855a0a81e5ac3b5007ba",
+   "triangles": 14151,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14151,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14151,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14151,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 35,
+   "id": "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mobile-mortar-carrier/mobile-mortar-carrier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4160080,
+   "sourceSha256": "466afb32ab8248bcde4bb1da6be1906b1b733dbf5cd66d1312e7bf8076d589ca",
+   "triangles": 13760,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13760,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13760,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13760,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 36,
+   "id": "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mobile-sam-launcher/mobile-sam-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4503508,
+   "sourceSha256": "bda331a935f29801feae0ad5d8428cabe79aeec5293259a905a86e66da9ef93f",
+   "triangles": 13862,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13862,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13862,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 13862,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 37,
+   "id": "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/self-propelled-howitzer/self-propelled-howitzer.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4031072,
+   "sourceSha256": "b6248d67791514e3cefe2a8d629928f19bdbef8340f8ecde2df73e46fb21f3a7",
+   "triangles": 14234,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14234,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14234,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14234,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 38,
+   "id": "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/drones/combat-drone-uav/combat-drone-uav.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 3414848,
+   "sourceSha256": "54f9c7845a6fec1f2c94fd035455671911b14246f5366295a619919c12322ab4",
+   "triangles": 11599,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 11599,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 11599,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 11599,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 39,
+   "id": "warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/drones/ground-recon-ugv/ground-recon-ugv.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 16690452,
+   "sourceSha256": "bf20265d5c219ef24e3c86673d06881cd7dfba942d274b6c44a7a353d942009e",
+   "triangles": 4435,
+   "textures": 4,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4435,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4435,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4435,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 40,
+   "id": "warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/drones/quadrotor-recon-drone/quadrotor-recon-drone.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 13567224,
+   "sourceSha256": "9fc7799849e83a5bf7f14963d35b6c9417e6a9249a60754ba400662e05131fb5",
+   "triangles": 4050,
+   "textures": 4,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4050,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4050,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4050,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 41,
+   "id": "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/apc-8x8-wheeled/apc-8x8-wheeled.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7654208,
+   "sourceSha256": "a0bce3a59de909f62ca76a080502bdbd380c40577dd0b3a86f457618766a94ed",
+   "triangles": 5099,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5099,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5099,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5099,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 42,
+   "id": "warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/armored-field-ambulance/armored-field-ambulance.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 13676252,
+   "sourceSha256": "84109ed36de1597a60cf8539eb3661e2529d1227d5ec04ca9963c509b4724912",
+   "triangles": 4661,
+   "textures": 4,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4661,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4661,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 4,
+     "triangles": 4661,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 43,
+   "id": "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/centauro-tank-destroyer/centauro-tank-destroyer.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7109856,
+   "sourceSha256": "4c06efb8239334dad0dc0f698420c841f8168ba48f9b546efc511ec1d9596753",
+   "triangles": 14976,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14976,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14976,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14976,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 44,
+   "id": "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/fuel-tanker-truck/fuel-tanker-truck.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8088300,
+   "sourceSha256": "c6302b39f6722e10988f3653c78e4fe482f289cae49ca2fd22f96463a3bafbdd",
+   "triangles": 15966,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15966,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15966,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15966,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 45,
+   "id": "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/light-recon-4x4/light-recon-4x4.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8258352,
+   "sourceSha256": "a5649cd134cb6cbad57fd7299d0803d8c0fbbe2442dd8dd5b6c6259ceb9568d7",
+   "triangles": 32491,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 32491,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 32491,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 32491,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 46,
+   "id": "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/light-tactical-4x4/light-tactical-4x4.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4329596,
+   "sourceSha256": "a2c0c139301d31ed463ba2303a234962063afa710c6bc99e9043fba9786c71ce",
+   "triangles": 14430,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14430,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14430,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14430,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 47,
+   "id": "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/m2-bradley-ifv/m2-bradley-ifv.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7174296,
+   "sourceSha256": "025a819bdbbd254418f5fcc921ae3790aa7098e0ae1b91c5b7ebc5fed92d58ef",
+   "triangles": 14962,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14962,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14962,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 14962,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 48,
+   "id": "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/main-battle-tank/main-battle-tank.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4155512,
+   "sourceSha256": "88d61af79fa63455a9f0992ba3fc7fba0c5f9f830e1b41343107ae7273b28a87",
+   "triangles": 14307,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14307,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14307,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14307,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 49,
+   "id": "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/modern-ifv/modern-ifv.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4128380,
+   "sourceSha256": "d695185ebfccd3adeec4fa7f6819ebdb9a13713731667efc339b8b7620e62a4a",
+   "triangles": 14123,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14123,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14123,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14123,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 50,
+   "id": "warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/recovery-repair-vehicle/recovery-repair-vehicle.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 9155072,
+   "sourceSha256": "e618e86b36886c2d8dcec33b2ec7825700356b2255debb5498faaccd803970ea",
+   "triangles": 15817,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15817,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15817,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 15817,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 51,
+   "id": "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/ground/supply-cargo-truck/supply-cargo-truck.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4268340,
+   "sourceSha256": "b4d8859cee3e2eb89ba52618c00724d599146762704d883f572cd364c21636e8",
+   "triangles": 14952,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14952,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14952,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14952,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 52,
+   "id": "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/helicopters/attack-helicopter/attack-helicopter.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4168368,
+   "sourceSha256": "5dc6012442067aa9a4aeca13a4d21dc43fed6b414b316d989845e3135e865b41",
+   "triangles": 16178,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 16178,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 16178,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 16178,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 53,
+   "id": "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/helicopters/transport-helicopter/transport-helicopter.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 4212980,
+   "sourceSha256": "22126daf90007ae4096ae0c1b85511d0dac9d106579e8fab72b6bf8ca0eb9a25",
+   "triangles": 14690,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14690,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14690,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 14690,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 54,
+   "id": "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/mecha/bipedal-combat-mecha/bipedal-combat-mecha.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 5010136,
+   "sourceSha256": "afd0b1b74bfd963f9fe43a558f8a86a7537b6236cee57727df91abbf30f991ad",
+   "triangles": 15049,
+   "textures": 1,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15049,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15049,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 1,
+     "triangles": 15049,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 55,
+   "id": "warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/naval/aircraft-carrier/aircraft-carrier.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8979500,
+   "sourceSha256": "2c9e5a0b5d0d14cfff43ce22014e859b8947169dc2b3fc54093dca1e0f88d210",
+   "triangles": 3659,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3659,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3659,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3659,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 56,
+   "id": "warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer",
+   "url": "./assets/free/warlike/realistic-assets/vehicles/naval/guided-missile-destroyer/guided-missile-destroyer.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7910332,
+   "sourceSha256": "acb1c0bc6102471c292fdcc9d4ad75f1e6aee431a55096cad1763c24deae0be2",
+   "triangles": 3187,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3187,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3187,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 3187,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 57,
+   "id": "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher",
+   "url": "./assets/free/warlike/realistic-assets/weapons/launchers/at4-rocket-launcher/at4-rocket-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8081052,
+   "sourceSha256": "b4ab64a114956abe0247ad9a08a3692edcf90dba635aca6cb0c44e33c88a3930",
+   "triangles": 13043,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13043,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13043,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13043,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 58,
+   "id": "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher",
+   "url": "./assets/free/warlike/realistic-assets/weapons/launchers/atgm-reinforced-tripod-launcher/atgm-reinforced-tripod-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8066296,
+   "sourceSha256": "694111aa846a75008a162ec9b3ade2e1456d056d2c0f412e102b0dca463eb1b6",
+   "triangles": 5462,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5462,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5462,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5462,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 59,
+   "id": "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher",
+   "url": "./assets/free/warlike/realistic-assets/weapons/launchers/javelin-missile-launcher/javelin-missile-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 6895328,
+   "sourceSha256": "6758b09e9dec6e6b6c888ee11984170f1bb96c0a3652dcc3c042d7d50f4a6f5a",
+   "triangles": 2324,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 2324,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 2324,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 2324,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 60,
+   "id": "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher",
+   "url": "./assets/free/warlike/realistic-assets/weapons/launchers/manpads-missile-launcher/manpads-missile-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 5815176,
+   "sourceSha256": "21f085d1eaf731e27163a1b85569cb5b6bffc725b555256ffa7d987e8605cf0a",
+   "triangles": 5288,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5288,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5288,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5288,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 61,
+   "id": "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+   "url": "./assets/free/warlike/realistic-assets/weapons/launchers/rotary-grenade-launcher/rotary-grenade-launcher.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 6563272,
+   "sourceSha256": "5485286d6c99838bcfdff47337cfb9b7bff78a7c4f86740cf52a8998cc7d08ca",
+   "triangles": 4648,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4648,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4648,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4648,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 62,
+   "id": "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun",
+   "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/drum-squad-machine-gun/drum-squad-machine-gun.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 9764148,
+   "sourceSha256": "f99234957b69b49d3f2a720003b37006b11733970483f36dddeac8a3c37d99dc",
+   "triangles": 13674,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13674,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13674,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13674,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 63,
+   "id": "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg",
+   "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/heavy-50cal-tripod-mg/heavy-50cal-tripod-mg.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 9821576,
+   "sourceSha256": "b07f3f18a89461455c523d5893604bf138c9298973f9e1cd33d08016d4ab71a6",
+   "triangles": 9161,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9161,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9161,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9161,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 64,
+   "id": "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun",
+   "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/heavy-support-machine-gun/heavy-support-machine-gun.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8770980,
+   "sourceSha256": "cbb669c9e32074d06236e5840b92211eab897dff3f87409ecf3acadf18394eb2",
+   "triangles": 5270,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5270,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5270,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5270,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 65,
+   "id": "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm",
+   "url": "./assets/free/warlike/realistic-assets/weapons/mortars/infantry-mortar-81mm/infantry-mortar-81mm.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11405248,
+   "sourceSha256": "588283c49e44eabe8bdd83bea0b540ed1dc96c2051ec488dc0103728f095a01a",
+   "triangles": 5146,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5146,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5146,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 5146,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 66,
+   "id": "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol",
+   "url": "./assets/free/warlike/realistic-assets/weapons/pistols/military-service-pistol/military-service-pistol.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7959820,
+   "sourceSha256": "c1fc2d98066d034e0d71122161112f2896181d196b6311ed8c1eb29a50514a34",
+   "triangles": 13520,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13520,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13520,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13520,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 67,
+   "id": "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+   "url": "./assets/free/warlike/realistic-assets/weapons/rifles/ak12-tactical-rifle/ak12-tactical-rifle.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 6982916,
+   "sourceSha256": "6ebd84caaf9d1235bdc5a83147029fd06d2355bde53b68815b583a060f56e529",
+   "triangles": 9102,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9102,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9102,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 9102,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 68,
+   "id": "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762",
+   "url": "./assets/free/warlike/realistic-assets/weapons/rifles/battle-rifle-762/battle-rifle-762.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 7620252,
+   "sourceSha256": "3a04442092be617742d0901a4d64a19f89620396c7fda880b7729078c8339ed8",
+   "triangles": 4638,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4638,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4638,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4638,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 69,
+   "id": "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+   "url": "./assets/free/warlike/realistic-assets/weapons/rifles/bullpup-assault-rifle/bullpup-assault-rifle.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8828368,
+   "sourceSha256": "ec362d584afbefdb051affc6d398ab3e27f4010451518b897beed45dda2354cd",
+   "triangles": 13321,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13321,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13321,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13321,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 70,
+   "id": "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+   "url": "./assets/free/warlike/realistic-assets/weapons/rifles/cqb-compact-carbine/cqb-compact-carbine.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 6064800,
+   "sourceSha256": "1b5e3c31cdd3cbfcea8ae1132755058ddd9d9c930678199015beab6cc1932c4f",
+   "triangles": 4570,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4570,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4570,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 4570,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 71,
+   "id": "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle",
+   "url": "./assets/free/warlike/realistic-assets/weapons/rifles/tactical-assault-rifle/tactical-assault-rifle.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8014712,
+   "sourceSha256": "a6758c6ad2fe328992c31d207081ea281564f7db88b4d5f8b64d05e044abe7fc",
+   "triangles": 13217,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13217,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13217,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13217,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 72,
+   "id": "warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun",
+   "url": "./assets/free/warlike/realistic-assets/weapons/shotguns/combat-tactical-shotgun/combat-tactical-shotgun.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 11355272,
+   "sourceSha256": "3f63b3c73def3212f33d9adb98bd2b342226702a7edc977a491661d9f5ba9fff",
+   "triangles": 1970,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1970,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1970,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 1970,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 73,
+   "id": "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw",
+   "url": "./assets/free/warlike/realistic-assets/weapons/smgs/compact-smg-pdw/compact-smg-pdw.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8425672,
+   "sourceSha256": "e47a16352e67ca9946a808ad9432e7720089d120bdae0f065ed51e7c1d1237d3",
+   "triangles": 13628,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13628,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13628,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 13628,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 74,
+   "id": "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal",
+   "url": "./assets/free/warlike/realistic-assets/weapons/sniper-rifles/anti-materiel-rifle-50cal/anti-materiel-rifle-50cal.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8198808,
+   "sourceSha256": "2f7dc144e5ff6cca6f3dabf59d7f6893996c6524fabab21b9e4b9a17dd61065f",
+   "triangles": 12628,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12628,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12628,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 12628,
+     "warnings": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "n": 75,
+   "id": "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle",
+   "url": "./assets/free/warlike/realistic-assets/weapons/sniper-rifles/sniper-rifle/sniper-rifle.glb",
+   "result": "PASS_AUTOMATED",
+   "visualReview": "DONE_THUMBNAIL",
+   "sourceBytes": 8757724,
+   "sourceSha256": "632719cf1f28b387ee24a9702d09d9471bdc2ecd9f16b4202e25cecbf6afca0f",
+   "triangles": 8522,
+   "textures": 3,
+   "stages": {
+    "editor": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8522,
+     "warnings": []
+    },
+    "play": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8522,
+     "warnings": []
+    },
+    "export": {
+     "status": "ready",
+     "textureStatus": "complete",
+     "texturesLoaded": 3,
+     "triangles": 8522,
+     "warnings": []
+    }
+   },
+   "errors": []
+  }
+ ]
+}

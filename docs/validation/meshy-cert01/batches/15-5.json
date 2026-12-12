@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 15,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/usa-soldier/usa-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8837,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8837,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8837,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11318080,
+      "sourceSha256": "32676508d6322e799543802046b4da9d365fd0776b81f80875b6293a8bc6b34e",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-bases-fuel-refinery-fuel-refinery",
+      "url": "./assets/free/warlike/realistic-assets/structures/bases/fuel-refinery/fuel-refinery.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-bases-fuel-refinery-fuel-refinery",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 10292,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-bases-fuel-refinery-fuel-refinery",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 10292,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-bases-fuel-refinery-fuel-refinery",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 10292,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8516220,
+      "sourceSha256": "0047ebe0b8c18943e2d2ae1daeff6e176e4c26d03c7bb108cb86cf87db65eee1",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-bases-military-barracks-military-barracks",
+      "url": "./assets/free/warlike/realistic-assets/structures/bases/military-barracks/military-barracks.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-bases-military-barracks-military-barracks",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1182,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-bases-military-barracks-military-barracks",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1182,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-bases-military-barracks-military-barracks",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 1182,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8357204,
+      "sourceSha256": "49e07fa5a8465ae3a1146dd08eafd9aba19e4d40489f128f67029f3bfedd0941",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-bases-military-prison-facility-military-prison-facility",
+      "url": "./assets/free/warlike/realistic-assets/structures/bases/military-prison-facility/military-prison-facility.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-bases-military-prison-facility-military-prison-facility",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12328,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-bases-military-prison-facility-military-prison-facility",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12328,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-bases-military-prison-facility-military-prison-facility",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 12328,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7852932,
+      "sourceSha256": "a823c587a2b632360c9f1c7d0daef3b23662f9b48648fd4390857491f36460a2",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar",
+      "url": "./assets/free/warlike/realistic-assets/structures/bases/tactical-depot-hangar/tactical-depot-hangar.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 936,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 936,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 936,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 5645180,
+      "sourceSha256": "4812943f0d788a3d4f1b850448b1084710c94398242ca754adc41c342d0e7b1b",
+      "visualReview": "PENDING"
+    }
+  ]
+}

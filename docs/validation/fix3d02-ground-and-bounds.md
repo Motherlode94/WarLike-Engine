@@ -16,4 +16,4 @@ Acceptance: positive finite extents including 4 px/64 m and flat source axes; al
 
 ## Gate
 
-No production change until owner authorization under WL-PR-006. No new PR without explicit authorization. Existing #773 owns evidence and harness corrections; do not duplicate or edit its branch. Test on current main before claiming certification. This document is a plan, not an implemented fix.
+Owner authorized this production change and PR under WL-PR-006. No new PR without explicit authorization. Existing #773 owns evidence and harness corrections; do not duplicate or edit its branch. Test on current main before claiming certification. Implementation: exact GLB bounds; shared vertical support ray for default upright catalogue insertion; preserve explicit elevation and parent drops; bone socket per-axis scale. Native authored prefabs are left unchanged by default insertion. Primitive support retains existing oriented-box approximation; unloaded GLB supports are not fabricated. Full browser, UI and hardware acceptance remain pending.

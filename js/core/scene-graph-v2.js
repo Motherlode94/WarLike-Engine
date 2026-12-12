@@ -1,4 +1,4 @@
-import {glbVisualScale3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
+import {glbVisualScale3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {multiplyMatrix4Math,invertMatrix4Math} from './math-kernel.js';
 // WarLike Core V2 — independent, versioned scene graph. No browser dependency.
@@ -410,9 +410,9 @@ export function boneSocketPoint3d(parent,boneWorld,geometry,renderBox,quaternion
  if(!Array.isArray(boneWorld)||boneWorld.length!==16||!boneWorld.every(finite))throw Error('Pose osseuse invalide');
  const scale=geometry?.normalizationScale,center=geometry?.normalizationCenter,size=geometry?.normalizedSize;
  if(!Number.isFinite(scale)||scale<=0||!Array.isArray(center)||center.length!==3||!Array.isArray(size))throw Error('Normalisation GLB indisponible');
- const factor=glbUniformScale3d(renderBox,size);
- if(!Number.isFinite(factor)||factor<=0)throw Error('Échelle de rendu GLB invalide');
- const point=[0,1,2].map(i=>((boneWorld[12+i]-center[i])/scale)*factor+([0,1,2].reduce((total,axis)=>total+boneWorld[axis*4+i]*(Number(offset[axis])||0),0))*factor/scale);
+ const factors=glbVisualScale3d(renderBox,size);
+ if(!factors.every(v=>Number.isFinite(v)&&v>0))throw Error('Échelle de rendu GLB invalide');
+ const point=[0,1,2].map(i=>((boneWorld[12+i]-center[i])/scale)*factors[i]+([0,1,2].reduce((total,axis)=>total+boneWorld[axis*4+i]*(Number(offset[axis])||0),0))*factors[i]/scale);
  const q=quaternion,mag=Math.hypot(q.x,q.y,q.z,q.w);
  if(mag<1e-9)throw Error('Rotation parent invalide');
  const [x,y,z,w]=[q.x/mag,q.y/mag,q.z/mag,q.w/mag];

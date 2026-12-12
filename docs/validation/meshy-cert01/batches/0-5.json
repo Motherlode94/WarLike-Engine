@@ -1,0 +1,311 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 0,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+      "url": "./assets/free/warlike/realistic-assets/characters/factions/hostile-commando/hostile-commando.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8119,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8119,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8119,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 9756200,
+      "sourceSha256": "eaf016f1f821f83429e8e58b6af8b45dae4ddfa9f16594d62a6489b416c9dbed",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+      "url": "./assets/free/warlike/realistic-assets/characters/factions/pmc-mercenary/pmc-mercenary.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3919,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3919,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3919,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7076268,
+      "sourceSha256": "5e48d533bf235a5036ecc8d57d74fe2d9392f6c2692f2768411d333e979cd02a",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+      "url": "./assets/free/warlike/realistic-assets/characters/factions/rebel-insurgent/rebel-insurgent.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9154,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9154,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9154,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11869736,
+      "sourceSha256": "4c665c28e06a64abcd858161b31a641d4935fe1994ce17c3188389784d369cb5",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+      "url": "./assets/free/warlike/realistic-assets/characters/factions/vehicle-crew/vehicle-crew.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15541,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15541,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15541,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4447764,
+      "sourceSha256": "9ec50aecc10df9ccf5c3c61e7ae114c5e7529d8a0ea5747ee18d0d3bef704b01",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/china-pla-soldier/china-pla-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8518,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8518,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8518,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11691960,
+      "sourceSha256": "faa943b578b9688302eacb7fb53f3a8b34717511dc0bdb202e4b741fee7084cf",
+      "visualReview": "PENDING"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 30,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/strategic-heavy-cargo-plane/strategic-heavy-cargo-plane.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4298,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4298,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4298,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7526536,
+      "sourceSha256": "0e45dba311676c5b627e7caf39cae549791fc75baf106278f0c6efe70b394e58",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/su57-felon-fighter/su57-felon-fighter.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4145,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4145,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4145,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7869400,
+      "sourceSha256": "b187d3d4814fbe53ea4cadbb5704bc713ac4470ff3aa85d24c58411794ab79ba",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/aircraft/tactical-transport-aircraft/tactical-transport-aircraft.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4510,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4510,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4510,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7290648,
+      "sourceSha256": "62272c34bc106d48288a10c100d416199a0e373eb667fc32c31bdfc357c939e5",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mlrs-rocket-launcher/mlrs-rocket-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14151,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14151,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14151,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3881944,
+      "sourceSha256": "75f2f691cbc5dc3a09e4a1d03fb783c9c086dab92724855a0a81e5ac3b5007ba",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mobile-mortar-carrier/mobile-mortar-carrier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13760,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13760,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13760,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4160080,
+      "sourceSha256": "466afb32ab8248bcde4bb1da6be1906b1b733dbf5cd66d1312e7bf8076d589ca",
+      "visualReview": "PENDING"
+    }
+  ]
+}

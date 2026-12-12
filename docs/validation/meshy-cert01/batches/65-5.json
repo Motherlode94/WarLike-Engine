@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 65,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol",
+      "url": "./assets/free/warlike/realistic-assets/weapons/pistols/military-service-pistol/military-service-pistol.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13520,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13520,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13520,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7959820,
+      "sourceSha256": "c1fc2d98066d034e0d71122161112f2896181d196b6311ed8c1eb29a50514a34",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+      "url": "./assets/free/warlike/realistic-assets/weapons/rifles/ak12-tactical-rifle/ak12-tactical-rifle.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9102,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9102,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9102,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 6982916,
+      "sourceSha256": "6ebd84caaf9d1235bdc5a83147029fd06d2355bde53b68815b583a060f56e529",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762",
+      "url": "./assets/free/warlike/realistic-assets/weapons/rifles/battle-rifle-762/battle-rifle-762.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4638,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4638,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4638,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7620252,
+      "sourceSha256": "3a04442092be617742d0901a4d64a19f89620396c7fda880b7729078c8339ed8",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+      "url": "./assets/free/warlike/realistic-assets/weapons/rifles/bullpup-assault-rifle/bullpup-assault-rifle.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13321,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13321,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13321,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8828368,
+      "sourceSha256": "ec362d584afbefdb051affc6d398ab3e27f4010451518b897beed45dda2354cd",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+      "url": "./assets/free/warlike/realistic-assets/weapons/rifles/cqb-compact-carbine/cqb-compact-carbine.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4570,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4570,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4570,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 6064800,
+      "sourceSha256": "1b5e3c31cdd3cbfcea8ae1132755058ddd9d9c930678199015beab6cc1932c4f",
+      "visualReview": "PENDING"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
 import {warScriptRuntime} from './war-script-runtime.js';
 import {gameTime,advanceGameTime,resetGameTime} from './game-time.js';
-import {pointerState,endPointerFrame,resetPointerState} from './pointer-state.js';
+import {pointerState,endPointerFrame,resetPointerState,resetGameCursor} from './pointer-state.js';
 import {physicsContactEvents2d} from './physics-contact-events-2d.js';
 import {physicsContactEvents3d} from './physics-contact-events-3d.js';
 import {activeRapierScene3d} from './rapier-physics-3d.js';
@@ -52,6 +52,7 @@ const sameWebScene=entities=>webScene!==null&&entities.filter(entity=>entity.web
 const announce=()=>globalThis.document?.dispatchEvent(new Event('warlike:runtime'));
 export function startRuntimeSession(){
  stopRuntimeSession();Object.assign(runtimeSession,{backend:gameProject.runtimeBackend||'web',phase:'ready',error:'',frame:0});
+ resetGameCursor(gameProject.cursor);
  initializeWebComponents(state.entities,sequenceRuntime.globals);announce();
 }
 export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();clearAllMarkers();clearDestinationPreviews();clearPlacementPreviews();
@@ -63,7 +64,7 @@ export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
+  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');

@@ -29,3 +29,7 @@ source. A browser regression checks 16 distinct tints across two cells of a
 This is a cache regression, not a measured FPS guarantee. Real masked
 helicopter animations, 1/5/6/9/16 palettes, memory, mask image eviction and
 offline export must be tested separately. The branch depends on FIX.BAKER.02.
+
+## FIX.BAKER.07 — Animated palette working set
+
+Replace linear region lookup with an identity-indexed Map LRU. The regional cache is bounded by 512 entries and 32 Mi pixels (128 MiB nominal RGBA canvas storage, not total browser memory); a single allocation remains limited to 8 Mi pixels. Eviction still occurs above either bound. Already validated mask URLs skip repeated base64 validation on cache hits. Pixel recolouring and alpha equations are unchanged. Browser regression uses actual material masks and 16 palettes × 16 frames of 256 × 256 cells; the second complete cycle must perform zero readbacks. This tests cache reuse, not FPS, cold-start stalls, total memory or actual pilot fit. The rebuilt exported player and independent pilot measurements are mandatory before certification. No generated bundle committed.

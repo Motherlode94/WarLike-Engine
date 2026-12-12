@@ -157,9 +157,20 @@ export function tintSpritePixels2d(pixels,tint){
 }
 // Shared bounded LRU by image identity, URL and tint. The neutral path never allocates.
 // Cache is not serialized and does not modify the source image, including shared sprite sheets.
-const tintedImages2d=[];
-const tintPixelLimit2d=8*1024*1024;
-let tintPixels2d=0;
+const tintedImages2d=new Map();
+const tintPixelLimit2d=32*1024*1024; // 128 MiB nominal RGBA canvas storage, excluding browser overhead
+const tintEntryLimit2d=512;
+const tintSingleRegionLimit2d=8*1024*1024; // retain the previous single allocation bound
+let tintPixels2d=0,tintImageSerial2d=0;
+const tintImageKeys2d=new WeakMap();
+function tintImageKey2d(image){
+ const url=image.currentSrc||image.src,previous=tintImageKeys2d.get(image);
+ if(previous&&previous.url===url)return previous.id;
+ const id=++tintImageSerial2d;tintImageKeys2d.set(image,{url,id});return id;
+}
+/** Cache diagnostics: pixel count is an allocation bound, not a process memory reading. */
+export function spriteTintCacheStats2d(){return {entries:tintedImages2d.size,pixels:tintPixels2d,entryLimit:tintEntryLimit2d,pixelLimit:tintPixelLimit2d}}
+
 /** @param {HTMLImageElement} image @param {unknown} tint @param {any} [material] @returns {CanvasImageSource} */
 export function tintedSpriteImage2d(image,tint,material){return tintedSpriteRegion2d(image,tint,material,null).source}
 
@@ -183,10 +194,11 @@ function tintedSpriteRegion2d(image,tint,material,region){
  const ready=!!mask?.complete&&mask.naturalWidth===image?.naturalWidth&&mask.naturalHeight===image?.naturalHeight;
  const signature=ready?JSON.stringify([config,config.slots.map(s=>material.colors?.[s.id]||null)]):'';
  if(c==='#ffffff'&&!ready||!image?.complete||!image.naturalWidth||!image.naturalHeight||typeof document==='undefined')return original;
- const url=image.currentSrc||image.src,{x,y,w,h}=region||{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight},size=w*h;
- if(size>tintPixelLimit2d)return original;
- const i=tintedImages2d.findIndex(x=>x.image===image&&x.url===url&&x.tint===c&&x.mask===(ready?mask:null)&&x.signature===signature&&x.rx===(region?.x??0)&&x.ry===(region?.y??0)&&x.w===w&&x.h===h);
- if(i>=0){const item=tintedImages2d.splice(i,1)[0];tintedImages2d.push(item);return item.canvas?{source:item.canvas,x,y}:original}
+ const {x,y,w,h}=region||{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight},size=w*h;
+ if(size>tintSingleRegionLimit2d)return original;
+ const key=JSON.stringify([tintImageKey2d(image),ready?tintImageKey2d(mask):0,c,x,y,w,h,signature]);
+ const cached=tintedImages2d.get(key);
+ if(cached){tintedImages2d.delete(key);tintedImages2d.set(key,cached);return cached.canvas?{source:cached.canvas,x,y}:original}
  let canvas=null;
  try{
   const target=document.createElement('canvas');target.width=w;target.height=h;
@@ -194,8 +206,10 @@ function tintedSpriteRegion2d(image,tint,material,region){
   ctx.drawImage(image,x,y,w,h,0,0,w,h);const data=ctx.getImageData(0,0,w,h);if(ready){ctx.clearRect(0,0,w,h);ctx.drawImage(mask,x,y,w,h,0,0,w,h);const weights=ctx.getImageData(0,0,w,h);recolorSpritePixels2d(data.data,weights.data,material)}tintSpritePixels2d(data.data,c);ctx.putImageData(data,0,0);canvas=target;
  }catch(error){console.warn('[WarLike Sprite Tint] source non lisible, rendu original conservé',error)}
  const pixels=canvas?size:0;
- while(tintedImages2d.length&&(tintedImages2d.length>=64||tintPixels2d+pixels>tintPixelLimit2d)){tintPixels2d-=tintedImages2d.shift().pixels}
- tintedImages2d.push({image,url,tint:c,mask:ready?mask:null,signature,rx:x,ry:y,w,h,canvas,pixels});tintPixels2d+=pixels;return canvas?{source:canvas,x,y}:original;
+ while(tintedImages2d.size&&(tintedImages2d.size>=tintEntryLimit2d||tintPixels2d+pixels>tintPixelLimit2d)){
+  const oldest=tintedImages2d.keys().next().value;tintPixels2d-=tintedImages2d.get(oldest).pixels;tintedImages2d.delete(oldest);
+ }
+ tintedImages2d.set(key,{canvas,pixels});tintPixels2d+=pixels;return canvas?{source:canvas,x,y}:original;
 }
 
 
@@ -250,8 +264,10 @@ const maskImages2d=new Map();
 /** @param {any} material */
 function materialImage2d(material){
  const src=material?.dataUrl;
- if(typeof src!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>6*1024*1024||typeof Image==='undefined')return null;
+ if(typeof src!=='string'||src.length>6*1024*1024||typeof Image==='undefined')return null;
+ // Only previously validated URLs can hit this cache; avoid scanning large base64 on every draw.
  if(maskImages2d.has(src)){const img=maskImages2d.get(src);maskImages2d.delete(src);maskImages2d.set(src,img);return img}
+ if(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src))return null;
  const img=new Image();img.src=src;maskImages2d.set(src,img);
  if(maskImages2d.size>12)maskImages2d.delete(maskImages2d.keys().next().value);
  return img;

@@ -52,5 +52,35 @@ try{browser=await chromium.launch({headless:true});const page=await browser.newP
   try{render();const first=reads;render();return {first,second:reads-first}}finally{proto.getImageData=original}
  });
  assert.equal(cache.first,32);assert.equal(cache.second,0,'16 colors, two cells: no repeated readback on warm cache');
+ const animated=await page.evaluate(async()=>{
+  const {drawSpriteSheet2d,spriteTintCacheStats2d}=await import('/js/core/sprite-animation-2d.js');
+  const sheet=document.createElement('canvas'),mask=document.createElement('canvas');
+  sheet.width=mask.width=1024;sheet.height=mask.height=1024;
+  const sc=sheet.getContext('2d'),mc=mask.getContext('2d');
+  for(let i=0;i<16;i++){
+   const x=(i%4)*256,y=Math.floor(i/4)*256;
+   sc.fillStyle='#808080';sc.fillRect(x,y,256,256);
+   mc.fillStyle='#ff0000';mc.fillRect(x,y,128,256);mc.fillStyle='#ffffff';mc.fillRect(x+128,y,128,256);
+  }
+  const image=new Image();image.src=sheet.toDataURL();await image.decode();
+  const dataUrl=mask.toDataURL(),ctx=document.querySelector('canvas').getContext('2d');
+  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;
+  const colors=Array.from({length:16},(_,i)=>'#'+(0x102030+i*0x070707).toString(16).padStart(6,'0'));
+  const entities=colors.map(color=>({x:0,y:0,w:16,h:16,
+   spriteRenderer2d:{materialMask:{encoding:'rgb-white-slot-weights',slots:[{channel:'r',id:'Paint1',default:'#808080'},{channel:'white',id:'Insignia',default:'#808080'}],colors:{Paint1:color,Insignia:'#ffff00'},dataUrl}},
+   spriteAnimation2d:{enabled:true,frames:16,fps:1,loop:true,grid:{columns:4,rows:4,sequence:Array.from({length:16},(_,i)=>i)}}}));
+  // Trigger mask image load, then wait for actual recolouring, not a fixed sleep.
+  let loaded=false;
+  for(let i=0;i<100;i++){drawSpriteSheet2d(ctx,image,entities[0],0,true);const p=ctx.getImageData(12,8,1,1).data;if(p[0]===255&&p[1]===255&&p[2]===0){loaded=true;break}await new Promise(r=>setTimeout(r,20))}
+  if(!loaded)throw Error('Material mask not ready');
+  const proto=CanvasRenderingContext2D.prototype,original=proto.getImageData;let reads=0;
+  proto.getImageData=function(...args){reads++;return original.apply(this,args)};
+  const render=()=>{for(let frame=0;frame<16;frame++)for(const e of entities)if(!drawSpriteSheet2d(ctx,image,e,frame,true))throw Error('Draw failed')};
+  try{render();const cold=reads;render();return {cold,warm:reads-cold,stats:spriteTintCacheStats2d()}}finally{proto.getImageData=original}
+ });
+ assert.ok(animated.cold>=500,'real mask + colour readbacks for first animation cycle');
+ assert.equal(animated.warm,0,'16 animated material palettes × 16 frames: no repeated readbacks after warmup');
+ assert.ok(animated.stats.entries>=256&&animated.stats.entries<=animated.stats.entryLimit);
+ assert.ok(animated.stats.pixels<=animated.stats.pixelLimit);
  console.log('SpriteFrames Canvas2D browser acceptance passed (including tint, alpha, cache and frame selection)');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

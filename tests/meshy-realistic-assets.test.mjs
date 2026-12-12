@@ -47,7 +47,33 @@ test('Meshy placement preserves source proportions for every model',()=>{
   assert.equal(a.normalizedSize.length,3,a.id);
   for(let i=0;i<3;i++)assert.ok(Math.abs(a.normalizedSize[i]-ratio[i])<1e-8,a.id+' axis '+i);
   const {w,h,d}=dimensions3d(a);
-  const size=a.category==='Characters'?135:a.category==='Vehicles'?190:a.category==='Buildings'?210:90;
-  assert.deepEqual([w,h,d],ratio.map(v=>Math.max(8,Math.round(v*size))),a.id);
+  assert.equal(a.placeSize.length,3,a.id);
+  const scale=a.placeSize[ratio.indexOf(1)];
+  assert.ok(Number.isFinite(scale)&&scale>0,a.id);
+  for(let i=0;i<3;i++) {
+   assert.ok(a.placeSize[i]>=4,a.id+' minimum placement size');
+   assert.ok(Math.abs(a.placeSize[i]-ratio[i]*scale)<1e-6,a.id+' calibrated axis '+i);
+   assert.ok(Math.abs([w,h,d][i]-ratio[i]*scale)<=0.500001,a.id+' rounding axis '+i);
+  }
+  assert.deepEqual([w,h,d],a.placeSize.map(Math.round),a.id);
+ }
+});
+
+test('Meshy nominal placement anchors use 64 px per metre',()=>{
+ const maxMetres={
+  'command-tower':12,'communications-hq':12,'field-camp-tents':12,
+  'fuel-depot-outpost':14,'helipad-outpost':20,'radar-station':12,
+  'vehicle-hangar':18,'walled-compound':24,'autocannon-emplacement':4,
+  'turret-emplacement':4,'fixed-wing-recon-uav':3,'fpv-quadcopter':0.45,
+  'atgm-tripod-launcher':1.3
+ };
+ for(const a of models){
+  const family=a.url.split('/').at(-2);
+  if(a.category==='Characters'){
+   assert.ok(Math.abs(a.placeSize[1]-1.8*64)<1e-6,a.id);
+  }else{
+   assert.ok(Object.hasOwn(maxMetres,family),a.id);
+   assert.ok(Math.abs(Math.max(...a.placeSize)-maxMetres[family]*64)<1e-6,a.id);
+  }
  }
 });

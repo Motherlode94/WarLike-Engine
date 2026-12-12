@@ -40,13 +40,16 @@ export function resizedWindowRect(rect,edge,dx,dy,{width,height,minWidth=260,min
 }
 // A separate frame keeps the handles on the window border when its content
 // scrolls. Coordinates account for the editor's 75–140% CSS zoom.
-export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeight=210,onResize=()=>{},onEnd=()=>{},storageKey,moveHandle,controls=true}={}){
- if(panel.dataset.edgeResizable)return;
- panel.dataset.edgeResizable='true';
+export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeight=210,onResize=()=>{},onEnd=()=>{},storageKey,moveHandle,controls=true,owner=''}={}){
+ // One window manager (UI.DOCK.05): once the workspace docking owns a window (data-dock-window), the window's own
+ // binding stays inactive and the docking binds its own (owner 'docking').
+ if(panel.dataset.edgeResizable&&!(owner==='docking'&&panel.dataset.edgeResizable!=='docking'))return /** @type {any} */(panel).__warlikeResizer;
+ panel.dataset.edgeResizable=owner==='docking'?'docking':'true';
+ const active=()=>enabled()&&(owner==='docking'||!panel.dataset.dockWindow);
  const frame=document.createElement('div');frame.className='window-resize-frame';frame.dataset.resizeWindow=panel.id||panel.className;frame.hidden=true;document.body.append(frame);
  let drag=null,wasEnabled=false,saved=null,scheduled=false,restoreRect=null,maximized=false;
  try{saved=storageKey&&JSON.parse(localStorage.getItem(storageKey)||'null')}catch{}
- const visible=()=>enabled()&&!panel.hidden&&panel.isConnected&&panel.getClientRects().length>0&&!document.body.classList.contains('hub-open');
+ const visible=()=>active()&&!panel.hidden&&panel.isConnected&&panel.getClientRects().length>0&&!document.body.classList.contains('hub-open');
  const scale=()=>panel.getBoundingClientRect().width/(panel.offsetWidth||1)||parseFloat(getComputedStyle(document.body).zoom)||1;
  const apply=rect=>{
   const factor=scale();
@@ -73,7 +76,7 @@ export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeig
  function sync(){
   const active=visible();frame.hidden=!active;
   if(sizeButton)sizeButton.hidden=!active;
-  if(!active){wasEnabled=false;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized');if(enabled())apply(restoreRect);if(sizeButton){sizeButton.textContent='⛶';sizeButton.setAttribute('aria-label','Agrandir la fenêtre');sizeButton.setAttribute('aria-pressed','false')}}return}
+  if(!active){wasEnabled=false;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized');if(active())apply(restoreRect);if(sizeButton){sizeButton.textContent='⛶';sizeButton.setAttribute('aria-label','Agrandir la fenêtre');sizeButton.setAttribute('aria-pressed','false')}}return}
   if(maximized){frame.hidden=true;const r=panel.getBoundingClientRect(),m=maximum();if(Object.keys(m).some(k=>Math.abs(r[k]-m[k])>.5))apply(m);return}
   if(!wasEnabled&&saved&&['x','y','width','height'].every(k=>Number.isFinite(saved[k]))){wasEnabled=true;apply({x:clamp(saved.x*innerWidth,0,Math.max(0,innerWidth-Math.min(minWidth,innerWidth))),y:clamp(saved.y*innerHeight,0,Math.max(0,innerHeight-Math.min(minHeight,innerHeight))),width:clamp(saved.width*innerWidth,Math.min(minWidth,innerWidth),innerWidth),height:clamp(saved.height*innerHeight,Math.min(minHeight,innerHeight),innerHeight)});return}
   wasEnabled=true;const rect=panel.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
@@ -106,5 +109,5 @@ export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeig
  window.addEventListener('keydown',e=>{if(maximized&&e.key==='Escape'&&(panel.contains(document.activeElement)||frame.contains(document.activeElement))){e.preventDefault();e.stopImmediatePropagation();toggleMaximize()}},true);
  new ResizeObserver(schedule).observe(panel);new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['class','style','hidden']});
  document.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);document.addEventListener('warlike:workspace',schedule);document.addEventListener('warlike:project',schedule);sync();
- return {refresh:schedule,toggleMaximize,reset(){saved=null;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized')}if(storageKey)try{localStorage.removeItem(storageKey)}catch{}wasEnabled=false;schedule()}};
+ return /** @type {any} */(panel).__warlikeResizer={refresh:schedule,toggleMaximize,reset(){saved=null;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized')}if(storageKey)try{localStorage.removeItem(storageKey)}catch{}wasEnabled=false;schedule()}};
 }

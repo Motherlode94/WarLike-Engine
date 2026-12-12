@@ -1,6 +1,6 @@
 // Scene/Game docking: the existing Game renderer can share the central editor area or detach explicitly.
 // The main viewport stays the Scene view (editor camera, selection, gizmos); the Game view shows the game
-// through its cameras while it plays. Three layouts, chosen in the Game view's header:
+// through its cameras while it plays. Three layouts, chosen in the « ⋮ » menu of the Game view's tab (or by dragging the tab):
 //   floating  a window over the editor, moved and resized freely;
 //   docked    Scene on the left, Game on the right of the central area, with a splitter;
 //   window    a separate browser window (another screen), whose keyboard drives the game.
@@ -33,12 +33,18 @@ const readPref=()=>{
  return {version:2,open:v.open===true,layout:GAME_VIEW_LAYOUTS.includes(v.layout)?v.layout:'docked',edge:DOCK_EDGES.includes(v.edge)?v.edge:'right',split:Number.isFinite(v.split)?Math.min(.8,Math.max(.2,v.split)):.5,view};
 };
 const writePref=pref=>{try{localStorage.setItem(GAME_VIEW_PREF_KEY,JSON.stringify(pref))}catch{}};
-const LABELS={floating:'Détacher',docked:'Ancrer',window:'Fenêtre séparée'};
+const LABELS={floating:'Fenêtre flottante',docked:'Ancrer à côté de la Scène',window:'Ouvrir dans une fenêtre séparée (autre écran)'};
 
 const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46vw);height:min(360px,46vh)}'+
- '.game-view-window>header{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:move}'+
- '.game-view-window>header strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
- '.game-view-window .game-view-layout button[aria-pressed=true]{outline:1px solid #4fa3ff}'+
+ '.game-view-window>header.game-view-tabstrip{display:flex;align-items:flex-end;gap:0;height:24px;min-height:24px;padding:0 2px 0 0;cursor:move;background:var(--wl-theme-panel-dark,#1e2329);border-bottom:1px solid #2c3440}'+
+ '.game-view-tab{align-self:stretch;display:flex;align-items:center;padding:0 12px;font-size:12px;white-space:nowrap;cursor:grab;background:var(--wl-theme-panel,#2a3038);border:1px solid #2c3440;border-bottom:none;border-top:2px solid #4fa3ff}'+
+ '.game-view-tab-spacer{flex:1;align-self:stretch}'+
+ '.game-view-tab-menu{position:relative;align-self:center}.game-view-tab-menu>summary{list-style:none;cursor:pointer;padding:0 6px;font-size:13px;line-height:20px}'+
+ '.game-view-tab-menu>summary::-webkit-details-marker{display:none}'+
+ '.game-view-tab-menu>.game-view-layout{position:absolute;right:0;top:100%;z-index:600;min-width:240px;padding:4px;display:grid;gap:2px;background:var(--wl-theme-panel,#333);border:1px solid var(--wl-theme-border,#59616b)}'+
+ '.game-view-tab-menu:not([open])>.game-view-layout{display:none}.game-view-layout button{text-align:left;white-space:nowrap}'+
+ '.game-view-window .game-view-layout button[aria-pressed=true]::before{content:"✓ "}'+
+ '.game-view-window .window-size-button{align-self:center}'+
  '.game-view-window .game-view-body{position:relative;flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center}'+
  '.game-view-window .game-view-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'+
  '.game-view-window .game-view-idle{margin:0;padding:16px;max-width:34em;text-align:center;color:#b8c4be;font-size:13px}'+
@@ -47,15 +53,14 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
  '.scene-game-dock[data-axis=y]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--scene-game-first,1fr)) 5px minmax(0,1fr)}'+
  '.scene-game-dock>#viewport{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important}'+
  '.scene-game-dock>.game-view-window.game-view-docked{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-radius:0;box-shadow:none;z-index:1;overflow:hidden}'+
- '.game-view-window.game-view-docked>header{cursor:grab}'+
+ '.game-view-window.game-view-docked>header{cursor:default}'+
  '.scene-game-dock.game-dock-maximized{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}'+
  '.scene-game-dock.game-dock-maximized>#viewport,.scene-game-dock.game-dock-maximized>.game-view-docked{grid-area:1/1}'+
  '.scene-game-dock.game-dock-maximized>.game-view-splitter{display:none!important}'+
  '.game-view-splitter{position:relative;min-width:0;min-height:0;cursor:col-resize;background:var(--wl-theme-border,#59616b);touch-action:none}'+
  '.game-view-splitter[aria-orientation=horizontal]{cursor:row-resize}'+
  '.game-view-splitter[hidden]{display:none!important}'+
- '.scene-game-dock .game-view-toolbar{flex:none;max-height:40%;overflow:auto}'+
- '.scene-game-dock .game-view-layout{display:flex;flex-wrap:wrap;gap:2px}'+
+ '.scene-game-dock .game-view-toolbar{flex:none}'+
  '.compact-workspace[data-compact-panel=scene] .scene-game-dock{flex:1;min-height:0}'+
  '.game-dock-menu{position:relative;flex:none}.game-dock-menu>summary{cursor:pointer;white-space:nowrap;list-style:none;padding:3px 6px;border:1px solid var(--wl-theme-border,#59616b);border-radius:3px;font-size:11px}'+
  '.game-dock-menu>div{position:absolute;right:0;top:100%;z-index:500;min-width:180px;padding:4px;display:grid;gap:2px;background:var(--wl-theme-panel,#333);border:1px solid var(--wl-theme-border,#59616b)}'+
@@ -66,9 +71,12 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
  'body.scene-game-tab-drag :is(#leftSplitter,#rightSplitter,#projectSplitter,.scene-game-dock>.game-view-splitter){pointer-events:none!important}'+
  '.game-view-splitter:hover,.game-view-splitter:focus{background:#4fa3ff66}'+
  '.game-view-detach[aria-pressed=true]{color:#fff}'+
- '.game-view-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 8px;font-size:12px;border-bottom:1px solid #2c3440}'+
- '.game-view-toolbar label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}'+
- '.game-view-toolbar select,.game-view-toolbar input[type=number]{max-width:9em}.game-view-toolbar input[type=number]{width:5.2em}'+
+ // Unity's Game view bar: one thin row under the tab (scrolls sideways when the area is narrow, never wraps).
+ '.game-view-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:24px;min-height:24px;padding:0 6px;font-size:11px;border-bottom:1px solid #2c3440;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}'+
+ '.game-view-toolbar>*{flex:none}'+
+ '.game-view-toolbar label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}'+
+ '.game-view-toolbar select{height:20px;font-size:11px;padding:0 2px;max-width:9.5em}.game-view-toolbar input[type=number]{width:4.6em;height:20px;font-size:11px}'+
+ '.game-view-toolbar input[type=range]{width:64px}.game-view-toolbar input[type=checkbox]{margin:0}'+
  '.game-view-warning{position:absolute;inset:auto 0 0 0;margin:0;padding:6px 10px;background:#4a2a12e6;color:#ffd9a8;font-size:12px;text-align:center}'+
  '.game-view-stats{position:absolute;top:6px;right:8px;margin:0;padding:4px 6px;background:#000a;color:#d7e3f0;font:11px/1.35 ui-monospace,monospace;white-space:pre;pointer-events:none}'+
  '.game-view-window.game-view-maximized{z-index:9700}'+
@@ -81,12 +89,23 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE;document.head.append(style);
  const panel=document.createElement('section');panel.id='gameViewWindow';panel.className='creative-window game-view-window';panel.hidden=true;
  panel.setAttribute('role','region');panel.setAttribute('aria-label','Vue Jeu');
- const header=document.createElement('header'),title=document.createElement('strong');title.textContent='Jeu';
- const layoutBar=document.createElement('div');layoutBar.className='game-view-layout';layoutBar.setAttribute('role','group');layoutBar.setAttribute('aria-label','Disposition de la vue Jeu');
+ // Unity: the Game view is a tab in its own area. Its strip holds the « Jeu » tab (dragged to dock it elsewhere,
+ // or back onto the Scene tab strip to stack the two views again) and the tab's « ⋮ » menu; no extra title bar.
+ const header=document.createElement('header');header.className='game-view-tabstrip';header.setAttribute('role','tablist');header.setAttribute('aria-label','Onglets de la zone Jeu');
+ const title=document.createElement('span');title.id='gameViewTab';title.className='game-view-tab active';title.textContent='Jeu';title.setAttribute('role','tab');title.setAttribute('aria-selected','true');title.tabIndex=0;
+ const tabMenu=document.createElement('details');tabMenu.className='game-view-tab-menu';
+ const tabMenuButton=document.createElement('summary');tabMenuButton.textContent='⋮';tabMenuButton.title='Options de l’onglet Jeu';tabMenuButton.setAttribute('aria-label','Options de l’onglet Jeu');
+ const layoutBar=document.createElement('div');layoutBar.className='game-view-layout';layoutBar.setAttribute('role','menu');layoutBar.setAttribute('aria-label','Disposition de la vue Jeu');
+ tabMenu.append(tabMenuButton,layoutBar);
  const layoutButtons={};
- for(const layout of GAME_VIEW_LAYOUTS){const b=document.createElement('button');b.type='button';b.dataset.layout=layout;b.textContent=LABELS[layout];layoutButtons[layout]=b;layoutBar.append(b)}
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Réancrer Jeu en onglet');
- header.append(title,layoutBar,close);
+ for(const layout of GAME_VIEW_LAYOUTS){const b=document.createElement('button');b.type='button';b.dataset.layout=layout;b.setAttribute('role','menuitemradio');b.textContent=LABELS[layout];layoutButtons[layout]=b;layoutBar.append(b)}
+ const close=document.createElement('button');close.type='button';close.className='game-view-close-tab';close.setAttribute('role','menuitem');close.textContent='Fermer l’onglet (réunir avec la Scène)';close.setAttribute('aria-label','Réancrer Jeu en onglet');layoutBar.append(close);
+ const spacer=document.createElement('span');spacer.className='game-view-tab-spacer';
+ header.append(title,spacer,tabMenu);
+ // Right click on the tab opens the same menu, as in Unity.
+ title.addEventListener('contextmenu',e=>{e.preventDefault();tabMenu.open=true});
+ for(const item of layoutBar.querySelectorAll('button'))item.addEventListener('click',()=>{tabMenu.open=false});
+ document.addEventListener('pointerdown',e=>{if(tabMenu.open&&!tabMenu.contains(e.target))tabMenu.open=false},true);
  const body=document.createElement('div');body.className='game-view-body';
  const canvas=document.createElement('canvas');canvas.className='game-view-canvas';canvas.setAttribute('aria-label','Image du jeu (caméras de jeu)');canvas.tabIndex=0;
  const idle=document.createElement('p');idle.className='game-view-idle';
@@ -323,6 +342,8 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   // The window layout keeps a small panel in the editor to switch back; docked and floating show the game.
   if(!open||pref.layout!=='floating')restoreFloatingBounds();
   panel.hidden=!open;panel.classList.toggle('game-view-docked',open&&pref.layout==='docked');
+  // One « Jeu » tab only (Unity): while the Game view has its own area, its tab lives there, not in the Scene strip.
+  if(anchor)anchor.hidden=open;
   panel.classList.toggle('game-view-focused',live&&playView.mode==='game');
   if(open&&pref.layout==='docked')placeDocked();else undock();
   detachedGameView.canvas=open?target():null;
@@ -333,9 +354,9 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  }
  function setLayout(layout){
   if(!GAME_VIEW_LAYOUTS.includes(layout))return false;
-  if(layout==='window'&&!openPopup()){title.textContent='Jeu · fenêtre bloquée par le navigateur';return false}
+  if(layout==='window'&&!openPopup()){title.textContent='Jeu · fenêtre bloquée';title.title='Le navigateur a bloqué la fenêtre séparée';return false}
   if(layout!=='window')closePopup();
-  pref.layout=layout;title.textContent='Jeu';writePref(pref);sync();return true;
+  pref.layout=layout;title.textContent='Jeu';title.title='Glisser vers un bord pour ancrer, sur l’onglet Scène pour réunir · clic droit : options';writePref(pref);sync();return true;
  }
  function setOpen(open){
   pref.open=!!open;detachedGameView.enabled=pref.open;
@@ -349,6 +370,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  close.addEventListener('click',()=>setOpen(false));
  for(const [layout,b] of Object.entries(layoutButtons))b.addEventListener('click',()=>setLayout(layout));
  // Focus follows the click, as in Unity: the Game view drives the game, the main viewport edits.
+ title.addEventListener('click',()=>{if(detachedGameViewActive()&&setPlayView('game'))sync()});
  panel.addEventListener('pointerdown',event=>{if(event.target.closest?.('header'))return;if(detachedGameViewActive()&&setPlayView('game'))sync()},true);
  viewport?.addEventListener('pointerdown',()=>{if(detachedGameViewActive()&&setPlayView('scene'))sync()},true);
  for(const type of ['warlike:change','warlike:play-view'])document.addEventListener(type,sync);

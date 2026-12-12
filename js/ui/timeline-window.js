@@ -285,7 +285,7 @@ function draw(){
 
 export function initTimelineWindow(host){
  panel=host;panel.classList.add('timeline-window');panel.tabIndex=-1;
- document.addEventListener('warlike:bottom-tab',e=>{const show=e.detail?.tab==='timeline';if(!show&&visible)stopPreview();visible=show;if(show)draw()});
+ document.addEventListener('warlike:bottom-tab',e=>{const show=Array.isArray(e.detail?.visible)?e.detail.visible.includes('timeline'):e.detail?.tab==='timeline';if(!show&&visible)stopPreview();visible=show;if(show)draw()});
  document.addEventListener('warlike:change',()=>{if(visible&&!drag)draw()});
  // A press redraws the Timeline, so the browser never sees two clicks on the same element and
  // sends no « dblclick ». Two presses at the same place within 400 ms are a double-click here.

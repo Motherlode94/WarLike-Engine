@@ -2,6 +2,7 @@ import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {durableStorage} from '../core/durable-storage.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {openAnimationStudio,closeAnimationStudio} from '../core/animation-studio.js';
+import {registerDockView} from './docking.js';
 import {addSpriteClip2d,switchSpriteClip2d,renameSpriteClip2d,saveSpriteClip2d} from '../core/sprite-animation-2d.js';
 import {applyInspectorPrefab} from '../core/inspector-prefabs.js';
 import {paginateAssets,uniqueAssets} from '../core/asset-browser.js';
@@ -86,6 +87,9 @@ const timelineTab=document.createElement('button');timelineTab.type='button';tim
 const timelineDock=document.createElement('div');timelineDock.id='timelineDockContent';timelineDock.hidden=true;animationDock.after(timelineDock);
 timelineTab.onclick=()=>tab('timeline');
 let currentTab='project',selectedFrame=0,previousOwner=null;
+// UI.DOCK.02 — views torn out of this bar into panels of their own stay visible and up to date.
+const tornViews=new Set();
+const visibleViews=()=>[...new Set([currentTab,...tornViews])];
 animationTab.onclick=()=>tab('animation');
 document.getElementById('openAnimationStudio')?.addEventListener('click',()=>tab('animation'));
 tileTabs.forEach((button,i)=>button.onclick=()=>tab(i===0?'tilemap':'tileset'));
@@ -99,7 +103,7 @@ document.getElementById('workspace2d')?.addEventListener('click',renderTileTabs)
 document.getElementById('workspace3d')?.addEventListener('click',renderTileTabs);
 renderTileTabs();
 function renderSpriteFrames(){
- if(currentTab!=='spriteframes')return;
+ if(currentTab!=='spriteframes'&&!tornViews.has('spriteframes'))return;
  const owner=state.entities.find(o=>o.id===state.selected.at(-1));
  if(owner!==previousOwner){selectedFrame=0;previousOwner=owner;}
  spritePanel.replaceChildren();
@@ -149,10 +153,16 @@ function renderSpriteFrames(){
  command('Supprimer',(next,i,d)=>{if(next.length<=1)return false;next.splice(i,1);d.splice(i,1);selectedFrame=Math.min(i,next.length-1);return true;});
  image.src=owner.spriteDataUrl;right.append(toolbar,editFrames,frames,spriteSocketPanel(owner));spritePanel.append(left,right);
 }
-function tab(which){if(currentTab==='animation'&&which!=='animation')closeAnimationStudio();currentTab=which;animationDock.hidden=which!=='animation';timelineDock.hidden=which!=='timeline';timelineTab.classList.toggle('active',which==='timeline');animationTab.classList.toggle('active',which==='animation');if(which==='animation')openAnimationStudio();project.hidden=which!=='project';consolePanel.hidden=which!=='console';spritePanel.hidden=which!=='spriteframes';tileMapPanel.hidden=which!=='tilemap';tileSetPanel.hidden=which!=='tileset';tileTabs.forEach((button,i)=>button.classList.toggle('active',which===(i===0?'tilemap':'tileset')));document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:which}}));$('#projectTab').classList.toggle('active',which==='project');$('#consoleTab').classList.toggle('active',which==='console');spriteTab.classList.toggle('active',which==='spriteframes');if(which==='spriteframes')renderSpriteFrames();}
+function tab(which){if(currentTab==='animation'&&which!=='animation'&&!tornViews.has('animation'))closeAnimationStudio();currentTab=which;animationDock.hidden=which!=='animation'&&!tornViews.has('animation');timelineDock.hidden=which!=='timeline'&&!tornViews.has('timeline');timelineTab.classList.toggle('active',which==='timeline');animationTab.classList.toggle('active',which==='animation');if(which==='animation')openAnimationStudio();project.hidden=which!=='project';consolePanel.hidden=which!=='console'&&!tornViews.has('console');spritePanel.hidden=which!=='spriteframes'&&!tornViews.has('spriteframes');tileMapPanel.hidden=which!=='tilemap'&&!tornViews.has('tilemap');tileSetPanel.hidden=which!=='tileset'&&!tornViews.has('tileset');tileTabs.forEach((button,i)=>button.classList.toggle('active',which===(i===0?'tilemap':'tileset')));document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:which,visible:visibleViews()}}));$('#projectTab').classList.toggle('active',which==='project');$('#consoleTab').classList.toggle('active',which==='console');spriteTab.classList.toggle('active',which==='spriteframes');if(which==='spriteframes')renderSpriteFrames();}
 spriteTab.onclick=()=>tab('spriteframes');
 document.addEventListener('warlike:change',renderSpriteFrames);
-$('#projectTab').onclick=()=>tab('project');$('#consoleTab').onclick=()=>tab('console');$('#consoleClear').onclick=()=>{lines=[];drawLogs()};
+$('#projectTab').onclick=()=>tab('project');$('#consoleTab').onclick=()=>tab('console');
+// Unity: drag a tab out of this bar and it becomes a window of its own (docked, stacked or floating).
+const announceViews=()=>document.dispatchEvent(new CustomEvent('warlike:bottom-tab',{detail:{tab:currentTab,visible:visibleViews()}}));
+for(const [kind,tabButton,content] of [['console',$('#consoleTab'),consolePanel],['animation',animationTab,animationDock],['timeline',timelineTab,timelineDock],['spriteframes',spriteTab,spritePanel],['tilemap',tileTabs[0],tileMapPanel],['tileset',tileTabs[1],tileSetPanel]])
+ registerDockView(kind,{tab:tabButton,content,
+  onTear:()=>{tornViews.add(kind);content.hidden=false;if(currentTab===kind)tab('project');else announceViews();if(kind==='animation')openAnimationStudio();if(kind==='spriteframes')renderSpriteFrames()},
+  onRestore:()=>{tornViews.delete(kind);if(kind==='animation'&&currentTab!=='animation')closeAnimationStudio();content.hidden=currentTab!==kind;announceViews()}});$('#consoleClear').onclick=()=>{lines=[];drawLogs()};
 ['showInfo','showWarn','showError'].forEach(id=>$('#'+id).onchange=drawLogs);
 for(const [id,key] of [['consoleCollapse','collapse'],['consoleClearOnPlay','clearOnPlay'],['consoleErrorPause','errorPause']]){const button=$('#'+id);if(!button)continue;button.setAttribute('aria-pressed',String(!!consolePrefs[key]));button.onclick=()=>{consolePrefs[key]=!consolePrefs[key];button.setAttribute('aria-pressed',String(consolePrefs[key]));saveConsolePrefs();drawLogs()}}
 if($('#consoleSearch'))$('#consoleSearch').oninput=drawLogs;

@@ -1,3 +1,4 @@
+import {normalizeAudioMixerGroups} from './audio.js';
 import {sanitizeRenderSettings} from './render-settings.js';
 import {validateScript} from '../../script-editor/core.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
@@ -8,7 +9,7 @@ import {validRoadSpline} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null});
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],audioMixerGroups:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null});
 export const gameProject=freshGameProject();
 const clone=value=>structuredClone(value);
 export const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','prototype','constructor'].includes(key);
@@ -32,6 +33,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.nativeAnimationAssets=value.nativeAnimationAssets===undefined?[]:clone(value.nativeAnimationAssets);
   // Preserve unknown/missing font asset records for diagnosis; never mutate scenes on load.
   next.fontAssets=Array.isArray(value.fontAssets)?clone(value.fontAssets):[];
+  next.audioMixerGroups=normalizeAudioMixerGroups(value.audioMixerGroups);
   if(Array.isArray(value.scripts)){const seen=new Set();for(const raw of value.scripts){try{const s=validateScript(raw);if(!seen.has(s.id)){seen.add(s.id);next.scripts.push(s)}}catch{}}}
   if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;

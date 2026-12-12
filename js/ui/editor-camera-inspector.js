@@ -19,7 +19,7 @@ export function renderEditorCameraInspector(parent,object){
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent=label;
   const input=document.createElement('input');input.type='number';input.step=String(step);input.min=String(min);input.max=String(max);
-  input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:0));
+  input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:key==='renderTextureWidth'?320:key==='renderTextureHeight'?180:key==='renderTextureFps'?5:0));
   input.setAttribute('aria-label','Camera · '+label);
   input.onchange=()=>{
    const value=Number(input.value);

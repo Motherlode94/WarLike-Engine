@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {warlikeRealisticModels3d as models} from '../js/assets/warlike-realistic-assets.js';
 import {warlikeRegistryModels3d} from '../js/assets/warlike-collection-index.js';
-import {get3dAsset} from '../js/assets/catalog-3d.js';
+import {fileURLToPath} from 'node:url';
+import {glbBounds} from '../scripts/assets/glb-bounds.mjs';
+import {get3dAsset,dimensions3d} from '../js/assets/catalog-3d.js';
 import {collectionPacks} from '../js/core/asset-browser.js';
 
 const root=new URL('../',import.meta.url);
@@ -34,5 +36,18 @@ test('all registered Meshy paths have real GLB v2 files and are included in the 
   assert.equal(bytes.readUInt32LE(8),bytes.length,a.url);
   assert.ok((await stat(file)).size<=25*1024*1024,a.url+' requires offload before publication');
   assert.ok(manifest.files.includes(a.url.slice(2)),a.url);
+ }
+});
+
+test('Meshy placement preserves source proportions for every model',()=>{
+ for(const a of models){
+  const bounds=glbBounds(fileURLToPath(new URL(a.url,root)));
+  assert.ok(bounds.every(v=>Number.isFinite(v)&&v>0),a.id);
+  const ratio=bounds.map(v=>v/Math.max(...bounds));
+  assert.equal(a.normalizedSize.length,3,a.id);
+  for(let i=0;i<3;i++)assert.ok(Math.abs(a.normalizedSize[i]-ratio[i])<1e-8,a.id+' axis '+i);
+  const {w,h,d}=dimensions3d(a);
+  const size=a.category==='Characters'?135:a.category==='Vehicles'?190:a.category==='Buildings'?210:90;
+  assert.deepEqual([w,h,d],ratio.map(v=>Math.max(8,Math.round(v*size))),a.id);
  }
 });

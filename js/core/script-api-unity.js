@@ -1,4 +1,5 @@
 // @ts-check
+import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
 import {syncTransformHierarchy3d} from './transform-hierarchy.js';
@@ -638,7 +639,7 @@ export function createUnityApi(env){
   if(t==='Animator'&&name==='parameterCount')return animatorApi.animatorParameterCount(o);
   if(t==='Animator'&&name==='parameters')return animatorApi.animatorScriptValue('GetParameters',animatorApi.animatorParameterInfos(o));
   if(t==='Animator'&&(name==='isInitialized'||name==='hasBoundPlayables'))return !!o._animatorFrame;
-  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return o.audioSpatial===false?0:1}
+  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return audioSpatialBlend(o)}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent,st=agentState(o);
    if(name==='destination')return st.destination?fromAgentPx(o,st.destination):worldOf(o);if(name==='remainingDistance')return remainingDistance(o,agentMode());
    if(name==='isStopped')return st.stopped;if(name==='hasPath')return st.path.length>0;if(name==='pathPending')return false;if(name==='isOnNavMesh')return true;if(name==='nextPosition')return worldOf(o);
@@ -694,7 +695,7 @@ export function createUnityApi(env){
   if(t==='Animator'&&name==='updateMode'){animatorApi.callAnimator(o,'SetUpdateMode',[value]);return}
   if(t==='Animator'&&name==='cullingMode'){animatorApi.callAnimator(o,'SetCullingMode',[value]);return}
   if(t==='Animator'&&name==='keepAnimatorStateOnDisable'){animatorApi.callAnimator(o,'SetKeepStateOnDisable',[value]);return}
-  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatial=num(value)>.5;return}}
+  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatialBlend=clamp(num(value),0,1);o.audioSpatial=o.audioSpatialBlend>0;return}}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent;
    if(name==='destination'){setAgentDestination(entities(),o,toAgentPx(o,vec(value)),agentMode());return}if(name==='isStopped'){agentState(o).stopped=value===true;return}
    if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name)){c[name]=Math.max(0,num(value));return}

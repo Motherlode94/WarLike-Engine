@@ -61,7 +61,10 @@ Le même texte se lit dans Unity ; il s’exécute dans Play Web et dans le jeu 
 
 **Objets de scène** : `GameObject`, `Transform`, `Rigidbody`, `Rigidbody2D`, `CharacterController`, `Collider`/`Collider2D` (Box, Sphere, Capsule, Mesh, Circle…), `Collision`/`Collision2D`, `RaycastHit`/`RaycastHit2D`, `Animator`, `AudioSource`, `Light`, `Camera`, `SpriteRenderer`, `ParticleSystem`.
 
-**Classes statiques** : `Mathf`, `Random`, `Time` (`timeScale` ralentit tout le jeu), `Input` (touches, axes `Horizontal`/`Vertical`/`Mouse X`/`Mouse Y`, boutons `Jump`/`Fire1`…, souris), `Physics` / `Physics2D` (Raycast, Linecast, Overlap…), `Debug`, `GameObject.Find`/`FindWithTag`, `Instantiate`/`Destroy`, `SceneManager`, `PlayerPrefs`, `Application`, `Screen`, `Camera.main`.
+**Classes statiques** : `Mathf`, `Random`, `Time` (`timeScale` ralentit tout le jeu), `Input` (touches, axes `Horizontal`/`Vertical` (clavier, sinon stick gauche de la manette)/`Mouse X`/`Mouse Y`/`Gamepad Left X`/`Gamepad Left Y`/`Gamepad Right X`/`Gamepad Right Y` (sticks analogiques, Y vers le haut), boutons `Jump`/`Fire1`…, souris), `Physics` / `Physics2D` (Raycast, Linecast, Overlap…), `Debug`, `GameObject.Find`/`FindWithTag`, `Instantiate`/`Destroy`, `SceneManager`, `PlayerPrefs`, `Application`, `Screen`, `Camera.main`.
+
+**Application** : `Application.Quit()` termine le Play dans l’éditeur (retour au menu dans le jeu exporté) ; `Application.builtInPause = false` retire la pause intégrée sur Échap, pour qu’un script gère lui-même Échap (remis à `true` à chaque Play/Stop). `PlayerPrefs.SetInt/GetInt/SetFloat/GetFloat/SetString/GetString/HasKey/DeleteKey/DeleteAll/Save` sont des alias de `Save.*`.
+
 
 **Scripts entre eux** : `GetComponent<PlayerHealth>().TakeDamage(10)`, lecture/écriture des champs `public`, `SendMessage("Méthode")`, champs `static` partagés (`GameManager.score`). Un champ `public PlayerHealth target;` ou `public GameObject prefab;` se règle dans l’Inspector avec la liste des objets de la scène.
 

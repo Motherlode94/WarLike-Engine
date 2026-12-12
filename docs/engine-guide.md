@@ -1,6 +1,6 @@
 # WarLike Engine — guide du moteur (runtime)
 
-> Document d'orientation rédigé le 1er décembre 2026 à partir du code de `main` (version `3.0.0-beta.8`). Il décrit **ce que le code fait aujourd'hui**, avec le fichier où le vérifier. Il ne certifie aucune fonctionnalité : la validation reste celle de [runtime-acceptance.md](runtime-acceptance.md) et des tests. Pour l'éditeur, voir [editor-guide.md](editor-guide.md) ; pour retrouver un autre document, voir l'[index](README.md).
+> Document d'orientation rédigé le 1er décembre 2026 à partir du code de `main` (version `3.0.0-beta.9`). Il décrit **ce que le code fait aujourd'hui**, avec le fichier où le vérifier. Il ne certifie aucune fonctionnalité : la validation reste celle de [runtime-acceptance.md](runtime-acceptance.md) et des tests. Pour l'éditeur, voir [editor-guide.md](editor-guide.md) ; pour retrouver un autre document, voir l'[index](README.md).
 
 ## 1. Ce qu'est le moteur
 

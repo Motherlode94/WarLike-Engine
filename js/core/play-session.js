@@ -1,3 +1,4 @@
+import {scriptHost,resetScriptHost} from './script-host.js';
 import {syncActiveHierarchy} from './active-hierarchy.js';
 import {lighting} from './lighting.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
@@ -45,8 +46,12 @@ export function playBlocked(issues){
  const error=/** @type {Error & {issues:typeof issues}} */(Error(issues[0].message+(issues.length>1?' (+ '+(issues.length-1)+' autre'+(issues.length>2?'s':'')+' problème'+(issues.length>2?'s':'')+' dans la Console)':'')));
  error.issues=issues;return error;
 }
+// Application.Quit() from a script: ends Play (the editor) or goes back to the game menu (exported player), like the
+// « Retour » button. Deferred, so Play is never torn down in the middle of a script frame.
+scriptHost.quit=()=>{setTimeout(()=>{if(state.playing)togglePlay()},0)};
 export function togglePlay(){
  const btn=document.querySelector('#play');
+ resetScriptHost();
  if(state.playing){
   // Always restore the editor copy, even if a runtime cleanup reports an error.
   let error=null;

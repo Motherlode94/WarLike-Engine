@@ -233,6 +233,7 @@ export const playerModules=[
   "js/core/script-api-sockets-2d.js",
   "js/core/script-api-text.js",
   "js/core/script-api-unity.js",
+  "js/core/script-host.js",
   "js/core/script-lifecycle.js",
   "js/core/script-pointer-snapshot.js",
   "js/core/script-trust.js",

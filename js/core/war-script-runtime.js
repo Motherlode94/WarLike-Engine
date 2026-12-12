@@ -132,7 +132,9 @@ const bounded=(value,min,max)=>Math.min(max,Math.max(min,numeric(value)));
 export function createScriptApi(entity,ctx,clock,component,scripts=null){
  // MonoBehaviour API (GameObject, Rigidbody, Vector3, Physics.Raycast…). A script created with the Unity axes
  // (component.unityAxes) also reads transform.* in Unity's frame: object centre, y up in 2D.
- if(!ctx.prefs)ctx.prefs=(/** @type {string} */name,/** @type {any[]} */args)=>{
+ // PlayerPrefs.* (script-api-unity.js) arrives as « Save.SetInt », older callers as « SetInt »: both mean Save.SetInt.
+ if(!ctx.prefs)ctx.prefs=(/** @type {string} */rawName,/** @type {any[]} */args)=>{
+  const name=rawName.replace(/^Save\./,'');
   if(name==='Save')return null;
   const typed=/^(Set|Get)(Int|Float|String)$/.exec(name);
   if(typed){const fallback=typed[2]==='String'?'':0;return callSaveScript(ctx,'Save.'+name,typed[1]==='Get'?[args[0],args.length>1?args[1]:fallback]:args)}

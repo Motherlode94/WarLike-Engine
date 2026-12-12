@@ -1,3 +1,4 @@
+import {scriptHost} from './script-host.js';
 // Entity-scoped input bindings, shared by player and vehicle controllers.
 // Bindings are data-only and serializable; legacy controls remain the default.
 export const inputActionDefaults=Object.freeze({
@@ -91,7 +92,7 @@ export function createGameInputProfile(game,layout='azerty'){
 // Runtime-only device state. No browser handles or calibration data enter project JSON.
 const gamepadSessions=new WeakMap();
 export function resetGamepadInput(input){
- const session=gamepadSessions.get(input);if(session)for(const token of session.owned){input.keys?.delete(token);input.keyPresses?.delete(token);}gamepadSessions.delete(input);
+ const session=gamepadSessions.get(input);if(session)for(const token of session.owned){input.keys?.delete(token);input.keyPresses?.delete(token);}gamepadSessions.delete(input);scriptHost.gamepadAxes={};
 }
 // Blur can stop the render loop before another poll. Keep this latch until
 // the first resumed device sample, including buttons pressed while hidden.
@@ -99,6 +100,7 @@ export function suspendGamepadInput(input){
  if(!(input?.keys instanceof Set)||!(input.keyPresses instanceof Set))return;
  const session=gamepadSessions.get(input)||{held:new Set(),owned:new Set(),muted:new Set()};
  for(const token of session.owned){input.keys.delete(token);input.keyPresses.delete(token)}
+ scriptHost.gamepadAxes={};
  session.held=new Set();session.resumeNeutral=true;gamepadSessions.set(input,session);
 }
 export function pollGamepadInput(input,{enabled=true,pads=null,deadZone=.25}={}){
@@ -116,6 +118,14 @@ export function pollGamepadInput(input,{enabled=true,pads=null,deadZone=.25}={})
  if(!active||session.resumeNeutral)for(const token of next)session.muted.add(token);
  if(active)session.resumeNeutral=false;
  for(const token of [...session.muted])if(!next.has(token))session.muted.delete(token);
+ // Scripts also read the analog value of the sticks (Input.GetAxis), under the same rules as the digital tokens:
+ // nothing while the window is hidden or unfocused, nothing for a stick held since before the game resumed.
+ const axes={},limit=Math.max(.05,Math.min(.9,Number.isFinite(deadZone)?deadZone:.25));
+ if(active&&!session.resumeNeutral)for(const pad of Array.from(pads||[])){
+  if(!pad||pad.connected===false||!Number.isInteger(pad.index)||pad.index<0||pad.index>3)continue;
+  axes[pad.index]=[0,1,2,3].map(i=>{const v=pad.axes?.[i];if(!Number.isFinite(v)||Math.abs(v)<=limit||session.muted.has('gamepad'+pad.index+':axis'+i+(v<0?'negative':'positive')))return 0;return Math.max(-1,Math.min(1,v))});
+ }
+ scriptHost.gamepadAxes=axes;
  const held=new Set([...next].filter(token=>active&&!session.muted.has(token)));
  for(const token of session.owned)if(!held.has(token)){input.keys.delete(token);if(!active||!connected.has(Number(token[7])))input.keyPresses.delete(token);}
  for(const token of held){input.keys.add(token);session.owned.add(token);if(!session.held.has(token))input.keyPresses.add(token);}

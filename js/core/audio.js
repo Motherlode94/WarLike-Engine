@@ -6,6 +6,18 @@ const masterGain=()=>audio.editorMuted?0:audio.volume;
 /** Game view « Mute Audio »: silences the editor's game sound without changing its volume. */
 export function setEditorAudioMuted(value){audio.editorMuted=!!value;if(audio.master)audio.master.gain.value=masterGain();return audio.editorMuted}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Fractional spatial blend is opt-in; absent values preserve the old flag.
+export function audioSpatialBlend(o={}){
+ return Number.isFinite(o.audioSpatialBlend)?clamp(o.audioSpatialBlend,0,1):o.audioSpatial===false?0:1;
+}
+export function audioSourceSpatialMix(o,delta,right=[1,0,0]){
+ const radius=Math.max(1,Number(o.audioRange)||18),blend=audioSpatialBlend(o);
+ const d=Math.hypot(...delta),min=Number.isFinite(o.audioMinDistance)?clamp(o.audioMinDistance,0,radius-.001):0;
+ const attenuation=Math.pow(clamp(1-(d-min)/(radius-min),0,1),2);
+ const pan=clamp(delta.reduce((sum,v,i)=>sum+v*(right[i]||0),0)/radius,-1,1)*blend;
+ return {distance:d,gain:o.audioMuted===true?0:1-blend+blend*attenuation,pan};
+}
+
 // Flat project-owned groups. Master remains the existing global output.
 // Legacy projects have no groups and retain their original signal path.
 export function normalizeAudioMixerGroups(value){

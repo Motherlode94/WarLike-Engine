@@ -1,0 +1,7 @@
+# AUDIO.02 — Fractional spatial blend and 3D listener-relative stereo
+
+The Audio Source Inspector exposes Spatial Blend (0–1), Min Distance, Range and Spatial Model. Legacy XY stereo remains the default. Select 3D listener-relative stereo in a 3D scene to include elevation and depth, using the explicit Audio Listener, active camera or player fallback. Pan follows the listener's right axis; attenuation uses the three-dimensional Euclidean distance. At blend 0 the sound is centered and unattenuated; blend 1 uses full positional attenuation. Intermediate values interpolate gain and pan. The minimum-distance region retains full gain, and quadratic falloff reaches zero at Range. The legacy spatial checkbox resets the fractional override.
+
+WarScript AudioSource.spatialBlend now preserves fractional values. Opted-in PlayOneShot uses the same spatial mix and mixer destination, sampled at trigger time. Buffered sources update continuously, including pan, gain and the existing opt-in Doppler. Mute is honored. Old XY distance and pan remain unchanged for unmodified sources. This is listener-relative stereo, not binaural HRTF: no elevation perception, head-related filtering, directional cones, 3D reverb or occlusion. Reverb-zone selection remains XY. One-shot position is not tracked after playback starts; native backend parity remains unverified. No new audio assets or generated bundle.
+
+Regression tests cover mathematical behavior and script properties. Real audio/browser/Play/export validation remains necessary.

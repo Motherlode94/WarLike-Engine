@@ -165,7 +165,7 @@ export function renderUiComponentsInspector(root,entity){
  if(entity.uiElement){
   entity.uiElement={...defaultUiElement(),...entity.uiElement};
   const body=panel(root,'UI Element');
-  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image']]);
+  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image'],['minimap','Mini-map']]);
   for(const [key,label] of [['dataKey','Clé objectif / chrono / variable'],['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic']]){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
@@ -180,7 +180,7 @@ export function renderUiComponentsInspector(root,entity){
   if(entity.uiElement.kind==='button')onClickList(body,entity);
   const kind=entity.uiElement.kind,text=(key,label,placeholder='')=>{
    const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;
-   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:160;input.disabled=state.playing;input.setAttribute('aria-label',label);
+   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:key==='mapTargets'?2048:160;input.disabled=state.playing;input.setAttribute('aria-label',label);
    input.onchange=()=>{const value=input.value.trim();if(key.endsWith('Color')&&value&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise (ou vide).');input.reportValidity();return}input.setCustomValidity('');if(value)save('uiElement',key,value);else{delete entity.uiElement[key];record('UI uiElement '+key);notify()}};
    row.append(caption,input);body.append(row);
   };
@@ -231,6 +231,14 @@ export function renderUiComponentsInspector(root,entity){
   // Unity Raw Image: Texture (fichier du projet, image intégrée ou adresse https).
   if(kind==='rawImage')text('texture','Texture · ./assets/… , data:image ou https','./assets/…');
   // Unity Image: Source Image, Image Type, Fill.
+  if(kind==='minimap'){
+   text('sprite','Fond de carte · ID d’asset 2D','facultatif');
+   options(body,'uiElement','mapPlane','Plan',[['xy','XY · 2D'],['xz','XZ · 3D']]);
+   for(const [key,label,value] of [['mapMinX','X minimum · m',-20],['mapMaxX','X maximum · m',20],['mapMinY','Y/Z minimum · m',-20],['mapMaxY','Y/Z maximum · m',20]])number(body,'uiElement',key,label,-1000000,1000000,.5,value);
+   text('mapTargets','IDs des objets suivis','ex. 12, 23, 45');
+   text('mapMarkerColor','Marker Color','#48cba9');
+   number(body,'uiElement','mapMarkerSize','Marker Size',2,24,1,6);
+  }
   if(kind==='panel')text('sprite','Source Image · ID d’asset 2D','aucune');
   if(kind==='image'){
    text('sprite','Source Image · ID d’asset 2D','ex. crate');

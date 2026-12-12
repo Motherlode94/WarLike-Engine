@@ -31,7 +31,7 @@ export function spriteCaptureTiles(width,height,{tileSize=2048,supersample=1,buf
  const tiles=[];
  for(let y=0;y<height;y+=edge)for(let x=0;x<width;x+=edge){
   const w=Math.min(edge,width-x),h=Math.min(edge,height-y);
-  tiles.push({x,y,width:w,height:h,viewport:[-x*supersample,-(height-y-h)*supersample,sw,sh]});
+  tiles.push({x,y,width:w,height:h,viewport:[0-x*supersample,0-(height-y-h)*supersample,sw,sh]});
  }
  return tiles;
 }

@@ -26,11 +26,11 @@ export const sceneCreateItems=[
  {group:'Objets 3D',items:[['cube','Cube'],['sphere','Sphère'],['capsule','Capsule'],['cylinder','Cylindre'],['plane','Plan / Sol'],['quad','Quad']]},
  {group:'Éclairage et audio',items:[['directional-light','Directional Light'],['point-light','Point Light'],['spot-light','Spot Light'],['global-light-2d','Global Light 2D'],['spot-light-2d','Spot Light 2D'],['audio-source','Audio Source']]},
  {group:'Rendu de la scène · volumes, ciel, météo',items:[['global-volume','Global Volume'],['box-volume','Box Volume'],['sky','Ciel · soleil, lune, étoiles'],['weather','Météo']]},
- {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['event-system','Event System']]},
+ {group:'Interface du jeu (uGUI)',items:[['canvas','Canvas'],['ui-panel','Panel'],['ui-text','Text'],['ui-image','Image'],['ui-button','Button'],['ui-toggle','Toggle'],['ui-slider','Slider'],['ui-dropdown','Dropdown'],['ui-input-field','Input Field'],['ui-scroll-view','Scroll View'],['ui-scrollbar','Scrollbar'],['ui-raw-image','Raw Image'],['ui-minimap','Mini-map'],['event-system','Event System']]},
  {group:'Outils',items:[['blueprint','Ouvrir WarNode / Blueprint']]}
 ];
 // Default names for new objects, as Unity names them (existing objects untouched).
-const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View','ui-scrollbar':'Scrollbar','ui-raw-image':'RawImage'};
+const displayNames={plane:'Plane',cube:'Cube',sphere:'Sphere',capsule:'Capsule',quad:'Quad','ui-image':'Image',cylinder:'Cylinder','ui-panel':'Panel','ui-text':'Text','ui-button':'Button','ui-toggle':'Toggle','ui-slider':'Slider','ui-dropdown':'Dropdown','ui-input-field':'InputField','ui-scroll-view':'Scroll View','ui-scrollbar':'Scrollbar','ui-raw-image':'RawImage','ui-minimap':'Mini-map'};
 // uGUI controls created from GameObject > UI: one existing control component on a UI element.
 const uiControls={'ui-toggle':['uiToggle',defaultUiToggle,160,28],'ui-slider':['uiSlider',defaultUiSlider,160,24],'ui-dropdown':['uiDropdown',defaultUiDropdown,160,32],'ui-input-field':['uiInputField',defaultUiInputField,160,32],'ui-scroll-view':['uiScrollRect',defaultUiScrollRect,220,220],'ui-scrollbar':['uiScrollbar',defaultUiScrollbar,160,20]};
 export const uiControlCreateKinds=Object.freeze(Object.keys(uiControls));
@@ -115,10 +115,11 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    if(!state.entities.some(e=>e.eventSystem))state.entities.push({id:state.nextId++,name:'EventSystem',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,color:'#8195ef',visible:false,collision3d:false,solid2d:false,solid3d:false,eventSystem:defaultEventSystem()})}
   // Unity: one Event System per scene; creating a second one selects the existing one.
   if(kind==='event-system'){const existing=state.entities.find(e=>e.eventSystem);if(existing){state.nextId--;state.selected=[existing.id];notify();return true}Object.assign(o,{name:'EventSystem',visible:false,collision3d:false,eventSystem:defaultEventSystem()})}
-  if(['ui-panel','ui-text','ui-button','ui-image','ui-raw-image'].includes(kind)){
+  if(['ui-panel','ui-text','ui-button','ui-image','ui-raw-image','ui-minimap'].includes(kind)){
    const parent=uiParentFor();
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:kind.slice(3),text:kind==='ui-button'?'Button':kind==='ui-text'?'Text':'',color:kind==='ui-panel'?'#283e50':'#ffffff'},visible:false,collision3d:false});
    // Unity: an Image without a sprite is a white 100 × 100 rectangle.
+   if(kind==='ui-minimap'){Object.assign(o.uiElement,{kind:'minimap',color:'#283e50',mapPlane:workspace.mode==='3d'?'xz':'xy',mapMinX:-20,mapMaxX:20,mapMinY:-20,mapMaxY:20,mapTargets:'',mapMarkerColor:'#48cba9',mapMarkerSize:6});o.uiRect.sizeDelta=[240,240]}
    if(kind==='ui-image'){o.uiElement.kind='image';o.uiRect.sizeDelta=[100,100]}
    if(kind==='ui-raw-image'){Object.assign(o.uiElement,{kind:'rawImage',color:'#ffffff'});o.uiRect.sizeDelta=[100,100]}
    // Unity's default Button: white graphic, dark text, Color Tint transition.

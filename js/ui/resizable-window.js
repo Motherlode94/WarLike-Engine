@@ -98,10 +98,10 @@ export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeig
  }
  if(moveHandle){
   let moving=null;moveHandle.style.cursor='move';
-  moveHandle.addEventListener('pointerdown',e=>{if(e.button!==0||!visible()||e.target.closest('button,input,select,a,label'))return;moving={x:e.clientX,y:e.clientY,rect:panel.getBoundingClientRect(),id:e.pointerId};moveHandle.setPointerCapture(e.pointerId);e.preventDefault()});
+  moveHandle.addEventListener('pointerdown',e=>{if(e.button!==0||!visible()||e.target.closest('button,input,select,a,label,summary,details'))return;moving={x:e.clientX,y:e.clientY,rect:panel.getBoundingClientRect(),id:e.pointerId};moveHandle.setPointerCapture(e.pointerId);e.preventDefault()});
   moveHandle.addEventListener('pointermove',e=>{if(!moving||moving.id!==e.pointerId)return;const {rect,x,y}=moving;apply({x:clamp(rect.x+e.clientX-x,0,Math.max(0,innerWidth-rect.width)),y:clamp(rect.y+e.clientY-y,0,Math.max(0,innerHeight-rect.height)),width:rect.width,height:rect.height})});
   const stop=()=>{if(moving){moving=null;save()}};moveHandle.addEventListener('pointerup',stop);moveHandle.addEventListener('pointercancel',stop);moveHandle.addEventListener('lostpointercapture',stop);
-  moveHandle.addEventListener('dblclick',e=>{if(!e.target.closest('button,input,select,a,label'))toggleMaximize()});
+  moveHandle.addEventListener('dblclick',e=>{if(!e.target.closest('button,input,select,a,label,summary,details'))toggleMaximize()});
  }
  window.addEventListener('keydown',e=>{if(maximized&&e.key==='Escape'&&(panel.contains(document.activeElement)||frame.contains(document.activeElement))){e.preventDefault();e.stopImmediatePropagation();toggleMaximize()}},true);
  new ResizeObserver(schedule).observe(panel);new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['class','style','hidden']});

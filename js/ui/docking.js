@@ -25,12 +25,23 @@ export function upgradeLegacyEditorLayout(storage=globalThis.localStorage){
 upgradeLegacyEditorLayout();
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const panelMap={hierarchy:'hierarchyPanel',inspector:'inspectorPanel',project:'projectPanel'};
+// UI.DOCK — Unity-like docking: three dock slots (left column, right column, under the Scene), each a stack of
+// tabs. A panel dragged by its title onto a docked panel joins its stack; dropped on the left or right edge of the
+// workspace, or the bottom of the Scene area, it docks in that slot; anywhere else it floats (as before).
+// Saved in the same layout key: `slots` (kind → slot) and `slotTabs` (slot → active kind). A layout saved before
+// has no slots: every panel keeps its usual place (WL-COMPAT-001).
+const HOME=Object.freeze({hierarchy:'left',inspector:'right',project:'bottom'}),SLOTS=Object.freeze(['left','right','bottom']);
+const PANEL_LABELS=Object.freeze({hierarchy:'Hiérarchie',inspector:'Inspecteur',project:'Projet'});
+const DROP_EDGE=40;
+function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of Object.keys(panelMap))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
+function normalizeSlotTabs(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const slot of SLOTS)if(Object.hasOwn(panelMap,src[slot]))out[slot]=src[slot];return out}
 const defaults={leftWidth:205,rightWidth:325,float:{}};
 let layout;
 try{layout={...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{layout={...defaults,float:{}}}
 layout.float=layout.float&&typeof layout.float==='object'&&!Array.isArray(layout.float)?layout.float:{};
 layout.tabGroups=Array.isArray(layout.tabGroups)?layout.tabGroups.filter(g=>Array.isArray(g)&&g.every(k=>panelMap[k])).map(g=>[...new Set(g)]).filter(g=>g.length>1):[];
 layout.activeTabs=layout.activeTabs&&typeof layout.activeTabs==='object'&&!Array.isArray(layout.activeTabs)?layout.activeTabs:{};
+layout.slots=normalizeSlots(layout.slots);layout.slotTabs=normalizeSlotTabs(layout.slotTabs);
 
 for(const kind of Object.keys(layout.float)){
  const f=layout.float[kind];
@@ -46,14 +57,21 @@ const $=id=>document.getElementById(id);
 const uiScale=()=>Number.parseFloat(getComputedStyle(document.body).zoom)||1;
 const viewportSize=()=>({width:innerWidth/uiScale(),height:innerHeight/uiScale()});
 const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(layout))}catch{}};
-function widths(prefer='right',values={}){return dockedPanelWidths({width:document.querySelector('.workspace')?.clientWidth||viewportSize().width,left:layout.leftWidth,right:layout.rightWidth,leftFloating:!!layout.float.hierarchy,rightFloating:!!layout.float.inspector,prefer,...values})}
+const compactWorkspace=()=>document.body.classList.contains('compact-workspace');
+/** The docked panels of a slot, in a stable order. */
+function dockedIn(slot){return Object.keys(panelMap).filter(kind=>!layout.float[kind]&&(compactWorkspace()?HOME[kind]:layout.slots[kind])===slot)}
+const slotEmpty=slot=>!dockedIn(slot).length;
+function activeIn(slot){const members=dockedIn(slot),wanted=layout.slotTabs[slot];return members.includes(wanted)?wanted:members[0]}
+function widths(prefer='right',values={}){return dockedPanelWidths({width:document.querySelector('.workspace')?.clientWidth||viewportSize().width,left:layout.leftWidth,right:layout.rightWidth,leftFloating:slotEmpty('left'),rightFloating:slotEmpty('right'),prefer,...values})}
 function applyWidths(prefer){
  const {left,right}=widths(prefer);
  document.documentElement.style.setProperty('--left-pane-width',left+'px');
  document.documentElement.style.setProperty('--right-pane-width',right+'px');
- document.body.classList.toggle('hierarchy-floating',!!layout.float.hierarchy);
- document.body.classList.toggle('inspector-floating',!!layout.float.inspector);
- document.body.classList.toggle('project-floating',!!layout.float.project);
+ // These classes release a slot's track: historically named after the panel that lived there, they now mean
+ // « nothing is docked in this slot » (the left column, the right column, under the Scene).
+ document.body.classList.toggle('hierarchy-floating',slotEmpty('left'));
+ document.body.classList.toggle('inspector-floating',slotEmpty('right'));
+ document.body.classList.toggle('project-floating',slotEmpty('bottom'));
 }
 function groupFor(kind){return layout.tabGroups.find(group=>group.includes(kind))}
 function ungroup(kind){
@@ -81,21 +99,27 @@ function showGroupedTabs(){
   const panel=$(id);if(!panel)continue;
   const group=groupFor(kind),host=document.querySelector('[data-dock-handle="'+kind+'"]');
   if(!host)continue;
-  host.querySelector('.warlike-dock-tabs')?.remove();
-  if(!group||!layout.float[kind]){panel.style.removeProperty('display');continue}
-  const selected=group.includes(layout.activeTabs[kind])?layout.activeTabs[kind]:group[0];
+  host.querySelector('.warlike-dock-tabs')?.remove();host.classList.remove('dock-stacked');
+  const floating=!!layout.float[kind],stack=floating?(group||null):(()=>{const m=dockedIn(compactWorkspace()?HOME[kind]:layout.slots[kind]);return m.length>1?m:null})();
+  if(!stack){panel.style.removeProperty('display');continue}
+  const selected=floating?(stack.includes(layout.activeTabs[kind])?layout.activeTabs[kind]:stack[0]):activeIn(layout.slots[kind]);
   if(kind!==selected){panel.style.display='none';continue}
   panel.style.removeProperty('display');
+  // Unity: a stack's tabs take the place of the title, on one row.
+  if(!document.getElementById('warlikeDockTabsStyle')){const st=document.createElement('style');st.id='warlikeDockTabsStyle';st.textContent='.dock-stacked>.warlike-dock-tabs+span:not([class]){display:none!important}.dock-panel .warlike-dock-tabs>button,body.reference-engine .dock-panel .warlike-dock-tabs>button{white-space:nowrap;flex:0 1 auto;min-width:2.5em;overflow:hidden;text-overflow:ellipsis;padding:2px 5px!important;margin:0!important;min-height:0!important;height:auto!important;font-size:11px!important;line-height:16px!important;border:1px solid var(--wl-theme-border,#3a414b)!important;border-bottom:none!important;border-radius:3px 3px 0 0!important;background:transparent!important;color:var(--wl-button-normal-fg,#b8c4be)!important;box-shadow:none!important}body.reference-engine .dock-panel .warlike-dock-tabs>button[aria-pressed=true],.dock-panel .warlike-dock-tabs>button[aria-pressed=true]{background:var(--wl-theme-panel,#2a3038)!important;color:var(--wl-button-selected-fg,#fff)!important;border-top:2px solid #4fa3ff!important}.dock-stacked>.dock-title-actions small{display:none}.dock-stacked::after{display:none!important}.dock-panel:not(.floating-panel) .dock-stacked .dock-size-button{display:none!important}';document.head.append(st)}
   const bar=document.createElement('span');bar.className='warlike-dock-tabs';
-  bar.style.cssText='display:inline-flex;gap:3px;max-width:100%;flex-wrap:wrap;margin:0 6px';
-  for(const member of group){
-   const tab=document.createElement('button');tab.type='button';tab.textContent=member[0].toUpperCase()+member.slice(1);
+  bar.style.cssText='flex:1 1 auto;display:inline-flex;align-self:stretch;align-items:flex-end;gap:0;flex-wrap:nowrap;min-width:0;max-width:100%;overflow:hidden;margin:0 6px 0 0';
+  bar.dataset.dockStack=floating?'floating':layout.slots[kind];
+  for(const member of stack){
+   const tab=document.createElement('button');tab.type='button';tab.dataset.dockTab=member;tab.textContent=PANEL_LABELS[member]||member;
    tab.setAttribute('aria-pressed',String(member===selected));tab.title='Afficher '+member;
-   tab.style.cssText='padding:3px 6px;border:1px solid var(--wl-theme-border);border-radius:4px;background:var(--wl-button-'+(member===selected?'selected':'normal')+'-bg);color:var(--wl-button-'+(member===selected?'selected':'normal')+'-fg);cursor:pointer';
-   tab.onclick=e=>{e.stopPropagation();for(const id of group)layout.activeTabs[id]=member;applyLayout();save();bringToFront($(panelMap[member]))};
+   // Inline !important: the editor themes style every pressed button with stronger selectors.
+   const on=member===selected;
+   for(const [property,value] of Object.entries({cursor:'pointer','border-top':on?'2px solid #4fa3ff':'1px solid var(--wl-theme-border,#3a414b)',background:on?'var(--wl-theme-panel-light,#3d4652)':'transparent',color:on?'#ffffff':'var(--wl-button-normal-fg,#9aa5b1)','font-weight':on?'600':'400','outline':'none'}))tab.style.setProperty(property,value,'important');
+   tab.onclick=e=>{e.stopPropagation();if(floating){for(const id of stack)layout.activeTabs[id]=member}else layout.slotTabs[layout.slots[kind]]=member;applyLayout();save();if(floating)bringToFront($(panelMap[member]))};
    bar.append(tab);
   }
-  host.append(bar);
+  host.classList.add('dock-stacked');host.prepend(bar);
  }
 }
 function floatPanel(kind){
@@ -104,8 +128,57 @@ function floatPanel(kind){
  layout.float[kind]={x:clamp(Math.round(rect.x/scale+18),0,Math.max(0,viewport.width-260)),y:clamp(Math.round(rect.y/scale+16),35,Math.max(35,viewport.height-210)),width:clamp(Math.round(rect.width/scale),260,Math.max(260,viewport.width-24)),height:clamp(Math.round(rect.height/scale),210,Math.max(210,viewport.height-50))};
  applyLayout();save();
 }
-function dockPanel(kind){ungroup(kind);delete layout.float[kind];applyLayout();save()}
+function dockPanel(kind){ungroup(kind);delete layout.float[kind];layout.slotTabs[layout.slots[kind]]=kind;applyLayout();save()}
+/** Docks a panel in a slot, as the active tab of that slot's stack. */
+function dockInto(kind,slot){
+ if(!Object.hasOwn(panelMap,kind)||!SLOTS.includes(slot))return false;
+ const panel=$(panelMap[kind]);if(panel?.hasAttribute('data-window-maximized'))panel.removeAttribute('data-window-maximized');
+ ungroup(kind);delete layout.float[kind];layout.slots[kind]=slot;layout.slotTabs[slot]=kind;applyLayout();save();return true;
+}
+// Grid placement of a panel docked away from its usual place (its own CSS places it at home).
+const SLOT_GRID={left:{'grid-column':'1','grid-row':'1'},right:{'grid-column':'5','grid-row':'1'},bottom:{'grid-column':'1','grid-row':'4'}};
+const SLOT_PROPS=['grid-column','grid-row','grid-area'];
+function placeSlots(){
+ const anchors={left:$('leftSplitter'),right:$('rightSplitter'),bottom:$('projectSplitter')};
+ for(const [kind,id] of Object.entries(panelMap)){
+  const el=$(id);if(!el)continue;
+  const slot=compactWorkspace()?HOME[kind]:layout.slots[kind];
+  if(layout.float[kind]&&!compactWorkspace())continue;
+  const anchor=anchors[slot];if(!anchor)continue;
+  if((el.dataset.dockSlot||HOME[kind])!==slot){if(slot==='left')anchor.before(el);else anchor.after(el)}
+  el.dataset.dockSlot=slot;
+  for(const property of SLOT_PROPS)el.style.removeProperty(property);
+  if(slot!==HOME[kind])for(const [property,value] of Object.entries(SLOT_GRID[slot]))el.style.setProperty(property,value,'important');
+  el.classList.toggle('dock-away-from-home',slot!==HOME[kind]);
+ }
+}
+// ---- Drop target while a panel is dragged by its title ----------------------------------------------------------
+/** What a drop at (x, y) does: join a docked panel's stack, dock in an edge slot, or nothing (float). */
+function dropTarget(kind,x,y,dragged){
+ if(compactWorkspace())return null;
+ if(dragged)dragged.style.pointerEvents='none';
+ const under=document.elementFromPoint(x,y);
+ if(dragged)dragged.style.removeProperty('pointer-events');
+ const other=Object.keys(panelMap).find(key=>key!==kind&&under?.closest('#'+panelMap[key]));
+ if(other)return layout.float[other]?{group:other,element:$(panelMap[other])}:{slot:layout.slots[other],element:$(panelMap[other])};
+ const ws=document.querySelector('.workspace')?.getBoundingClientRect();
+ if(!ws||y<ws.top||y>ws.bottom||x<ws.left||x>ws.right)return null;
+ if(x<=ws.left+DROP_EDGE)return {slot:'left',rect:{left:ws.left,top:ws.top,width:Math.min(240,ws.width/4),height:ws.height}};
+ if(x>=ws.right-DROP_EDGE)return {slot:'right',rect:{left:ws.right-Math.min(300,ws.width/4),top:ws.top,width:Math.min(300,ws.width/4),height:ws.height}};
+ const center=document.querySelector('.center-stack')?.getBoundingClientRect();
+ if(center&&x>=center.left&&x<=center.right&&y>=center.bottom-DROP_EDGE&&y<=center.bottom)return {slot:'bottom',rect:{left:center.left,top:center.bottom-Math.min(200,center.height/3),width:center.width,height:Math.min(200,center.height/3)}};
+ return null;
+}
+let dropHint=null;
+function showDropHint(target){
+ if(!target){dropHint?.remove();dropHint=null;return}
+ if(!dropHint){dropHint=document.createElement('div');dropHint.id='dockDropHint';dropHint.setAttribute('aria-hidden','true');dropHint.style.cssText='position:fixed;z-index:9800;pointer-events:none;border:2px solid #4fa3ff;background:#4fa3ff26;border-radius:3px;box-sizing:border-box';document.body.append(dropHint)}
+ const r=target.element?target.element.getBoundingClientRect():target.rect,k=uiScale();
+ Object.assign(dropHint.style,{left:r.left/k+'px',top:r.top/k+'px',width:r.width/k+'px',height:r.height/k+'px'});
+ dropHint.dataset.slot=target.slot||'';dropHint.dataset.group=target.group||'';
+}
 function applyLayout(){
+ placeSlots();
  applyWidths();
  for(const [kind,id] of Object.entries(panelMap)){
   const el=$(id),f=layout.float[kind],button=document.querySelector('[data-dock-toggle="'+kind+'"]');
@@ -141,7 +214,7 @@ function bindColumnSplitter(splitterId,side){
  const handle=$(splitterId);if(!handle)return;
  const property=side==='left'?'leftWidth':'rightWidth';
  let startingWidths;
- const splitter=bindPanelSplitter(handle,{direction:side==='left'?1:-1,getValue:()=>parseFloat(document.documentElement.style.getPropertyValue(side==='left'?'--left-pane-width':'--right-pane-width'))||layout[property],setValue:value=>{const next=widths(side,{[side]:Math.round(value)});if(!layout.float.hierarchy)layout.leftWidth=next.left;if(!layout.float.inspector)layout.rightWidth=next.right;applyWidths(side)},getLimits:()=>({min:widths(side,{[side]:0})[side],max:widths(side,{[side]:10000})[side]}),defaultValue:defaults[property],onStart:()=>startingWidths={leftWidth:layout.leftWidth,rightWidth:layout.rightWidth},onCancel:()=>{Object.assign(layout,startingWidths);applyWidths()},onEnd:save});
+ const splitter=bindPanelSplitter(handle,{direction:side==='left'?1:-1,getValue:()=>parseFloat(document.documentElement.style.getPropertyValue(side==='left'?'--left-pane-width':'--right-pane-width'))||layout[property],setValue:value=>{const next=widths(side,{[side]:Math.round(value)});if(!slotEmpty('left'))layout.leftWidth=next.left;if(!slotEmpty('right'))layout.rightWidth=next.right;applyWidths(side)},getLimits:()=>({min:widths(side,{[side]:0})[side],max:widths(side,{[side]:10000})[side]}),defaultValue:defaults[property],onStart:()=>startingWidths={leftWidth:layout.leftWidth,rightWidth:layout.rightWidth},onCancel:()=>{Object.assign(layout,startingWidths);applyWidths()},onEnd:save});
  window.addEventListener('resize',splitter.refresh);
 }
 let frontZ=1000;
@@ -200,16 +273,16 @@ function bindFloating(kind){
   panel.style.setProperty('left',left+'px','important');
   panel.style.setProperty('top',top+'px','important');
   const f=layout.float[kind];if(f){f.x=left;f.y=top}
+  showDropHint(dropTarget(kind,e.clientX,e.clientY,panel));
  });
  const stop=e=>{
   if(!drag)return;
   if(drag.started){
-   panel.style.pointerEvents='none';
-   const underlying=e?.clientX!==undefined?document.elementFromPoint(e.clientX,e.clientY):null;
-   panel.style.removeProperty('pointer-events');
-   const target=Object.keys(panelMap).find(key=>key!==kind&&underlying?.closest('#'+panelMap[key]));
+   const target=e?.clientX!==undefined?dropTarget(kind,e.clientX,e.clientY,panel):null;
+   showDropHint(null);
    panel.classList.remove('moving-panel');document.body.classList.remove('dragging-window');
-   if(target&&layout.float[target])groupPanels(kind,target);
+   if(target?.group)groupPanels(kind,target.group);
+   else if(target?.slot)dockInto(kind,target.slot);
    else{const group=groupFor(kind);if(group){for(const member of group)if(layout.float[member])Object.assign(layout.float[member],layout.float[kind]);applyLayout()}save()}
   }
   drag=null;
@@ -240,7 +313,7 @@ export function applyLayoutPreset(name){
  const preset=layoutPresets[name];
  if(!Object.hasOwn(layoutPresets,name)||!preset)return false;
  if(maximizedScene)toggleMaximizeScene(false);
- layout={leftWidth:preset.leftWidth,rightWidth:preset.rightWidth,float:{},tabGroups:[],activeTabs:{}};
+ layout={leftWidth:preset.leftWidth,rightWidth:preset.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{}};
  const center=document.querySelector('.center-stack');
  if(center)center.style.setProperty('--project-height',preset.projectHeight+'px');
  try{localStorage.setItem('warlike.projectHeight',String(preset.projectHeight))}catch{}
@@ -268,7 +341,7 @@ const customLayoutKey='warlike.workspace.layout.custom.v1';
 export function saveCustomLayout(){
  const center=document.querySelector('.center-stack');
  const height=center?parseInt(getComputedStyle(center).getPropertyValue('--project-height'),10)||320:320;
- const snapshot={leftWidth:layout.leftWidth,rightWidth:layout.rightWidth,float:JSON.parse(JSON.stringify(layout.float)),tabGroups:layout.tabGroups.map(g=>[...g]),activeTabs:{...layout.activeTabs},projectHeight:height};
+ const snapshot={leftWidth:layout.leftWidth,rightWidth:layout.rightWidth,float:JSON.parse(JSON.stringify(layout.float)),tabGroups:layout.tabGroups.map(g=>[...g]),activeTabs:{...layout.activeTabs},slots:{...layout.slots},slotTabs:{...layout.slotTabs},projectHeight:height};
  try{localStorage.setItem(customLayoutKey,JSON.stringify(snapshot));return true}catch{return false}
 }
 export function loadCustomLayout(){
@@ -283,7 +356,7 @@ export function loadCustomLayout(){
    if(panel&&['x','y','width','height'].every(key=>Number.isFinite(panel[key])))safeFloat[kind]=panel;
   }
  }
- layout={leftWidth:clamp(saved.leftWidth,160,640),rightWidth:clamp(saved.rightWidth,190,880),float:safeFloat,tabGroups:normalizeDockGroups(saved.tabGroups,safeFloat),activeTabs:normalizeDockTabs(saved.activeTabs,safeFloat,normalizeDockGroups(saved.tabGroups,safeFloat))};
+ layout={leftWidth:clamp(saved.leftWidth,160,640),rightWidth:clamp(saved.rightWidth,190,880),float:safeFloat,tabGroups:normalizeDockGroups(saved.tabGroups,safeFloat),activeTabs:normalizeDockTabs(saved.activeTabs,safeFloat,normalizeDockGroups(saved.tabGroups,safeFloat)),slots:normalizeSlots(saved.slots),slotTabs:normalizeSlotTabs(saved.slotTabs)};
  const center=document.querySelector('.center-stack');
  if(center&&Number.isFinite(saved.projectHeight)){const height=clamp(saved.projectHeight,120,650);center.style.setProperty('--project-height',height+'px');try{localStorage.setItem('warlike.projectHeight',String(height))}catch{}}
  applyLayout();save();window.dispatchEvent(new Event('resize'));return true;
@@ -321,7 +394,7 @@ export function initDocking(){
 export function resetLayout(){
  // Reset every part of the docking state, not just the three window bounds.
  // Otherwise stale tabGroups make later re-docking/grouping inconsistent.
- layout={leftWidth:defaults.leftWidth,rightWidth:defaults.rightWidth,float:{},tabGroups:[],activeTabs:{}};
+ layout={leftWidth:defaults.leftWidth,rightWidth:defaults.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{}};
  const center=document.querySelector('.center-stack');
  center?.style.removeProperty('--project-height');
  try{localStorage.removeItem('warlike.projectHeight')}catch{}

@@ -477,16 +477,18 @@ export class WarScriptRuntime {
   // Blueprints read / write / call this runtime's scripts (blueprint-script-bridge.js).
   setBlueprintScriptApi(this.blueprintApi??=this.scriptsApi());
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
+  // UI callbacks read this frame's time, including a zero scaled delta at pause.
+  for(const entry of this.instances.values()){entry.clock.delta=delta;entry.clock.elapsed=this.elapsed}
   this.dispatchUiEvents(ctx);this.dispatchMouseEvents();
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);
   for(const entry of enter)if(entry.lifecycle){entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;this.phase(entry,'activation')}
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
-  while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
+  while(delta>0&&this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of enter)if(entry.lifecycle){entry.clock.delta=delta;this.phase(entry,'Update')}
   // Coroutines and Invoke run after Update, like Unity; an inactive GameObject stops them.
   for(const entry of enter){if(!entry.instance?.tick||entry.failed)continue;
    if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
-   try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
+   try{entry.clock.delta=delta;entry.instance.tick(delta,Number.isFinite(ctx.time?.unscaledDelta)?Math.max(0,ctx.time.unscaledDelta):delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.markAnimatorMovers();
   this.flushPersisted(ctx);

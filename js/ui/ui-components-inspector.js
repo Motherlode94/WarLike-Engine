@@ -238,6 +238,12 @@ export function renderUiComponentsInspector(root,entity){
    text('mapTargets','IDs des objets suivis','ex. 12, 23, 45');
    text('mapMarkerColor','Marker Color','#48cba9');
    number(body,'uiElement','mapMarkerSize','Marker Size',2,24,1,6);
+   flag(body,'uiElement','mapInteractive','Clic sur la mini-map (écran)');
+   if(entity.uiElement.mapInteractive===true){
+    text('mapVariableX','Variable X · m','minimap_'+entity.id+'_x');
+    text('mapVariableY','Variable Y/Z · m','minimap_'+entity.id+'_y');
+    const hint=document.createElement('p');hint.className='inspector-note';hint.textContent='Le clic écrit les coordonnées avant le signal (par défaut ui:minimap:'+entity.id+'). Le script décide du déplacement de caméra.';body.append(hint);
+   }
   }
   if(kind==='panel')text('sprite','Source Image · ID d’asset 2D','aucune');
   if(kind==='image'){

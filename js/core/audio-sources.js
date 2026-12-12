@@ -1,17 +1,18 @@
 import {freeAudioAssets} from '../assets/free-2d-assets.js';
 // WarLike Audio Source Beta: attached emitter, listener distance and optional local WAV/MP3.
-import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound} from './audio.js';
+import {audio,initAudio,unlockAudio,playSound,recordedSoundAsset,recordedSoundBuffer,loadRecordedSound,syncAudioMixer,audioMixerDestination} from './audio.js';
 import {state} from './state.js';
+import {gameProject} from './game-project.js';
 import {getAsset} from '../assets/catalog.js';
 import {isProceduralLoop,proceduralLoopBuffer,PROCEDURAL_LOOPS} from './procedural-loops.js';
 import {activeAudioFilters,createFilterChain,audioListenerEntity,reverbZoneMix,reverbImpulse} from './audio-filters.js';
 const chains=new Map(); // entity id → filter chain (Unity Audio Filters)
 let zone=null; // Audio Reverb Zone send on the master bus
-function chainFor(o){
+function chainFor(o,destination){
  const signature=activeAudioFilters(o).join(',');const existing=chains.get(o.id);
  if(!signature){if(existing){existing.disconnect();chains.delete(o.id)}return null}
- if(existing&&existing.signature===signature){existing.update(o);return existing}
- existing?.disconnect();const chain=createFilterChain(audio.context,o,audio.master);chains.set(o.id,chain);return chain;
+ if(existing&&existing.signature===signature&&existing.destination===destination){existing.update(o);return existing}
+ existing?.disconnect();const chain=createFilterChain(audio.context,o,destination);chain.destination=destination;chains.set(o.id,chain);return chain;
 }
 function updateReverbZone(listener){
  const mix=reverbZoneMix(state.entities,listener);
@@ -48,6 +49,7 @@ export const listenerPoint=()=>{
 export function stopSources(){dopplerState.clear();for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}
 export function updateAudioSources(now=performance.now()/1000){
  if(!state.playing||!audio.enabled||!audio.context||audio.context.state!=='running'){if(active.size)stopSources();return}
+ syncAudioMixer(gameProject.audioMixerGroups);
  const listener=listenerPoint(),liveIds=new Set();updateReverbZone(listener);
  for(const o of state.entities){
   if(o.enabled===false||!o.audioEnabled||o.audioClip==='none')continue;
@@ -57,7 +59,7 @@ export function updateAudioSources(now=performance.now()/1000){
   const spatial=o.audioSpatial!==false;
   const factor=spatial?distanceGain(dist,radius):1;
   let clip=audioClips.get(o.id);const loopClip=isProceduralLoop(o.audioClip);if(loopClip)clip={buffer:proceduralLoopBuffer(audio.context,o.audioClip)};const recorded=!loopClip&&recordedSoundAsset(o.audioClip);if(recorded){const buffer=recordedSoundBuffer(o.audioClip);if(buffer)clip={buffer};else{loadRecordedSound(o.audioClip).catch(error=>console.warn('[WarLike Audio Source]',error.message));continue}}
-  const chain=chainFor(o),out=chain?.input||audio.master;
+  const destination=audioMixerDestination(o.audioMixerGroup),chain=chainFor(o,destination),out=chain?.input||destination;
   const existing=active.get(o.id);
   // Adding or removing a filter rebuilds the route on the next frame.
   if(existing&&existing.out!==out){try{existing.source.stop()}catch{}active.delete(o.id);last.delete(o.id);continue}

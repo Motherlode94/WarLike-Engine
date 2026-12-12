@@ -7,7 +7,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -151,7 +151,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     element.setAttribute('aria-label',content||'Bouton');
    }
    // Unity Text: Font Size, Font Style, Alignment, Overflow (absent = historical look).
-   if(!controlKinds.has(e.kind)&&e.kind!=='progress'){const text=uiTextStyle(e);if(item.textScale&&item.textScale!==1)text.fontSize=Math.max(1,Math.round(parseFloat(text.fontSize)*item.textScale*100)/100)+'px';Object.assign(element.style,text)}
+   if(!controlKinds.has(e.kind)&&e.kind!=='progress'){const text=uiTextStyle(e);if(item.textScale&&item.textScale!==1)text.fontSize=Math.max(1,Math.round(parseFloat(text.fontSize)*item.textScale*100)/100)+'px';Object.assign(element.style,text);element.style.fontFamily=uiFontFamily(e)}
    {const fx=effectOwners?uiEffectStyle(effectOwners.get(item.id),e.kind,canvasScaleOf(item.canvasId)):null;if(fx||element._uiEffect){element.style.textShadow=fx?.textShadow||'';element.style.filter=fx?.filter||'';element._uiEffect=!!(fx&&(fx.textShadow||fx.filter))}}
    // Unity Image: source sprite from the asset library, Simple or Filled.
    if(e.kind==='image'){const image=uiImageStyle(e,e.sprite?urlFor(String(e.sprite)):'');if(image.backgroundImage)paint(element,'background','transparent '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat');Object.assign(element.style,{maskImage:image.maskImage,webkitMaskImage:image.maskImage,pointerEvents:'none'})}

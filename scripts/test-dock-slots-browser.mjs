@@ -104,7 +104,7 @@ try{
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click().catch(()=>{});
  l=await layout(page);
  for(const k of Object.keys(PANELS))assert.equal(l[k].slot,before[k].slot,k+' slot after reload');
- assert.deepEqual(l.saved.slots,{hierarchy:'bottom',inspector:'left',project:'right'});
+ assert.deepEqual(l.saved.slots,{hierarchy:'bottom',inspector:'left',project:'right',scene:'center'});
  checks.push('reload: every panel back in its slot (warlike.workspace.layout.v1 slots '+JSON.stringify(l.saved.slots)+')');
 
  // 5. A panel dragged into the middle of the Scene floats (as before).
@@ -118,7 +118,7 @@ try{
  await run(page,`const d=await L('ui/docking.js');d.resetLayout()`);
  l=await layout(page);
  assert.ok(l.hierarchy.x<l.scene.x&&l.inspector.x>l.scene.right-2&&l.project.y>=l.scene.bottom-2&&!l.inspector.floating,'reset: usual layout '+JSON.stringify(l));
- assert.deepEqual(l.saved.slots,{hierarchy:'left',inspector:'right',project:'bottom'});
+ assert.deepEqual(l.saved.slots,{hierarchy:'left',inspector:'right',project:'bottom',scene:'center'});
  checks.push('Réinitialiser la disposition: Hierarchy left, Inspector right, Project under the Scene');
 
  // 7. A layout saved before UI.DOCK (no slots, a floating Project): opens unchanged, panels in their usual place.
@@ -128,7 +128,7 @@ try{
  l=await layout(page);
  assert.equal(l.project.floating,true,'old layout: Project still floating');
  assert.ok(l.hierarchy.x<l.scene.x&&l.inspector.x>l.scene.right-2,'old layout: Hierarchy left, Inspector right');
- assert.deepEqual(l.saved.slots??{hierarchy:'left',inspector:'right',project:'bottom'},{hierarchy:'left',inspector:'right',project:'bottom'});
+ assert.deepEqual(l.saved.slots??{hierarchy:'left',inspector:'right',project:'bottom',scene:'center'},{hierarchy:'left',inspector:'right',project:'bottom',scene:'center'});
  checks.push('layout saved before UI.DOCK: opens as it was (floating Project kept), Hierarchy left, Inspector right');
 
  await open();assert.equal(await snapshot(page),authored,'no project data changed by docking');

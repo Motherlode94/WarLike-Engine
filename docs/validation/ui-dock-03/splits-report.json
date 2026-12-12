@@ -1,0 +1,16 @@
+{
+ "test": "dock-splits-browser",
+ "result": "PASS",
+ "checks": [
+  "Inspector dropped on the bottom quarter of the Hierarchy: left column split (Hierarchy 402 px above, Inspector 402 px below)",
+  "area bar dragged 120 px up: Hierarchy 402 → 280 px, sizes saved",
+  "Console tab dropped on the right quarter of Project: bottom row split (Project | Console)",
+  "Timeline dropped in the middle of the Console: tab of that area (Console, Timeline); Project alone",
+  "reload: both splits, their sizes and the Console/Timeline tabs restored",
+  "Inspector dragged out: floating, the left split closes, Hierarchy takes the whole column",
+  "Réinitialiser: no split, usual layout",
+  "layout saved by UI.DOCK.02: opens as it was (Hierarchy and Inspector tabs on the left)",
+  "project entities unchanged"
+ ],
+ "errors": []
+}

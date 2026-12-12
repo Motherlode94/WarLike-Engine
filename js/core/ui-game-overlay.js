@@ -1,5 +1,6 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
+import {cameraRenderTextureFrame3d} from './scene-camera-3d.js';
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
 import {emitUiEvent,takeUiFocus,setUiPointerState,createUiHover} from './ui-events.js';
 import {worldCanvasQuad,quadMatrix3d} from './ui-world-canvas.js';
@@ -46,15 +47,21 @@ function syncSlicedGraphic(entry,url,e,r,scale){
  return true;
 }
 
-function syncMinimapGraphic(entry,e,r,entities,hidden){
+function syncRawCameraGraphic(entry,frame){
+ if(!frame){entry.cameraGraphic?.canvas.remove();entry.cameraGraphic=null;return}
+ let s=entry.cameraGraphic;if(!s){const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s=entry.cameraGraphic={canvas,version:-1}}
+ if(s.version!==frame.version){s.canvas.width=frame.canvas.width;s.canvas.height=frame.canvas.height;const ctx=s.canvas.getContext('2d');if(!ctx)return;ctx.drawImage(frame.canvas,0,0);s.version=frame.version}
+ if(s.canvas.parentNode!==entry.element)entry.element.append(s.canvas);
+}
+function syncMinimapGraphic(entry,e,r,entities,hidden,frame=null){
  if(e.kind!=='minimap'||hidden){entry.minimap?.canvas.remove();entry.minimap=null;return}
  const el=entry.element,markers=uiMinimapMarkers(e,entities),url=e.sprite?urlFor(String(e.sprite)):'';
  if(url){const style=uiImageStyle({},url);paint(el,'background',color(e.color,'#283e50')+' '+style.backgroundImage+' center / 100% 100% no-repeat')}
  let s=entry.minimap;
  if(!s){const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s=entry.minimap={canvas,key:''}}
  const k=Math.min(1,1024/Math.max(r.width,r.height)),w=Math.max(1,Math.round(r.width*k)),h=Math.max(1,Math.round(r.height*k));
- const key=JSON.stringify([r.width,r.height,w,h,e.mapMarkerSize,markers]);
- if(s.key!==key){s.canvas.width=w;s.canvas.height=h;const ctx=s.canvas.getContext('2d');if(!ctx)return;ctx.setTransform(w/r.width,0,0,h/r.height,0,0);drawUiMinimapMarkers(ctx,e,{x:0,y:0,width:r.width,height:r.height},markers);s.key=key}
+ const key=JSON.stringify([r.width,r.height,w,h,e.mapMarkerSize,markers,frame?.version]);
+ if(s.key!==key){s.canvas.width=w;s.canvas.height=h;const ctx=s.canvas.getContext('2d');if(!ctx)return;ctx.setTransform(w/r.width,0,0,h/r.height,0,0);if(frame)ctx.drawImage(frame.canvas,0,0,r.width,r.height);drawUiMinimapMarkers(ctx,e,{x:0,y:0,width:r.width,height:r.height},markers);s.key=key}
  if(s.canvas.parentNode!==el)el.append(s.canvas);
  el.style.pointerEvents='none';
 }
@@ -242,7 +249,9 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(e.kind==='button'){const sprite=selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered}));if(sprite){const image=uiImageStyle({preserveAspect:e.preserveAspect},urlFor(sprite));if(image.backgroundImage)paint(element,'background',(tint?tint.color:color(e.color,'#283e50'))+' '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat')}}
    const slicedSprite=!item.hiddenGraphic&&e.imageType==='sliced'&&['image','panel','button'].includes(e.kind)?(e.kind==='button'?selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):e.sprite):'';
    syncSlicedGraphic(entry,slicedSprite?urlFor(String(slicedSprite)):'',e,rect,item.sliceScale||1);
-   syncMinimapGraphic(entry,e,rect,entities,item.hiddenGraphic);
+   const cameraFrame=playing&&!item.hiddenGraphic&&item.world==null&&!cameraCanvases.has(item.canvasId)&&['rawImage','minimap'].includes(e.kind)?cameraRenderTextureFrame3d(entities,Number(e.renderTextureCameraId)):null;
+   syncRawCameraGraphic(entry,e.kind==='rawImage'?cameraFrame:null);
+   syncMinimapGraphic(entry,e,rect,entities,item.hiddenGraphic,cameraFrame);
    if(item.element.kind==='panel')element.style.pointerEvents='none';
    if(e.kind==='minimap'){
     const interactive=playing&&e.mapInteractive===true&&e.interactable!==false&&item.interactable!==false&&item.blocksRaycasts!==false&&!item.hiddenGraphic&&item.world==null&&!cameraCanvases.has(item.canvasId)&&!!uiMinimapBounds(e)&&(!item.clip||item.clip.width>0&&item.clip.height>0);

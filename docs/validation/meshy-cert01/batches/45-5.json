@@ -1,0 +1,293 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 45,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/light-tactical-4x4/light-tactical-4x4.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14430,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14430,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14430,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4329596,
+      "sourceSha256": "a2c0c139301d31ed463ba2303a234962063afa710c6bc99e9043fba9786c71ce",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/m2-bradley-ifv/m2-bradley-ifv.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14962,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14962,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14962,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7174296,
+      "sourceSha256": "025a819bdbbd254418f5fcc921ae3790aa7098e0ae1b91c5b7ebc5fed92d58ef",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/main-battle-tank/main-battle-tank.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14307,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14307,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14307,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4155512,
+      "sourceSha256": "88d61af79fa63455a9f0992ba3fc7fba0c5f9f830e1b41343107ae7273b28a87",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/modern-ifv/modern-ifv.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14123,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14123,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14123,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4128380,
+      "sourceSha256": "d695185ebfccd3adeec4fa7f6819ebdb9a13713731667efc339b8b7620e62a4a",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/recovery-repair-vehicle/recovery-repair-vehicle.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15817,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15817,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15817,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 9155072,
+      "sourceSha256": "e618e86b36886c2d8dcec33b2ec7825700356b2255debb5498faaccd803970ea",
+      "visualReview": "PENDING"
+    }
+  ]
+}

@@ -99,6 +99,8 @@ try{
  assert.deepEqual(reopened.graphs,saved.graphs);
  assert.deepEqual(report.errors,[]);
  report.checks.push('Browser reload and Web export preserve independent Controller and scene graphs');
+ // After the reload the Hub is open again: it stays above every editor window (UI.DOCK.05), so close it first.
+ if(await page.locator('#hubOverlay').isVisible()){await page.locator('#hubClose').click();await page.locator('#hubOverlay').waitFor({state:'hidden'})}
  await page.evaluate(async()=>{
   const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));state.selected=[4];notify();
   document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:4}}));

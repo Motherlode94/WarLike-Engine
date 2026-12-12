@@ -7,7 +7,7 @@ import {hasObjectMesh3d} from './object-visual.js';
 import {editorViewActive,scenePlayView} from './play-view.js';
 import {gameViewGizmos} from './game-view-detached.js';
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
-import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d} from './scene-camera-3d.js';
+import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
@@ -775,6 +775,8 @@ export function createRenderer3d(vp){
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
+ /** @type {any} */ let secondaryTarget=null;
+ const releaseSecondaryTarget=()=>{if(secondaryTarget){gl.deleteFramebuffer(secondaryTarget.framebuffer);gl.deleteTexture(secondaryTarget.color);gl.deleteRenderbuffer(secondaryTarget.depth);secondaryTarget=null}clearCameraRenderTexture3d()};
  let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=/** @type {CustomEvent} */(event).detail?.resolve});
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
@@ -797,6 +799,10 @@ export function createRenderer3d(vp){
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
   // The Scene view during Play draws from the editor camera only (no game camera stack, viewport rects).
   const cameraStack=state.playing&&!scenePlayView()?renderingCameras3d(state.entities):[];
+  const secondaryCamera=state.playing&&!scenePlayView()?cameraRenderTextureSource3d(state.entities):null;
+  if(!secondaryCamera||secondaryTarget&&secondaryTarget.camera!==secondaryCamera)releaseSecondaryTarget();
+  const secondarySettings=cameraRenderTextureSettings3d(secondaryCamera);
+  const secondaryDue=!!secondarySettings&&(!secondaryTarget||secondaryTarget.width!==secondarySettings.width||secondaryTarget.height!==secondarySettings.height||now-secondaryTarget.at>=1000/secondarySettings.fps);
   const liveOutput=cameraStack.find(c=>c.live)||null;
   const mainRect=liveOutput?viewportPixels3d(liveOutput.rect,canvas.width,canvas.height):{x:0,y:0,width:canvas.width,height:canvas.height};
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
@@ -943,7 +949,7 @@ view3d.lastViewport={width:w,height:h};
   // Objects that can still cast a shadow into view are kept for the shadow pass only.
   // Off when several cameras reuse this draw list (camera stack, camera preview).
   const cullAspect=mainRect.width/Math.max(1,mainRect.height);
-  const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
+  const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&!secondaryDue&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
   // The sun's shadow volume is the same for every camera: an object outside it
   // is left out of the shadow pass even when frustum culling itself is off.
   const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&shadows3dEnabled()&&solar.intensity>.035&&solar.shadows!=='none'?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
@@ -965,6 +971,7 @@ view3d.lastViewport={width:w,height:h};
      const quad=uiQuadMesh();bind({...quad,texture:tex.texture,alphaMode:'BLEND',unlit:true,rawColor:true});gl.uniform1f(alphaCutoff,.001);
      model(center,scale,[1,1,1,1],0,object);profileDraw(quad.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,quad.count);gl.uniform1i(rawColorUniform,0);
     },true,null);
+    transparentDraws[transparentDraws.length-1].uiPlane=true;
    };
    for(const {canvas,raster,size} of worldCanvasRasters(state.entities)){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
    if(cam.eye&&cam.forward&&cam.right&&cam.up){
@@ -1498,6 +1505,45 @@ view3d.lastViewport={width:w,height:h};
   // Post-processing (Unity URP-style Volume stack) on the finished frame of every camera.
   {// The sun of the sky (below the horizon at night), not the lighting's direction, which never goes under it.
   const shafts=sunShafts3d(atmosphere.effects?.rays,atmosphere.sky?.sunDirection||atmosphere.solar.direction,view3d.lastCamera,canvas.width/Math.max(1,canvas.height),atmosphere.solar.color);view3d.lastShafts=shafts;view3d.lastSunDirection=atmosphere.sky?.sunDirection||atmosphere.solar.direction;view3d.lastPostApplied=postStack?.apply(volumeFrame.post,canvas.width,canvas.height,shafts)??false}
+  // Target-only camera: reuse the existing material draw lists without ticking gameplay.
+  // Read back at a bounded cadence; no UI planes are drawn into their own texture.
+  if(secondaryDue&&secondaryCamera&&secondarySettings){
+   const pose=sceneCameraView(secondaryCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
+   if(pose){
+    const previousCam=cam,{width:pw,height:ph}=secondarySettings;
+    try{
+     if(!secondaryTarget||secondaryTarget.width!==pw||secondaryTarget.height!==ph){
+      releaseSecondaryTarget();
+      const framebuffer=gl.createFramebuffer(),color=gl.createTexture(),depth=gl.createRenderbuffer();
+      secondaryTarget={camera:secondaryCamera,framebuffer,color,depth,width:pw,height:ph,at:-Infinity,canvas:document.createElement('canvas'),bytes:new Uint8Array(pw*ph*4)};
+      secondaryTarget.canvas.width=pw;secondaryTarget.canvas.height=ph;
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,color);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,pw,ph);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Secondary camera framebuffer incomplete');
+     }
+     gl.bindFramebuffer(gl.FRAMEBUFFER,secondaryTarget.framebuffer);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,pw,ph);
+     gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+     gl.useProgram(program);gl.uniform1i(u.shadowPass,0);cam=pose;
+     gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
+     gl.uniform1f(u.aspect,pw/ph);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
+     for(const entry of opaqueDraws)if(!entry.shadowOnly&&!entry.ghostShadow)entry.draw();
+     const sorted=transparentDraws.filter(entry=>!entry.uiPlane).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
+     for(const {entry} of sorted)entry.draw();
+     gl.readPixels(0,0,pw,ph,gl.RGBA,gl.UNSIGNED_BYTE,secondaryTarget.bytes);
+     const ctx=secondaryTarget.canvas.getContext('2d'),image=ctx.createImageData(pw,ph);
+     for(let y=0;y<ph;y++)image.data.set(secondaryTarget.bytes.subarray((ph-y-1)*pw*4,(ph-y)*pw*4),y*pw*4);
+     ctx.putImageData(image,0,0);secondaryTarget.at=now;publishCameraRenderTexture3d(secondaryCamera,secondaryTarget.canvas);
+    }catch(error){releaseSecondaryTarget();if(!view3d._secondaryErrorLogged){console.warn('[WarLike] Secondary camera render target',error);view3d._secondaryErrorLogged=true}}
+    finally{
+     cam=previousCam;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.disable(gl.BLEND);gl.activeTexture(gl.TEXTURE0);gl.useProgram(program);
+     gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
+    }
+   }else clearCameraRenderTexture3d();
+  }
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.

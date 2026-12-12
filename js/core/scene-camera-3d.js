@@ -51,7 +51,7 @@ export function viewportPixels3d(rect,width,height){
 // Every camera that renders this frame, in Unity order (low Depth first):
 // the live virtual camera plus enabled independent cameras.
 export function renderingCameras3d(entities,live=activeSceneCamera(entities)){
- const list=(entities||[]).filter(e=>e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.enabled!==false&&(e===live||e.sceneCamera3d.independent===true));
+ const list=(entities||[]).filter(e=>e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.enabled!==false&&(e===live||e.sceneCamera3d.independent===true)&&!cameraRenderTextureSettings3d(e));
  return list.map(entity=>({entity,live:entity===live,...cameraOutput3d(entity)}))
   .sort((a,b)=>a.depth-b.depth||(a.live?-1:b.live?1:0)||a.entity.id-b.entity.id)
   .filter(c=>c.rect.w>0&&c.rect.h>0);
@@ -189,4 +189,24 @@ export function cameraMovementYaw(view){
  if(!view)return null;
  if(Number.isFinite(view.headingYaw))return view.headingYaw;
  return Math.atan2(-view.forward[0],-view.forward[2]);
+}
+
+// First runtime target: one independent camera, bounded RGBA readback.
+// An explicit target-only camera is excluded from the screen camera stack.
+export function cameraRenderTextureSettings3d(camera){
+ const s=camera?.sceneCamera3d;
+ if(!s||s.independent!==true||s.renderTexture!==true||s.enabled===false||camera.enabled===false||camera._timelineShot)return null;
+ return {width:Math.round(clamp(finite(s.renderTextureWidth,320),64,512)),height:Math.round(clamp(finite(s.renderTextureHeight,180),64,512)),fps:clamp(finite(s.renderTextureFps,5),1,10)};
+}
+export function cameraRenderTextureSource3d(entities=[]){
+ return entities.filter(e=>cameraRenderTextureSettings3d(e)).sort((a,b)=>a.id-b.id)[0]||null;
+}
+let renderTextureFrame3d=null,renderTextureVersion3d=0;
+export function publishCameraRenderTexture3d(camera,canvas){
+ renderTextureFrame3d={camera,canvas,version:++renderTextureVersion3d};return renderTextureFrame3d;
+}
+export function clearCameraRenderTexture3d(){renderTextureFrame3d=null}
+export function cameraRenderTextureFrame3d(entities,id){
+ if(!renderTextureFrame3d||!Number.isSafeInteger(id)||renderTextureFrame3d.camera.id!==id)return null;
+ return cameraRenderTextureSource3d(entities)===renderTextureFrame3d.camera?renderTextureFrame3d:null;
 }

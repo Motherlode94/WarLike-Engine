@@ -230,6 +230,7 @@ export function renderUiComponentsInspector(root,entity){
   }
   // Unity Raw Image: Texture (fichier du projet, image intégrée ou adresse https).
   if(kind==='rawImage')text('texture','Texture · ./assets/… , data:image ou https','./assets/…');
+  if(kind==='rawImage'||kind==='minimap')number(body,'uiElement','renderTextureCameraId','Render Texture · ID caméra 3D (0 = aucune)',0,1000000000,1,0);
   // Unity Image: Source Image, Image Type, Fill.
   if(kind==='minimap'){
    text('sprite','Fond de carte · ID d’asset 2D','facultatif');

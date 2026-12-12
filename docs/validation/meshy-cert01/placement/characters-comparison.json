@@ -1,0 +1,2528 @@
+[
+ {
+  "id": "warlike-meshy-characters-generic-insurgent-masked-insurgent-masked",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8707,
+   -0.9,
+   -0.2114
+  ],
+  "glb_max": [
+   0.8707,
+   0.9,
+   0.2114
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9672222222222222,
+   1,
+   0.235
+  ],
+  "runtime_normalizedSize": [
+   0.9674069872805009,
+   1,
+   0.23491101754800525
+  ],
+  "normalizedSize_max_diff": 0.00018476505827869083,
+  "runtime_sourceSize": [
+   1.7413325309753418,
+   1.7999999523162842,
+   0.42283982038497925
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 111,
+   "h": 115,
+   "depth3d": 27,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-insurgent-masked-insurgent-masked-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.9088,
+   -0.9019,
+   -0.2157
+  ],
+  "glb_max": [
+   0.9088,
+   0.9019,
+   0.2157
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   1,
+   0.9922992299229922,
+   0.23707370737073707
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9924046585678986,
+   0.23739928872069743
+  ],
+  "normalizedSize_max_diff": 0.0003255813499603577,
+  "runtime_sourceSize": [
+   1.817604899406433,
+   1.803799569606781,
+   0.43149811029434204
+  ],
+  "runtime_normalizationCenter": [
+   1.1324882507324219e-06,
+   -1.4901161193847656e-07,
+   2.2351741790771484e-07
+  ],
+  "rig": true,
+  "rigNodes": 63,
+  "triangles": 482005,
+  "entity": {
+   "w": 116,
+   "h": 115,
+   "depth3d": 28,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.24999998293756986,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-operator-black-operator-black",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8137,
+   -0.9,
+   -0.1988
+  ],
+  "glb_max": [
+   0.8137,
+   0.9,
+   0.1988
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9038888888888889,
+   1,
+   0.22111111111111112
+  ],
+  "runtime_normalizedSize": [
+   0.9041133494861914,
+   1,
+   0.22089038408238157
+  ],
+  "normalizedSize_max_diff": 0.00022446059730252266,
+  "runtime_sourceSize": [
+   1.6274040937423706,
+   1.8000000715255737,
+   0.39760270714759827
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 104,
+   "h": 115,
+   "depth3d": 25,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-operator-black-operator-black-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.9013,
+   -0.9036,
+   -0.205
+  ],
+  "glb_max": [
+   0.9013,
+   0.9036,
+   0.205
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9977863862755949,
+   1,
+   0.22689540675152187
+  ],
+  "runtime_normalizedSize": [
+   0.9974597662469104,
+   1,
+   0.22690989756114405
+  ],
+  "normalizedSize_max_diff": 0.0003266200286845544,
+  "runtime_sourceSize": [
+   1.8025779128074646,
+   1.8071685433387756,
+   0.4100644290447235
+  ],
+  "runtime_normalizationCenter": [
+   8.940696716308594e-08,
+   -2.9802322387695312e-08,
+   -5.811452865600586e-07
+  ],
+  "rig": true,
+  "rigNodes": 55,
+  "triangles": 476473,
+  "entity": {
+   "w": 115,
+   "h": 115,
+   "depth3d": 26,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-pilot-flight-suit-pilot-flight-suit",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8054,
+   -0.9,
+   -0.1935
+  ],
+  "glb_max": [
+   0.8054,
+   0.9,
+   0.1935
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.895,
+   1,
+   0.215
+  ],
+  "runtime_normalizedSize": [
+   0.8948484631339302,
+   1,
+   0.21498771746920792
+  ],
+  "normalizedSize_max_diff": 0.00015153686606983463,
+  "runtime_sourceSize": [
+   1.6107271909713745,
+   1.7999999523162842,
+   0.386977881193161
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 499965,
+  "entity": {
+   "w": 103,
+   "h": 115,
+   "depth3d": 25,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-pilot-flight-suit-pilot-flight-suit-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.8862,
+   -0.9026,
+   -0.1945
+  ],
+  "glb_max": [
+   0.8862,
+   0.9026,
+   0.1945
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9817174515235457,
+   1,
+   0.21551246537396124
+  ],
+  "runtime_normalizedSize": [
+   0.9818327698770631,
+   1,
+   0.21547164575126238
+  ],
+  "normalizedSize_max_diff": 0.00011531835351741293,
+  "runtime_sourceSize": [
+   1.7724080085754395,
+   1.8052035570144653,
+   0.38897018134593964
+  ],
+  "runtime_normalizationCenter": [
+   1.1920928955078125e-07,
+   5.960464477539063e-08,
+   8.195638656616211e-08
+  ],
+  "rig": true,
+  "rigNodes": 63,
+  "triangles": 471920,
+  "entity": {
+   "w": 113,
+   "h": 115,
+   "depth3d": 25,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-sniper-ghillie-sniper-ghillie",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8434,
+   -0.9,
+   -0.2448
+  ],
+  "glb_max": [
+   0.8434,
+   0.9,
+   0.2448
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9372222222222222,
+   1,
+   0.2722222222222222
+  ],
+  "runtime_normalizedSize": [
+   0.9371236546072339,
+   1,
+   0.272002790292178
+  ],
+  "normalizedSize_max_diff": 0.00021943193004420047,
+  "runtime_sourceSize": [
+   1.686822533607483,
+   1.7999999523162842,
+   0.48960500955581665
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 108,
+   "h": 115,
+   "depth3d": 31,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-sniper-ghillie-sniper-ghillie-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.8781,
+   -0.9093,
+   -0.247
+  ],
+  "glb_max": [
+   0.8781,
+   0.9093,
+   0.247
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9653655854865311,
+   1,
+   0.2715777899945025
+  ],
+  "runtime_normalizedSize": [
+   0.9656805454374074,
+   1,
+   0.27157872421008417
+  ],
+  "normalizedSize_max_diff": 0.0003149599508763812,
+  "runtime_sourceSize": [
+   1.7562261819839478,
+   1.818640947341919,
+   0.4939041882753372
+  ],
+  "runtime_normalizationCenter": [
+   -1.1920928955078125e-07,
+   1.1920928955078125e-07,
+   1.3336539268493652e-06
+  ],
+  "rig": true,
+  "rigNodes": 39,
+  "triangles": 484015,
+  "entity": {
+   "w": 111,
+   "h": 115,
+   "depth3d": 31,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-light-uniform-soldier-light-uniform",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.844,
+   -0.9,
+   -0.1581
+  ],
+  "glb_max": [
+   0.844,
+   0.9,
+   0.1581
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9377777777777777,
+   1,
+   0.17555555555555555
+  ],
+  "runtime_normalizedSize": [
+   0.9377263238092615,
+   1,
+   0.17561368281612616
+  ],
+  "normalizedSize_max_diff": 5.8127260570611794e-05,
+  "runtime_sourceSize": [
+   1.687907338142395,
+   1.7999999523162842,
+   0.31610462069511414
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 499996,
+  "entity": {
+   "w": 108,
+   "h": 115,
+   "depth3d": 20,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-light-uniform-soldier-light-uniform-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.8671,
+   -0.9067,
+   -0.1828
+  ],
+  "glb_max": [
+   0.8671,
+   0.9067,
+   0.1828
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9564258135686707,
+   1,
+   0.20187534473248758
+  ],
+  "runtime_normalizedSize": [
+   0.9562919026995385,
+   1,
+   0.20156630123582098
+  ],
+  "normalizedSize_max_diff": 0.0003090434966666056,
+  "runtime_sourceSize": [
+   1.7341455221176147,
+   1.8134060502052307,
+   0.36552155017852783
+  ],
+  "runtime_normalizationCenter": [
+   2.384185791015625e-07,
+   2.9802322387695312e-08,
+   1.341104507446289e-07
+  ],
+  "rig": true,
+  "rigNodes": 63,
+  "triangles": 471246,
+  "entity": {
+   "w": 110,
+   "h": 115,
+   "depth3d": 23,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-multicam-backpack-soldier-multicam-backpack",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8573,
+   -0.9,
+   -0.367
+  ],
+  "glb_max": [
+   0.8573,
+   0.9,
+   0.367
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9527777777777778,
+   1,
+   0.40777777777777774
+  ],
+  "runtime_normalizedSize": [
+   0.9525103322991928,
+   1,
+   0.4078030755333208
+  ],
+  "normalizedSize_max_diff": 0.00026744547858503775,
+  "runtime_sourceSize": [
+   1.714518666267395,
+   1.8000000715255737,
+   0.7340455651283264
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 110,
+   "h": 115,
+   "depth3d": 47,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-multicam-backpack-soldier-multicam-backpack-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.9467,
+   -0.903,
+   -0.3644
+  ],
+  "glb_max": [
+   0.9467,
+   0.903,
+   0.3644
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   1,
+   0.9540412044374009,
+   0.38510301109350237
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9538471796348647,
+   0.384971918840314
+  ],
+  "normalizedSize_max_diff": 0.00019402480253627452,
+  "runtime_sourceSize": [
+   1.8933669328689575,
+   1.8059827089309692,
+   0.7288931012153625
+  ],
+  "runtime_normalizationCenter": [
+   5.960464477539063e-08,
+   -5.960464477539063e-08,
+   0
+  ],
+  "rig": true,
+  "rigNodes": 43,
+  "triangles": 483717,
+  "entity": {
+   "w": 121,
+   "h": 115,
+   "depth3d": 47,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.24999999080812785,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-multicam-kneepads-soldier-multicam-kneepads",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.763,
+   -0.9,
+   -0.2559
+  ],
+  "glb_max": [
+   0.763,
+   0.9,
+   0.2559
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.8477777777777777,
+   1,
+   0.28444444444444444
+  ],
+  "runtime_normalizedSize": [
+   0.8477766309403063,
+   1,
+   0.284284375073471
+  ],
+  "normalizedSize_max_diff": 0.00016006937097345908,
+  "runtime_sourceSize": [
+   1.5259979963302612,
+   1.8000000715255737,
+   0.5117118954658508
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 98,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-multicam-kneepads-soldier-multicam-kneepads-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.8997,
+   -0.9052,
+   -0.2559
+  ],
+  "glb_max": [
+   0.8997,
+   0.9052,
+   0.2559
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9939226519337016,
+   1,
+   0.2828729281767956
+  ],
+  "runtime_normalizedSize": [
+   0.9939323569887558,
+   1,
+   0.2827006807336902
+  ],
+  "normalizedSize_max_diff": 0.00017224744310539997,
+  "runtime_sourceSize": [
+   1.7994894981384277,
+   1.8104748129844666,
+   0.5118224620819092
+  ],
+  "runtime_normalizationCenter": [
+   1.1920928955078125e-07,
+   -8.940696716308594e-08,
+   -1.1920928955078125e-07
+  ],
+  "rig": true,
+  "rigNodes": 47,
+  "triangles": 481360,
+  "entity": {
+   "w": 114,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-olive-backpack-soldier-olive-backpack",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.872,
+   -0.9,
+   -0.3126
+  ],
+  "glb_max": [
+   0.872,
+   0.9,
+   0.3126
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9688888888888889,
+   1,
+   0.3472222222222222
+  ],
+  "runtime_normalizedSize": [
+   0.9689335305584723,
+   1,
+   0.3472896610118418
+  ],
+  "normalizedSize_max_diff": 6.743878961956717e-05,
+  "runtime_sourceSize": [
+   1.7440804243087769,
+   1.8000000715255737,
+   0.6251214146614075
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 499842,
+  "entity": {
+   "w": 112,
+   "h": 115,
+   "depth3d": 40,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-olive-backpack-soldier-olive-backpack-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.9348,
+   -0.9055,
+   -0.3288
+  ],
+  "glb_max": [
+   0.9348,
+   0.9055,
+   0.3288
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   1,
+   0.9684491978609625,
+   0.3518716577540107
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.968658682831364,
+   0.351775958875602
+  ],
+  "normalizedSize_max_diff": 0.00020948497040151892,
+  "runtime_sourceSize": [
+   1.869576871395111,
+   1.8109818696975708,
+   0.6576721966266632
+  ],
+  "runtime_normalizationCenter": [
+   -8.940696716308594e-08,
+   1.1920928955078125e-07,
+   1.4901161193847656e-08
+  ],
+  "rig": true,
+  "rigNodes": 51,
+  "triangles": 484867,
+  "entity": {
+   "w": 119,
+   "h": 115,
+   "depth3d": 42,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2500000026460285,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-olive-heavy-vest-soldier-olive-heavy-vest",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.8373,
+   -0.9,
+   -0.2558
+  ],
+  "glb_max": [
+   0.8373,
+   0.9,
+   0.2558
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.9305555555555556,
+   1,
+   0.28444444444444444
+  ],
+  "runtime_normalizedSize": [
+   0.9303468712262808,
+   1,
+   0.28423935927919175
+  ],
+  "normalizedSize_max_diff": 0.00020868432927478864,
+  "runtime_sourceSize": [
+   1.6746243238449097,
+   1.7999999523162842,
+   0.5116308331489563
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500000,
+  "entity": {
+   "w": 107,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-soldier-olive-heavy-vest-soldier-olive-heavy-vest-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.9009,
+   -0.9071,
+   -0.2561
+  ],
+  "glb_max": [
+   0.9009,
+   0.9071,
+   0.2561
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9933847850055126,
+   1,
+   0.2822491730981257
+  ],
+  "runtime_normalizedSize": [
+   0.9931658422350017,
+   1,
+   0.2822948600272114
+  ],
+  "normalizedSize_max_diff": 0.00021894277051093258,
+  "runtime_sourceSize": [
+   1.8017598986625671,
+   1.8141581416130066,
+   0.5121275186538696
+  ],
+  "runtime_normalizationCenter": [
+   -8.940696716308594e-08,
+   -2.9802322387695312e-08,
+   2.9802322387695312e-08
+  ],
+  "rig": true,
+  "rigNodes": 55,
+  "triangles": 483016,
+  "entity": {
+   "w": 114,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-special-ops-nvg-special-ops-nvg",
+  "source": "glb",
+  "variant": "base",
+  "glb_min": [
+   -0.779,
+   -0.9,
+   -0.2087
+  ],
+  "glb_max": [
+   0.779,
+   0.9,
+   0.2087
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.8655555555555555,
+   1,
+   0.23166666666666666
+  ],
+  "runtime_normalizedSize": [
+   0.8655427880203941,
+   1,
+   0.23193197851981143
+  ],
+  "normalizedSize_max_diff": 0.00026531185314476735,
+  "runtime_sourceSize": [
+   1.5579770803451538,
+   1.8000000715255737,
+   0.4174775779247284
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   0
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 500004,
+  "entity": {
+   "w": 100,
+   "h": 115,
+   "depth3d": 27,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-generic-special-ops-nvg-special-ops-nvg-rigged",
+  "source": "glb",
+  "variant": "rigged",
+  "glb_min": [
+   -0.8435,
+   -0.9026,
+   -0.2061
+  ],
+  "glb_max": [
+   0.8435,
+   0.9026,
+   0.2061
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "Armature",
+    "mesh": false,
+    "skin": false
+   },
+   {
+    "depth": 1,
+    "name": "mesh_uv.obj",
+    "mesh": true,
+    "skin": true
+   }
+  ],
+  "skins": 1,
+  "animations": 1,
+  "catalogue_normalizedSize": [
+   0.9346260387811635,
+   1,
+   0.22825484764542936
+  ],
+  "runtime_normalizedSize": [
+   0.9345115411831921,
+   1,
+   0.2283631045065648
+  ],
+  "normalizedSize_max_diff": 0.0001144975979713303,
+  "runtime_sourceSize": [
+   1.6870239973068237,
+   1.8052468299865723,
+   0.4122517704963684
+  ],
+  "runtime_normalizationCenter": [
+   -5.960464477539063e-08,
+   -1.7881393432617188e-07,
+   1.4901161193847656e-08
+  ],
+  "rig": true,
+  "rigNodes": 59,
+  "triangles": 474904,
+  "entity": {
+   "w": 108,
+   "h": 115,
+   "depth3d": 26,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-factions-hostile-commando-hostile-commando",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.3635,
+   -0.4998,
+   -0.1199
+  ],
+  "glb_max": [
+   0.3635,
+   0.4998,
+   0.1199
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.727,
+   1,
+   0.24
+  ],
+  "runtime_normalizedSize": [
+   0.7274048810572299,
+   1,
+   0.23986304724464996
+  ],
+  "normalizedSize_max_diff": 0.0004048810572299111,
+  "runtime_sourceSize": [
+   0.7270500063896179,
+   0.9995121359825134,
+   0.23974602669477463
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.60770320892334e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8119,
+  "entity": {
+   "w": 84,
+   "h": 115,
+   "depth3d": 28,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.3445,
+   -0.4998,
+   -0.1155
+  ],
+  "glb_max": [
+   0.3445,
+   0.4998,
+   0.1155
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.689,
+   1,
+   0.231
+  ],
+  "runtime_normalizedSize": [
+   0.6893002940957054,
+   1,
+   0.23107074582902257
+  ],
+  "normalizedSize_max_diff": 0.0003002940957054223,
+  "runtime_sourceSize": [
+   0.6889640092849731,
+   0.9995121359825134,
+   0.2309580147266388
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.9802322387695312e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 3919,
+  "entity": {
+   "w": 79,
+   "h": 115,
+   "depth3d": 27,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4998,
+   -0.134
+  ],
+  "glb_max": [
+   0.4998,
+   0.4998,
+   0.134
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   1,
+   0.268
+  ],
+  "runtime_normalizedSize": [
+   0.9999998509156596,
+   1,
+   0.26819683951336126
+  ],
+  "normalizedSize_max_diff": 0.0001968395133612466,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9995121657848358,
+   0.26806600391864777
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   3.725290298461914e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 9154,
+  "entity": {
+   "w": 115,
+   "h": 115,
+   "depth3d": 31,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.1912,
+   -0.4753,
+   -0.1062
+  ],
+  "glb_max": [
+   0.1912,
+   0.4758,
+   0.0974
+  ],
+  "pivot_height_ratio": 0.4997,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "geometry_0",
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.40168243953732913,
+   1,
+   0.21451104100946372
+  ],
+  "runtime_normalizedSize": [
+   0.40195044898432875,
+   1,
+   0.21406538393427055
+  ],
+  "normalizedSize_max_diff": 0.0004456570751931732,
+  "runtime_sourceSize": [
+   0.3823240101337433,
+   0.9511719942092896,
+   0.20361299812793732
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0.00024399161338806152,
+   -0.004394501447677612
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 15541,
+  "entity": {
+   "w": 46,
+   "h": 115,
+   "depth3d": 25,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4988,
+   -0.4998,
+   -0.1433
+  ],
+  "glb_max": [
+   0.4988,
+   0.4998,
+   0.1433
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   0.998,
+   1,
+   0.287
+  ],
+  "runtime_normalizedSize": [
+   0.9980448781433799,
+   1,
+   0.28676189498481175
+  ],
+  "normalizedSize_max_diff": 0.00023810501518822802,
+  "runtime_sourceSize": [
+   0.9975579977035522,
+   0.9995121657848358,
+   0.2866220027208328
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   2.2351741790771484e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8518,
+  "entity": {
+   "w": 115,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-drc-soldier-drc-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4871,
+   -0.1428
+  ],
+  "glb_max": [
+   0.4998,
+   0.4871,
+   0.1428
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.974,
+   0.286
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9745976943566619,
+   0.28578348215630134
+  ],
+  "normalizedSize_max_diff": 0.0005976943566619042,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9741221070289612,
+   0.2856440246105194
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.9802322387695312e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8181,
+  "entity": {
+   "w": 118,
+   "h": 115,
+   "depth3d": 34,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2499999982788621,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-france-soldier-france-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4792,
+   -0.1384
+  ],
+  "glb_max": [
+   0.4998,
+   0.4792,
+   0.1384
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.958,
+   0.277
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.958964052122517,
+   0.2769912169631289
+  ],
+  "normalizedSize_max_diff": 0.0009640521225170451,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.95849609375,
+   0.27685604989528656
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.2351741790771484e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8503,
+  "entity": {
+   "w": 120,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2499999978391858,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-germany-soldier-germany-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4783,
+   -0.1506
+  ],
+  "glb_max": [
+   0.4998,
+   0.4783,
+   0.1506
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.957,
+   0.301
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9570091685093991,
+   0.3014171243904462
+  ],
+  "normalizedSize_max_diff": 0.00041712439044622185,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9565421640872955,
+   0.3012700378894806
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   2.9802322387695312e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8804,
+  "entity": {
+   "w": 120,
+   "h": 115,
+   "depth3d": 36,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.250000026072307,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-iran-soldier-iran-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4773,
+   -0.135
+  ],
+  "glb_max": [
+   0.4998,
+   0.4773,
+   0.136
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.955,
+   0.271
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.955056222992995,
+   0.27112835513612626
+  ],
+  "normalizedSize_max_diff": 0.00012835513612624583,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9545901715755463,
+   0.2709960490465164
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   0.00048802047967910767
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8853,
+  "entity": {
+   "w": 121,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2500000254956589,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-iraq-soldier-iraq-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4817,
+   -0.1184
+  ],
+  "glb_max": [
+   0.4998,
+   0.4817,
+   0.1184
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.963,
+   0.237
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9638484732777313,
+   0.23693164493901228
+  ],
+  "normalizedSize_max_diff": 0.0008484732777312987,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9633781313896179,
+   0.23681602627038956
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.60770320892334e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 9128,
+  "entity": {
+   "w": 120,
+   "h": 115,
+   "depth3d": 28,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.24999999847484844,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4758,
+   -0.1394
+  ],
+  "glb_max": [
+   0.4998,
+   0.4758,
+   0.1394
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.952,
+   0.279
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.952124747354185,
+   0.2789441475710967
+  ],
+  "normalizedSize_max_diff": 0.00012474735418499527,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9516601264476776,
+   0.27880802750587463
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   1.4901161193847656e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8759,
+  "entity": {
+   "w": 121,
+   "h": 115,
+   "depth3d": 34,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25000002557365386,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4788,
+   -0.1321
+  ],
+  "glb_max": [
+   0.4998,
+   0.4788,
+   0.1321
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.958,
+   0.264
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9579876091811875,
+   0.2642890056424853
+  ],
+  "normalizedSize_max_diff": 0.00028900564248529603,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9575201272964478,
+   0.26416003704071045
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   1.4901161193847656e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8428,
+  "entity": {
+   "w": 120,
+   "h": 115,
+   "depth3d": 32,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.24999999750932056,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4861,
+   -0.1331
+  ],
+  "glb_max": [
+   0.4998,
+   0.4861,
+   0.1331
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.972,
+   0.266
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9726427809266714,
+   0.26624397870622085
+  ],
+  "normalizedSize_max_diff": 0.0006427809266714712,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9721681475639343,
+   0.2661140561103821
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   4.470348358154297e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 4351,
+  "entity": {
+   "w": 119,
+   "h": 115,
+   "depth3d": 32,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2499999985438759,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4856,
+   -0.1404
+  ],
+  "glb_max": [
+   0.4998,
+   0.4856,
+   0.1404
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.971,
+   0.281
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9716662783515969,
+   0.280899105726396
+  ],
+  "normalizedSize_max_diff": 0.0006662783515969384,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9711921215057373,
+   0.28076203167438507
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.2351741790771484e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 9160,
+  "entity": {
+   "w": 119,
+   "h": 115,
+   "depth3d": 33,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2499999982462695,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4866,
+   -0.155
+  ],
+  "glb_max": [
+   0.4998,
+   0.4866,
+   0.155
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.973,
+   0.31
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9736192238680009,
+   0.31020941940049124
+  ],
+  "normalizedSize_max_diff": 0.000619223868000951,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9731441140174866,
+   0.3100580424070358
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   0,
+   2.2351741790771484e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8698,
+  "entity": {
+   "w": 118,
+   "h": 115,
+   "depth3d": 37,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.2499999988677386,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ },
+ {
+  "id": "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+  "source": "fbx",
+  "variant": "base",
+  "glb_min": [
+   -0.4998,
+   -0.4768,
+   -0.1541
+  ],
+  "glb_max": [
+   0.4998,
+   0.4768,
+   0.1541
+  ],
+  "pivot_height_ratio": 0.5,
+  "root_nodes": [
+   {
+    "depth": 0,
+    "name": "model",
+    "r": [
+     0.7071,
+     0,
+     0,
+     0.7071
+    ],
+    "mesh": true,
+    "skin": false
+   }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "catalogue_normalizedSize": [
+   1,
+   0.954,
+   0.308
+  ],
+  "runtime_normalizedSize": [
+   1,
+   0.9540797204179204,
+   0.3082564589756509
+  ],
+  "normalizedSize_max_diff": 0.00025645897565090836,
+  "runtime_sourceSize": [
+   0.9995120167732239,
+   0.9536141455173492,
+   0.30810603499412537
+  ],
+  "runtime_normalizationCenter": [
+   0,
+   -1.4901161193847656e-08,
+   2.9802322387695312e-08
+  ],
+  "rig": false,
+  "rigNodes": 0,
+  "triangles": 8837,
+  "entity": {
+   "w": 121,
+   "h": 115,
+   "depth3d": 37,
+   "collision3d": false,
+   "collider3d": null,
+   "rigidbody3d": null
+  },
+  "prefab_elevation3d": 0,
+  "surface_placement_elevation3d": 0.25000002522015197,
+  "terrain_top": 0.25,
+  "hit_point": [
+   6.137002598272533,
+   0.25,
+   9.54041566684538
+  ]
+ }
+]

@@ -1,0 +1,299 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 35,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/mobile-sam-launcher/mobile-sam-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13862,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13862,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 13862,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4503508,
+      "sourceSha256": "bda331a935f29801feae0ad5d8428cabe79aeec5293259a905a86e66da9ef93f",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/artillery/self-propelled-howitzer/self-propelled-howitzer.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14234,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14234,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14234,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4031072,
+      "sourceSha256": "b6248d67791514e3cefe2a8d629928f19bdbef8340f8ecde2df73e46fb21f3a7",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/drones/combat-drone-uav/combat-drone-uav.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 11599,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 11599,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 11599,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 3414848,
+      "sourceSha256": "54f9c7845a6fec1f2c94fd035455671911b14246f5366295a619919c12322ab4",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/drones/ground-recon-ugv/ground-recon-ugv.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4435,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4435,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4435,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 16690452,
+      "sourceSha256": "bf20265d5c219ef24e3c86673d06881cd7dfba942d274b6c44a7a353d942009e",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/drones/quadrotor-recon-drone/quadrotor-recon-drone.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4050,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4050,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4050,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "emissive"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 13567224,
+      "sourceSha256": "9fc7799849e83a5bf7f14963d35b6c9417e6a9249a60754ba400662e05131fb5",
+      "visualReview": "PENDING"
+    }
+  ]
+}

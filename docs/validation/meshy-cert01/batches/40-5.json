@@ -1,0 +1,323 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 40,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/apc-8x8-wheeled/apc-8x8-wheeled.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5099,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5099,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5099,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7654208,
+      "sourceSha256": "a0bce3a59de909f62ca76a080502bdbd380c40577dd0b3a86f457618766a94ed",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/armored-field-ambulance/armored-field-ambulance.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4661,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4661,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "emissive",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 4,
+          "texturesTotal": 4,
+          "triangles": 4661,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness",
+              "emissive"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 13676252,
+      "sourceSha256": "84109ed36de1597a60cf8539eb3661e2529d1227d5ec04ca9963c509b4724912",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/centauro-tank-destroyer/centauro-tank-destroyer.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14976,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14976,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 14976,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 7109856,
+      "sourceSha256": "4c06efb8239334dad0dc0f698420c841f8168ba48f9b546efc511ec1d9596753",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/fuel-tanker-truck/fuel-tanker-truck.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15966,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15966,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 15966,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8088300,
+      "sourceSha256": "c6302b39f6722e10988f3653c78e4fe482f289cae49ca2fd22f96463a3bafbdd",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/light-recon-4x4/light-recon-4x4.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 32491,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 32491,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 32491,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8258352,
+      "sourceSha256": "a5649cd134cb6cbad57fd7299d0803d8c0fbbe2442dd8dd5b6c6259ceb9568d7",
+      "visualReview": "PENDING"
+    }
+  ]
+}

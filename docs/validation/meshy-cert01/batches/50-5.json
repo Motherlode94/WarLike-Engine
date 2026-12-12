@@ -1,0 +1,284 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 50,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/ground/supply-cargo-truck/supply-cargo-truck.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14952,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14952,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14952,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4268340,
+      "sourceSha256": "b4d8859cee3e2eb89ba52618c00724d599146762704d883f572cd364c21636e8",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/helicopters/attack-helicopter/attack-helicopter.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 16178,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 16178,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 16178,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4168368,
+      "sourceSha256": "5dc6012442067aa9a4aeca13a4d21dc43fed6b414b316d989845e3135e865b41",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/helicopters/transport-helicopter/transport-helicopter.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14690,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14690,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 14690,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 4212980,
+      "sourceSha256": "22126daf90007ae4096ae0c1b85511d0dac9d106579e8fab72b6bf8ca0eb9a25",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/mecha/bipedal-combat-mecha/bipedal-combat-mecha.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15049,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15049,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 1,
+          "texturesTotal": 1,
+          "triangles": 15049,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            []
+          ]
+        }
+      },
+      "sourceBytes": 5010136,
+      "sourceSha256": "afd0b1b74bfd963f9fe43a558f8a86a7537b6236cee57727df91abbf30f991ad",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier",
+      "url": "./assets/free/warlike/realistic-assets/vehicles/naval/aircraft-carrier/aircraft-carrier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3659,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3659,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 3659,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8979500,
+      "sourceSha256": "2c9e5a0b5d0d14cfff43ce22014e859b8947169dc2b3fc54093dca1e0f88d210",
+      "visualReview": "PENDING"
+    }
+  ]
+}

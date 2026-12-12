@@ -458,3 +458,19 @@ export function drawUiMinimapMarkers(ctx,e,r,markers){
  }
  ctx.restore();
 }
+
+// A screen-space map click is converted through the inverse RectTransform rotation.
+// World-space perspective picking is deliberately not inferred from a bounding box.
+export function uiMinimapClickPoint(item,x,y){
+ const e=item?.element,r=item?.rect;
+ if(!e||e.kind!=='minimap'||e.mapInteractive!==true||e.interactable===false||item.interactable===false||item.blocksRaycasts===false||item.hiddenGraphic||item.world!=null||!r)return null;
+ if(![x,y,r.x,r.y,r.width,r.height].every(Number.isFinite)||r.width<=0||r.height<=0)return null;
+ const clip=item.clip;
+ if(clip&&(clip.width<=0||clip.height<=0||x<clip.x||y<clip.y||x>clip.x+clip.width||y>clip.y+clip.height))return null;
+ const cx=r.x+r.width/2,cy=r.y+r.height/2,angle=-n(r.rotation)*Math.PI/180;
+ const dx=x-cx,dy=y-cy,cos=Math.cos(angle),sin=Math.sin(angle);
+ const u=(dx*cos-dy*sin)/r.width+.5,v=(dx*sin+dy*cos)/r.height+.5;
+ // Tolerate only floating-point roundoff at rotated edges.
+ if(u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8)return null;
+ return uiMinimapUnproject(e,clamp(u,0,1),clamp(v,0,1));
+}

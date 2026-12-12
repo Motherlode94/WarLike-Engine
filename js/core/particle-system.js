@@ -47,7 +47,8 @@ export function particleSystemSettings(c={}){
 
 // Play / Stop / Emit asked by scripts and Blueprints while the game runs. Kept off
 // the objects: the authored `particleSystem` data is never modified.
-const commands=new WeakMap();
+let commands=new WeakMap();
+export function resetParticleCommands(){commands=new WeakMap()}
 const commandOf=o=>commands.get(o)||commands.set(o,{playing:undefined,emit:0}).get(o);
 export function playParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.playing=true;c.restart=true}}
 export function stopParticleSystem(o){if(o&&typeof o==='object')commandOf(o).playing=false}
@@ -59,18 +60,33 @@ export const particleCommand=o=>commands.get(o)||null;
 // `moved` is how far the emitter travelled since the previous frame.
 export function particleSystemEmission(settings,timeline,dt,alive=0,moved=0){
  const s=settings,frame=clamp(dt,0,.1);
- // Play On Awake off: waits until Play is asked. `playing:false` stops and rewinds.
  if(s.playing===false||!s.playOnAwake&&s.playing!==true){timeline.time=0;timeline.accumulator=0;timeline.cycle=-1;timeline.distance=0;return 0}
- const previous=n(timeline.time)-s.startDelay;timeline.time=n(timeline.time)+frame;
- const t=timeline.time-s.startDelay;if(t<0)return 0;
- const cycle=Math.floor(t/s.duration);
- if(!s.looping&&cycle>=1)return 0;
- let count=0;const local=t-cycle*s.duration,started=cycle>n(timeline.cycle,-1),before=started?-1:previous-cycle*s.duration;
- timeline.cycle=cycle;
- for(const burst of s.bursts||[])if(burst.time>before&&burst.time<=local)count+=burst.count;
- timeline.accumulator=Math.min(s.rateOverTime*.25+1,n(timeline.accumulator)+s.rateOverTime*frame);
- const steady=Math.floor(timeline.accumulator);timeline.accumulator-=steady;count+=steady;
- if(s.rateOverDistance>0&&moved>0){timeline.distance=Math.min(64,n(timeline.distance)+Math.min(moved,2048)*s.rateOverDistance);const trail=Math.floor(timeline.distance);timeline.distance-=trail;count+=trail}
+ if(frame===0)return 0;
+ const previous=n(timeline.time)-s.startDelay;
+ timeline.time=n(timeline.time)+frame;
+ const t=timeline.time-s.startDelay;
+ if(t<0)return 0;
+ const from=Math.max(0,previous),to=s.looping?t:Math.min(t,s.duration);
+ const elapsed=Math.max(0,to-from),epsilon=1e-9;
+ let count=0;
+ // Every crossed burst is visited, including the end of the previous cycle.
+ // Durations are at least .05s, so a clamped frame crosses at most three boundaries.
+ const first=Math.max(0,Math.floor(from/s.duration)),last=s.looping?Math.floor(t/s.duration+epsilon):0;
+ for(let cycle=first;cycle<=last;cycle++){
+  for(const burst of s.bursts||[]){
+   if(burst.time>=s.duration)continue; // half-open cycle [0,duration)
+   const at=cycle*s.duration+burst.time;
+   if(at<=t+epsilon&&(at>previous+epsilon||(timeline.cycle==null||timeline.cycle<0)&&at===0))count+=burst.count;
+  }
+ }
+ timeline.cycle=s.looping?last:0;
+ const steadyTotal=n(timeline.accumulator)+s.rateOverTime*elapsed;
+ const steady=Math.floor(steadyTotal+epsilon);timeline.accumulator=Math.max(0,steadyTotal-steady);count+=steady;
+ if(s.rateOverDistance>0&&moved>0&&elapsed>0){
+  // Only the active fraction of this frame contributes during delay or shutdown.
+  timeline.distance=Math.min(64,n(timeline.distance)+Math.min(moved,2048)*s.rateOverDistance*(elapsed/frame));
+  const trail=Math.floor(timeline.distance+epsilon);timeline.distance=Math.max(0,timeline.distance-trail);count+=trail;
+ }
  return Math.max(0,Math.min(count,s.maxParticles-Math.max(0,n(alive))));
 }
 

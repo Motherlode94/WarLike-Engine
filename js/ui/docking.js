@@ -33,19 +33,26 @@ const panelMap={hierarchy:'hierarchyPanel',inspector:'inspectorPanel',project:'p
 const HOME=Object.freeze({hierarchy:'left',inspector:'right',project:'bottom'}),SLOTS=Object.freeze(['left','right','bottom']);
 const PANEL_LABELS=Object.freeze({hierarchy:'Hiérarchie',inspector:'Inspecteur',project:'Projet'});
 const DROP_EDGE=40;
-function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of Object.keys(panelMap))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
-function normalizeSlotTabs(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const slot of SLOTS)if(Object.hasOwn(panelMap,src[slot]))out[slot]=src[slot];return out}
+// UI.DOCK.02 — views of the Project panel's tab bar (Console, Animation, …) can be torn out into panels of their own:
+// drag the tab out of the bar. Torn out, they dock, stack and float like the other panels; dropped back on the bar
+// (or « ↩ »), they return to it. Saved as `torn` (list of views); their kinds only exist while torn out.
+const TOOL_VIEWS=Object.freeze({console:'Console',animation:'Animation',timeline:'Timeline',spriteframes:'SpriteFrames',tilemap:'TileMap',tileset:'TileSet'});
+const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind);
+const panelLabel=kind=>PANEL_LABELS[kind]||TOOL_VIEWS[kind]||kind;
+function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of Object.keys(TOOL_VIEWS))if(SLOTS.includes(src[kind]))out[kind]=src[kind];for(const kind of Object.keys(HOME))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
+function normalizeSlotTabs(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const slot of SLOTS)if(knownKind(src[slot]))out[slot]=src[slot];return out}
 const defaults={leftWidth:205,rightWidth:325,float:{}};
 let layout;
 try{layout={...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{layout={...defaults,float:{}}}
 layout.float=layout.float&&typeof layout.float==='object'&&!Array.isArray(layout.float)?layout.float:{};
-layout.tabGroups=Array.isArray(layout.tabGroups)?layout.tabGroups.filter(g=>Array.isArray(g)&&g.every(k=>panelMap[k])).map(g=>[...new Set(g)]).filter(g=>g.length>1):[];
+layout.tabGroups=Array.isArray(layout.tabGroups)?layout.tabGroups.filter(g=>Array.isArray(g)&&g.every(knownKind)).map(g=>[...new Set(g)]).filter(g=>g.length>1):[];
 layout.activeTabs=layout.activeTabs&&typeof layout.activeTabs==='object'&&!Array.isArray(layout.activeTabs)?layout.activeTabs:{};
 layout.slots=normalizeSlots(layout.slots);layout.slotTabs=normalizeSlotTabs(layout.slotTabs);
+layout.torn=Array.isArray(layout.torn)?[...new Set(layout.torn.filter(kind=>Object.hasOwn(TOOL_VIEWS,kind)))]:[];
 
 for(const kind of Object.keys(layout.float)){
  const f=layout.float[kind];
- if(!Object.hasOwn(panelMap,kind)||!f||!['x','y','width','height'].every(key=>Number.isFinite(f[key])))delete layout.float[kind];
+ if(!knownKind(kind)||!f||!['x','y','width','height'].every(key=>Number.isFinite(f[key])))delete layout.float[kind];
 }
 layout.tabGroups=normalizeDockGroups(layout.tabGroups,layout.float);
 layout.activeTabs=normalizeDockTabs(layout.activeTabs,layout.float,layout.tabGroups);
@@ -100,7 +107,7 @@ function showGroupedTabs(){
   const group=groupFor(kind),host=document.querySelector('[data-dock-handle="'+kind+'"]');
   if(!host)continue;
   host.querySelector('.warlike-dock-tabs')?.remove();host.classList.remove('dock-stacked');
-  const floating=!!layout.float[kind],stack=floating?(group||null):(()=>{const m=dockedIn(compactWorkspace()?HOME[kind]:layout.slots[kind]);return m.length>1?m:null})();
+  const floating=!!layout.float[kind],members=floating?(group||[]).filter(member=>Object.hasOwn(panelMap,member)):dockedIn(compactWorkspace()?HOME[kind]:layout.slots[kind]),stack=members.length>1?members:null;
   if(!stack){panel.style.removeProperty('display');continue}
   const selected=floating?(stack.includes(layout.activeTabs[kind])?layout.activeTabs[kind]:stack[0]):activeIn(layout.slots[kind]);
   if(kind!==selected){panel.style.display='none';continue}
@@ -111,7 +118,10 @@ function showGroupedTabs(){
   bar.style.cssText='flex:1 1 auto;display:inline-flex;align-self:stretch;align-items:flex-end;gap:0;flex-wrap:nowrap;min-width:0;max-width:100%;overflow:hidden;margin:0 6px 0 0';
   bar.dataset.dockStack=floating?'floating':layout.slots[kind];
   for(const member of stack){
-   const tab=document.createElement('button');tab.type='button';tab.dataset.dockTab=member;tab.textContent=PANEL_LABELS[member]||member;
+   const tab=document.createElement('button');tab.type='button';tab.dataset.dockTab=member;tab.textContent=panelLabel(member);tab.title='Glisser l’onglet pour déplacer '+panelLabel(member);
+   // Unity: tear a tab out of its stack by dragging it.
+   tab.addEventListener('pointerdown',e=>{if(e.button===0)panelDrags.get(member)?.(e)});
+   tab.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();openTabMenu(member,e.clientX,e.clientY)});
    tab.setAttribute('aria-pressed',String(member===selected));tab.title='Afficher '+member;
    // Inline !important: the editor themes style every pressed button with stronger selectors.
    const on=member===selected;
@@ -128,7 +138,7 @@ function floatPanel(kind){
  layout.float[kind]={x:clamp(Math.round(rect.x/scale+18),0,Math.max(0,viewport.width-260)),y:clamp(Math.round(rect.y/scale+16),35,Math.max(35,viewport.height-210)),width:clamp(Math.round(rect.width/scale),260,Math.max(260,viewport.width-24)),height:clamp(Math.round(rect.height/scale),210,Math.max(210,viewport.height-50))};
  applyLayout();save();
 }
-function dockPanel(kind){ungroup(kind);delete layout.float[kind];layout.slotTabs[layout.slots[kind]]=kind;applyLayout();save()}
+function dockPanel(kind){ungroup(kind);delete layout.float[kind];layout.slots[kind]??='bottom';layout.slotTabs[layout.slots[kind]]=kind;applyLayout();save()}
 /** Docks a panel in a slot, as the active tab of that slot's stack. */
 function dockInto(kind,slot){
  if(!Object.hasOwn(panelMap,kind)||!SLOTS.includes(slot))return false;
@@ -159,6 +169,8 @@ function dropTarget(kind,x,y,dragged){
  if(dragged)dragged.style.pointerEvents='none';
  const under=document.elementFromPoint(x,y);
  if(dragged)dragged.style.removeProperty('pointer-events');
+ const bar=Object.hasOwn(TOOL_VIEWS,kind)?under?.closest?.('#projectPanel .bottom-tabs'):null;
+ if(bar)return {restore:true,element:bar};
  const other=Object.keys(panelMap).find(key=>key!==kind&&under?.closest('#'+panelMap[key]));
  if(other)return layout.float[other]?{group:other,element:$(panelMap[other])}:{slot:layout.slots[other],element:$(panelMap[other])};
  const ws=document.querySelector('.workspace')?.getBoundingClientRect();
@@ -175,7 +187,7 @@ function showDropHint(target){
  if(!dropHint){dropHint=document.createElement('div');dropHint.id='dockDropHint';dropHint.setAttribute('aria-hidden','true');dropHint.style.cssText='position:fixed;z-index:9800;pointer-events:none;border:2px solid #4fa3ff;background:#4fa3ff26;border-radius:3px;box-sizing:border-box';document.body.append(dropHint)}
  const r=target.element?target.element.getBoundingClientRect():target.rect,k=uiScale();
  Object.assign(dropHint.style,{left:r.left/k+'px',top:r.top/k+'px',width:r.width/k+'px',height:r.height/k+'px'});
- dropHint.dataset.slot=target.slot||'';dropHint.dataset.group=target.group||'';
+ dropHint.dataset.slot=target.slot||(target.restore?'restore':'');dropHint.dataset.group=target.group||'';
 }
 function applyLayout(){
  placeSlots();
@@ -227,6 +239,129 @@ function bringToFront(panel){
  }
  panel.style.setProperty('z-index',String(++frontZ),'important');
 }
+/** kind → start a drag of that panel (from its title, its stack tab or a torn-out tab). */
+const panelDrags=new Map();
+// ---- Views torn out of the Project panel's tab bar ---------------------------------------------------------------
+/** @type {Map<string,{tab:HTMLElement,content:HTMLElement,marker:Comment,onTear?:()=>void,onRestore?:()=>void}>} */
+const dockViews=new Map();
+const viewPanelId=kind=>'dockView-'+kind;
+function ensureTabStyle(){
+ if(document.getElementById('warlikeDockViewStyle'))return;
+ const st=document.createElement('style');st.id='warlikeDockViewStyle';
+ st.textContent='.bottom-tab.dock-view-torn{display:none!important}.dock-view-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}'+
+  '.dock-view-panel>.dock-view-body{flex:1;min-height:0;overflow:auto}.dock-view-panel>.dock-view-body>*{min-height:100%}'+
+  '.bottom-tab[data-dock-view]{touch-action:none}';
+ document.head.append(st);
+}
+function buildViewPanel(kind){
+ const view=dockViews.get(kind);if(!view)return null;
+ const panel=document.createElement('section');panel.id=viewPanelId(kind);panel.className='panel dock-panel dock-view-panel';panel.dataset.dockView=kind;
+ const title=document.createElement('div');title.className='panel-title dock-title';title.dataset.dockHandle=kind;title.title='Glisser pour déplacer la fenêtre · double-clic pour ancrer/détacher';
+ const name=document.createElement('span');name.textContent=panelLabel(kind);
+ const actions=document.createElement('span');actions.className='dock-title-actions';
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='dock-toggle';toggle.dataset.dockToggle=kind;toggle.textContent='▣';toggle.title='Détacher / ancrer '+panelLabel(kind);
+ actions.append(toggle);title.append(name,actions);
+ const body=document.createElement('div');body.className='dock-view-body';
+ view.content.hidden=false;body.append(view.content);
+ panel.append(title,body);
+ (document.querySelector('.workspace')||document.body).append(panel);
+ panelMap[kind]=panel.id;
+ bindFloating(kind);
+ return panel;
+}
+/** Tears a view out of the Project bar into a floating panel under the pointer, then drags it. */
+function tearOut(kind,e){
+ const view=dockViews.get(kind);if(!view||Object.hasOwn(panelMap,kind))return;
+ const k=uiScale(),width=Math.round(Math.min(640,viewportSize().width*.5)),height=Math.round(Math.min(360,viewportSize().height*.45));
+ layout.float[kind]={x:Math.max(8,e.clientX/k-70),y:Math.max(35,e.clientY/k-12),width,height};
+ if(!layout.torn.includes(kind))layout.torn.push(kind);
+ view.tab.classList.add('dock-view-torn');
+ buildViewPanel(kind);view.onTear?.();
+ applyLayout();save();
+ panelDrags.get(kind)?.(e,{started:true});
+}
+/** Unity « Add Tab »: opens a view as a tab of the area of `target`. */
+function addTabTo(kind,target){
+ if(target==='project'){if(Object.hasOwn(panelMap,kind))restoreView(kind);return}
+ const view=dockViews.get(kind);if(!view)return;
+ if(!Object.hasOwn(panelMap,kind)){
+  if(!layout.torn.includes(kind))layout.torn.push(kind);
+  view.tab.classList.add('dock-view-torn');buildViewPanel(kind);view.onTear?.();
+ }
+ if(layout.float[target]){const f=layout.float[target];layout.float[kind]={...f};groupPanels(kind,target);for(const member of groupFor(kind)||[])layout.activeTabs[member]=kind;applyLayout();save()}
+ else dockInto(kind,layout.slots[target]||HOME[target]||'bottom');
+}
+// ---- Unity's tab menu (« ⋮ » of an area, or right click on a tab): Maximize, Close Tab, Add Tab ----------------
+let tabMenu=null;
+function closeTabMenu(){tabMenu?.remove();tabMenu=null}
+function openTabMenu(kind,x,y){
+ closeTabMenu();
+ const k=uiScale(),menu=document.createElement('div');menu.id='dockTabMenu';menu.setAttribute('role','menu');menu.dataset.dockMenuFor=kind;
+ menu.style.cssText='position:fixed;z-index:9900;min-width:200px;padding:4px 0;background:var(--wl-theme-panel,#2b2f36);border:1px solid var(--wl-theme-border,#555c66);box-shadow:0 6px 18px #0008;font-size:12px';
+ const item=(label,action,{disabled=false,id=''}={})=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;if(id)b.dataset.dockMenu=id;b.disabled=disabled;
+  b.style.cssText='display:block;width:100%;text-align:left;padding:4px 16px;border:0;border-radius:0;background:transparent;min-height:0';
+  b.onclick=e=>{e.stopPropagation();closeTabMenu();action()};menu.append(b);return b};
+ const separator=()=>{const hr=document.createElement('hr');hr.style.cssText='margin:4px 0;border:0;border-top:1px solid var(--wl-theme-border,#555c66)';menu.append(hr)};
+ const panel=$(panelMap[kind]);
+ item(panel?.hasAttribute('data-window-maximized')?'Restaurer':'Agrandir',()=>panel?.querySelector('.dock-size-button')?.click(),{id:'maximize'});
+ // Close Tab: a view goes back among the Project tabs (where Window › … opens it); the three main panels stay.
+ item('Fermer l’onglet',()=>restoreView(kind),{disabled:!Object.hasOwn(TOOL_VIEWS,kind),id:'close'});
+ separator();
+ const head=document.createElement('div');head.textContent='Ajouter un onglet';head.style.cssText='padding:4px 16px;opacity:.7';menu.append(head);
+ const choices=[...dockViews.keys()].filter(view=>kind==='project'?Object.hasOwn(panelMap,view):view!==kind&&!sameArea(view,kind));
+ for(const view of choices)item('   '+panelLabel(view),()=>addTabTo(view,kind),{id:'add-'+view});
+ if(!choices.length)item('   (aucun)',()=>{},{disabled:true});
+ document.body.append(menu);
+ const r=menu.getBoundingClientRect(),vp=viewportSize();
+ menu.style.left=Math.min(x/k,vp.width-r.width/k-4)+'px';menu.style.top=Math.min(y/k,vp.height-r.height/k-4)+'px';
+ tabMenu=menu;
+}
+function sameArea(a,b){
+ if(!Object.hasOwn(panelMap,a))return false;
+ if(layout.float[a]||layout.float[b])return !!groupFor(a)?.includes(b);
+ return layout.slots[a]===layout.slots[b];
+}
+document.addEventListener('pointerdown',e=>{if(tabMenu&&!tabMenu.contains(e.target))closeTabMenu()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tabMenu)closeTabMenu()});
+/** Returns a torn-out view to the Project bar. */
+export function restoreView(kind){
+ const view=dockViews.get(kind);if(!view)return false;
+ const panel=document.getElementById(viewPanelId(kind));
+ ungroup(kind);
+ view.marker.before(view.content);
+ panel?.remove();
+ delete panelMap[kind];panelDrags.delete(kind);delete layout.float[kind];delete layout.slots[kind];
+ for(const slot of SLOTS)if(layout.slotTabs[slot]===kind)delete layout.slotTabs[slot];
+ layout.torn=layout.torn.filter(k=>k!==kind);
+ view.tab.classList.remove('dock-view-torn');
+ view.onRestore?.();
+ applyLayout();save();return true;
+}
+/**
+ * Registers a view of the Project panel's tab bar that can be torn out (Console, Animation, …).
+ * @param {string} kind one of TOOL_VIEWS @param {{tab:HTMLElement,content:HTMLElement,onTear?:()=>void,onRestore?:()=>void}} view
+ */
+export function registerDockView(kind,view){
+ if(!Object.hasOwn(TOOL_VIEWS,kind)||!view?.tab||!view?.content||dockViews.has(kind))return false;
+ ensureTabStyle();
+ const marker=document.createComment('dock-view:'+kind);view.content.after(marker);
+ dockViews.set(kind,{...view,marker});
+ view.tab.dataset.dockView=kind;view.tab.title='Glisser hors de la barre pour détacher '+panelLabel(kind);
+ let press=null;
+ view.tab.addEventListener('pointerdown',e=>{if(e.button===0&&!compactWorkspace())press={id:e.pointerId,x:e.clientX,y:e.clientY}});
+ window.addEventListener('pointermove',e=>{
+  if(!press||press.id!==e.pointerId)return;
+  const bar=view.tab.parentElement?.getBoundingClientRect();
+  // Out of the bar (up or down), or a long sideways pull: the tab becomes a window.
+  const out=bar?(e.clientY<bar.top-6||e.clientY>bar.bottom+10):Math.abs(e.clientY-press.y)>18;
+  if(out||Math.hypot(e.clientX-press.x,e.clientY-press.y)>140){press=null;tearOut(kind,e)}
+ });
+ window.addEventListener('pointerup',()=>{press=null});
+ // A view saved as torn out comes back where it was.
+ if(layout.torn.includes(kind)){view.tab.classList.add('dock-view-torn');buildViewPanel(kind);view.onTear?.();if(initialized)applyLayout()}
+ return true;
+}
+let initialized=false;
 function bindFloating(kind){
  const panel=$(panelMap[kind]);
  const handle=document.querySelector('[data-dock-handle="'+kind+'"]');
@@ -235,19 +370,31 @@ function bindFloating(kind){
  const resizer=makeWindowResizable(panel,{enabled:()=>!!layout.float[kind],minWidth:260,minHeight:210,controls:false,onResize:rect=>{if(layout.float[kind]){Object.assign(layout.float[kind],rect);for(const member of groupFor(kind)||[])if(layout.float[member])Object.assign(layout.float[member],rect)}},onEnd:save});
  const maximize=document.createElement('button');maximize.type='button';maximize.className='window-size-button dock-size-button';maximize.textContent='⛶';maximize.setAttribute('aria-label','Agrandir '+kind);maximize.title='Agrandir / restaurer '+kind;maximize.setAttribute('aria-pressed','false');(handle.querySelector('.dock-title-actions')||handle).append(maximize);
  maximize.onclick=e=>{e.stopPropagation();if(!layout.float[kind])floatPanel(kind);bringToFront(panel);resizer.toggleMaximize()};
+ const more=document.createElement('button');more.type='button';more.className='dock-tab-menu-button';more.dataset.dockMenuButton=kind;more.textContent='⋮';more.title='Options de l’onglet';more.setAttribute('aria-label','Options de l’onglet '+panelLabel(kind));
+ (handle.querySelector('.dock-title-actions')||handle).append(more);
+ more.onclick=e=>{e.stopPropagation();const r=more.getBoundingClientRect();if(tabMenu?.dataset.dockMenuFor===kind)closeTabMenu();else openTabMenu(kind,r.left,r.bottom)};
+ handle.addEventListener('contextmenu',e=>{if(e.target.closest('input,select,textarea'))return;e.preventDefault();openTabMenu(kind,e.clientX,e.clientY)});
  new MutationObserver(()=>{const active=panel.hasAttribute('data-window-maximized');maximize.textContent=active?'❐':'⛶';maximize.setAttribute('aria-pressed',String(active));maximize.setAttribute('aria-label',(active?'Restaurer ':'Agrandir ')+kind)}).observe(panel,{attributes:true,attributeFilter:['data-window-maximized']});
  const toggleDock=()=>{if(layout.float[kind]){if(panel.hasAttribute('data-window-maximized'))resizer.toggleMaximize();dockPanel(kind);}else{floatPanel(kind);bringToFront(panel);}};
  button.addEventListener('click',e=>{e.stopPropagation();toggleDock()});
  panel.addEventListener('pointerdown',()=>{if(layout.float[kind])bringToFront(panel)},true);
  handle.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select,a'))return;toggleDock()});
  let drag=null;
+ // A drag starts from the title, from the panel's tab in a stack, or from a tab torn out of the Project bar
+ // (started: the panel already floats under the pointer). Moves and release are followed on the window.
+ const begin=(e,options={})=>{
+  if(drag)return;
+  const rect=panel.getBoundingClientRect(),f=layout.float[kind];
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:options.started&&f?f.x:rect.left/uiScale(),y:options.started&&f?f.y:rect.top/uiScale(),started:false,wasFloating:!!layout.float[kind]};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+  if(options.started){drag.started=true;panel.classList.add('moving-panel');document.body.classList.add('dragging-window');bringToFront(panel)}
+ };
+ panelDrags.set(kind,begin);
  handle.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('button,input,select,a,[role="button"]'))return;
-  const rect=panel.getBoundingClientRect();
-  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:rect.left/uiScale(),y:rect.top/uiScale(),started:false,wasFloating:!!layout.float[kind]};
-  handle.setPointerCapture(e.pointerId);
+  begin(e);handle.setPointerCapture(e.pointerId);
  });
- handle.addEventListener('pointermove',e=>{
+ const move=e=>{
   if(!drag||drag.id!==e.pointerId)return;
   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
   if(!drag.started){
@@ -274,22 +421,22 @@ function bindFloating(kind){
   panel.style.setProperty('top',top+'px','important');
   const f=layout.float[kind];if(f){f.x=left;f.y=top}
   showDropHint(dropTarget(kind,e.clientX,e.clientY,panel));
- });
+ };
  const stop=e=>{
   if(!drag)return;
+  window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);
   if(drag.started){
    const target=e?.clientX!==undefined?dropTarget(kind,e.clientX,e.clientY,panel):null;
    showDropHint(null);
    panel.classList.remove('moving-panel');document.body.classList.remove('dragging-window');
+   if(target?.restore){drag=null;restoreView(kind);return}
    if(target?.group)groupPanels(kind,target.group);
    else if(target?.slot)dockInto(kind,target.slot);
    else{const group=groupFor(kind);if(group){for(const member of group)if(layout.float[member])Object.assign(layout.float[member],layout.float[kind]);applyLayout()}save()}
   }
   drag=null;
  };
- handle.addEventListener('pointerup',stop);
- handle.addEventListener('pointercancel',stop);
- handle.addEventListener('lostpointercapture',stop);
+ handle.addEventListener('lostpointercapture',e=>{if(drag&&!drag.started)stop(e)});
  if(typeof ResizeObserver!=='undefined'){
   let pending=false;
   new ResizeObserver(()=>{
@@ -313,7 +460,8 @@ export function applyLayoutPreset(name){
  const preset=layoutPresets[name];
  if(!Object.hasOwn(layoutPresets,name)||!preset)return false;
  if(maximizedScene)toggleMaximizeScene(false);
- layout={leftWidth:preset.leftWidth,rightWidth:preset.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{}};
+ for(const kind of [...layout.torn])restoreView(kind);
+ layout={leftWidth:preset.leftWidth,rightWidth:preset.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{},torn:[]};
  const center=document.querySelector('.center-stack');
  if(center)center.style.setProperty('--project-height',preset.projectHeight+'px');
  try{localStorage.setItem('warlike.projectHeight',String(preset.projectHeight))}catch{}
@@ -384,17 +532,21 @@ export function initDocking(){
   });
  });
  bindColumnSplitter('leftSplitter','left');bindColumnSplitter('rightSplitter','right');
- for(const kind of Object.keys(panelMap))bindFloating(kind);
+ for(const kind of Object.keys(HOME))bindFloating(kind);
  // The bottom dock owns Animation Studio's bounds. Treating its overflowing
  // content as a floating window recursively reapplies impossible coordinates.
  const bindWindows=()=>document.querySelectorAll('.blueprint-window,.warlike-animation-studio,.csharp-runtime-panel,.render-quality-panel').forEach(panel=>makeWindowResizable(panel,{enabled:()=>!panel.closest('#animationDockContent')&&(panel.id!=='blueprintDialog'||!document.body.classList.contains('reference-engine')),minWidth:panel.classList.contains('blueprint-window')?480:300,minHeight:240,storageKey:panel.id?'warlike.window.bounds.'+panel.id:undefined}));
  bindWindows();new MutationObserver(bindWindows).observe(document.body,{childList:true,subtree:true});
+ // Unity: each area's title ends with the « ⋮ » tab menu; the old « ⋮⋮ » grip would repeat it.
+ if(!document.getElementById('warlikeDockMenuStyle')){const st=document.createElement('style');st.id='warlikeDockMenuStyle';st.textContent='[data-dock-handle]::after{display:none!important}.dock-tab-menu-button{min-width:0!important;padding:0 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}#dockTabMenu button:not(:disabled):hover{background:var(--wl-theme-accent,#3b6ea5)!important;color:#fff}';document.head.append(st)}
+ initialized=true;
  applyLayout();window.addEventListener('resize',()=>applyLayout());
 }
 export function resetLayout(){
  // Reset every part of the docking state, not just the three window bounds.
  // Otherwise stale tabGroups make later re-docking/grouping inconsistent.
- layout={leftWidth:defaults.leftWidth,rightWidth:defaults.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{}};
+ for(const kind of [...layout.torn])restoreView(kind);
+ layout={leftWidth:defaults.leftWidth,rightWidth:defaults.rightWidth,float:{},tabGroups:[],activeTabs:{},slots:{...HOME},slotTabs:{},torn:[]};
  const center=document.querySelector('.center-stack');
  center?.style.removeProperty('--project-height');
  try{localStorage.removeItem('warlike.projectHeight')}catch{}

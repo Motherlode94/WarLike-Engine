@@ -11,7 +11,11 @@ Status (12/12/2026, branch `feat/unity-docking`, no PR yet):
   title onto a docked panel (joins its tabs), onto the left/right edge or the bottom of the Scene area (docks
   there), elsewhere (floats); emptied slots give their space to the Scene; saved in `warlike.workspace.layout.v1`
   (`slots`, `slotTabs`), old layouts open unchanged (`test-dock-slots-browser`);
-- next — UI.DOCK.02 (bottom tabs and tool windows in the same model; Scene/Game splits with other panels).
+- done — UI.DOCK.02: Console, Animation, Timeline, SpriteFrames, TileMap and TileSet dragged out of the Project tab
+  bar become windows that dock, stack and float like the other panels; dropped on the Project tab bar they go back;
+  a tab dragged out of a stack floats; Unity's tab menu (« ⋮ » or right click): Agrandir, Fermer l’onglet, Ajouter
+  un onglet (`test-dock-views-browser`);
+- next — Unity's split model: dock on any edge of any area (not only the three slots).
 
 ## What Unity does (target)
 

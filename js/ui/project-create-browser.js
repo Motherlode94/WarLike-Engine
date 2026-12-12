@@ -216,6 +216,33 @@ export function mountProjectCreateBrowser(){
  };
  for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawFonts);
  redrawFonts();
+ const mixer=document.createElement('details'),mixerHeading=document.createElement('summary'),mixerList=document.createElement('div'),addGroup=document.createElement('button');
+ mixerHeading.textContent='Audio Mixer';addGroup.type='button';addGroup.textContent='＋ Groupe audio';mixer.append(mixerHeading,addGroup,mixerList);toolbar.append(mixer);
+ const mixerChanged=label=>{record(label);notify()};
+ const redrawMixer=()=>{
+  const groups=gameProject.audioMixerGroups||[];
+  addGroup.disabled=state.playing||groups.length>=32;mixerList.replaceChildren();
+  for(const g of groups){
+   const row=document.createElement('div'),name=document.createElement('input'),gain=document.createElement('input'),mute=document.createElement('input'),remove=document.createElement('button'),muteLabel=document.createElement('label');
+   name.type='text';name.maxLength=80;name.value=g.name;name.setAttribute('aria-label','Nom du groupe '+g.name);
+   gain.type='range';gain.min='0';gain.max='1';gain.step='.01';gain.value=String(g.gain);gain.setAttribute('aria-label','Volume '+g.name);gain.title=Math.round(g.gain*100)+' %';
+   mute.type='checkbox';mute.checked=g.mute;muteLabel.append(mute,document.createTextNode(' Muet'));remove.type='button';remove.textContent='Supprimer';
+   for(const input of [name,gain,mute,remove])input.disabled=state.playing;
+   const valid=()=>!state.playing&&gameProject.audioMixerGroups.includes(g);
+   name.onchange=()=>{if(valid()){g.name=name.value.trim()||g.id;mixerChanged('Nom groupe audio')}};
+   gain.onchange=()=>{if(valid()){g.gain=Number(gain.value);mixerChanged('Volume groupe audio')}};
+   mute.onchange=()=>{if(valid()){g.mute=mute.checked;mixerChanged('Mute groupe audio')}};
+   remove.onclick=()=>{if(valid()&&window.confirm('Supprimer '+g.name+' ? Les sources associées utiliseront le Master.')){gameProject.audioMixerGroups=gameProject.audioMixerGroups.filter(x=>x!==g);mixerChanged('Supprimer groupe audio')}};
+   row.append(name,gain,muteLabel,remove);mixerList.append(row);
+  }
+ };
+ addGroup.onclick=()=>{
+  if(state.playing||gameProject.audioMixerGroups.length>=32)return;
+  const name=window.prompt('Nom du groupe audio (ex. Music, SFX, UI)','Music')?.trim();if(!name)return;
+  gameProject.audioMixerGroups.push({id:'group-'+newId(),name:name.slice(0,80),gain:1,mute:false});mixerChanged('Créer groupe audio');
+ };
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawMixer);
+ redrawMixer();
  mountEditorBehaviorAssets(toolbar);
  installPrefabDrops();installAssetHierarchyDrops();
  function draw(){

@@ -4,7 +4,14 @@ Owner's request (12/12/2026): "suis unity, tous les fenêtres sont bougeables", 
 Game view (a "Jeu" tab next to "Scène" **and** a separate docked panel with its own "Jeu" header, three rows of
 settings, "Détacher / Ancrer / Fenêtre séparée" buttons).
 
-Status: plan only, no code. Starts after FP.07 (#737) is finished.
+Status (12/12/2026, branch `feat/unity-docking`, no PR yet):
+- done — Game view as a tab: one « Jeu » tab (in the Game area while it has one), tab « ⋮ » / right-click menu,
+  one-row toolbar (`test-game-view-detached-browser`);
+- done — Hierarchy, Inspector, Project: three dock slots (left, right, under the Scene), each a tab stack; drag a
+  title onto a docked panel (joins its tabs), onto the left/right edge or the bottom of the Scene area (docks
+  there), elsewhere (floats); emptied slots give their space to the Scene; saved in `warlike.workspace.layout.v1`
+  (`slots`, `slotTabs`), old layouts open unchanged (`test-dock-slots-browser`);
+- next — UI.DOCK.02 (bottom tabs and tool windows in the same model; Scene/Game splits with other panels).
 
 ## What Unity does (target)
 

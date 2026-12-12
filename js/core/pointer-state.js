@@ -47,3 +47,31 @@ export function feedGamePointer(type,point,extra={}){
 /** Called once the scripts have read this frame's clicks. */
 export function endPointerFrame(){pointerState.pressed.clear();pointerState.released.clear();pointerState.dx=0;pointerState.dy=0;pointerState.scroll=0}
 export function resetPointerState(){pointerState.buttons.clear();pointerState.pressedAt.clear();pointerState.down=false;endPointerFrame()}
+
+// Runtime cursor overrides never modify the saved project defaults.
+/** @param {any} [value] */
+export function normalizeGameCursor(value={}){
+ const assetId=typeof value?.assetId==='string'&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(value.assetId)?value.assetId:'';
+ const hotspot=(/** @type {any} */v)=>Number.isFinite(v)?Math.max(0,Math.min(127,Math.round(v))):0;
+ return {assetId,hotspotX:hotspot(value?.hotspotX),hotspotY:hotspot(value?.hotspotY),visible:value?.visible!==false};
+}
+export const gameCursor=normalizeGameCursor();
+/** @param {any} [defaults] */
+export function resetGameCursor(defaults){Object.assign(gameCursor,normalizeGameCursor(defaults))}
+/** @param {string|null} assetId @param {{x:number,y:number}} hotspot */
+export function setGameCursor(assetId,hotspot){
+ if(assetId!==null&&typeof assetId!=='string')throw Error('Cursor.SetCursor : ID asset attendu.');
+ const next=normalizeGameCursor({assetId,hotspotX:hotspot?.x,hotspotY:hotspot?.y,visible:gameCursor.visible});
+ if(assetId&&!next.assetId)throw Error('Cursor.SetCursor : ID asset invalide.');
+ Object.assign(gameCursor,next);
+}
+/** Only the trusted catalog resolver supplies a URL; arbitrary script URLs are not accepted.
+ * @param {any} value @param {(id:string)=>string} resolve
+ */
+export function gameCursorCss(value,resolve){
+ const c=normalizeGameCursor(value);
+ if(!c.visible)return 'none';
+ if(!c.assetId)return '';
+ const url=resolve(c.assetId);
+ return typeof url==='string'&&url&&!/[\n\r]/.test(url)?'url('+JSON.stringify(url)+') '+c.hotspotX+' '+c.hotspotY+', auto':'';
+}

@@ -231,15 +231,20 @@ export function renderUiComponentsInspector(root,entity){
   // Unity Raw Image: Texture (fichier du projet, image intégrée ou adresse https).
   if(kind==='rawImage')text('texture','Texture · ./assets/… , data:image ou https','./assets/…');
   // Unity Image: Source Image, Image Type, Fill.
+  if(kind==='panel')text('sprite','Source Image · ID d’asset 2D','aucune');
   if(kind==='image'){
    text('sprite','Source Image · ID d’asset 2D','ex. crate');
-   options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['filled','Filled']]);
+   options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['filled','Filled'],['sliced','Sliced (Nine Slice)']]);
    {const row=document.createElement('label');row.className='logic-flag';const input=document.createElement('input');input.type='checkbox';input.checked=entity.uiElement.preserveAspect===true;input.disabled=state.playing;input.onchange=()=>save('uiElement','preserveAspect',input.checked);row.append(input,document.createTextNode('Preserve Aspect'));body.append(row)}
    if(entity.uiElement.imageType==='filled'){
     options(body,'uiElement','fillMethod','Fill Method',[['horizontal','Horizontal'],['vertical','Vertical']]);
     options(body,'uiElement','fillOrigin','Fill Origin',[['start','Left / Bottom'],['end','Right / Top']]);
     number(body,'uiElement','fillAmount','Fill Amount',0,1,.05,1);
    }
+  }
+  if(kind==='panel'||kind==='button')options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['sliced','Sliced (Nine Slice)']]);
+  if(['image','panel','button'].includes(kind)&&entity.uiElement.imageType==='sliced'){
+   for(const side of ['Left','Top','Right','Bottom'])number(body,'uiElement','slice'+side,'Border '+side+' · px',0,4096,1,8);
   }
  }
 }

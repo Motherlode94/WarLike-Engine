@@ -7,7 +7,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey,gameProject} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -15,6 +15,37 @@ const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
 // The game's UI keeps its authored colours inside the Editor's Game view too:
 // editor themes restyle every <button> with !important, an inline priority wins.
 const paint=(element,property,value)=>element.style.setProperty(property,value,'important');
+// Keep the interactive DOM button/text and use the exact same nine-region geometry as world UI.
+function syncSlicedGraphic(entry,url,e,r,scale){
+ const el=entry.element;
+ if(!url||e.imageType!=='sliced'){
+  if(entry.slice){entry.slice.canvas.remove();entry.slice=null;el.style.isolation=''}
+  return false;
+ }
+ let s=entry.slice;
+ if(!s||s.url!==url){
+  s?.canvas.remove();
+  const canvas=document.createElement('canvas'),image=new Image();
+  canvas.setAttribute('aria-hidden','true');
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+  s=entry.slice={url,canvas,image,key:''};image.src=url;
+ }
+ if(!s.image.complete||!s.image.naturalWidth)return false;
+ const k=Math.min(1,2048/Math.max(r.width,r.height)),w=Math.max(1,Math.round(r.width*k)),h=Math.max(1,Math.round(r.height*k));
+ const key=JSON.stringify([r.width,r.height,w,h,scale,uiSliceBorders(e)]);
+ if(s.key!==key){
+  s.canvas.width=w;s.canvas.height=h;
+  const ctx=s.canvas.getContext('2d');if(!ctx)return false;
+  ctx.setTransform(w/r.width,0,0,h/r.height,0,0);ctx.clearRect(0,0,r.width,r.height);
+  if(!drawUiNineSlice(ctx,s.image,e,{x:0,y:0,width:r.width,height:r.height},scale))return false;
+  s.key=key;
+ }
+ el.style.isolation='isolate';
+ if(s.canvas.parentNode!==el)el.append(s.canvas);
+ paint(el,'background','transparent');
+ return true;
+}
+
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
@@ -175,6 +206,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(tint){element.style.transition='background-color '+tint.fadeDuration+'s linear';paint(element,'background',tint.color)}else if(e.kind==='button')element.style.transition='';
    // Button graphic: Source Image, swapped per state with Transition = Sprite Swap.
    if(e.kind==='button'){const sprite=selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered}));if(sprite){const image=uiImageStyle({preserveAspect:e.preserveAspect},urlFor(sprite));if(image.backgroundImage)paint(element,'background',(tint?tint.color:color(e.color,'#283e50'))+' '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat')}}
+   const slicedSprite=!item.hiddenGraphic&&e.imageType==='sliced'&&['image','panel','button'].includes(e.kind)?(e.kind==='button'?selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):e.sprite):'';
+   syncSlicedGraphic(entry,slicedSprite?urlFor(String(slicedSprite)):'',e,rect,item.sliceScale||1);
    if(item.element.kind==='panel')element.style.pointerEvents='none';
    if(controlKinds.has(item.element.kind))syncControl(element,item);
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).

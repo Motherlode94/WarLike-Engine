@@ -7,6 +7,7 @@ Modèles militaires réalistes (générés avec Meshy AI), rangés par catégori
 - Un dossier par modèle, nommé en `kebab-case` : `<catégorie>/<sous-catégorie>/<nom>/`.
 - Les fichiers reprennent le nom du dossier : `<nom>.fbx` ou `<nom>.glb`.
 - Textures PBR : `<nom>_basecolor.png`, `_normal.png`, `_metallic.png`, `_roughness.png`, `_emission.png`. Les FBX contiennent aussi leurs textures intégrées (`model.fbm/`).
+- Modèles FBX : chaque `<nom>.fbx` a son `<nom>.glb` à côté, converti par `scripts/assets/convert-meshy-fbx.py` (Blender). Les textures PNG d’origine y sont intégrées sans modification (métal et rugosité réunis dans une même image, comme le veut le format glTF). Ces GLB ne sont pas encore inscrits au catalogue du moteur.
 - Personnages GLB : `<nom>.glb` = mesh statique en T-pose, `<nom>_rigged.glb` = version avec squelette (skin + animation).
 - Limite Cloudflare Pages : aucun fichier ne doit dépasser 25 Mio (`tests/pages-deploy-limits.test.mjs`). Les GLB livrés par Meshy (8192 px, 30 à 65 Mo) ont été optimisés : textures intégrées ramenées à 4096 px en JPEG (qualité 90, 95 pour les normales), poids de skinning en octets normalisés (format glTF standard, somme exacte de 1). Géométrie, UV, squelettes et animations sont inchangés ; les originaux restent dans l’historique git.
 
@@ -25,10 +26,10 @@ structures/  bases/ · defenses/ · logistics/
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `hostile-commando` | FBX | basecolor, metallic, normal, roughness |
-| `pmc-mercenary` | FBX | basecolor, metallic, normal, roughness |
-| `rebel-insurgent` | FBX | basecolor, metallic, normal, roughness |
-| `vehicle-crew` | FBX | basecolor |
+| `hostile-commando` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `pmc-mercenary` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `rebel-insurgent` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `vehicle-crew` | FBX + GLB | basecolor |
 
 ### characters/generic
 
@@ -49,18 +50,18 @@ structures/  bases/ · defenses/ · logistics/
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `china-pla-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `drc-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `france-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `germany-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `iran-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `iraq-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `israel-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `japan-jsdf-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `russia-rifleman` | FBX | basecolor, metallic, normal, roughness |
-| `ukraine-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `usa-army-soldier` | FBX | basecolor, metallic, normal, roughness |
-| `usa-soldier` | FBX | basecolor, metallic, normal, roughness |
+| `china-pla-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `drc-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `france-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `germany-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `iran-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `iraq-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `israel-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `japan-jsdf-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `russia-rifleman` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `ukraine-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `usa-army-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `usa-soldier` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### structures/bases
 
@@ -70,13 +71,13 @@ structures/  bases/ · defenses/ · logistics/
 | `communications-hq` | GLB | — |
 | `field-camp-tents` | GLB | — |
 | `fuel-depot-outpost` | GLB | — |
-| `fuel-refinery` | FBX | basecolor, metallic, normal, roughness |
+| `fuel-refinery` | FBX + GLB | basecolor, metallic, normal, roughness |
 | `helipad-outpost` | GLB | — |
-| `military-barracks` | FBX | basecolor, metallic, normal, roughness |
-| `military-prison-facility` | FBX | basecolor, metallic, normal, roughness |
+| `military-barracks` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `military-prison-facility` | FBX + GLB | basecolor, metallic, normal, roughness |
 | `radar-station` | GLB | — |
-| `tactical-depot-hangar` | FBX | basecolor, metallic, normal, roughness |
-| `tactical-hq-bunker` | FBX | basecolor, metallic, normal, roughness |
+| `tactical-depot-hangar` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `tactical-hq-bunker` | FBX + GLB | basecolor, metallic, normal, roughness |
 | `vehicle-hangar` | GLB | — |
 | `walled-compound` | GLB | — |
 
@@ -85,144 +86,144 @@ structures/  bases/ · defenses/ · logistics/
 | Modèle | Format | Textures séparées |
 |---|---|---|
 | `autocannon-emplacement` | GLB | — |
-| `ciws-turret` | FBX | basecolor, metallic, normal, roughness |
-| `concrete-barricade` | FBX | basecolor, emission, metallic, normal, roughness |
-| `roadside-checkpoint` | FBX | basecolor, emission, metallic, normal, roughness |
+| `ciws-turret` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `concrete-barricade` | FBX + GLB | basecolor, emission, metallic, normal, roughness |
+| `roadside-checkpoint` | FBX + GLB | basecolor, emission, metallic, normal, roughness |
 | `turret-emplacement` | GLB | — |
 
 ### structures/logistics
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `ammo-logistics-station` | FBX | basecolor, metallic, normal, roughness |
-| `supply-depot` | FBX | basecolor, metallic, normal, roughness |
+| `ammo-logistics-station` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `supply-depot` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### vehicles/aircraft
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `a10-cas-attack-plane` | FBX | basecolor |
-| `heavy-air-superiority-fighter` | FBX | basecolor |
-| `heavy-tactical-bomber` | FBX | basecolor |
-| `modern-fighter-jet` | FBX | basecolor |
-| `strategic-heavy-cargo-plane` | FBX | basecolor, metallic, normal, roughness |
-| `su57-felon-fighter` | FBX | basecolor, metallic, normal, roughness |
-| `tactical-transport-aircraft` | FBX | basecolor, metallic, normal, roughness |
+| `a10-cas-attack-plane` | FBX + GLB | basecolor |
+| `heavy-air-superiority-fighter` | FBX + GLB | basecolor |
+| `heavy-tactical-bomber` | FBX + GLB | basecolor |
+| `modern-fighter-jet` | FBX + GLB | basecolor |
+| `strategic-heavy-cargo-plane` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `su57-felon-fighter` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `tactical-transport-aircraft` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### vehicles/artillery
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `mlrs-rocket-launcher` | FBX | basecolor |
-| `mobile-mortar-carrier` | FBX | basecolor |
-| `mobile-sam-launcher` | FBX | basecolor |
-| `self-propelled-howitzer` | FBX | basecolor |
+| `mlrs-rocket-launcher` | FBX + GLB | basecolor |
+| `mobile-mortar-carrier` | FBX + GLB | basecolor |
+| `mobile-sam-launcher` | FBX + GLB | basecolor |
+| `self-propelled-howitzer` | FBX + GLB | basecolor |
 
 ### vehicles/drones
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `combat-drone-uav` | FBX | basecolor |
+| `combat-drone-uav` | FBX + GLB | basecolor |
 | `fixed-wing-recon-uav` | GLB | — |
 | `fpv-quadcopter` | GLB | — |
-| `ground-recon-ugv` | FBX | basecolor, emission, metallic, normal, roughness |
-| `quadrotor-recon-drone` | FBX | basecolor, emission, metallic, normal, roughness |
+| `ground-recon-ugv` | FBX + GLB | basecolor, emission, metallic, normal, roughness |
+| `quadrotor-recon-drone` | FBX + GLB | basecolor, emission, metallic, normal, roughness |
 
 ### vehicles/ground
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `apc-8x8-wheeled` | FBX | basecolor, metallic, normal, roughness |
-| `armored-field-ambulance` | FBX | basecolor, emission, metallic, normal, roughness |
-| `centauro-tank-destroyer` | FBX | basecolor, metallic, normal, roughness |
-| `fuel-tanker-truck` | FBX | basecolor, metallic, normal, roughness |
-| `light-recon-4x4` | FBX | basecolor, metallic, normal, roughness |
-| `light-tactical-4x4` | FBX | basecolor |
-| `m2-bradley-ifv` | FBX | basecolor, metallic, normal, roughness |
-| `main-battle-tank` | FBX | basecolor |
-| `modern-ifv` | FBX | basecolor |
-| `recovery-repair-vehicle` | FBX | basecolor, metallic, normal, roughness |
-| `supply-cargo-truck` | FBX | basecolor |
+| `apc-8x8-wheeled` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `armored-field-ambulance` | FBX + GLB | basecolor, emission, metallic, normal, roughness |
+| `centauro-tank-destroyer` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `fuel-tanker-truck` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `light-recon-4x4` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `light-tactical-4x4` | FBX + GLB | basecolor |
+| `m2-bradley-ifv` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `main-battle-tank` | FBX + GLB | basecolor |
+| `modern-ifv` | FBX + GLB | basecolor |
+| `recovery-repair-vehicle` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `supply-cargo-truck` | FBX + GLB | basecolor |
 
 ### vehicles/helicopters
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `attack-helicopter` | FBX | basecolor |
-| `transport-helicopter` | FBX | basecolor |
+| `attack-helicopter` | FBX + GLB | basecolor |
+| `transport-helicopter` | FBX + GLB | basecolor |
 
 ### vehicles/mecha
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `bipedal-combat-mecha` | FBX | basecolor |
+| `bipedal-combat-mecha` | FBX + GLB | basecolor |
 
 ### vehicles/naval
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `aircraft-carrier` | FBX | basecolor, metallic, normal, roughness |
-| `guided-missile-destroyer` | FBX | basecolor, metallic, normal, roughness |
+| `aircraft-carrier` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `guided-missile-destroyer` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/launchers
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `at4-rocket-launcher` | FBX | basecolor, metallic, normal, roughness |
-| `atgm-reinforced-tripod-launcher` | FBX | basecolor, metallic, normal, roughness |
+| `at4-rocket-launcher` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `atgm-reinforced-tripod-launcher` | FBX + GLB | basecolor, metallic, normal, roughness |
 | `atgm-tripod-launcher` | GLB | — |
-| `javelin-missile-launcher` | FBX | basecolor, metallic, normal, roughness |
-| `manpads-missile-launcher` | FBX | basecolor, metallic, normal, roughness |
-| `rotary-grenade-launcher` | FBX | basecolor, metallic, normal, roughness |
+| `javelin-missile-launcher` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `manpads-missile-launcher` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `rotary-grenade-launcher` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/machine-guns
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `drum-squad-machine-gun` | FBX | basecolor, metallic, normal, roughness |
-| `heavy-50cal-tripod-mg` | FBX | basecolor, metallic, normal, roughness |
-| `heavy-support-machine-gun` | FBX | basecolor, metallic, normal, roughness |
+| `drum-squad-machine-gun` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `heavy-50cal-tripod-mg` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `heavy-support-machine-gun` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/mortars
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `infantry-mortar-81mm` | FBX | basecolor, metallic, normal, roughness |
+| `infantry-mortar-81mm` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/pistols
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `military-service-pistol` | FBX | basecolor, metallic, normal, roughness |
+| `military-service-pistol` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/rifles
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `ak12-tactical-rifle` | FBX | basecolor, metallic, normal, roughness |
-| `battle-rifle-762` | FBX | basecolor, metallic, normal, roughness |
-| `bullpup-assault-rifle` | FBX | basecolor, metallic, normal, roughness |
-| `cqb-compact-carbine` | FBX | basecolor, metallic, normal, roughness |
-| `tactical-assault-rifle` | FBX | basecolor, metallic, normal, roughness |
+| `ak12-tactical-rifle` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `battle-rifle-762` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `bullpup-assault-rifle` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `cqb-compact-carbine` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `tactical-assault-rifle` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/shotguns
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `combat-tactical-shotgun` | FBX | basecolor, metallic, normal, roughness |
+| `combat-tactical-shotgun` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/smgs
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `compact-smg-pdw` | FBX | basecolor, metallic, normal, roughness |
+| `compact-smg-pdw` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ### weapons/sniper-rifles
 
 | Modèle | Format | Textures séparées |
 |---|---|---|
-| `anti-materiel-rifle-50cal` | FBX | basecolor, metallic, normal, roughness |
-| `sniper-rifle` | FBX | basecolor, metallic, normal, roughness |
+| `anti-materiel-rifle-50cal` | FBX + GLB | basecolor, metallic, normal, roughness |
+| `sniper-rifle` | FBX + GLB | basecolor, metallic, normal, roughness |
 
 ## Correspondance avec les anciens noms
 

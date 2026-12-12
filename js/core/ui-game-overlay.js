@@ -1,6 +1,6 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
-import {gameCursor,gameCursorCss} from './pointer-state.js';
+import {gameCursor,gameCursorCss,gameCursorActive} from './pointer-state.js';
 import {cameraRenderTextureFrame3d} from './scene-camera-3d.js';
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
 import {emitUiEvent,takeUiFocus,setUiPointerState,createUiHover} from './ui-events.js';
@@ -93,7 +93,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  root.style.cssText='position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden';
  root.hidden=true;host.append(root);
  const cursorStyle=document.createElement('style');cursorStyle.textContent='[data-warlike-game-cursor], [data-warlike-game-cursor] * {cursor:var(--warlike-game-cursor)!important}';root.append(cursorStyle);
- const syncCursor=playing=>{const css=playing?gameCursorCss(gameCursor,urlFor):'';if(css){if(host.style.getPropertyValue('--warlike-game-cursor')!==css)host.style.setProperty('--warlike-game-cursor',css);host.setAttribute('data-warlike-game-cursor','')}else{host.removeAttribute('data-warlike-game-cursor');host.style.removeProperty('--warlike-game-cursor')}};
+ const syncCursor=playing=>{const css=gameCursorActive(playing)?gameCursorCss(gameCursor,urlFor):'';if(css){if(host.style.getPropertyValue('--warlike-game-cursor')!==css)host.style.setProperty('--warlike-game-cursor',css);host.setAttribute('data-warlike-game-cursor','')}else{host.removeAttribute('data-warlike-game-cursor');host.style.removeProperty('--warlike-game-cursor')}};
  const elements=new Map();let entitiesRef=[];
  // Scroll Rect: the wheel scrolls the top-most Scroll Rect under the pointer,
  // also over its child items (Unity bubbles scroll events to the Scroll Rect).

@@ -332,7 +332,33 @@ export function applyToggleChange(entities,entity,value){
  return changed;
 }
 // Image: Simple or Filled (Fill Method horizontal / vertical, Fill Amount 0–1).
-export const uiImageTypes=Object.freeze(['simple','filled']);
+export const uiImageTypes=Object.freeze(['simple','filled','sliced']);
+export function uiSliceBorders(e={}){
+ return [e.sliceLeft,e.sliceTop,e.sliceRight,e.sliceBottom].map(v=>Math.max(0,Math.min(4096,Math.round(n(v,8)))));
+}
+// Source borders are pixels, destination borders are canvas units multiplied by the Canvas Scaler.
+// Overlapping borders shrink proportionally, leaving a non-negative center.
+export function uiNineSlicePlan(e,sw,sh,r,scale=1){
+ if(![sw,sh,r?.x,r?.y,r?.width,r?.height,scale].every(Number.isFinite)||sw<=0||sh<=0||r.width<=0||r.height<=0||scale<=0)return [];
+ const [l,t,bR,b]=uiSliceBorders(e);
+ const axis=(source,dest,start,end,offset)=>{
+  const ratio=start+end>source?source/(start+end):1;
+  const a=start*ratio,b=end*ratio,k=a+b>0?Math.min(scale,dest/(a+b)):scale;
+  return {s:[0,a,source-b,source],d:[offset,offset+a*k,offset+dest-b*k,offset+dest]};
+ };
+ const x=axis(sw,r.width,l,bR,r.x),y=axis(sh,r.height,t,b,r.y),out=[];
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  const srcW=x.s[col+1]-x.s[col],srcH=y.s[row+1]-y.s[row],dstW=x.d[col+1]-x.d[col],dstH=y.d[row+1]-y.d[row];
+  if(srcW>1e-8&&srcH>1e-8&&dstW>1e-8&&dstH>1e-8)out.push([x.s[col],y.s[row],srcW,srcH,x.d[col],y.d[row],dstW,dstH]);
+ }
+ return out;
+}
+export function drawUiNineSlice(ctx,img,e,r,scale=1){
+ const plan=uiNineSlicePlan(e,img.naturalWidth,img.naturalHeight,r,scale);
+ for(const p of plan)ctx.drawImage(img,...p);
+ return plan.length>0;
+}
+
 export function uiImageStyle(element={},url=''){
  const filled=element.imageType==='filled',amount=clamp(element.fillAmount??1,0,1)*100,vertical=element.fillMethod==='vertical';
  const reverse=element.fillOrigin==='end';

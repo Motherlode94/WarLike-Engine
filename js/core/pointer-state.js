@@ -75,3 +75,6 @@ export function gameCursorCss(value,resolve){
  const url=resolve(c.assetId);
  return typeof url==='string'&&url&&!/[\n\r]/.test(url)?'url('+JSON.stringify(url)+') '+c.hotspotX+' '+c.hotspotY+', auto':'';
 }
+
+/** @param {boolean} playing */
+export function gameCursorActive(playing){return playing&&!scenePlayView()&&!showsSceneOnly()}

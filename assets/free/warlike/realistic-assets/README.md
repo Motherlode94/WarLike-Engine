@@ -7,7 +7,7 @@ Modèles militaires réalistes (générés avec Meshy AI), rangés par catégori
 - Un dossier par modèle, nommé en `kebab-case` : `<catégorie>/<sous-catégorie>/<nom>/`.
 - Les fichiers reprennent le nom du dossier : `<nom>.fbx` ou `<nom>.glb`.
 - Textures PBR : `<nom>_basecolor.png`, `_normal.png`, `_metallic.png`, `_roughness.png`, `_emission.png`. Les FBX contiennent aussi leurs textures intégrées (`model.fbm/`).
-- Modèles FBX : chaque `<nom>.fbx` a son `<nom>.glb` à côté, converti par `scripts/assets/convert-meshy-fbx.py` (Blender). Les textures PNG d’origine y sont intégrées sans modification (métal et rugosité réunis dans une même image, comme le veut le format glTF). Ces GLB ne sont pas encore inscrits au catalogue du moteur.
+- Modèles FBX : chaque `<nom>.fbx` a son `<nom>.glb` à côté, converti par `scripts/assets/convert-meshy-fbx.py` (Blender). Les textures PNG d’origine y sont intégrées sans modification (métal et rugosité réunis dans une même image, comme le veut le format glTF). Ils sont inscrits au catalogue du moteur (MESHY.05, `js/assets/warlike-realistic-assets.js`).
 - Personnages GLB : `<nom>.glb` = mesh statique en T-pose, `<nom>_rigged.glb` = version avec squelette (skin + animation).
 - Limite Cloudflare Pages : aucun fichier ne doit dépasser 25 Mio (`tests/pages-deploy-limits.test.mjs`). Les GLB livrés par Meshy (8192 px, 30 à 65 Mo) ont été optimisés : textures intégrées ramenées à 4096 px en JPEG (qualité 90, 95 pour les normales), poids de skinning en octets normalisés (format glTF standard, somme exacte de 1). Géométrie, UV, squelettes et animations sont inchangés ; les originaux restent dans l’historique git.
 

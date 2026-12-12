@@ -10,9 +10,10 @@ import {collectionPacks} from '../js/core/asset-browser.js';
 
 const root=new URL('../',import.meta.url);
 test('Meshy realistic GLBs are distinct, registered and accessible in their collection',()=>{
- assert.equal(models.length,33);
- assert.equal(new Set(models.map(a=>a.id)).size,33);
- assert.equal(new Set(models.map(a=>a.url)).size,33);
+ assert.equal(models.length,108);
+ assert.equal(new Set(models.map(a=>a.id)).size,108);
+ assert.equal(new Set(models.map(a=>a.url)).size,108);
+ assert.equal(models.filter(a=>a.sourceFormat==='fbx').length,75);
  assert.equal(models.filter(a=>a.sourceVariant==='rigged').length,10);
  for(const a of models){
   assert.equal(warlikeRegistryModels3d.filter(x=>x.id===a.id).length,1);
@@ -65,7 +66,28 @@ test('Meshy nominal placement anchors use 64 px per metre',()=>{
   'fuel-depot-outpost':14,'helipad-outpost':20,'radar-station':12,
   'vehicle-hangar':18,'walled-compound':24,'autocannon-emplacement':4,
   'turret-emplacement':4,'fixed-wing-recon-uav':3,'fpv-quadcopter':0.45,
-  'atgm-tripod-launcher':1.3
+  'atgm-tripod-launcher':1.3,
+  // MESHY.05 — GLB converted from FBX sources.
+  'at4-rocket-launcher':1.0,'atgm-reinforced-tripod-launcher':1.3,'javelin-missile-launcher':1.2,
+  'manpads-missile-launcher':1.5,'rotary-grenade-launcher':0.8,'drum-squad-machine-gun':1.1,
+  'heavy-50cal-tripod-mg':1.7,'heavy-support-machine-gun':1.25,'infantry-mortar-81mm':1.3,
+  'military-service-pistol':0.39,'ak12-tactical-rifle':0.94,'battle-rifle-762':1.05,
+  'bullpup-assault-rifle':0.76,'cqb-compact-carbine':0.75,'tactical-assault-rifle':0.9,
+  'combat-tactical-shotgun':1.0,'compact-smg-pdw':0.55,'anti-materiel-rifle-50cal':1.45,
+  'sniper-rifle':1.2,'a10-cas-attack-plane':17.5,'heavy-air-superiority-fighter':22,
+  'heavy-tactical-bomber':34,'modern-fighter-jet':15,'su57-felon-fighter':20,
+  'strategic-heavy-cargo-plane':75,'tactical-transport-aircraft':40,'mlrs-rocket-launcher':7,
+  'mobile-mortar-carrier':6.5,'mobile-sam-launcher':9,'self-propelled-howitzer':11,
+  'combat-drone-uav':11,'ground-recon-ugv':1.2,'quadrotor-recon-drone':0.6,
+  'apc-8x8-wheeled':7.5,'armored-field-ambulance':6,'centauro-tank-destroyer':8.5,
+  'fuel-tanker-truck':9,'light-recon-4x4':4.5,'light-tactical-4x4':5,
+  'm2-bradley-ifv':6.5,'main-battle-tank':9.5,'modern-ifv':7,
+  'recovery-repair-vehicle':8.5,'supply-cargo-truck':8,'attack-helicopter':17,
+  'transport-helicopter':20,'bipedal-combat-mecha':8,'aircraft-carrier':330,
+  'guided-missile-destroyer':155,'fuel-refinery':30,'military-barracks':20,
+  'tactical-depot-hangar':24,'tactical-hq-bunker':16,'military-prison-facility':40,
+  'ciws-turret':4,'concrete-barricade':3,'roadside-checkpoint':10,
+  'ammo-logistics-station':10,'supply-depot':14
  };
  for(const a of models){
   const family=a.url.split('/').at(-2);
@@ -75,5 +97,18 @@ test('Meshy nominal placement anchors use 64 px per metre',()=>{
    assert.ok(Object.hasOwn(maxMetres,family),a.id);
    assert.ok(Math.abs(Math.max(...a.placeSize)-maxMetres[family]*64)<1e-6,a.id);
   }
+ }
+});
+
+test('MESHY.05 converted GLBs sit next to their FBX source and keep its PNG textures embedded',async()=>{
+ const converted=models.filter(a=>a.sourceFormat==='fbx');
+ for(const a of converted){
+  const glb=fileURLToPath(new URL(a.url,root));
+  await stat(glb.replace(/\.glb$/,'.fbx'));
+  const bytes=await readFile(glb);
+  const doc=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+  assert.equal(doc.materials.length,1,a.id);
+  assert.ok(doc.materials[0].pbrMetallicRoughness?.baseColorTexture,a.id+' base colour texture');
+  assert.ok(doc.images.every(image=>image.mimeType==='image/png'&&image.bufferView!==undefined),a.id+' embedded PNG');
  }
 });

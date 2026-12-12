@@ -7,7 +7,7 @@ import {scenePlayer} from './scene-progress.js';
 import {gameSession} from './game-session.js';
 import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey,gameProject} from './game-project.js';
-import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
+import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers,uiMinimapClickPoint,uiMinimapBounds} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -57,6 +57,17 @@ function syncMinimapGraphic(entry,e,r,entities,hidden){
  if(s.key!==key){s.canvas.width=w;s.canvas.height=h;const ctx=s.canvas.getContext('2d');if(!ctx)return;ctx.setTransform(w/r.width,0,0,h/r.height,0,0);drawUiMinimapMarkers(ctx,e,{x:0,y:0,width:r.width,height:r.height},markers);s.key=key}
  if(s.canvas.parentNode!==el)el.append(s.canvas);
  el.style.pointerEvents='none';
+}
+// Named numeric variables are written before the signal, so the receiving graph reads one consistent point.
+export function gameUiMinimapClick(item,x,y,globals,onSignal){
+ const p=uiMinimapClickPoint(item,x,y);if(!p||!globals||!Number.isSafeInteger(item.id)||item.id<=0)return false;
+ const e=item.element,valid=k=>typeof k==='string'&&safeKey(k)&&/^[a-zA-Z_][a-zA-Z0-9_.:-]{0,79}$/.test(k);
+ const xKey=String(e.mapVariableX||'').trim()||'minimap_'+item.id+'_x',yKey=String(e.mapVariableY||'').trim()||'minimap_'+item.id+'_y';
+ if(!valid(xKey)||!valid(yKey)||xKey===yKey)return false;
+ const signal=String(e.eventName||'').trim();
+ globals[xKey]=p.x;globals[yKey]=p.y;
+ onSignal?.(safeSignal.test(signal)&&signal.length<=60?signal:'ui:minimap:'+item.id,item.id);
+ return true;
 }
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
@@ -148,6 +159,17 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     for(const type of ['pointerup','pointercancel','blur'])element.addEventListener(type,()=>{pointer.pressed=false;share()});
     element.addEventListener('focus',()=>{pointer.hovered=true;share()});element.addEventListener('blur',()=>{pointer.hovered=false;share()});
    }
+   if(kind==='minimap'){
+    const allowed=()=>!root.hidden&&!root.inert&&element._mapInteractive===true;
+    for(const type of ['pointerdown','pointerup'])element.addEventListener(type,event=>{if(allowed())event.stopPropagation()});
+    element.addEventListener('click',event=>{
+     if(!allowed()||event.button!==0||event.target!==element)return;
+     event.preventDefault();event.stopPropagation();
+     const current=elements.get(item.id)?.item,bounds=root.getBoundingClientRect();
+     if(!current)return;
+     gameUiMinimapClick(current,event.clientX-bounds.left,event.clientY-bounds.top,sequenceRuntime.globals,onSignal);
+    });
+   }
    const hover=kind==='button'||controlKinds.has(kind)&&kind!=='scrollRect'?createUiHover(item.id):null;
    if(hover){
     element.addEventListener('pointerenter',event=>{
@@ -221,7 +243,12 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    const slicedSprite=!item.hiddenGraphic&&e.imageType==='sliced'&&['image','panel','button'].includes(e.kind)?(e.kind==='button'?selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):e.sprite):'';
    syncSlicedGraphic(entry,slicedSprite?urlFor(String(slicedSprite)):'',e,rect,item.sliceScale||1);
    syncMinimapGraphic(entry,e,rect,entities,item.hiddenGraphic);
-   if(item.element.kind==='panel'||e.kind==='minimap')element.style.pointerEvents='none';
+   if(item.element.kind==='panel')element.style.pointerEvents='none';
+   if(e.kind==='minimap'){
+    const interactive=playing&&e.mapInteractive===true&&e.interactable!==false&&item.interactable!==false&&item.blocksRaycasts!==false&&!item.hiddenGraphic&&item.world==null&&!cameraCanvases.has(item.canvasId)&&!!uiMinimapBounds(e)&&(!item.clip||item.clip.width>0&&item.clip.height>0);
+    element._mapInteractive=interactive;
+    element.style.pointerEvents=interactive?'auto':'none';element.style.cursor=interactive?'crosshair':'';
+   }
    if(controlKinds.has(item.element.kind))syncControl(element,item);
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
    element.style.opacity=String((e.interactable===false&&item.element.kind==='button'&&!tint?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));

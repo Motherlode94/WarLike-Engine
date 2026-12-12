@@ -214,6 +214,46 @@ export const uiFontStyles=Object.freeze(['normal','bold','italic','boldItalic'])
 export const uiTextOverflows=Object.freeze(['wrap','overflow','truncate']);
 // Text component → CSS. Absent fields keep the historical look (15 px, semi-bold,
 // centred, wrapped) so existing projects render exactly as before.
+// UI.01a: embedded WOFF2 face, optional on a UI element. No network URL or CSS
+// supplied by project data is interpreted. The document owns its face cache.
+export const UI_FONT_MAX_BYTES=512*1024;
+const fontCaches=new WeakMap();
+let fontVersion=0;
+export function uiFontVersion(){return fontVersion}
+export function validateUiFontData(value){
+ if(typeof value!=='string'||value.length>Math.ceil(UI_FONT_MAX_BYTES/3)*4+32)return false;
+ const prefix='data:font/woff2;base64,';
+ if(!value.startsWith(prefix))return false;
+ const encoded=value.slice(prefix.length);
+ if(!encoded||encoded.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return false;
+ try{
+  const bytes=atob(encoded);
+  return bytes.length>=48&&bytes.length<=UI_FONT_MAX_BYTES&&bytes.slice(0,4)==='wOF2'
+   && new DataView(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer).getUint32(8)===bytes.length;
+ }catch{return false}
+}
+export function uiFontState(element={},doc=globalThis.document){
+ const source=element.fontData;
+ if(!source)return {status:'default',family:''};
+ if(!doc?.fonts||typeof globalThis.FontFace!=='function')return {status:'unavailable',family:''};
+ let cache=fontCaches.get(doc);
+ if(!cache){cache=new Map();fontCaches.set(doc,cache)}
+ let entry=cache.get(source);
+ if(entry)return entry;
+ if(!validateUiFontData(source))return {status:'invalid',family:''};
+ if(cache.size>=64)return {status:'limit',family:''};
+ const family='WarLikeEmbeddedUI'+(cache.size+1);
+ entry={status:'loading',family:''};cache.set(source,entry);
+ try{
+  const bytes=Uint8Array.from(atob(source.slice('data:font/woff2;base64,'.length)),c=>c.charCodeAt(0));
+  const face=new FontFace(family,bytes.buffer);
+  face.load().then(loaded=>{doc.fonts.add(loaded);entry.status='ready';entry.family=family;fontVersion++})
+   .catch(()=>{entry.status='failed';fontVersion++;console.warn('WarLike: embedded UI font failed to load')});
+ }catch{entry.status='failed';fontVersion++}
+ return entry;
+}
+export function uiFontFamily(element,doc){return uiFontState(element,doc).family}
+
 export function uiTextStyle(element={}){
  const size=Number.isFinite(Number(element.fontSize))&&element.fontSize!==null&&element.fontSize!==''?clamp(element.fontSize,1,300):15;
  const style=uiFontStyles.includes(element.fontStyle)?element.fontStyle:null;

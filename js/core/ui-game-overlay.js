@@ -249,7 +249,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    if(e.kind==='button'){const sprite=selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered}));if(sprite){const image=uiImageStyle({preserveAspect:e.preserveAspect},urlFor(sprite));if(image.backgroundImage)paint(element,'background',(tint?tint.color:color(e.color,'#283e50'))+' '+image.backgroundImage+' center / '+image.backgroundSize+' no-repeat')}}
    const slicedSprite=!item.hiddenGraphic&&e.imageType==='sliced'&&['image','panel','button'].includes(e.kind)?(e.kind==='button'?selectableSprite(e,selectableState({disabled:e.interactable===false||item.interactable===false,pressed:element._selectable?.pressed,hovered:element._selectable?.hovered})):e.sprite):'';
    syncSlicedGraphic(entry,slicedSprite?urlFor(String(slicedSprite)):'',e,rect,item.sliceScale||1);
-   const cameraFrame=playing&&!item.hiddenGraphic&&item.world==null&&!cameraCanvases.has(item.canvasId)&&['rawImage','minimap'].includes(e.kind)?cameraRenderTextureFrame3d(entities,Number(e.renderTextureCameraId)):null;
+   const cameraFrame=playing&&view?.mode==='3d'&&!item.hiddenGraphic&&item.world==null&&!cameraCanvases.has(item.canvasId)&&['rawImage','minimap'].includes(e.kind)?cameraRenderTextureFrame3d(entities,Number(e.renderTextureCameraId)):null;
    syncRawCameraGraphic(entry,e.kind==='rawImage'?cameraFrame:null);
    syncMinimapGraphic(entry,e,rect,entities,item.hiddenGraphic,cameraFrame);
    if(item.element.kind==='panel')element.style.pointerEvents='none';

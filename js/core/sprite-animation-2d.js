@@ -188,13 +188,14 @@ export function tintedSpriteImage2d(image,tint,material){
 // Source alpha and unassigned pixels are never changed by selective recoloring.
 /** @param {any} value */
 export function normalizeSpriteMaterials2d(value){
- if(value?.encoding!=='rgb-slot-weights'||!Array.isArray(value.slots)||value.slots.length<1||value.slots.length>3)return null;
+ const white=value?.encoding==='rgb-white-slot-weights';
+ if((!white&&value?.encoding!=='rgb-slot-weights')||!Array.isArray(value.slots)||value.slots.length<1||value.slots.length>(white?4:3))return null;
  const ids=new Set(),channels=new Set(),slots=[];
  for(const s of value.slots){
-  if(!s||!['r','g','b'].includes(s.channel)||channels.has(s.channel)||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.default!=='string'||!/^#[0-9a-f]{6}$/i.test(s.default))return null;
+  if(!s||!(white?['r','g','b','white']:['r','g','b']).includes(s.channel)||channels.has(s.channel)||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.default!=='string'||!/^#[0-9a-f]{6}$/i.test(s.default))return null;
   channels.add(s.channel);ids.add(s.id);slots.push({channel:s.channel,id:s.id,label:String(s.label||s.id).slice(0,120),default:s.default.toLowerCase()});
  }
- return {encoding:'rgb-slot-weights',slots};
+ return {encoding:value.encoding,slots};
 }
 /** @param {any} entity @param {string} id @param {string} color */
 export function setSpriteMaterialColor2d(entity,id,color){
@@ -210,17 +211,21 @@ export function recolorSpritePixels2d(pixels,mask,material){
  const slots=config.slots.map(s=>{
   const color=material.colors?.[s.id];
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)||color.toLowerCase()===s.default)return null;
-  return {channel:'rgb'.indexOf(s.channel),rgb:tintRgb2d(color),lum:Math.max(1,luminance2d(tintRgb2d(s.default)))};
+  return {channel:s.channel==='white'?3:'rgb'.indexOf(s.channel),rgb:tintRgb2d(color),lum:Math.max(1,luminance2d(tintRgb2d(s.default)))};
  }).filter(Boolean);
  if(!slots.length)return pixels;
  for(let i=0;i<pixels.length;i+=4){
   if(!pixels[i+3]||!mask[i+3])continue;
   const original=[pixels[i],pixels[i+1],pixels[i+2]],lum=luminance2d(original);
-  const weight=slots.reduce((sum,s)=>sum+mask[i+s.channel]/255,0),den=Math.max(1,weight);
+  // Opt-in categorical white encoding: common RGB weight belongs only to the fourth slot.
+  // Legacy RGB encoding is intentionally unchanged.
+  const common=config.encoding==='rgb-white-slot-weights'?Math.min(mask[i],mask[i+1],mask[i+2]):0;
+  const slotWeight=s=>(s.channel===3?common:mask[i+s.channel]-common)/255;
+  const weight=slots.reduce((sum,s)=>sum+slotWeight(s),0),den=Math.max(1,weight);
   if(!weight)continue;
   for(let k=0;k<3;k++){
    let v=original[k]*(1-weight/den);
-   for(const s of slots)v+=Math.min(255,s.rgb[k]*lum/s.lum)*mask[i+s.channel]/255/den;
+   for(const s of slots)v+=Math.min(255,s.rgb[k]*lum/s.lum)*slotWeight(s)/den;
    pixels[i+k]=Math.round(v);
   }
  }

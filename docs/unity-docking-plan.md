@@ -24,6 +24,10 @@ Status (12/12/2026, branch `feat/unity-docking`, no PR yet):
   Animator, FX, Lighting, Qualité graphique and MCP open as before, then dock, stack, float, resize and keep their
   place; their own window binding stays inactive (`test-dock-tools-browser`). Not windows, so not docked: the
   Placement overlay inside the Scene view, the Gaia creation wizard (modal), the external assets section of Project.
+- done — UI.DOCK.06: a Game view left floating over the Scene by an older layout goes back to the « Scène | Jeu »
+  tabs once (`upgradeGameViewToTabs`, key `warlike.gameView.tabs-upgrade.v3`, backup `warlike.gameView.before-tabs.v3`,
+  only the two editor-preference keys); a floating Game chosen afterwards is kept; Play activates « Jeu », Stop gives
+  back « Scène » (`test-game-window-browser`, `tests/scene-game-dock.test.mjs`).
 
 ## What Unity does (target)
 

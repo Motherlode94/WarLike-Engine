@@ -60,3 +60,16 @@ test('source resolution does not change physical size or raw socket coordinates'
   const o=create({...json,pixelsPerMeter:ppm});assert.deepEqual([o.w,o.h],[8,8]);
  }
 });
+
+
+test('animated sprite import carries an explicitly supplied fourth material slot without changing the pivot',async()=>{
+ const {json}=await fixture(),dataUrl='data:image/png;base64,AAAA';
+ const slots=['r','g','b','white'].map((channel,i)=>({channel,id:['Paint1','Paint2','Paint3','Insignia'][i],default:'#808080'}));
+ const materialMask={encoding:'rgb-white-slot-weights',slots,dataUrl,colors:{Insignia:'#27408B',invalid:'#ff0000'}};
+ const obj=animatedSpriteObject({json:{...json,pivot:{x:.25,y:.75}},dataUrl,id:7,materialMask});
+ assert.deepEqual([obj.spriteRenderer2d.pivotX,obj.spriteRenderer2d.pivotY],[.25,.75]);
+ assert.deepEqual(obj.spriteRenderer2d.materialMask.slots.map(s=>s.channel),['r','g','b','white']);
+ assert.deepEqual(obj.spriteRenderer2d.materialMask.colors,{Insignia:'#27408b'});
+ assert.throws(()=>animatedSpriteObject({json,dataUrl,id:7,materialMask:{...materialMask,encoding:'rgb-slot-weights'}}),/masque/);
+ assert.equal(animatedSpriteObject({json,dataUrl,id:7}).spriteRenderer2d?.materialMask,undefined);
+});

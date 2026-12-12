@@ -26,7 +26,7 @@ const overrides={
  rigidbody2d:['Physics 2D','Rigidbodies'],
  collider3d:['Physics','Colliders'],boxCollider:['Physics','Colliders'],sphereCollider:['Physics','Colliders'],capsuleCollider:['Physics','Colliders'],meshCollider:['Physics','Colliders'],wheelCollider:['Physics','Colliders'],terrainCollider:['Physics','Colliders'],rigidbody3d:['Physics','Rigidbodies'],
  'data-Rigidbody':['Physics','Rigidbodies'],
- fxEmitter:['Effects','Particles'],particleSystem:['Effects','Particles'],particleSystemForceField:['Effects','Particles'],windZone:['Miscellaneous'],
+ fxEmitter:['Effects','Particles'],particleSystem:['Effects','Particles'],particleSystemForceField:['Effects','Particles'],windZone:['Miscellaneous'],placementFootprint:['Navigation'],
  lineRenderer:['Effects','Lines & Trails'],trailRenderer:['Effects','Lines & Trails'],halo:['Effects','Halos & Flares'],lensFlare:['Effects','Halos & Flares'],
  cameraRig:['Input','Camera Controls'],inputActions:['Input','Actions'],
  sceneCamera3d:['Rendering','Cameras'],camera2d:['Rendering','Cameras'],pixelPerfectCamera2d:['Rendering','Cameras'],

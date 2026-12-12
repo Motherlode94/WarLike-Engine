@@ -139,3 +139,27 @@ Tests:
 ### Exact arrival
 
 A NavMeshAgent now stops exactly on its destination: the last corner of its path, when the step is clear. It used to brake past it with no target and stop up to half a frame of travel away, more at a low frame rate. In the browser tests, every unit now stands on its ghost (0 cm), with the perspective camera, the isometric 3D camera and in 2D. `scripts/test-destination-preview-browser.mjs` runs its flow with both 3D cameras.
+
+## FP.07 — Placement Footprint
+
+An object's ground area for placement, **independent of its visual size**: a roof that overhangs, a round tower, an isometric house over several diamonds, a yard around a building. Add the **Placement Footprint** component (Inspector › Navigation).
+
+| Field | Meaning |
+|---|---|
+| Forme | Rectangle, diamond, circle, or convex polygon. A concave polygon is replaced by its convex hull, with a warning in the Inspector. |
+| Largeur, Profondeur | 0 = the object's own size. In 2D, the depth defaults to half the width (the 2:1 ground of isometric maps): a sprite's height is visual, not ground. |
+| Rayon | Of the circle. 0 = half of the smaller side. |
+| Polygone | `x,z ; x,z ; …` around the object's centre (3D, metres) or its foot (2D, pixels). |
+| Décalage X / Z | Moves the footprint relative to the object. |
+
+The footprint turns with the object. **One definition** is used everywhere:
+- by the overlap test (`placementBlockedBy`), so by the editor brush, `Placement.CanPlace` / `BlockedBy` and the Placement Ghost Preview;
+- by the outline on the ground: the preview, the editor brush, and the selected objects in the Scene view (editor only, through `editorServices`; never in an exported game).
+
+**Neutral by default (WL-COMPAT-001):** without the component, an object keeps its historical footprint, the turned rectangle (3D) or the rectangle / diamond under its foot (2D). A test compares 400 random cases: a default-size rectangle footprint gives exactly the historical answer.
+
+Tests:
+- `tests/fp07-placement-footprint.test.mjs`;
+- `scripts/test-placement-footprint-browser.mjs`: exported 3D games, real mouse and keyboard, perspective and isometric cameras. At the same point, a square tower is red and a round tower (circle footprint) is green and built there.
+
+Evidence: `docs/validation/fp07-footprint/`.

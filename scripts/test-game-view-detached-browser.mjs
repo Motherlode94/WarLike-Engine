@@ -73,7 +73,7 @@ try{
 
  // ---- 2D -----------------------------------------------------------------------------------------------------------
  await run(page,`const [{createProject},{state,notify},{gameProject}]=await Promise.all([L('core/project-hub.js'),L('core/state.js'),L('core/game-project.js')]);
-  createProject('Jeu séparé 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg}];
+  createProject('Jeu séparé 2D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg,revision:0,updatedAt:0}];
   state.entities.splice(0,state.entities.length,
    {id:1,name:'Joueur',type:'object',tags:['Player'],x:2000,y:0,w:32,h:32,color:'#4060ff',warScripts:[{scriptId:'frame-counter',name:'FrameCounter.wls',enabled:true,values:{},unityAxes:true}]},
    {id:2,name:'Caisse',type:'object',x:100,y:100,w:48,h:48,color:'#ff00ff'});
@@ -113,7 +113,7 @@ try{
  checks.push('neutral 2D project: detached Game view uses the authored camera, Player tag does not trigger follow, scripts run, Stop restores scene');
  // The original acceptance scenario exercises legacy saved projects without Camera2D.
  // Restore a project document without the policy field, not a change to the runtime default.
- await run(page,`const {gameProject,restoreGameProject}=await L('core/game-project.js');const old=structuredClone(gameProject);delete old.behaviorPolicy;restoreGameProject(old);if(gameProject.behaviorPolicy!=='legacy-v1')throw Error('Legacy policy not restored')`);
+ await run(page,`const {gameProject,restoreGameProject}=await L('core/game-project.js');const old=structuredClone(gameProject);delete old.behaviorPolicy;restoreGameProject(old);if(gameProject.behaviorPolicy!=='legacy-v1')throw Error('Legacy policy not restored');if(gameProject.scripts.length!==1||gameProject.scripts[0].source!==old.scripts[0].source)throw Error('Legacy fixture script was lost on restore')`);
  await startPlay(page);
  assert.equal(await focus(page),'game','Play starts with the Game focused, as in Unity');
  await until(page,`const c=document.querySelector('#gameViewWindow canvas');return !c.hidden&&c.width>10`);

@@ -60,3 +60,18 @@ public class Menu : MonoBehaviour
 ## Compatibilité
 
 Les canvases existants restent en Overlay et gardent leur rendu ; leurs données ne sont pas réécrites. La case **UI** de la vue Scène est une préférence d’affichage de l’éditeur (`warlike.sceneUi.v1`), jamais une donnée de projet.
+
+
+### UI.01a — Police WOFF2 embarquée (premier lot)
+
+Dans les éléments textuels de l'Inspector, le champ Font · WOFF2 importe une police
+locale (512 Kio maximum). Le fichier est validé par le navigateur avant l'écriture
+de `uiElement.fontData` et de son nom dans les données du composant. Aucun CDN ni URL
+de police distante n'est utilisé. Retirer la police restaure le rendu historique.
+Les vues DOM et Canvas partagent le chargement FontFace ; la rasterisation est
+invalidée après le chargement asynchrone. Limite actuelle : 64 faces distinctes
+par document, police incorporée par composant, pas encore de registre d'assets
+partagés ni de sélection depuis Project/Library. Les polices des contrôles natifs
+DOM, les variantes de graisse dédiées et le cycle de vie lors du changement de
+projet restent à traiter. Les tests de navigateur, sauvegarde et export hors ligne
+doivent encore confirmer l'intégration réelle. Aucun fichier de police fourni.

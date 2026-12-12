@@ -193,7 +193,8 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  }
  function placeDocked(){
   if(!(pref.open&&pref.layout==='docked')||!viewport||!center)return;
-  if(!area.isConnected){clearBounds();center.insertBefore(area,viewport);area.append(viewport)}
+  // The Scene window can move (UI.DOCK): the Scene's current host, not the one seen at start-up.
+  if(!area.isConnected){clearBounds();viewport.parentElement.insertBefore(area,viewport);area.append(viewport)}
   const which=axis(),handle=splitters[which],first=firstIsGame()?panel:viewport,last=firstIsGame()?viewport:panel;
   area.dataset.axis=which;area.dataset.edge=pref.edge;
   area.style.setProperty('--scene-game-first',`calc(${pref.split*100}% - 2.5px)`);
@@ -203,7 +204,7 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
  }
  function undock(){
   if(!area.isConnected)return;
-  center.insertBefore(viewport,area);document.body.append(panel);area.remove();area.classList.remove('game-dock-maximized');clearBounds();
+  area.parentElement.insertBefore(viewport,area);document.body.append(panel);area.remove();area.classList.remove('game-dock-maximized');clearBounds();
   for(const el of Object.values(splitters))el.hidden=true;
  }
  if(center)new ResizeObserver(()=>{if(area.isConnected)controls[axis()].refresh()}).observe(center);
@@ -218,7 +219,8 @@ export function initGameViewWindow({viewport=document.getElementById('viewport')
   element.addEventListener('dragstart',e=>{dragged=kind;document.body.classList.add('scene-game-tab-drag');e.dataTransfer.setData('application/x-warlike-dock',kind);e.dataTransfer.effectAllowed='move'});
   element.addEventListener('dragend',finishDockDrag);
  };
- dragSource(anchor,'game');dragSource(sceneTab,'scene');dragSource(title,'game');
+ // The Scene tab is dragged by the workspace docking (UI.DOCK): the Scene window moves like any other window.
+ dragSource(anchor,'game');dragSource(title,'game');
  const dragTarget=element=>{
   element?.addEventListener('dragover',e=>{if(!dragged)return;e.preventDefault();e.dataTransfer.dropEffect='move';element.classList.add('scene-game-drag-target')});
   element?.addEventListener('dragleave',()=>element.classList.remove('scene-game-drag-target'));

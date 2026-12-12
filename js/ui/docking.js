@@ -30,19 +30,22 @@ const panelMap={hierarchy:'hierarchyPanel',inspector:'inspectorPanel',project:'p
 // workspace, or the bottom of the Scene area, it docks in that slot; anywhere else it floats (as before).
 // Saved in the same layout key: `slots` (kind → slot) and `slotTabs` (slot → active kind). A layout saved before
 // has no slots: every panel keeps its usual place (WL-COMPAT-001).
-const HOME=Object.freeze({hierarchy:'left',inspector:'right',project:'bottom'}),SLOTS=Object.freeze(['left','right','bottom']);
-const PANEL_LABELS=Object.freeze({hierarchy:'Hiérarchie',inspector:'Inspecteur',project:'Projet'});
+// UI.DOCK.03 — the Scene is a window too (Unity): its header (tabs and toolbar) and its view move together; its
+// usual place is the centre of the workspace (`center` slot).
+const HOME=Object.freeze({hierarchy:'left',inspector:'right',project:'bottom',scene:'center'}),SLOTS=Object.freeze(['left','right','bottom','center']);
+const PANEL_LABELS=Object.freeze({hierarchy:'Hiérarchie',inspector:'Inspecteur',project:'Projet',scene:'Scène'});
+const ROW_SLOTS=new Set(['bottom','center']),BEFORE_SLOTS=new Set(['left','center']);
 const DROP_EDGE=40;
 // UI.DOCK.02 — views of the Project panel's tab bar (Console, Animation, …) can be torn out into panels of their own:
 // drag the tab out of the bar. Torn out, they dock, stack and float like the other panels; dropped back on the bar
 // (or « ↩ »), they return to it. Saved as `torn` (list of views); their kinds only exist while torn out.
 const TOOL_VIEWS=Object.freeze({console:'Console',animation:'Animation',timeline:'Timeline',spriteframes:'SpriteFrames',tilemap:'TileMap',tileset:'TileSet'});
-const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind);
+const knownKind=kind=>Object.hasOwn(panelMap,kind)||Object.hasOwn(TOOL_VIEWS,kind)||Object.hasOwn(HOME,kind);
 const panelLabel=kind=>PANEL_LABELS[kind]||TOOL_VIEWS[kind]||kind;
 function normalizeSlots(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const kind of Object.keys(TOOL_VIEWS))if(SLOTS.includes(src[kind]))out[kind]=src[kind];for(const kind of Object.keys(HOME))out[kind]=SLOTS.includes(src[kind])?src[kind]:HOME[kind];return out}
 function plainObject(value){return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}
 function normalizeCells(value){const out={};for(const [kind,index] of Object.entries(plainObject(value)))if(knownKind(kind)&&Number.isInteger(index)&&index>=0&&index<16)out[kind]=index;return out}
-function normalizeCellTabs(value){const out={};for(const [key,kind] of Object.entries(plainObject(value)))if(/^(left|right|bottom):\d{1,2}$/.test(key)&&knownKind(kind))out[key]=kind;return out}
+function normalizeCellTabs(value){const out={};for(const [key,kind] of Object.entries(plainObject(value)))if(/^(left|right|bottom|center):\d{1,2}$/.test(key)&&knownKind(kind))out[key]=kind;return out}
 function normalizeCellSizes(value){const out={};for(const [slot,sizes] of Object.entries(plainObject(value)))if(SLOTS.includes(slot)&&Array.isArray(sizes)&&sizes.length<=16&&sizes.every(n=>Number.isFinite(n)&&n>0))out[slot]=sizes.map(n=>Math.min(Math.max(n,.05),20));return out}
 function normalizeSlotTabs(value){const src=value&&typeof value==='object'&&!Array.isArray(value)?value:{},out={};for(const slot of SLOTS)if(knownKind(src[slot]))out[slot]=src[slot];return out}
 const defaults={leftWidth:205,rightWidth:325,float:{}};
@@ -113,6 +116,11 @@ function applyWidths(prefer){
  document.body.classList.toggle('hierarchy-floating',slotEmpty('left'));
  document.body.classList.toggle('inspector-floating',slotEmpty('right'));
  document.body.classList.toggle('project-floating',slotEmpty('bottom'));
+ // The Scene moved away: the centre column belongs to what is docked under it (inline: beats every theme rule).
+ const centerStack=document.querySelector('.center-stack'),centerEmpty=Object.hasOwn(panelMap,'scene')&&slotEmpty('center');
+ document.body.classList.toggle('scene-slot-empty',centerEmpty);
+ if(centerStack){if(centerEmpty)centerStack.style.setProperty('grid-template-rows','0 0 0 minmax(0,1fr)','important');else centerStack.style.removeProperty('grid-template-rows')}
+ $('projectSplitter')?.style.setProperty('visibility',centerEmpty?'hidden':'visible');
 }
 function groupFor(kind){return layout.tabGroups.find(group=>group.includes(kind))}
 function ungroup(kind){
@@ -195,10 +203,10 @@ function dockSplit(kind,slot,cell,before){
  applyLayout();save();return true;
 }
 // Grid placement of a panel docked away from its usual place (its own CSS places it at home).
-const SLOT_GRID={left:{'grid-column':'1','grid-row':'1'},right:{'grid-column':'5','grid-row':'1'},bottom:{'grid-column':'1','grid-row':'4'}};
+const SLOT_GRID={left:{'grid-column':'1','grid-row':'1'},right:{'grid-column':'5','grid-row':'1'},bottom:{'grid-column':'1','grid-row':'4'},center:{'grid-column':'1','grid-row':'1 / 3'}};
 const SLOT_PROPS=['grid-column','grid-row','grid-area'];
 function placeSlots(){
- const anchors={left:$('leftSplitter'),right:$('rightSplitter'),bottom:$('projectSplitter')};
+ const anchors={left:$('leftSplitter'),right:$('rightSplitter'),bottom:$('projectSplitter'),center:$('projectSplitter')};
  compactAreas();
  const splitSlots=new Set();
  for(const slot of SLOTS){
@@ -207,8 +215,8 @@ function placeSlots(){
   if(areas.length>1&&anchor){
    splitSlots.add(slot);
    if(!box){box=document.createElement('div');box.id='dockSplit-'+slot;box.className='dock-split';box.dataset.slot=slot}
-   if(slot==='left'){if(box.nextElementSibling!==anchor)anchor.before(box)}else if(anchor.nextElementSibling!==box)anchor.after(box);
-   box.style.cssText='display:flex;flex-direction:'+(slot==='bottom'?'row':'column')+';min-width:0;min-height:0;overflow:hidden';
+   if(BEFORE_SLOTS.has(slot)){if(box.nextElementSibling!==anchor)anchor.before(box)}else if(anchor.nextElementSibling!==box)anchor.after(box);
+   box.style.cssText='display:flex;flex-direction:'+(ROW_SLOTS.has(slot)?'row':'column')+';min-width:0;min-height:0;overflow:hidden';
    for(const [property,value] of Object.entries(SLOT_GRID[slot]))box.style.setProperty(property,value,'important');
    // Floating panels never stay inside a split.
    for(const child of [...box.children])if(child.classList.contains('floating-panel'))(document.querySelector('.workspace')||document.body).append(child);
@@ -236,7 +244,7 @@ function placeSlots(){
   if(splitSlots.has(slot))continue;
   el.style.removeProperty('flex');el.style.removeProperty('min-width');el.style.removeProperty('min-height');delete el.dataset.dockCell;
   const anchor=anchors[slot];if(!anchor)continue;
-  if((el.dataset.dockSlot||HOME[kind])!==slot||el.parentElement!==anchor.parentElement){if(slot==='left')anchor.before(el);else anchor.after(el)}
+  if((el.dataset.dockSlot||HOME[kind])!==slot||el.parentElement!==anchor.parentElement){if(BEFORE_SLOTS.has(slot))anchor.before(el);else anchor.after(el)}
   el.dataset.dockSlot=slot;
   for(const property of SLOT_PROPS)el.style.removeProperty(property);
   if(slot!==HOME[kind])for(const [property,value] of Object.entries(SLOT_GRID[slot]))el.style.setProperty(property,value,'important');
@@ -246,7 +254,7 @@ function placeSlots(){
 /** The bar between two areas of a split slot: drag to share the space. */
 function areaSplitter(slot,index){
  const bar=document.createElement('div');bar.className='dock-area-splitter';bar.dataset.slot=slot;bar.dataset.index=String(index);
- const row=slot==='bottom';bar.setAttribute('role','separator');bar.setAttribute('aria-orientation',row?'vertical':'horizontal');bar.tabIndex=0;
+ const row=ROW_SLOTS.has(slot);bar.setAttribute('role','separator');bar.setAttribute('aria-orientation',row?'vertical':'horizontal');bar.tabIndex=0;
  bar.style.cssText='flex:0 0 5px;background:var(--wl-theme-border,#2c3440);cursor:'+(row?'col-resize':'row-resize');
  bar.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;e.preventDefault();bar.setPointerCapture(e.pointerId);
@@ -271,12 +279,25 @@ function dropTarget(kind,x,y,dragged){
  if(dragged)dragged.style.removeProperty('pointer-events');
  const bar=Object.hasOwn(TOOL_VIEWS,kind)?under?.closest?.('#projectPanel .bottom-tabs'):null;
  if(bar)return {restore:true,element:bar};
+ // An empty centre (the Scene moved away) takes a window again by its top edge, whatever now covers it.
+ const middle=document.querySelector('.center-stack')?.getBoundingClientRect();
+ if(middle&&Object.hasOwn(panelMap,'scene')&&slotEmpty('center')&&x>=middle.left&&x<=middle.right&&y>=middle.top&&y<=middle.top+DROP_EDGE)return {slot:'center',rect:{left:middle.left,top:middle.top,width:middle.width,height:Math.min(260,middle.height/2)}};
  const other=Object.keys(panelMap).find(key=>key!==kind&&under?.closest('#'+panelMap[key]));
  if(other&&layout.float[other])return {group:other,element:$(panelMap[other])};
  if(other){
   // Unity: the edges of an area split it (above/below in a side column, left/right under the Scene); its middle
   // adds a tab.
-  const element=$(panelMap[other]),r=element.getBoundingClientRect(),slot=layout.slots[other],cell=cellOf(other),row=slot==='bottom';
+  const element=$(panelMap[other]),r=element.getBoundingClientRect(),slot=layout.slots[other],cell=cellOf(other),row=ROW_SLOTS.has(slot);
+  // The Scene's area (centre): its tab strip adds a tab, its left/right quarters split it, its bottom quarter docks
+  // under it; elsewhere over the Scene a window keeps floating (moving a floating window over the Scene).
+  if(slot==='center'){
+   const strip=element.querySelector('.scene-tabs')?.getBoundingClientRect();
+   if(strip&&x>=strip.left&&x<=strip.right+60&&y>=strip.top&&y<=strip.bottom)return {slot,cell,element};
+   const edge=Math.min(80,r.width/5),bottom=Math.min(80,r.height/5),before=x<=r.left+edge;
+   if(before||x>=r.right-edge)return {slot,split:before?'before':'after',cell,rect:{left:before?r.left:r.left+r.width/2,top:r.top,width:r.width/2,height:r.height}};
+   if(y>=r.bottom-bottom)return {slot:'bottom',rect:{left:r.left,top:r.bottom-Math.min(200,r.height/3),width:r.width,height:Math.min(200,r.height/3)}};
+   return null;
+  }
   const t=row?(x-r.left)/r.width:(y-r.top)/r.height;
   const alone=areaMembers(other).length===1&&areaMembers(other)[0]===other&&layout.slots[kind]===slot&&cellOf(kind)===cell&&!layout.float[kind];
   if(!alone&&(t<.25||t>.75)){
@@ -474,13 +495,31 @@ export function registerDockView(kind,view){
  return true;
 }
 let initialized=false;
+/** Wraps the Scene header and view into a window of the docking (editor only, never in an exported game). */
+function ensureScenePanel(){
+ if(Object.hasOwn(panelMap,'scene')||document.body.classList.contains('warlike-game-build')||!document.body.classList.contains('reference-engine'))return;
+ const center=document.querySelector('.center-stack'),header=center?.querySelector(':scope>.scene-header'),splitter=$('projectSplitter');
+ if(!center||!header||!splitter)return;
+ const panel=document.createElement('section');panel.id='scenePanel';panel.className='dock-panel scene-dock-panel';panel.setAttribute('aria-label','Scène');
+ header.before(panel);
+ const parts=[];for(let node=header;node&&node!==splitter;node=node.nextElementSibling)parts.push(node);
+ panel.append(...parts);
+ header.dataset.dockHandle='scene';
+ if(!document.getElementById('warlikeScenePanelStyle')){const st=document.createElement('style');st.id='warlikeScenePanelStyle';
+  st.textContent='#scenePanel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.center-stack>#scenePanel{grid-row:1/3;grid-column:1}'+
+   '#scenePanel>.scene-header{flex:none}#scenePanel>:not(.scene-header){flex:1 1 0;min-height:0;min-width:0}'+
+   'body.reference-engine .center-stack>#projectSplitter{grid-row:3}body.reference-engine .center-stack>#projectPanel{grid-row:4}'+
+   '#scenePanel.floating-panel{min-width:360px;min-height:260px}.dock-stacked #sceneTab{display:none!important}';
+  document.head.append(st)}
+ panelMap.scene='scenePanel';
+}
 function bindFloating(kind){
  const panel=$(panelMap[kind]);
  const handle=document.querySelector('[data-dock-handle="'+kind+'"]');
  const button=document.querySelector('[data-dock-toggle="'+kind+'"]');
- if(!panel||!handle||!button)return;
+ if(!panel||!handle)return;
  const resizer=makeWindowResizable(panel,{enabled:()=>!!layout.float[kind],minWidth:260,minHeight:210,controls:false,onResize:rect=>{if(layout.float[kind]){Object.assign(layout.float[kind],rect);for(const member of groupFor(kind)||[])if(layout.float[member])Object.assign(layout.float[member],rect)}},onEnd:save});
- const maximize=document.createElement('button');maximize.type='button';maximize.className='window-size-button dock-size-button';maximize.textContent='⛶';maximize.setAttribute('aria-label','Agrandir '+kind);maximize.title='Agrandir / restaurer '+kind;maximize.setAttribute('aria-pressed','false');(handle.querySelector('.dock-title-actions')||handle).append(maximize);
+ const maximize=document.createElement('button');maximize.type='button';maximize.className='window-size-button dock-size-button';if(kind==='scene')maximize.hidden=true;maximize.textContent='⛶';maximize.setAttribute('aria-label','Agrandir '+kind);maximize.title='Agrandir / restaurer '+kind;maximize.setAttribute('aria-pressed','false');(handle.querySelector('.dock-title-actions')||handle).append(maximize);
  maximize.onclick=e=>{e.stopPropagation();if(!layout.float[kind])floatPanel(kind);bringToFront(panel);resizer.toggleMaximize()};
  const more=document.createElement('button');more.type='button';more.className='dock-tab-menu-button';more.dataset.dockMenuButton=kind;more.textContent='⋮';more.title='Options de l’onglet';more.setAttribute('aria-label','Options de l’onglet '+panelLabel(kind));
  (handle.querySelector('.dock-title-actions')||handle).append(more);
@@ -488,7 +527,7 @@ function bindFloating(kind){
  handle.addEventListener('contextmenu',e=>{if(e.target.closest('input,select,textarea'))return;e.preventDefault();openTabMenu(kind,e.clientX,e.clientY)});
  new MutationObserver(()=>{const active=panel.hasAttribute('data-window-maximized');maximize.textContent=active?'❐':'⛶';maximize.setAttribute('aria-pressed',String(active));maximize.setAttribute('aria-label',(active?'Restaurer ':'Agrandir ')+kind)}).observe(panel,{attributes:true,attributeFilter:['data-window-maximized']});
  const toggleDock=()=>{if(layout.float[kind]){if(panel.hasAttribute('data-window-maximized'))resizer.toggleMaximize();dockPanel(kind);}else{floatPanel(kind);bringToFront(panel);}};
- button.addEventListener('click',e=>{e.stopPropagation();toggleDock()});
+ button?.addEventListener('click',e=>{e.stopPropagation();toggleDock()});
  panel.addEventListener('pointerdown',()=>{if(layout.float[kind])bringToFront(panel)},true);
  handle.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select,a'))return;toggleDock()});
  let drag=null;
@@ -503,7 +542,7 @@ function bindFloating(kind){
  };
  panelDrags.set(kind,begin);
  handle.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.target.closest('button,input,select,a,[role="button"]'))return;
+  if(e.button!==0||e.target.closest('button,input,select,textarea,a,label,summary,details,[role="button"],[role="menu"],canvas'))return;
   begin(e);handle.setPointerCapture(e.pointerId);
  });
  const move=e=>{
@@ -645,7 +684,12 @@ export function initDocking(){
   });
  });
  bindColumnSplitter('leftSplitter','left');bindColumnSplitter('rightSplitter','right');
- for(const kind of Object.keys(HOME))bindFloating(kind);
+ for(const kind of Object.keys(panelMap))if(kind!=='scene'&&Object.hasOwn(HOME,kind))bindFloating(kind);
+ // The Scene window is made once the reference workspace is set up (its class comes later in the start-up).
+ const sceneWindow=()=>{if(Object.hasOwn(panelMap,'scene')||!document.body.classList.contains('reference-engine'))return false;ensureScenePanel();if(!Object.hasOwn(panelMap,'scene'))return false;bindFloating('scene');if(initialized)applyLayout();return true};
+ if(!sceneWindow()){const watch=new MutationObserver(()=>{if(sceneWindow())watch.disconnect()});watch.observe(document.body,{attributes:true,attributeFilter:['class']})}
+ // Unity: the Scene tab drags the Scene window (a click still shows the Scene).
+ $('sceneTab')?.addEventListener('pointerdown',e=>{if(e.button===0&&Object.hasOwn(panelMap,'scene'))panelDrags.get('scene')?.(e)});
  // The bottom dock owns Animation Studio's bounds. Treating its overflowing
  // content as a floating window recursively reapplies impossible coordinates.
  const bindWindows=()=>document.querySelectorAll('.blueprint-window,.warlike-animation-studio,.csharp-runtime-panel,.render-quality-panel').forEach(panel=>makeWindowResizable(panel,{enabled:()=>!panel.closest('#animationDockContent')&&(panel.id!=='blueprintDialog'||!document.body.classList.contains('reference-engine')),minWidth:panel.classList.contains('blueprint-window')?480:300,minHeight:240,storageKey:panel.id?'warlike.window.bounds.'+panel.id:undefined}));

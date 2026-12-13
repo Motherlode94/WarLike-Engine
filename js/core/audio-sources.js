@@ -113,6 +113,9 @@ export function updateAudioSources(now=performance.now()/1000){
  }
  for(const [id,a] of active){if(!liveIds.has(id)){try{a.source.stop()}catch{}active.delete(id)}}
  for(const [id,chain] of chains){if(!liveIds.has(id)){chain.disconnect();chains.delete(id)}}
+ // Per-object timers follow their object: an unloaded scene leaves no entry behind, and a later object never inherits one.
+ for(const id of [...last.keys()])if(!liveIds.has(id))last.delete(id);
+ for(const id of [...dopplerState.keys()])if(!liveIds.has(id))dopplerState.delete(id);
 }
 export function previewSound(o){unlockAudio();
  if(isProceduralLoop(o?.audioClip)&&audio.context){const s=audio.context.createBufferSource(),g=audio.context.createGain();s.buffer=proceduralLoopBuffer(audio.context,o.audioClip);s.loop=true;g.gain.value=.6;s.connect(g);g.connect(audio.master);s.start();s.stop(audio.context.currentTime+2.5);s.onended=()=>{s.disconnect();g.disconnect()};return true}if(o?.audioClip==='imported'){const clip=audioClips.get(o.id);if(!clip)return false;

@@ -2,7 +2,7 @@ import {annotationState} from './annotations.js';
 import {blueprintDebugger} from './blueprint-debugger.js';
 import {makeGameDialogue,validGameDialogue} from './game-dialogue.js';
 import {gameProject,safeKey,validEntities,sceneDefinition} from './game-project.js';
-import {createSceneSet,adoptSingleScene,openSceneInstance,entitiesOfSceneWithSpawned,closeSceneInstance,danglingReferences} from './scene-instance.js';
+import {createSceneSet,adoptSingleScene,openSceneInstance,entitiesOfSceneWithSpawned,closeSceneInstance,danglingReferences,serializeSceneSet,validateSceneSetData,restoreSceneSet} from './scene-instance.js';
 import {savedSceneEntities,carrySceneParty,resolveSceneSpawn,applySceneEntry,carryPersistentObjects,persistentTravellers} from './scene-progress.js';
 const clone=value=>structuredClone(value);
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -56,12 +56,12 @@ export function tickGameSession(dt){
 function storageFor(ctx){try{return ctx.storage??globalThis.localStorage}catch{throw Error('Le stockage des sauvegardes est indisponible.')}}
 function saveKey(slot){if(!safeKey(slot))throw Error('Nom de sauvegarde invalide.');return 'warlike.save.v1:'+encodeURIComponent(gameProject.id)+':'+slot}
 export function captureGameSave(ctx){
- if(gameSession.sceneSet.instances.length>1)throw Error('Sauvegarde indisponible tant que plusieurs scènes sont chargées (SCENE.ADD.05). Décharge les scènes additives.');
  if(!validEntities(ctx.entities))throw Error('La scène ne peut pas être sauvegardée.');
  const sequenceSignals=ctx.signals===undefined?null:{version:1,queue:clone(ctx.signals),actors:[...(ctx.signalActors?.entries?.()||[])]};
  if(sequenceSignals)validateSequenceSignals(sequenceSignals);
  return {format:'warlike.save.v1',projectId:gameProject.id,sceneId:gameSession.currentSceneId,
   ...(sequenceSignals?{sequenceSignals}:{}),
+  ...(gameSession.sceneSet.instances.length>1?{sceneSet:serializeSceneSet(gameSession.sceneSet,ctx.entities)}:{}),
   entities:savedSceneEntities(ctx.entities),sceneProgress:clone(gameSession.sceneProgress),globals:clone(ctx.globals||{}),fired:[...(ctx.fired||[])],
   session:clone({phase:gameSession.phase,notice:ended(gameSession.phase)?gameSession.notice:'',elapsed:gameSession.elapsed,objectives:gameSession.objectives,timers:gameSession.timers,dialogue:gameSession.dialogue})};
 }
@@ -72,6 +72,7 @@ export function validateGameSave(data,{checkpoint=false}={}){
  if(Object.hasOwn(data.session,'phase')&&!['playing','paused','won','lost'].includes(data.session.phase))throw Error('État de partie sauvegardé invalide.');
  if(Object.hasOwn(data.session,'notice')&&(typeof data.session.notice!=='string'||data.session.notice.length>240))throw Error('Texte de fin de partie invalide.');
  if(Object.hasOwn(data,'sequenceSignals'))validateSequenceSignals(data.sequenceSignals);
+ if(Object.hasOwn(data,'sceneSet')){validateSceneSetData(data.sceneSet,new Set(data.entities.map(o=>o.id)));if(data.sceneSet.instances.find(i=>i.active)?.sceneId!==data.sceneId)throw Error('Scènes sauvegardées invalides : la scène active ne correspond pas.')}
  for(const key of Object.keys(data.globals))if(!safeKey(key))throw Error('Variable de sauvegarde invalide.');
  for(const collection of ['objectives','timers']){
   const record=data.session[collection];if(!record||typeof record!=='object'||Array.isArray(record)||Object.keys(record).length>256)throw Error('Progression invalide.');
@@ -198,6 +199,6 @@ export function applySessionChange(ctx){
  const notice=ended(phase)?data.session.notice||(phase==='won'?'Mission accomplie.':'Partie terminée.'):'';
  Object.assign(gameSession,{elapsed:data.session.elapsed,sceneProgress:clone(data.sceneProgress||{}),objectives:clone(data.session.objectives),timers:clone(data.session.timers),checkpoint:Object.hasOwn(data,'checkpoint')?clone(data.checkpoint):gameSession.checkpoint,phase,notice,currentSceneId:data.sceneId,pending:null,dialogue:data.session.dialogue?makeGameDialogue(data.session.dialogue,{actorId:data.session.dialogue.actorId}):null,revision:gameSession.revision+1});
  // An older save (or any save) holds one scene: it opens as a single scene.
- adoptSingleScene(gameSession.sceneSet,data.sceneId,ctx.entities);
+ if(Object.hasOwn(data,'sceneSet'))restoreSceneSet(gameSession.sceneSet,data.sceneSet,ctx.entities);else adoptSingleScene(gameSession.sceneSet,data.sceneId,ctx.entities);
  return {kind:'restore',fired:data.fired,sequenceSignals:data.sequenceSignals?clone(data.sequenceSignals):null};
 }

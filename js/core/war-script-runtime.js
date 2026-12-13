@@ -264,12 +264,20 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
   if(socket2dCalls.has(name))return callSocket2dScript(entity,ctx,name,args);
+  if(name==='Scene.Unload'){
+   // Scene.Unload("id") : unloads the most recently loaded copy of a scene (SCENE.ADD); refused for the last loaded scene.
+   if(args.length!==1||typeof args[0]!=='string')throw Error('Scene.Unload attend l’identifiant d’une scène.');
+   const hit=(ctx.scenes?.()||[]).filter((/** @type {any} */i)=>i.sceneId===args[0]).sort((/** @type {any} */x,/** @type {any} */y)=>y.loadOrder-x.loadOrder)[0];
+   if(!hit)throw Error('Scène non chargée : '+args[0]);if(!ctx.unloadScene)throw Error('Déchargement de scène indisponible.');
+   return ctx.unloadScene(hit.key);
+  }
   if(name==='Scene.Load'||name==='Scene.Restart'){
-   if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
+   // Scene.Load("id") replaces the scene (default); Scene.Load("id", "additive") adds it to the loaded ones.
+   if(name==='Scene.Load'&&(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!['single','additive'].includes(args[1]))||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
    if(!id||!ctx.project?.scenes?.some((/** @type {{id:string}} */s)=>s.id===id))throw Error('Scène introuvable.');
    if(!ctx.requestScene)throw Error('Transition de scène indisponible.');
-   return ctx.requestScene(id);
+   return ctx.requestScene(id,name==='Scene.Load'&&args[1]==='additive'?{mode:'additive'}:undefined);
   }
   if(name==='UI.SetText'||name==='UI.SetInteractable'){
    if(args.length!==2||!Number.isSafeInteger(args[0]))throw Error('ID UI et valeur requis.');

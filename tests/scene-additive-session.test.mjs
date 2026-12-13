@@ -51,15 +51,15 @@ test('A Single load after additive loads drops every additive object and keeps p
  assert.ok(ctx.entities.every(o=>o[SCENE_KEY_FIELD]==='b#1'));assert.equal(new Set(ctx.entities.map(o=>o.id)).size,4);
 });
 
-test('Saves: refused while several scenes are loaded, identical to before otherwise, and old saves open as one scene',()=>{
+test('Saves: a single scene writes exactly the old format; old saves open as one scene',()=>{
  const ctx=setup();const plain=captureGameSave(ctx);
  assert.ok(!JSON.stringify(plain).includes('_sceneKey')&&!JSON.stringify(plain).includes('_authoredId'),'runtime tags never reach a save');
+ assert.ok(!('sceneSet' in plain),'one scene: no new field');
  queueScene('b',{mode:'additive'});applySessionChange(ctx);
- assert.throws(()=>captureGameSave(ctx),/plusieurs scènes/);
- // A save written before SCENE.ADD (no tag, no scene list) restores as a single scene.
+ // A save written before SCENE.ADD (no tag, no scene list) restores as a single scene, whatever was loaded.
  gameSession.pending={kind:'restore',data:validateGameSave(JSON.parse(JSON.stringify({...plain,savedAt:1})))};
  const change=applySessionChange(ctx);assert.equal(change.kind,'restore');
- assert.equal(loadedScenes().length,1);assert.deepEqual(ctx.entities.map(o=>o.id),[1,2,3]);assert.doesNotThrow(()=>captureGameSave(ctx));
+ assert.equal(loadedScenes().length,1);assert.deepEqual(ctx.entities.map(o=>o.id),[1,2,3]);assert.ok(!('sceneSet' in captureGameSave(ctx)));
 });
 
 test('Single with remembered progress ignores the additive scenes around the active one',()=>{

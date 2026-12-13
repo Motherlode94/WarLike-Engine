@@ -1,0 +1,5 @@
+# VFX.06 — Velocity and force over lifetime
+
+Signed X/Y/Z velocity keys (normalized time:velocity), constant XYZ acceleration, radial attraction/repulsion, tangential acceleration about the height axis, world/local axes, and existing speed cap. Velocity keys apply the change of their contribution rather than adding the full value each frame; external acceleration and collision response remain active. Radial and tangential forces act about the emission origin (rebased for local particles). Tangential force is not a constrained orbit. FX uses scene units (64/m), Z is height in 3D, unused in 2D. New defaults are neutral; old data is preserved. Prewarm remains approximate, not a full integration of all forces. Local force axes are captured at birth for world particles; local simulation follows emitter pose. No changes to renderer, gameplay or generated bundle.
+
+Stacked on VFX.05. 19 isolated assertions on exact module passed; repository regression tests added, not run here. Full CI, real browser and export remain pending.

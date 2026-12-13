@@ -14,7 +14,7 @@ export const defaultParticleSystem=()=>({enabled:true,preview:false,playOnAwake:
  rateOverTime:10,rateOverDistance:0,burstCount:0,bursts:'',
  shape:'cone',angle:25,radius:0,emitFromShell:false,boxWidth:64,boxHeight:64,boxDepth:64,direction:-90,axis:'up',
  sizeOverLifetime:'shrink',fadeOut:true,collision:false,collisionMode:'kill',collisionBounce:.5,collisionFriction:.1,collisionLifetimeLoss:0,collisionRadius:0,collisionGround:false,targetId:0,subOnBirth:false,subOnCollision:false,subOnDeath:false,subCount:4,subProbability:1,subInheritVelocity:0,
- sizeKeys:'',alphaKeys:'',colorKeys:'',noiseStrength:0,noiseFrequency:1,velocityLimit:0,
+ sizeKeys:'',alphaKeys:'',colorKeys:'',noiseStrength:0,noiseFrequency:1,velocityLimit:0,velocityXKeys:'',velocityYKeys:'',velocityZKeys:'',forceX:0,forceY:0,forceZ:0,radialForce:0,orbitalForce:0,motionSpace:'world',
  startRotation:0,angularVelocity:0,trails:false,blendMode:'additive',renderShape:'glow',textureDataUrl:'',tilesX:1,tilesY:1,flipbookCycles:1,flipbookStartFrame:0,flipbookMode:'lifetime',flipbookFPS:12,textureTint:true});
 export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperçu dans l’éditeur',playOnAwake:'Play On Awake',duration:'Duration (s)',looping:'Looping',prewarm:'Prewarm · déjà en régime au départ (Looping)',startDelay:'Start Delay (s)',
  startLifetime:'Start Lifetime (s)',startLifetimeMax:'Start Lifetime · max aléatoire (0 = constant)',startSpeed:'Start Speed (unités/s)',startSpeedMax:'Start Speed · max aléatoire (0 = constant)',startSize:'Start Size (unités)',startSizeMax:'Start Size · max aléatoire (0 = constant)',startColor:'Start Color',endColor:'Color over Lifetime · couleur finale',
@@ -23,10 +23,10 @@ export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperç
  shape:'Shape',angle:'Shape · Angle du cône (°)',radius:'Shape · Radius (unités)',emitFromShell:'Shape · Emit from Shell (bord seulement)',boxWidth:'Shape · Box X',boxHeight:'Shape · Box Y (profondeur en 3D)',boxDepth:'Shape · Box Z (hauteur, 3D)',direction:'Shape · Direction 2D (°, −90 = vers le haut) + rotation de l’objet',axis:'Shape · Axe 3D (suit l’orientation de l’objet)',
  sizeOverLifetime:'Size over Lifetime',fadeOut:'Color over Lifetime · fondu en fin de vie',collision:'Collision · active',collisionMode:'Collision · réponse',collisionBounce:'Collision · restitution (0–1)',collisionFriction:'Collision · friction (0–1)',collisionLifetimeLoss:'Collision · perte de vie (0–1)',collisionRadius:'Collision · rayon (unités scène)',collisionGround:'Collision · plan horizontal Z FX = 0 (3D)',targetId:'Sub Emitter · système cible',subOnBirth:'Sub Emitter · naissance',subOnCollision:'Sub Emitter · collision',subOnDeath:'Sub Emitter · fin de vie',subCount:'Sub Emitter · quantité',subProbability:'Sub Emitter · probabilité (0–1)',subInheritVelocity:'Sub Emitter · héritage vitesse (0–1)',
  sizeKeys:'Size over Lifetime · clés temps:valeur',alphaKeys:'Alpha over Lifetime · clés temps:valeur',colorKeys:'Color over Lifetime · clés temps:#rrggbb',
- noiseStrength:'Noise · accélération (unités/s²)',noiseFrequency:'Noise · fréquence (Hz)',velocityLimit:'Limit Velocity · vitesse max (0 = illimitée)',
+ noiseStrength:'Noise · accélération (unités/s²)',noiseFrequency:'Noise · fréquence (Hz)',velocityLimit:'Limit Velocity · vitesse max (0 = illimitée)',velocityXKeys:'Velocity over Lifetime · X temps:vitesse',velocityYKeys:'Velocity over Lifetime · Y temps:vitesse',velocityZKeys:'Velocity over Lifetime · Z hauteur (3D)',forceX:'Force over Lifetime · X (unités/s²)',forceY:'Force over Lifetime · Y (unités/s²)',forceZ:'Force over Lifetime · Z hauteur (3D)',radialForce:'Force radiale · négatif = attraction',orbitalForce:'Force tangentielle · autour de la hauteur',motionSpace:'Velocity / Force · espace',
  startRotation:'Start Rotation (°)',angularVelocity:'Rotation over Lifetime (°/s)',trails:'Trails · particules',
  blendMode:'Renderer · Blend Mode',renderShape:'Renderer · forme procédurale',textureDataUrl:'Renderer · Texture PNG',tilesX:'Flipbook · colonnes',tilesY:'Flipbook · lignes',flipbookCycles:'Flipbook · cycles par durée de vie',flipbookStartFrame:'Flipbook · image de départ',flipbookMode:'Flipbook · mode',flipbookFPS:'Flipbook · images/s',textureTint:'Renderer · teinter la texture'});
-export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']],flipbookMode:[['lifetime','Lifetime'],['fps','FPS']],collisionMode:[['kill','Kill · comportement historique'],['bounce','Bounce'],['slide','Slide']]});
+export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']],flipbookMode:[['lifetime','Lifetime'],['fps','FPS']],collisionMode:[['kill','Kill · comportement historique'],['bounce','Bounce'],['slide','Slide']],motionSpace:[['world','World'],['local','Local']]});
 export const particleSystemActive=o=>!!o?.particleSystem&&typeof o.particleSystem==='object'&&o.particleSystem.enabled!==false&&o.enabled!==false;
 
 // Unity Bursts: « time:count ; time:count », times in seconds inside one cycle.
@@ -34,14 +34,14 @@ export function parseParticleBursts(text){
  return String(text??'').split(';').slice(0,16).map(part=>part.split(':').map(v=>Number(v.trim()))).filter(p=>p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>0).map(([time,count])=>({time,count:Math.min(1600,Math.round(count))})).sort((a,b)=>a.time-b.time);
 }
 // Compact Inspector-editable curves. Times are normalized; the last duplicate wins.
-export function parseParticleKeys(value,{color=false,max=3}={}){
+export function parseParticleKeys(value,{color=false,min=0,max=3}={}){
  const keys=new Map();
  for(const entry of String(value??'').slice(0,2048).split(';').slice(0,32)){
   const [a,b,...rest]=entry.split(':').map(x=>x.trim());
   if(!a||!b||rest.length||!Number.isFinite(Number(a)))continue;
   const time=Number(a);if(time<0||time>1)continue;
   if(color){if(/^#[0-9a-f]{6}$/i.test(b))keys.set(time,b)}
-  else if(Number.isFinite(Number(b)))keys.set(time,clamp(b,0,max));
+  else if(Number.isFinite(Number(b)))keys.set(time,clamp(b,min,max));
  }
  return [...keys].sort((a,b)=>a[0]-b[0]).map(([time,value])=>({time,value}));
 }
@@ -97,7 +97,7 @@ export function particleSystemSettings(c={}){
   box:[clamp(c.boxWidth??64,0,4096),clamp(c.boxHeight??64,0,4096),clamp(c.boxDepth??64,0,4096)],direction:n(c.direction,-90),axis:particleAxes.includes(c.axis)?c.axis:'up',
   sizeOverLifetime:particleSizeModes.includes(c.sizeOverLifetime)?c.sizeOverLifetime:'shrink',fadeOut:c.fadeOut!==false,collision:c.collision===true,collisionMode:['bounce','slide'].includes(c.collisionMode)?c.collisionMode:'kill',collisionBounce:clamp(c.collisionBounce??.5,0,1),collisionFriction:clamp(c.collisionFriction??.1,0,1),collisionLifetimeLoss:clamp(c.collisionLifetimeLoss??0,0,1),collisionRadius:clamp(c.collisionRadius??0,0,128),collisionGround:c.collisionGround===true,targetId:Number.isSafeInteger(c.targetId)&&c.targetId>0?c.targetId:0,subOnBirth:c.subOnBirth===true,subOnCollision:c.subOnCollision===true,subOnDeath:c.subOnDeath===true,subCount:Math.round(clamp(c.subCount??4,0,64)),subProbability:clamp(c.subProbability??1,0,1),subInheritVelocity:clamp(c.subInheritVelocity??0,0,1),
   sizeKeys:parseParticleKeys(c.sizeKeys),alphaKeys:parseParticleKeys(c.alphaKeys,{max:1}),colorKeys:parseParticleKeys(c.colorKeys,{color:true}),
-  noiseStrength:clamp(c.noiseStrength??0,0,4000),noiseFrequency:clamp(c.noiseFrequency??1,.01,30),velocityLimit:clamp(c.velocityLimit??0,0,8000),
+  noiseStrength:clamp(c.noiseStrength??0,0,4000),noiseFrequency:clamp(c.noiseFrequency??1,.01,30),velocityLimit:clamp(c.velocityLimit??0,0,8000),velocityKeys:[c.velocityXKeys,c.velocityYKeys,c.velocityZKeys].map(v=>parseParticleKeys(v,{min:-4000,max:4000})),force:[c.forceX,c.forceY,c.forceZ].map(v=>clamp(v??0,-4000,4000)),radialForce:clamp(c.radialForce??0,-4000,4000),orbitalForce:clamp(c.orbitalForce??0,-4000,4000),motionSpace:c.motionSpace==='local'?'local':'world',
   startRotation:clamp(c.startRotation??0,-36000,36000),angularVelocity:clamp(c.angularVelocity??0,-3600,3600),trails:c.trails===true,
   blendMode:c.blendMode==='alpha'?'alpha':'additive',renderShape:['glow','soft','disc','square'].includes(c.renderShape)?c.renderShape:'glow',
   textureDataUrl:validParticleTexture(c.textureDataUrl),tilesX,tilesY,flipbookCycles:clamp(c.flipbookCycles??1,.01,100),flipbookStartFrame:Math.round(clamp(c.flipbookStartFrame??0,0,tilesX*tilesY-1)),flipbookMode:c.flipbookMode==='fps'?'fps':'lifetime',flipbookFPS:clamp(c.flipbookFPS??12,.1,120),textureTint:c.textureTint!==false
@@ -171,9 +171,38 @@ export function moveLocalParticle(p,previous,next){
  const position=at=>{const v=vector([at.x-previous.x,at.y-previous.y,at.z-previous.z]);at.x=next.x+v[0];at.y=next.y+v[1];at.z=Math.max(0,next.z+v[2])};
  position(p);[p.vx,p.vy,p.vz]=vector([p.vx,p.vy,p.vz]);
  for(const at of p.trail||[])position(at);
+ if(p.motionCenter)position(p.motionCenter);
+ if(p.motionOffset)p.motionOffset=vector(p.motionOffset);
+ if(p.motionSpace==='local')p.motionPose=next;
  return p;
 }
+// Signed velocity curves represent a changing velocity contribution, not
+// acceleration. Apply their difference so collision/gravity remain meaningful.
+// Forces are acceleration; radial is measured from the emission origin, and
+// orbital is tangential in the ground plane (XY in 2D and FX coordinates).
+function applyParticleVelocityCurve(p){
+ if(!p.velocityKeys?.some(k=>k.length))return;
+ const t=clamp(p.age/p.life,0,1);
+ let desired=p.velocityKeys.map(k=>sampleParticleKeys(k,t,0));
+ if(p.mode!=='3d')desired[2]=0;
+ if(p.motionSpace==='local')desired=rotateParticleVector(desired,p.motionPose||{},p.mode);
+ const previous=p.motionOffset||[0,0,0];
+ p.vx+=desired[0]-previous[0];p.vy+=desired[1]-previous[1];p.vz+=desired[2]-previous[2];
+ p.motionOffset=desired;
+}
 export function applyParticleMotionModules(p,dt){
+ applyParticleVelocityCurve(p);
+ if(p.force?.some(v=>v!==0)){
+  let force=[...p.force];if(p.mode!=='3d')force[2]=0;
+  if(p.motionSpace==='local')force=rotateParticleVector(force,p.motionPose||{},p.mode);
+  p.vx+=force[0]*dt;p.vy+=force[1]*dt;p.vz+=force[2]*dt;
+ }
+ if(p.motionCenter&&(p.radialForce||p.orbitalForce)){
+  const dx=p.x-p.motionCenter.x,dy=p.y-p.motionCenter.y,dz=p.mode==='3d'?p.z-p.motionCenter.z:0;
+  const r=Math.hypot(dx,dy,dz),flat=Math.hypot(dx,dy);
+  if(r>1e-8&&p.radialForce){const a=p.radialForce*dt/r;p.vx+=dx*a;p.vy+=dy*a;p.vz+=dz*a}
+  if(flat>1e-8&&p.orbitalForce){const a=p.orbitalForce*dt/flat;p.vx-=dy*a;p.vy+=dx*a}
+ }
  if(p.noiseStrength>0){const t=p.age*p.noiseFrequency*2*Math.PI+(p.noisePhase||0),a=p.noiseStrength*dt;
   p.vx+=Math.sin(t)*a;p.vy+=Math.sin(t*1.371+2)*a;if(p.mode==='3d')p.vz+=Math.sin(t*.713+4)*a}
  if(p.velocityLimit>0){const speed=Math.hypot(p.vx,p.vy,p.vz);if(speed>p.velocityLimit){const factor=p.velocityLimit/speed;p.vx*=factor;p.vy*=factor;p.vz*=factor}}
@@ -273,13 +302,14 @@ export function spawnParticle(settings,pose,mode,rng=Math.random,ownerId=null){
   else{const tilt=rng()*s.angle*Math.PI/180,a=rng()*Math.PI*2,r=s.radius*Math.sqrt(rng()),b=rng()*Math.PI*2;[dx,dy,dz]=on(Math.cos(tilt),Math.sin(tilt)*Math.cos(a),Math.sin(tilt)*Math.sin(a));[px,py,pz]=on(0,Math.cos(b)*r,Math.sin(b)*r)}
  }
  if(is3d){[px,py,pz]=rotateParticleVector([px,py,pz],pose,mode);[dx,dy,dz]=rotateParticleVector([dx,dy,dz],pose,mode)}
- return updateParticleAppearance({x:n(pose.x)+px,y:n(pose.y)+py,z:Math.max(0,n(pose.z)+pz),vx:dx*speed,vy:dy*speed,vz:dz*speed,gravity:s.gravityModifier*GRAVITY,age:0,life:lerp(s.lifetime,rng()),size:lerp(s.size,rng()),
+ const particle={x:n(pose.x)+px,y:n(pose.y)+py,z:Math.max(0,n(pose.z)+pz),vx:dx*speed,vy:dy*speed,vz:dz*speed,gravity:s.gravityModifier*GRAVITY,age:0,life:lerp(s.lifetime,rng()),size:lerp(s.size,rng()),
   color:s.startColor,endColor:s.endColor,...curves(s),sizeKeys:s.sizeKeys,alphaKeys:s.alphaKeys,colorKeys:s.colorKeys,trail:s.trails?[]:null,collision:s.collision,collisionMode:s.collisionMode,collisionBounce:s.collisionBounce,collisionFriction:s.collisionFriction,collisionLifetimeLoss:s.collisionLifetimeLoss,collisionRadius:s.collisionRadius,collisionGround:s.collisionGround,targetId:s.targetId,subOnBirth:s.subOnBirth,subOnCollision:s.subOnCollision,subOnDeath:s.subOnDeath,subCount:s.subCount,subProbability:s.subProbability,subInheritVelocity:s.subInheritVelocity,ownerId,drag:s.drag,kind:'energy',mode,anchorId:s.simulationSpace==='local'?ownerId:null,
-  particleSystem:true,noiseStrength:s.noiseStrength,noiseFrequency:s.noiseFrequency,noisePhase:s.noiseStrength>0?rng()*Math.PI*2:0,velocityLimit:s.velocityLimit,startRotation:s.startRotation,angularVelocity:s.angularVelocity,blendMode:s.blendMode,renderShape:s.renderShape,textureDataUrl:s.textureDataUrl,tilesX:s.tilesX,tilesY:s.tilesY,flipbookCycles:s.flipbookCycles,flipbookStartFrame:s.flipbookStartFrame,flipbookMode:s.flipbookMode,flipbookFPS:s.flipbookFPS,textureTint:s.textureTint});
+  particleSystem:true,noiseStrength:s.noiseStrength,noiseFrequency:s.noiseFrequency,noisePhase:s.noiseStrength>0?rng()*Math.PI*2:0,velocityLimit:s.velocityLimit,startRotation:s.startRotation,angularVelocity:s.angularVelocity,blendMode:s.blendMode,renderShape:s.renderShape,textureDataUrl:s.textureDataUrl,tilesX:s.tilesX,tilesY:s.tilesY,flipbookCycles:s.flipbookCycles,flipbookStartFrame:s.flipbookStartFrame,flipbookMode:s.flipbookMode,flipbookFPS:s.flipbookFPS,textureTint:s.textureTint,velocityKeys:s.velocityKeys,force:s.force,radialForce:s.radialForce,orbitalForce:s.orbitalForce,motionSpace:s.motionSpace,motionPose:{rotation:n(pose.rotation),rotationX3d:n(pose.rotationX3d),rotationZ3d:n(pose.rotationZ3d)},motionCenter:{x:n(pose.x),y:n(pose.y),z:n(pose.z)},motionOffset:[0,0,0]};
+ applyParticleVelocityCurve(particle);return updateParticleAppearance(particle);
 }
 // Prewarm: a particle as it would be `age` seconds after its emission.
 export function ageParticle(p,age){
  const t=Math.max(0,Math.min(n(age),p.life*.98)),sign=p.mode==='3d'?-1:1;
  p.x+=p.vx*t;p.y+=p.vy*t+(p.mode==='2d'?.5*p.gravity*t*t:0);p.z=Math.max(0,p.z+p.vz*t+(p.mode==='3d'?-.5*p.gravity*t*t:0));
- if(p.mode==='3d')p.vz+=sign*p.gravity*t;else p.vy+=sign*p.gravity*t;p.age=t;return p.particleSystem?updateParticleAppearance(p):p;
+ if(p.mode==='3d')p.vz+=sign*p.gravity*t;else p.vy+=sign*p.gravity*t;p.age=t;if(p.particleSystem){applyParticleVelocityCurve(p);return updateParticleAppearance(p)}return p;
 }

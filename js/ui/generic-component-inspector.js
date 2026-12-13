@@ -1,4 +1,4 @@
-import {validParticleTexture,MAX_PARTICLE_TEXTURE_BYTES} from '../core/particle-system.js';
+import {validParticleTexture,MAX_PARTICLE_TEXTURE_BYTES,particlePresets,particlePresetData,particleInspectorModule,parseParticleKeys,sampleParticleKeys} from '../core/particle-system.js';
 import {colliderEdit,editableCollider} from '../core/collider-editor-2d.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
@@ -72,6 +72,25 @@ export function genericComponentDefinitions(entity,mode,rendered=[]){
    entity?.[d.id]!=null&&!present.has(d.id)&&
    entity[d.id]&&typeof entity[d.id]==='object'&&!Array.isArray(entity[d.id]));
 }
+// Read-only visualization of the same normalized keys used by the runtime.
+// Edit the adjacent key string; no independent visual/runtime data to diverge.
+function particleCurvePreview(key,value){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 240 44');svg.setAttribute('width','100%');svg.setAttribute('height','44');svg.setAttribute('role','img');svg.setAttribute('aria-label','Aperçu '+key);
+ const shape=(tag,attrs)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));svg.append(node);return node};
+ const color=key==='colorKeys',velocity=key.startsWith('velocity'),keys=parseParticleKeys(value,{color,min:velocity?-4000:0,max:velocity?4000:key==='alphaKeys'?1:3});
+ shape('rect',{x:0,y:0,width:240,height:44,rx:3,fill:'#20242d'});
+ if(!keys.length){const label=shape('text',{x:8,y:25,fill:'#c0c5d0','font-size':11});label.textContent='Courbe par défaut';return svg}
+ if(color){for(let i=0;i<60;i++)shape('rect',{x:i*4,y:3,width:4,height:38,fill:sampleParticleKeys(keys,(i+.5)/60,'#ffffff')});return svg}
+ const values=keys.map(k=>Number(k.value)),lo=velocity?Math.min(0,...values):0,hi=Math.max(key==='alphaKeys'?1:velocity?1:3,...values),range=Math.max(.0001,hi-lo);
+ const y=v=>40-36*(v-lo)/range;
+ shape('line',{x1:0,y1:y(0),x2:240,y2:y(0),stroke:'#727985','stroke-width':.5});
+ const points=Array.from({length:61},(_,i)=>[i*4,y(Number(sampleParticleKeys(keys,i/60,0)))].join(',')).join(' ');
+ shape('polyline',{points,fill:'none',stroke:'#76c8f2','stroke-width':1.5});
+ for(const k of keys)shape('circle',{cx:k.time*240,cy:y(Number(k.value)),r:2,fill:'#f2f6ff'});
+ return svg;
+}
+
 export function renderGenericComponents(root,entity){
  const shown=[...root.querySelectorAll(':scope>.inspector-component')]
   .map(card=>card.dataset.componentKey).filter(Boolean);
@@ -89,6 +108,29 @@ export function renderGenericComponents(root,entity){
   // The curves (size, opacity) are edited in the FX Studio; the plain values stay in this card.
   if(definition.id==='fxEmitter'){const open=document.createElement('button');open.type='button';open.textContent='Courbes et préréglages · FX Studio';open.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:fx-open',{detail:{id:entity.id}}));body.append(open)}
   if(editableCollider(entity,definition.id)){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===entity.id&&colliderEdit.key===definition.id;colliderEdit.id=active?null:entity.id;colliderEdit.key=active?null:definition.id;notify()};body.append(edit);}
+  const particleGroups=new Map();
+  const groupFor=key=>{
+   if(definition.id!=='particleSystem')return body;
+   const name=particleInspectorModule(key);
+   if(!particleGroups.has(name)){
+    const section=document.createElement('details');section.open=name==='Main'||name==='Emission';
+    section.className='particle-inspector-module';section.append(text('summary',name));body.append(section);particleGroups.set(name,section);
+   }
+   return particleGroups.get(name);
+  };
+  if(definition.id==='particleSystem'){
+   const bar=document.createElement('section'),select=document.createElement('select'),apply=text('button','Appliquer le preset');
+   const empty=document.createElement('option');empty.value='';empty.textContent='Choisir un preset';select.append(empty);
+   for(const [id,preset] of Object.entries(particlePresets)){const option=document.createElement('option');option.value=id;option.textContent=preset.label;select.append(option)}
+   select.setAttribute('aria-label','Particle System · preset');select.disabled=state.playing;apply.type='button';apply.disabled=true;
+   select.onchange=()=>{apply.disabled=state.playing||!select.value};
+   apply.onclick=()=>{if(state.playing||!state.entities.includes(entity)||entity.particleSystem!==data)return;
+    const next=particlePresetData(select.value,data);if(!next)return;
+    if(!confirm('Appliquer ce preset ? Les réglages de simulation seront remplacés. La texture et les références sont conservées.'))return;
+    entity.particleSystem=next;record('Particle System : preset '+select.value);notify();
+   };
+   bar.append(select,apply);body.append(bar);
+  }
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
@@ -134,7 +176,8 @@ export function renderGenericComponents(root,entity){
     }catch(error){if(input.setCustomValidity){input.setCustomValidity(error.message);input.reportValidity?.()}}
    };
    input.oninput=()=>input.setCustomValidity?.('');
-   row.append(name,input);body.append(row);
+   row.append(name,input);groupFor(path[0]).append(row);
+   if(definition.id==='particleSystem'&&['sizeKeys','alphaKeys','colorKeys','velocityXKeys','velocityYKeys','velocityZKeys'].includes(path[0]))groupFor(path[0]).append(particleCurvePreview(path[0],value));
   }
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
   if(definition.id==='particleSystem'){
@@ -146,7 +189,7 @@ export function renderGenericComponents(root,entity){
      const decoded=new Image();decoded.onerror=()=>{status.textContent='PNG non décodable.'};decoded.onload=()=>{if(!current())return;cfg.textureDataUrl=data;record('Particle System : texture');notify()};decoded.src=data;};reader.readAsDataURL(image);
    };
    clear.onclick=()=>{if(current()){cfg.textureDataUrl='';record('Particle System : retirer la texture');notify()}};
-   label.append(file);section.append(label,clear,status);body.append(section);
+   label.append(file);section.append(label,clear,status);groupFor('textureDataUrl').append(section);
   }
   if(definition.id==='camera2d'){
    const upload=document.createElement('input'),label=text('label','Image de fond PNG'),clear=text('button','Retirer l’image');upload.type='file';upload.accept='image/png';upload.disabled=clear.disabled=state.playing;clear.type='button';

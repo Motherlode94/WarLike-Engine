@@ -16,6 +16,38 @@ export const defaultParticleSystem=()=>({enabled:true,preview:false,playOnAwake:
  sizeOverLifetime:'shrink',fadeOut:true,collision:false,collisionMode:'kill',collisionBounce:.5,collisionFriction:.1,collisionLifetimeLoss:0,collisionRadius:0,collisionGround:false,targetId:0,subOnBirth:false,subOnCollision:false,subOnDeath:false,subCount:4,subProbability:1,subInheritVelocity:0,
  sizeKeys:'',alphaKeys:'',colorKeys:'',noiseStrength:0,noiseFrequency:1,velocityLimit:0,velocityXKeys:'',velocityYKeys:'',velocityZKeys:'',forceX:0,forceY:0,forceZ:0,radialForce:0,orbitalForce:0,motionSpace:'world',
  startRotation:0,angularVelocity:0,trails:false,blendMode:'additive',renderShape:'glow',textureDataUrl:'',tilesX:1,tilesY:1,flipbookCycles:1,flipbookStartFrame:0,flipbookMode:'lifetime',flipbookFPS:12,textureTint:true});
+// Generic authoring presets: explicit Inspector edits, no gameplay logic.
+export const particlePresets=Object.freeze({
+ smoke:{label:'Smoke · fumée',values:{shape:'cone',angle:28,radius:12,startLifetime:2,startLifetimeMax:4,startSpeed:18,startSpeedMax:32,startSize:12,startSizeMax:22,startColor:'#777777',endColor:'#b9b9b9',rateOverTime:25,gravityModifier:-.025,drag:.4,noiseStrength:10,noiseFrequency:.6,renderShape:'soft',blendMode:'alpha',sizeKeys:'0:.35;.5:1;1:2',alphaKeys:'0:0;.15:.65;1:0'}},
+ fire:{label:'Fire · feu',values:{shape:'cone',angle:20,radius:10,startLifetime:.35,startLifetimeMax:.85,startSpeed:35,startSpeedMax:75,startSize:9,startSizeMax:18,rateOverTime:65,gravityModifier:-.04,noiseStrength:22,renderShape:'glow',blendMode:'additive',colorKeys:'0:#fff4bb;.35:#ffad33;1:#a32b12',sizeKeys:'0:.8;.3:1;1:0',alphaKeys:'0:1;1:0'}},
+ dust:{label:'Dust · poussière',values:{shape:'sphere',radius:8,startLifetime:.8,startLifetimeMax:1.6,startSpeed:12,startSpeedMax:35,startSize:9,startSizeMax:20,rateOverTime:0,burstCount:24,looping:false,duration:.3,drag:1.5,gravityModifier:.015,renderShape:'soft',blendMode:'alpha',startColor:'#ba9a73',endColor:'#d8cbb8',sizeKeys:'0:.3;1:2',alphaKeys:'0:.7;1:0'}},
+ rain:{label:'Rain · pluie',values:{shape:'box',boxWidth:640,boxHeight:8,boxDepth:8,axis:'down',direction:90,startLifetime:1.2,startSpeed:350,startSpeedMax:450,startSize:1.2,rateOverTime:120,maxParticles:220,renderShape:'disc',blendMode:'alpha',startColor:'#a0c8e8',endColor:'#c9dfef',trails:true,fadeOut:false,sizeOverLifetime:'constant'}},
+ snow:{label:'Snow · neige',values:{shape:'box',boxWidth:640,boxHeight:8,boxDepth:8,axis:'down',direction:90,startLifetime:4,startLifetimeMax:6,startSpeed:12,startSpeedMax:28,startSize:2,startSizeMax:5,rateOverTime:28,noiseStrength:6,noiseFrequency:.4,renderShape:'soft',blendMode:'alpha',startColor:'#ffffff',endColor:'#dceeff',sizeOverLifetime:'constant'}},
+ sparks:{label:'Sparks · étincelles',values:{shape:'sphere',radius:2,startLifetime:.25,startLifetimeMax:1,startSpeed:65,startSpeedMax:200,startSize:1,startSizeMax:3,rateOverTime:0,burstCount:30,looping:false,duration:.2,gravityModifier:.22,drag:.3,renderShape:'glow',blendMode:'additive',trails:true,colorKeys:'0:#ffffff;.2:#fff098;1:#e45c12',alphaKeys:'0:1;1:0'}},
+ magic:{label:'Magic · énergie',values:{shape:'sphere',radius:20,startLifetime:1,startLifetimeMax:2,startSpeed:8,startSpeedMax:24,startSize:3,startSizeMax:6,rateOverTime:32,radialForce:-12,orbitalForce:30,renderShape:'glow',blendMode:'additive',colorKeys:'0:#6ce7ff;.5:#a17aff;1:#4422aa',alphaKeys:'0:0;.15:1;1:0'}},
+ ambient:{label:'Ambient · lucioles',values:{shape:'box',boxWidth:256,boxHeight:128,boxDepth:96,startSpeed:0,startSpeedMax:8,startLifetime:4,startLifetimeMax:7,startSize:2,startSizeMax:4,rateOverTime:12,noiseStrength:4,noiseFrequency:.35,renderShape:'glow',blendMode:'additive',startColor:'#e4ffb2',endColor:'#8bd7a4',alphaKeys:'0:0;.3:1;.7:.65;1:0'}}
+});
+export function particlePresetData(name,current={}){
+ if(!Object.hasOwn(particlePresets,name))return null;
+ const defaults=defaultParticleSystem();
+ // Preserve component enablement, preview, unknown extension data, texture and
+ // scene references; reset known effect settings to the selected recipe.
+ const out={...current,...defaults,...particlePresets[name].values};
+ for(const key of ['enabled','preview','textureDataUrl','tilesX','tilesY','flipbookCycles','flipbookStartFrame','flipbookMode','flipbookFPS','textureTint','targetId','subOnBirth','subOnCollision','subOnDeath','subCount','subProbability','subInheritVelocity'])if(Object.hasOwn(current,key))out[key]=current[key];
+ return out;
+}
+export const particleInspectorModules=Object.freeze([
+ ['Main',['enabled','preview','playOnAwake','duration','looping','prewarm','startDelay','startLifetime','startLifetimeMax','startSpeed','startSpeedMax','startSize','startSizeMax','startColor','gravityModifier','simulationSpace','maxParticles','startRotation']],
+ ['Emission',['rateOverTime','rateOverDistance','burstCount','bursts']],
+ ['Shape',['shape','angle','radius','emitFromShell','boxWidth','boxHeight','boxDepth','direction','axis']],
+ ['Color / Size over Lifetime',['endColor','sizeOverLifetime','fadeOut','sizeKeys','alphaKeys','colorKeys']],
+ ['Velocity / Force / Noise',['drag','velocityLimit','velocityXKeys','velocityYKeys','velocityZKeys','forceX','forceY','forceZ','radialForce','orbitalForce','motionSpace','noiseStrength','noiseFrequency','angularVelocity']],
+ ['Collision',['collision','collisionMode','collisionBounce','collisionFriction','collisionLifetimeLoss','collisionRadius','collisionGround']],
+ ['Sub Emitters',['targetId','subOnBirth','subOnCollision','subOnDeath','subCount','subProbability','subInheritVelocity']],
+ ['Renderer / Flipbook',['trails','blendMode','renderShape','textureDataUrl','tilesX','tilesY','flipbookCycles','flipbookStartFrame','flipbookMode','flipbookFPS','textureTint']]
+]);
+export function particleInspectorModule(key){return particleInspectorModules.find(([,keys])=>keys.includes(key))?.[0]||'Other'}
+
 export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperçu dans l’éditeur',playOnAwake:'Play On Awake',duration:'Duration (s)',looping:'Looping',prewarm:'Prewarm · déjà en régime au départ (Looping)',startDelay:'Start Delay (s)',
  startLifetime:'Start Lifetime (s)',startLifetimeMax:'Start Lifetime · max aléatoire (0 = constant)',startSpeed:'Start Speed (unités/s)',startSpeedMax:'Start Speed · max aléatoire (0 = constant)',startSize:'Start Size (unités)',startSizeMax:'Start Size · max aléatoire (0 = constant)',startColor:'Start Color',endColor:'Color over Lifetime · couleur finale',
  gravityModifier:'Gravity Modifier (1 = gravité terrestre)',drag:'Limit Velocity · Drag (0–10)',simulationSpace:'Simulation Space',maxParticles:'Max Particles',

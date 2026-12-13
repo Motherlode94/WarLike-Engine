@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaultParticleSystem,particlePresets,particlePresetData,particleInspectorModules,particleInspectorModule,particleSystemSettings} from '../js/core/particle-system.js';
+test('every particle field belongs to exactly one Inspector module',()=>{const keys=particleInspectorModules.flatMap(x=>x[1]);assert.equal(keys.length,new Set(keys).size);assert.deepEqual(Object.keys(defaultParticleSystem()).filter(k=>!keys.includes(k)),[]);assert.equal(particleInspectorModule('unrecognized'),'Other')});
+test('presets preserve explicit texture, references, enablement and unknown data',()=>{for(const id of Object.keys(particlePresets)){const current={enabled:false,preview:true,textureDataUrl:'original',targetId:7,extra:99};const next=particlePresetData(id,current);assert.notEqual(next,current);assert.deepEqual([next.enabled,next.preview,next.textureDataUrl,next.targetId,next.extra],[false,true,'original',7,99]);const settings=particleSystemSettings(next);assert.ok(settings.maxParticles>0&&settings.lifetime[0]>0);assert.equal(current.extra,99)}assert.equal(particlePresetData('__proto__'),null)});

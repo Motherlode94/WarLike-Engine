@@ -1,6 +1,6 @@
 # UI.05 — Game Cursor
 
-In Project > Game Cursor, enter an existing 2D asset ID, hotspot X/Y in source pixels (0–127), and Visible. Empty ID preserves the historical browser and UI cursor styles. Prefer small cursor PNG assets (32–128 px), with transparent backgrounds and hotspots inside the image. Browser size/format restrictions still apply; CSS falls back to auto for unsupported images, and missing catalog IDs retain historical behavior.
+In Project > Paramètres assets… > Game Cursor, enter an existing 2D asset ID, hotspot X/Y in source pixels (0–127), and Visible. Empty ID preserves the historical browser and UI cursor styles. Prefer small cursor PNG assets (32–128 px), with transparent backgrounds and hotspots inside the image. Browser size/format restrictions still apply; CSS falls back to auto for unsupported images, and missing catalog IDs retain historical behavior.
 
 The Web WarScript API exposes a WarLike-specific string-ID overload:
 

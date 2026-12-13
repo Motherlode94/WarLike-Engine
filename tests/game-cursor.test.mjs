@@ -44,3 +44,26 @@ public class CursorDemo : MonoBehaviour {
  try{resetGameCursor();r.update(.02,ctx);assert.deepEqual(r.errors,[]);assert.deepEqual(gameCursor,{assetId:'cursor-test',hotspotX:4,hotspotY:6,visible:false});assert.equal(entity.warScripts[0].runtime.fields.hidden,true)}
  finally{r.stop();resetGameCursor()}
 });
+
+
+import {readFileSync} from 'node:fs';
+test('Project settings keep all three sections out of the clipped dock toolbar',()=>{
+ const source=readFileSync(new URL('../js/ui/project-create-browser.js',import.meta.url),'utf8');
+ const start=source.indexOf('export function mountProjectSettingsDialog'),end=source.indexOf('export function mountProjectCreateBrowser',start);
+ const listeners={};
+ const node=tag=>({tag,children:[],open:false,append(...children){this.children.push(...children)},setAttribute(){},showModal(){this.open=true},close(){this.open=false}});
+ const doc={createElement:node,body:node('body'),addEventListener(type,fn){listeners[type]=fn}};
+ const toolbar=node('toolbar'),sections=['fonts','mixer','cursor'].map(node);
+ const mount=new Function('document',source.slice(start,end).replace('export ','')+'\nreturn mountProjectSettingsDialog')(doc);
+ const dialog=mount(toolbar,sections);
+ assert.equal(toolbar.children.length,1);
+ assert.equal(toolbar.children[0].tag,'button');
+ assert.equal(doc.body.children[0],dialog);
+ assert.deepEqual(dialog.children.slice(1),sections);
+ toolbar.children[0].onclick();assert.equal(dialog.open,true);
+ dialog.children[0].children[1].onclick();assert.equal(dialog.open,false);
+ toolbar.children[0].onclick();listeners['warlike:project-opened']();assert.equal(dialog.open,false);
+ toolbar.children[0].onclick();listeners['warlike:hub-auth']();assert.equal(dialog.open,false);
+ assert.match(source,/mountProjectSettingsDialog\(toolbar,\[fonts,mixer,cursor\]\)/);
+ assert.doesNotMatch(source,/toolbar\.append\((fonts|mixer|cursor)\)/);
+});

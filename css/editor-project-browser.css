@@ -117,3 +117,17 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 .unity-hierarchy-row[data-hierarchy-drop="inside"],.unity-scene-root[data-hierarchy-drop="root"],.editor-behavior-drop-target,.editor-asset-drop-target,.editor-prefab-drop-target,.editor-reference-drop-target{outline:2px solid var(--editor-accent,#58bdb4);outline-offset:-2px}
 .editor-drop-status{font-size:11px;min-width:0;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inspector-component[data-component-drop="before"]{box-shadow:0 -2px 0 var(--editor-accent,#48cba9)}.inspector-component[data-component-drop="after"]{box-shadow:0 2px 0 var(--editor-accent,#48cba9)}.inspector-component.component-dragging{opacity:.55}
+
+/* Project settings use a top-layer dialog rather than expanding the 29 px dock header. */
+#projectPanel>.bottom-tabs .warlike-project-settings-trigger{flex:0 0 auto;white-space:nowrap;min-width:max-content}
+#warlikeProjectSettings{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:16px;border:1px solid var(--wl-border,#66717c);border-radius:6px;color:var(--wl-text,#eee);background:var(--wl-panel,#29313b)}
+#warlikeProjectSettings::backdrop{background:rgba(0,0,0,.4)}
+#warlikeProjectSettings>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#warlikeProjectSettings h3{margin:0;font-size:15px}
+#warlikeProjectSettings>details{display:block;padding:8px 0;border-top:1px solid var(--wl-border,#66717c)}
+#warlikeProjectSettings summary{cursor:pointer;font-weight:600;white-space:normal;margin-bottom:6px}
+#warlikeProjectSettings label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;white-space:normal}
+#warlikeProjectSettings input:not([type=checkbox]){min-width:0;max-width:100%;box-sizing:border-box}
+#warlikeProjectSettings input[type=number]{width:90px}
+#warlikeProjectSettings input[type=text]{width:min(220px,55%)}
+#warlikeProjectSettings details>div>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}

@@ -125,6 +125,19 @@ function openAnimationCatalogue(){
   loading=false;if(dialog.isConnected&&dialog.open)draw();
  })();
 }
+// Keep settings out of the fixed-height dock strip: a native dialog is not clipped by it.
+export function mountProjectSettingsDialog(toolbar,sections){
+ const trigger=document.createElement('button');trigger.type='button';trigger.id='warlikeProjectSettingsTrigger';trigger.className='warlike-project-settings-trigger';trigger.textContent='Paramètres assets…';trigger.title='Assets / Fonts, Audio Mixer et Game Cursor';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','warlikeProjectSettings');
+ const dialog=document.createElement('dialog');dialog.id='warlikeProjectSettings';dialog.className='warlike-project-settings';dialog.setAttribute('aria-labelledby','warlikeProjectSettingsTitle');
+ const header=document.createElement('header'),title=document.createElement('h3'),close=document.createElement('button');
+ title.id='warlikeProjectSettingsTitle';title.textContent='Paramètres des ressources';close.type='button';close.textContent='Fermer';close.onclick=()=>dialog.close();header.append(title,close);
+ dialog.append(header,...sections);document.body.append(dialog);toolbar.append(trigger);
+ trigger.onclick=()=>{if(!dialog.open)dialog.showModal()};
+ const dismiss=()=>{if(dialog.open)dialog.close()};
+ document.addEventListener('warlike:project-opened',dismiss);
+ document.addEventListener('warlike:hub-auth',dismiss);
+ return dialog;
+}
 export function mountProjectCreateBrowser(){
  const host=document.querySelector('#projectContent'),toolbar=document.querySelector('#projectPanel > .bottom-tabs');if(!toolbar||!host)return;
  const menu=document.createElement('button');menu.type='button';menu.id='warlikeProjectCreateTrigger';menu.className='warlike-project-create';menu.textContent='＋ Créer un asset';menu.setAttribute('aria-expanded','false');
@@ -202,7 +215,7 @@ export function mountProjectCreateBrowser(){
  const variant=document.createElement('select');variant.setAttribute('aria-label','Variante de police');
  for(const name of ['Regular','Bold','Italic','Bold Italic']){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variant.append(opt)}
  const fontList=document.createElement('div'),fontMessage=document.createElement('p');
- fonts.append(fontHeading,fontImport,variant,fontMessage,fontList);toolbar.append(fonts);
+ fonts.append(fontHeading,fontImport,variant,fontMessage,fontList);
  const redrawFonts=()=>{
   fontImport.disabled=variant.disabled=state.playing; fontList.replaceChildren();
   for(const a of gameProject.fontAssets||[]){if(!a?.id||!a?.name)continue;const row=document.createElement('div');row.textContent=a.name+' · '+(a.variant||'Regular');row.dataset.fontAssetId=a.id;fontList.append(row)}
@@ -218,7 +231,7 @@ export function mountProjectCreateBrowser(){
  for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawFonts);
  redrawFonts();
  const mixer=document.createElement('details'),mixerHeading=document.createElement('summary'),mixerList=document.createElement('div'),addGroup=document.createElement('button');
- mixerHeading.textContent='Audio Mixer';addGroup.type='button';addGroup.textContent='＋ Groupe audio';mixer.append(mixerHeading,addGroup,mixerList);toolbar.append(mixer);
+ mixerHeading.textContent='Audio Mixer';addGroup.type='button';addGroup.textContent='＋ Groupe audio';mixer.append(mixerHeading,addGroup,mixerList);
  const mixerChanged=label=>{record(label);notify()};
  const redrawMixer=()=>{
   const groups=gameProject.audioMixerGroups||[];
@@ -244,7 +257,7 @@ export function mountProjectCreateBrowser(){
  };
  for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawMixer);
  redrawMixer();
- const cursor=document.createElement('details'),cursorHeading=document.createElement('summary');cursorHeading.textContent='Game Cursor';cursor.append(cursorHeading);toolbar.append(cursor);
+ const cursor=document.createElement('details'),cursorHeading=document.createElement('summary');cursorHeading.textContent='Game Cursor';cursor.append(cursorHeading);
  const cursorInputs={};
  for(const [key,label,type] of [['assetId','Cursor · ID asset 2D','text'],['hotspotX','Hotspot X · px','number'],['hotspotY','Hotspot Y · px','number'],['visible','Visible','checkbox']]){
   const row=document.createElement('label'),input=document.createElement('input');input.type=type;input.setAttribute('aria-label',label);
@@ -255,6 +268,7 @@ export function mountProjectCreateBrowser(){
  const redrawCursor=()=>{const value=normalizeGameCursor(gameProject.cursor);for(const [key,input] of Object.entries(cursorInputs)){input.disabled=state.playing;if(input.type==='checkbox')input.checked=value[key];else input.value=String(value[key])}};
  for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawCursor);
  redrawCursor();
+ mountProjectSettingsDialog(toolbar,[fonts,mixer,cursor]);
  mountEditorBehaviorAssets(toolbar);
  installPrefabDrops();installAssetHierarchyDrops();
  function draw(){

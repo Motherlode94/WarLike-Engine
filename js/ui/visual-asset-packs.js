@@ -32,6 +32,7 @@ import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {assetCredits} from './asset-credits.js';
 import {makeWindowResizable} from './resizable-window.js';
 import {warlikeVehicleSprites2d} from '../assets/warlike-vehicles-2d.js';
+import {createAssetUserFolders,userFolderPackPrefix} from './asset-user-folders.js';
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeRegistryModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
@@ -100,6 +101,7 @@ export function initVisualAssetPacks(){
  const savePreferences=()=>{try{localStorage.setItem('warlike.project-browser.v1',JSON.stringify({folds:folderFolds,listView}))}catch{}};
  listView=browserPrefs.listView===true;grid.classList.toggle('free-asset-list',listView);viewToggle.setAttribute('aria-pressed',String(listView));viewToggle.textContent=listView?'▦ Grille':'☷ Liste';
  const stateSelection=new Map();
+ const userFolders=createAssetUserFolders({choose:id=>{if(![...select.options].some(o=>o.value===id)){const o=element('option','',id);o.value=id;select.append(o)}select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1},currentPackId:()=>select.value,rerender:()=>{render();grid.scrollTop=0}});
  const visiblePack=p=>['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets());
  let expanded=false,mode=workspace.mode,observer=null,page=1,pageSize=48,lastProjectSignature='';
  const setExpanded=value=>{expanded=value;root.classList.toggle('warlike-asset-library-maximized',expanded);if(!expanded)for(const prop of ['left','top','right','bottom','width','height','min-width','min-height','max-width','max-height'])root.style.removeProperty(prop);expand.textContent=expanded?'Réduire':'Agrandir';expand.setAttribute('aria-pressed',String(expanded))};expand.onclick=()=>setExpanded(!expanded);root.addEventListener('keydown',event=>{if(event.key==='Escape'&&expanded){setExpanded(false);event.stopPropagation()}});
@@ -112,7 +114,7 @@ export function initVisualAssetPacks(){
  };
  const projectSignature=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,state.playing,(gameProject.scripts||[]).map(s=>[s.id,s.name,s.revision]),state.entities.filter(o=>o.sequence||o.sequences?.length).map(o=>[o.id,o.name,o.sequence?.name,o.sequence?.event,(o.sequences||[]).map(s=>[s.name,s.event])]),gameProject.scenes.map(s=>[s.id,s.name]),state.entities.filter(o=>o.csharpScript).map(o=>[o.id,o.name,o.csharpScript.name]),[...importedModels3d.keys()],readPrefabs().map(p=>[p.id,p.name,p.mode,p.components?.type])]);
  function render(){
-  observer?.disconnect();const packs=PACKS.filter(p=>p.mode===workspace.mode||p.mode==='any').sort((a,b)=>Number(a.id.startsWith('project-'))-Number(b.id.startsWith('project-'))),previous=select.value;
+  observer?.disconnect();const basePacks=PACKS.filter(p=>p.mode===workspace.mode||p.mode==='any').sort((a,b)=>Number(a.id.startsWith('project-'))-Number(b.id.startsWith('project-'))),packs=[...basePacks,...userFolders.userPacks(basePacks)],previous=select.value;
   const warlikeGroups=warlikeFolderGroups(packs),overview=packs.find(p=>p.id==='warlike-registry-all-'+workspace.mode);
   const visibleWarlikeIds=new Set([overview?.id,...warlikeGroups.flatMap(g=>g.items.flatMap(item=>[item.pack.id,...item.children.map(p=>p.id)]))]);
   const shownPacks=packs.filter(p=>!p.id.startsWith('warlike-')||visibleWarlikeIds.has(p.id));
@@ -123,16 +125,18 @@ export function initVisualAssetPacks(){
   const packAssets=visiblePack(pack),assets=filterAssetRecords(packAssets,{query:search.value,author:modelPack?author.value:'',category:modelPack?category.value:'',animated:modelPack&&animatedInput.checked,categoryNames}),result=paginateAssets(assets,{page,size:pageSize});page=result.page;
   previousPage.disabled=page===1;nextPage.disabled=page===result.pages;pageLabel.textContent='Page '+page+' / '+result.pages;pager.hidden=result.pages===1&&packAssets.length<=24;
   jump.replaceChildren(...Array.from({length:result.pages},(_,i)=>{const o=element('option','','Page '+(i+1));o.value=i+1;return o}));jump.value=String(page);
-  const noun={scene:'scènes',script:'scripts',blueprint:'comportements',prefab:'prefabs enregistrés','3d':'modèles 3D','2d':'sprites',animation:'animations',ui:'images UI',audio:'sons'}[pack.type];
+  const noun={scene:'scènes',script:'scripts',blueprint:'comportements',prefab:'prefabs enregistrés','3d':'modèles 3D','2d':'sprites',animation:'animations',ui:'images UI',audio:'sons',mixed:'ressources'}[pack.type];
   info.textContent=result.start+'–'+result.end+' affichés · '+result.total+' résultats / '+packAssets.length+' '+noun+' dans '+pack.name;
   Object.assign(info.dataset,{visible:String(result.visible),total:String(packAssets.length),filtered:String(result.total),start:String(result.start),end:String(result.end)});actions.replaceChildren();
   const folderScroll=folders.scrollTop,focusedFolder=folders.contains(document.activeElement)?document.activeElement.dataset.folderId:null;
-  folders.replaceChildren();
+  folders.replaceChildren(userFolders.tools,userFolders.notes);
   const folderButton=(id,label,action,active=false,count=null)=>{const button=element('button','project-folder');button.type='button';button.dataset.folderId=id;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'location':'false');button.title=label;button.append(element('span','project-folder-name',label));if(count!==null)button.append(element('small','project-folder-count',String(count)));button.onclick=action;return button};
   const choose=id=>{select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1;render();grid.scrollTop=0};
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
   const project=section('project','Assets',true);
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack)project.append(folderButton(id,label,()=>choose(id),pack.id===id,uniqueAssets(filePack.assets()).length))}
+  {const folderCounts=userFolders.counts();
+   for(const {folder,depth} of userFolders.rows()){const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id);project.append(row)}}
   if(overview){
    const group=section('warlike','WarLike',true);
    const appendPack=(parent,p,label)=>parent.append(folderButton(p.id,label,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));
@@ -167,7 +171,7 @@ export function initVisualAssetPacks(){
   // The breadcrumb reflects the actual selected pack and filters, never a second asset list.
   breadcrumb.textContent=(pack.id.startsWith('project-')||pack.id.startsWith('warlike-')?'Assets / ':'Bibliothèque / ')+pack.name.replace('Projet · ','')+(category.value?' / '+categoryNames[category.value]:'');
   breadcrumb.title=breadcrumb.textContent;resultCount.textContent=result.total+' '+noun;
-  folders.scrollTop=folderScroll;
+  folders.scrollTop=folderScroll;userFolders.refresh();
   if(focusedFolder){const target=[...folders.querySelectorAll('[data-folder-id]')].find(node=>node.dataset.folderId===focusedFolder);target?.focus({preventScroll:true})}
   if(pack.id==='slime-quest-scripts')button(actions,'Copier tous les scripts dans Assets',()=>{if(state.playing)return;const missing=slimeQuestScripts.filter(s=>!(gameProject.scripts||[]).some(e=>e.name===s.name));if((gameProject.scripts||[]).length+missing.length>64){info.textContent='Limite de 64 scripts par projet.';return}for(const script of missing)applyScriptSave(gameProject,{script:{id:newId(),name:script.name,source:script.source},baseRevision:0});if(missing.length){record('Importer les scripts Slime Quest');notify()}choose('project-scripts');info.textContent=missing.length+' scripts ajoutés, sans écraser les scripts existants.'});
   if(pack.type==='ui'){
@@ -175,25 +179,26 @@ export function initVisualAssetPacks(){
   }
   const fragment=document.createDocumentFragment();
   for(const master of result.items){
+   const cardPack=master.__pack||pack;
    const variants=groups.get(master.id)||[];
    const asset=variants.find(v=>v.key===stateSelection.get(master.id))?.asset||master;
    const card=element('article','free-asset-card'),preview=element('button','free-asset-preview');preview.type='button';preview.dataset.assetId=asset.id;preview.disabled=state.playing;preview.title='Sélectionner '+asset.name+' · double-clic pour ouvrir ou ajouter';
-   if(['scene','script','blueprint','document'].includes(pack.type))preview.append(element('span','free-file-icon',pack.type==='scene'?'◫':pack.type==='blueprint'?'⬡':pack.type==='document'?'▤':'⌘'));
-   else if(pack.type==='prefab'&&!asset.previewModelId)preview.append(element('span','free-file-icon','◇'));
-   else if(pack.type==='audio')preview.append(element('span','free-audio-symbol','▶'));
+   if(['scene','script','blueprint','document'].includes(cardPack.type))preview.append(element('span','free-file-icon',cardPack.type==='scene'?'◫':cardPack.type==='blueprint'?'⬡':cardPack.type==='document'?'▤':'⌘'));
+   else if(cardPack.type==='prefab'&&!asset.previewModelId)preview.append(element('span','free-file-icon','◇'));
+   else if(cardPack.type==='audio')preview.append(element('span','free-audio-symbol','▶'));
    else{const image=element('img');image.alt=asset.name;image.loading='lazy';image.draggable=false;
-    if(asset.shape==='glb'){image.dataset.glbId=asset.previewModelId||asset.id;image.alt='Chargement de '+asset.name;image.className='free-model-image'}else if(!asset.tileAtlas2d)image.src=asset.spriteUrl||(pack.type==='3d'?url3d(asset.id):urlFor(asset.id));
+    if(asset.shape==='glb'){image.dataset.glbId=asset.previewModelId||asset.id;image.alt='Chargement de '+asset.name;image.className='free-model-image'}else if(!asset.tileAtlas2d)image.src=asset.spriteUrl||(cardPack.type==='3d'?url3d(asset.id):urlFor(asset.id));
     if(asset.tileAtlas2d&&asset.thumbnailUrl)setThumbnailSrc(image,asset.thumbnailUrl);
-    if(pack.type==='animation'){image.dataset.glbId=universal().id;image.className='free-model-image';image.alt='Mannequin Universal Animation Library'}
+    if(cardPack.type==='animation'){image.dataset.glbId=universal().id;image.className='free-model-image';image.alt='Mannequin Universal Animation Library'}
     if(asset.pixelArt)image.classList.add('pixel-art');preview.append(image);
    }
    // Unity: a Material asset is dragged onto a GameObject; a GameObject dropped on a saved prefab replaces it.
-   if(pack.type==='document'&&asset.docType==='material'){preview.draggable=!state.playing;preview.title='Glisser sur un objet pour appliquer ce matériau';preview.ondragstart=event=>{const doc=listProjectDocuments().find(d=>d.id===asset.docId);if(state.playing||!doc){event.preventDefault();return}event.dataTransfer.setData('application/x-warlike-material',JSON.stringify({id:doc.id,name:doc.name,data:doc.data}));event.dataTransfer.effectAllowed='copy'}}
-   if(pack.type==='prefab'&&asset.prefabRecord){preview.dataset.userPrefabId=asset.id;preview.dataset.userPrefabName=asset.name}
-   if(pack.type==='prefab')bindPrefabDrag(preview,asset.id);
-   else if(pack.type==='script'&&asset.scriptId)bindBehaviorDrag(preview,{kind:'script',id:asset.scriptId});
-   else if(pack.type==='blueprint')bindBehaviorDrag(preview,{kind:'blueprint',ownerId:asset.ownerId,index:asset.sequenceIndex});
-   else if(['2d','3d'].includes(pack.type)){
+   if(cardPack.type==='document'&&asset.docType==='material'){preview.draggable=!state.playing;preview.title='Glisser sur un objet pour appliquer ce matériau';preview.ondragstart=event=>{const doc=listProjectDocuments().find(d=>d.id===asset.docId);if(state.playing||!doc){event.preventDefault();return}event.dataTransfer.setData('application/x-warlike-material',JSON.stringify({id:doc.id,name:doc.name,data:doc.data}));event.dataTransfer.effectAllowed='copy'}}
+   if(cardPack.type==='prefab'&&asset.prefabRecord){preview.dataset.userPrefabId=asset.id;preview.dataset.userPrefabName=asset.name}
+   if(cardPack.type==='prefab')bindPrefabDrag(preview,asset.id);
+   else if(cardPack.type==='script'&&asset.scriptId)bindBehaviorDrag(preview,{kind:'script',id:asset.scriptId});
+   else if(cardPack.type==='blueprint')bindBehaviorDrag(preview,{kind:'blueprint',ownerId:asset.ownerId,index:asset.sequenceIndex});
+   else if(['2d','3d'].includes(cardPack.type)){
     preview.draggable=!state.playing;
     preview.ondragstart=event=>{if(state.playing){event.preventDefault();return}event.dataTransfer.setData('application/x-warlike-asset',asset.id);event.dataTransfer.effectAllowed='copy';document.dispatchEvent(new CustomEvent('warlike:asset-drag-start',{detail:{id:asset.id}}))};
    }
@@ -202,40 +207,41 @@ export function initVisualAssetPacks(){
    if(asset.filename||asset.url)preview.append(element('small','free-asset-file',asset.filename||asset.url.split('/').pop()));
    const openAsset=async()=>{
     if(state.playing)return;
-    if(pack.type==='scene'){captureGameScene(state.entities,state.camera,{name:sceneDefinition(gameProject.activeSceneId)?.name||'Scène principale'});const scene=sceneDefinition(asset.sceneId);if(scene){gameProject.activeSceneId=scene.id;replaceEntities(structuredClone(scene.entities),'visual-asset-packs');state.camera=structuredClone(scene.camera);state.selected=[];state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;record('Ouvrir la scène '+scene.name);notify();document.dispatchEvent(new Event('warlike:project'))}return}
-    if(pack.id==='slime-quest-scripts'){try{let script=(gameProject.scripts||[]).find(s=>s.name===asset.name);if(!script){script=applyScriptSave(gameProject,{script:{id:newId(),name:asset.name,source:asset.exampleSource},baseRevision:0}).script;record('Importer '+asset.name);notify()}document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:script.id}}));}catch(error){info.textContent=error.message}return}
-    if(pack.type==='script'){if(asset.ownerId)state.selected=[asset.ownerId];notify();document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:asset.scriptId,entityId:asset.ownerId}}));return}
-    if(pack.type==='blueprint'){document.dispatchEvent(new CustomEvent('warlike:open-blueprint-defaults',{detail:{ownerId:asset.ownerId}}));return}
-    if(pack.type==='prefab'){const result=instantiatePrefabHierarchy(asset.prefabRecord,state.nextId,160,160);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier '+asset.name);notify();return}
-    if(pack.type==='animation'){let owner=state.entities.find(o=>state.selected.includes(o.id)&&o.model3dId===universal().id);if(!owner){owner=prefab3d(universal().id,state.nextId++,180,160);placeNewAssetOnSupport3d(owner);state.entities.push(owner)}Object.assign(owner,{animation3dClip:asset.clipName,animationAuto:false,animationPreview:true});state.selected=[owner.id];record('Animation Quaternius : '+asset.clipName);notify();info.textContent='Prévisualisation : '+asset.clipName+' · mannequin du pack Standard gratuit · Quaternius · CC0-1.0';return}
-    if(pack.type==='audio'){unlockAudio();try{await playRecordedSound(asset.id,{cooldown:0});info.textContent='Écoute : '+asset.name+' · '+asset.packName+' · Kenney · CC0-1.0'}catch(error){info.textContent='Lecture impossible : '+error.message}return}
-    if(pack.type==='document'){info.textContent=asset.name+' · '+(projectCreateTypes[asset.docType]?.label||asset.docType)+' · clic droit pour exporter ou supprimer.';return}
-    if(pack.type==='ui'&&workspace.mode==='3d'){info.textContent=asset.name+' · Image UI. Les boutons ci-dessus appliquent l’habillage aux menus du jeu.';return}
+    if(cardPack.type==='scene'){captureGameScene(state.entities,state.camera,{name:sceneDefinition(gameProject.activeSceneId)?.name||'Scène principale'});const scene=sceneDefinition(asset.sceneId);if(scene){gameProject.activeSceneId=scene.id;replaceEntities(structuredClone(scene.entities),'visual-asset-packs');state.camera=structuredClone(scene.camera);state.selected=[];state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;record('Ouvrir la scène '+scene.name);notify();document.dispatchEvent(new Event('warlike:project'))}return}
+    if(cardPack.id==='slime-quest-scripts'){try{let script=(gameProject.scripts||[]).find(s=>s.name===asset.name);if(!script){script=applyScriptSave(gameProject,{script:{id:newId(),name:asset.name,source:asset.exampleSource},baseRevision:0}).script;record('Importer '+asset.name);notify()}document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:script.id}}));}catch(error){info.textContent=error.message}return}
+    if(cardPack.type==='script'){if(asset.ownerId)state.selected=[asset.ownerId];notify();document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:asset.scriptId,entityId:asset.ownerId}}));return}
+    if(cardPack.type==='blueprint'){document.dispatchEvent(new CustomEvent('warlike:open-blueprint-defaults',{detail:{ownerId:asset.ownerId}}));return}
+    if(cardPack.type==='prefab'){const result=instantiatePrefabHierarchy(asset.prefabRecord,state.nextId,160,160);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier '+asset.name);notify();return}
+    if(cardPack.type==='animation'){let owner=state.entities.find(o=>state.selected.includes(o.id)&&o.model3dId===universal().id);if(!owner){owner=prefab3d(universal().id,state.nextId++,180,160);placeNewAssetOnSupport3d(owner);state.entities.push(owner)}Object.assign(owner,{animation3dClip:asset.clipName,animationAuto:false,animationPreview:true});state.selected=[owner.id];record('Animation Quaternius : '+asset.clipName);notify();info.textContent='Prévisualisation : '+asset.clipName+' · mannequin du cardPack Standard gratuit · Quaternius · CC0-1.0';return}
+    if(cardPack.type==='audio'){unlockAudio();try{await playRecordedSound(asset.id,{cooldown:0});info.textContent='Écoute : '+asset.name+' · '+asset.packName+' · Kenney · CC0-1.0'}catch(error){info.textContent='Lecture impossible : '+error.message}return}
+    if(cardPack.type==='document'){info.textContent=asset.name+' · '+(projectCreateTypes[asset.docType]?.label||asset.docType)+' · clic droit pour exporter ou supprimer.';return}
+    if(cardPack.type==='ui'&&workspace.mode==='3d'){info.textContent=asset.name+' · Image UI. Les boutons ci-dessus appliquent l’habillage aux menus du jeu.';return}
     add(asset);
    };
    const deleteAsset=()=>{
     if(state.playing)return;
-    if(pack.id==='project-scripts'&&asset.scriptId){document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:asset.scriptId}}));return}
-    if(pack.id==='project-scripts'&&asset.ownerId){const owner=state.entities.find(o=>o.id===asset.ownerId);if(!owner?.csharpScript||owner.csharpScript.scriptId)return;if(confirm('Supprimer le script '+asset.name+' ?')){delete owner.csharpScript;record('Supprimer '+asset.name);notify()}return}
-    if(pack.id==='project-documents'){if(confirm('Supprimer '+asset.name+' ?'))removeProjectDocument(asset.docId);return}
-    if(pack.id==='project-scenes'){
+    if(cardPack.id==='project-scripts'&&asset.scriptId){document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:asset.scriptId}}));return}
+    if(cardPack.id==='project-scripts'&&asset.ownerId){const owner=state.entities.find(o=>o.id===asset.ownerId);if(!owner?.csharpScript||owner.csharpScript.scriptId)return;if(confirm('Supprimer le script '+asset.name+' ?')){delete owner.csharpScript;record('Supprimer '+asset.name);notify()}return}
+    if(cardPack.id==='project-documents'){if(confirm('Supprimer '+asset.name+' ?'))removeProjectDocument(asset.docId);return}
+    if(cardPack.id==='project-scenes'){
      if([gameProject.activeSceneId,gameProject.startupSceneId].includes(asset.sceneId)){alert('La scène active ou de démarrage ne peut pas être supprimée. Change de scène et de scène de démarrage d’abord.');return}
      if(confirm('Supprimer définitivement la scène '+asset.name+' ?')){gameProject.scenes=gameProject.scenes.filter(s=>s.id!==asset.sceneId);record('Supprimer la scène '+asset.name);notify()}return
     }
-    if(pack.id==='project-blueprints'){
+    if(cardPack.id==='project-blueprints'){
      const owner=state.entities.find(o=>o.id===asset.ownerId),sequence=asset.sequenceIndex===-1?owner?.sequence:owner?.sequences?.[asset.sequenceIndex];if(!sequence)return;
      if(confirm('Supprimer le Blueprint '+asset.name+' de cet objet ?')){if(asset.sequenceIndex===-1)delete owner.sequence;else owner.sequences.splice(asset.sequenceIndex,1);record('Supprimer '+asset.name);notify()}return
     }
    };
-   const deletable=['project-scripts','project-documents','project-scenes','project-blueprints'].includes(pack.id);
-   preview.dataset.projectAssetKind=pack.id;preview.dataset.projectAssetDeletable=String(deletable);
+   const deletable=['project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
+   preview.dataset.projectAssetKind=cardPack.id;preview.dataset.projectAssetDeletable=String(deletable);
    preview.addEventListener('warlike:delete-asset',deleteAsset);
-   preview.onclick=()=>{grid.querySelectorAll('.free-asset-preview').forEach(node=>node.setAttribute('aria-pressed',String(node===preview)));document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:pack.type,open:openAsset}}))};
+   preview.onclick=()=>{grid.querySelectorAll('.free-asset-preview').forEach(node=>node.setAttribute('aria-pressed',String(node===preview)));document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:cardPack.type,packId:cardPack.id,open:openAsset}}))};
    preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
+   userFolders.bindCard(preview,cardPack.id,asset);
    card.append(preview);
    if(variants.length>1){const choice=element('select');choice.setAttribute('aria-label','État de '+master.name);choice.disabled=state.playing;for(const variant of variants){const option=element('option','',variant.label);option.value=variant.key;choice.append(option)}choice.value=variants.find(v=>v.asset===asset)?.key||'master';choice.onchange=()=>{stateSelection.set(master.id,choice.value);render()};card.append(choice)}
    if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · '+(asset.license||'Licence à vérifier')));
-   if(pack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});
+   if(cardPack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});
    fragment.append(card);
   }
   grid.replaceChildren(fragment);if(!result.total)grid.append(element('p','free-asset-empty','Aucune ressource ne correspond aux filtres. Efface la recherche ou change de catégorie.'));lastProjectSignature=projectSignature();

@@ -14,8 +14,15 @@ const server=createServer(async(req,res)=>{const p=decodeURIComponent(new URL(re
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await launch(),checks=[],check=name=>{checks.push(name);console.log('✓ '+name)};
 try{
- const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();page.setDefaultTimeout(10000);
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ // This test is about the file list, not the code editor: Monaco (loaded from a CDN) is kept out, so the plain text
+ // area is the editor on every machine — with or without network access — and typing goes through the same element.
+ await context.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
+ const page=await context.newPage();page.setDefaultTimeout(10000);
  const errors=[],dialogs=[],answers=[];
+ // This explorer test exercises the offline text editor deterministically. Monaco is CDN-loaded;
+ // dedicated Monaco acceptance should test that backend independently, not race its startup here.
+ await page.route('https://cdn.jsdelivr.net/npm/monaco-editor@*/**',route=>route.abort());
  page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>{dialogs.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(answers.shift()??d.defaultValue());else d.accept()});
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.locator('body.reference-engine').waitFor();
@@ -36,6 +43,7 @@ try{
  const status=()=>frame.locator('#status').textContent();
  const settle=text=>frame.locator('#status',{hasText:text}).waitFor();
  await open({scriptId:'a',entityId:2});await row('Alpha').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
+ await frame.locator('#source').waitFor({state:'visible'});
 
  // ---- selecting several files ----
  assert.deepEqual(await list(),['Alpha.wls*+','Beta.wls','Delta.wls','Gamma.wls','Epsilon.wls']);
@@ -72,7 +80,8 @@ try{
  await history('undo');await settle('Liste des scripts actualisée depuis le projet.');
  assert.deepEqual(await project(),{scripts:['Alpha.wls','Beta.wls','Delta.wls','Epsilon.wls','Gamma.wls'],attached:{Caisse:['Alpha.wls','Beta.wls','Gamma.wls'],Mur:['Beta.wls']}},'one undo restores both scripts and their objects');
  assert.deepEqual(await list(),['Alpha.wls','Beta.wls','Delta.wls*+','Gamma.wls','Epsilon.wls'],'the editor shows them again');
- await row('Beta').click();await frame.locator('#source').click();await page.keyboard.press('Control+End');await page.keyboard.type('// suite');await page.keyboard.press('Control+s');await settle('Enregistré et actualisé dans le moteur');
+ await row('Beta').click();await frame.locator('#source').waitFor({state:'visible'});await frame.locator('#source').click();await page.keyboard.press('Control+End');await page.keyboard.type('// suite');await page.keyboard.press('Control+s');await settle('Enregistré et actualisé dans le moteur');
+ assert.ok(await page.evaluate(async()=>{const {gameProject}=await import('/js/core/game-project.js');return gameProject.scripts.find(s=>s.id==='b')?.source.includes('// suite')}),'edited text actually saved to project');
  check('Annuler : les scripts supprimés reviennent dans le projet et dans l’éditeur, et s’enregistrent de nouveau');
 
  // ---- rename, duplicate, Delete key ----

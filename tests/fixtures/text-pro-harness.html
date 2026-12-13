@@ -12,15 +12,16 @@ import * as fontFile from '/js/core/text-pro-font-file.js';
 import * as fontAsset from '/js/core/text-pro-font-asset.js';
 import * as raster from '/js/core/text-pro-raster.js';
 import * as sdf from '/js/core/text-pro-sdf.js';
+import * as query from '/js/core/text-pro-query.js';
 const createCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /** Draw a text into a new canvas appended to a section; returns the canvas and the numbers behind it. */
-function panel(section,caption,text,settings,fonts,{material,scale=1,width,height,background='#0f1218'}={}){
- const l=layout.layoutTextPro(text,settings,fonts),W=Math.ceil(width??(l.bounds.x+l.bounds.width+8)*scale),H=Math.ceil(height??(l.bounds.y+l.bounds.height+8)*scale);
- const image=raster.rasterizeTextPro(l,fonts,{material,scale,width:W,height:H,background}),canvas=createCanvas(W,H);
+function panel(section,caption,text,settings,fonts,{material,scale=1,width,height,background='#0f1218',resources}={}){
+ const l=layout.layoutTextPro(text,settings,fonts,resources),W=Math.ceil(width??(l.bounds.x+l.bounds.width+8)*scale),H=Math.ceil(height??(l.bounds.y+l.bounds.height+8)*scale);
+ const image=raster.rasterizeTextPro(l,fonts,{material,scale,width:W,height:H,background,sprites:resources?.sprites}),canvas=createCanvas(W,H);
  canvas.getContext('2d').putImageData(new ImageData(image.data,W,H),0,0);
  let host=document.getElementById(section);if(!host){host=document.createElement('section');host.id=section;host.innerHTML='<h2>'+section+'</h2><div class="row"></div>';document.body.append(host)}
  const figure=document.createElement('figure');figure.append(canvas);const cap=document.createElement('figcaption');cap.textContent=caption;figure.append(cap);host.querySelector('.row').append(figure);
  return {canvas,layout:l,image};
 }
-window.textPro={layout,component,atlas,fontFile,fontAsset,raster,sdf,createCanvas,panel,ready:true};
+window.textPro={layout,component,atlas,fontFile,fontAsset,raster,sdf,query,createCanvas,panel,ready:true};
 </script>

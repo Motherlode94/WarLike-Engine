@@ -2,6 +2,7 @@
 // A new component next to the historical ones: `textMesh` and Canvas text elements are never read, rewritten or
 // replaced here. Converting one of them is an explicit action (convertTextMeshToPro), never automatic.
 import {textProAlignments,textProVerticalAlignments,textProOverflows,textProLayoutSettings} from './text-pro-layout.js';
+import {normalizeTextProGradient,normalizeTextProStyles} from './text-pro-rich-text.js';
 
 const num=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,num(v,a)));
@@ -22,6 +23,10 @@ export const defaultTextMeshPro=()=>({
  font:'default',fallbackFonts:[],fontSize:36,fontStyle:{bold:false,italic:false,underline:false,strike:false,textCase:'none'},
  autoSize:{enabled:false,min:18,max:72},
  color:'#ffffff',alpha:1,
+ // TMP.05 — « Color Gradient »: four corner colours over each character, multiplied by nothing: they replace `color`.
+ colorGradient:{enabled:false,topLeft:'#ffffff',topRight:'#ffffff',bottomLeft:'#ffffff',bottomRight:'#ffffff'},
+ // TMP.05 — project styles for <style="name"> ({name:{open,close}}) and the sprite asset used by <sprite>.
+ styleSheet:{},spriteAsset:'',
  alignment:'left',verticalAlignment:'top',direction:'auto',
  width:0,height:0,margins:{left:0,top:0,right:0,bottom:0},
  wrapping:true,overflow:'overflow',pageToDisplay:1,
@@ -48,6 +53,8 @@ export function normalizeTextMeshPro(c={}){
   font:typeof c.font==='string'&&c.font?c.font.slice(0,120):d.font,fallbackFonts:Array.isArray(c.fallbackFonts)?c.fallbackFonts.filter(f=>typeof f==='string'&&f).slice(0,8).map(f=>f.slice(0,120)):[],
   fontSize:layout.fontSize,fontStyle:{bold:st.bold===true,italic:st.italic===true,underline:st.underline===true,strike:st.strike===true,textCase:textProCases.includes(st.textCase)?st.textCase:'none'},
   autoSize:{...layout.autoSize},color:layout.color,alpha:layout.alpha,
+  colorGradient:{enabled:c.colorGradient?.enabled===true,...(normalizeTextProGradient({...d.colorGradient,...(c.colorGradient&&typeof c.colorGradient==='object'?c.colorGradient:{})})||{topLeft:'#ffffff',topRight:'#ffffff',bottomLeft:'#ffffff',bottomRight:'#ffffff'})},
+  styleSheet:normalizeTextProStyles(c.styleSheet),spriteAsset:typeof c.spriteAsset==='string'?c.spriteAsset.slice(0,200):'',
   alignment:textProAlignments.includes(c.alignment)?c.alignment:d.alignment,verticalAlignment:textProVerticalAlignments.includes(c.verticalAlignment)?c.verticalAlignment:d.verticalAlignment,direction:textProDirections.includes(c.direction)?c.direction:'auto',
   width:Math.max(0,num(c.width)),height:Math.max(0,num(c.height)),margins:{...layout.margins},
   wrapping:c.wrapping!==false,overflow:textProOverflows.includes(c.overflow)?c.overflow:d.overflow,pageToDisplay:layout.pageToDisplay,
@@ -63,6 +70,7 @@ export function textMeshProLayout(c){
 }
 // Labels and choices for the Inspector (TMP.07). Names follow TextMesh Pro so that its users find their way.
 export const textMeshProLabels=Object.freeze({text:'Text Input',richText:'Rich Text',font:'Font Asset',fallbackFonts:'Fallback Font Assets',fontSize:'Font Size',autoSize:'Auto Size',color:'Vertex Color',alpha:'Opacité (0–1)',
+ colorGradient:'Color Gradient',styleSheet:'Style Sheet',spriteAsset:'Sprite Asset',
  alignment:'Alignment',verticalAlignment:'Vertical Alignment',direction:'Direction du texte',wrapping:'Wrapping',overflow:'Overflow',pageToDisplay:'Page',
  characterSpacing:'Spacing · Character',wordSpacing:'Spacing · Word',lineSpacing:'Spacing · Line',paragraphSpacing:'Spacing · Paragraph',kerning:'Kerning',
  maxVisibleCharacters:'Max Visible Characters',maxVisibleWords:'Max Visible Words',maxVisibleLines:'Max Visible Lines',margins:'Margins',width:'Width',height:'Height',material:'Material'});

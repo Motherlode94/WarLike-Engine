@@ -35,11 +35,12 @@ const over=(data,i,c)=>{const a=c[3];if(a<=0)return;const da=data[i+3]/255,oa=a+
 /**
  * Draw a layout (from layoutTextPro) into an RGBA image.
  * @param {any} layout @param {any} fonts font registry (createTextProFonts)
- * @param {{material?:any,scale?:number,width:number,height:number,background?:string|null,offsetX?:number,offsetY?:number}} options
+ * @param {{material?:any,scale?:number,width:number,height:number,background?:string|null,offsetX?:number,offsetY?:number,sprites?:{image:Function}}} options
+ *   `sprites.image({name,spriteIndex})` returns {width,height,data} (straight RGBA) for an inline sprite, or null.
  *   `scale` is output pixels per layout unit; `width` and `height` are in output pixels.
- * @returns {{width:number,height:number,data:Uint8ClampedArray,glyphs:number,missing:number}}
+ * @returns {{width:number,height:number,data:Uint8ClampedArray,glyphs:number,sprites:number,missing:number}}
  */
-export function rasterizeTextPro(layout,fonts,{material,scale=1,width,height,background=null,offsetX=0,offsetY=0}){
+export function rasterizeTextPro(layout,fonts,{material,scale=1,width,height,background=null,offsetX=0,offsetY=0,sprites=null}){
  const W=Math.max(1,Math.floor(width)),H=Math.max(1,Math.floor(height)),data=new Uint8ClampedArray(W*H*4),m=normalizeTextProMaterial(material);
  if(background){const c=rgb(background);for(let i=0;i<W*H;i++){data[i*4]=c[0];data[i*4+1]=c[1];data[i*4+2]=c[2];data[i*4+3]=255}}
  const jobs=[];let missing=0;
@@ -48,7 +49,13 @@ export function rasterizeTextPro(layout,fonts,{material,scale=1,width,height,bac
   const image=fonts.glyph(g.face,g.text);if(!image){missing++;continue}
   const page=fonts.atlas.page(image.page);if(!page){missing++;continue}
   const em=g.size*scale,k=em/image.scale,bx=(g.x+offsetX)*scale+image.left*em,by=(g.y+offsetY)*scale-image.top*em;
-  jobs.push({g,image,page,em,k,bx,by,baseline:(g.y+offsetY)*scale,color:rgb(g.color),range:image.spread/image.scale});
+  const job={g,image,page,em,k,bx,by,baseline:(g.y+offsetY)*scale,color:rgb(g.color),range:image.spread/image.scale,colorAt:null};
+  if(g.gradient){
+   // Corner colours over the cell of the character: its advance wide, from its ascent to its descent.
+   const c=[rgb(g.gradient.topLeft),rgb(g.gradient.topRight),rgb(g.gradient.bottomLeft),rgb(g.gradient.bottomRight)],gx=((g.cellX??g.x)+offsetX)*scale,gw=Math.max(1e-6,(g.cell??g.advance)*scale),gy=(g.y-g.ascent+offsetY)*scale,gh=Math.max(1e-6,(g.ascent+g.descent)*scale);
+   job.colorAt=(x,y)=>{const tx=clamp01((x+.5-gx)/gw),ty=clamp01((y+.5-gy)/gh);return [0,1,2].map(i=>(c[0][i]*(1-tx)+c[1][i]*tx)*(1-ty)+(c[2][i]*(1-tx)+c[3][i]*tx)*ty)};
+  }
+  jobs.push(job);
  }
  const clip=layout.clip?{x0:(layout.clip.x+offsetX)*scale,y0:(layout.clip.y+offsetY)*scale,x1:(layout.clip.x+layout.clip.width+offsetX)*scale,y1:(layout.clip.y+layout.clip.height+offsetY)*scale}:null;
  const inside=(x,y)=>!clip||(x+.5>=clip.x0&&x+.5<=clip.x1&&y+.5>=clip.y0&&y+.5<=clip.y1);
@@ -66,12 +73,23 @@ export function rasterizeTextPro(layout,fonts,{material,scale=1,width,height,bac
  const needUnder=m.glow.enabled||m.underlay.enabled;
  if(needUnder)for(const job of jobs)each(job,(x,y,u,v)=>{
   const du=m.underlay.enabled?dist(job,u-m.underlay.offsetX*job.image.scale,v+m.underlay.offsetY*job.image.scale):null;
-  const s=shadeTextProSample(dist(job,u,v),du,m,job.color,job.g.alpha,1/job.em,job.range,job.g.bold);if(s.under)over(data,(y*W+x)*4,s.under)});
+  const s=shadeTextProSample(dist(job,u,v),du,m,job.colorAt?job.colorAt(x,y):job.color,job.g.alpha,1/job.em,job.range,job.g.bold);if(s.under)over(data,(y*W+x)*4,s.under)});
  for(const d of layout.decorations){
   if(d.type!=='mark')continue;const c=rgb(d.color),x0=Math.max(0,Math.round((d.x+offsetX)*scale)),x1=Math.min(W,Math.round((d.x+d.width+offsetX)*scale)),y0=Math.max(0,Math.round((d.y+offsetY)*scale)),y1=Math.min(H,Math.round((d.y+d.height+offsetY)*scale));
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(inside(x,y))over(data,(y*W+x)*4,[c[0],c[1],c[2],d.alpha]);
  }
- for(const job of jobs)each(job,(x,y,u,v)=>{const s=shadeTextProSample(dist(job,u,v),null,{...m,glow:{...m.glow,enabled:false},underlay:{...m.underlay,enabled:false}},job.color,job.g.alpha,1/job.em,job.range,job.g.bold);over(data,(y*W+x)*4,s.face)});
+ for(const job of jobs)each(job,(x,y,u,v)=>{const s=shadeTextProSample(dist(job,u,v),null,{...m,glow:{...m.glow,enabled:false},underlay:{...m.underlay,enabled:false}},job.colorAt?job.colorAt(x,y):job.color,job.g.alpha,1/job.em,job.range,job.g.bold);over(data,(y*W+x)*4,s.face)});
+ // Inline sprites: the image fills its box; a tinted sprite is multiplied by its colour.
+ let spriteCount=0;
+ for(const sp of layout.sprites||[]){
+  if(!sp.visible)continue;const img=sprites?.image?.(sp)||null;if(!img){missing++;continue}spriteCount++;
+  const fx0=(sp.x+offsetX)*scale,fy0=(sp.y+offsetY)*scale,fw=sp.width*scale,fh=sp.height*scale,tint=sp.tint?rgb(sp.color):[255,255,255];
+  for(let y=Math.max(0,Math.floor(fy0));y<Math.min(H,Math.ceil(fy0+fh));y++)for(let x=Math.max(0,Math.floor(fx0));x<Math.min(W,Math.ceil(fx0+fw));x++){
+   if(!inside(x,y))continue;const u=(x+.5-fx0)/fw,v=(y+.5-fy0)/fh;if(u<0||v<0||u>=1||v>=1)continue;
+   const i=(Math.min(img.height-1,Math.floor(v*img.height))*img.width+Math.min(img.width-1,Math.floor(u*img.width)))*4;
+   over(data,(y*W+x)*4,[img.data[i]*tint[0]/255,img.data[i+1]*tint[1]/255,img.data[i+2]*tint[2]/255,img.data[i+3]/255*sp.alpha]);
+  }
+ }
  const face=rgb(m.face.color);
  for(const d of layout.decorations){
   if(d.type==='mark')continue;const c=rgb(d.color),tint=[face[0]*c[0]/255,face[1]*c[1]/255,face[2]*c[2]/255];
@@ -79,5 +97,5 @@ export function rasterizeTextPro(layout,fonts,{material,scale=1,width,height,bac
   for(let y=Math.max(0,Math.floor(fy0));y<Math.min(H,Math.ceil(fy1));y++)for(let x=Math.max(0,Math.floor(fx0));x<Math.min(W,Math.ceil(fx1));x++){
    if(!inside(x,y))continue;const cover=clamp01(Math.min(x+1,fx1)-Math.max(x,fx0))*clamp01(Math.min(y+1,fy1)-Math.max(y,fy0));over(data,(y*W+x)*4,[tint[0],tint[1],tint[2],d.alpha*m.face.alpha*cover])}
  }
- return {width:W,height:H,data,glyphs:jobs.length,missing};
+ return {width:W,height:H,data,glyphs:jobs.length,sprites:spriteCount,missing};
 }

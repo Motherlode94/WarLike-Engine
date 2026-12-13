@@ -113,3 +113,39 @@ Lu par `shadeTextProSample` — c'est la formule que le shader de TMP.03 reprend
 - Émojis en couleur : dessinés en silhouette (le champ de distance n'a pas de couleur). Sprites en ligne prévus en TMP.06.
 - Fonctionnalités OpenType choisies à la main (variantes stylistiques, petites capitales réelles) : non exposées.
 - Le rendu de référence sert aux tests et aux preuves ; il n'est pas fait pour l'affichage en temps réel.
+
+## TMP.05 — Texte riche complet, partie moteur de texte (livré, non branché)
+
+Livré avant TMP.03 et TMP.04 parce que cette partie ne touche aucun fichier du renderer ni de l'interface. Reste à faire dans TMP.05 quand le rendu existera : le clic réel sur un lien dans Play (la zone est calculée, il manque le pointeur) et le chargement des images d'un Sprite Asset.
+
+| Fichier | Changement |
+|---|---|
+| `js/core/text-pro-rich-text.js` | balises `<gradient>`, `<style>`, `<sprite>`, `<mspace>` ; feuille de styles |
+| `js/core/text-pro-layout.js` | quatrième argument `ressources` ; dégradés, images en ligne, chasse fixe |
+| `js/core/text-pro-query.js` (nouveau) | lien, ligne et caractère sous un point |
+| `js/core/text-pro-component.js` | `colorGradient`, `styleSheet`, `spriteAsset` |
+| `js/core/text-pro-raster.js` | dessin des dégradés et des images en ligne |
+
+### Balises ajoutées
+
+- `<gradient=#début,#fin>` (horizontal), `<gradient=#début,#fin,vertical>`, `<gradient="nom">` (dégradé nommé du projet). Le dégradé s'applique à chaque caractère, comme dans TextMesh Pro, et remplace sa couleur. Le composant a aussi un dégradé général à quatre coins (`colorGradient`) ; une balise l'emporte.
+- `<style="nom">…</style>` : styles intégrés `H1` `H2` `H3` `C1` `C2` `C3` `Quote` `Link` `Title` `Normal`, plus ceux du projet (`styleSheet` : `{nom:{open,close}}`). Un style du projet remplace un style intégré de même nom. Un style ne peut pas en appeler un autre.
+- `<sprite name="piece">`, `<sprite=3>`, avec `tint=1` (prend la couleur du texte) ou `color=#rrggbb`. L'image compte pour un caractère : elle prend sa place sur la ligne, suit le retour à la ligne, la taille, l'affichage progressif, les liens. Une image inconnue garde un carré d'un em et est signalée (`missing`).
+- `<mspace=0.6em>` : chasse fixe (compteurs, scores, heures), caractère centré dans sa case, crénage coupé.
+
+### Ressources
+
+`layoutTextPro(texte, réglages, polices, {styles, gradients, sprites})`. `sprites.metrics({name,index})` donne la taille de l'image en em. Sans ce quatrième argument, tout se comporte comme avant.
+
+### Questions à une mise en page
+
+`textProLinkAt(mise en page, x, y)`, `textProLineAt`, `textProCharacterAt` (avec `visibleOnly` pour l'affichage progressif). Un lien coupé en fin de ligne a une zone par ligne ; un lien caché par le masque ne répond pas.
+
+### Vérifications
+
+- `tests/text-pro-rich-extras.test.mjs` : 7 tests. Suite complète : 2689/2689.
+- Chromium réel (même script que TMP.02, trois vérifications ajoutées, 15 au total, PASS) : [validation/tmp05](validation/tmp05/README.md).
+
+### Non repris de TextMesh Pro dans ce lot
+
+`<pos>`, `<margin>`, `<width>`, `<rotate>`, `<font-weight>`, `<line-indent>`, dégradé à transparence par coin, sprites animés. Ces balises restent affichées telles quelles.

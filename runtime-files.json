@@ -14153,6 +14153,7 @@
     "js/core/text-pro-font-asset.js",
     "js/core/text-pro-font-file.js",
     "js/core/text-pro-layout.js",
+    "js/core/text-pro-query.js",
     "js/core/text-pro-raster.js",
     "js/core/text-pro-rich-text.js",
     "js/core/text-pro-sdf.js",

@@ -132,7 +132,7 @@ export const UNITY_METHODS=Object.freeze({
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
- Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
+ Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{GetRootGameObjects:'GameObject[]',IsValid:B},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
  Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
  Button:{...comp,Select:'void'},Toggle:{...comp,SetIsOnWithoutNotify:'void',Select:'void'},Slider:{...comp,SetValueWithoutNotify:'void',Select:'void'},Scrollbar:{...comp,SetValueWithoutNotify:'void'},
@@ -165,7 +165,7 @@ export const UNITY_STATICS=Object.freeze({
  Animator:{props:{},methods:{StringToHash:I}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
- SceneManager:{props:{sceneCount:I,loadedSceneCount:I,sceneCountInBuildSettings:I},methods:{LoadScene:'void',GetActiveScene:'Scene',GetSceneByName:'Scene',GetSceneByBuildIndex:'Scene',GetSceneAt:'Scene',SetActiveScene:B}},
+ SceneManager:{props:{sceneCount:I,loadedSceneCount:I,sceneCountInBuildSettings:I},methods:{LoadScene:'void',GetActiveScene:'Scene',GetSceneByName:'Scene',GetSceneByBuildIndex:'Scene',GetSceneAt:'Scene',SetActiveScene:B,UnloadSceneAsync:'void',MoveGameObjectToScene:'void'}},
  PlayerPrefs:{props:{},methods:{SetInt:'void',GetInt:I,SetFloat:'void',GetFloat:F,SetString:'void',GetString:S,HasKey:B,DeleteKey:'void',DeleteAll:'void',Save:'void'}},
  Application:{props:{isPlaying:B,platform:S,targetFrameRate:I,productName:S,builtInPause:B},methods:{Quit:'void',OpenURL:'void'}},
  Screen:{props:{width:I,height:I},methods:{}},
@@ -738,6 +738,10 @@ export function createUnityApi(env){
   if(t==='AnimatorStateInfo'){if(name==='IsName')return typeof args[0]==='string'&&args[0]!==''&&animatorApi.stateInfoIsName(r,args[0]);if(name==='IsTag')return animatorApi.stateInfoIsTag(r,args[0]);throw Error('AnimatorStateInfo n’a pas de méthode '+name+'.')}
   if(t==='Rect'){if(name==='Contains'){const p=vec(args[0]);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height}throw Error('Rect n’a pas de méthode '+name+'.')}
   if(t==='UnityEvent')return uiEvent(r,name,args);
+  if(t==='Scene'){
+   if(name==='IsValid')return r.key!==undefined&&r.key!==''&&loadedScenes().some(i=>i.key===r.key);
+   if(name==='GetRootGameObjects'){const active=loadedScenes().find(i=>i.active)?.key;return {$array:'GameObject',items:entities().filter((/** @type {any} */o)=>o.parentId==null&&!o._sequenceDestroyed&&(o._sceneKey===r.key||!o._sceneKey&&r.key===active)).map((/** @type {any} */o)=>ref('GameObject',o))}}
+   throw Error('Scene n’a pas de méthode '+name+'.')}
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}
   const o=live(r);
   // Shared by components and GameObject.
@@ -1183,6 +1187,22 @@ export function createUnityApi(env){
     if(m==='GetSceneByName'){const name=String(a[0]),hit=loadedScenes().find(i=>{const sc=sceneValue(i);return sc.name===name||i.sceneId===name});return hit?sceneValue(hit):noScene()}
     if(m==='GetSceneByBuildIndex'){const hit=loadedScenes().find(i=>sceneValue(i).buildIndex===Math.trunc(n(a[0])));return hit?sceneValue(hit):noScene()}
     if(m==='GetSceneAt'){const list=loadedScenes(),i=Math.trunc(n(a[0]));if(!list.length&&i===0)return sceneOf();if(i<0||i>=list.length)throw Error('SceneManager.GetSceneAt : index hors limites (0 à '+Math.max(0,list.length-1)+').');return sceneValue(list[i])}
+    if(m==='UnloadSceneAsync'){
+     // By Scene, name or build index; effective at the next frame boundary, like LoadScene. The last scene cannot be unloaded.
+     const arg=a[0];let hit;
+     if(arg&&arg.$native==='Scene')hit=loadedScenes().find(i=>i.key===arg.key);
+     else if(typeof arg==='number')hit=loadedScenes().find(i=>sceneValue(i).buildIndex===Math.trunc(arg));
+     else hit=loadedScenes().slice().reverse().find(i=>sceneValue(i).name===String(arg)||i.sceneId===String(arg));
+     if(!hit)throw Error('SceneManager.UnloadSceneAsync : scène non chargée.');
+     if(!env.ctx?.unloadScene)throw Error('Déchargement de scène indisponible ici.');env.ctx.unloadScene(hit.key);return null}
+    if(m==='MoveGameObjectToScene'){
+     const go=a[0],sc=a[1];if(!go||go.$native!=='GameObject')throw Error('GameObject attendu.');if(!sc||sc.$native!=='Scene')throw Error('Scene attendue.');
+     const dest=loadedScenes().find(i=>i.key===sc.key);if(!dest)throw Error('MoveGameObjectToScene : la scène de destination n’est pas chargée.');
+     const list=entities(),root=list.find((/** @type {any} */o)=>o.id===go.id);if(!root)throw Error('GameObject introuvable.');
+     // The whole hierarchy moves with its root; a child cannot leave its parent's scene.
+     if(root.parentId!=null)throw Error('MoveGameObjectToScene : seul un objet racine peut changer de scène.');
+     const ids=new Set([root.id]);for(let grew=true;grew;){grew=false;for(const o of list)if(o.parentId!=null&&ids.has(o.parentId)&&!ids.has(o.id)){ids.add(o.id);grew=true}}
+     for(const o of list)if(ids.has(o.id))o._sceneKey=dest.key;return null}
     if(m==='SetActiveScene'){const sc=a[0];if(!sc||sc.$native!=='Scene')throw Error('Scene attendue.');const hit=loadedScenes().find(i=>i.key===sc.key);if(!hit)return false;if(hit.active)return true;if(!env.ctx?.setActiveScene)throw Error('Changement de scène active indisponible ici.');return env.ctx.setActiveScene(hit.key)===true}
     break}
    case 'PlayerPrefs':{

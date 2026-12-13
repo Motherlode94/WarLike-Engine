@@ -10,7 +10,7 @@ Outil générique (WL-ENGINE-001) : aucune logique propre à un jeu. `LoadScene`
 | SCENE.ADD.01 | Modèle d'identifiants, d'appartenance et de références (`js/core/scene-instance.js`), sans fusion dans Play | fait |
 | SCENE.ADD.02 | Fusion des entités dans Play (`queueScene(id,{mode:'additive'})`), sans API script | fait |
 | SCENE.ADD.03 | API `Scene` / `SceneManager` WarScript et C# compatible, option de mode du nœud « Changer de scène » | fait |
-| SCENE.ADD.04 | Déchargement individuel (`UnloadSceneAsync`) à partir de `unloadPlan` | à faire |
+| SCENE.ADD.04 | Déchargement individuel, `UnloadSceneAsync`, `MoveGameObjectToScene`, `GetRootGameObjects`, nœud « Décharger une scène » | fait |
 | SCENE.ADD.05 | Nœuds WarNode « Charger la scène » / « Décharger la scène », sauvegardes, export Web autonome | à faire |
 
 ## Modèle (SCENE.ADD.01)
@@ -78,4 +78,15 @@ scene.name · buildIndex · handle · isLoaded · rootCount          // isLoaded
 - Deux copies de la même scène sont deux `Scene` distinctes (`handle` différent).
 - `SetActiveScene` change la scène à laquelle appartiennent les objets créés ensuite, la progression mémorisée et les sauvegardes.
 - Blueprint / WarNode : l'action « Changer de scène » a un champ « Mode de chargement » (`single` par défaut ; les actions déjà enregistrées sans ce champ restent en `single`).
-- `UnloadSceneAsync`, `MoveGameObjectToScene` et `GetRootGameObjects` viennent avec SCENE.ADD.04.
+- `UnloadSceneAsync`, `MoveGameObjectToScene` et `GetRootGameObjects` : voir SCENE.ADD.04.
+
+## SCENE.ADD.04 — déchargement individuel
+
+- `SceneManager.UnloadSceneAsync(scène | nom | index)` ou le nœud « Décharger une scène » : demande prise en compte à la prochaine frontière d'image, comme `LoadScene`. La dernière scène chargée et une scène non chargée sont refusées avec une erreur explicite.
+- Les objets de la scène sortent par le chemin de destruction habituel (`OnDestroy`, pools, physique) ; les objets créés pendant Play dans la scène active partent avec elle.
+- Objets persistants : ils restent, passent dans la scène active (la hiérarchie du voyageur reste entière, un parent qui reste derrière est lâché).
+- Scène active déchargée : la scène suivante dans l'ordre de chargement devient active et reprend la progression et les sauvegardes.
+- Références orphelines : toute référence qu'un objet restant gardait vers la scène déchargée est retirée **et signalée** (journal des scripts, avertissement) ; jamais redirigée, jamais silencieuse. Les identifiants libérés ne sont pas redonnés.
+- Mémoire : travaux, états de déclencheurs et de temporisation des objets retirés sont supprimés de l'exécution des séquences ; un chargement Single annule les déchargements en attente.
+- `SceneManager.MoveGameObjectToScene(go, scène)` déplace une racine et toute sa hiérarchie dans une scène chargée. `Scene.GetRootGameObjects()` liste les racines de la scène, `Scene.IsValid()` dit si elle est chargée.
+- Limite connue : les états de séquence portés par des composants (clés non préfixées par l'identifiant de l'objet) ne sont pas purgés au déchargement ; ils sont libérés à l'arrêt de Play.

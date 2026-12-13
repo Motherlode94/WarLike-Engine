@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createSceneSet,openSceneInstance,allocateEntityIds,remapEntityReferences,entitiesOfScene,findByAuthoredId,unloadPlan,closeSceneInstance,ENTITY_REFERENCE_KEYS,SCENE_KEY_FIELD,AUTHORED_ID_FIELD} from '../js/core/scene-instance.js';
+
+const scene=()=>[
+ {id:1,name:'Racine',x:0,y:0,w:10,h:10},
+ {id:2,name:'Enfant',parentId:1,x:1,y:1,w:5,h:5,warScripts:[{scriptId:'s',values:{cible:{entityId:1}}}],collider2d:{shape:'box'}},
+ {id:3,name:'Cible',targetId:2,aiTargetId:1,roadJunction3d:{roadIds:[1,2]},x:2,y:2,w:5,h:5,animatorController:{states:[{name:'Idle'}]}}];
+
+test('Single keeps the authored ids and tags every entity with its scene',()=>{
+ const set=createSceneSet(),def=scene(),before=JSON.stringify(def);
+ const r=openSceneInstance(set,[],'a',def,'single');
+ assert.equal(JSON.stringify(def),before,'the definition is never modified');
+ assert.deepEqual(r.entities.map(o=>o.id),[1,2,3]);
+ assert.ok(r.entities.every(o=>o[SCENE_KEY_FIELD]==='a#1'&&o[AUTHORED_ID_FIELD]===o.id));
+ assert.equal(r.entities[1].parentId,1);assert.deepEqual(r.entities[2].roadJunction3d.roadIds,[1,2]);
+ assert.equal(set.instances.length,1);assert.equal(set.instances[0].active,true);
+});
+
+test('Single replaces the whole session, closes the previous instances and restarts the ids',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'b',[{id:7,x:0,y:0,w:1,h:1}],'single');
+ assert.deepEqual(b.closed,['a#1']);assert.equal(set.instances.length,1);assert.equal(set.nextId,8);
+});
+
+test('Additive renumbers a colliding scene as a whole and rewrites every reference inside it',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'b',scene(),'additive');
+ assert.deepEqual(b.entities.map(o=>o.id),[4,5,6]);
+ const [r,c,t]=b.entities;
+ assert.equal(c.parentId,r.id);assert.equal(c.warScripts[0].values.cible.entityId,r.id);
+ assert.equal(t.targetId,c.id);assert.equal(t.aiTargetId,r.id);assert.deepEqual(t.roadJunction3d.roadIds,[r.id,c.id]);
+ assert.deepEqual(c.collider2d,{shape:'box'});assert.deepEqual(t.animatorController,{states:[{name:'Idle'}]});
+ assert.deepEqual(b.entities.map(o=>o[AUTHORED_ID_FIELD]),[1,2,3]);
+ // The first scene is untouched.
+ assert.deepEqual(a.entities.map(o=>o.id),[1,2,3]);assert.equal(a.entities[1].parentId,1);
+ assert.ok(!b.instance.active,'only the first instance is the active scene');
+});
+
+test('The same scene can be opened twice; each copy has its own key',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'a',scene(),'additive');
+ assert.equal(b.instance.key,'a#2');const live=[...a.entities,...b.entities];
+ assert.equal(new Set(live.map(o=>o.id)).size,6);
+ assert.equal(findByAuthoredId(live,'a#2',2).id,5);assert.equal(findByAuthoredId(live,'a#1',2).id,2);
+});
+
+test('Ids freed by an unloaded scene are never reused in the session',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'b',scene(),'additive');
+ let live=closeSceneInstance(set,[...a.entities,...b.entities],'b#1');
+ assert.deepEqual(live.map(o=>o.id),[1,2,3]);
+ const c=openSceneInstance(set,live,'c',scene(),'additive');
+ assert.deepEqual(c.entities.map(o=>o.id),[7,8,9],'4-6 stay retired');
+ assert.deepEqual(allocateEntityIds(set,[...live,...c.entities],2),[10,11]);
+});
+
+test('Non-colliding additive scenes keep their authored ids',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'b',[{id:10,x:0,y:0,w:1,h:1},{id:11,parentId:10,x:0,y:0,w:1,h:1}],'additive');
+ assert.deepEqual(b.entities.map(o=>o.id),[10,11]);assert.equal(b.entities[1].parentId,10);
+});
+
+test('References pointing outside their scene stay as written; invalid input is rejected',()=>{
+ const set=createSceneSet();
+ const r=openSceneInstance(set,[],'a',[{id:1,targetId:99,x:0,y:0,w:1,h:1}],'single');assert.equal(r.entities[0].targetId,99);
+ assert.throws(()=>openSceneInstance(createSceneSet(),[],'a',[{id:1},{id:1}],'single'),/dupliqué/);
+ assert.throws(()=>openSceneInstance(createSceneSet(),[],'a',[{id:0}],'single'),/invalide/);
+ assert.throws(()=>openSceneInstance(createSceneSet(),[],'a',[],'merge'),/Mode/);
+ const full=createSceneSet();let live=[];for(let i=0;i<16;i++)live=[...live,...openSceneInstance(full,live,'s'+i,[{id:1,x:0,y:0,w:1,h:1}],i?'additive':'single').entities];
+ assert.throws(()=>openSceneInstance(full,live,'x',[{id:1}],'additive'),/Limite/);
+});
+
+test('unloadPlan lists what goes and which other scenes still point into it; nothing is removed',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',scene(),'single');
+ const b=openSceneInstance(set,a.entities,'b',[{id:1,x:0,y:0,w:1,h:1}],'additive');
+ const live=[...a.entities,...b.entities];live[0].targetId=b.entities[0].id;
+ const plan=unloadPlan(live,'b#1');
+ assert.deepEqual(plan.remove,[b.entities[0].id]);assert.deepEqual(plan.dangling,[{ownerId:1,path:'.targetId',targetId:b.entities[0].id}]);
+ assert.equal(entitiesOfScene(live,'b#1').length,1);assert.equal(live.length,4);
+});
+
+test('remapEntityReferences only touches reference fields and leaves runtime fields alone',()=>{
+ const out=remapEntityReferences({id:1,name:'x',targetId:1,count:1,_runtime:{targetId:1},nested:[{ownerId:1}]},new Map([[1,9]]));
+ assert.deepEqual(out,{id:1,name:'x',targetId:9,count:1,_runtime:{targetId:1},nested:[{ownerId:9}]});
+});
+
+test('the reference keys are the ones the editor paste remaps (one source of truth)',()=>{
+ const src=readFileSync(new URL('../js/core/editor-clipboard.js',import.meta.url),'utf8');
+ const pasted=/const refs=new Set\(\[([^\]]+)\]\)/.exec(src)[1].split(',').map(x=>x.trim().replace(/'/g,'')).sort();
+ assert.deepEqual([...ENTITY_REFERENCE_KEYS].sort(),pasted);
+});

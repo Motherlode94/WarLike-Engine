@@ -10,9 +10,10 @@ import {collectionPacks} from '../js/core/asset-browser.js';
 
 const root=new URL('../',import.meta.url);
 test('Meshy realistic GLBs are distinct, registered and accessible in their collection',()=>{
- assert.equal(models.length,108);
- assert.equal(new Set(models.map(a=>a.id)).size,108);
- assert.equal(new Set(models.map(a=>a.url)).size,108);
+ assert.equal(models.length,109);
+ assert.equal(new Set(models.map(a=>a.id)).size,109);
+ assert.equal(new Set(models.map(a=>a.url)).size,109);
+ assert.equal(models.filter(a=>a.sourceVariant==='animated').length,1);
  assert.equal(models.filter(a=>a.sourceFormat==='fbx').length,75);
  assert.equal(models.filter(a=>a.sourceVariant==='rigged').length,10);
  for(const a of models){
@@ -124,5 +125,5 @@ test('MESHY.CERT.02 every record declares its orientation as metadata',()=>{
   else{assert.ok(Object.hasOwn(yaw,o.forward),a.id);assert.equal(o.yawToForwardZ,yaw[o.forward],a.id);}
   if(a.category==='Characters')assert.equal(o.forward,'+Z',a.id);
  }
- assert.deepEqual(count,{confirmed:81,provisional:18,neutral:9});
+ assert.deepEqual(count,{confirmed:82,provisional:18,neutral:9});
 });

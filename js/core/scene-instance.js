@@ -20,8 +20,13 @@ export const AUTHORED_ID_FIELD='_authoredId';
 export const MAX_SCENE_INSTANCES=16;
 export const MAX_LIVE_ENTITIES=10000;
 
-/** Fields whose value is the id of another entity. Same list as the editor paste, which already relies on it. */
-export const ENTITY_REFERENCE_KEYS=Object.freeze(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId']);
+/** Fields whose value is the id of another entity: the editor paste's list, plus the references of joints (`connectedId`),
+ *  Blueprint actions (`otherId`), Timeline triggers (`directorId`) and the navigation agent (`waterEntityId`). The paste
+ *  and the scene loader share this list, so an object means the same thing wherever it is copied. */
+export const ENTITY_REFERENCE_KEYS=Object.freeze(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId','connectedId','otherId','directorId','waterEntityId']);
+/** Blueprint actions whose `value` is the id of an entity (« ID de l'objet modèle »). */
+export const VALUE_IS_ENTITY_ACTIONS=Object.freeze(['spawnObject']);
+const valueActions=new Set(VALUE_IS_ENTITY_ACTIONS);
 /** Fields holding an ARRAY of entity ids (a Gaia road junction lists its roads). */
 export const ENTITY_REFERENCE_ARRAY_KEYS=Object.freeze(['roadIds']);
 const refKeys=new Set(ENTITY_REFERENCE_KEYS),refArrayKeys=new Set(ENTITY_REFERENCE_ARRAY_KEYS),unsafe=new Set(['__proto__','constructor','prototype']);
@@ -45,6 +50,7 @@ export function remapEntityReferences(value,map){
   if(unsafe.has(key))continue;
   if(key.startsWith('_'))out[key]=item;
   else if(refKeys.has(key)&&typeof item==='number'&&map.has(item))out[key]=map.get(item);
+  else if(key==='value'&&typeof item==='number'&&valueActions.has(value.type)&&map.has(item))out[key]=map.get(item);
   else if(refArrayKeys.has(key)&&Array.isArray(item))out[key]=item.map(id=>typeof id==='number'&&map.has(id)?map.get(id):id);
   else out[key]=remapEntityReferences(item,map);
  }
@@ -112,7 +118,7 @@ export function danglingReferences(live,removedIds,clear=false){
   if(!value||typeof value!=='object')return;
   for(const [k,item] of Object.entries(value)){
    if(unsafe.has(k)||k.startsWith('_'))continue;
-   if(refKeys.has(k)&&typeof item==='number'&&removedIds.has(item)){found.push({ownerId:owner.id,path:path+'.'+k,targetId:item});if(clear)delete value[k]}
+   if((refKeys.has(k)||k==='value'&&valueActions.has(value.type))&&typeof item==='number'&&removedIds.has(item)){found.push({ownerId:owner.id,path:path+'.'+k,targetId:item});if(clear)delete value[k]}
    else if(refArrayKeys.has(k)&&Array.isArray(item)){const gone=item.filter(id=>removedIds.has(id));for(const id of gone)found.push({ownerId:owner.id,path:path+'.'+k,targetId:id});if(clear&&gone.length)value[k]=item.filter(id=>!removedIds.has(id))}
    else visit(item,owner,path+'.'+k);
   }

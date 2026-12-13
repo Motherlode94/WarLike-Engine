@@ -70,6 +70,8 @@ export function sourceSpatialMix(o,{mode=workspace.mode,listener=listenerPoint()
  }
  return audioSourceSpatialMix(o,[(o.x+o.w/2-listener[0])/64,(o.y+o.h/2-listener[1])/64,0]);
 }
+/** Sizes of the per-object audio tables (diagnostics and tests): a removed object must leave none of them behind. */
+export const audioSourceStats=()=>({active:active.size,last:last.size,doppler:dopplerState.size,chains:chains.size});
 export function stopSources(){dopplerState.clear();for(const [id,a] of active){try{a.source.stop()}catch{}try{a.source.disconnect();a.gain.disconnect();a.panner?.disconnect()}catch{}}active.clear();last.clear();for(const chain of chains.values())chain.disconnect();chains.clear();if(zone)zone.wet.gain.value=0}
 export function updateAudioSources(now=performance.now()/1000){
  if(!state.playing||!audio.enabled||!audio.context||audio.context.state!=='running'){if(active.size)stopSources();return}

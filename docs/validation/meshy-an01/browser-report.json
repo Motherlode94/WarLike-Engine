@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "checks": [
+    "Scene file imported through the editor import: 7 animated soldiers, clips preserved",
+    "Editor: model ready, 15998 triangles, textures complete, no renderer warning",
+    "Play: animation moving between two captures (1.27 % of pixels changed)",
+    "Play then Stop restores the authored scene",
+    "Web export: GLB byte-identical, animation moving in the exported game (0.96 % of pixels changed)"
+  ],
+  "errors": []
+}

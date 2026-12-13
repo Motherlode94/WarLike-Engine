@@ -1,0 +1,109 @@
+n,id,categorie,origine,variante,haut,avant,confiance,lacet_a_appliquer_deg,axe_par_symetrie,X_m,Y_m,Z_m,longueur_m,largeur_m,hauteur_m,reference,ref_L,ref_l,ref_H,ratio_L,ratio_l,ratio_H,plus_grand_axe_fichier,origine_sur_hauteur,squelettes,animations,triangles
+1,warlike-meshy-characters-generic-insurgent-masked-insurgent-masked,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.741,1.8,0.423,0.423,1.741,1.8,,,,,,,,1.8,0.5,0,0,500000
+2,warlike-meshy-characters-generic-insurgent-masked-insurgent-masked-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.814,1.8,0.43,0.43,1.814,1.8,,,,,,,,1.818,0.5,1,1,482005
+3,warlike-meshy-characters-generic-operator-black-operator-black,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.627,1.8,0.398,0.398,1.627,1.8,,,,,,,,1.8,0.5,0,0,500000
+4,warlike-meshy-characters-generic-operator-black-operator-black-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.796,1.8,0.408,0.408,1.796,1.8,,,,,,,,1.807,0.5,1,1,476473
+5,warlike-meshy-characters-generic-pilot-flight-suit-pilot-flight-suit,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.611,1.8,0.387,0.387,1.611,1.8,,,,,,,,1.8,0.5,0,0,499965
+6,warlike-meshy-characters-generic-pilot-flight-suit-pilot-flight-suit-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.767,1.8,0.388,0.388,1.767,1.8,,,,,,,,1.805,0.5,1,1,471920
+7,warlike-meshy-characters-generic-sniper-ghillie-sniper-ghillie,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.687,1.8,0.49,0.49,1.687,1.8,,,,,,,,1.8,0.5,0,0,500000
+8,warlike-meshy-characters-generic-sniper-ghillie-sniper-ghillie-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.738,1.8,0.489,0.489,1.738,1.8,,,,,,,,1.819,0.5,1,1,484015
+9,warlike-meshy-characters-generic-soldier-light-uniform-soldier-light-uniform,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.688,1.8,0.316,0.316,1.688,1.8,,,,,,,,1.8,0.5,0,0,499996
+10,warlike-meshy-characters-generic-soldier-light-uniform-soldier-light-uniform-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.722,1.8,0.363,0.363,1.722,1.8,,,,,,,,1.813,0.5,1,1,471246
+11,warlike-meshy-characters-generic-soldier-multicam-backpack-soldier-multicam-backpack,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.715,1.8,0.734,0.734,1.715,1.8,,,,,,,,1.8,0.5,0,0,500000
+12,warlike-meshy-characters-generic-soldier-multicam-backpack-soldier-multicam-backpack-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.887,1.8,0.727,0.727,1.887,1.8,,,,,,,,1.893,0.5,1,1,483717
+13,warlike-meshy-characters-generic-soldier-multicam-kneepads-soldier-multicam-kneepads,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.526,1.8,0.512,0.512,1.526,1.8,,,,,,,,1.8,0.5,0,0,500000
+14,warlike-meshy-characters-generic-soldier-multicam-kneepads-soldier-multicam-kneepads-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.789,1.8,0.509,0.509,1.789,1.8,,,,,,,,1.81,0.5,1,1,481360
+15,warlike-meshy-characters-generic-soldier-olive-backpack-soldier-olive-backpack,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.744,1.8,0.625,0.625,1.744,1.8,,,,,,,,1.8,0.5,0,0,499842
+16,warlike-meshy-characters-generic-soldier-olive-backpack-soldier-olive-backpack-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.859,1.8,0.654,0.654,1.859,1.8,,,,,,,,1.87,0.5,1,1,484867
+17,warlike-meshy-characters-generic-soldier-olive-heavy-vest-soldier-olive-heavy-vest,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.675,1.8,0.512,0.512,1.675,1.8,,,,,,,,1.8,0.5,0,0,500000
+18,warlike-meshy-characters-generic-soldier-olive-heavy-vest-soldier-olive-heavy-vest-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.788,1.8,0.508,0.508,1.788,1.8,,,,,,,,1.814,0.5,1,1,483016
+19,warlike-meshy-characters-generic-special-ops-nvg-special-ops-nvg,Characters,natif GLB,base,+Y,+Z,sûr,0,Z,1.558,1.8,0.417,0.417,1.558,1.8,,,,,,,,1.8,0.5,0,0,500004
+20,warlike-meshy-characters-generic-special-ops-nvg-special-ops-nvg-rigged,Characters,natif GLB,rigged,+Y,+Z,sûr,0,Z,1.682,1.8,0.411,0.411,1.682,1.8,,,,,,,,1.805,0.5,1,1,474904
+21,warlike-meshy-structures-bases-command-tower-command-tower,Buildings,natif GLB,base,+Y,+Z,probable,0,X,11.993,10.747,12.0,12.0,11.993,10.747,,,,,,,,1.8,0.5,0,0,499460
+22,warlike-meshy-structures-bases-communications-hq-communications-hq,Buildings,natif GLB,base,+Y,+Z,probable,0,Z,12.0,9.233,11.747,11.747,12.0,9.233,,,,,,,,1.8,0.5,0,0,499796
+23,warlike-meshy-structures-bases-field-camp-tents-field-camp-tents,Buildings,natif GLB,base,+Y,sans avant,,,?,12.0,4.153,10.14,,,4.153,,,,,,,,1.8,0.5,0,0,499452
+24,warlike-meshy-structures-bases-fuel-depot-outpost-fuel-depot-outpost,Buildings,natif GLB,base,+Y,sans avant,,,?,14.0,7.373,12.787,,,7.373,,,,,,,,1.8,0.5,0,0,499630
+25,warlike-meshy-structures-bases-helipad-outpost-helipad-outpost,Buildings,natif GLB,base,+Y,sans avant,,,?,20.0,9.689,20.0,,,9.689,,,,,,,,1.8,0.5,0,0,499864
+26,warlike-meshy-structures-bases-radar-station-radar-station,Buildings,natif GLB,base,+Y,sans avant,,,X,12.0,11.773,11.573,,,11.773,,,,,,,,1.8,0.5,0,0,497542
+27,warlike-meshy-structures-bases-vehicle-hangar-vehicle-hangar,Buildings,natif GLB,base,+Y,+Z,sûr,0,Z,17.67,10.81,18.0,18.0,17.67,10.81,,,,,,,,1.8,0.5,0,0,499778
+28,warlike-meshy-structures-bases-walled-compound-walled-compound,Buildings,natif GLB,base,+Y,sans avant,,,?,23.987,7.68,24.0,,,7.68,,,,,,,,1.8,0.5,0,0,498278
+29,warlike-meshy-structures-defenses-autocannon-emplacement-autocannon-emplacement,Buildings,natif GLB,base,+Y,-X,sûr,90,X,4.0,2.453,3.989,4.0,3.989,2.453,,,,,,,,1.8,0.5,0,0,499994
+30,warlike-meshy-structures-defenses-turret-emplacement-turret-emplacement,Buildings,natif GLB,base,+Y,+Z,sûr,0,Z,3.884,2.956,4.0,4.0,3.884,2.956,,,,,,,,1.8,0.5,0,0,499096
+31,warlike-meshy-vehicles-drones-fixed-wing-recon-uav-fixed-wing-recon-uav,Vehicles,natif GLB,base,+Y,+Z,sûr,0,Z,3.0,0.785,2.608,2.608,3.0,0.785,drone de reconnaissance à voilure fixe,1.6,3.1,0.6,1.63,0.97,1.31,1.8,0.5,0,0,499738
+32,warlike-meshy-vehicles-drones-fpv-quadcopter-fpv-quadcopter,Vehicles,natif GLB,base,+Y,+Z,probable,0,Z,0.45,0.177,0.425,0.425,0.45,0.177,"quadricoptère FPV 5 pouces, hélices comprises",0.35,0.35,0.12,1.21,1.29,1.47,1.8,0.5,0,0,499636
+33,warlike-meshy-weapons-launchers-atgm-tripod-launcher-atgm-tripod-launcher,Weapons,natif GLB,base,+Y,+X,probable,-90,X,1.3,0.948,0.885,1.3,0.885,0.948,lanceur antichar sur trépied,1.3,0.7,1.0,1.0,1.26,0.95,1.8,0.5,0,0,500000
+34,warlike-meshy-characters-factions-hostile-commando-hostile-commando,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.309,1.8,0.432,0.432,1.309,1.8,,,,,,,,1.0,0.5,0,0,8119
+35,warlike-meshy-characters-factions-pmc-mercenary-pmc-mercenary,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.24,1.8,0.416,0.416,1.24,1.8,,,,,,,,1.0,0.5,0,0,3919
+36,warlike-meshy-characters-factions-rebel-insurgent-rebel-insurgent,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.8,1.8,0.482,0.482,1.8,1.8,,,,,,,,1.0,0.5,0,0,9154
+37,warlike-meshy-characters-factions-vehicle-crew-vehicle-crew,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,0.723,1.8,0.386,0.386,0.723,1.8,,,,,,,,0.951,0.5,0,0,15541
+38,warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,?,1.796,1.8,0.517,0.517,1.796,1.8,,,,,,,,1.0,0.5,0,0,8518
+39,warlike-meshy-characters-nations-drc-soldier-drc-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.848,1.8,0.529,0.529,1.848,1.8,,,,,,,,1.0,0.5,0,0,8181
+40,warlike-meshy-characters-nations-france-soldier-france-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.879,1.8,0.52,0.52,1.879,1.8,,,,,,,,1.0,0.5,0,0,8503
+41,warlike-meshy-characters-nations-germany-soldier-germany-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.881,1.8,0.566,0.566,1.881,1.8,,,,,,,,1.0,0.5,0,0,8804
+42,warlike-meshy-characters-nations-iran-soldier-iran-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.885,1.8,0.511,0.511,1.885,1.8,,,,,,,,1.0,0.5,0,0,8853
+43,warlike-meshy-characters-nations-iraq-soldier-iraq-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.869,1.8,0.443,0.443,1.869,1.8,,,,,,,,1.0,0.5,0,0,9128
+44,warlike-meshy-characters-nations-israel-soldier-israel-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.891,1.8,0.528,0.528,1.891,1.8,,,,,,,,1.0,0.5,0,0,8759
+45,warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.879,1.8,0.496,0.496,1.879,1.8,,,,,,,,1.0,0.5,0,0,8428
+46,warlike-meshy-characters-nations-russia-rifleman-russia-rifleman,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.852,1.8,0.493,0.493,1.852,1.8,,,,,,,,1.0,0.5,0,0,4351
+47,warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.854,1.8,0.521,0.521,1.854,1.8,,,,,,,,1.0,0.5,0,0,9160
+48,warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.85,1.8,0.573,0.573,1.85,1.8,,,,,,,,1.0,0.5,0,0,8698
+49,warlike-meshy-characters-nations-usa-soldier-usa-soldier,Characters,converti FBX,base,+Y,+Z,sûr,0,Z,1.887,1.8,0.581,0.581,1.887,1.8,,,,,,,,1.0,0.5,0,0,8837
+50,warlike-meshy-structures-bases-fuel-refinery-fuel-refinery,Buildings,converti FBX,base,+Y,sans avant,,,Z,30.0,24.24,29.4,,,24.24,,,,,,,,1.0,0.5,0,0,10292
+51,warlike-meshy-structures-bases-military-barracks-military-barracks,Buildings,converti FBX,base,+Y,+Z,probable,0,?,20.0,9.14,20.0,20.0,20.0,9.14,,,,,,,,1.0,0.5,0,0,1182
+52,warlike-meshy-structures-bases-military-prison-facility-military-prison-facility,Buildings,converti FBX,base,+Y,+Z,probable,0,Z,40.0,29.16,39.68,39.68,40.0,29.16,,,,,,,,1.0,0.5,0,0,12328
+53,warlike-meshy-structures-bases-tactical-depot-hangar-tactical-depot-hangar,Buildings,converti FBX,base,+Y,+Z,sûr,0,?,24.0,14.424,20.568,20.568,24.0,14.424,,,,,,,,1.0,0.5,0,0,936
+54,warlike-meshy-structures-bases-tactical-hq-bunker-tactical-hq-bunker,Buildings,converti FBX,base,+Y,+Z,sûr,0,Z,16.0,14.446,14.35,14.35,16.0,14.446,,,,,,,,0.999,0.5,0,0,1390
+55,warlike-meshy-structures-defenses-ciws-turret-ciws-turret,Buildings,converti FBX,base,+Y,+X,sûr,-90,X,3.084,4.0,2.808,3.084,2.808,4.0,tourelle CIWS type Phalanx,2.5,2.5,4.7,1.23,1.12,0.85,1.0,0.5,0,0,5546
+56,warlike-meshy-structures-defenses-concrete-barricade-concrete-barricade,Buildings,converti FBX,base,+Y,sans avant,,,?,3.0,1.167,0.978,,,1.167,,,,,,,,1.0,0.503,0,0,2112
+57,warlike-meshy-structures-defenses-roadside-checkpoint-roadside-checkpoint,Buildings,converti FBX,base,+Y,sans avant,,,?,5.88,10.0,6.43,,,10.0,,,,,,,,1.0,0.5,0,0,6929
+58,warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station,Buildings,converti FBX,base,+Y,sans avant,,,?,10.0,8.65,8.75,,,8.65,,,,,,,,1.0,0.5,0,0,7836
+59,warlike-meshy-structures-logistics-supply-depot-supply-depot,Buildings,converti FBX,base,+Y,+Z,probable,0,X,14.0,12.856,12.375,12.375,14.0,12.856,,,,,,,,0.991,0.5,0,0,9089
+60,warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,17.023,3.944,17.5,17.023,17.5,3.944,A-10,16.3,17.5,4.5,1.04,1.0,0.88,0.954,0.508,0,0,14019
+61,warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,22.0,4.493,14.381,22.0,14.381,4.493,chasseur lourd type Su-27,21.9,14.7,5.9,1.0,0.98,0.76,0.95,0.524,0,0,15233
+62,warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,34.0,7.48,24.48,34.0,24.48,7.48,"bombardier type Tu-22M, ailes repliées",42.5,23.3,11.0,0.8,1.05,0.68,0.95,0.507,0,0,14965
+63,warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,15.0,3.584,10.689,15.0,10.689,3.584,chasseur type F-35,15.7,10.7,4.4,0.96,1.0,0.81,0.95,0.492,0,0,15199
+64,warlike-meshy-vehicles-aircraft-strategic-heavy-cargo-plane-strategic-heavy-cargo-plane,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,73.875,28.575,75.0,75.0,73.875,28.575,cargo stratégique type C-5,75.3,67.9,19.8,1.0,1.09,1.44,1.0,0.5,0,0,4298
+65,warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,14.7,4.46,20.0,20.0,14.7,4.46,Su-57,20.1,14.1,4.6,1.0,1.04,0.97,1.0,0.5,0,0,4145
+66,warlike-meshy-vehicles-aircraft-tactical-transport-aircraft-tactical-transport-aircraft,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,40.0,14.28,37.44,37.44,40.0,14.28,transport quadriréacteur type C-17,53.0,51.7,16.8,0.71,0.77,0.85,1.0,0.5,0,0,4510
+67,warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher,Vehicles,converti FBX,base,+Y,-X,probable,90,X,7.0,4.087,3.096,7.0,3.096,4.087,"lance-roquettes chenillé type M270, panier levé",6.9,3.0,4.0,1.01,1.03,1.02,0.954,0.504,0,0,14151
+68,warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier,Vehicles,converti FBX,base,+Y,-X,probable,90,?,6.5,3.989,3.277,6.5,3.277,3.989,porte-mortier chenillé,5.5,2.7,3.2,1.18,1.21,1.25,0.95,0.488,0,0,13760
+69,warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher,Vehicles,converti FBX,base,+Y,-X,probable,90,X,9.0,5.802,4.632,9.0,4.632,5.802,lanceur sol-air chenillé type Tor,7.5,3.3,5.1,1.2,1.4,1.14,0.954,0.498,0,0,13862
+70,warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,11.0,4.62,4.249,11.0,4.249,4.62,obusier automoteur type PzH 2000,11.7,3.6,3.1,0.94,1.18,1.49,0.95,0.493,0,0,14234
+71,warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,9.188,2.424,11.0,9.188,11.0,2.424,drone armé type TB2,6.5,12.0,2.2,1.41,0.92,1.1,0.953,0.498,0,0,11599
+72,warlike-meshy-vehicles-drones-ground-recon-ugv-ground-recon-ugv,Vehicles,converti FBX,base,+Y,+X,probable,-90,X,1.2,1.09,1.013,1.2,1.013,1.09,,,,,,,,1.0,0.5,0,0,4435
+73,warlike-meshy-vehicles-drones-quadrotor-recon-drone-quadrotor-recon-drone,Vehicles,converti FBX,base,+Y,+Z,probable,0,Z,0.6,0.31,0.6,0.6,0.6,0.31,quadricoptère de reconnaissance,0.5,0.5,0.25,1.2,1.2,1.24,1.0,0.503,0,0,4050
+74,warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,7.5,3.217,3.435,7.5,3.435,3.217,transport 8x8 type Boxer avec tourelleau,7.9,3.0,3.2,0.95,1.15,1.01,1.0,0.501,0,0,5099
+75,warlike-meshy-vehicles-ground-armored-field-ambulance-armored-field-ambulance,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,6.0,3.708,3.09,6.0,3.09,3.708,ambulance blindée 4x4,6.0,2.5,2.8,1.0,1.24,1.32,1.0,0.501,0,0,4661
+76,warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer,Vehicles,converti FBX,base,+Y,+X,sûr,-90,X,8.5,3.103,3.23,8.5,3.23,3.103,Centauro,8.55,3.05,2.73,0.99,1.06,1.14,1.0,0.5,0,0,14976
+77,warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,9.0,3.753,2.997,9.0,2.997,3.753,camion-citerne militaire,9.0,2.5,3.2,1.0,1.2,1.17,1.0,0.5,0,0,15966
+78,warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,2.155,2.952,4.5,4.5,2.155,2.952,"4x4 léger de reconnaissance, arme comprise",4.6,2.2,2.6,0.98,0.98,1.14,1.0,0.494,0,0,32491
+79,warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,5.0,2.913,2.286,5.0,2.286,2.913,"4x4 tactique type HMMWV, tourelle comprise",4.8,2.2,2.6,1.04,1.04,1.12,0.956,0.496,0,0,14430
+80,warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,3.445,3.465,6.5,6.5,3.445,3.465,M2 Bradley,6.55,3.6,2.98,0.99,0.96,1.16,1.0,0.5,0,0,14962
+81,warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,9.5,3.629,3.339,9.5,3.339,3.629,"char de combat, canon vers l’avant",9.7,3.6,3.0,0.98,0.93,1.21,0.953,0.494,0,0,14307
+82,warlike-meshy-vehicles-ground-modern-ifv-modern-ifv,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,7.0,3.408,3.29,7.0,3.29,3.408,véhicule de combat d’infanterie chenillé,7.0,3.2,3.0,1.0,1.03,1.14,0.949,0.495,0,0,14123
+83,warlike-meshy-vehicles-ground-recovery-repair-vehicle-recovery-repair-vehicle,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,2.321,3.9,8.5,8.5,2.321,3.9,camion de dépannage 8x8 avec grue,9.5,2.5,3.6,0.89,0.93,1.08,0.996,0.5,0,0,15817
+84,warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,8.0,3.136,2.809,8.0,2.809,3.136,camion cargo 6x6,7.8,2.5,3.2,1.03,1.12,0.98,0.954,0.501,0,0,14952
+85,warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,17.0,4.622,12.325,17.0,12.325,4.622,"hélicoptère d’attaque type AH-64, rotor compris",17.7,14.6,3.9,0.96,0.84,1.19,0.949,0.511,0,0,16178
+86,warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter,Vehicles,converti FBX,base,+Y,-X,sûr,90,X,20.0,6.974,13.822,20.0,13.822,6.974,"hélicoptère de transport type UH-60, rotor compris",19.8,16.4,5.1,1.01,0.84,1.37,0.955,0.501,0,0,14690
+87,warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha,Vehicles,converti FBX,base,+Y,+Z,sûr,0,?,8.0,6.928,4.819,4.819,8.0,6.928,,,,,,,,0.948,0.501,0,0,15049
+88,warlike-meshy-vehicles-naval-aircraft-carrier-aircraft-carrier,Vehicles,converti FBX,base,+Y,+Z,probable,0,Z,100.65,96.03,330.0,330.0,100.65,96.03,"porte-avions type Nimitz, quille au mât",333,76.8,74,0.99,1.31,1.3,1.0,0.5,0,0,3659
+89,warlike-meshy-vehicles-naval-guided-missile-destroyer-guided-missile-destroyer,Vehicles,converti FBX,base,+Y,+Z,sûr,0,Z,25.575,41.075,155.0,155.0,25.575,41.075,"destroyer type Arleigh Burke, quille au mât",155,20,42,1.0,1.28,0.98,1.0,0.501,0,0,3187
+90,warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher,Weapons,converti FBX,base,+Y,-Z,probable,180,Z,0.144,0.382,1.0,1.0,0.144,0.382,AT4,1.02,0.1,0.25,0.98,1.44,1.53,1.0,0.5,0,0,13043
+91,warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher,Weapons,converti FBX,base,+Y,+Z,probable,0,X,0.757,1.004,1.3,1.3,0.757,1.004,lanceur antichar sur trépied,1.3,0.7,1.0,1.0,1.08,1.0,1.0,0.5,0,0,5462
+92,warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher,Weapons,converti FBX,base,+Y,-X,probable,90,Z,1.2,0.72,0.515,1.2,0.515,0.72,Javelin,1.2,0.4,0.45,1.0,1.29,1.6,1.0,0.5,0,0,2324
+93,warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher,Weapons,converti FBX,base,+Y,-X,probable,90,Z,1.5,0.579,0.252,1.5,0.252,0.579,MANPADS type Stinger,1.52,0.2,0.4,0.99,1.26,1.45,1.0,0.5,0,0,5288
+94,warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher,Weapons,converti FBX,base,+Y,-X,sûr,90,X,0.8,0.302,0.165,0.8,0.165,0.302,lance-grenades rotatif type M32,0.81,0.15,0.3,0.99,1.1,1.01,1.0,0.5,0,0,4648
+95,warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun,Weapons,converti FBX,base,+Y,+Z,sûr,0,Z,0.352,0.552,1.1,1.1,0.352,0.552,mitrailleuse légère à tambour,1.05,0.25,0.3,1.05,1.41,1.84,1.0,0.5,0,0,13674
+96,warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg,Weapons,converti FBX,base,+Y,-Z,sûr,180,Z,0.857,0.767,1.7,1.7,0.857,0.767,mitrailleuse .50 sur trépied type M2,1.65,0.9,0.8,1.03,0.95,0.96,1.0,0.5,0,0,9161
+97,warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun,Weapons,converti FBX,base,+Y,-X,sûr,90,X,1.25,0.475,0.455,1.25,0.455,0.475,mitrailleuse d’appui type M240,1.26,0.2,0.3,0.99,2.27,1.58,1.0,0.5,0,0,5270
+98,warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm,Weapons,converti FBX,base,+Y,+Z,probable,0,Z,0.876,1.299,1.3,1.3,0.876,1.299,mortier de 81 mm,1.1,0.9,1.28,1.18,0.97,1.01,1.0,0.5,0,0,5146
+99,warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol,Weapons,converti FBX,base,+Y,-X,sûr,90,X,0.39,0.311,0.063,0.39,0.063,0.311,pistolet de service,0.2,0.035,0.14,1.95,1.8,2.22,1.0,0.5,0,0,13520
+100,warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle,Weapons,converti FBX,base,+Y,+X,sûr,-90,X,0.94,0.349,0.096,0.94,0.096,0.349,AK-12,0.94,0.07,0.3,1.0,1.37,1.16,1.0,0.5,0,0,9102
+101,warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762,Weapons,converti FBX,base,+Y,-X,sûr,90,X,1.05,0.36,0.125,1.05,0.125,0.36,"fusil 7,62 type SCAR-H avec silencieux",1.1,0.07,0.3,0.95,1.79,1.2,1.0,0.5,0,0,4638
+102,warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle,Weapons,converti FBX,base,+Y,-X,sûr,90,?,0.76,0.366,0.078,0.76,0.078,0.366,fusil bullpup,0.76,0.07,0.3,1.0,1.11,1.22,1.0,0.501,0,0,13321
+103,warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine,Weapons,converti FBX,base,+Y,-X,sûr,90,Z,0.75,0.249,0.065,0.75,0.065,0.249,carabine compacte avec silencieux,0.78,0.07,0.25,0.96,0.93,1.0,1.0,0.5,0,0,4570
+104,warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle,Weapons,converti FBX,base,+Y,+Z,sûr,0,Z,0.086,0.374,0.9,0.9,0.086,0.374,fusil d’assaut type M4,0.84,0.07,0.3,1.07,1.23,1.25,1.0,0.5,0,0,13217
+105,warlike-meshy-weapons-shotguns-combat-tactical-shotgun-combat-tactical-shotgun,Weapons,converti FBX,base,+Y,+Z,sûr,0,Z,0.068,0.232,1.0,1.0,0.068,0.232,fusil à pompe tactique,1.0,0.06,0.2,1.0,1.13,1.16,1.0,0.5,0,0,1970
+106,warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw,Weapons,converti FBX,base,+Y,+Z,sûr,0,?,0.075,0.348,0.55,0.55,0.075,0.348,"pistolet-mitrailleur compact, crosse dépliée",0.55,0.06,0.3,1.0,1.25,1.16,1.0,0.5,0,0,13628
+107,warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal,Weapons,converti FBX,base,+Y,-X,sûr,90,X,1.45,0.402,0.248,1.45,0.248,0.402,fusil antimatériel .50 type M82,1.45,0.25,0.3,1.0,0.99,1.34,1.0,0.5,0,0,12628
+108,warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle,Weapons,converti FBX,base,+Y,-X,sûr,90,X,1.2,0.331,0.246,1.2,0.246,0.331,fusil de précision,1.2,0.08,0.25,1.0,3.07,1.32,1.0,0.5,0,0,8522

@@ -339,3 +339,17 @@ Pour retrouver un fichier d’origine (export Meshy ou GLB nommé par UUID). Le 
 | `vehicles/Meshy_AI_Modern_Fighter_Jet_20261116_texture_644b1e91` | `vehicles/aircraft/modern-fighter-jet` |
 | `vehicles/Meshy_AI_Modern_IFV_Vehicle_20261116_texture_fdcaef31` | `vehicles/ground/modern-ifv` |
 | `vehicles/Meshy_AI_Transport_Helicopter_20261116_texture_f843b2ae` | `vehicles/helicopters/transport-helicopter` |
+
+## Miniatures
+
+Chaque modèle a une miniature de 192 × 192 pixels, rendue à partir de son GLB et de ses textures par le renderer du moteur, modèle entier cadré automatiquement (personnages en pose de repos). Elles sont regroupées dans `previews/atlas-0.webp` et `previews/atlas-1.webp` (WebP sans perte, index `previews/atlas.json`) et référencées par `thumbnailUrl` dans `js/assets/warlike-realistic-assets.js`. Le système d'atlas commun (`js/assets/thumbnail-atlas.js`) les découpe à l'affichage : la bibliothèque n'a plus à charger un modèle pour montrer sa vignette.
+
+Après l'ajout ou le remplacement d'un modèle :
+
+```
+node scripts/assets/render-free-model-thumbnails.cjs --collection=warlike-realistic-assets   # ajoute --force pour tout refaire
+python3 scripts/assets/build-thumbnail-atlases.py --pack warlike/realistic-assets
+npm run build:runtime
+```
+
+Le rendu demande Playwright et Chromium (`WARLIKE_CHROMIUM_EXECUTABLE` pour un binaire précis) ; compter environ 30 s par modèle en rendu logiciel.

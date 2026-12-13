@@ -190,6 +190,8 @@ Exercice gratuit : adapter les composants et tester en Play.
 Start(){Scene.Load("next");}
 ```
 
+Chargement additif (voir `docs/scene-additive.md`) : `Scene.Load("hud", "additive")` ajoute la scène aux scènes chargées, `Scene.Unload("hud")` retire la dernière copie chargée. Sans second argument, `Scene.Load` remplace la scène comme avant. Dans Unity, l'export donne `SceneManager.LoadScene(nom, LoadSceneMode.Additive)` et `SceneManager.UnloadSceneAsync(nom)`.
+
 ## WS.22 — Save System
 
 Un jeu garde deux sortes de données, comme dans Unity.

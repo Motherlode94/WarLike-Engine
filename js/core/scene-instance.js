@@ -156,3 +156,45 @@ export function entitiesOfSceneWithSpawned(live,set,key){
  const active=set.instances.find(i=>i.active)?.key;
  return live.filter(o=>o?.[SCENE_KEY_FIELD]===key||!o?.[SCENE_KEY_FIELD]&&key===active);
 }
+
+// ---- Save data (SCENE.ADD.05) --------------------------------------------------------------------------------------
+// A save written while one scene is loaded is exactly what it always was: no `sceneSet` field. With several scenes it
+// carries one, version 1. An older build that does not know the field restores the objects as one scene.
+
+/** @typedef {{version:1,instances:SceneInstance[],nextId:number,opened:Record<string,number>,loadCounter:number,owners:[number,string,number][]}} SceneSetData */
+
+/** @param {SceneSet} set @param {any[]} entities @returns {SceneSetData} */
+export function serializeSceneSet(set,entities){
+ /** @type {[number,string,number][]} */const owners=[];
+ for(const o of entities)if(typeof o?.[SCENE_KEY_FIELD]==='string')owners.push([o.id,o[SCENE_KEY_FIELD],Number.isSafeInteger(o[AUTHORED_ID_FIELD])?o[AUTHORED_ID_FIELD]:o.id]);
+ return {version:1,instances:set.instances.map(i=>({key:i.key,sceneId:i.sceneId,mode:i.mode,loadOrder:i.loadOrder,active:i.active})),nextId:set.nextId,opened:{...set.opened},loadCounter:set.loadCounter,owners};
+}
+
+/** Throws a French error if the data cannot be restored. @param {any} data @param {Set<number>} entityIds */
+export function validateSceneSetData(data,entityIds){
+ const bad=(/** @type {string} */m)=>{throw Error('Scènes sauvegardées invalides : '+m)};
+ if(!data||typeof data!=='object'||data.version!==1)bad('version');
+ if(!Array.isArray(data.instances)||data.instances.length<1||data.instances.length>MAX_SCENE_INSTANCES)bad('liste des scènes');
+ const keys=new Set();let active=0,orders=new Set();
+ for(const i of data.instances){
+  if(!i||typeof i.key!=='string'||!i.key||i.key.length>100||keys.has(i.key)||typeof i.sceneId!=='string'||!i.sceneId||i.sceneId.length>80||unsafe.has(i.sceneId)||!['single','additive'].includes(i.mode)||!Number.isSafeInteger(i.loadOrder)||i.loadOrder<0||orders.has(i.loadOrder)||typeof i.active!=='boolean')bad('scène');
+  keys.add(i.key);orders.add(i.loadOrder);if(i.active)active++;
+ }
+ if(active!==1)bad('une seule scène active attendue');
+ if(!Number.isSafeInteger(data.nextId)||data.nextId<1||!Number.isSafeInteger(data.loadCounter)||data.loadCounter<0)bad('compteurs');
+ if(!data.opened||typeof data.opened!=='object'||Array.isArray(data.opened)||Object.keys(data.opened).length>64||Object.entries(data.opened).some(([k,v])=>unsafe.has(k)||!Number.isSafeInteger(v)||v<1))bad('compteur de copies');
+ if(!Array.isArray(data.owners)||data.owners.length>MAX_LIVE_ENTITIES)bad('appartenances');
+ const seen=new Set();
+ for(const entry of data.owners){if(!Array.isArray(entry)||entry.length!==3||!entityIds.has(entry[0])||seen.has(entry[0])||!keys.has(entry[1])||!Number.isSafeInteger(entry[2]))bad('appartenance');seen.add(entry[0])}
+ return true;
+}
+
+/** Rebuilds the set from validated data and tags the entities. An entity with no owner belongs to the active scene.
+ *  @param {SceneSet} set @param {SceneSetData} data @param {any[]} entities */
+export function restoreSceneSet(set,data,entities){
+ set.instances=data.instances.map(i=>({key:i.key,sceneId:i.sceneId,mode:i.mode,loadOrder:i.loadOrder,active:i.active}));
+ set.opened={...data.opened};set.loadCounter=data.loadCounter;
+ let top=data.nextId;for(const o of entities)if(Number.isSafeInteger(o?.id)&&o.id>=top)top=o.id+1;set.nextId=top;
+ const owner=new Map(data.owners.map(([id,key,authored])=>[id,{key,authored}])),active=set.instances.find(i=>i.active);
+ for(const o of entities){const hit=owner.get(o.id);o[SCENE_KEY_FIELD]=hit?hit.key:active?.key;o[AUTHORED_ID_FIELD]=hit?hit.authored:o.id}
+}

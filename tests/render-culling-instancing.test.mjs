@@ -99,3 +99,12 @@ test('shadow pass: objects outside the sun shadow volume are skipped, also when 
  assert.equal(sphereInShadowFrame3d(frame,at(0,0,-120,90)),true,'unless it is big enough to reach the volume');
  assert.equal(sphereInShadowFrame3d(null,at(0,0,0,1)),false);
 });
+
+test('an object smaller than a pixel is culled, a nearby one of the same size is not',()=>{
+ const camera={eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fieldOfView:60,nearClip:.1,farClip:1000};
+ const small={center:[0,0,-600],radius:.5};
+ assert.equal(sphereInFrustum3d(camera,1.6,small),true);
+ assert.equal(sphereInFrustum3d(camera,1.6,small,720),false);
+ assert.equal(sphereInFrustum3d(camera,1.6,{center:[0,0,-20],radius:.5},720),true);
+ assert.equal(sphereInFrustum3d(camera,1.6,{center:[0,0,-400],radius:5},720),true);
+});

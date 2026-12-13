@@ -9,10 +9,11 @@ const hex=(v,f)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v).toLowerCase():f
 export const TEXT_PRO_VERSION=1;
 export const textProDirections=Object.freeze(['auto','ltr','rtl']);
 export const textProCases=Object.freeze(['none','upper','lower','small']);
-/** Look of the text: read by the SDF renderer (TMP.03). Widths and offsets are in em; softness and dilate in 0..1. */
+/** Look of the text: read by the SDF renderer (TMP.03). Underlay offsets are in em. Outline width, dilate, softness
+ * and the glow distances are shares (0..1) of the range of the distance field around the outline, as in TextMesh Pro. */
 export const defaultTextProMaterial=()=>({
  face:{color:'#ffffff',alpha:1,dilate:0,softness:0},
- outline:{enabled:false,color:'#000000',alpha:1,width:.1},
+ outline:{enabled:false,color:'#000000',alpha:1,width:.2},
  underlay:{enabled:false,color:'#000000',alpha:.6,offsetX:.04,offsetY:-.04,dilate:0,softness:.1},
  glow:{enabled:false,color:'#39d0ff',alpha:.8,offset:0,inner:.05,outer:.3,power:1}
 });

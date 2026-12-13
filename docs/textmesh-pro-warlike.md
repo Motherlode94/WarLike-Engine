@@ -52,3 +52,64 @@ Comme dans TextMesh Pro, une balise inconnue ou mal formée reste affichée tell
 - Budgets : 20 000 caractères par texte, 2 000 lignes, 64 niveaux d'imbrication de balises.
 - Le crénage s'applique entre deux caractères de même police et de même taille ; pas entre un caractère et un bloc de lettres liées.
 - La justification étire les espaces ; une ligne sans espace reste alignée au début.
+
+## TMP.02 — Font Assets dynamiques, champs de distance et atlas (livré, non branché)
+
+Fichiers nouveaux ; aucun fichier existant du moteur n'est modifié, hormis `runtime-files.json` (régénéré) et le commentaire et la valeur par défaut du contour dans `text-pro-component.js` (fichier de TMP.01).
+
+| Fichier | Rôle |
+|---|---|
+| `js/core/text-pro-sdf.js` | image d'un glyphe → champ de distance signé (`coverageToSdf`) |
+| `js/core/text-pro-atlas.js` | atlas dynamique : rangement, pages, mémoire, nettoyage |
+| `js/core/text-pro-font-file.js` | lecture d'un fichier de police : format, noms, métriques, liste des caractères |
+| `js/core/text-pro-font-asset.js` | Font Asset dynamique et registre de polices avec polices de repli |
+| `js/core/text-pro-raster.js` | rendu de référence sur processeur (face, contour, ombre, lueur, soulignés, masque) |
+
+### Font Asset
+
+- **Dynamique** : un glyphe est dessiné par le navigateur à la taille d'échantillonnage (64 px par défaut), converti en champ de distance (marge de 8 px) et rangé dans l'atlas la première fois qu'il est demandé. Rien n'est précalculé, aucun jeu de caractères n'est à choisir d'avance.
+- **Mesures et crénage** : viennent du navigateur, donc de la police elle-même (tables `kern` et GPOS). La largeur mise en page est identique à celle du navigateur.
+- **Écritures à lettres liées** : un mot entier est une seule image dans l'atlas, composée par la police (arabe : liaisons exactes).
+- **Polices de repli** : `fonts.setFallbacks([...])`. Pour chaque caractère, la première police qui le contient est retenue.
+- **Gras et italique** : la vraie face est utilisée si elle est déclarée (`bold`, `italic`, `boldItalic`) ; sinon le gras est épaissi par le champ de distance et l'italique incliné au rendu (`syntheticBold`, `syntheticItalic`).
+- **Fournisseur de polices** : `createTextProFonts(...)` s'utilise directement comme troisième argument de `layoutTextPro`.
+
+### Import TTF, OTF, WOFF, WOFF2
+
+`inspectFontFile(octets)` valide le fichier et refuse tout ce qui n'est pas une police, avec un motif.
+
+| Format | Noms et métriques | Liste des caractères |
+|---|---|---|
+| TTF, OTF | lus dans le fichier | exacte (table `cmap`) |
+| WOFF | lus après décompression | exacte |
+| WOFF2 | non lus (tables compressées en Brotli) | **mesurée** dans le navigateur, caractère par caractère |
+
+Le chargement dans le navigateur passe par `FontFace` ; il sera branché sur le gestionnaire d'assets en TMP.04/TMP.05.
+
+### Atlas
+
+- Pages carrées d'un octet par pixel (1024 px par défaut, soit 1 Mio par page), rangement par étagères, gouttière entre glyphes.
+- `stats()` : pages, octets, glyphes, taux de remplissage, évictions. `trim({olderThan})` retire les glyphes inutilisés depuis N images et recompacte ; un glyphe retiré est régénéré à la demande.
+- `revision` change à chaque modification d'une page : le renderer (TMP.03) saura quand renvoyer la texture. Un atlas partagé entre polices = une seule texture, donc un seul appel de rendu par matériau.
+
+### Matériau
+
+Lu par `shadeTextProSample` — c'est la formule que le shader de TMP.03 reprendra telle quelle.
+
+- Face : couleur, opacité, dilatation, adoucissement. Contour : couleur, épaisseur. Ombre portée (underlay) : décalage, dilatation, adoucissement. Lueur : distance extérieure et intérieure, puissance.
+- **Épaisseur du contour, dilatation, adoucissement et lueur vont de 0 à 1, en part de la portée du champ de distance** (marge ÷ taille d'échantillonnage = 0,125 em par défaut), comme dans TextMesh Pro. Un contour de 1 mesure 0,125 em, moitié dehors, moitié dedans. Les décalages d'ombre sont en em.
+
+### Vérifications
+
+- `tests/text-pro-font-asset.test.mjs` (9 tests, sous Node, toile simulée) : précision du champ de distance, atlas, lecture des fichiers (TTF, OTF, WOFF construits par le test, WOFF2, fichiers invalides), Font Asset, repli, faces synthétiques, atlas plein, matériau, rendu.
+- `scripts/test-tmp02-font-asset-browser.mjs` (Chromium réel, vraies polices) : voir [validation/tmp02](validation/tmp02/README.md).
+
+### Limites connues
+
+- Champ de distance à un canal : les angles vifs s'arrondissent légèrement en très fort grossissement (au-delà d'environ 8 fois la taille d'échantillonnage). Un champ multicanal (MSDF) demanderait les contours vectoriels, donc un lecteur de `glyf`/`CFF` : non prévu avant TMP.08.
+- Effets limités à la portée du champ : contour, lueur et adoucissement ne dépassent pas 0,125 em avec les réglages par défaut. Augmenter `spread` élargit la portée et la place prise dans l'atlas.
+- Génération : environ 4,6 ms par glyphe sur la machine de test (rendu logiciel). Un dialogue ordinaire ne se voit pas ; un grand texte en idéogrammes affiché d'un coup, si. Étalement sur plusieurs images à prévoir en TMP.03.
+- Couverture d'un WOFF2, et de toute police sans fichier fourni (police système), mesurée et non lue : fiable pour les écritures courantes, approximative pour les caractères rares (zone privée, symboles).
+- Émojis en couleur : dessinés en silhouette (le champ de distance n'a pas de couleur). Sprites en ligne prévus en TMP.06.
+- Fonctionnalités OpenType choisies à la main (variantes stylistiques, petites capitales réelles) : non exposées.
+- Le rendu de référence sert aux tests et aux preuves ; il n'est pas fait pour l'affichage en temps réel.

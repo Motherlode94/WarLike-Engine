@@ -71,7 +71,8 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
   if(N==='Audio.SetSpatial')return 'GetComponent<AudioSource>().spatialBlend = '+a[0]+' ? 1f : 0f';
   if(N==='Particles.Play'||N==='Particles.Stop')return 'GetComponent<ParticleSystem>().'+N.slice(10)+'()';
   if(N==='Particles.Emit')return 'GetComponent<ParticleSystem>().Emit'+A;
-  if(N==='Scene.Load'){usings.add('UnityEngine.SceneManagement');warn(n,'Scene.Load : Unity charge la scène par son nom ou son index de build.');return 'SceneManager.LoadScene'+A}
+  if(N==='Scene.Load'){usings.add('UnityEngine.SceneManagement');warn(n,'Scene.Load : Unity charge la scène par son nom ou son index de build.');return a.length===2?'SceneManager.LoadScene('+a[0]+', '+(a[1]==='"additive"'?'LoadSceneMode.Additive':a[1]==='"single"'?'LoadSceneMode.Single':a[1]+' == "additive" ? LoadSceneMode.Additive : LoadSceneMode.Single')+')':'SceneManager.LoadScene'+A}
+  if(N==='Scene.Unload'){usings.add('UnityEngine.SceneManagement');return 'SceneManager.UnloadSceneAsync'+A}
   if(N==='Scene.Restart'){usings.add('UnityEngine.SceneManagement');return 'SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)'}
   if(/^Save\.(Set|Get)(Int|Float|String)$/.test(N))return 'PlayerPrefs.'+N.slice(5)+A;
   if(N==='Save.SetBool')return 'PlayerPrefs.SetInt('+a[0]+', '+a[1]+' ? 1 : 0)';

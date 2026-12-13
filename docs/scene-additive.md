@@ -11,7 +11,7 @@ Outil générique (WL-ENGINE-001) : aucune logique propre à un jeu. `LoadScene`
 | SCENE.ADD.02 | Fusion des entités dans Play (`queueScene(id,{mode:'additive'})`), sans API script | fait |
 | SCENE.ADD.03 | API `Scene` / `SceneManager` WarScript et C# compatible, option de mode du nœud « Changer de scène » | fait |
 | SCENE.ADD.04 | Déchargement individuel, `UnloadSceneAsync`, `MoveGameObjectToScene`, `GetRootGameObjects`, nœud « Décharger une scène » | fait |
-| SCENE.ADD.05 | Nœuds WarNode « Charger la scène » / « Décharger la scène », sauvegardes, export Web autonome | à faire |
+| SCENE.ADD.05 | Certification : sauvegardes multi-scènes, purge des états de séquence, cycles répétés, WarScript / C# / WarNode, export Web autonome | fait |
 
 ## Modèle (SCENE.ADD.01)
 
@@ -58,7 +58,7 @@ Aucun format durable ne change : `_sceneKey` et `_authoredId` sont des champs d'
 - Objets créés pendant Play sans étiquette de scène : ils appartiennent à la scène active, comme dans Unity.
 - Objets persistants : un objet persistant d'une scène additive mémorise sa scène d'origine ; une charge Single suivante le fait voyager comme n'importe quel autre. Le reste des scènes additives est retiré avec la scène remplacée : aucune instance ne reste enregistrée.
 - Progression mémorisée (`preserveProgress`) : seule la scène active est mémorisée, jamais les scènes additives autour d'elle.
-- Sauvegardes : `_sceneKey` et `_authoredId` ne sont jamais écrits. Tant que plusieurs scènes sont chargées, la sauvegarde est refusée avec une erreur explicite (le format multi-scènes arrive avec SCENE.ADD.05). Une ancienne sauvegarde se restaure comme une scène unique.
+- Sauvegardes : `_sceneKey` et `_authoredId` ne sont jamais écrits dans les objets. Le format multi-scènes est décrit dans SCENE.ADD.05 ; une ancienne sauvegarde se restaure comme une scène unique.
 - Parité : `game-session.js` est partagé par l'éditeur (Play) et le lecteur exporté ; `scene-instance.js` est ajouté à la liste du lecteur par `npm run build:runtime`.
 - Hors périmètre de ce lot : références croisées entre scènes par script (le script ne voit que les ids de sa propre scène ; une recherche par nom voit toutes les scènes) et déchargement (SCENE.ADD.04).
 
@@ -89,4 +89,25 @@ scene.name · buildIndex · handle · isLoaded · rootCount          // isLoaded
 - Références orphelines : toute référence qu'un objet restant gardait vers la scène déchargée est retirée **et signalée** (journal des scripts, avertissement) ; jamais redirigée, jamais silencieuse. Les identifiants libérés ne sont pas redonnés.
 - Mémoire : travaux, états de déclencheurs et de temporisation des objets retirés sont supprimés de l'exécution des séquences ; un chargement Single annule les déchargements en attente.
 - `SceneManager.MoveGameObjectToScene(go, scène)` déplace une racine et toute sa hiérarchie dans une scène chargée. `Scene.GetRootGameObjects()` liste les racines de la scène, `Scene.IsValid()` dit si elle est chargée.
-- Limite connue : les états de séquence portés par des composants (clés non préfixées par l'identifiant de l'objet) ne sont pas purgés au déchargement ; ils sont libérés à l'arrêt de Play.
+- Les états de séquence (y compris ceux des composants Blueprint, `<id>:blueprint:<composant>`) sont purgés au déchargement : voir SCENE.ADD.05.
+
+## SCENE.ADD.05 — certification
+
+**Format de sauvegarde.** Avec une seule scène chargée, une sauvegarde est identique à celle d'avant (aucun nouveau champ). Avec plusieurs scènes, elle porte `sceneSet` (version 1) : la liste des instances (`key`, `sceneId`, `mode`, `loadOrder`, `active`), les compteurs (`nextId`, `opened`, `loadCounter`) et la liste `owners` `[id, scène, id d'origine]`. La scène active doit être celle de `sceneId`. À la lecture, `validateGameSave` refuse sans rien restaurer : version inconnue, aucune ou plusieurs scènes actives, clés ou identifiants d'appartenance inconnus ou doublonnés, plus de 16 scènes, compteurs invalides, clé de prototype. Un objet sans appartenance revient dans la scène active. Une sauvegarde ancienne (sans `sceneSet`), ou lue par une version qui ne connaît pas le champ, s'ouvre comme une scène unique.
+
+**Purge de la mémoire.** `purgeSequenceState(ids)` retire, pour les objets d'une scène déchargée : travaux, états « dedans », déclencheurs tirés, temporisations, valeurs observées, charges utiles, acteurs de signaux et interactions (toutes formes de clés : `<id>`, `:extra:`, `:blueprint:`, avec les préfixes `start:`, `busy:`, `inside-ok:`, `visible:`). L'état du clavier n'est pas touché. Les minuteries audio par objet (`last`, `dopplerState`) suivent leur objet, comme les sources et les chaînes de filtres.
+
+**Native WarScript.** `Scene.Load("id", "additive")` et `Scene.Unload("id")` (compilateur, simulateur, export Unity : `LoadSceneMode.Additive`, `UnloadSceneAsync`). Sans second argument `Scene.Load` reste Single.
+
+| Domaine certifié | Preuve |
+|---|---|
+| Sauvegarde multi-scènes, restauration, ids, scène active, point fixe | `tests/scene-additive-certification.test.mjs` |
+| Sauvegardes corrompues, incomplètes, anciennes | idem (12 cas refusés, ancienne sauvegarde acceptée) |
+| Objets, animations (`animatorController`), particules (`fxEmitter`), audio, composants inconnus | idem + exporté, après rechargement de page |
+| Références orphelines, identifiants non réutilisés | `tests/scene-unload.test.mjs`, certification |
+| 60 cycles chargement/déchargement | certification (objets, instances, file, ids) |
+| 20 cycles dans le jeu exporté, tables de séquences bornées | `scripts/test-scene-additive-export-browser.mjs` |
+| C# compatible (`SceneManager`), WarNode (`loadScene` / `unloadScene`), WarScript natif | export Web autonome + tests unitaires |
+| Éditeur (Play) | `scripts/test-scene-additive-browser.mjs` |
+
+**Limites connues, non certifiées.** Le rendu audio réel (Web Audio) n'est pas vérifié dans Chromium sans périphérique : la certification audio porte sur les données et sur le nettoyage des minuteries. Les particules sont vérifiées par leurs données et par le chemin de destruction (le rendu des particules d'une scène déchargée disparaît avec ses objets, sans test d'image). Les parties 3D (colliders 3D, Animator 3D) passent par les mêmes chemins de destruction mais n'ont pas de test navigateur additif dédié : aucun projet 3D additif n'est déclaré validé. Les références croisées entre scènes par script se font par nom, étiquette ou `Scene.GetRootGameObjects`, jamais par identifiant.

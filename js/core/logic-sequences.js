@@ -69,6 +69,20 @@ export const addSequenceSignalListener=listener=>{signalListeners.add(listener);
 export const emitSequenceSignal=(name,actorId=null)=>{const key=String(name||'').slice(0,60);if(sequenceRuntime.signals.length<MAX_SIGNALS){sequenceRuntime.signals.push(key);if(Number.isSafeInteger(actorId))sequenceRuntime.signalActors.set(key,actorId)}for(const listener of signalListeners)try{listener(key,actorId)}catch(error){console.warn('[WarLike] signal',error)}};
 export function queueSequenceInteraction(actorId,targetId){if(![actorId,targetId].every(id=>Number.isSafeInteger(id)&&id>0)||sequenceRuntime.interactions.length>=8)return false;sequenceRuntime.interactions.push({actorId,targetId});return true}
 export function chooseSequenceDialogue(index,options={}){if(!gameIsRunning())return false;const owner=gameSession.dialogue?.actorId,signals=chooseGameDialogue(index,options);if(!signals)return false;for(const signal of signals)emitSequenceSignal(signal,owner);return true}
+/** The object id a runtime key belongs to: keys are « <id> », « <id>:extra:<n> », « <id>:blueprint:<component> », optionally
+ *  behind a prefix (start:, busy:, inside-ok:, visible:…). @param {unknown} key */
+const keyOwner=key=>Number(String(key).replace(/^[a-zA-Z-]+:/,'').split(':')[0]);
+/** Forgets everything the sequence runtime keeps for objects that no longer exist (an unloaded scene).
+ *  @param {number[]} ids */
+export function purgeSequenceState(ids){
+ const rt=sequenceRuntime,gone=new Set(ids);if(!gone.size)return 0;let purged=0;
+ const before=rt.jobs.length;rt.jobs=rt.jobs.filter(job=>!gone.has(job.objectId));purged+=before-rt.jobs.length;
+ for(const set of [rt.inside,rt.fired])for(const key of [...set])if(gone.has(keyOwner(key))){set.delete(key);purged++}
+ for(const map of [rt.cooldowns,rt.observed,rt.customPayloads])for(const key of [...map.keys()])if(gone.has(keyOwner(key))){map.delete(key);purged++}
+ for(const [signal,actor] of [...rt.signalActors])if(gone.has(actor)){rt.signalActors.delete(signal);purged++}
+ const interactions=rt.interactions.length;rt.interactions=rt.interactions.filter(entry=>!(entry&&(gone.has(entry.objectId)||gone.has(entry.actorId))));purged+=interactions-rt.interactions.length;
+ return purged;
+}
 export function sequenceEntries(owner){
  const entries=owner.sequence&&typeof owner.sequence==='object'?[{key:owner.id,sequence:owner.sequence}]:[];
  if(Array.isArray(owner.sequences))owner.sequences.slice(0,32).forEach((sequence,i)=>{if(sequence&&typeof sequence==='object')entries.push({key:owner.id+':extra:'+i,sequence})});
@@ -367,12 +381,9 @@ export function updateSequences(dt,ctx){
  ctx={...ctx,globals:rt.globals,fired:rt.fired,signals:rt.signals,signalActors:rt.signalActors};
  const change=applySessionChange(ctx);
  if(change?.kind==='unload'){
-  // Objects left through the destroy path. What the scene owned in the sequence runtime goes with it: no job, cooldown or
-  // trigger state is kept for an id that no longer exists (nothing leaks, nothing retargets a later object).
-  const gone=new Set(change.removed),objectOf=(/** @type {unknown} */key)=>Number(String(key).replace(/^(start|busy):/,'').split(':')[0]);
-  rt.jobs=rt.jobs.filter((/** @type {any} */j)=>!gone.has(j.objectId));
-  for(const set of [rt.inside,rt.observed])for(const key of [...set])if(gone.has(objectOf(key)))set.delete(key);
-  for(const key of [...rt.cooldowns.keys()])if(gone.has(objectOf(key)))rt.cooldowns.delete(key);
+  // Objects left through the destroy path. What the scene owned in the sequence runtime goes with it: no job, cooldown,
+  // trigger or signal state is kept for an id that no longer exists (nothing leaks, nothing retargets a later object).
+  purgeSequenceState(change.removed);
   for(const hit of change.dangling||[])ctx.log?.('Référence retirée : l’objet '+hit.ownerId+' visait l’objet '+hit.targetId+' d’une scène déchargée ('+hit.path+').','warning',ctx.entities.find((/** @type {any} */o)=>o.id===hit.ownerId)||{});
   emitSequenceSignal('scene:unloaded');ctx.onSceneChange?.(change);return;
  }

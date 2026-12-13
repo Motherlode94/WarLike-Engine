@@ -45,6 +45,8 @@ try{
  context.on('page',p=>{p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(p.url()+': '+e.message));p.on('dialog',d=>d.dismiss());});
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url()),base=roots.get(u.origin);
+  // Offline acceptance fixture: exercise the real client identity verification, never production auth.
+  if(u.origin===ENGINE&&u.pathname==='/api/engine/me')return route.fulfill({status:200,json:{userId:'WL-P05E-ACCEPTANCE',displayName:'P05e Acceptance',engineAccess:true}});
   if(!base||(storeOffline&&u.origin===STORE))return route.abort();
   let file=path.resolve(base,'.'+decodeURIComponent(u.pathname));
   if(file!==base&&!file.startsWith(base+path.sep))return route.fulfill({status:403,body:'Forbidden'});
@@ -105,6 +107,7 @@ try{
  await libraryPage.close();
  // Same Engine origin and persistent storage, then native prefab instantiation.
  await enginePage.goto(ENGINE+'/');await enginePage.locator('body.reference-engine').waitFor();
+  await until(enginePage,new Function(`return ${load('core/project-hub.js')}.then(m=>m.hasHubIdentity())`));
  await evaluate(enginePage,`const {createProject}=await ${load('core/project-hub.js')};createProject('P05e Acceptance','2d');const {state,notify}=await ${load('core/state.js')},{readPrefabs,instantiatePrefab}=await ${load('core/prefab-library.js')};
   state.entities.splice(0);state.selected=[];state.nextId=1;state.camera.zoom=1;state.camera.x=0;state.camera.y=0;
   const p=readPrefabs().find(p=>p.id===arg);if(!p)throw Error('Installed prefab missing');const o=instantiatePrefab(p,state.nextId++,240,160);state.entities.push(o);state.selected=[o.id];notify();`,installed.id);
@@ -121,6 +124,7 @@ try{
  assert.deepEqual(await snapshot(enginePage),before);await enginePage.screenshot({path:path.join(output,'editor.png')});
  await evaluate(enginePage,`return (await ${load('core/project-hub.js')}).saveProject()`);
  await enginePage.reload({waitUntil:'load'});await enginePage.locator('body.reference-engine').waitFor();
+  await until(enginePage,new Function(`return ${load('core/project-hub.js')}.then(m=>m.hasHubIdentity())`));
  await evaluate(enginePage,`const {listProjects,openProject}=await ${load('core/project-hub.js')};openProject(listProjects().find(p=>p.name==='P05e Acceptance').id)`);
  if(await enginePage.locator('#hubOverlay').isVisible())await enginePage.locator('#hubClose').click();
  const reopened=await snapshot(enginePage);assert.deepEqual(reopened,before);

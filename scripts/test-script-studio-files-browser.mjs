@@ -7,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {launch} from './ws-export-browser.mjs';
+import {waitForBrowserCondition} from './browser-condition.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.wasm':'application/wasm','.svg':'image/svg+xml','.glb':'model/gltf-binary','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{const p=decodeURIComponent(new URL(req.url,'http://l').pathname),f=path.resolve(root,'.'+p);try{const t=path.extname(f)?f:path.join(f,'index.html');const b=await readFile(t);res.writeHead(200,{'Content-Type':mime[path.extname(t)]||'application/octet-stream'});res.end(b)}catch{res.writeHead(404).end()}});
@@ -34,7 +35,7 @@ try{
  const list=()=>frame.locator('#fileList button.file-row').evaluateAll(b=>b.map(x=>x.querySelector('.file-name').textContent+(x.classList.contains('active')?'*':'')+(x.getAttribute('aria-selected')==='true'?'+':'')));
  const status=()=>frame.locator('#status').textContent();
  const settle=text=>frame.locator('#status',{hasText:text}).waitFor();
- await open({scriptId:'a',entityId:2});await row('Alpha').waitFor();await page.waitForFunction(()=>true);await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
+ await open({scriptId:'a',entityId:2});await row('Alpha').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
 
  // ---- selecting several files ----
  assert.deepEqual(await list(),['Alpha.wls*+','Beta.wls','Delta.wls','Gamma.wls','Epsilon.wls']);
@@ -95,7 +96,7 @@ try{
 
  // ---- deleted from the project while the editor is closed: no ghost at the next opening ----
  await close();await page.evaluate(()=>document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:'a'}})));
- await page.waitForFunction(async()=>{const {gameProject}=await import('/js/core/game-project.js');return !gameProject.scripts.some(s=>s.id==='a')});dialogs.splice(0);
+ await waitForBrowserCondition(page,async()=>{const {gameProject}=await import('/js/core/game-project.js');return !gameProject.scripts.some(s=>s.id==='a')});dialogs.splice(0);
  await open({entityId:2});await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();await row('Omega').waitFor();
  assert.ok(!(await list()).some(x=>x.startsWith('Alpha')),'the script deleted from the Inspector is not listed any more');
  await close();await history('undo');await history('redo');

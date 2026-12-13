@@ -55,7 +55,7 @@ export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_T
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
- KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],AnimatorUpdateMode:['Normal','AnimatePhysics','UnscaledTime'],AvatarIKGoal:['LeftFoot','RightFoot','LeftHand','RightHand'],AvatarIKHint:['LeftKnee','RightKnee','LeftElbow','RightElbow'],AnimatorCullingMode:['AlwaysAnimate','CullUpdateTransforms','CullCompletely'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
+ KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],QueryTriggerInteraction:['UseGlobal','Ignore','Collide'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],AnimatorUpdateMode:['Normal','AnimatePhysics','UnscaledTime'],AvatarIKGoal:['LeftFoot','RightFoot','LeftHand','RightHand'],AvatarIKHint:['LeftKnee','RightKnee','LeftElbow','RightElbow'],AnimatorCullingMode:['AlwaysAnimate','CullUpdateTransforms','CullCompletely'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
  RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
  LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft'],LoadSceneMode:['Single','Additive']
 });
@@ -388,12 +388,28 @@ export function createUnityApi(env){
  const box3=(/** @type {any} */o)=>{const x=n(o.x)/64,y=n(o.elevation3d),z=n(o.y)/64;return {min:v3(x,y,z),max:v3(x+n(o.w,32)/64,y+n(o.h,32)/64,z+n(o.depth3d??o.h,32)/64)}};
  const box2=(/** @type {any} */o)=>{const s={x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.h,32)};if(unity())return {min:v3(s.x/64,-(s.y+s.h)/64,0),max:v3((s.x+s.w)/64,-s.y/64,0)};return {min:v3(s.x/64,s.y/64,0),max:v3((s.x+s.w)/64,(s.y+s.h)/64,0)}};
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
- const isTrigger=(/** @type {any} */o)=>[...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].isTrigger===true)&&![...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].enabled!==false&&o[k].isTrigger!==true);
+ // QueryTriggerInteraction is explicit and opt-in. UseGlobal retains the historical
+ // WarLike default (ignore triggers); no persistent project setting is introduced.
+ const queryTriggers=(/** @type {any} */policy,/** @type {boolean} */two)=>{
+  if(policy===undefined||two)return false;
+  if(!isEnum(policy)||policy.$enum!=='QueryTriggerInteraction'||!['UseGlobal','Ignore','Collide'].includes(policy.value))throw Error('QueryTriggerInteraction attendu.');
+  return policy.value==='Collide';
+ };
+ const queryColliderAllowed=(/** @type {any} */o,/** @type {boolean} */two,/** @type {boolean} */triggers)=>{
+  if(!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o)))return false;
+  const keys=two?COLLIDERS_2D:COLLIDERS_3D;
+  // Never let colliders from the other dimension decide whether a hit is a trigger.
+  const declared=keys.filter(k=>o[k]&&typeof o[k]==='object');
+  const enabled=declared.filter(k=>o[k].enabled!==false);
+  if(declared.length&&!enabled.length)return false;
+  if(!enabled.length)return true; // legacy implicit solid
+  return triggers||enabled.some(k=>o[k].isTrigger!==true);
+ };
  /** Ray against boxes: nearest hit {o, distance, normal}. @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=/** @type {any[]|null} */(null)}={}){
+ function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=/** @type {any[]|null} */(null),triggers=false}={}){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
-   if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+   if(o===self()&&!includeSelf||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
    // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
    // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
    const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
@@ -411,9 +427,9 @@ export function createUnityApi(env){
  const layerOf=(/** @type {any} */o)=>Number.isInteger(o.layer)?o.layer:typeof o.layer==='string'&&o.layer.trim()?Math.max(0,nameToLayer(o.layer.trim())):0;
  const layerAllowed=(/** @type {any} */o,/** @type {number} */mask)=>{if(mask===undefined||mask===-1||mask>>>0===4294967295)return true;return ((mask>>>0)&(1<<layerOf(o)))!==0};
  /** @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function raycast(origin,dir,max,two,mask){
+ function raycast(origin,dir,max,two,mask,triggers=false){
   // The ray starts inside the caster: like Unity's default, the caster's own collider is skipped.
-  const hit=rayBoxes(origin,dir,max,two,mask);return hit;
+  const hit=rayBoxes(origin,dir,max,two,mask,{triggers});return hit;
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
  const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
@@ -603,6 +619,7 @@ export function createUnityApi(env){
     if(name==='rootCount'){const list=env.ctx?.entities||[],active=loadedScenes().find(i=>i.active)?.key;return list.filter((/** @type {any} */o)=>o.parentId==null&&(o._sceneKey===r.key||!o._sceneKey&&r.key===active)).length}
    }
    if(Object.hasOwn(r,name))return structuredClone(r[name]);
+   if((t==='RaycastHit'||t==='RaycastHit2D')&&!r.otherId&&['gameObject','transform','collider','rigidbody'].includes(name))return null;
    if(name==='gameObject'&&r.otherId){const o=byId(r.otherId);return ref('GameObject',o)}
    if(name==='transform'&&r.otherId)return ref('Transform',byId(r.otherId));
    if(name==='collider'&&r.otherId){const o=byId(r.otherId);return o?component(o,t.endsWith('2D')?'Collider2D':'Collider')||ref(t.endsWith('2D')?'Collider2D':'Collider',o):null}
@@ -1095,7 +1112,7 @@ export function createUnityApi(env){
     }
     // Unified Raycast overload parsing (Ray or origin/direction, optional out hit).
     if(m==='Raycast'||m==='Linecast'||m==='RaycastAll'){
-     let origin,dir,max,mask,outIndex=-1,i;
+     let origin,dir,max,mask,policy,outIndex=-1,i;
      if(isNative(a[0])&&a[0].$native==='Ray'){
       if(two||m==='Linecast')throw Error('Ray : surcharge 3D Raycast ou RaycastAll attendue.');
       origin=vec(a[0].origin);dir=vec(a[0].direction);i=1;
@@ -1106,16 +1123,16 @@ export function createUnityApi(env){
       max=len(dir);
       // Unity: the mask immediately follows the endpoints and optional out hit.
       // Keep the historical extra-distance slot when both numbers are supplied.
-      mask=typeof a[i+1]==='number'?a[i+1]:a[i];
-     }else{max=a[i]===undefined||a[i]===Infinity?Infinity:num(a[i]);mask=a[i+1]}
-     const limit=Math.min(max,1e6),layerMask=typeof mask==='number'?mask:-1;
+      const legacy=typeof a[i+1]==='number';mask=legacy?a[i+1]:a[i];policy=a[i+(legacy?2:1)];
+     }else{max=a[i]===undefined||a[i]===Infinity?Infinity:num(a[i]);mask=a[i+1];policy=a[i+2]}
+     const limit=Math.min(max,1e6),layerMask=typeof mask==='number'?mask:-1,triggers=queryTriggers(policy,two);
      const native=(/** @type {any} */hit)=>two?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)&&max>0?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id};
      if(m==='RaycastAll'){
       const all=/** @type {any[]} */([]);
-      rayBoxes(origin,dir,limit,two,layerMask,{all});
+      rayBoxes(origin,dir,limit,two,layerMask,{all,triggers});
       return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(native)};
      }
-     const hit=raycast(origin,dir,limit,two,layerMask);
+     const hit=raycast(origin,dir,limit,two,layerMask,triggers);
      const result=hit?native(hit):two?{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0,otherId:0}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=result;
      return two?result:!!hit;
@@ -1125,7 +1142,7 @@ export function createUnityApi(env){
      let origin,radius,dir,outIndex=-1,i;
      if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;radius=num(a[1]);i=2}else{origin=vec(a[0]);radius=num(a[1]);dir=vec(a[2]);i=3}
      if(a[i]?.$out){outIndex=i;i++}const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1;
-     const hit=rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{inflate:Math.max(0,radius)});
+     const hit=rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{inflate:Math.max(0,radius),triggers:queryTriggers(a[i+2],two)});
      if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x-hit.normal.x*radius,hit.point.y-hit.normal.y*radius),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:sub(hit.point,scale(hit.normal,radius)),normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      return !!hit}
@@ -1149,9 +1166,9 @@ export function createUnityApi(env){
      else{centres=capsuleSpheres(vec(a[0]),vec(a[1]),Math.max(1e-3,num(a[2])));radius=Math.max(0,num(a[2]));dir=vec(a[3]);i=4}
      if(m==='CapsuleCast'&&!two&&a[i]?.$out){outIndex=i;i++}
      const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1,d=normalize(two?v3(dir.x,dir.y,0):dir);
-     const hits=[];
+     const hits=[],triggers=queryTriggers(a[i+2],two);
      for(const o of entities()){
-      if(o===self()||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+      if(o===self()||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
       const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
       const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
       if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});

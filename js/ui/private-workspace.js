@@ -1,6 +1,7 @@
 import {durableStorage} from '../core/durable-storage.js';
-import {hub,saveProject,createProject,openProject} from '../core/project-hub.js';
+import {hub,saveProject,createProject,openProject,setHubIdentity,unownedProjectCount,recoverUnownedProjects} from '../core/project-hub.js';
 const PAIR_KEY='warlike-engine-pkce';
+const SIGNED_OUT='warlike.engine.explicit-logout.v1';
 const PREFIX='warlike.hub.project.';
 const SERVER='https://warlike-server.pages.dev';
 const ENGINE_ORIGIN='https://warlike-engine.pages.dev';
@@ -23,7 +24,7 @@ async function send(path,{method='GET',body,accountHeader=true}={}){
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('API Engine indisponible : réponse non JSON. Vérifie le déploiement Cloudflare.');
  return output;
 }
-function clearIdentity(){sessionEpoch++;verified=false;account=null;remoteMap.clear();saveFingerprint='';lastAccount='';render();}
+function clearIdentity(){sessionEpoch++;verified=false;account=null;remoteMap.clear();saveFingerprint='';lastAccount='';setHubIdentity(null);render();}
 function capture(){
  if(!hub.projectId)throw Error('Ouvre un projet avant la sauvegarde cloud.');
  if(!saveProject())throw Error('Sauvegarde locale impossible. Le projet ne sera pas envoyé.');
@@ -32,7 +33,7 @@ function capture(){
  return value;
 }
 const box=document.createElement('section');box.id='enginePrivateWorkspace';box.className='engine-private-workspace';
-box.innerHTML='<h3>Compte WarLike · Engine privé</h3><p data-account-status>Connexion nécessaire pour retrouver tes jeux privés sur Cloudflare.</p><div class="engine-private-actions"><button type="button" data-account-connect>Se connecter</button><button type="button" data-account-check>Vérifier la session</button><button type="button" data-account-save disabled>☁ Sauvegarder mon jeu</button><button type="button" data-account-refresh disabled>Mes jeux cloud</button><button type="button" data-account-disconnect disabled>Déconnexion</button></div><p data-account-error role="status"></p><div data-account-projects></div><p class="engine-private-warning">Les anciens projets locaux du navigateur ne sont pas attribués automatiquement à un compte. Transfert uniquement après choix explicite. Le stockage local hérité ne garantit pas la confidentialité sur un ordinateur partagé.</p>';
+box.innerHTML='<h3>Compte WarLike · Engine privé</h3><p data-account-status>Connexion nécessaire pour retrouver tes jeux privés sur Cloudflare.</p><div class="engine-private-actions"><button type="button" data-account-connect>Se connecter</button><button type="button" data-account-check>Vérifier la session</button><button type="button" data-account-save disabled>☁ Sauvegarder mon jeu</button><button type="button" data-account-refresh disabled>Mes jeux cloud</button><button type="button" data-account-disconnect disabled>Déconnexion</button><button type="button" data-account-recover hidden>Récupérer mes anciens projets locaux</button></div><p data-account-error role="status"></p><div data-account-projects></div><p class="engine-private-warning">Les projets locaux non attribués restent masqués jusqu’à récupération explicite. Le stockage du navigateur n’est pas chiffré : sur un ordinateur partagé, utilise un profil navigateur distinct. Les projets cloud sont isolés côté serveur.</p>';
 const style=document.createElement('style');style.textContent='.engine-private-workspace{padding:15px;border:1px solid #47534e;border-radius:8px;margin:12px 0;background:#1e2524;color:#e4e9e7}.engine-private-workspace h3{margin:0 0 8px}.engine-private-actions{display:flex;flex-wrap:wrap;gap:8px}.engine-private-actions button,.engine-cloud-row button{padding:8px 11px;border:1px solid #5d7068;border-radius:5px;background:#31413c;color:#f2f5f2;cursor:pointer}.engine-private-actions button:disabled{opacity:.5;cursor:not-allowed}.engine-cloud-row{padding:9px 0;border-bottom:1px solid #53615c;display:flex;gap:8px;align-items:center;justify-content:space-between}.engine-private-warning{font-size:12px;color:#b8c4be}.engine-private-workspace [data-account-error]{color:#e5c49b}';
 const $=s=>box.querySelector(s);
 function render(){
@@ -43,6 +44,7 @@ function render(){
  // A failed network check must not trap a user in a session they cannot close.
  $('[data-account-disconnect]').disabled=busy||location.origin!==ENGINE_ORIGIN;
  $('[data-account-connect]').disabled=busy;
+ const recover=$('[data-account-recover]');recover.hidden=!verified||!account||unownedProjectCount()===0;recover.disabled=busy;
  if(!account||!verified)$('[data-account-projects]').replaceChildren();
 }
 async function connect(){
@@ -61,13 +63,16 @@ async function returnPairing(){
  if(!raw)throw Error('Association sans demande locale.');
  const prev=JSON.parse(raw);if(prev.state!==p.get('state')||Date.now()-prev.createdAt>300000)throw Error('Association expirée.');
  await send('session',{method:'POST',body:{code,verifier:prev.verifier},accountHeader:false});
+ durableStorage.removeItem(SIGNED_OUT);
  sessionChannel?.postMessage('changed');
 }
 async function identity(){
+ if(durableStorage.getItem(SIGNED_OUT)==='1'){clearIdentity();throw Error('Session fermée. Clique sur Se connecter.');}
  const next=await send('me',{accountHeader:false});
  if(!idRegex.test(next.userId||'')||next.engineAccess!==true){clearIdentity();throw Error('Compte Engine non vérifié.');}
  if(account?.userId&&account.userId!==next.userId)clearIdentity();
  account=next;verified=true;
+ if(!setHubIdentity(next.userId)){verified=false;throw Error('Changement de compte : rechargement de l’éditeur.');}
  if(lastAccount!==next.userId){hydrate(next.userId);saveFingerprint='';lastAccount=next.userId;}
  render();return next;
 }
@@ -122,13 +127,16 @@ async function save(){
  saveFingerprint=JSON.stringify(project);setMessage('Jeu sauvegardé dans ton espace privé.');
 }
 async function disconnect(){
- const result=await send('session',{method:'DELETE',body:{},accountHeader:false});
- clearIdentity();sessionChannel?.postMessage('changed');setMessage(result.revoked?'Compte déconnecté. Les projets locaux sont conservés.':'Session locale fermée ; révocation serveur non confirmée. Les projets locaux sont conservés.');
+ if(hub.projectId&&!saveProject()&&!globalThis.__WARLIKE_BUILD__)throw Error('Arrête Play et enregistre ton projet avant la déconnexion.');
+ durableStorage.setItem(SIGNED_OUT,'1');
+ const pending=fetch('/api/engine/session',{method:'DELETE',credentials:'same-origin',cache:'no-store',keepalive:true,headers:{'Content-Type':'application/json'},body:'{}'});
+ clearIdentity();sessionChannel?.postMessage('changed');
+ try{const res=await pending;const result=await res.json();setMessage(res.ok&&result.revoked?'Compte déconnecté. Projets conservés.':'Session locale fermée ; révocation serveur non confirmée. Projets conservés.');}catch{setMessage('Session locale verrouillée ; révocation serveur non confirmée.');}
 }
 const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('warlike-engine-session'):null;
 async function restoreIdentity(){
  try{await identity();setMessage('Session WarLike vérifiée.');}
- catch(error){verified=false;render();setMessage(error.status===401?'Session Engine absente ou expirée. Clique sur Se connecter pour associer ton compte WarLike.':error.message||String(error));}
+ catch(error){clearIdentity();setMessage(error.status===401?'Session Engine absente ou expirée. Clique sur Se connecter pour associer ton compte WarLike.':error.message||String(error));}
 }
 function recheckSession(){if(location.protocol==='https:'&&!document.hidden&&!busy)void run(restoreIdentity);}
 let workspaceMounted=false;
@@ -143,6 +151,7 @@ export async function mountPrivateWorkspace(){
  $('[data-account-save]').onclick=()=>run(save);
  $('[data-account-refresh]').onclick=()=>run(list);
  $('[data-account-disconnect]').onclick=()=>run(disconnect);
+ $('[data-account-recover]').onclick=()=>run(async()=>{const expected=account?.userId;await identity();if(!expected||expected!==account?.userId)throw Error('Compte modifié.');const count=unownedProjectCount();if(count&&confirm('Ces '+count+' anciens projets locaux ne sont rattachés à aucun compte. Confirme uniquement si tous t’appartiennent. Aucun projet ni sauvegarde ne sera effacé.')){setMessage(recoverUnownedProjects()+' projet(s) local(aux) rattaché(s) au compte vérifié.');render();}});
  if(location.protocol==='https:'){
   try{await run(async()=>{await returnPairing();await restoreIdentity();});}catch(error){clearIdentity();setMessage(error.message||String(error));}
  }else{clearIdentity();setMessage('Connexion cloud uniquement sur le site HTTPS WarLike Engine.');}

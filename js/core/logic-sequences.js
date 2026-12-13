@@ -20,7 +20,7 @@ import {typedValue,resolveBlueprintValue,resolveBlueprintAction} from './bluepri
 import {entitiesWithTag,countTag,MAX_TAG_TARGETS,hasTag} from './object-tags.js';
 import {blueprintDebugger,resetBlueprintDebugger,beforeBlueprintAction,afterBlueprintAction} from './blueprint-debugger.js';
 import {playAnimatorState,setAnimatorParameter} from './animator-graph.js';
-import {emitFx} from './fx-runtime.js';
+import {emitFx,fxRuntime} from './fx-runtime.js';
 import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
 import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
@@ -384,6 +384,8 @@ export function updateSequences(dt,ctx){
   // Objects left through the destroy path. What the scene owned in the sequence runtime goes with it: no job, cooldown,
   // trigger or signal state is kept for an id that no longer exists (nothing leaks, nothing retargets a later object).
   purgeSequenceState(change.removed);
+  // Cosmetic particles owned by an unloaded object would otherwise keep drawing until they expire (read-only use of the FX runtime).
+  {const gone=new Set(change.removed);fxRuntime.particles=fxRuntime.particles.filter(p=>p.ownerId==null||!gone.has(p.ownerId))}
   for(const hit of change.dangling||[])ctx.log?.('Référence retirée : l’objet '+hit.ownerId+' visait l’objet '+hit.targetId+' d’une scène déchargée ('+hit.path+').','warning',ctx.entities.find((/** @type {any} */o)=>o.id===hit.ownerId)||{});
   emitSequenceSignal('scene:unloaded');ctx.onSceneChange?.(change);return;
  }

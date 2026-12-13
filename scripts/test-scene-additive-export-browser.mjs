@@ -1,6 +1,8 @@
 // SCENE.ADD.05 certification, exported standalone Web game (real Chromium, real localStorage):
 // C# compatible API (SceneManager), WarNode actions (loadScene additive / unloadScene), multi-scene save and restore after a
 // page reload, repeated loads and unloads without leaks.
+//   node scripts/test-scene-additive-export-browser.mjs [2d|3d]   (default 2d; the 3D project runs the same scenario)
+const MODE=process.argv[2]==='3d'?'3d':'2d';
 import assert from 'node:assert/strict';
 import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
 
@@ -16,7 +18,8 @@ public class Director : MonoBehaviour {
     if (Input.GetKeyDown(KeyCode.U)) SceneManager.UnloadSceneAsync("Extra");
   }
 }`;
-const rich=(id,extra={})=>({id,name:'X'+id,type:'object',x:id*40,y:200,w:32,h:32,color:'#6f9eaf',animatorController:{controllerId:'c1',state:'Run',time:.4,parameters:{speed:2}},fxEmitter:{enabled:true,preset:'smoke',rate:4,seed:7},audioClip:'door',audioLoop:true,unknownLegacyComponent:{keep:[1,2]},...extra});
+const three=MODE==='3d',shape=three?{type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',depth3d:32,elevation3d:.4,collision3d:false}:{type:'object'};
+const rich=(id,extra={})=>({id,name:'X'+id,...shape,x:id*40,y:200,w:32,h:32,color:'#6f9eaf',animatorController:{controllerId:'c1',state:'Run',time:.4,parameters:{speed:2}},fxEmitter:{enabled:true,preset:'smoke',rate:4,seed:7},audioClip:'door',audioLoop:true,unknownLegacyComponent:{keep:[1,2]},...extra});
 const main=()=>[
  {id:1,name:'Director',type:'object',x:0,y:0,w:32,h:32,color:'#aa66ff',warScripts:[{scriptId:'dir',name:'Director.wls',source:CSHARP,enabled:true,values:{},unityAxes:true}]},
  {id:2,name:'Nodes',type:'object',x:60,y:0,w:32,h:32,color:'#66aaff',sequences:[
@@ -26,7 +29,7 @@ const main=()=>[
 const extra=()=>[rich(1),rich(2,{parentId:1,targetId:1}),rich(3,{persistAcrossScenes:false})];
 const extra2=()=>[rich(1),rich(2)];
 const scene=(id,name,entities)=>({id,name,entities,camera:{x:0,y:0}});
-const folder=await exportScene({entities:main(),mode:'2d',id:'scene-add-export',title:'Scene add export',
+const folder=await exportScene({entities:main(),mode:MODE,id:'scene-add-export',title:'Scene add export',
  project:{scenes:[scene('main','Main',main()),scene('extra','Extra',extra()),scene('extra2','Extra2',extra2())],activeSceneId:'main',startupSceneId:'main'}});
 const {server,origin}=await serve(folder);
 const browser=await launch(),errors=[],checks=[],ok=m=>checks.push(m);
@@ -72,6 +75,6 @@ try{
  const end=await snap(page);assert.equal(new Set(end.ids).size,end.ids.length);assert.ok(end.sizes[3]<=base.sizes[3]+6,'cooldown table does not grow with cycles: '+end.sizes);
  ok('20 load/unload cycles: same object count, no id reuse, runtime tables bounded ('+end.sizes+')');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({test:'scene-additive-export-browser',result:'PASS',checks},null,1));
-}catch(error){console.log(JSON.stringify({test:'scene-additive-export-browser',result:'FAIL',error:String(error?.stack||error),errors,checks},null,1));process.exitCode=1}
+ console.log(JSON.stringify({test:'scene-additive-export-browser '+MODE,result:'PASS',checks},null,1));
+}catch(error){console.log(JSON.stringify({test:'scene-additive-export-browser '+MODE,result:'FAIL',error:String(error?.stack||error),errors,checks},null,1));process.exitCode=1}
 finally{await browser.close();server.close()}

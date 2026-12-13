@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createSceneSet,openSceneInstance,allocateEntityIds,remapEntityReferences,entitiesOfScene,findByAuthoredId,unloadPlan,closeSceneInstance,ENTITY_REFERENCE_KEYS,SCENE_KEY_FIELD,AUTHORED_ID_FIELD} from '../js/core/scene-instance.js';
+import {createSceneSet,openSceneInstance,allocateEntityIds,remapEntityReferences,entitiesOfScene,findByAuthoredId,unloadPlan,closeSceneInstance,danglingReferences,ENTITY_REFERENCE_KEYS,SCENE_KEY_FIELD,AUTHORED_ID_FIELD} from '../js/core/scene-instance.js';
 
 const scene=()=>[
  {id:1,name:'Racine',x:0,y:0,w:10,h:10},
@@ -86,8 +86,30 @@ test('remapEntityReferences only touches reference fields and leaves runtime fie
  assert.deepEqual(out,{id:1,name:'x',targetId:9,count:1,_runtime:{targetId:1},nested:[{ownerId:9}]});
 });
 
-test('the reference keys are the ones the editor paste remaps (one source of truth)',()=>{
+test('the editor paste and the scene loader share one reference list',()=>{
  const src=readFileSync(new URL('../js/core/editor-clipboard.js',import.meta.url),'utf8');
- const pasted=/const refs=new Set\(\[([^\]]+)\]\)/.exec(src)[1].split(',').map(x=>x.trim().replace(/'/g,'')).sort();
- assert.deepEqual([...ENTITY_REFERENCE_KEYS].sort(),pasted);
+ assert.match(src,/import \{ENTITY_REFERENCE_KEYS\} from '\.\/scene-instance\.js'/);assert.match(src,/const refs=new Set\(ENTITY_REFERENCE_KEYS\)/);
+ for(const key of ['connectedId','otherId','directorId','waterEntityId','sourceId','targetId'])assert.ok(ENTITY_REFERENCE_KEYS.includes(key),key);
+});
+
+test('joints, Blueprint actions, Timeline triggers and spawn actions follow a renumbered scene',()=>{
+ const set=createSceneSet();const a=openSceneInstance(set,[],'a',[{id:1,x:0,y:0,w:1,h:1},{id:2,x:0,y:0,w:1,h:1}],'single');
+ const def=[{id:1,x:0,y:0,w:1,h:1,distanceJoint2d:{enabled:true,connectedId:2},timelineTrigger:{directorId:2},navMesh:{waterEntityId:2}},
+  {id:2,x:0,y:0,w:1,h:1,sequences:[{event:'start',instructions:[{type:'lookAtObject',otherId:1},{type:'spawnObject',value:1},{type:'setVariable',value:1}]}]}];
+ const b=openSceneInstance(set,a.entities,'b',def,'additive'),[x,y]=b.entities;
+ assert.deepEqual([x.id,y.id],[3,4]);assert.equal(x.distanceJoint2d.connectedId,4);assert.equal(x.timelineTrigger.directorId,4);assert.equal(x.navMesh.waterEntityId,4);
+ const [look,spawn,other]=y.sequences[0].instructions;assert.equal(look.otherId,3);assert.equal(spawn.value,3,'the model to spawn is in the same scene');assert.equal(other.value,1,'an ordinary value is never an object id');
+ const gone=new Set([x.id]);const live=[...a.entities,x,y];assert.deepEqual(danglingReferences(live,gone,false).map(d=>d.path).sort(),['.sequences[0].instructions[0].otherId','.sequences[0].instructions[1].value']);
+});
+
+test('a directorStopped signal follows a renumbered director and an unloaded one is reported, never cleared',()=>{
+ const map=new Map([[3,13]]);
+ const moved=remapEntityReferences({id:1,sequence:{event:'directorStopped',signal:'3'}},map);
+ assert.equal(moved.sequence.signal,'13');
+ assert.equal(remapEntityReferences({sequence:{event:'directorStopped',signal:3}},map).sequence.signal,13);
+ assert.equal(remapEntityReferences({sequence:{event:'update',signal:3}},map).sequence.signal,3,'other events keep their signal text');
+ const live=[{id:1,sequence:{event:'directorStopped',signal:'3'}},{id:3}];
+ const found=danglingReferences(live,new Set([3]),true);
+ assert.deepEqual(found.map(h=>[h.ownerId,h.targetId]),[[1,3]]);
+ assert.equal(live[0].sequence.signal,'3','an empty signal would silently mean "my own director"');
 });

@@ -111,3 +111,27 @@ scene.name · buildIndex · handle · isLoaded · rootCount          // isLoaded
 | Éditeur (Play) | `scripts/test-scene-additive-browser.mjs` |
 
 **Limites connues, non certifiées.** Le rendu audio réel (Web Audio) n'est pas vérifié dans Chromium sans périphérique : la certification audio porte sur les données et sur le nettoyage des minuteries. Les particules sont vérifiées par leurs données et par le chemin de destruction (le rendu des particules d'une scène déchargée disparaît avec ses objets, sans test d'image). Les parties 3D (colliders 3D, Animator 3D) passent par les mêmes chemins de destruction mais n'ont pas de test navigateur additif dédié : aucun projet 3D additif n'est déclaré validé. Les références croisées entre scènes par script se font par nom, étiquette ou `Scene.GetRootGameObjects`, jamais par identifiant.
+
+## ADD.06 — Certification finale
+
+**Corrigé (P0)**
+- `test-scene-travel-browser` : le fixture supposait un joueur créé par l'éditeur ; il ajoute maintenant un joueur explicite (échec du test, pas du moteur).
+- `test-legacy-scene-reopen-browser` : le test ignorait `WARLIKE_CHROMIUM` (échec d'environnement, pas du moteur).
+- Références d'objets d'une scène renumérotée : `connectedId`, `otherId`, `directorId`, `waterEntityId` et la valeur d'une action `spawnObject` suivent désormais la renumérotation. Le collage de l'éditeur et le chargeur de scène partagent la même liste (`ENTITY_REFERENCE_KEYS`).
+- Déchargement : les particules appartenant à un objet déchargé sont retirées du runtime FX (lecture/filtrage de `fxRuntime.particles` uniquement, le Particle System n'est pas modifié).
+
+**Certifié en Chromium réel**
+| Scénario | Test |
+|---|---|
+| Chargement additif 3D (physique, hiérarchie, joint, sauvegarde/restauration multi-scènes, déchargement) | `scripts/test-scene-additive-3d-browser.mjs` |
+| Jeu exporté 2D et 3D (C#, WarNode, sauvegarde, rechargement de page, 20 cycles) | `scripts/test-scene-additive-export-browser.mjs [2d\|3d]` |
+| Tables audio, propriété des particules, tas JS après 100 cycles, coût de frame avec 4 scènes | `scripts/test-scene-additive-perf-browser.mjs` |
+
+Mesures (Chromium headless logiciel, 100 cycles chargement/déchargement d'une scène de 80 objets) : tas JS +0,6 Mo après GC, tables d'exécution des séquences inchangées, liste d'entités identique, tables audio revenues à zéro, aucune particule orpheline. Quatre scènes (280 objets) : temps de frame médian identique à une scène (limité par le rafraîchissement 60 Hz du navigateur ; coût par objet non super-linéaire).
+
+**Limites connues, non validées**
+- Le rendu réel du son et des particules n'est pas validé par image/écoute en headless : seules les tables internes le sont.
+- L'émission du composant `particleSystem` en Play 2D headless n'a pas été observée (chantier Particle System, hors périmètre).
+- `sequence.signal` d'un déclencheur `directorStopped` suit la renumérotation ; si le directeur est déchargé, la référence est signalée (jamais effacée : un signal vide voudrait dire « mon propre directeur »).
+- `sunSourceId` (réglage de projet) désigne un objet de la scène de départ (ids d'origine conservés). Si cet objet est déchargé, le déchargement le signale et le soleil retombe sur la lumière directionnelle automatique ; les ids ne sont jamais réutilisés. Une source de soleil située dans une scène additive renumérotée n'est pas prise en charge.
+- Le focus clavier après changement de scène reste en attente de reproduction.

@@ -147,6 +147,8 @@ function unloadSceneNow(ctx,key){
   o._sceneKey=heir?.key;if(o.parentId!=null&&!ownedIds.has(o.parentId)||o.parentId!=null&&removedIds.has(o.parentId)){delete o.parentId;delete o.localMatrix3d}
  }
  const dangling=danglingReferences(ctx.entities,removedIds,true);
+ // Project-level sun source: reported when its object leaves. The id is never reused and the sun falls back to the automatic one.
+ {const sun=Number(gameProject.lighting?.sunSourceId);if(sun>0&&removedIds.has(sun))dangling.push({ownerId:0,path:'lighting.sunSourceId',targetId:sun})}
  for(const o of removed)o._sequenceDestroyed=true;
  gameSession.revision++;
  return {kind:'unload',scene:inst.sceneId,instance:key,removed:[...removedIds],kept:[...travelling],dangling,active:heir?.key??null,fired:[]};

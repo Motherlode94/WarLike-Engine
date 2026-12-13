@@ -98,19 +98,19 @@ try{
  assert.equal(await button.getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#gameViewWindow').evaluate(p=>p.classList.contains('floating-panel')),true,'Fenêtre flottante: a floating window of the docking');
  await page.locator('#gameViewWindow').waitFor({state:'visible'});
- // Edit: the Game view already shows the scene; without a Camera2D it says it shows the editor camera.
+ // Edit: without a Camera2D the Game view is black and says « Aucune caméra active » (FIX.CAMERA.01), never the editor camera.
  assert.equal(await page.locator('#gameViewWindow canvas').isVisible(),true,'Edit: the Game view draws');
- assert.match(await page.locator('#gameViewWindow .game-view-warning').innerText(),/Camera2D/,'no Camera2D warning');
+ assert.match(await page.locator('#gameViewWindow .game-view-warning').innerText(),/Aucune caméra active/,'no camera warning');
  // PURITY.01: a newly authored scene has no implicit follow camera, even in the detached view.
  assert.equal(await run(page,`const {gameProject}=await L('core/game-project.js');return gameProject.behaviorPolicy`),'neutral-v1');
  await startPlay(page);
  const neutralStart=await frames(page,1);
  assert.ok(await gameAdvances(page,1,neutralStart),'neutral project still runs its scripts');
- assert.ok(await colourPixels(page,'#gameViewWindow canvas',CRATE)>20,'neutral Game view keeps the authored camera');
+ assert.equal(await colourPixels(page,'#gameViewWindow canvas',CRATE),0,'neutral project without a camera: black Game view (FIX.CAMERA.01)');
  assert.equal(await colourPixels(page,'#gameViewWindow canvas',PLAYER),0,'Player tag alone never moves a neutral camera');
  await stopPlay(page);
  assert.equal(await snapshot(page),authored2d,'neutral Stop restores the authored scene');
- checks.push('neutral 2D project: detached Game view uses the authored camera, Player tag does not trigger follow, scripts run, Stop restores scene');
+ checks.push('neutral 2D project without a camera: black Game view, Player tag does not trigger follow, scripts run, Stop restores scene');
  // The original acceptance scenario exercises legacy saved projects without Camera2D.
  // Restore a project document without the policy field, not a change to the runtime default.
  await run(page,`const {gameProject,restoreGameProject}=await L('core/game-project.js');const old=structuredClone(gameProject);delete old.behaviorPolicy;restoreGameProject(old);if(gameProject.behaviorPolicy!=='legacy-v1')throw Error('Legacy policy not restored');if(gameProject.scripts.length!==1||gameProject.scripts[0].source!==old.scripts[0].source)throw Error('Legacy fixture script was lost on restore')`);
@@ -171,7 +171,8 @@ try{
  await run(page,`const [{createProject},{state,notify},{gameProject},iso,look]=await Promise.all([L('core/project-hub.js'),L('core/state.js'),L('core/game-project.js'),L('core/isometric-2d.js'),L('core/gaia-2d-look.js')]);
   createProject('Jeu séparé 2.5D','2d');gameProject.scripts=[{id:'frame-counter',name:'FrameCounter.wls',language:'warscript',source:arg.counter}];
   const p=look.cellCenter2d(arg.map.tilemap2d,0,0,4,5);const hero={id:2,name:'Héros',type:'object',x:p.x-12,y:p.y-40,w:24,h:40,color:'#ff00ff',warScripts:[{scriptId:'frame-counter',name:'FrameCounter.wls',enabled:true,values:{},unityAxes:true}]};
-  state.entities.splice(0,state.entities.length,arg.map,hero);iso.placeOnIso2d(hero,state.entities);state.nextId=3;state.selected=[2];
+  const {defaultSceneCamera2d}=await L('core/scene-camera-2d.js');const cam={id:3,name:'Caméra',type:'object',x:p.x,y:p.y,w:32,h:24,visible:false,camera2d:{...defaultSceneCamera2d(),targetId:2,orthographicSize:300}};
+  state.entities.splice(0,state.entities.length,arg.map,hero,cam);iso.placeOnIso2d(hero,state.entities);state.nextId=4;state.selected=[2];
   const cv=document.getElementById('canvas');Object.assign(state.camera,{zoom:1.2,x:cv.clientWidth/2-10*32*1.2,y:cv.clientHeight/2-10*16*1.2});notify()`,{counter,map});
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  const yellowPixels=(selector)=>page.locator(selector).evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]>120&&d[i+2]<140)n++;return n});

@@ -12,7 +12,7 @@ import {getModelGeometry} from '../assets/real-models-3d.js';
 import {prepareMeshColliders3d,setMeshColliderLoader} from './unity-physics-3d.js';
 import {prepareCloth3d,resetCloth3d,setClothMeshLoader,stepCloth3d} from './cloth-3d.js';
 import {activateRapierQueries3d,createRapierScene,disposeRapierScene,loadRapier3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene} from './rapier-physics-3d.js';
-import {activeSceneCamera,cameraMovementYaw,sceneCameraView} from './scene-camera-3d.js';
+import {activeSceneCamera,cameraMovementYaw,cameraOwnLook,sceneCameraView} from './scene-camera-3d.js';
 import {cameraHandoffStep,cameraObstacleForEntity,cameraPose,cameraRigFor,cameraTargetFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
@@ -92,11 +92,11 @@ export function createGameFlow3d(vp){
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
   // Separate Game view: the camera chosen in its « Display » list (view only; the game keeps its own).
-  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(pose)return pose}
+  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,state.playing?{yaw:view3d.yaw,pitch:view3d.pitch}:cameraOwnLook(shown));if(pose)return pose}
   // Scene view during Play: the editor camera, as outside Play (play-view.js).
   if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
   // Game tab outside Play: the scene through its game camera, still.
-  if(gamePreviewActive()){const preview=sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(preview)return preview}
+  if(gamePreviewActive()){const live=activeSceneCamera(state.entities),preview=sceneCameraView(live,state.entities,live?cameraOwnLook(live):{});if(preview)return preview}
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.

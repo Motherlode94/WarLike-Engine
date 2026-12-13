@@ -1,3 +1,4 @@
+import {syncNoCameraCover} from './game-camera-source.js';
 import {beginVisibilityFrame,markRendered} from './render-visibility.js';
 import {hasObjectSprite2d} from './object-visual.js';
 import {editorViewActive,scenePlayView} from './play-view.js';
@@ -121,4 +122,4 @@ const over=postLayersContext2d(canvas,ctx)||ctx;if(state.playing&&!scenePlayView
 const viewOf2d=cam=>cameraView2d(cam,state.entities,{width:w,height:h,pixelRatio:Math.min(2,window.devicePixelRatio||1)},0,{snap:true});
 // Game view: the camera chosen in its « Display » list, else the running game's camera (Play), else the preview of the active Camera2D (Edit).
 if(detachedGameViewActive())drawBothViews({source:canvas,game:()=>{const forced=gameViewCamera(state.entities);if(forced?.camera2d)withPreviewCamera2d(forced,viewOf2d,drawPass2d);else if(state.playing)withCamera2d('game',drawPass2d);else withPreviewCamera2d(activeSceneCamera2d(state.entities),viewOf2d,drawPass2d)},scene:()=>state.playing?withCamera2d('scene',drawPass2d):drawPass2d()});else if(gamePreviewActive())withPreviewCamera2d(activeSceneCamera2d(state.entities),viewOf2d,drawPass2d);else drawPass2d();
-endRenderProfile();finishProfile();requestAnimationFrame(loop)}requestAnimationFrame(loop)}
+syncNoCameraCover(canvas);endRenderProfile();finishProfile();requestAnimationFrame(loop)}requestAnimationFrame(loop)}

@@ -31,7 +31,9 @@ await page.evaluate(async mode=>{const imp=p=>import(p);const [{createProject},{
 if(MODE==='3d')await page.evaluate(async()=>{const {view3d}=await import('/js/core/viewport-3d-shared.js');Object.assign(view3d,{yaw:Number(globalThis.__TMP_YAW??0),pitch:.02,radius:8,target:[3.4,2.8,1.56],followPlayer:false})});
 if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click().catch(()=>{});
 await page.locator('#play').click();const allow=page.locator('#scriptTrustAllow');if(await allow.isVisible({timeout:1500}).catch(()=>false))await allow.click();
-await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.playing===true,null,{timeout:120000});await page.waitForTimeout(3000);
+await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.playing===true,null,{timeout:120000});
+// This scene has no game camera (FIX.CAMERA.01: the Game view would be black): the text is read in the Scene view of the running game.
+await page.evaluate(async()=>{(await import('/js/core/play-view.js')).setPlayView('scene')});await page.waitForTimeout(3000);
 // ---- What reaches the screen: counts of marker colours in a screenshot of the game canvas.
 const colours=async()=>{const shot=await page.screenshot();return page.evaluate(async b64=>{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),bmp=await createImageBitmap(new Blob([bytes],{type:'image/png'})),c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.drawImage(bmp,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
  const n={red:0,green:0,yellow:0,blue:0,magenta:0,white:0};for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>150&&g<90&&b<90)n.red++;else if(g>150&&r<80&&b<80)n.green++;else if(r>150&&g>150&&b<80)n.yellow++;else if(b>200&&r<60&&g>110&&g<230)n.blue++;else if(r>150&&b>150&&g<80)n.magenta++;else if(r>190&&g>190&&b>190)n.white++}return n},shot.toString('base64'))};

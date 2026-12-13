@@ -17,3 +17,6 @@ Acceptance: positive finite extents including 4 px/64 m and flat source axes; al
 ## Gate
 
 Owner authorized this production change and PR under WL-PR-006. No new PR without explicit authorization. Existing #773 owns evidence and harness corrections; do not duplicate or edit its branch. Test on current main before claiming certification. Implementation: exact GLB bounds; shared vertical support ray for default upright catalogue insertion; preserve explicit elevation and parent drops; bone socket per-axis scale. Native authored prefabs are left unchanged by default insertion. Primitive support retains existing oriented-box approximation; unloaded GLB supports are not fabricated. Full browser, UI and hardware acceptance remain pending.
+
+## CI follow-up
+Three native-flat-glb tests failed because the mesh collider retained old visual minimum extents and its vertical offset. Share authored dimension conversion with visual bounds; remove obsolete offset while retaining body depth fallback correction. 48 isolated numerical assertions passed on exact source, not a Rapier or browser run. Existing failing tests unchanged. Export worker timeout remains unverified. Rebased onto current main without modifying generated runtime bundle.

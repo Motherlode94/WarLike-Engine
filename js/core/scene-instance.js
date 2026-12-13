@@ -1,0 +1,129 @@
+// @ts-check
+// SCENE.ADD.01 : the identity model of several scenes loaded at once. Pure data functions; nothing here is wired into
+// Play yet, so LoadScene keeps its Single behaviour untouched. Written before any merge of entities (SCENE.ADD.02).
+//
+// Rules (see docs/scene-additive.md):
+//  - A scene INSTANCE is one loaded copy of a scene definition: key « <sceneId>#<n> » (n counts the copies of that
+//    scene opened in this session, so the same scene can be loaded twice, as in Unity).
+//  - Every live entity belongs to exactly one instance: runtime field `_sceneKey` (runtime-only: the `_` prefix keeps
+//    it out of copies, saves and exports, like every other runtime field).
+//  - An entity keeps `_authoredId`, the id its scene file gives it; `id` is the live id, unique in the whole session.
+//  - The first instance (Single, or the first one of an additive session) keeps its authored ids unchanged, so scripts,
+//    saves and Blueprints written for a single scene behave exactly as before.
+//  - Later instances get fresh ids from a monotonic allocator: an id freed by an unloaded scene is never reused in the
+//    session, so a stale reference can never retarget another object.
+//  - References (parentId, targetId…) are rewritten inside the instance that owns them; a reference to an id that
+//    is not in its own scene is left as it is (cross-scene references are resolved by (instance, authoredId)).
+
+export const SCENE_KEY_FIELD='_sceneKey';
+export const AUTHORED_ID_FIELD='_authoredId';
+export const MAX_SCENE_INSTANCES=16;
+export const MAX_LIVE_ENTITIES=10000;
+
+/** Fields whose value is the id of another entity. Same list as the editor paste, which already relies on it. */
+export const ENTITY_REFERENCE_KEYS=Object.freeze(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId']);
+/** Fields holding an ARRAY of entity ids (a Gaia road junction lists its roads). */
+export const ENTITY_REFERENCE_ARRAY_KEYS=Object.freeze(['roadIds']);
+const refKeys=new Set(ENTITY_REFERENCE_KEYS),refArrayKeys=new Set(ENTITY_REFERENCE_ARRAY_KEYS),unsafe=new Set(['__proto__','constructor','prototype']);
+
+/** @typedef {{key:string,sceneId:string,mode:'single'|'additive',loadOrder:number,active:boolean}} SceneInstance */
+/** @typedef {{instances:SceneInstance[],nextId:number,opened:Record<string,number>,loadCounter:number}} SceneSet */
+
+/** An empty session: no scene open, no id handed out. */
+export const createSceneSet=()=>/** @type {SceneSet} */({instances:[],nextId:1,opened:{},loadCounter:0});
+
+/** @param {string} sceneId @param {number} n */
+export const sceneInstanceKey=(sceneId,n)=>String(sceneId)+'#'+n;
+
+/** Deep copy of `value` where every entity reference found in `map` is replaced. Runtime (`_`) fields are left alone.
+ *  @param {any} value @param {Map<number,number>} map */
+export function remapEntityReferences(value,map){
+ if(Array.isArray(value))return value.map(item=>remapEntityReferences(item,map));
+ if(!value||typeof value!=='object')return value;
+ /** @type {Record<string,any>} */const out={};
+ for(const [key,item] of Object.entries(value)){
+  if(unsafe.has(key))continue;
+  if(key.startsWith('_'))out[key]=item;
+  else if(refKeys.has(key)&&typeof item==='number'&&map.has(item))out[key]=map.get(item);
+  else if(refArrayKeys.has(key)&&Array.isArray(item))out[key]=item.map(id=>typeof id==='number'&&map.has(id)?map.get(id):id);
+  else out[key]=remapEntityReferences(item,map);
+ }
+ return out;
+}
+
+/** Hands out `count` fresh ids, above every live id and above every id ever handed out in this session.
+ *  @param {SceneSet} set @param {{id:number}[]} live @param {number} count */
+export function allocateEntityIds(set,live,count){
+ if(!Number.isSafeInteger(count)||count<0)throw Error('Nombre d’identifiants invalide.');
+ let next=Math.max(set.nextId,1);for(const o of live)if(Number.isSafeInteger(o?.id)&&o.id>=next)next=o.id+1;
+ const ids=[];for(let i=0;i<count;i++)ids.push(next++);
+ set.nextId=next;return ids;
+}
+
+/**
+ * Opens a scene in the set: registers an instance and returns its entities, tagged and with live ids.
+ * - `single` replaces the whole session (every other instance is closed) and keeps the authored ids.
+ * - `additive` keeps the instances already open. The first instance of a session keeps its authored ids; the next ones
+ *   keep them only if every one is above all ids of the session so far, otherwise the whole instance is renumbered
+ *   (never part of it: a scene is either its authored self or a consistent renumbering).
+ * The input entities are never modified. `live` is the current entity list of the session (all open instances).
+ * @param {SceneSet} set @param {any[]} live @param {string} sceneId @param {any[]} definition @param {'single'|'additive'} [mode]
+ * @returns {{instance:SceneInstance,entities:any[],idMap:Map<number,number>,closed:string[]}}
+ */
+export function openSceneInstance(set,live,sceneId,definition,mode='single'){
+ if(typeof sceneId!=='string'||!sceneId)throw Error('Scène invalide.');
+ if(!Array.isArray(definition))throw Error('Entités de scène invalides.');
+ if(mode!=='single'&&mode!=='additive')throw Error('Mode de chargement inconnu : '+mode);
+ const closed=mode==='single'?set.instances.map(i=>i.key):[];
+ const kept=mode==='single'?[]:live;
+ if(mode==='additive'&&set.instances.length>=MAX_SCENE_INSTANCES)throw Error('Limite de '+MAX_SCENE_INSTANCES+' scènes chargées atteinte.');
+ if(kept.length+definition.length>MAX_LIVE_ENTITIES)throw Error('Limite de '+MAX_LIVE_ENTITIES+' objets atteinte.');
+ const seen=new Set();for(const o of definition){if(!Number.isSafeInteger(o?.id)||o.id<1||seen.has(o.id))throw Error('Identifiant d’objet invalide ou dupliqué dans la scène '+sceneId+'.');seen.add(o.id)}
+ if(mode==='single'){set.instances=[];set.nextId=1}
+ // Authored ids are kept only if no id of this session was ever handed out at or above them: ids of live objects and of
+ // objects of unloaded scenes alike stay unique for the whole session.
+ const renumber=mode==='additive'&&definition.some(o=>o.id<set.nextId);
+ /** @type {Map<number,number>} */const idMap=new Map();
+ if(renumber){const ids=allocateEntityIds(set,kept,definition.length);definition.forEach((o,i)=>idMap.set(o.id,ids[i]))}
+ else{for(const o of definition)idMap.set(o.id,o.id);let top=0;for(const o of definition)top=Math.max(top,o.id);set.nextId=Math.max(set.nextId,top+1)}
+ const n=(set.opened[sceneId]||0)+1;set.opened[sceneId]=n;
+ const instance=/** @type {SceneInstance} */({key:sceneInstanceKey(sceneId,n),sceneId,mode,loadOrder:set.loadCounter++,active:mode==='single'||set.instances.length===0});
+ const entities=definition.map(o=>{const copy=remapEntityReferences(o,idMap);copy.id=idMap.get(o.id);copy[AUTHORED_ID_FIELD]=o.id;copy[SCENE_KEY_FIELD]=instance.key;return copy});
+ set.instances.push(instance);
+ return {instance,entities,idMap,closed};
+}
+
+/** @param {any[]} live @param {string} key */
+export const entitiesOfScene=(live,key)=>live.filter(o=>o?.[SCENE_KEY_FIELD]===key);
+
+/** The entity an authored id designates inside one scene instance (an id is only meaningful inside its scene).
+ *  @param {any[]} live @param {string} key @param {number} authoredId */
+export const findByAuthoredId=(live,key,authoredId)=>live.find(o=>o?.[SCENE_KEY_FIELD]===key&&o?.[AUTHORED_ID_FIELD]===authoredId)||null;
+
+/** What unloading an instance would remove: its entities, then the ids of the other scenes that point into it.
+ *  Pure: nothing is removed (SCENE.ADD.04). @param {any[]} live @param {string} key */
+export function unloadPlan(live,key){
+ const owned=entitiesOfScene(live,key),ids=new Set(owned.map(o=>o.id));
+ const dangling=[];
+ const visit=(/** @type {any} */value,/** @type {any} */owner,/** @type {string} */path)=>{
+  if(Array.isArray(value)){value.forEach((item,i)=>visit(item,owner,path+'['+i+']'));return}
+  if(!value||typeof value!=='object')return;
+  for(const [k,item] of Object.entries(value)){
+   if(unsafe.has(k)||k.startsWith('_'))continue;
+   if(refKeys.has(k)&&typeof item==='number'&&ids.has(item))dangling.push({ownerId:owner.id,path:path+'.'+k,targetId:item});
+   else if(refArrayKeys.has(k)&&Array.isArray(item)){for(const id of item)if(ids.has(id))dangling.push({ownerId:owner.id,path:path+'.'+k,targetId:id})}
+   else visit(item,owner,path+'.'+k);
+  }
+ };
+ for(const o of live)if(o?.[SCENE_KEY_FIELD]!==key)visit(o,o,'');
+ return {remove:owned.map(o=>o.id),dangling};
+}
+
+/** Closes an instance in the set's bookkeeping and returns the entities that stay. Reserved ids are not recycled.
+ *  @param {SceneSet} set @param {any[]} live @param {string} key */
+export function closeSceneInstance(set,live,key){
+ const index=set.instances.findIndex(i=>i.key===key);if(index<0)throw Error('Scène non chargée : '+key);
+ const [gone]=set.instances.splice(index,1);
+ if(gone.active&&set.instances.length)set.instances[0].active=true;
+ return live.filter(o=>o?.[SCENE_KEY_FIELD]!==key);
+}

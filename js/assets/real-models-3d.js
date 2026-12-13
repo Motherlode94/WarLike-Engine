@@ -328,25 +328,40 @@ export function createAssetTaskQueue(limit=2){
  };
  return task=>new Promise((resolve,reject)=>{waiting.push({task,resolve,reject});drain()});
 }
-const modelLoads=createAssetTaskQueue(2),modelDecodes=createAssetTaskQueue(2);
+const modelLoads=createAssetTaskQueue(4),modelDecodes=createAssetTaskQueue(3);
 let workerUnavailable=false;
 // The worker imports this module in the editor, or the self-contained player
 // bundle in exported games. The bundle exposes the very same parser through
 // __WARLIKE_IMPORT__. No additional runtime file or parser implementation.
+// One module worker serves many GLBs: importing this module (catalogues included) in a fresh worker for every
+// file was the larger part of the loading time. Idle workers wait in a small pool and leave after a pause.
+const workerPool=[];
+const POOL_IDLE_MS=20000,POOL_MAX_IDLE=3;
+function startDecodeWorker(){
+  const source='globalThis.__WARLIKE_RUNTIME__=true;\n'+
+    'self.onmessage=async({data})=>{let parser;try{const module=await import('+JSON.stringify(import.meta.url)+');parser=module.parseGlb|| (await globalThis.__WARLIKE_IMPORT__("js/assets/real-models-3d.js")).parseGlb;}catch(error){self.postMessage({unavailable:true});return;}try{const geometry=parser(data.buffer,data.options);if(data.validateOnly){self.postMessage({ok:true,result:null});return;}const buffers=new Set(),seen=new Set();const visit=value=>{if(!value||typeof value!=="object"||seen.has(value))return;seen.add(value);if(ArrayBuffer.isView(value)){buffers.add(value.buffer);return;}if(value instanceof ArrayBuffer){buffers.add(value);return;}for(const entry of Object.values(value))visit(entry);};visit(geometry);self.postMessage({ok:true,result:geometry},[...buffers]);}catch(error){self.postMessage({ok:false,error:String(error?.message||error)});}};';
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  const worker=new Worker(url,{type:'module'});
+  return {worker,url,idle:null};
+}
+const stopDecodeWorker=entry=>{clearTimeout(entry.idle);entry.worker.terminate();URL.revokeObjectURL(entry.url)};
 function decodeOnWorker(buffer,options,validateOnly){
  return new Promise((resolve,reject)=>{
-  let worker,url,timer,settled=false;
+  let entry,timer,settled=false;
   const finish=(result,error,unavailable=false)=>{
    if(settled)return;settled=true;clearTimeout(timer);
-   if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);
+   if(entry){
+    entry.worker.onmessage=entry.worker.onerror=entry.worker.onmessageerror=null;
+    // A worker that answered cleanly goes back to the pool; any failure ends it.
+    if(!error&&!unavailable&&workerPool.length<POOL_MAX_IDLE){entry.idle=setTimeout(()=>{const k=workerPool.indexOf(entry);if(k>=0)workerPool.splice(k,1);stopDecodeWorker(entry)},POOL_IDLE_MS);workerPool.push(entry)}
+    else stopDecodeWorker(entry);
+   }
    if(unavailable){workerUnavailable=true;resolve({unavailable:true});return}
    if(error)reject(error);else resolve({result});
   };
   try{
-   const source='globalThis.__WARLIKE_RUNTIME__=true;\n'+
-    'self.onmessage=async({data})=>{let parser;try{const module=await import('+JSON.stringify(import.meta.url)+');parser=module.parseGlb|| (await globalThis.__WARLIKE_IMPORT__("js/assets/real-models-3d.js")).parseGlb;}catch(error){self.postMessage({unavailable:true});return;}try{const geometry=parser(data.buffer,data.options);if(data.validateOnly){self.postMessage({ok:true,result:null});return;}const buffers=new Set(),seen=new Set();const visit=value=>{if(!value||typeof value!=="object"||seen.has(value))return;seen.add(value);if(ArrayBuffer.isView(value)){buffers.add(value.buffer);return;}if(value instanceof ArrayBuffer){buffers.add(value);return;}for(const entry of Object.values(value))visit(entry);};visit(geometry);self.postMessage({ok:true,result:geometry},[...buffers]);}catch(error){self.postMessage({ok:false,error:String(error?.message||error)});}};';
-   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-   worker=new Worker(url,{type:'module'});
+   entry=workerPool.pop();if(entry)clearTimeout(entry.idle);else entry=startDecodeWorker();
+   const {worker}=entry;
    worker.onmessage=({data})=>{
     if(data?.unavailable)finish(null,null,true);
     else if(data?.ok)finish(data.result);
@@ -391,6 +406,14 @@ export async function getModelGeometry(id){
  });
  modelCache.set(id,task);
  try{return await task}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
+}
+
+/** Starts loading every distinct GLB a scene uses, in parallel and without waiting: the first frame no longer queues them one by one. */
+export function prefetchSceneModels(entities){
+ const ids=new Set();
+ for(const o of Array.isArray(entities)?entities:[]){const id=o?.model3dId||(o?.meshShape==='glb'?o.assetId:null);if(typeof id==='string'&&id&&!modelCache.has(id)&&model3dById(id))ids.add(id)}
+ for(const id of ids)getModelGeometry(id).catch(()=>{});
+ return ids.size;
 }
 
 // Decode once per material image; the same image feeds WebGL and library previews.

@@ -145,7 +145,7 @@ export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  pollGamepadInput(state,{enabled:gameIsRunning()&&!gameplayInputBlocked()});
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests
  if((!sameWebScene(state.entities)||webScriptRuntime.needsPrepare(scriptContext()))&&!isLanGuest()){
-  if(webLoading||runtimeSession.busy)return false;webScene=[...state.entities];
+  if(webLoading||runtimeSession.busy)return false;webScene=[...state.entities];import('../assets/real-models-3d.js').then(m=>m.prefetchSceneModels(state.entities)).catch(()=>{});
   if(state.entities.some(e=>e.webScripts?.length||e.animationRig)){
    const generation=runtimeSession.generation,entities=state.entities;webLoading=true;runtimeSession.phase='connecting';announce();
    runtimeSession.completion=Promise.all([webScriptRuntime.prepare(scriptContext()),prepareSkeletalAssets(state.entities)]).then(()=>{if(generation===runtimeSession.generation){webLoading=false;if(!sameWebScene(state.entities)){webScene=null;webScriptRuntime.stop()}runtimeSession.phase='ready';announce()}}).catch(error=>{if(generation===runtimeSession.generation){webLoading=false;runtimeSession.phase='error';runtimeSession.error='Scripts / animation : '+error.message;announce()}});return false;

@@ -127,7 +127,7 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
  // the Hub save does. Only registered IDs are accepted, never arbitrary keys.
  const {carryRegisteredComponents}=await import('./component-import.js');
  data.entities.forEach((/** @type {any} */source,/** @type {number} */index)=>carryRegisteredComponents(source,parsed[index]));
- replaceEntities(parsed,'scene');state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
+ replaceEntities(parsed,'scene');import('../assets/real-models-3d.js').then(m=>m.prefetchSceneModels(parsed)).catch(()=>{});state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
 
 // Hierarchy > Set as first / last sibling: one undoable edit.
 /** @param {'first'|'last'} edge */

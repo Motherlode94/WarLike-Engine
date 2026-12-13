@@ -114,6 +114,12 @@ export function ensureSceneSet(entities){
  return set;
 }
 export const loadedScenes=()=>gameSession.sceneSet.instances.map(i=>({...i}));
+/** Makes a loaded scene the active one (the one new objects, progress and saves belong to). Returns false if it is not loaded. */
+export function setActiveScene(key){
+ const set=gameSession.sceneSet,target=set.instances.find(i=>i.key===key);if(!target)return false;
+ if(!target.active){for(const i of set.instances)i.active=i===target;gameSession.currentSceneId=target.sceneId;gameSession.revision++}
+ return true;
+}
 /** Entities of the active scene (and of what was created during Play), without the additive scenes around it. */
 const activeSceneEntities=entities=>{const set=ensureSceneSet(entities),active=set.instances.find(i=>i.active);return active?entitiesOfSceneWithSpawned(entities,set,active.key):entities};
 export function queueScene(id,{preserveProgress=false,entryX,entryY,entryElevation,spawnId=0,mode='single'}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);if(mode!=='single'&&mode!=='additive')throw Error('Mode de chargement de scène inconnu : '+mode);if(!Number.isSafeInteger(spawnId)||spawnId<0)throw Error('ID du point d’entrée invalide.');gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY,entryElevation,spawnId,mode};return true}

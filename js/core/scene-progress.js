@@ -6,7 +6,7 @@ const personalFields=['combatState','lifeState','inventory','stats','hp','rpgPro
 // The player is the object tagged « Player » (Unity); older scenes keep their legacy markers.
 export const scenePlayer=entities=>findPlayerActor(entities.filter(o=>!o._netRemote))||entities.find(o=>!o._netRemote&&(o.controller2d||o.adventure))||null;
 export function savedSceneEntities(entities){
- return entities.map(entity=>{const copy=structuredClone(entity);for(const key of ['_netKeys','_netFrom','_netTo','_netAt','_animatorFrame','_support3d'])delete copy[key];return copy});
+ return entities.map(entity=>{const copy=structuredClone(entity);for(const key of ['_netKeys','_netFrom','_netTo','_netAt','_animatorFrame','_support3d','_sceneKey','_authoredId'])delete copy[key];return copy});
 }
 function transferPersonal(copy,actor){
  for(const key of personalFields){delete copy[key];if(Object.hasOwn(actor,key))copy[key]=structuredClone(actor[key])}

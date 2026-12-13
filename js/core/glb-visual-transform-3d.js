@@ -1,3 +1,9 @@
+// Authored GLB dimensions: scene pixels to metres, with caller-owned legacy
+// fallbacks only for missing/invalid dimensions. Zero is a valid flat axis.
+export function glbAuthoredDimensions3d(o,fallback){
+ const exact=(value,otherwise)=>Number.isFinite(value)&&value>=0?value/64:otherwise;
+ return {w:exact(o.w,fallback.w),h:exact(o.h,fallback.h),d:exact(o.depth3d??o.h,fallback.d)};
+}
 // Single source of truth for imported GLB bounds in the 3D editor.
 // Inspector Dimensions are physical metres; renderer and mesh picking must use
 // the same per-axis dimensions. Never collapse them into a uniform min-scale.

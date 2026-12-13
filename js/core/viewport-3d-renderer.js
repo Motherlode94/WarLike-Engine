@@ -7,7 +7,7 @@ import {hasObjectMesh3d} from './object-visual.js';
 import {editorViewActive,scenePlayView} from './play-view.js';
 import {gameViewGizmos} from './game-view-detached.js';
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
-import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
+import {cameraOutput3d,activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
@@ -139,7 +139,8 @@ export const program3d=gl=>{
   float od=dot(rel,uForward);
   gl_Position=vec4(dot(rel,uRight)/(uOrthoSize*uAspect),dot(rel,uUp)/uOrthoSize,2.0*(od-uNearClip)/(uFarClip-uNearClip)-1.0,1.0);
  }else{
- float d=max(0.01,dot(rel,uForward));
+ // Preserve signed camera depth for homogeneous near-plane clipping.
+ float d=dot(rel,uForward);
  float f=uProjectionFactor;
  float clipZ=d*(uFarClip+uNearClip)/(uFarClip-uNearClip)-2.0*uFarClip*uNearClip/(uFarClip-uNearClip);
  gl_Position=vec4(dot(rel,uRight)*f/uAspect,dot(rel,uUp)*f,clipZ,d);
@@ -960,7 +961,7 @@ view3d.lastViewport={width:w,height:h};
     // Use the same affine correction as the vertex shader for parented meshes.
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
-    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw});
+    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw,object});
    }else opaqueDraws.push({draw,object,shadowOnly,inShadow});
   };
   // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
@@ -1586,6 +1587,8 @@ view3d.lastViewport={width:w,height:h};
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
        gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,pw,ph);
        gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
@@ -1599,8 +1602,10 @@ view3d.lastViewport={width:w,height:h};
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,pw,ph);
       gl.depthMask(true);gl.disable(gl.BLEND);
-      gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);
-      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      const output=cameraOutput3d(selectedCamera),rect={x:0,y:0,width:pw,height:ph};
+       clearCameraAreaWith(gl,output,rect,rect,clearSolar,true);
+       if(atmosphere.sky&&output.clearFlags==='skybox'&&previewCam.projection!=='orthographic')skyPass?.draw(atmosphere.sky,previewCam,pw/ph,{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
+       gl.disable(gl.SCISSOR_TEST);
       gl.useProgram(program);
       gl.uniform1i(u.shadowPass,0);
       cam=previewCam;
@@ -1613,9 +1618,12 @@ view3d.lastViewport={width:w,height:h};
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
       // The draw closures contain GLB geometry, texture bindings, PBR settings
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
-      for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
-      gl.depthMask(true);gl.disable(gl.BLEND);
-      for(const entry of transparentDraws)entry.draw();
+      const hidden=editorHiddenInactiveIds(state.entities,[]);
+       const gameGeometry=entry=>!entry.shadowOnly&&!entry.ghostShadow&&(!entry.object||!hidden.has(entry.object.id)&&!entry.object._ghost&&entry.object!==view3d.assetPlacementPreview&&!((entry.object.lightType||entry.object.audioEnabled)&&!entry.object.assetId&&!entry.object.model3dId));
+       for(const entry of opaqueDraws)if(gameGeometry(entry))entry.draw();
+       gl.depthMask(true);gl.disable(gl.BLEND);
+       const sorted=transparentDraws.filter(entry=>!entry.uiPlane&&gameGeometry(entry)).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
+       for(const {entry} of sorted)entry.draw();
       const bytes=new Uint8Array(pw*ph*4);
       gl.readPixels(0,0,pw,ph,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
       const context=preview.getContext('2d');

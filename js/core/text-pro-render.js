@@ -34,8 +34,9 @@ export function createTextProRenderer({createCanvas=cssCanvas,atlas=createTextPr
   const b=layout.bounds,minX=Math.min(b.x,0),minY=Math.min(b.y,0);
   const unitsW=Math.max(1,(layout.clip?Math.max(layout.clip.x+layout.clip.width,b.x+b.width):b.x+b.width)-minX)+pad*2,unitsH=Math.max(1,Math.max(layout.clip?layout.clip.y+layout.clip.height:0,b.y+b.height)-minY)+pad*2;
   let scale=bucket;const L=TEXT_PRO_RENDER_LIMITS;
-  while(scale>.125&&(unitsW*scale>L.maxSide||unitsH*scale>L.maxSide||unitsW*scale*unitsH*scale>L.maxPixels))scale/=2;
-  const W=Math.max(1,Math.ceil(unitsW*scale)),H=Math.max(1,Math.ceil(unitsH*scale));
+  // Very large or very long texts are drawn at a lower resolution rather than not at all.
+  scale=Math.min(scale,L.maxSide/unitsW,L.maxSide/unitsH,Math.sqrt(L.maxPixels/(unitsW*unitsH)));
+  const W=Math.max(1,Math.min(L.maxSide,Math.ceil(unitsW*scale))),H=Math.max(1,Math.min(L.maxSide,Math.ceil(unitsH*scale)));
   const image=rasterizeTextPro(layout,registry,{material:m,scale,width:W,height:H,offsetX:pad-minX,offsetY:pad-minY});
   const canvas=createCanvas(W,H);canvas.getContext('2d').putImageData(typeof ImageData!=='undefined'?new ImageData(image.data,W,H):{data:image.data,width:W,height:H},0,0);
   builds++;lastBuildMs=(typeof performance!=='undefined'?performance.now():Date.now())-started;

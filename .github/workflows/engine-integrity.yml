@@ -96,6 +96,8 @@ jobs:
         run: bash .github/scripts/install-chromium.sh
       - name: Hostile JavaScript isolation and trust in Chromium
         run: node scripts/test-script-security-browser.mjs
+      - name: Script Studio explorer (selection, deletion, rename) in Chromium
+        run: node scripts/test-script-studio-files-browser.mjs
       - name: Portable export with isolated JavaScript in Chromium
         run: npm run test:export:browser
         env:

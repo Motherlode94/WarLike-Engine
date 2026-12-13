@@ -3,7 +3,7 @@ import {gameProject} from '../core/game-project.js';
 import {workspace} from '../core/workspaces.js';
 import {saveProject,hub} from '../core/project-hub.js';
 import {record} from '../core/history.js';
-import {newId,applyScriptSave,applyScriptDelete,templates,languageFor} from '../../script-editor/core.js';
+import {newId,applyScriptSave,applyScriptDelete,applyScriptDeleteMany,templates,languageFor} from '../../script-editor/core.js';
 import {readInstalledLibraryScripts} from '../core/library-bundle.js';
 
 export function initScriptStudio(){
@@ -27,12 +27,17 @@ export function initScriptStudio(){
  function receive(message){
   if(!message||message.session!==session)return;
   if(message.type==='ready'){if(context===currentContext())send(snapshot());return}
-  if(!['save','delete'].includes(message.type)||typeof message.requestId!=='string')return;
+  if(!['save','delete','deleteMany'].includes(message.type)||typeof message.requestId!=='string')return;
   if(answered.has(message.requestId)){send(answered.get(message.requestId));return}
   let response;
   try{
    if(context!==currentContext()||message.binding?.projectId!==gameProject.id||message.binding?.mode!==workspace.mode)throw Error('Le projet actif a changé. Rouvre Script Studio depuis ce projet.');
    if(state.playing)throw Error('Arrête Play avant d’actualiser les sources du projet. Le fichier sauvegardé reste disponible dans Script Studio.');
+   if(message.type==='deleteMany'){
+    const result=deleteProjectScripts(message.items);
+    response={type:'ack',requestId:message.requestId,...result};
+    answered.set(message.requestId,response);send(response);return;
+   }
    if(message.type==='delete'){
     const result=deleteProjectScript(message.scriptId,message.baseRevision);
     response={type:'ack',requestId:message.requestId,...result};
@@ -58,9 +63,34 @@ export function initScriptStudio(){
   if(!result.ok)return result;
   try{localStorage.setItem(cacheKey(),JSON.stringify(gameProject.scripts));if(hub.projectId&&!saveProject())throw Error('Sauvegarde impossible. Suppression annulée.');}
   catch(error){gameProject.scripts=oldScripts;gameProject.scenes=oldScenes;for(const [o,old] of oldEntities){for(const k of Object.keys(o))delete o[k];Object.assign(o,old)}try{localStorage.setItem(cacheKey(),JSON.stringify(oldScripts))}catch{}throw error}
-  deletedIds.add(id);if(selectedScript===id)selectedScript=null;
+  deletedIds.add(id);if(selectedScript===id)selectedScript=null;sentSignature=signature();
   record('Supprimer le script du projet');notify();if(session&&context===currentContext())send({type:'deleted',scriptId:id});return result;
  }
+ // Several scripts in one go: one history entry, one save, all or nothing.
+ function deleteProjectScripts(items){
+  if(state.playing)throw Error('Arrête Play avant de supprimer des scripts.');
+  const oldScripts=structuredClone(gameProject.scripts||[]),oldScenes=structuredClone(gameProject.scenes||[]),oldEntities=state.entities.map(o=>[o,structuredClone(o)]);
+  const result=applyScriptDeleteMany(gameProject,items,state.entities);
+  if(!result.ok)return result;
+  try{localStorage.setItem(cacheKey(),JSON.stringify(gameProject.scripts));if(hub.projectId&&!saveProject())throw Error('Sauvegarde impossible. Suppression annulée.');}
+  catch(error){gameProject.scripts=oldScripts;gameProject.scenes=oldScenes;for(const [o,old] of oldEntities){for(const k of Object.keys(o))delete o[k];Object.assign(o,old)}try{localStorage.setItem(cacheKey(),JSON.stringify(oldScripts))}catch{}throw error}
+  for(const id of result.deletedIds){deletedIds.add(id);if(selectedScript===id)selectedScript=null}
+  sentSignature=signature();
+  record('Supprimer '+result.deletedIds.length+' scripts du projet');notify();if(session&&context===currentContext())send({type:'deleted',scriptIds:result.deletedIds});return result;
+ }
+ // The project's scripts as the editor last saw them. When they change outside the editor (undo, redo, another
+ // tool), the editor is told, a script that exists again can be saved again, and the source cache follows, so that
+ // a deleted script is not brought back the next time Script Studio opens.
+ const signature=()=>(gameProject.scripts||[]).map(s=>s.id+':'+s.revision+':'+s.name+':'+(s.folder||'')).join('|');
+ let sentSignature='';
+ document.addEventListener('warlike:change',()=>{
+  const now=signature();if(now===sentSignature)return;sentSignature=now;
+  // The cache only exists for projects Script Studio was opened on; it then follows every change of the scripts.
+  try{if(localStorage.getItem(cacheKey())!==null)localStorage.setItem(cacheKey(),JSON.stringify(gameProject.scripts||[]))}catch{}
+  if(context!==currentContext())return;
+  const present=new Set((gameProject.scripts||[]).map(s=>s.id));for(const id of [...deletedIds])if(present.has(id))deletedIds.delete(id);
+  if(session)send({type:'scripts',scripts:structuredClone(gameProject.scripts||[])});
+ });
  document.addEventListener('warlike:script-delete',event=>{const id=event.detail?.scriptId;if(!id||state.playing)return;const script=gameProject.scripts?.find(s=>s.id===id);if(!script)return alert('Script absent des sources du projet. Retire uniquement le composant.');if(!confirm('Supprimer '+script.name+' du projet et de tous ses objets ?'))return;try{const result=deleteProjectScript(id,script.revision);if(!result.ok)alert(result.error)}catch(error){alert(error.message)}});
  function open({scriptId=null,entityId=state.selected.at(-1),language='warscript',autonomous=false}={}){
   if(state.playing){alert('Arrête Play avant de modifier un script.');return}
@@ -71,7 +101,7 @@ export function initScriptStudio(){
   if(!script&&['warscript','gdscript'].includes(language)){const attached=entity?.warScripts?.find(s=>s.scriptId===scriptId)||entity?.warScripts?.find(s=>languageFor(s.name)===language);if(attached){script={id:attached.scriptId,name:attached.name,source:attached.source,language:languageFor(attached.name),revision:0};gameProject.scripts.push(script)}}
   if(!script&&language==='csharp'&&entity?.csharpScript?.source){script={id:entity.csharpScript.scriptId||newId(),name:(entity.csharpScript.name||'MyBehaviour').replace(/\.cs$/i,'')+'.cs',source:entity.csharpScript.source,language:'csharp',revision:0};gameProject.scripts.push(script)}
   if(!script){const name={warscript:'NewBehaviourScript.wls',gdscript:'Rotation.gd',csharp:'MyBehaviour.cs',javascript:'script.js',typescript:'script.ts',python:'script.py',cpp:'script.cpp'}[language]||'script.txt';script={id:newId(),name,source:templates[language]||'',language:languageFor(name),revision:0};gameProject.scripts.push(script)}
-  selectedScript=script.id;if(context!==currentContext())deletedIds.clear();context=currentContext();answered.clear();channel?.close();session=newId();
+  selectedScript=script.id;if(context!==currentContext())deletedIds.clear();context=currentContext();sentSignature=signature();answered.clear();channel?.close();session=newId();
   if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel('warlike.script-studio.'+session);channel.onmessage=e=>receive(e.data)}
   const url=new URL('./script-editor/index.html',location.href);url.searchParams.set('session',session);url.searchParams.set('project',gameProject.id);url.searchParams.set('mode',workspace.mode);
   if(autonomous){childWindow=window.open(url.href,'warlike-script-'+session);if(!childWindow)alert('Autorise les fenêtres pour ouvrir Script Studio, ou utilise le panneau intégré.');return}

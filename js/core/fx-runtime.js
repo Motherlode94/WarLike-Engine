@@ -5,7 +5,7 @@ import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 // Bounded scene-space FX shared by Canvas 2D and the batched WebGL particle renderer.
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-import {particleSystemActive,particleSystemSettings,particleSystemEmission,spawnParticle,ageParticle,particleCommand,resetParticleCommands,moveLocalParticle,applyParticleMotionModules,updateParticleAppearance,particleTile,MAX_PARTICLE_TEXTURE_SIZE} from './particle-system.js';
+import {particleSystemActive,particleSystemSettings,particleSystemEmission,spawnParticle,ageParticle,particleCommand,resetParticleCommands,moveLocalParticle,applyParticleMotionModules,updateParticleAppearance,particleTile,MAX_PARTICLE_TEXTURE_SIZE,advanceParticleCollision} from './particle-system.js';
 export const fxPresets={energy:{color:'#64e9ff',gravity:0,speed:45},fire:{color:'#ff9b42',gravity:-35,speed:35},electric:{color:'#9acbff',gravity:0,speed:75},smoke:{color:'#a8b6c5',gravity:-15,speed:20},heal:{color:'#75ffc4',gravity:-18,speed:30},portal:{color:'#b995ff',gravity:0,speed:20}};
 export const defaultFxEmitter=()=>({enabled:true,preview:false,kind:'energy',color:'#64e9ff',rate:14,scale:1,lifetime:.8,speed:45,gravity:0,endColor:'#ffffff',sizeCurve:[{time:0,value:.4},{time:.2,value:1},{time:1,value:0}],alphaCurve:[{time:0,value:1},{time:1,value:0}],trail:false,collision:false,shape:'burst',direction:0,spread:360,drag:0});
 // Per-object Particle System clocks: kept off the objects so scene data is never touched.
@@ -54,9 +54,16 @@ export function tickFxRuntime(entities,dt,mode='2d'){
  }}
  if(moves.size)for(const p of fxRuntime.particles){const move=p.anchorId!=null&&moves.get(p.anchorId);if(move)moveLocalParticle(p,...move)}
  const solids=entities.filter(o=>mode==='3d'?solidBody3d(o):solidCollider2d(o));
+ const colliders=fxRuntime.particles.some(p=>p.particleSystem&&p.collision&&p.collisionMode!=='kill'||p.particleSystem&&p.collision&&(p.collisionRadius>0||p.collisionGround))?solids.map(o=>({id:o.id,terrain:!!o.terrainHeightfield,box:mode==='3d'?collisionBox3d(o):colliderRect2d(o)})):[];
  applyParticleForceFields(fxRuntime.particles,entities,frame,mode);applyWindZones(fxRuntime.particles,entities,frame,mode);
- for(const p of fxRuntime.particles){const previous={x:p.x,y:p.y,z:p.z};p.age+=frame;const drag=Math.exp(-n(p.drag)*frame);p.vx*=drag;p.vy*=drag;p.vz*=drag;p.vz-=p.mode==='3d'?p.gravity*frame:0;p.vy+=p.mode==='2d'?p.gravity*frame:0;if(p.particleSystem)applyParticleMotionModules(p,frame);p.x+=p.vx*frame;p.y+=p.vy*frame;p.z=Math.max(0,p.z+p.vz*frame);
-  if(p.collision&&solids.some(o=>{if(o.id===p.ownerId)return false;const b=p.mode==='3d'?collisionBox3d(o):{...colliderRect2d(o),d:colliderRect2d(o).h,z:-100000,h:200000};return segmentBox3d(previous,{x:p.x,y:p.y,z:p.z},b)!==null}))p.age=p.life;
+ for(const p of fxRuntime.particles){const previous={x:p.x,y:p.y,z:p.z};p.age+=frame;const drag=Math.exp(-n(p.drag)*frame);p.vx*=drag;p.vy*=drag;p.vz*=drag;p.vz-=p.mode==='3d'?p.gravity*frame:0;p.vy+=p.mode==='2d'?p.gravity*frame:0;if(p.particleSystem)applyParticleMotionModules(p,frame);
+  if(p.particleSystem&&p.collision&&(p.collisionMode!=='kill'||p.collisionRadius>0||p.collisionGround)){
+   advanceParticleCollision(p,frame,colliders);
+   if(p.mode==='3d'&&!p.collisionGround)p.z=Math.max(0,p.z);
+  }else{
+   p.x+=p.vx*frame;p.y+=p.vy*frame;p.z=Math.max(0,p.z+p.vz*frame);
+   if(p.collision&&solids.some(o=>{if(o.id===p.ownerId)return false;const b=p.mode==='3d'?collisionBox3d(o):{...colliderRect2d(o),d:colliderRect2d(o).h,z:-100000,h:200000};return segmentBox3d(previous,{x:p.x,y:p.y,z:p.z},b)!==null}))p.age=p.life;
+  }
   if(p.trail){p.trail.push(previous);if(p.trail.length>10)p.trail.shift()}
   if(p.particleSystem)updateParticleAppearance(p);else{const t=clamp(p.age/p.life,0,1);p.renderSize=p.size*sampleFxCurve(p.sizeCurve,t,.65+(1-t)*.6);p.renderAlpha=clamp(sampleFxCurve(p.alphaCurve,t,1-t),0,1);p.renderColor=mixFxColor(p.color,p.endColor||p.color,t)}
  }

@@ -5,7 +5,7 @@ import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 // Bounded scene-space FX shared by Canvas 2D and the batched WebGL particle renderer.
 const n=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-import {particleSystemActive,particleSystemSettings,particleSystemEmission,spawnParticle,ageParticle,particleCommand,resetParticleCommands,moveLocalParticle,applyParticleMotionModules,updateParticleAppearance,particleTile,MAX_PARTICLE_TEXTURE_SIZE,advanceParticleCollision,queueParticleSubEmission} from './particle-system.js';
+import {particleSystemActive,particleSystemSettings,particleSystemEmission,spawnParticle,ageParticle,particleCommand,resetParticleCommands,moveLocalParticle,applyParticleMotionModules,updateParticleAppearance,particleTile,MAX_PARTICLE_TEXTURE_SIZE,advanceParticleCollision,queueParticleSubEmission,updateParticleStatus} from './particle-system.js';
 export const fxPresets={energy:{color:'#64e9ff',gravity:0,speed:45},fire:{color:'#ff9b42',gravity:-35,speed:35},electric:{color:'#9acbff',gravity:0,speed:75},smoke:{color:'#a8b6c5',gravity:-15,speed:20},heal:{color:'#75ffc4',gravity:-18,speed:30},portal:{color:'#b995ff',gravity:0,speed:20}};
 export const defaultFxEmitter=()=>({enabled:true,preview:false,kind:'energy',color:'#64e9ff',rate:14,scale:1,lifetime:.8,speed:45,gravity:0,endColor:'#ffffff',sizeCurve:[{time:0,value:.4},{time:.2,value:1},{time:1,value:0}],alphaCurve:[{time:0,value:1},{time:1,value:0}],trail:false,collision:false,shape:'burst',direction:0,spread:360,drag:0});
 // Per-object Particle System clocks: kept off the objects so scene data is never touched.
@@ -48,16 +48,19 @@ export function tickFxRuntime(entities,dt,mode='2d'){
  const frame=clamp(n(dt),0,.1);if(!frame)return;fxRuntime.clock+=frame;fxRuntime.shake=Math.max(0,fxRuntime.shake-frame*2.8);
  // Rebase existing local particles before simulation; newly spawned particles
  // already use the current pose and must never be translated a second time.
- const moves=new Map();
- for(const o of entities){const last=particleTimelines.get(o)?.last;if(last&&particleSystemActive(o)&&o.particleSystem.simulationSpace==='local'){
+ const moves=new Map(),paused=new Set(),cleared=new Set();
+ for(const o of entities){const c=particleCommand(o);if(c?.paused)paused.add(o.id);if(c?.clear){cleared.add(o.id);c.clear=false}}
+ if(cleared.size)fxRuntime.particles=fxRuntime.particles.filter(p=>!p.particleSystem||!cleared.has(p.ownerId));
+ for(const o of entities){const last=particleTimelines.get(o)?.last;if(last&&!paused.has(o.id)&&particleSystemActive(o)&&o.particleSystem.simulationSpace==='local'){
   const pose=particlePose(o,mode);if(Object.keys(pose).some(k=>pose[k]!==last[k]))moves.set(o.id,[last,pose]);
  }}
  if(moves.size)for(const p of fxRuntime.particles){const move=p.anchorId!=null&&moves.get(p.anchorId);if(move)moveLocalParticle(p,...move)}
  const subEvents=[];
  const solids=entities.filter(o=>mode==='3d'?solidBody3d(o):solidCollider2d(o));
  const colliders=fxRuntime.particles.some(p=>p.particleSystem&&p.collision&&p.collisionMode!=='kill'||p.particleSystem&&p.collision&&(p.collisionRadius>0||p.collisionGround))?solids.map(o=>({id:o.id,terrain:!!o.terrainHeightfield,box:mode==='3d'?collisionBox3d(o):colliderRect2d(o)})):[];
- applyParticleForceFields(fxRuntime.particles,entities,frame,mode);applyWindZones(fxRuntime.particles,entities,frame,mode);
- for(const p of fxRuntime.particles){const previous={x:p.x,y:p.y,z:p.z};p.age+=frame;const drag=Math.exp(-n(p.drag)*frame);p.vx*=drag;p.vy*=drag;p.vz*=drag;p.vz-=p.mode==='3d'?p.gravity*frame:0;p.vy+=p.mode==='2d'?p.gravity*frame:0;if(p.particleSystem)applyParticleMotionModules(p,frame);
+ const moving=paused.size?fxRuntime.particles.filter(p=>!p.particleSystem||!paused.has(p.ownerId)):fxRuntime.particles;
+ applyParticleForceFields(moving,entities,frame,mode);applyWindZones(moving,entities,frame,mode);
+ for(const p of moving){const previous={x:p.x,y:p.y,z:p.z};p.age+=frame;const drag=Math.exp(-n(p.drag)*frame);p.vx*=drag;p.vy*=drag;p.vz*=drag;p.vz-=p.mode==='3d'?p.gravity*frame:0;p.vy+=p.mode==='2d'?p.gravity*frame:0;if(p.particleSystem)applyParticleMotionModules(p,frame);
   if(p.particleSystem&&p.collision&&(p.collisionMode!=='kill'||p.collisionRadius>0||p.collisionGround)){
    const contacts=advanceParticleCollision(p,frame,colliders);for(const contact of contacts)queueParticleSubEmission(subEvents,p,'collision',contact.point);
    if(p.mode==='3d'&&!p.collisionGround)p.z=Math.max(0,p.z);
@@ -90,6 +93,7 @@ export function tickFxRuntime(entities,dt,mode='2d'){
   const command=particleCommand(o),settings=particleSystemSettings(command&&command.playing!==undefined?{...o.particleSystem,playing:command.playing}:o.particleSystem);
   const pose=particlePose(o,mode);
   let timeline=particleTimelines.get(o);const fresh=!timeline||command?.restart;
+  if(command?.paused){if(timeline)timeline.last=pose;continue}
   if(fresh){timeline={time:0,accumulator:0,cycle:-1,distance:0,last:pose};particleTimelines.set(o,timeline);if(command)command.restart=false}
   const dx=pose.x-timeline.last.x,dy=pose.y-timeline.last.y,dz=pose.z-timeline.last.z,moved=Math.hypot(dx,dy,dz);timeline.last=pose;
   const room=()=>Math.min(limits()-fxRuntime.particles.length,settings.maxParticles-(alive.get(o.id)||0));
@@ -107,13 +111,15 @@ export function tickFxRuntime(entities,dt,mode='2d'){
   if(!alive)for(const p of fxRuntime.particles)counts.set(p.ownerId,(counts.get(p.ownerId)||0)+1);
   for(const event of subEvents){if(budget<=0||fxRuntime.particles.length>=limits())break;
    const source=byId.get(event.sourceId),target=byId.get(event.targetId);
-   if(!particleSystemActive(source)||!particleSystemActive(target)||source===target||target.sequenceEnabled===false||target._sequenceDestroyed||source._sceneKey!==target._sceneKey)continue;
+   if(!particleSystemActive(source)||!particleSystemActive(target)||source===target||paused.has(target.id)||target.sequenceEnabled===false||target._sequenceDestroyed||source._sceneKey!==target._sceneKey)continue;
    const settings=particleSystemSettings(target.particleSystem),pose={...particlePose(target,mode),...event.point};
    const count=Math.max(0,Math.min(event.count,budget,limits()-fxRuntime.particles.length,settings.maxParticles-(counts.get(target.id)||0)));
    for(let i=0;i<count;i++){const child=spawnParticle(settings,pose,mode,Math.random,target.id);child.subGenerated=true;child.anchorId=null;child.vx+=event.velocity[0];child.vy+=event.velocity[1];child.vz+=event.velocity[2];fxRuntime.particles.push(child)}
    budget-=count;counts.set(target.id,(counts.get(target.id)||0)+count);
   }
  }
+ const finalCounts=new Map();for(const p of fxRuntime.particles)if(p.particleSystem)finalCounts.set(p.ownerId,(finalCounts.get(p.ownerId)||0)+1);
+ for(const o of entities)if(o.particleSystem){const cfg=particleSystemSettings(o.particleSystem),timeline=particleTimelines.get(o);updateParticleStatus(o,finalCounts.get(o.id)||0,!cfg.looping&&!!timeline&&timeline.time>=cfg.startDelay+cfg.duration)}
 }
 /**
  * `only` (selective 2D lighting): draw the particles that pass `only.particle(p)`, and the rings, shields and

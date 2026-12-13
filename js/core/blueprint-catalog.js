@@ -14,7 +14,7 @@ const groups={
  'Physique':['addForce','setVelocity'],
  'Timeline':['playDirector','pauseDirector','stopDirector','skipDirector'],
  'Vidéo':['playVideo','pauseVideo','stopVideo'],
- 'Particules':['playParticles','stopParticles','emitParticles'],
+ 'Particules':['playParticles','stopParticles','emitParticles','pauseParticles','clearParticles'],
  'Rendu':['volumeWeight','weatherSet','timeSet','environmentSet','environmentSwitch','hazeColorSet','proceduralSet'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
@@ -34,7 +34,7 @@ export const instructionLabels={
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
  
- volumeWeight:'Volume · Weight (fondu du rendu)',weatherSet:'Weather · Changer le temps',environmentSet:'Ciel et météo · Régler une valeur',proceduralSet:'Modèle procédural · Régler un paramètre',environmentSwitch:'Ciel et météo · Activer / désactiver',hazeColorSet:'Ciel · Couleur de la brume',timeSet:'Ciel · Régler l’heure du jour',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
+ volumeWeight:'Volume · Weight (fondu du rendu)',weatherSet:'Weather · Changer le temps',environmentSet:'Ciel et météo · Régler une valeur',proceduralSet:'Modèle procédural · Régler un paramètre',environmentSwitch:'Ciel et météo · Activer / désactiver',hazeColorSet:'Ciel · Couleur de la brume',timeSet:'Ciel · Régler l’heure du jour',playParticles:'Particle System · Play',stopParticles:'Particle System · Stop',emitParticles:'Particle System · Emit (nombre)',pauseParticles:'Particle System · Pause',clearParticles:'Particle System · Clear',playVideo:'Vidéo · Lire',pauseVideo:'Vidéo · Pause',stopVideo:'Vidéo · Arrêter',restartSequence:'Redémarrer les instructions',stopSequence:'Arrêter les instructions',playDirector:'Timeline · Lire',skipDirector:'Timeline · Passer la cinématique',pauseDirector:'Timeline · Pause',stopDirector:'Timeline · Arrêter',
  
  callFunction:'Appeler une fonction',returnFunction:'Retourner de la fonction',
  
@@ -90,7 +90,7 @@ export function actionFields(type){
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
  if(type==='rotateBy')return [{key:'value',label:'Angle · degrés (sens horaire)',type:'number',default:90}];
  if(type==='translateBy')return [{key:'x',label:'Vers la droite (local)',type:'number',default:0},{key:'y',label:'Vers l’avant (local)',type:'number',default:32}];
- if(['toggleVisibility','toggleActive','restartSequence','stopSequence','pauseDirector','stopDirector','playVideo','pauseVideo','stopVideo','playParticles','stopParticles'].includes(type))return [];
+ if(['toggleVisibility','toggleActive','restartSequence','stopSequence','pauseDirector','stopDirector','playVideo','pauseVideo','stopVideo','playParticles','stopParticles','pauseParticles','clearParticles'].includes(type))return [];
  if(type==='emitParticles')return [{key:'value',label:'Nombre de particules',type:'number',default:10}];
  if(type==='weatherSet')return [{key:'key',label:'Temps',type:'select',choices:['clear','cloudy','rain','storm','snow','fog'],default:'rain'},{key:'value',label:'Intensité (0–1)',type:'number',default:.6},{key:'duration',label:'Transition (s, −1 = celle du composant)',type:'number',default:-1}];
  if(type==='timeSet')return [{key:'value',label:'Heure (0–24)',type:'number',default:12}];

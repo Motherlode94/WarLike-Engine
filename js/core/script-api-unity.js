@@ -1,6 +1,7 @@
 // @ts-check
 import {gameCursor,setGameCursor} from './pointer-state.js';
 import {audioSpatialBlend} from './audio.js';
+import {particleSystemStatus} from './particle-system.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
 import {syncTransformHierarchy3d} from './transform-hierarchy.js';
@@ -96,7 +97,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Animator:{...common,speed:F,layerCount:I,parameterCount:I,parameters:'AnimatorControllerParameter[]',applyRootMotion:B,updateMode:'AnimatorUpdateMode',cullingMode:'AnimatorCullingMode',keepAnimatorStateOnDisable:B,deltaPosition:V3,deltaRotation:'Quaternion',velocity:V3,angularVelocity:V3,isInitialized:B,hasBoundPlayables:B},AudioSource:{...common,volume:F,pitch:F,isPlaying:B,mute:B,loop:B,spatialBlend:F},
  NavMeshAgent:{...common,destination:V3,speed:F,angularSpeed:F,acceleration:F,stoppingDistance:F,remainingDistance:F,isStopped:B,hasPath:B,pathPending:B,velocity:V3,desiredVelocity:V3,updateRotation:B,updatePosition:B,autoBraking:B,radius:F,height:F,isOnNavMesh:B,nextPosition:V3,baseOffset:F},
  Light:{...common,intensity:F,range:F,color:'Color',spotAngle:F,innerSpotAngle:F,type:'LightType',shadows:'LightShadows',shadowStrength:F},Camera:{...common,orthographicSize:F,fieldOfView:F,orthographic:B},
- SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B},
+ SpriteRenderer:{...common,flipX:B,flipY:B,color:'Color',sortingOrder:I},ParticleSystem:{...common,isPlaying:B,isStopped:B,isPaused:B,particleCount:I},
  Collision:{gameObject:GO,transform:T,collider:'Collider',rigidbody:'Rigidbody',relativeVelocity:V3,contactCount:I,impulse:V3},
  Collision2D:{gameObject:GO,transform:T,collider:'Collider2D',otherCollider:'Collider2D',rigidbody:'Rigidbody2D',relativeVelocity:V2,contactCount:I},
  ContactPoint:{point:V3,normal:V3,separation:F},ContactPoint2D:{point:V2,normal:V2,separation:F},
@@ -131,7 +132,7 @@ export const UNITY_METHODS=Object.freeze({
  AnimatorStateInfo:{IsName:B,IsTag:B},
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
- Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
+ Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Pause:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
  Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
@@ -660,7 +661,7 @@ export function createUnityApi(env){
   if(t==='Light'){if(name==='type')return {$enum:'LightType',value:o.lightType==='directional'?'Directional':o.lightType==='spot'?'Spot':'Point'};if(name==='shadows'){const k=lightShadowType(o);return {$enum:'LightShadows',value:k==='hard'?'Hard':k==='soft'?'Soft':'None'}}if(name==='shadowStrength')return lightShadowStrength(o);if(name==='innerSpotAngle')return Number.isFinite(Number(o.lightInnerAngle))&&o.lightInnerAngle!==null?Number(o.lightInnerAngle):n(o.lightAngle,45)*.7;if(name==='intensity')return n(o.lightIntensity,1);if(name==='range')return n(o.lightRange,10);if(name==='color')return hexColor(o.lightColor);if(name==='spotAngle')return n(o.lightAngle,45)}
   if(t==='Camera'){const c=three()?o.sceneCamera3d:o.camera2d;if(name==='orthographicSize')return n(c?.orthographicSize,5);if(name==='fieldOfView')return n(c?.fieldOfView,60);if(name==='orthographic')return !three()||c?.projection==='orthographic'}
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY')return o[name]===true;if(name==='color')return {...hexColor(o.spriteDataUrl||o.assetId||o.type==='character'?spriteTint2d(o):multiplySpriteColor2d(o.color,spriteTint2d(o))),a:n(o.spriteRenderer2d?.opacity,1)};if(name==='sortingOrder')return n(o.spriteRenderer2d?.sortingOrder)}
-  if(t==='ParticleSystem'){if(name==='isPlaying')return o.particleSystem?.playing!==false;if(name==='isStopped')return o.particleSystem?.playing===false}
+  if(t==='ParticleSystem'){const status=particleSystemStatus(o);if(name==='isPlaying')return status.isPlaying;if(name==='isStopped')return status.isStopped;if(name==='isPaused')return status.isPaused;if(name==='particleCount')return status.particleCount}
   throw Error(t+' n’a pas de propriété '+name+'.');
  }
  const activeInHierarchy=(/** @type {any} */o)=>{let p=o;while(p){if(p.enabled===false)return false;p=p.parentId!=null?byId(p.parentId):null}return true};

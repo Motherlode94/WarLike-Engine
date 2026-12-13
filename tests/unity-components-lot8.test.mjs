@@ -235,7 +235,7 @@ test('Mesh Renderer shadows: Cast Shadows and Receive Shadows, with the older fl
 test('Deeper: Blueprint instructions, UI effects follow the Canvas scale, Text Mesh fonts',async()=>{
  const {sequenceInstructions}=await import('../js/core/logic-sequences.js'),catalog=read('js/core/blueprint-catalog.js');
  for(const id of ['playParticles','stopParticles','emitParticles']){assert.ok(sequenceInstructions.includes(id),id);assert.ok(catalog.includes(id+":'Particle System"),id+' has a label')}
- assert.match(catalog,/'Particules':\['playParticles','stopParticles','emitParticles'\]/);
+ assert.match(catalog,/'Particules':\['playParticles','stopParticles','emitParticles','pauseParticles','clearParticles'\]/);
  assert.match(read('js/core/logic-sequences.js'),/if\(!targetObject\.particleSystem\)throw Error\('Particle System requis sur la cible'\)/);
  assert.equal(uiEffectStyle({uiShadow:{...defaultUiShadow(),distanceX:2,distanceY:-4}},'text',.5).textShadow,'1px 2px 0 rgba(0,0,0,0.5)');
  assert.equal(uiEffectStyle({uiShadow:defaultUiShadow()},'text',NaN).textShadow,'1px 1px 0 rgba(0,0,0,0.5)','an unusable scale is ignored');

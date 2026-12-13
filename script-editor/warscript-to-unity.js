@@ -69,8 +69,9 @@ export function convertWarScriptToUnity(source,{className='ConvertedWarScript',m
   if(N==='Audio.Play'||N==='Audio.Stop')return 'GetComponent<AudioSource>().'+N.slice(6)+'()';
   if(N==='Audio.SetVolume')return 'GetComponent<AudioSource>().volume = '+a[0];
   if(N==='Audio.SetSpatial')return 'GetComponent<AudioSource>().spatialBlend = '+a[0]+' ? 1f : 0f';
-  if(N==='Particles.Play'||N==='Particles.Stop')return 'GetComponent<ParticleSystem>().'+N.slice(10)+'()';
+  if(['Particles.Play','Particles.Stop','Particles.Pause','Particles.Clear'].includes(N))return 'GetComponent<ParticleSystem>().'+N.slice(10)+'()';
   if(N==='Particles.Emit')return 'GetComponent<ParticleSystem>().Emit'+A;
+  if(['Particles.IsPlaying','Particles.IsPaused','Particles.IsStopped','Particles.GetParticleCount'].includes(N))return 'GetComponent<ParticleSystem>().'+({ 'Particles.IsPlaying':'isPlaying','Particles.IsPaused':'isPaused','Particles.IsStopped':'isStopped','Particles.GetParticleCount':'particleCount'}[N]);
   if(N==='Scene.Load'){usings.add('UnityEngine.SceneManagement');warn(n,'Scene.Load : Unity charge la scène par son nom ou son index de build.');return 'SceneManager.LoadScene'+A}
   if(N==='Scene.Restart'){usings.add('UnityEngine.SceneManagement');return 'SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)'}
   if(/^Save\.(Set|Get)(Int|Float|String)$/.test(N))return 'PlayerPrefs.'+N.slice(5)+A;

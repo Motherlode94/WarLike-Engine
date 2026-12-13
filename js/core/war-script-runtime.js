@@ -17,7 +17,7 @@ import {get3dAsset as materialAsset3d} from '../assets/catalog-3d.js';
 import {inputActionDefaults,inputActionPressed} from './input-actions.js';
 import {setAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,playAnimatorState,crossFadeAnimator,getAnimatorParameter,animatorIsName,animatorStateInfo,setAnimatorSpeed} from './animator-graph.js';
 import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuiltin,warScriptValue} from '../../script-editor/warscript.js';
-import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
+import {callParticleSystem} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
 import {playSound,syncAudioMixer,audioMixerDestination} from './audio.js';
@@ -305,7 +305,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name.startsWith('Tags.'))return callTagsScript(entity,ctx,name.slice(5),args,{setActive:setActiveSelf});
   // Colours per material name of this object's 3D model (a faction, a team, a paint job).
   if(name.startsWith('Materials.'))return callMaterialsScript(entity,name.slice(10),args,e=>materialAsset3d(e.model3dId||e.assetId));
-  if(name.startsWith('Particles.')){const method=name.slice(10);if(!entity.particleSystem)throw Error('Composant Particle System absent.');if(method==='Play'){if(args.length)throw Error('Particles.Play n’attend aucun argument.');playParticleSystem(entity);return null}if(method==='Stop'){if(args.length)throw Error('Particles.Stop n’attend aucun argument.');stopParticleSystem(entity);return null}if(method==='Emit'){if(args.length!==1||!Number.isFinite(args[0])||args[0]<1||args[0]>1600)throw Error('Particles.Emit attend un nombre de 1 à 1600.');emitParticles(entity,args[0]);return null}throw Error('Méthode Particles inconnue : '+method)}
+  if(name.startsWith('Particles.'))return callParticleSystem(entity,name.slice(10),args);
   if(name==='gameObject.SetActive'){if(args.length!==1)throw Error('SetActive attend un booléen.');write('gameObject.active',args[0]);return null}
   if(name==='Log'||name==='Debug.Log'){if(args.length!==1)throw Error('Log attend une valeur.');ctx.log?.(String(args[0]),'info',entity);return null}
   if(name==='Get'){if(args.length!==1)throw Error('Get attend un nom.');return ctx.globals[key(args[0])]??0}

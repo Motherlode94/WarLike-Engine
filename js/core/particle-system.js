@@ -106,13 +106,18 @@ export function particleSystemSettings(c={}){
 
 // Play / Stop / Emit asked by scripts and Blueprints while the game runs. Kept off
 // the objects: the authored `particleSystem` data is never modified.
-let commands=new WeakMap();
-export function resetParticleCommands(){commands=new WeakMap()}
+let commands=new WeakMap(),particleStatus=new WeakMap();
+export function resetParticleCommands(){commands=new WeakMap();particleStatus=new WeakMap()}
 const commandOf=o=>commands.get(o)||commands.set(o,{playing:undefined,emit:0}).get(o);
-export function playParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.playing=true;c.restart=true}}
-export function stopParticleSystem(o){if(o&&typeof o==='object')commandOf(o).playing=false}
+export function playParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.playing=true;c.restart=!c.paused;c.paused=false}}
+export function stopParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.playing=false;c.paused=false;c.restart=false}}
+export function pauseParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.paused=true}}
+export function clearParticleSystem(o){if(o&&typeof o==='object'){const c=commandOf(o);c.clear=true;c.emit=0}}
 export function emitParticles(o,count){if(o&&typeof o==='object')commandOf(o).emit=Math.min(1600,commandOf(o).emit+Math.max(0,Math.round(n(count))))}
 export const particleCommand=o=>commands.get(o)||null;
+export function updateParticleStatus(o,count,finished){particleStatus.set(o,{count,finished})}
+export function particleSystemStatus(o){const c=particleCommand(o),s=particleStatus.get(o),paused=!!c?.paused,playing=particleSystemActive(o)&&!paused&&(c?.playing??o.particleSystem.playing??o.particleSystem.playOnAwake!==false)&&(!s?.finished||!!c?.restart);return {isPlaying:!!playing,isPaused:paused,isStopped:!playing&&!paused,particleCount:c?.clear?0:s?.count??0}}
+export function callParticleSystem(o,method,args=[]){if(!o?.particleSystem)throw Error('Composant Particle System absent.');if(method==='Emit'){if(args.length!==1||!Number.isFinite(args[0])||args[0]<1||args[0]>1600)throw Error('Particles.Emit attend un nombre de 1 à 1600.');emitParticles(o,args[0]);return null}if(args.length)throw Error('Particles.'+method+' n’attend aucun argument.');switch(method){case 'Play':playParticleSystem(o);break;case 'Pause':pauseParticleSystem(o);break;case 'Stop':stopParticleSystem(o);break;case 'Clear':clearParticleSystem(o);break;case 'IsPlaying':return particleSystemStatus(o).isPlaying;case 'IsPaused':return particleSystemStatus(o).isPaused;case 'IsStopped':return particleSystemStatus(o).isStopped;case 'GetParticleCount':return particleSystemStatus(o).particleCount;default:throw Error('Méthode Particles inconnue : '+method)}return null}
 
 // How many particles to emit this frame. `timeline` is the per-object clock
 // ({time, accumulator, cycle, distance}); `alive` counts its living particles;

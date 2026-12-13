@@ -113,6 +113,60 @@ try{
  assert.ok(!(await list()).some(x=>x.startsWith('Alpha'))&&!(await project()).scripts.includes('Alpha.wls'),'undo then redo while closed does not bring it back');
  check('Script supprimé pendant que l’éditeur est fermé : plus de fichier fantôme à la réouverture');
 
+
+ // ==== Tabs, folders by drag and drop, search in every script (stand-alone editor, same code) ====
+ {const sp=await context.newPage();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
+  const said=[],typed=[];sp.on('dialog',d=>{said.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(typed.shift()??d.defaultValue());else d.accept()});
+  await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});await sp.locator('#tabs .tab').first().waitFor();
+  const file=name=>sp.locator('#fileList button.file-row',{hasText:name}),tab=name=>sp.locator('#tabs .tab',{hasText:name});
+  const files=()=>sp.locator('#fileList > *').evaluateAll(n=>n.map(x=>x.classList.contains('folder-row')?'['+x.textContent+']':x.querySelector('.file-name').textContent+(x.querySelector('.dirty-dot')?'●':'')));
+  const tabsNow=()=>sp.locator('#tabs .tab').evaluateAll(n=>n.map(x=>{const c=x.cloneNode(true);c.querySelectorAll('.file-icon,.close-tab').forEach(e=>e.remove());return c.textContent.replace(/●/g,'').trim()+(x.classList.contains('active')?'*':'')}));
+  const say=text=>sp.locator('#status',{hasText:text}).waitFor();
+  for(const name of ['Player.wls','Enemy.wls','Camera.wls','Hud.wls']){await sp.locator('#newFile').click();await sp.locator('#newDialog[open]').waitFor();await sp.locator('#newName').fill(name);await sp.locator('#createFile').click();await tab(name).waitFor()}
+  await sp.keyboard.press('Control+s');
+  // ---- tabs are views: closing one keeps the script ----
+  assert.deepEqual(await tabsNow(),['NewBehaviourScript.wls','Player.wls','Enemy.wls','Camera.wls','Hud.wls*']);
+  await tab('Enemy').locator('.close-tab').click();
+  assert.deepEqual(await tabsNow(),['NewBehaviourScript.wls','Player.wls','Camera.wls','Hud.wls*']);assert.ok((await files()).some(x=>x.startsWith('Enemy.wls')),'a closed script stays in the explorer');
+  await file('Enemy').click();assert.deepEqual((await tabsNow()).at(-1),'Enemy.wls*','opening it from the explorer brings its tab back');
+  await tab('Camera').click({button:'right'});await sp.locator('#tabMenu').waitFor();
+  assert.deepEqual(await sp.locator('#tabMenu button').evaluateAll(b=>b.map(x=>x.textContent+(x.disabled?' (grisé)':''))),['Fermer','Fermer les autres','Fermer les onglets à droite','Fermer les onglets enregistrés','Fermer tout']);
+  await sp.locator('#tabMenu button',{hasText:'Fermer les onglets à droite'}).click();assert.deepEqual(await tabsNow(),['NewBehaviourScript.wls','Player.wls','Camera.wls*'],'the nearest open tab takes over');
+  await tab('Player').click({button:'right'});await sp.locator('#tabMenu button',{hasText:'Fermer les autres'}).click();assert.deepEqual(await tabsNow(),['Player.wls*']);
+  assert.equal((await files()).filter(x=>!x.startsWith('[')).length,5,'no script was removed by closing tabs');
+  // A tab closed with unsaved changes keeps them.
+  await sp.locator('#source').click();await sp.keyboard.press('Control+End');await sp.keyboard.type('// brouillon');
+  await tab('Player').click({button:'middle'});await say('Le script fermé garde ses modifications non enregistrées dans l’explorateur.');
+  assert.deepEqual(await tabsNow(),[]);assert.equal(await sp.locator('#source').inputValue(),'','no tab: the editor is empty');assert.ok((await files()).includes('Player.wls●'));
+  await file('Player').click();assert.match(await sp.locator('#source').inputValue(),/\/\/ brouillon$/);await sp.keyboard.press('Control+s');
+  await file('Hud').click();await file('Camera').click();await sp.reload({waitUntil:'load'});await sp.locator('#tabs .tab').first().waitFor();
+  assert.deepEqual(await tabsNow(),['Player.wls','Hud.wls','Camera.wls*'],'open tabs come back after a reload');
+  check('Onglets : fermer, fermer les autres / à droite / tout ; un script fermé reste dans l’explorateur avec ses modifications ; onglets retrouvés au rechargement');
+
+  const names=async()=>(await files()).map(x=>x.replace('●',''));
+  // ---- folders: drag and drop ----
+  await file('Hud').click({button:'right'});typed.push('UI');await sp.locator('#fileMenu button',{hasText:'Déplacer dans un dossier'}).click();await say('« Hud.wls » déplacé dans UI.');
+  assert.deepEqual(await names(),['[Scripts]','Camera.wls','Enemy.wls','NewBehaviourScript.wls','Player.wls','[UI]','Hud.wls']);
+  await file('Camera').dragTo(sp.locator('#fileList .folder-row',{hasText:'UI'}));await say('« Camera.wls » déplacé dans UI.');
+  assert.deepEqual(await names(),['[Scripts]','Enemy.wls','NewBehaviourScript.wls','Player.wls','[UI]','Camera.wls','Hud.wls']);
+  await file('Enemy').click();await file('Player').click({modifiers:['Control']});await file('Player').dragTo(file('Hud'));await say('2 scripts déplacés dans UI.');
+  assert.deepEqual(await names(),['[Scripts]','NewBehaviourScript.wls','[UI]','Camera.wls','Enemy.wls','Hud.wls','Player.wls'],'the whole selection follows, and a file of the folder is a target too');
+  await file('Hud').click();await file('Hud').dragTo(sp.locator('#fileList .folder-row',{hasText:'Scripts'}));await say('« Hud.wls » déplacé dans la racine.');
+  assert.deepEqual(await names(),['[Scripts]','Hud.wls','NewBehaviourScript.wls','[UI]','Camera.wls','Enemy.wls','Player.wls']);
+  check('Dossiers : glisser un script ou une sélection sur un dossier, sur un fichier du dossier, ou vers la racine');
+
+  // ---- search in every script ----
+  await sp.keyboard.press('Control+Shift+f');await sp.locator('#searchAll').waitFor({state:'visible'});await sp.locator('#searchAll').fill('brouillon');
+  assert.equal(await sp.locator('#searchSummary').textContent(),'1 résultat(s) dans 1 script(s)');assert.deepEqual(await sp.locator('#searchResults .search-file').allTextContents(),['UI/Player.wls']);
+  await sp.locator('#searchResults .search-hit').first().click();
+  assert.equal((await tabsNow()).at(-1)==='Player.wls*'||(await tabsNow()).includes('Player.wls*'),true);
+  assert.equal(await sp.locator('#source').evaluate(a=>a.value.slice(a.selectionStart,a.selectionEnd)),'brouillon','the match is selected in the file');
+  await sp.locator('#searchAll').fill('void update');const loose=await sp.locator('#searchResults .search-hit').count();assert.equal(loose,5,'one Update per script, whatever the case');
+  await sp.locator('#searchCase').check();assert.equal(await sp.locator('#searchSummary').textContent(),'Aucun résultat');
+  await sp.locator('#searchAll').fill('void Update');assert.equal(await sp.locator('#searchResults .search-hit').count(),5);
+  await sp.locator('#explorerButton').click();assert.equal(await sp.locator('#fileList').isVisible(),true);assert.equal(await sp.locator('#searchPanel').isHidden(),true);
+  check('Recherche dans tous les scripts : Ctrl+Maj+F, résultats par fichier, clic qui ouvre le fichier sur l’occurrence, casse');
+  await sp.close()}
  assert.deepEqual(errors.filter(e=>!/Maximum call stack/.test(e)),[],'unexpected page errors');
  console.log('PASS: Script Studio files — '+checks.length+' vérifications');
 }finally{await browser.close();server.closeAllConnections();server.close()}

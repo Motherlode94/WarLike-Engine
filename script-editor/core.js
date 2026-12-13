@@ -167,3 +167,28 @@ export function reconcileWithProject(local,hostScripts){
  for(const d of local)if(!host.has(d.id)&&d.revision>0)(d.dirty?orphan:remove).push(d.id);
  return {remove,orphan};
 }
+/**
+ * Search a text in every script. `docs` are {id,name,folder,text}. Results are in the order of the files given, line by
+ * line; `preview` is the line trimmed around the match, `at` the position of the match inside it.
+ * @param {{id:string,name:string,folder?:string,text:string}[]} docs @param {string} query
+ * @param {{caseSensitive?:boolean,limit?:number}} [options]
+ */
+export function searchScripts(docs,query,{caseSensitive=false,limit=500}={}){
+ const needle=String(query??'');if(!needle)return {results:[],files:0,truncated:false};
+ const find=caseSensitive?needle:needle.toLowerCase(),results=[],files=new Set();let truncated=false;
+ outer:for(const d of docs){
+  const lines=String(d.text??'').split('\n');
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],hay=caseSensitive?line:line.toLowerCase();let from=0;
+   for(;;){
+    const column=hay.indexOf(find,from);if(column<0)break;
+    if(results.length>=limit){truncated=true;break outer}
+    const start=Math.max(0,column-30),preview=(start>0?'…':'')+line.slice(start,column+needle.length+60).replace(/\t/g,' ');
+    results.push({id:d.id,name:d.name,folder:d.folder||'',line:i+1,column:column+1,length:needle.length,preview,at:column-start+(start>0?1:0)});files.add(d.id);
+    from=column+Math.max(1,needle.length);
+   }
+  }
+ }
+ return {results,files:files.size,truncated};
+}
+

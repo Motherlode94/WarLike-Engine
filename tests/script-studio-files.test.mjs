@@ -52,3 +52,16 @@ test('scripts the project no longer has: removed, or kept as a new file when the
  assert.deepEqual(reconcileWithProject(local,[{id:'a'},{id:'b'},{id:'kept'}]),{remove:[],orphan:[]});
  assert.deepEqual(reconcileWithProject([],null),{remove:[],orphan:[]});
 });
+import {searchScripts} from '../script-editor/core.js';
+test('search in every script: lines, columns, previews, case and limit',()=>{
+ const docs=[{id:'a',name:'Player.wls',text:'void Start(){\n  speed = 4; // Speed of the player\n}\n'},{id:'b',name:'Hud.wls',folder:'UI',text:'int speed;\nint Speed;'}];
+ const r=searchScripts(docs,'speed');
+ assert.deepEqual(r.results.map(x=>[x.id,x.line,x.column]),[['a',2,3],['a',2,17],['b',1,5],['b',2,5]]);assert.deepEqual([r.files,r.truncated],[2,false]);
+ assert.equal(r.results[0].preview.slice(r.results[0].at,r.results[0].at+r.results[0].length),'speed');assert.equal(r.results[2].folder,'UI');
+ assert.deepEqual(searchScripts(docs,'Speed',{caseSensitive:true}).results.map(x=>[x.id,x.line]),[['a',2],['b',2]]);
+ const long=searchScripts([{id:'l',name:'L.wls',text:'x'.repeat(80)+'needle'+'y'.repeat(200)}],'needle').results[0];
+ assert.equal(long.column,81);assert.ok(long.preview.startsWith('…')&&long.preview.length<110);assert.equal(long.preview.slice(long.at,long.at+6),'needle');
+ const many=searchScripts([{id:'m',name:'M.wls',text:'aa\n'.repeat(400)}],'a',{limit:50});assert.deepEqual([many.results.length,many.truncated],[50,true]);
+ assert.deepEqual(searchScripts(docs,''),{results:[],files:0,truncated:false});assert.equal(searchScripts(docs,'zzz').results.length,0);
+ assert.equal(searchScripts([{id:'o',name:'O',text:'aaaa'}],'aa').results.length,2,'matches do not overlap');
+});

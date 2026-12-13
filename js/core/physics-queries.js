@@ -99,9 +99,13 @@ function rayRoundedLocal(o,d,h,R){
  * @param {Vec3} origin @param {Vec3} direction @param {number} max @param {RoundedBox} box @param {number} [inflate]
  */
 export function castRoundedBox(origin,direction,max,box,inflate=0){
+ if(![origin.x,origin.y,origin.z,direction.x,direction.y,direction.z,inflate].every(Number.isFinite)||Number.isNaN(max)||max<0)return null;
  const d=norm(direction);if(length(d)<1e-12)return null;
- const inv=conj(box.q),lo=rotate(inv,sub(origin,box.center)),ld=rotate(inv,d);
- const hit=rayRoundedLocal(lo,ld,box.half,Math.max(0,box.radius+inflate));
+ const inv=conj(box.q),lo=rotate(inv,sub(origin,box.center)),ld=rotate(inv,d),radius=Math.max(0,box.radius+inflate);
+ // Explicit containment in the Minkowski sum, including capsule cores.
+ // Keep the historical zero-distance result for rays starting inside a collider.
+ if(radius>1e-12&&distanceToRoundedBox(origin,box)<inflate-1e-12)return {distance:0,normal:mul(d,-1),point:{...origin},inside:true};
+ const hit=rayRoundedLocal(lo,ld,box.half,radius);
  if(!hit)return null;const t=Math.max(0,hit.t);if(t>max)return null;
  const normal=hit.inside?mul(d,-1):norm(rotate(box.q,hit.normal));
  const centre=add(origin,mul(d,t));

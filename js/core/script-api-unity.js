@@ -1093,17 +1093,33 @@ export function createUnityApi(env){
      if(distance>range||len(forward)<1e-9)return false;
      return distance<1e-9||dot(normalize(forward),normalize(direction))>=Math.cos(angle*deg/2)-1e-9;
     }
-    if(m==='Raycast'||m==='Linecast'){
-     let origin,dir,max,mask,outIndex=-1;
-     if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;outIndex=a[1]?.$out?1:-1;max=num(a[outIndex<0?1:2]??Infinity);mask=a[outIndex<0?2:3]}
-     else{origin=vec(a[0]);dir=m==='Linecast'?sub(vec(a[1]),origin):vec(a[1]);let i=2;if(a[i]?.$out){outIndex=i;i++}max=m==='Linecast'?len(dir):a[i]===undefined?Infinity:num(a[i]);mask=a[i+1]}
-     const hit=raycast(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,typeof mask==="number"?mask:-1);
-     if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
-     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
-     return !!hit}
-    if(m==='RaycastAll'){const origin=vec(a[0]),dir=vec(a[1]),max=a[2]===undefined?Infinity:num(a[2]),mask=typeof a[3]==='number'?a[3]:-1,all=/** @type {any[]} */([]);
-     rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{all});
-     return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(h=>two?{$native:'RaycastHit2D',hit:true,point:v2(h.point.x,h.point.y),normal:v2(h.normal.x,h.normal.y),distance:h.distance,fraction:Number.isFinite(max)?h.distance/max:0,otherId:h.o.id}:{$native:'RaycastHit',point:h.point,normal:h.normal,distance:h.distance,otherId:h.o.id})}}
+    // Unified Raycast overload parsing (Ray or origin/direction, optional out hit).
+    if(m==='Raycast'||m==='Linecast'||m==='RaycastAll'){
+     let origin,dir,max,mask,outIndex=-1,i;
+     if(isNative(a[0])&&a[0].$native==='Ray'){
+      if(two||m==='Linecast')throw Error('Ray : surcharge 3D Raycast ou RaycastAll attendue.');
+      origin=vec(a[0].origin);dir=vec(a[0].direction);i=1;
+     }else{origin=vec(a[0]);dir=m==='Linecast'?sub(vec(a[1]),origin):vec(a[1]);i=2}
+     if(m!=='RaycastAll'&&a[i]?.$out){outIndex=i;i++}
+     if(two){origin=v3(origin.x,origin.y,0);dir=v3(dir.x,dir.y,0)}
+     if(m==='Linecast'){
+      max=len(dir);
+      // Unity: the mask immediately follows the endpoints and optional out hit.
+      // Keep the historical extra-distance slot when both numbers are supplied.
+      mask=typeof a[i+1]==='number'?a[i+1]:a[i];
+     }else{max=a[i]===undefined||a[i]===Infinity?Infinity:num(a[i]);mask=a[i+1]}
+     const limit=Math.min(max,1e6),layerMask=typeof mask==='number'?mask:-1;
+     const native=(/** @type {any} */hit)=>two?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)&&max>0?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id};
+     if(m==='RaycastAll'){
+      const all=/** @type {any[]} */([]);
+      rayBoxes(origin,dir,limit,two,layerMask,{all});
+      return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(native)};
+     }
+     const hit=raycast(origin,dir,limit,two,layerMask);
+     const result=hit?native(hit):two?{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0,otherId:0}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
+     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=result;
+     return two?result:!!hit;
+    }
     // SphereCast / CircleCast: the ray against the colliders grown by the radius (box approximation).
     if(m==='SphereCast'||m==='CircleCast'){
      let origin,radius,dir,outIndex=-1,i;

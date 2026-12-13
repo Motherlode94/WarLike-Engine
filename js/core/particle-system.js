@@ -13,7 +13,7 @@ export const defaultParticleSystem=()=>({enabled:true,preview:false,playOnAwake:
  gravityModifier:0,drag:0,simulationSpace:'world',maxParticles:200,
  rateOverTime:10,rateOverDistance:0,burstCount:0,bursts:'',
  shape:'cone',angle:25,radius:0,emitFromShell:false,boxWidth:64,boxHeight:64,boxDepth:64,direction:-90,axis:'up',
- sizeOverLifetime:'shrink',fadeOut:true,collision:false,
+ sizeOverLifetime:'shrink',fadeOut:true,collision:false,collisionMode:'kill',collisionBounce:.5,collisionFriction:.1,collisionLifetimeLoss:0,collisionRadius:0,collisionGround:false,
  sizeKeys:'',alphaKeys:'',colorKeys:'',noiseStrength:0,noiseFrequency:1,velocityLimit:0,
  startRotation:0,angularVelocity:0,trails:false,blendMode:'additive',renderShape:'glow',textureDataUrl:'',tilesX:1,tilesY:1,flipbookCycles:1,flipbookStartFrame:0,flipbookMode:'lifetime',flipbookFPS:12,textureTint:true});
 export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperçu dans l’éditeur',playOnAwake:'Play On Awake',duration:'Duration (s)',looping:'Looping',prewarm:'Prewarm · déjà en régime au départ (Looping)',startDelay:'Start Delay (s)',
@@ -21,12 +21,12 @@ export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperç
  gravityModifier:'Gravity Modifier (1 = gravité terrestre)',drag:'Limit Velocity · Drag (0–10)',simulationSpace:'Simulation Space',maxParticles:'Max Particles',
  rateOverTime:'Emission · Rate over Time (par seconde)',rateOverDistance:'Emission · Rate over Distance (par unité parcourue)',burstCount:'Emission · Burst au début de chaque cycle',bursts:'Emission · Bursts « temps:nombre ; temps:nombre »',
  shape:'Shape',angle:'Shape · Angle du cône (°)',radius:'Shape · Radius (unités)',emitFromShell:'Shape · Emit from Shell (bord seulement)',boxWidth:'Shape · Box X',boxHeight:'Shape · Box Y (profondeur en 3D)',boxDepth:'Shape · Box Z (hauteur, 3D)',direction:'Shape · Direction 2D (°, −90 = vers le haut) + rotation de l’objet',axis:'Shape · Axe 3D (suit l’orientation de l’objet)',
- sizeOverLifetime:'Size over Lifetime',fadeOut:'Color over Lifetime · fondu en fin de vie',collision:'Collision · disparaît sur un collider',
+ sizeOverLifetime:'Size over Lifetime',fadeOut:'Color over Lifetime · fondu en fin de vie',collision:'Collision · active',collisionMode:'Collision · réponse',collisionBounce:'Collision · restitution (0–1)',collisionFriction:'Collision · friction (0–1)',collisionLifetimeLoss:'Collision · perte de vie (0–1)',collisionRadius:'Collision · rayon (unités scène)',collisionGround:'Collision · plan horizontal Z FX = 0 (3D)',
  sizeKeys:'Size over Lifetime · clés temps:valeur',alphaKeys:'Alpha over Lifetime · clés temps:valeur',colorKeys:'Color over Lifetime · clés temps:#rrggbb',
  noiseStrength:'Noise · accélération (unités/s²)',noiseFrequency:'Noise · fréquence (Hz)',velocityLimit:'Limit Velocity · vitesse max (0 = illimitée)',
  startRotation:'Start Rotation (°)',angularVelocity:'Rotation over Lifetime (°/s)',trails:'Trails · particules',
  blendMode:'Renderer · Blend Mode',renderShape:'Renderer · forme procédurale',textureDataUrl:'Renderer · Texture PNG',tilesX:'Flipbook · colonnes',tilesY:'Flipbook · lignes',flipbookCycles:'Flipbook · cycles par durée de vie',flipbookStartFrame:'Flipbook · image de départ',flipbookMode:'Flipbook · mode',flipbookFPS:'Flipbook · images/s',textureTint:'Renderer · teinter la texture'});
-export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']],flipbookMode:[['lifetime','Lifetime'],['fps','FPS']]});
+export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']],flipbookMode:[['lifetime','Lifetime'],['fps','FPS']],collisionMode:[['kill','Kill · comportement historique'],['bounce','Bounce'],['slide','Slide']]});
 export const particleSystemActive=o=>!!o?.particleSystem&&typeof o.particleSystem==='object'&&o.particleSystem.enabled!==false&&o.enabled!==false;
 
 // Unity Bursts: « time:count ; time:count », times in seconds inside one cycle.
@@ -95,7 +95,7 @@ export function particleSystemSettings(c={}){
   bursts:legacy?[{time:0,count:legacy},...bursts]:bursts,
   shape:particleShapes.includes(c.shape)?c.shape:'cone',angle:clamp(c.angle??25,0,90),radius:clamp(c.radius??0,0,2048),emitFromShell:c.emitFromShell===true,
   box:[clamp(c.boxWidth??64,0,4096),clamp(c.boxHeight??64,0,4096),clamp(c.boxDepth??64,0,4096)],direction:n(c.direction,-90),axis:particleAxes.includes(c.axis)?c.axis:'up',
-  sizeOverLifetime:particleSizeModes.includes(c.sizeOverLifetime)?c.sizeOverLifetime:'shrink',fadeOut:c.fadeOut!==false,collision:c.collision===true,
+  sizeOverLifetime:particleSizeModes.includes(c.sizeOverLifetime)?c.sizeOverLifetime:'shrink',fadeOut:c.fadeOut!==false,collision:c.collision===true,collisionMode:['bounce','slide'].includes(c.collisionMode)?c.collisionMode:'kill',collisionBounce:clamp(c.collisionBounce??.5,0,1),collisionFriction:clamp(c.collisionFriction??.1,0,1),collisionLifetimeLoss:clamp(c.collisionLifetimeLoss??0,0,1),collisionRadius:clamp(c.collisionRadius??0,0,128),collisionGround:c.collisionGround===true,
   sizeKeys:parseParticleKeys(c.sizeKeys),alphaKeys:parseParticleKeys(c.alphaKeys,{max:1}),colorKeys:parseParticleKeys(c.colorKeys,{color:true}),
   noiseStrength:clamp(c.noiseStrength??0,0,4000),noiseFrequency:clamp(c.noiseFrequency??1,.01,30),velocityLimit:clamp(c.velocityLimit??0,0,8000),
   startRotation:clamp(c.startRotation??0,-36000,36000),angularVelocity:clamp(c.angularVelocity??0,-3600,3600),trails:c.trails===true,
@@ -187,6 +187,59 @@ export function updateParticleAppearance(p){
  if(p.textureDataUrl)p.renderFrame=particleFlipbookFrame(p,p.age,p.life);
  return p;
 }
+// Continuous point / expanded AABB sweep in scene units. 2D uses XY;
+// 3D uses X,Y (ground) and Z (height). Exact mesh contacts are not claimed.
+export function sweepParticleBox(from,to,box,mode='3d',radius=0){
+ const axes=mode==='3d'?[['x','w'],['y','d'],['z','h']]:[['x','w'],['y','h']];
+ let enter=0,exit=1,axis=null,sign=0,inside=true,closest=null;
+ for(const [a,s] of axes){
+  const lo=box[a]-radius,hi=box[a]+box[s]+radius,start=from[a],delta=to[a]-start;
+  if(![lo,hi,start,delta].every(Number.isFinite)||hi<lo)return null;
+  if(start<lo||start>hi)inside=false;
+  for(const [edge,dir] of [[lo,-1],[hi,1]]){const distance=Math.abs(start-edge);if(!closest||distance<closest.distance)closest={axis:a,sign:dir,distance,edge}}
+  if(Math.abs(delta)<1e-10){if(start<lo||start>hi)return null;continue}
+  const low=(lo-start)/delta,high=(hi-start)/delta,near=Math.min(low,high),far=Math.max(low,high);
+  if(near>=enter){enter=near;axis=a;sign=delta>0?-1:1}exit=Math.min(exit,far);if(enter>exit)return null;
+ }
+ if(inside){
+  const {axis:a,sign:dir,distance,edge}=closest;
+  // A point touching a face and moving out must not hit that face again.
+  if(distance<=1e-7&&(to[a]-from[a])*dir>0)return null;
+  const point={...from,[a]:edge};return {fraction:0,axis:a,sign:dir,point,inside:distance>1e-7};
+ }
+ if(axis===null||enter<0||enter>1)return null;
+ const point={x:from.x+(to.x-from.x)*enter,y:from.y+(to.y-from.y)*enter,z:from.z+(to.z-from.z)*enter};
+ return {fraction:enter,axis,sign,point,inside:false};
+}
+export function advanceParticleCollision(p,dt,colliders){
+ const hits=[];let remaining=dt;const radius=p.collisionRadius||0,mode=p.mode;
+ for(let i=0;i<3&&remaining>1e-8;i++){
+  const from={x:p.x,y:p.y,z:p.z},to={x:p.x+p.vx*remaining,y:p.y+p.vy*remaining,z:p.z+p.vz*remaining};let nearest=null;
+  for(const {id,box,terrain} of colliders){
+   if(id!=null&&id===p.ownerId||terrain)continue;
+   const hit=sweepParticleBox(from,to,box,mode,radius);
+   if(hit&&(!nearest||hit.fraction<nearest.fraction))nearest={...hit,colliderId:id};
+  }
+  if(mode==='3d'&&p.collisionGround&&p.vz<0&&to.z<=radius){
+   const fraction=clamp((from.z-radius)/(from.z-to.z),0,1);
+   if(!nearest||fraction<nearest.fraction)nearest={fraction,axis:'z',sign:1,point:{x:from.x+(to.x-from.x)*fraction,y:from.y+(to.y-from.y)*fraction,z:radius},colliderId:null};
+  }
+  if(!nearest){Object.assign(p,to);break}
+  hits.push(nearest);Object.assign(p,nearest.point);
+  if(p.collisionMode==='kill'){p.age=p.life;break}
+  const axis=nearest.axis,vkey='v'+axis;
+  // Reflect only inward velocity. Recover overlap by moving outside the face.
+  if(p[vkey]*nearest.sign<0){
+   p[vkey]*=p.collisionMode==='slide'?0:-(p.collisionBounce??.5);
+   for(const a of ['x','y','z'])if(a!==axis)p['v'+a]*=1-(p.collisionFriction??.1);
+  }
+  p[axis]+=nearest.sign*.0001;
+  p.age+=p.life*(p.collisionLifetimeLoss||0);
+  if(p.age>=p.life)break;
+  remaining*=1-nearest.fraction;
+ }
+ return hits;
+}
 // One particle with exact Start values (or a value between Start and its max).
 // Scene coordinates: x, y on the ground (y is the screen axis in 2D), z up (3D).
 // `pose` = {x, y, z, rotation (degrees)} of the emitter.
@@ -212,7 +265,7 @@ export function spawnParticle(settings,pose,mode,rng=Math.random,ownerId=null){
  }
  if(is3d){[px,py,pz]=rotateParticleVector([px,py,pz],pose,mode);[dx,dy,dz]=rotateParticleVector([dx,dy,dz],pose,mode)}
  return updateParticleAppearance({x:n(pose.x)+px,y:n(pose.y)+py,z:Math.max(0,n(pose.z)+pz),vx:dx*speed,vy:dy*speed,vz:dz*speed,gravity:s.gravityModifier*GRAVITY,age:0,life:lerp(s.lifetime,rng()),size:lerp(s.size,rng()),
-  color:s.startColor,endColor:s.endColor,...curves(s),sizeKeys:s.sizeKeys,alphaKeys:s.alphaKeys,colorKeys:s.colorKeys,trail:s.trails?[]:null,collision:s.collision,ownerId,drag:s.drag,kind:'energy',mode,anchorId:s.simulationSpace==='local'?ownerId:null,
+  color:s.startColor,endColor:s.endColor,...curves(s),sizeKeys:s.sizeKeys,alphaKeys:s.alphaKeys,colorKeys:s.colorKeys,trail:s.trails?[]:null,collision:s.collision,collisionMode:s.collisionMode,collisionBounce:s.collisionBounce,collisionFriction:s.collisionFriction,collisionLifetimeLoss:s.collisionLifetimeLoss,collisionRadius:s.collisionRadius,collisionGround:s.collisionGround,ownerId,drag:s.drag,kind:'energy',mode,anchorId:s.simulationSpace==='local'?ownerId:null,
   particleSystem:true,noiseStrength:s.noiseStrength,noiseFrequency:s.noiseFrequency,noisePhase:s.noiseStrength>0?rng()*Math.PI*2:0,velocityLimit:s.velocityLimit,startRotation:s.startRotation,angularVelocity:s.angularVelocity,blendMode:s.blendMode,renderShape:s.renderShape,textureDataUrl:s.textureDataUrl,tilesX:s.tilesX,tilesY:s.tilesY,flipbookCycles:s.flipbookCycles,flipbookStartFrame:s.flipbookStartFrame,flipbookMode:s.flipbookMode,flipbookFPS:s.flipbookFPS,textureTint:s.textureTint});
 }
 // Prewarm: a particle as it would be `age` seconds after its emission.

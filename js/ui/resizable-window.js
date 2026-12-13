@@ -53,12 +53,16 @@ export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeig
  const scale=()=>panel.getBoundingClientRect().width/(panel.offsetWidth||1)||parseFloat(getComputedStyle(document.body).zoom)||1;
  const apply=rect=>{
   const factor=scale();
-  panel.style.setProperty('min-width',Math.min(minWidth,rect.width/factor)+'px','important');
-  panel.style.setProperty('min-height',Math.min(minHeight,rect.height/factor)+'px','important');
-  panel.style.setProperty('max-width','none','important');panel.style.setProperty('max-height','none','important');
-  for(const [key,value] of Object.entries({left:rect.x/factor,top:rect.y/factor,width:rect.width/factor,height:rect.height/factor}))panel.style.setProperty(key,value+'px','important');
-  panel.style.setProperty('right','auto','important');panel.style.setProperty('bottom','auto','important');
-  if(!maximized)onResize({x:rect.x/factor,y:rect.y/factor,width:rect.width/factor,height:rect.height/factor});sync();
+  let changed=false;
+  const set=(key,value)=>{if(panel.style.getPropertyValue(key)===value&&panel.style.getPropertyPriority(key)==='important')return;panel.style.setProperty(key,value,'important');changed=true};
+  set('min-width',Math.min(minWidth,rect.width/factor)+'px');
+  set('min-height',Math.min(minHeight,rect.height/factor)+'px');
+  set('max-width','none');set('max-height','none');
+  for(const [key,value] of Object.entries({left:rect.x/factor,top:rect.y/factor,width:rect.width/factor,height:rect.height/factor}))set(key,value+'px');
+  set('right','auto');set('bottom','auto');
+  if(changed&&!maximized)onResize({x:rect.x/factor,y:rect.y/factor,width:rect.width/factor,height:rect.height/factor});
+  // Read back actual bounds without initiating another corrective write.
+  sync(false);
  };
  const save=()=>{const r=maximized?restoreRect:panel.getBoundingClientRect();saved={x:r.x/innerWidth,y:r.y/innerHeight,width:r.width/innerWidth,height:r.height/innerHeight};if(storageKey)try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch{}onEnd();window.dispatchEvent(new Event('resize'))};
  const maximum=()=>{const top=Math.max(8,(document.querySelector('.studio-menubar')?.getBoundingClientRect().bottom||0)+8),bottom=(document.querySelector('.warlike-status-footer')?.getBoundingClientRect().height||0)+8;return {x:8,y:top,width:Math.max(1,innerWidth-16),height:Math.max(1,innerHeight-top-bottom)}};
@@ -73,14 +77,14 @@ export function makeWindowResizable(panel,{enabled=()=>true,minWidth=320,minHeig
   save();return maximized;
  };
  if(controls&&header){sizeButton=document.createElement('button');sizeButton.type='button';sizeButton.className='window-size-button';sizeButton.textContent='⛶';sizeButton.setAttribute('aria-label','Agrandir la fenêtre');sizeButton.title='Agrandir la fenêtre';sizeButton.setAttribute('aria-pressed','false');sizeButton.onclick=e=>{e.stopPropagation();toggleMaximize()};const close=header.querySelector('button:last-child');if(close?.parentElement===header)header.insertBefore(sizeButton,close);else header.append(sizeButton)}
- function sync(){
-  const active=visible();frame.hidden=!active;
-  if(sizeButton)sizeButton.hidden=!active;
-  if(!active){wasEnabled=false;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized');if(active())apply(restoreRect);if(sizeButton){sizeButton.textContent='⛶';sizeButton.setAttribute('aria-label','Agrandir la fenêtre');sizeButton.setAttribute('aria-pressed','false')}}return}
-  if(maximized){frame.hidden=true;const r=panel.getBoundingClientRect(),m=maximum();if(Object.keys(m).some(k=>Math.abs(r[k]-m[k])>.5))apply(m);return}
-  if(!wasEnabled&&saved&&['x','y','width','height'].every(k=>Number.isFinite(saved[k]))){wasEnabled=true;apply({x:clamp(saved.x*innerWidth,0,Math.max(0,innerWidth-Math.min(minWidth,innerWidth))),y:clamp(saved.y*innerHeight,0,Math.max(0,innerHeight-Math.min(minHeight,innerHeight))),width:clamp(saved.width*innerWidth,Math.min(minWidth,innerWidth),innerWidth),height:clamp(saved.height*innerHeight,Math.min(minHeight,innerHeight),innerHeight)});return}
+ function sync(allowCorrection=true){
+  const shown=visible();if(frame.hidden===shown)frame.hidden=!shown;
+  if(sizeButton&&sizeButton.hidden===shown)sizeButton.hidden=!shown;
+  if(!shown){wasEnabled=false;if(maximized){maximized=false;panel.removeAttribute('data-window-maximized');if(sizeButton){sizeButton.textContent='⛶';sizeButton.setAttribute('aria-label','Agrandir la fenêtre');sizeButton.setAttribute('aria-pressed','false')}}return}
+  if(maximized){frame.hidden=true;const r=panel.getBoundingClientRect(),m=maximum();if(allowCorrection&&Object.keys(m).some(k=>Math.abs(r[k]-m[k])>.5))apply(m);return}
+  if(allowCorrection&&!wasEnabled&&saved&&['x','y','width','height'].every(k=>Number.isFinite(saved[k]))){wasEnabled=true;apply({x:clamp(saved.x*innerWidth,0,Math.max(0,innerWidth-Math.min(minWidth,innerWidth))),y:clamp(saved.y*innerHeight,0,Math.max(0,innerHeight-Math.min(minHeight,innerHeight))),width:clamp(saved.width*innerWidth,Math.min(minWidth,innerWidth),innerWidth),height:clamp(saved.height*innerHeight,Math.min(minHeight,innerHeight),innerHeight)});return}
   wasEnabled=true;const rect=panel.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
-  if(!drag&&(rect.right>innerWidth+1||rect.bottom>innerHeight+1||rect.left<0||rect.top<0)){
+  if(allowCorrection&&!drag&&(rect.right>innerWidth+1||rect.bottom>innerHeight+1||rect.left<0||rect.top<0)){
    const width=Math.min(rect.width,innerWidth),height=Math.min(rect.height,innerHeight);
    apply({x:clamp(rect.x,0,innerWidth-width),y:clamp(rect.y,0,innerHeight-height),width,height});return;
   }

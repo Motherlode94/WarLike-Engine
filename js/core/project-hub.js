@@ -34,7 +34,40 @@ const defaults2d=()=>[];
 const defaults3d=()=>[];
 const entry=entities=>({entities,selected:entities.length===3&&entities[0]?.name==='Main Camera'?[]:entities.length?[entities[0].id]:[],nextId:Math.max(1,...entities.map(e=>e.id+1)),camera:entities.some(e=>e.camera2d)?{x:440,y:280,zoom:1}:{x:0,y:0,zoom:1}});
 const safeRead=(key,fallback)=>{try{return JSON.parse(durableStorage.getItem(key))??fallback}catch{return fallback}};
-const indexed=()=>safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string');
+// Application-level isolation of hosted projects (not encryption of browser storage).
+export function requiresHubIdentity(origin=globalThis.location?.origin){
+ try{const host=new URL(origin).hostname;return host==='warlike-engine.pages.dev'||host.endsWith('.warlike-engine.pages.dev')}catch{return false}
+}
+let hubAccount=null;
+export const hasHubIdentity=()=>!requiresHubIdentity()||hubAccount!==null;
+export function setHubIdentity(id){
+ const next=typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(id)?id:null;
+ if(next===hubAccount)return true;
+ const discard=requiresHubIdentity()&&hub.projectId!=null;
+ hubAccount=discard?null:next;
+ if(typeof document!=='undefined'){
+  document.dispatchEvent(new Event('warlike:hub-auth'));
+  document.dispatchEvent(new Event('warlike:hub-refresh'));
+ }
+ // Do not carry active scene, undo history or runtime state into another session.
+ if(discard){globalThis.location?.reload?.();return false}
+ return true;
+}
+const requireIdentity=()=>{if(!hasHubIdentity())throw Error('Connecte-toi à ton compte WarLike.');};
+const allIndexed=()=>safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string');
+const indexed=()=>requiresHubIdentity()?hubAccount===null?[]:allIndexed().filter(p=>p.ownerId===hubAccount):allIndexed();
+const requireOwned=id=>{requireIdentity();if(!indexed().some(p=>p.id===id))throw Error('Projet introuvable dans ce compte.');};
+export function unownedProjectCount(){return requiresHubIdentity()&&hubAccount?allIndexed().filter(p=>!Object.hasOwn(p,'ownerId')).length:0}
+export function recoverUnownedProjects(){
+ requireIdentity();
+ if(!requiresHubIdentity()||!hubAccount)return 0;
+ const all=allIndexed(),count=all.filter(p=>!Object.hasOwn(p,'ownerId')).length;
+ if(!count)return 0;
+ // Explicit local recovery: change only the owner metadata, never project bodies or backups.
+ durableStorage.setItem(INDEX,JSON.stringify(all.map(p=>Object.hasOwn(p,'ownerId')?p:{...p,ownerId:hubAccount})));
+ document.dispatchEvent(new Event('warlike:hub-refresh'));return count;
+}
+
 const uniqueId=()=>Date.now().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36);
 export const assetPackChoices=['starter','kenney','community','both'];
 export const sanitizeAssetPack=value=>assetPackChoices.includes(value)?value:'starter';
@@ -57,20 +90,24 @@ export function projectSummary(id){
  if(!slot)return {...meta,objects:0,scenes:0,blueprints:0,functions:0,available:false};const objects=Array.isArray(slot.entities)?slot.entities:[];return {...meta,objects:objects.length,scenes:Math.max(1,slot.game?.scenes?.length||0),blueprints:objects.reduce((n,o)=>n+Number(!!o.sequence)+(o.sequences?.length||0),0),functions:slot.game?.functions?.length||0,available:true};
 }
 export function duplicateProject(id,name){
+ requireOwned(id);
  if(state.playing)throw Error('Arrête Play avant de dupliquer un projet.');if(hub.projectId===id&&!saveProject())throw Error('Enregistre le projet avant de le dupliquer.');
  const meta=indexed().find(p=>p.id===id),data=safeRead(PREFIX+id,null);if(!meta||!data)throw Error('Projet introuvable.');const next=uniqueId(),title=assertName(name||meta.name+' · copie'),copy=structuredClone(data);copy.name=title;
  for(const slot of Object.values(copy.workspaces||{}))if(slot.game){slot.game.id=next;if(slot.game.title===meta.name)slot.game.title=title}
  try{durableStorage.setItem(PREFIX+next,JSON.stringify(copy));saveMeta({...meta,id:next,name:title,updated:Date.now()})}catch(error){durableStorage.removeItem(PREFIX+next);throw error}return next;
 }
 const assertName=name=>{const n=String(name||'').trim().slice(0,64);if(!n)throw Error('Choisis un nom de projet.');return n};
-function saveMeta(meta){const all=indexed().filter(p=>p.id!==meta.id);all.unshift(meta);durableStorage.setItem(INDEX,JSON.stringify(all))}
+function saveMeta(meta){requireIdentity();const rows=allIndexed(),old=rows.find(p=>p.id===meta.id);if(requiresHubIdentity()&&old&&old.ownerId!==hubAccount)throw Error('Projet hors du compte.');const all=rows.filter(p=>p.id!==meta.id);all.unshift({...old,...meta,...(requiresHubIdentity()?{ownerId:hubAccount}:{})});durableStorage.setItem(INDEX,JSON.stringify(all))}
 export function saveProject(){
- if(!hub.projectId||state.playing)return false;stopAnimationEditorPreviews();
+ if(!hub.projectId||state.playing||!hasHubIdentity())return false;
+ const old=allIndexed().find(p=>p.id===hub.projectId);if(requiresHubIdentity()&&old&&old.ownerId!==hubAccount)return false;
+ stopAnimationEditorPreviews();
  hub.type=workspace.mode;gameProject.genre=genreForMode(gameProject.genre,workspace.mode);
  const data={version:5,...workspacePayload(),entities:state.entities,camera:state.camera,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre};
  return saveProjectSafely(durableStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now(),editorVersion:ENGINE_VERSION}));
 }
 export function createProject(name,type,assetPack='starter',genre='sandbox'){
+ requireIdentity();
  if(state.playing)throw Error('Arrête Play avant de créer un projet.');
  if(hub.projectId)saveProject();
  name=assertName(name);if(!['2d','3d'].includes(type))throw Error('Type de projet invalide.');
@@ -82,6 +119,7 @@ export function createProject(name,type,assetPack='starter',genre='sandbox'){
  Object.assign(hub,{projectId:id,projectName:name,type,accent:hub.accent||DEFAULT_ACCENT,assetPack:sanitizeAssetPack(assetPack),genre:chosenGenre});setHubAccent(hub.accent,{persist:false});state.demoGuide=slots[type].guide||'';resetHistory();record('Créer le projet '+name);saveProject();notify();(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')&&window.dispatchEvent(new CustomEvent('warlike:hdri-project',{detail:{projectId:id}}));return id;
 }
 export function openProject(id){
+ requireOwned(id);
  if(state.playing)throw Error('Arrête Play avant de changer de projet.');
  if(hub.projectId&&hub.projectId!==id)saveProject();
  const meta=indexed().find(p=>p.id===id);
@@ -101,8 +139,9 @@ export function chooseProjectGenre(id,genre){
  const slot=data?.workspaces?.[mode];if(!slot)return false;slot.game={...freshGameProject(),id,title:data.name||meta.name,behaviorPolicy:'legacy-v1',...slot.game,genre};data.genre=genre;durableStorage.setItem(PREFIX+id,JSON.stringify(data));meta.genre=genre;meta.type=mode;meta.updated=Date.now();saveMeta(meta);return true;
 }
 export function deleteProject(id){
+ requireOwned(id);
  if(state.playing)throw Error('Arrête Play avant de supprimer.');
- durableStorage.removeItem(PREFIX+id);durableStorage.setItem(INDEX,JSON.stringify(indexed().filter(p=>p.id!==id)));
+ durableStorage.removeItem(PREFIX+id);durableStorage.setItem(INDEX,JSON.stringify(allIndexed().filter(p=>p.id!==id)));
  if(hub.projectId===id){Object.assign(hub,{projectId:null,projectName:'Sans titre',type:'2d',accent:DEFAULT_ACCENT,assetPack:'starter',genre:'sandbox'});document.body?.style?.removeProperty('--project-accent')}
 }
 export function renameProject(id,name){
@@ -113,6 +152,8 @@ export function renameProject(id,name){
  return true;
 }
 export function importLegacyProject(){
+ requireIdentity();
+ if(requiresHubIdentity()&&!confirm('Confirme que cette ancienne sauvegarde locale t’appartient avant de la récupérer dans ton compte.'))return false;
  if(state.playing)throw Error('Arrête Play avant la récupération.');
  const legacy=safeRead('warlike.scene.v1',null);
  if(!legacy?.entities)return false;
@@ -154,9 +195,9 @@ export function initHub(){
  let wasPlaying=false;
  // The label is clipped in the toolbar; the tooltip always shows it in full.
  const updateTitle=()=>{title.textContent=hub.projectName+(hub.projectId?' · '+workspace.mode.toUpperCase():'');title.title=title.textContent};
- const hide=()=>{document.dispatchEvent(new CustomEvent('warlike:asset-pack-change',{detail:{projectId:hub.projectId,assetPack:hub.assetPack}}));modal.hidden=true;document.body.classList.remove('hub-open');document.dispatchEvent(new Event('warlike:project'));updateTitle()};
+ const hide=()=>{if(!hasHubIdentity())return;document.dispatchEvent(new CustomEvent('warlike:asset-pack-change',{detail:{projectId:hub.projectId,assetPack:hub.assetPack}}));modal.hidden=true;document.body.classList.remove('hub-open');document.dispatchEvent(new Event('warlike:project'));updateTitle()};
  const show=()=>{if(state.playing)return;saveProject();picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});modal.hidden=false;document.body.classList.add('hub-open');render();message.textContent='';document.dispatchEvent(new Event('warlike:hub-opened'))};
- const run=cb=>{try{cb();picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});hide()}catch(e){message.textContent=e.message}};
+ const run=cb=>{try{requireIdentity();if(cb()===false)return;picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});hide()}catch(e){message.textContent=e.message}};
  function render(){
   cards.replaceChildren();
   const allProjects=listProjects();
@@ -175,14 +216,14 @@ export function initHub(){
    if(p.id===hub.projectId){const current=document.createElement('span');current.className='hub-current-pill';current.textContent='Actif';info.append(current)}
    const open=document.createElement('button');open.textContent='Ouvrir';open.onclick=()=>run(()=>openProject(p.id));
    const edit=document.createElement('button');edit.textContent='Renommer';edit.title='Renommer ce projet';edit.onclick=()=>{const next=prompt('Nouveau nom du projet',p.name);if(next!==null){try{renameProject(p.id,next);render()}catch(e){message.textContent=e.message}}};
-   const del=document.createElement('button');del.textContent='×';del.title='Supprimer ce projet local';del.onclick=()=>{if(confirm('Supprimer définitivement le projet « '+p.name+' » ?')){deleteProject(p.id);render()}};
+   const del=document.createElement('button');del.textContent='×';del.title='Supprimer ce projet local';del.onclick=()=>{if(confirm('Supprimer définitivement le projet « '+p.name+' » ?')){try{deleteProject(p.id);render()}catch(error){message.textContent=error.message}}};
    const packs=document.createElement('select');packs.className='hub-project-pack';packs.setAttribute('aria-label','Pack d’assets de '+p.name);
    for(const [id,label] of [['starter','WarLike intégré'],['kenney','Kenney CC0'],['community','Community CC0'],['both','Kenney + Community']]){const option=document.createElement('option');option.value=id;option.textContent=label;packs.append(option)}
    packs.value=sanitizeAssetPack(p.assetPack);packs.disabled=p.type!=='3d';packs.title=p.type==='3d'?'Changer le pack de ce projet':'Packs 3D disponibles seulement pour projets 3D';
    packs.onchange=()=>{try{chooseProjectAssets(p.id,packs.value);render()}catch(error){message.textContent=error.message}};
    item.append(info,packs,open,edit,del);cards.append(item);
   }
-  document.querySelector('#hubLegacy').hidden=!safeRead('warlike.scene.v1',null)?.entities;
+  document.querySelector('#hubLegacy').hidden=!hasHubIdentity()||!safeRead('warlike.scene.v1',null)?.entities;
  }
  const diagnosticPanel=modal.querySelector('#hubDiagnostics');
  const diagnosticResult=modal.querySelector('#hubDiagnosticsResult');
@@ -246,12 +287,14 @@ export function initHub(){
  const backupAll=modal.querySelector('#hubBackupAll');
  backupAll.addEventListener('click',async()=>{
   try{
+   requireIdentity();const exportAccount=hubAccount;
    if(hub.projectId&&!state.playing&&!saveProject())throw Error('Sauvegarde du projet actif impossible.');
    const projects=listProjects();
    if(!projects.length){message.textContent='Aucun projet à sauvegarder.';return}
    const archive={format:'warlike.hub.backup.v1',exportedAt:new Date().toISOString(),projects:projects.map(meta=>({meta,scene:safeRead(PREFIX+meta.id,null)}))};
    if(archive.projects.some(entry=>!entry.scene))throw Error('Un projet est introuvable : archive interrompue.');
    archive.importedModels=await portableModelArchive(archive.projects);
+   requireIdentity();if(exportAccount!==hubAccount)throw Error('Compte modifié pendant l’export.');
    const blob=new Blob([JSON.stringify(archive,null,2)],{type:'application/json'});
    const url=URL.createObjectURL(blob);const link=document.createElement('a');
    link.href=url;link.download='warlike-projets-'+new Date().toISOString().slice(0,10)+'.json';
@@ -259,6 +302,7 @@ export function initHub(){
    message.textContent=projects.length+' projet(s) exporté(s) en archive JSON. Conserve ce fichier en sécurité.';
   }catch(error){message.textContent='Export impossible : '+error.message}
  });
+ document.addEventListener('warlike:hub-auth',()=>{if(!hasHubIdentity()){modal.hidden=false;document.body.classList.add('hub-open');diagnosticResult.replaceChildren();latestDiagnostic=null}render()});
  document.addEventListener('warlike:hub-refresh',render);
  projectSearch.addEventListener('input',render);
  projectFilter.addEventListener('change',render);

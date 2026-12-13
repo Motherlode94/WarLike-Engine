@@ -127,3 +127,25 @@ test('MESHY.CERT.02 every record declares its orientation as metadata',()=>{
  }
  assert.deepEqual(count,{confirmed:82,provisional:18,neutral:9});
 });
+
+test('every Realistic Assets model has a 192 × 192 thumbnail packed in the collection atlas',async()=>{
+ const dir='assets/free/warlike/realistic-assets/previews/';
+ const index=JSON.parse(await readFile(new URL(dir+'atlas.json',root),'utf8'));
+ assert.equal(models.length,109);
+ assert.deepEqual(index.sheets,['atlas-0.webp','atlas-1.webp']);
+ assert.equal(Object.keys(index.items).length,models.length,'one picture per model, none left over');
+ const cells=new Set();
+ for(const a of models){
+  assert.equal(a.thumbnailUrl,'./'+dir+a.id+'.png',a.id);
+  const item=index.items[a.id+'.png'];assert.ok(item,a.id+' is missing from the atlas');
+  const [sheet,x,y,w,h]=item;assert.deepEqual([w,h],[192,192],a.id);assert.ok(sheet===0||sheet===1);assert.equal(x%192,0);assert.equal(y%192,0);
+  const key=sheet+':'+x+':'+y;assert.ok(!cells.has(key),a.id+' shares its cell');cells.add(key);
+ }
+ for(const [i,name] of index.sheets.entries()){
+  const bytes=await readFile(new URL(dir+name,root));
+  assert.equal(bytes.subarray(0,4).toString('latin1'),'RIFF');assert.equal(bytes.subarray(8,12).toString('latin1'),'WEBP');assert.equal(bytes.subarray(12,16).toString('latin1'),'VP8L','lossless sheet');
+  // VP8L header: 14 bits of width-1, then 14 bits of height-1.
+  const bits=bytes.readUInt32LE(21),width=(bits&0x3fff)+1,height=(bits>>>14&0x3fff)+1,count=Object.values(index.items).filter(v=>v[0]===i).length;
+  assert.equal(width,Math.min(count,10)*192,name);assert.equal(height,Math.ceil(count/10)*192,name);
+ }
+});

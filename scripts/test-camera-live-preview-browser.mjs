@@ -46,6 +46,23 @@ try{
  assert.equal(sample.live,'webgl');
  assert.equal(sample.width,320);
  assert(sample.tones>=2,'Camera preview must contain a rendered scene, not one flat color');
+ // A camera's solid background must reach the real offscreen framebuffer.
+ await page.evaluate(async()=>{
+  const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));
+  const camera=state.entities.find(e=>e.sceneCamera3d&&state.selected.includes(e.id));
+  if(!camera)throw Error('Selected camera missing');
+  Object.assign(camera.sceneCamera3d,{mode:'fixed',clearFlags:'solidColor',backgroundColor:'#e020b0',nearClip:.3,farClip:100});
+  // Empty view, with the selected camera retained; editor helpers must not leak into its output.
+  state.entities.splice(0,state.entities.length,camera);
+  camera.parentId=null;notify();
+ });
+ await page.waitForFunction(()=>{
+  const c=document.querySelector('.warlike-camera-frame-preview');
+  if(!c||c.hidden||c.dataset.liveRenderer!=='webgl')return false;
+  const p=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data;
+  return Math.abs(p[0]-224)<=2&&Math.abs(p[1]-32)<=2&&Math.abs(p[2]-176)<=2;
+ },null,{timeout:30000});
+ report.clearFlagsSolidColor=true;
  await page.screenshot({path:path.join(output,'camera-preview-webgl.png')});
  assert.deepEqual(report.errors,[],'No JS errors while rendering Camera Preview');
  report.status='PASS';report.sample=sample;

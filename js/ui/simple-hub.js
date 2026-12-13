@@ -1,7 +1,7 @@
 import {ENGINE_VERSION} from '../core/engine-version.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {nativeStatus,nativeDiagnostics} from '../core/native-3d.js';
-import {listProjects,hub,projectSummary,duplicateProject} from '../core/project-hub.js';
+import {listProjects,hub,projectSummary,duplicateProject,hasHubIdentity} from '../core/project-hub.js';
 import {editorThemePresets,readableText} from './editor-palette.js';
 import {freeModels3d,freeSprites2d,freeAudioAssets,freeUiAssets} from '../assets/free-game-assets.js';
 import {quaterniusModels3d} from '../assets/quaternius-game-assets.js';
@@ -54,7 +54,7 @@ export function initSimpleHub(){
  cloud.append(make('h2','','Mon espace WarLike Cloud'),make('p','','Chaque compte retrouve ses projets Engine privés. Un jeu n’est publié que sur demande.'));
  const panels={projects:projectPanel,create,cloud,appearance,about,diagnostics};
  const titles={projects:'Mes projets',create:'Créer un jeu',cloud:'Cloud',appearance:'Apparence',about:'À propos / Sources',diagnostics:'Diagnostic du projet'};
- function show(tab){updateRuntimeStatus();for(const [name,panel] of Object.entries(panels))if(panel)panel.hidden=name!==tab;main.dataset.hubTab=tab;heading.textContent=titles[tab];search.hidden=filter.hidden=tab!=='projects';newProject.hidden=tab==='create'||tab==='cloud';nav.querySelectorAll('button[data-hub-tab]').forEach(b=>{const active=b.dataset.hubTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});if(tab==='create'){drawTemplates();document.getElementById('hubProjectName').focus()}}
+ function show(tab){const locked=!hasHubIdentity();if(locked)tab='cloud';close.disabled=locked;close.hidden=locked;updateRuntimeStatus();for(const [name,panel] of Object.entries(panels))if(panel)panel.hidden=name!==tab;main.dataset.hubTab=tab;heading.textContent=titles[tab];search.hidden=filter.hidden=tab!=='projects';newProject.hidden=tab==='create'||tab==='cloud';nav.querySelectorAll('button[data-hub-tab]').forEach(b=>{const active=b.dataset.hubTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});if(tab==='create'){drawTemplates();document.getElementById('hubProjectName').focus()}}
  for(const [tab,label] of [['projects','▱ Mes projets'],['create','＋ Créer'],['cloud','☁ Cloud'],['about','ⓘ À propos / Sources']]){const button=make('button','simple-hub-nav-item',label);button.type='button';button.dataset.hubTab=tab;button.onclick=()=>show(tab);nav.append(button)}
  const diagnosticLauncher=modal.querySelector('[data-hub-app="diagnostics"]');const diagnosticButton=make('button','simple-hub-nav-item','◉ Diagnostic du projet');diagnosticButton.type='button';diagnosticButton.onclick=()=>{diagnosticLauncher?.click();show('diagnostics')};nav.append(diagnosticButton);document.getElementById('hubDiagnosticsClose').addEventListener('click',()=>show('projects'));
  const settings=make('button','simple-hub-nav-item hub-settings-item','⚙ Paramètres');settings.type='button';settings.dataset.hubTab='appearance';settings.onclick=()=>show('appearance');nav.append(settings);
@@ -103,6 +103,7 @@ export function initSimpleHub(){
  const oldSourceButton=document.getElementById('warlikeOpenExternalAssets');const sourceButton=oldSourceButton?.cloneNode(true);if(sourceButton){oldSourceButton.replaceWith(sourceButton);sourceButton.textContent='Crédits et sources';sourceButton.onclick=()=>document.dispatchEvent(new Event('warlike:open-sources'));const help=[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.trim()==='Aide');help?.querySelector('.studio-dropdown')?.append(sourceButton)}
  document.querySelectorAll('[data-hub-app="assets"]').forEach(button=>button.onclick=()=>show('about'));
  const projectContent=document.getElementById('projectContent'),advancedFiles=document.getElementById('projectAdvancedFiles');if(projectContent&&advancedFiles)for(const child of [...projectContent.children])if(child.id!=='warlikeVisualPacks'&&child!==advancedFiles)advancedFiles.append(child);
+ document.addEventListener('warlike:hub-auth',()=>{show(hasHubIdentity()?'projects':'cloud');enhanceRows();});
  show('projects');enhanceRows();syncAppearance();
  document.dispatchEvent(new Event('warlike:hub-ui-ready'));
 }

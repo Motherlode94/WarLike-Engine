@@ -80,6 +80,7 @@ export const playerModules=[
   "js/core/animator-controller-assets.js",
   "js/core/animator-graph.js",
   "js/core/annotations.js",
+  "js/core/asset-user-folders.js",
   "js/core/atmosphere-2d.js",
   "js/core/atmosphere-hold.js",
   "js/core/atmosphere.js",

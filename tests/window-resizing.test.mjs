@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resizedWindowRect,dockedPanelWidths,projectPanelRange,bindPanelSplitter} from '../js/ui/resizable-window.js';
+import {resizedWindowRect,dockedPanelWidths,projectPanelRange,bindPanelSplitter,makeWindowResizable} from '../js/ui/resizable-window.js';
 
 test('all eight resize directions preserve their opposite edges',()=>{
  const rect={x:200,y:150,width:400,height:300},limits={width:1400,height:1000,minWidth:260,minHeight:180};
@@ -45,4 +45,30 @@ test('Escape cancels the entire split operation at UI zoom, releases capture and
   win.dispatchEvent(event('keydown',{key:'Escape'}));assert.deepEqual(size,{left:245,right:350});assert.equal(handle.capture,null);assert.equal(classes.has('resizing-panels'),false);assert.equal(ends,1);
   handle.dispatchEvent(event('keydown',{key:'ArrowRight',shiftKey:true}));assert.equal(size.left,309);handle.dispatchEvent(event('dblclick',{}));assert.equal(size.left,245);
  }finally{Object.assign(globalThis,old)}
+});
+
+test('unmovable floating window does not recurse or rewrite unchanged styles',()=>{
+ const keys=['document','window','getComputedStyle','innerWidth','innerHeight','ResizeObserver','MutationObserver','requestAnimationFrame'];
+ const old=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ const frames=[];let writes=0,callbacks=0;
+ const rect={x:-20,y:10,left:-20,top:10,right:380,bottom:310,width:400,height:300};
+ class Element extends EventTarget{
+  dataset={};hidden=false;isConnected=true;offsetWidth=400;id='';className='';
+  classList={contains:()=>false};values=new Map();
+  style={getPropertyValue:k=>this.values.get(k)?.[0]||'',getPropertyPriority:k=>this.values.get(k)?.[1]||'',setProperty:(k,v,p)=>{writes++;if(writes>100)throw Error('repeated CSS correction');this.values.set(k,[v,p])}};
+  getBoundingClientRect(){return rect}getClientRects(){return [rect]}querySelector(){return null}
+  append(){}setAttribute(){}removeAttribute(){}contains(){return false}
+ }
+ const body=new Element(),win=new EventTarget(),panel=new Element();panel.id='scriptStudioPanel';
+ const doc=new EventTarget();Object.assign(doc,{body,createElement:()=>new Element(),querySelector:()=>null});
+ const globals={document:doc,window:win,getComputedStyle:()=>({zoom:'1',zIndex:'100'}),innerWidth:800,innerHeight:600,ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},requestAnimationFrame:fn=>frames.push(fn)};
+ try{
+  for(const [k,v] of Object.entries(globals))Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});
+  const resizer=makeWindowResizable(panel,{controls:false,onResize:()=>callbacks++});
+  assert.equal(callbacks,1);
+  const firstWrites=writes;
+  for(let i=0;i<5;i++){resizer.refresh();frames.shift()();}
+  assert.equal(writes,firstWrites,'same impossible correction does not mutate CSS again');
+  assert.equal(callbacks,1,'unchanged bounds do not notify again');
+ }finally{for(const k of keys){if(old[k])Object.defineProperty(globalThis,k,old[k]);else delete globalThis[k]}}
 });

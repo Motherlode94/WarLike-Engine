@@ -16,11 +16,13 @@ export function propagatePose2d(entities,o,before,excluded=new Set()){
  while(stack.length){const id=stack.pop();for(const child of entities){if(child.parentId!==id||seen.has(child.id))continue;seen.add(child.id);if(excluded.has(child.id))continue;stack.push(child.id);const c=center(child),local=rotate(c.x-before.x,c.y-before.y,-before.rotation*Math.PI/180),r=rotate(local.x*sx,local.y*sy,after.rotation*Math.PI/180);child.w=n(child.w)*sx;child.h=n(child.h)*sy;place(child,{x:after.x+r.x,y:after.y+r.y});child.rotation=n(child.rotation)+after.rotation-before.rotation}}
 }
 export function setLocalPose2d(entities,o,pose){const before=snapshotPose2d(o),p=entities.find(e=>e.id===o.parentId);if(p){const c=center(p),b=scaleBase(p,'2d'),r=rotate(pose.x*sizeOf(p,'w')/b.w,pose.y*sizeOf(p,'h')/b.h,angle(p));place(o,{x:c.x+r.x,y:c.y+r.y});o.rotation=n(p.rotation)+pose.rotation}else{Object.assign(o,pose)}propagatePose2d(entities,o,before)}
-/** Root mesh Transform is displayed at its visual centre, not its stored corner. */
+/** Root mesh Transform uses horizontal centre and ground contact (not centre height). */
 export function usesRootMeshPivot3d(o){return o.parentId==null&&(o.type==='mesh3d'||!!o.model3dId)}
 export function rootMeshInspectorPose3d(o){
  const b=objectBounds3d(o);
- return {x:b.x*64,y:b.z*64,elevation3d:b.y,rotation:n(o.rotation),rotationX3d:n(o.rotationX3d),rotationZ3d:n(o.rotationZ3d)};
+ // The built-in Plane is a slab: its walkable top is the reference height.
+ const groundPlane=o.assetId==='primitive-platform'&&!o.model3dId;
+ return {x:b.x*64,y:b.z*64,elevation3d:b.y+(groundPlane?b.h/2:-b.h/2),rotation:n(o.rotation),rotationX3d:n(o.rotationX3d),rotationZ3d:n(o.rotationZ3d)};
 }
 function putRootMeshPivot3d(o,pose){
  const b=rootMeshInspectorPose3d(o);

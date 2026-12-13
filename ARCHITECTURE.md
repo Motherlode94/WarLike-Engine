@@ -1,8 +1,35 @@
 # Architecture WarLike Engine + WarLike Editor — un seul dépôt
 
-**Spécification active (17 novembre 2026)** — Conception inspirée de [UnityEngine 6000.6](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine) et [UnityEditor 6000.6](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor), adaptées au navigateur. Voir le [référentiel complet](docs/unity-6000-6-web-architecture.md).
+**Direction active (13 décembre 2026) — WL-GODOT-001.** Godot est le backend cible de Scene et Game ; le runtime Web historique reste le backend effectivement disponible tant que la migration n'est pas certifiée. Le [référentiel Unity historique](docs/unity-6000-6-web-architecture.md) reste utile pour les contrats de compatibilité des scripts et des composants, et non comme objectif de reproduction du moteur.
 
 Pour l'état actuel du code, module par module : [guide du moteur](docs/engine-guide.md) et [guide de l'éditeur](docs/editor-guide.md). Tous les documents sont classés dans l'[index](docs/README.md).
+
+## Architecture cible : WarLike + Godot
+
+WarLike conserve le document canonique versionné et l'interface d'authoring. Un bridge transforme ce document en scene tree Godot ; le runtime Godot embarqué fournit le rendu et la simulation. Scene et Game disposent de contextes distincts ; Play clone l'état d'édition et Stop ne réécrit pas le document. Toute modification d'authoring passe par les commandes WarLike et leur historique.
+
+Le bridge doit conserver les identifiants, les références d'assets, les transformations locales et mondiales, les unités et conventions d'axes historiques. Les conversions doivent être explicites et testées, en particulier parent/enfant, pivots, échelles et rotations. Les événements runtime sont transmis aux scripts via un contrat versionné ; aucun double tick ou double propriétaire du Transform.
+
+Le prototype Web doit établir la viabilité du moteur Godot embarqué, pas supposer que l'éditeur natif est intégrable tel quel. Vérifier WebAssembly, WebGL, exigences d'isolation éventuelles, communication JS/Godot, hébergement, import GLB et export. WarScript et WarNode restent des API WarLike ; leurs anciens scripts ne sont pas assimilés à du C# Godot natif.
+
+### Lots de transition (non certifiés)
+
+| Lot | Livrable et critère de sortie |
+| --- | --- |
+| GODOT.00 | Règles et architecture ; aucune migration de code |
+| GODOT.01 | Prototype Godot Web isolé, scène 2D et 3D visibles dans un navigateur, version et licence épinglées |
+| GODOT.02 | Bridge versionné : création, suppression, lecture, Transform, événements, erreurs, identifiants stables |
+| GODOT.03 | Scene View : sélection, picking, gizmos, caméra et Undo via le bridge |
+| GODOT.04 | Game View : Play/Stop isolé, input et export Web avec le même backend |
+| GODOT.05 | Hiérarchie et Transform : pivots, rotations, échelles, reparentage, absence de saut |
+| GODOT.06 | GLB, textures, matériaux, budgets mémoire et chargement progressif |
+| GODOT.07 | Navigation, physique et collisions : un seul propriétaire de la simulation |
+| GODOT.08 | Animator, squelettes et Bone Socket : pose et attachement local cohérents |
+| GODOT.09 | Adaptateurs WarScript/WarNode, cycle de vie et diagnostics des API non supportées |
+| GODOT.10 | Migration réversible et compatibilité des projets anciens, import/export sans perte |
+| GODOT.11 | Certification sur projets 2D/3D et Iron Defiance fourni par le propriétaire, tests de charge et preuves navigateur |
+
+Le passage de chaque lot nécessite des preuves reproductibles. Ne pas supprimer le backend historique ni basculer les projets par défaut avant certification et décision du propriétaire. La limite des PR et les corrections P0 restent en vigueur. Les priorités structurelles ci-dessous décrivent les preuves du backend historique ; leur état ne constitue pas une certification du backend Godot.
 
 ## Frontière entre les modules
 

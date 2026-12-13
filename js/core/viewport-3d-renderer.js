@@ -1150,7 +1150,7 @@ view3d.lastViewport={width:w,height:h};
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
     if(cullActive&&!socketParents.has(o.id)){
-     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off');
+     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off',mainRect.height);
      if(visibility==='culled'&&sphere&&localShadowSpheres.some(l=>Math.hypot(sphere.center[0]-l.c[0],sphere.center[1]-l.c[1],sphere.center[2]-l.c[2])<l.r+sphere.radius)){cullStats.shadowOnly++;shadowOnly=true}
      else if(visibility==='culled'){cullStats.culled++;continue}
      if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}

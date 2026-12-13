@@ -35,12 +35,12 @@ import {sizeForScale} from '../js/core/transform-scale.js';
 test('root Plane Transform displays its centre and scales without shifting the pivot',()=>{
  const o={id:1,type:'mesh3d',assetId:'primitive-platform',x:0,y:0,elevation3d:0,w:640,h:16,depth3d:640,scaleBase:{w:640,h:16,depth3d:640}};
  const all=[o],before=JSON.stringify(o),pose=localInspectorPose(all,o,'3d');
- near(pose.x,320);near(pose.y,320);near(pose.elevation3d,.125);assert.equal(JSON.stringify(o),before);
+ near(pose.x,320);near(pose.y,320);near(pose.elevation3d,.25);assert.equal(JSON.stringify(o),before);
  setLocalInspectorPose(all,o,'3d',{...pose,x:0,y:0,elevation3d:0});
  for(const key of ['w','depth3d'])setHierarchySize3d(all,o,{[key]:sizeForScale(o,'3d',key,10)},{keepRootPivot:true});
  near(o.w,6400);near(o.depth3d,6400);near(o.x,-3200);near(o.y,-3200);
- const after=rootMeshInspectorPose3d(o);near(after.x,0);near(after.y,0);near(after.elevation3d,0);
- setHierarchySize3d(all,o,{h:32},{keepRootPivot:true});near(rootMeshInspectorPose3d(o).elevation3d,0);
+ const after=rootMeshInspectorPose3d(o);near(after.x,0);near(after.y,0);near(after.elevation3d,0);near(o.elevation3d,-.25);
+ setHierarchySize3d(all,o,{h:32},{keepRootPivot:true});near(rootMeshInspectorPose3d(o).elevation3d,0);near(o.elevation3d,-.5);
  resetTransformComplete(all,o,'3d');near(o.w,640);near(o.depth3d,640);near(o.h,16);near(rootMeshInspectorPose3d(o).x,0);near(rootMeshInspectorPose3d(o).y,0);near(rootMeshInspectorPose3d(o).elevation3d,0);
 });
 test('root mesh scale keeps nonzero visual pivot and leaves saved dimensions readable',()=>{
@@ -48,4 +48,14 @@ test('root mesh scale keeps nonzero visual pivot and leaves saved dimensions rea
  const old=rootMeshInspectorPose3d(o);setHierarchySize3d([o],o,{w:128,h:192,depth3d:32},{keepRootPivot:true});
  const now=rootMeshInspectorPose3d(o);for(const k of ['x','y','elevation3d'])near(now[k],old[k]);
  assert.deepEqual(rootMeshInspectorPose3d(JSON.parse(JSON.stringify(o))),now);
+});
+
+
+test('Plane top and upright model base agree at Y=0 regardless of scale',()=>{
+ const floor={id:1,type:'mesh3d',assetId:'primitive-platform',x:-320,y:-320,w:640,h:16,depth3d:640,elevation3d:-.25};
+ const unit={id:2,type:'mesh3d',model3dId:'test-glb',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0};
+ const all=[floor,unit];near(rootMeshInspectorPose3d(floor).elevation3d,0);near(rootMeshInspectorPose3d(unit).elevation3d,0);
+ setHierarchySize3d(all,unit,{w:128,h:256,depth3d:128},{keepRootPivot:true});near(unit.elevation3d,0);near(rootMeshInspectorPose3d(unit).elevation3d,0);
+ setHierarchySize3d(all,floor,{h:64},{keepRootPivot:true});near(floor.elevation3d,-1);near(floor.elevation3d+floor.h/64,unit.elevation3d);
+ const old=JSON.stringify(all);for(const o of all)rootMeshInspectorPose3d(o);assert.equal(JSON.stringify(all),old,'reading an existing project does not move its objects');
 });

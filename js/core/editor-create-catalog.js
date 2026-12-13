@@ -134,7 +134,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
  }
  if(pivotKinds.has(kind))placeAtCreationPivot(o);
  // Unity: the plane primitive is 10 m wide at Scale 1.
- if(kind==='plane')o.scaleBase={w:o.w,h:o.h,depth3d:o.depth3d};
+ if(kind==='plane'){o.scaleBase={w:o.w,h:o.h,depth3d:o.depth3d};o.elevation3d=-o.h/64;} // Walkable surface at Y=0, thickness below it.
  // Unity names new objects without an index ("Cube"), then "Cube (1)", "Cube (2)"…
  const plain=String(o.name).replace(new RegExp(' '+id+'$'),'');
  const taken=new Set(state.entities.map(e=>e.name));

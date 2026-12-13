@@ -105,7 +105,9 @@ public class RayProbe : MonoBehaviour {
 public class Ray2 : MonoBehaviour {
  public bool ignored; public float distance; public float fraction;
  void Start(){
-  ignored = Physics2D.Linecast(new Vector2(0f,-0.5f),new Vector2(10f,-0.5f),0);
+  RaycastHit2D miss = Physics2D.Linecast(new Vector2(0f,-0.5f),new Vector2(10f,-0.5f),0);
+  ignored = false;
+  if (miss) ignored = true;
   RaycastHit2D hit = Physics2D.Linecast(new Vector2(0f,-0.5f),new Vector2(10f,-0.5f),LayerMask.GetMask("Target"));
   distance=hit.distance;fraction=hit.fraction;
  } }`}});q.step();const k=probe.warScripts[0].runtime.fields;assert.equal(k.ignored,false);assert.ok(near(k.distance,4));assert.ok(near(k.fraction,.4));

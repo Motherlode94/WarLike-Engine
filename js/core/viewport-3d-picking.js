@@ -3,7 +3,7 @@ import {textMeshActive} from './text-mesh.js';
 // WarLike 3D viewport — picking: camera rays, projection, ground hits, mesh hits, surface snapping
 // and object picking under the pointer.
 import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
-import {affineCorrection3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d} from './scene-graph-v2.js';
+import {affineCorrection3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
@@ -79,6 +79,21 @@ export function pickEntity3d(entities,point,cam,{playing=false}={}){
  }return selected;
 }
 
+// Default insertion of a new upright catalogue mesh; explicit poses and runtime spawns are untouched.
+// query takes world metres. Do not invent a floor when no surface is present.
+export function placeNewAssetOnSupport3d(entity,query=view3d.supportAt3d){
+ if(!entity||!hasObjectMesh3d(entity)||entity.terrainHeightfield||entity.sceneCamera3d||entity.lightType||
+    entity.audioEnabled||entity.parentId!=null||Array.isArray(entity.worldMatrix3d)||
+    (Number(entity.elevation3d)||0)!==0||(Number(entity.rotationX3d)||0)!==0||(Number(entity.rotationZ3d)||0)!==0||
+    get3dAsset(entity.assetId)?.nativePrefab||typeof query!=='function')return false;
+ const box=objectBounds3d(entity),hit=query(box.x,box.z);
+ if(!hit||!Array.isArray(hit.point)||hit.point.length!==3||!hit.point.every(Number.isFinite)||!(hit.normal?.[1]>.2))return false;
+ // Horizontal surfaces touch the base exactly without waiting for a GLB download.
+ if(Math.abs(hit.normal[1]-1)<1e-8){entity.elevation3d=hit.point[1];return true}
+ const geometry=view3d.placementGeometryFor?.(entity)||{box};
+ placeEntityOnSurface3d(entity,hit,{smartContact:true,geometry});return true;
+}
+
 /** Installs pointer picking helpers (rectPoint, pick, meshHit) on the viewport context.
  * @param {import('./viewport-3d-shared.js').Viewport3dContext} vp
  */
@@ -110,8 +125,7 @@ export function createPicking3d(vp){
   }
   return best?{...hit,...best}:hit;
  };
- const meshHit=(point,cam,{excludeIds=[]}={})=>{
-  const ray=sceneRay3d(point.x,point.y,cam,point.w,point.h);
+ const meshHit=(point,cam,{excludeIds=[],ray=sceneRay3d(point.x,point.y,cam,point.w,point.h),snapFeatures=true}={})=>{
   let nearest=null;
   const contexts=[];
   for(const entity of state.entities){
@@ -141,7 +155,7 @@ export function createPicking3d(vp){
     if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,entity,kind:'triangle'};
    }
   }
-  const snapping=localStorage.getItem('warlike.snap3d.enabled')==='true';
+  const snapping=snapFeatures&&localStorage.getItem('warlike.snap3d.enabled')==='true';
   const mode=snapping?(localStorage.getItem('warlike.snap3d.mode')||'grid'):'grid';
   return snapping&&['vertex','edge'].includes(mode)?nearbySnap(nearest,contexts,mode):nearest;
  };
@@ -152,13 +166,9 @@ export function createPicking3d(vp){
   return {box};
  };
  const placementTerrainCache=new WeakMap();
- view3d.surfaceAt=(clientX,clientY,{excludeIds=[],groundFallback=true}={})=>{
-  const rect=canvas.getBoundingClientRect(),point={x:clientX-rect.left,y:clientY-rect.top,w:rect.width,h:rect.height},cam=vp.camera();
-  const mode=localStorage.getItem('warlike.snap3d.enabled')==='true'?(localStorage.getItem('warlike.snap3d.mode')||'grid'):'grid';
-  let mesh=meshHit(point,cam,{excludeIds});
-  const ray=sceneRay3d(point.x,point.y,cam,point.w,point.h);
+ const surfaceOnRay=(ray,mesh,{excludeIds=[],hiddenTerrain=false}={})=>{
   for(const entity of state.entities){
-   if(excludeIds.includes(entity.id)||entity.editorHidden||entity.enabled===false||entity.visible===false)continue;
+   if(excludeIds.includes(entity.id)||entity.editorHidden||entity.enabled===false||entity.visible===false&&!(hiddenTerrain&&entity.terrainHeightfield))continue;
    if(entity.terrainHeightfield&&validTerrainHeightfield(entity.terrainHeightfield)){
     const t=entity.terrainHeightfield,signature=[entity.terrainRevision3d||0,t.resolution,t.size,t.height].join('|');
     let cached=placementTerrainCache.get(entity);
@@ -171,6 +181,30 @@ export function createPicking3d(vp){
     if(hit)mesh={...hit,entity,kind:'bounds'};
    }
   }
+  return mesh;
+ };
+ // Vertical world ray, independent of editor camera and snap mode. Highest actual
+ // surface under the insertion point wins; a negative-height surface is valid.
+ view3d.supportAt3d=(x,z)=>{
+  if(![x,z].every(Number.isFinite))return null;
+  const excludeIds=[...editorHiddenInactiveIds(state.entities)];
+  let top=0;
+  for(const entity of state.entities){
+   if(excludeIds.includes(entity.id)||entity.editorHidden||entity.enabled===false)continue;
+   if(entity.terrainHeightfield&&validTerrainHeightfield(entity.terrainHeightfield)){
+    top=Math.max(top,(Number(entity.elevation3d)||0)+entity.terrainHeightfield.height);continue;
+   }
+   if(entity.visible===false||!hasObjectMesh3d(entity)||entity.sceneCamera3d||entity.lightType||entity.audioEnabled)continue;
+   const b=objectBounds3d(entity),extent=b.y+Math.hypot(b.w,b.h,b.d)/2;
+   if(Number.isFinite(extent))top=Math.max(top,extent);
+  }
+  const ray={origin:[x,top+1,z],direction:[0,-1,0]};
+  return surfaceOnRay(ray,meshHit(null,null,{excludeIds,ray,snapFeatures:false}),{excludeIds,hiddenTerrain:true});
+ };
+ view3d.surfaceAt=(clientX,clientY,{excludeIds=[],groundFallback=true}={})=>{
+  const rect=canvas.getBoundingClientRect(),point={x:clientX-rect.left,y:clientY-rect.top,w:rect.width,h:rect.height},cam=vp.camera();
+  const ray=sceneRay3d(point.x,point.y,cam,point.w,point.h);
+  const mesh=surfaceOnRay(ray,meshHit(point,cam,{excludeIds}),{excludeIds});
   // A real surface below zero must win over the invisible editor grid.
   if(mesh)return mesh;
   const floor=groundFallback?groundHit3d(point.x,point.y,cam,point.w,point.h):null;

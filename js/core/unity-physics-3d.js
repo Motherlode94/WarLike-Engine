@@ -5,7 +5,7 @@
 // Sizes and positions are metres; Center is relative to the object's bounds centre, as the other
 // WarLike 3D colliders. Rapier runs them (rapier-physics-3d.js); the built-in solver keeps its boxes.
 import {fitCharacterController,defaultCharacterController} from './character-controller-3d.js';
-import {glbVisualScale3d} from './glb-visual-transform-3d.js';
+import {glbVisualScale3d,glbAuthoredDimensions3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -113,10 +113,13 @@ export function clearMeshColliderSources(){meshSources.clear()}
 export function meshColliderOffset3d(o){
  const source=meshSources.get(meshSourceId(o));
  if(source?.status!=='ready'||!source.normalizedSize.includes(0))return null;
- const delta=(Math.max(.2,n(o.h,32)/64)-n(o.h,32)/64)/2;
+ // Visual and body heights now use authored dimensions, not enlarged handles.
+ // Only the historical body depth fallback (when h=0 and depth is absent)
+ // can differ from the visual centre. Convert that world delta to local space.
+ const delta=(n(o.depth3d,n(o.h,32))-n(o.depth3d,o.h||32))/128;
  const q=rotationQuaternion3d(o),x=-q.x,y=-q.y,z=-q.z,w=q.w;
- const t=[-2*z*delta,0,2*x*delta];
- return {x:w*t[0]+y*t[2],y:delta+z*t[0]-x*t[2],z:w*t[2]-y*t[0]};
+ const tx=2*y*delta,ty=-2*x*delta;
+ return {x:w*tx-z*ty,y:w*ty+z*tx,z:delta+x*ty-y*tx};
 }
 /** Triangle list of the object's mesh, in metres, relative to the body centre; apply the returned collider-local offset separately.
  * @param {any} o @returns {{vertices:Float32Array,indices:Uint32Array,offset:{x:number,y:number,z:number}|null}} */
@@ -127,10 +130,10 @@ export function meshColliderTriangles3d(o){
  if(!source)throw Error('Mesh Collider : maillage '+id+' pas encore chargé.');
  if(source.status==='error')throw Error('Mesh Collider : '+source.message);
  // A flat model (a plane) has a normalized size of 0 on one axis: its vertices are all 0 there.
- const e=extent(o),flat=source.normalizedSize.includes(0),fit=(/** @type {number} */size,/** @type {number} */normalized)=>normalized>1e-6?size/normalized:1;
- // Flat GLBs use the same visual handle bounds as objectBounds3d. The source
- // vertices stay exactly planar; only the body's local origin offset is fitted.
- const scale=flat?glbVisualScale3d({w:Math.max(.25,n(o.w,32)/64),h:Math.max(.2,n(o.h,32)/64),d:Math.max(.25,n(o.depth3d,n(o.w,32)*.8)/64)},source.normalizedSize):[fit(e.x,source.normalizedSize[0]),fit(e.y,source.normalizedSize[1]),fit(e.z,source.normalizedSize[2])];
+ const e=extent(o);
+ // Mesh colliders follow the exact authored GLB fit, including flat and thin
+ // axes. Primitive collider safety minima stay in their own geometry path.
+ const scale=glbVisualScale3d(glbAuthoredDimensions3d(o,{w:e.x,h:e.y,d:e.z}),source.normalizedSize);
  const vertices=new Float32Array(source.vertices.length),indices=new Uint32Array(source.vertices.length/3);
  for(let i=0;i<source.vertices.length;i++)vertices[i]=source.vertices[i]*scale[i%3];
  for(let i=0;i<indices.length;i++)indices[i]=i;

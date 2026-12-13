@@ -10,6 +10,9 @@ import {glbAuthoredDimensions3d} from './glb-visual-transform-3d.js';
 export const record=(...args)=>editorServices.record(...args);
 // Scene View zoom-out limit in metres: a 500 m map fits on screen.
 export const EDITOR_MAX_RADIUS_3D=750;
+export const EDITOR_MIN_RADIUS_3D=.05;
+// Near plane follows precision zoom, but keeps the normal depth precision at scene scale.
+export const editorNearClip3d=radius=>Math.max(.002,Math.min(.1,radius*.1));
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d'}));
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -60,7 +63,7 @@ export function focusScene3d(){
  if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
  for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
- view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,2.5,EDITOR_MAX_RADIUS_3D);
+ view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);
 }
 /**
  * One image per animation frame: the game flow ticks, then the renderer draws.

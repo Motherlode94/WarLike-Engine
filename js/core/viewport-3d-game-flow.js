@@ -1,13 +1,13 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
-import {scenePlayView,gamePreviewActive} from './play-view.js';
+import {scenePlayView,gamePreviewActive,editorViewActive} from './play-view.js';
 import {gameViewCamera} from './game-view-detached.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
-import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
+import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D,editorNearClip3d} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {prepareMeshColliders3d,setMeshColliderLoader} from './unity-physics-3d.js';
 import {prepareCloth3d,resetCloth3d,setClothMeshLoader,stepCloth3d} from './cloth-3d.js';
@@ -101,6 +101,7 @@ export function createGameFlow3d(vp){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
    const actor=playableActor(state.entities);
+   if(!globalThis.__WARLIKE_BUILD__&&editorViewActive())return {...desired,nearClip:editorNearClip3d(view3d.radius),farClip:Math.max(300,view3d.radius*4)};
    if(!state.playing||!implicitPlayerBehaviors()||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
    const rig=cameraRigFor(actor);
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
@@ -171,7 +172,7 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:!globalThis.__WARLIKE_BUILD__&&editorViewActive()?EDITOR_MIN_RADIUS_3D:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});

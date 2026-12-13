@@ -1,0 +1,3 @@
+# VFX.FIX.01 — Play frame integration
+
+The 2D and 3D renderers advance FX only outside Play. The common accepted runtime frame did not call tickFxRuntime, so Particle System emitted nothing and one-shot effects did not age. Add one tick after scripts/physics/animation/hierarchy, only for a running local Play frame with positive scaled dt. Reset at runtime teardown (also called before Play) to separate editor previews and sessions. No renderer changes, no generated bundle. 7 isolated dispatch assertions passed with stubbed dependencies; integration regression test added but not executed here. Browser Play/export and scene transition ownership cleanup still need certification, including SCENE.ADD.06. No claim of full test suite or real rendering validation.

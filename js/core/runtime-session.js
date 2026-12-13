@@ -16,7 +16,7 @@ import {nativeBridgeRequest} from './native-bridge-client.js';
 import {authorizeScripts} from './script-trust.js';
 import {prepareSkeletalAssets} from './skeletal-animation.js';
 import {stepEntityAnimations,resetAnimationRuntime} from './animation-runtime.js';
-import {emitFx} from './fx-runtime.js';
+import {emitFx,tickFxRuntime,resetFxRuntime} from './fx-runtime.js';
 import {playSound} from './audio.js';
 import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
@@ -64,7 +64,7 @@ export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
+  ()=>warScriptRuntime.stop(),resetFxRuntime,resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -137,7 +137,10 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
   // Children back on their parents after everything that moved this frame (scripts, physics, animation, root motion), before LateUpdate and whether a frame is drawn or not.
   profileScope('hierarchy',()=>{try{if(workspace.mode==='3d')syncTransformHierarchy3d(state.entities,{playing:true});else syncTransformHierarchy2d(state.entities)}catch(error){console.warn('[WarLike] Hiérarchie',error)}});
   profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();
-  if(workspace.mode!=='3d')keepTransformPoses2d(state.entities);}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
+  if(workspace.mode!=='3d')keepTransformPoses2d(state.entities);
+  // Renderers only advance edit previews. Play has one simulation writer, independent of how many views draw.
+  if(state.playing&&gameIsRunning()&&dt>0)profileScope('particles',()=>tickFxRuntime(state.entities,dt,workspace.mode));
+ }captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
  // Time.timeScale slows or freezes the whole game (scripts, physics, animation), as in Unity.

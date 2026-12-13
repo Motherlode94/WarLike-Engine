@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WarScriptRuntime} from '../js/core/war-script-runtime.js';
+import {castRoundedBox} from '../js/core/physics-queries.js';
 
 function scene(objects,{mode='3d',scripts={}}={}){
  const project={id:'physics-queries',scripts:Object.entries(scripts).map(([id,source])=>({id,name:id+'.wls',language:'warscript',source}))};
@@ -79,3 +80,37 @@ public class Turned : MonoBehaviour {
  assert.equal(f.turned,false,'turned 90°, the capsule only spans 0.5 m vertically: it passes under (its front stops short of the corner obstacle)');
  assert.ok(Math.abs(f.box-4.5)<.05,'the box corner touches the low obstacle at once: '+f.box);
 });
+
+
+test('RAY.01: Ray overloads and Linecast masks',()=>{
+ const me={id:1,name:'Probe',type:'object',x:-640,y:-640,w:32,h:32,warScripts:[attach('RayProbe')]};
+ const wall=(id,x,layer)=>({id,name:'Wall'+id,type:'object',x,y:0,w:64,h:64,depth3d:64,elevation3d:0,boxCollider:{enabled:true},layer});
+ const p=scene([me,wall(2,256,'Wall'),wall(3,512,'Target')],{scripts:{RayProbe:`using UnityEngine;
+public class RayProbe : MonoBehaviour {
+ public bool defaultDistance; public bool blocked; public bool masked; public int all; public int targetAll; public float distance;
+ void Start(){
+  Vector3 from = new Vector3(0f,0.5f,0.5f);
+  Ray ray = new Ray(from,Vector3.right);
+  defaultDistance = Physics.Raycast(ray, out RaycastHit hit);
+  distance = hit.distance;
+  all = Physics.RaycastAll(ray).Length;
+  targetAll = Physics.RaycastAll(ray,20f,LayerMask.GetMask("Target")).Length;
+  blocked = Physics.Linecast(from,new Vector3(10f,0.5f,0.5f),0);
+  masked = Physics.Linecast(from,new Vector3(10f,0.5f,0.5f),LayerMask.GetMask("Target"));
+ } }`}});p.step();const f=me.warScripts[0].runtime.fields;
+ assert.equal(f.defaultDistance,true);assert.ok(near(f.distance,4));assert.equal(f.all,2);assert.equal(f.targetAll,1);assert.equal(f.blocked,false);assert.equal(f.masked,true);
+ const probe={id:1,name:'Probe',type:'object',x:-640,y:-640,w:32,h:32,warScripts:[attach('Ray2')]};
+ const target={id:2,x:256,y:0,w:64,h:64,boxCollider2d:{enabled:true},layer:'Target'};
+ const q=scene([probe,target],{mode:'2d',scripts:{Ray2:`using UnityEngine;
+public class Ray2 : MonoBehaviour {
+ public bool ignored; public float distance; public float fraction;
+ void Start(){
+  RaycastHit2D miss = Physics2D.Linecast(new Vector2(0f,-0.5f),new Vector2(10f,-0.5f),0);
+  ignored = false;
+  if (miss) ignored = true;
+  RaycastHit2D hit = Physics2D.Linecast(new Vector2(0f,-0.5f),new Vector2(10f,-0.5f),LayerMask.GetMask("Target"));
+  distance=hit.distance;fraction=hit.fraction;
+ } }`}});q.step();const k=probe.warScripts[0].runtime.fields;assert.equal(k.ignored,false);assert.ok(near(k.distance,4));assert.ok(near(k.fraction,.4));
+});
+
+test('RAY.01: capsule core containment and invalid distances',()=>{const v=(x=0,y=0,z=0)=>({x,y,z}),box={center:v(),q:{x:0,y:0,z:0,w:1},half:v(0,2,0),radius:.5};const h=castRoundedBox(v(),v(0,1,0),10,box);assert.equal(h.distance,0);assert.equal(h.inside,true);assert.equal(h.normal.y,-1);assert.equal(castRoundedBox(v(),v(1),-1,box),null);assert.equal(castRoundedBox(v(NaN),v(1),10,box),null);assert.equal(castRoundedBox(v(-2),v(1),10,box).distance,1.5)});

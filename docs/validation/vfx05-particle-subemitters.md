@@ -1,0 +1,5 @@
+# VFX.05 — Bounded sub emitters
+
+One target system per source, selected using the existing Inspector targetId object-reference field (already remapped by scene duplication / additive reference handling). Birth, collision and death switches; count, probability, velocity inheritance. Target uses its own particle settings at the event location in world space, even with Play On Awake disabled; no restart of its timeline. Birth is not replayed for historical prewarm. Collision and death may both fire if enabled. Sub-generated particles cannot emit a second generation. Same scene only, no self-target, no missing/disabled target, up to 256 queued events and 256 children per frame, global and per-system caps preserved. No new serialized runtime fields on entities. Multi-target, recursive graph, UI graph, and cross-scene links remain outside this lot.
+
+Stacked on VFX.04. Ten isolated assertions with external physics and force fields stubbed. Three repository regression tests added; full CI, real Inspector, collision scene and export acceptance still pending.

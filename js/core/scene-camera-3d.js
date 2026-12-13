@@ -127,6 +127,12 @@ export function cameraTargetEntity(camera,entities){
   (entities||[]).find(e=>e!==camera&&hasTag(e,'Player'))||
   (entities||[]).find(e=>e!==camera&&(e.playable3d===true||e.type==='player'))||null;
 }
+// FIX.CAMERA.01: where a camera object looks on its own (yaw, pitch as sceneCameraView reads them). Outside Play nothing drives the
+// look of a first / third person camera, so the Game view uses this — never the editor's orbit.
+export function cameraOwnLook(camera){
+ const f=cameraBasis3d(camera).forward;
+ return {yaw:Math.atan2(-f[0],-f[2]),pitch:Math.asin(clamp(-f[1],-1,1))};
+}
 export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){
  if(!camera?.sceneCamera3d)return null;
  const settings=camera.sceneCamera3d;

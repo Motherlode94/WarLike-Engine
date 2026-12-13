@@ -11,8 +11,7 @@ import {playView,setPlayView} from '../core/play-view.js';
 import {detachedGameView,detachedGameViewActive,GAME_VIEW_ASPECTS,gameViewPointToScreen} from '../core/game-view-detached.js';
 import {feedGamePointer} from '../core/pointer-state.js';
 import {workspace} from '../core/workspaces.js';
-import {activeSceneCamera} from '../core/scene-camera-3d.js';
-import {activeSceneCamera2d} from '../core/scene-camera-2d.js';
+import {cameraUsable,noGameCamera,NO_CAMERA_MESSAGE} from '../core/game-camera-source.js';
 import {setEditorAudioMuted} from '../core/audio.js';
 import {runtimeProfiler} from '../core/runtime-profiler.js';
 import {perfCounterStats,formatPerfCounter} from '../core/perf-counter.js';
@@ -165,7 +164,7 @@ const actions=document.createElement('span');actions.className='dock-title-actio
   maximize.checked=view.maximizeOnPlay;mute.checked=view.mute;stats.checked=view.stats;gizmos.checked=view.gizmos;statsBox.hidden=!view.stats||!pref.open;
   if(view.fit||view.scale<=1){settings.panX=0;settings.panY=0}
  };
- const cameras=()=>workspace.mode==='3d'?state.entities.filter(o=>o.sceneCamera3d&&o.enabled!==false):state.entities.filter(o=>o.camera2d&&o.enabled!==false);
+ const cameras=()=>state.entities.filter(o=>cameraUsable(o,workspace.mode==='3d'?'3d':'2d'));
  const refreshDisplay=()=>{
   const list=cameras(),wanted=settings.cameraId,key=list.map(o=>o.id+':'+o.name).join('|')+'#'+wanted;
   if(display.dataset.key!==key){
@@ -176,10 +175,8 @@ const actions=document.createElement('span');actions.className='dock-title-actio
   if(wanted!=null&&!list.some(o=>o.id===wanted))settings.cameraId=null;
   display.value=settings.cameraId==null?'':String(settings.cameraId);
  };
- // No camera, no image (Unity « No cameras rendering »).
- // 3D: without a Scene Camera (and, in Play, without the follow camera of a player) the Game view would only
- // repeat the editor's orbit; 2D: without a Camera2D in Edit, the preview is the editor camera.
- const noCamera=()=>workspace.mode==='3d'?!activeSceneCamera(state.entities)&&!(state.playing&&view3d.followPlayer):!state.playing&&!activeSceneCamera2d(state.entities);
+ // No camera, no image (Unity « No cameras rendering »): the Game view goes black and says « Aucune caméra active » (game-camera-source.js).
+ const noCamera=()=>settings.cameraId==null&&noGameCamera();
  const save=()=>{writePref(pref);applyView()};
  aspect.addEventListener('change',()=>{view.aspect=aspect.value;save()});
  for(const input of [resW,resH])input.addEventListener('change',()=>{view[input.dataset.setting]=Math.max(16,Math.min(8192,Math.round(Number(input.value)||16)));save()});
@@ -259,8 +256,8 @@ const actions=document.createElement('span');actions.className='dock-title-actio
   wasPlaying=state.playing===true;
   detachedGameView.canvas=open?target():null;
   refreshDisplay();applyView();
-  const missing=open&&noCamera()&&settings.cameraId==null;warning.hidden=!missing;
-  warning.textContent=missing?(workspace.mode==='3d'?'Aucune caméra de jeu ne produit d’image : ajoutez une Caméra de scène (ou un joueur suivi en Play).':'Aucune Camera2D : l’aperçu montre la caméra de l’éditeur.'):'';
+  const missing=open&&noCamera();warning.hidden=!missing;
+  warning.textContent=missing?NO_CAMERA_MESSAGE+' : ajoutez une caméra de scène (ou activez-en une).':'';
   syncMaximize();
  }
  function setLayout(layout){

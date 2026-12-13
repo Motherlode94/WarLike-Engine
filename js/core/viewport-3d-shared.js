@@ -6,6 +6,7 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {lanActor} from './lan-state.js';
 import {state} from './state.js';
+import {glbAuthoredDimensions3d} from './glb-visual-transform-3d.js';
 export const record=(...args)=>editorServices.record(...args);
 // Scene View zoom-out limit in metres: a 500 m map fits on screen.
 export const EDITOR_MAX_RADIUS_3D=750;
@@ -19,9 +20,12 @@ export const V={
  norm:a=>{const d=Math.hypot(...a)||1;return a.map(v=>v/d)}
 };
 export const objectBounds3d=o=>{
- const asset=getAsset(o.assetId)||get3dAsset(o.assetId);
- const width=Math.max(.25,o.w/64),depth=Math.max(.25,(o.depth3d??(asset?.category==='Vehicles'?o.h*.65:o.w*.8))/64);
- const height=Math.max(.2,(asset?.shape==='glb'?o.h:asset?.category==='Buildings'?o.h*1.45:asset?.category==='Vehicles'?o.h*.60:o.h)/64);
+ const asset3d=get3dAsset(o.assetId),asset=getAsset(o.assetId)||asset3d;
+ // GLB dimensions are authored metres (64 px/m), not interaction hit targets.
+ // Keep the historical primitive bounds, but never inflate a thin GLB mesh.
+ const glb=!!o.model3dId||asset3d?.shape==='glb'||asset?.shape==='glb';
+ const fallback={w:Math.max(.25,o.w/64),d:Math.max(.25,(o.depth3d??(asset?.category==='Vehicles'?o.h*.65:o.w*.8))/64),h:Math.max(.2,(asset?.shape==='glb'?o.h:asset?.category==='Buildings'?o.h*1.45:asset?.category==='Vehicles'?o.h*.60:o.h)/64)};
+ const {w:width,h:height,d:depth}=glb?glbAuthoredDimensions3d(o,fallback):fallback;
  return {x:(o.x+o.w/2)/64,y:height/2+(Number(o.elevation3d)||0),z:(o.y+(o.depth3d??o.h)/2)/64,w:width,h:height,d:depth};
 };
 export const sceneCamera3d=(target,yaw,pitch,radius)=>{

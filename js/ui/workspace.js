@@ -1,3 +1,4 @@
+import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {durableStorage} from '../core/durable-storage.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -197,6 +198,7 @@ function add3d(id,x,y,placement=null){
  const next=state.nextId,obj=prefab3d(id,next,x??120+((next+1)%8)*60,y??120+((next+1)%5)*60);
  if(!obj)return null;
  if(placement){const geometry=view3d.placementGeometryFor?.(obj);if(!geometry){log('Modèle en chargement : réessaie le placement','warn');return null}placeEntityOnSurface3d(obj,placement.hit,{...placement.options,smartContact:true,geometry});}
+ else placeNewAssetOnSupport3d(obj);
  state.nextId=next+1;state.entities.push(obj);state.selected=[obj.id];record('Ajouter mesh 3D '+obj.name);notify();return obj;
 }
 

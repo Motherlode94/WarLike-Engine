@@ -1,0 +1,8 @@
+# VFX.03 — Embedded texture and flipbook
+
+Stacked on VFX.02 (#777). The Particle System Inspector can import a local PNG, with a 1 MiB and 1024×1024 limit. Embedded data travels as component data, without network URLs or additional asset files; actual save/reopen and offline export still require acceptance testing. Older scenes keep procedural rendering. Atlas columns/rows (1–16), normalized lifetime cycles or FPS, start frame, tint, and existing blend/rotation options. Canvas uses source rectangles; WebGL uses per-point atlas UV rectangles with half-texel inset, sampler and aspect. Eight active textures per renderer/mode; overflow, pending or invalid images fall back to procedural shape. Alpha sorts within each texture group, not globally across textures; at most 18 batches, and 20,000 points per batch. Point-size hardware limits remain. Canvas tint is an approximate compositing operation on a scratch tile capped at 128 px; un-tinted textures preserve source pixels. GPU textures are released on removal from active set and renderer disposal; image cache bounded. No remote texture or new runtime module.
+
+Validation: 10 isolated assertions, module syntax parsing, regression test file added; no browser, real image decode, shader compilation, hardware performance, save/reopen or Web export performed. No generated bundle touched.
+
+## Remaining toward the 80% target
+Collision response, sub-emitters, velocity curves, lifecycle API parity, presets and browser acceptance remain. Full mesh rendering and particle lighting are advanced extensions, not silently counted as implemented. Do not treat 80% as achieved before acceptance.

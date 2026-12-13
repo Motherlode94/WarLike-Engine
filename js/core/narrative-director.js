@@ -3,6 +3,9 @@
 // Integrations with Scene, WarNode, camera and dialogue are intentionally separate.
 const valid=(v,alt)=>Number.isFinite(Number(v))?Number(v):alt;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=128&&!['__proto__','constructor','prototype'].includes(key);
+const own=(record,key)=>record&&Object.hasOwn(record,key)?record[key]:undefined;
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export const narrativeGenres=Object.freeze(['horror','rts','tactical','rpg','simulation','adventure','openworld','survival','sports','racing','sandbox']);
 export const createNarrativeState=({genre='adventure',episode=1}={})=>({
  genre:narrativeGenres.includes(genre)?genre:'adventure',episode:Math.max(1,Math.floor(valid(episode,1))),
@@ -11,19 +14,19 @@ export const createNarrativeState=({genre='adventure',episode=1}={})=>({
 const testCondition=(condition,state,context)=>{
  if(!condition||typeof condition!=='object')return false;
  const {type,key,value}=condition;
- if(type==='flag')return state.flags[String(key)]===value;
- if(type==='relationship')return valid(state.relationships[String(key)],0)>=valid(value,0);
- if(type==='context')return context?.[String(key)]===value;
+ if(type==='flag')return safeKey(key)&&own(state.flags,key)===value;
+ if(type==='relationship')return safeKey(key)&&typeof value==='number'&&Number.isFinite(value)&&valid(own(state.relationships,key),0)>=value;
+ if(type==='context')return safeKey(key)&&own(context,key)===value;
  if(type==='tensionAtLeast')return state.tension>=valid(value,Infinity);
  return false; // strict allowlist: arbitrary code execution forbidden
 };
 export const eligibleNarrativeBeats=(state,beats=[],context={})=>{
- if(state.cooldown>0)return [];
+ if(state.cooldown>0||!Array.isArray(beats))return [];
  return beats.filter(beat=>beat&&typeof beat.id==='string'&&
-  (!beat.genres||beat.genres.includes(state.genre))&&
+  (beat.genres==null||Array.isArray(beat.genres)&&beat.genres.includes(state.genre))&&
   (!beat.episode||beat.episode===state.episode)&&
   (!beat.once||!state.history.some(h=>h.id===beat.id))&&
-  (beat.conditions||[]).every(c=>testCondition(c,state,context)));
+  (beat.conditions==null||Array.isArray(beat.conditions)&&beat.conditions.every(c=>testCondition(c,state,context))));
 };
 export function chooseNarrativeBeat(state,beats=[],context={}){
  const eligible=eligibleNarrativeBeats(state,beats,context);
@@ -34,11 +37,11 @@ export function applyNarrativeBeat(state,beat){
  state.beatIndex++;
  state.tension=clamp(state.tension+clamp(valid(beat.tensionDelta,0),-100,100),0,100);
  state.cooldown=clamp(valid(beat.cooldown,0),0,3600);
- if(beat.flags&&typeof beat.flags==='object')for(const [key,value] of Object.entries(beat.flags)){
-  if(typeof value==='boolean'||typeof value==='string'||Number.isFinite(value))state.flags[key]=value;
+ if(record(beat.flags))for(const [key,value] of Object.entries(beat.flags)){
+  if(safeKey(key)&&(typeof value==='boolean'||typeof value==='string'||Number.isFinite(value)))state.flags[key]=value;
  }
- if(beat.relationships&&typeof beat.relationships==='object')for(const [key,value] of Object.entries(beat.relationships)){
-  state.relationships[key]=clamp(valid(state.relationships[key],0)+clamp(valid(value,0),-100,100),-100,100);
+ if(record(beat.relationships))for(const [key,value] of Object.entries(beat.relationships)){
+  if(safeKey(key)&&typeof value==='number'&&Number.isFinite(value))state.relationships[key]=clamp(valid(own(state.relationships,key),0)+clamp(value,-100,100),-100,100);
  }
  const event={id:beat.id,episode:state.episode,beatIndex:state.beatIndex};
  state.history.push(event);if(state.history.length>256)state.history.shift();

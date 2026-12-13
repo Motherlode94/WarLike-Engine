@@ -43,7 +43,37 @@ export const realModels3d=[...warlikeRegistryModels3d,
  {id:'real-antique-camera',name:'Antique Camera',category:'Props',shape:'glb',scale:1,url:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/AntiqueCamera/glTF-Binary/AntiqueCamera.glb',license:'Consulter la licence du modèle • Khronos'}
 ];
 export const importedModels3d=new Map(packagedModels3d.map(asset=>[asset.id,asset]));
-const modelCache=new Map();
+// Count backing stores once, including shared animation data and interleaved views.
+// This measures retained typed-array storage, not total browser heap or GPU memory.
+export function geometryBufferBytes(value){
+ const seen=new Set(),buffers=new Set(),pending=[value];let bytes=0;
+ while(pending.length){
+  const item=pending.pop();if(!item||typeof item!=='object'||seen.has(item))continue;seen.add(item);
+  const buffer=ArrayBuffer.isView(item)?item.buffer:item instanceof ArrayBuffer?item:null;
+  if(buffer){if(!buffers.has(buffer)){buffers.add(buffer);bytes+=buffer.byteLength}continue}
+  for(const child of Object.values(item))if(child&&typeof child==='object')pending.push(child);
+ }
+ return bytes;
+}
+// Evict only settled entries; an outstanding request must remain deduplicated.
+// Removing a cache reference never invalidates geometry already held by a renderer.
+export function createGeometryCache({maxBytes=128*1024*1024,maxEntries=32}={}){
+ if(!Number.isFinite(maxBytes)||maxBytes<0||!Number.isInteger(maxEntries)||maxEntries<0)throw Error('Invalid geometry cache budget');
+ const entries=new Map();let retainedBytes=0,evictions=0;
+ const remove=id=>{const entry=entries.get(id);if(!entry)return false;entries.delete(id);retainedBytes-=entry.bytes;return true};
+ const trim=()=>{for(const [id,entry] of entries){if(retainedBytes<=maxBytes&&entries.size<=maxEntries)break;if(entry.pending)continue;remove(id);evictions++}};
+ return {
+  has:id=>entries.has(id),
+  get(id){const entry=entries.get(id);if(!entry)return undefined;entries.delete(id);entries.set(id,entry);return entry.task},
+  set(id,task){remove(id);const entry={task,pending:true,bytes:0};entries.set(id,entry);
+   task.then(value=>{if(entries.get(id)!==entry)return;entry.bytes=geometryBufferBytes(value);entry.pending=false;retainedBytes+=entry.bytes;trim()},()=>{if(entries.get(id)===entry)remove(id)});
+   trim();return task},
+  delete:remove,
+  stats:()=>({entries:entries.size,pending:[...entries.values()].filter(e=>e.pending).length,retainedBytes,maxBytes,maxEntries,evictions})
+ };
+}
+const modelCache=createGeometryCache();
+export const modelGeometryCacheStats=()=>modelCache.stats();
 const maxBytes=MAX_IMPORTED_GLB_BYTES;
 export function registerLocalModel(file,{id=null,license='Fichier local, licence à vérifier'}={}){
  if(!file||!/.glb$/i.test(file.name))throw Error('Format requis : .glb (glTF binaire).');

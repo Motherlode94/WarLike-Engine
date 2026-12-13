@@ -73,9 +73,10 @@ export function startViewportLoop3d(vp){
  function draw(now=performance.now()){
   requestAnimationFrame(draw);
   // The editor may draw the image itself (detached Game view); the game player never sets this.
-  if(vp.drawFrame3d?.(now))return;
+  if(vp.drawFrame3d?.(now)){vp.afterFrame?.();return}
   const frame=vp.tickFrame3d(now);
   if(frame)vp.renderFrame3d(frame);
+  vp.afterFrame?.();
  }
  requestAnimationFrame(draw);
 }

@@ -1,6 +1,7 @@
 // WarLike 3D viewport for the game player (play.html and exported games).
 // Same renderer, game flow and picking as the editor, without the Scene View
 // camera, selection, gizmos or Scene Camera markers (viewport-3d-editor-camera.js).
+import {syncNoCameraCover} from './game-camera-source.js';
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {createViewport3dContext,focusScene3d,startViewportLoop3d,view3d} from './viewport-3d-shared.js';
@@ -18,6 +19,7 @@ export function initRuntime3d(canvas,host,{status}){
  // Detached stand-ins: the player has no 2D/3D switch or focus button.
  const buttons={toggle:document.createElement('button'),focus:document.createElement('button'),status};
  const vp=createViewport3dContext(canvas,host,buttons);
+ vp.afterFrame=()=>syncNoCameraCover(canvas);
  if(!createRenderer3d(vp))return vp.failureApi;
  vp.sync=()=>{
   canvas.hidden=!view3d.enabled;

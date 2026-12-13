@@ -42,3 +42,15 @@ Le service se limite à `127.0.0.1:8891`, contrôle les origines Web et exige la
 - Ctrl+O : ouvrir un fichier.
 - Ctrl+F / Ctrl+H : rechercher / remplacer.
 - Ctrl+B : afficher ou masquer l’explorateur.
+
+## Explorateur : gérer les fichiers
+
+- **Sélection** : clic (ouvre le fichier), Ctrl/Cmd+clic (ajoute ou retire), Maj+clic (plage), flèches, Maj+flèches, Ctrl+A, Échap. Le fichier en cours d'édition reste ouvert pendant une sélection multiple.
+- **Clic droit** : menu d'actions sur la sélection — Ouvrir, Renommer, Dupliquer, Déplacer dans un dossier, Supprimer. Un clic droit ne supprime plus rien par lui-même.
+- **Supprimer** (bouton, menu ou touche Suppr) : agit sur toute la sélection, avec une seule confirmation qui nomme les scripts. Côté projet, c'est une seule opération, tout ou rien : les scripts sont retirés du projet et de tous les objets de toutes les scènes, et un seul Annuler dans le moteur les rétablit tous.
+- **Renommer** : F2 ou double-clic. L'extension est conservée si elle n'est pas tapée ; un nom déjà pris dans le même dossier est refusé.
+- **Dupliquer** : Ctrl+D ou menu. La copie est un nouveau fichier, à enregistrer pour l'ajouter au projet.
+- **Synchronisation avec le projet** : l'éditeur suit les scripts du projet. Un script supprimé ailleurs (Inspector, Annuler/Rétablir, autre fenêtre) quitte la liste, même si l'éditeur était fermé ; s'il portait des modifications non enregistrées, il est gardé comme nouveau fichier pour ne rien perdre. Un script rétabli par Annuler réapparaît et s'enregistre de nouveau.
+
+Tests : `node --test tests/script-studio-files.test.mjs` et `node scripts/test-script-studio-files-browser.mjs` (Chromium).
+

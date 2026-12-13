@@ -14,7 +14,11 @@ const server=createServer(async(req,res)=>{const p=decodeURIComponent(new URL(re
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await launch(),checks=[],check=name=>{checks.push(name);console.log('✓ '+name)};
 try{
- const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();page.setDefaultTimeout(10000);
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ // This test is about the file list, not the code editor: Monaco (loaded from a CDN) is kept out, so the plain text
+ // area is the editor on every machine — with or without network access — and typing goes through the same element.
+ await context.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
+ const page=await context.newPage();page.setDefaultTimeout(10000);
  const errors=[],dialogs=[],answers=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>{dialogs.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(answers.shift()??d.defaultValue());else d.accept()});
@@ -36,6 +40,7 @@ try{
  const status=()=>frame.locator('#status').textContent();
  const settle=text=>frame.locator('#status',{hasText:text}).waitFor();
  await open({scriptId:'a',entityId:2});await row('Alpha').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
+ await frame.locator('#source').waitFor({state:'visible'});
 
  // ---- selecting several files ----
  assert.deepEqual(await list(),['Alpha.wls*+','Beta.wls','Delta.wls','Gamma.wls','Epsilon.wls']);

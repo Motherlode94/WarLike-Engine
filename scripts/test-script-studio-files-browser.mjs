@@ -117,7 +117,9 @@ try{
  // ==== Tabs, folders by drag and drop, search in every script (stand-alone editor, same code) ====
  {const sp=await context.newPage();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
   const said=[],typed=[];sp.on('dialog',d=>{said.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(typed.shift()??d.defaultValue());else d.accept()});
-  await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});await sp.locator('#tabs .tab').first().waitFor();
+  await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});
+  // If the editor does not come up, say why instead of a bare timeout.
+  await sp.locator('#tabs .tab').first().waitFor().catch(async error=>{console.error('Stand-alone editor did not open a tab.',JSON.stringify({errors,state:await sp.evaluate(()=>({status:document.querySelector('#status')?.textContent,engine:document.querySelector('#editorEngine')?.textContent,rows:document.querySelectorAll('#fileList > *').length,tabs:document.querySelectorAll('#tabs > *').length,stored:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k).slice(0,300)]))})).catch(e=>String(e))},null,1));throw error});
   const file=name=>sp.locator('#fileList button.file-row',{hasText:name}),tab=name=>sp.locator('#tabs .tab',{hasText:name});
   const files=()=>sp.locator('#fileList > *').evaluateAll(n=>n.map(x=>x.classList.contains('folder-row')?'['+x.textContent.replace(/^[▸▾] /,'')+']':x.querySelector('.file-name').textContent+(x.querySelector('.dirty-dot')?'●':'')));
   const tabsNow=()=>sp.locator('#tabs .tab').evaluateAll(n=>n.map(x=>{const c=x.cloneNode(true);c.querySelectorAll('.file-icon,.close-tab').forEach(e=>e.remove());return c.textContent.replace(/●/g,'').trim()+(x.classList.contains('active')?'*':'')}));

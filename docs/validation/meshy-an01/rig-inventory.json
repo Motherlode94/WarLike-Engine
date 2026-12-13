@@ -1,0 +1,2913 @@
+[
+ {
+  "model": "insurgent-masked",
+  "file": "insurgent-masked_rigged.glb",
+  "bytes": 22443092,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 61,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "RightHandRing1",
+   "RightHandRing2",
+   "RightHandRing3",
+   "RightHandRing4",
+   "RightHandPinky1",
+   "RightHandPinky2",
+   "RightHandPinky3",
+   "RightHandPinky4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "RightHandRing1": "RightHand",
+   "RightHandRing2": "RightHandRing1",
+   "RightHandRing3": "RightHandRing2",
+   "RightHandRing4": "RightHandRing3",
+   "RightHandPinky1": "RightHand",
+   "RightHandPinky2": "RightHandPinky1",
+   "RightHandPinky3": "RightHandPinky2",
+   "RightHandPinky4": "RightHandPinky3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 40,
+  "weights": {
+   "vertices": 305943,
+   "maxInfluences": 4,
+   "sumMin": 0.7254901960784312,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 55,
+   "unusedJoints": [
+    "RightHandIndex4",
+    "RightHandMiddle4",
+    "RightHandPinky4",
+    "LeftHandIndex4",
+    "LeftHandMiddle4",
+    "LeftHandPinky4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 61,
+     "rotation": 61,
+     "scale": 61
+    },
+    "animatedJoints": 61,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.0560000017285347,
+     0.06599999964237213,
+     0.04399999976158142
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9707369585314671,
+  "engine": {
+   "triangles": 482005,
+   "avatarMapped": 49,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.355,
+     -0.051,
+     -0.19
+    ],
+    "max": [
+     0.34,
+     1.723,
+     0.288
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.355,
+      -0.051,
+      -0.19
+     ],
+     "max": [
+      0.34,
+      1.723,
+      0.288
+     ]
+    },
+    {
+     "min": [
+      -0.337,
+      -0.07,
+      -0.367
+     ],
+     "max": [
+      0.338,
+      1.671,
+      0.62
+     ]
+    },
+    {
+     "min": [
+      -0.355,
+      -0.055,
+      -0.222
+     ],
+     "max": [
+      0.378,
+      1.707,
+      0.301
+     ]
+    },
+    {
+     "min": [
+      -0.309,
+      -0.07,
+      -0.375
+     ],
+     "max": [
+      0.331,
+      1.675,
+      0.612
+     ]
+    },
+    {
+     "min": [
+      -0.363,
+      -0.051,
+      -0.208
+     ],
+     "max": [
+      0.332,
+      1.715,
+      0.291
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3",
+    "rightRingProximal": "RightHandRing1",
+    "rightRingIntermediate": "RightHandRing2",
+    "rightRingDistal": "RightHandRing3",
+    "rightLittleProximal": "RightHandPinky1",
+    "rightLittleIntermediate": "RightHandPinky2",
+    "rightLittleDistal": "RightHandPinky3"
+   }
+  }
+ },
+ {
+  "model": "operator-black",
+  "file": "operator-black_rigged.glb",
+  "bytes": 22230896,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 53,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 32,
+  "weights": {
+   "vertices": 311047,
+   "maxInfluences": 4,
+   "sumMin": 0.788235294117647,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 51,
+   "unusedJoints": [
+    "LeftHandThumb4",
+    "LeftHandRing4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 53,
+     "rotation": 53,
+     "scale": 53
+    },
+    "animatedJoints": 53,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05999999865889549,
+     0.07000000029802322,
+     0.04699999839067459
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9114188919412536,
+  "engine": {
+   "triangles": 476473,
+   "avatarMapped": 43,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.32,
+     -0.046,
+     -0.185
+    ],
+    "max": [
+     0.309,
+     1.734,
+     0.262
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.32,
+      -0.046,
+      -0.185
+     ],
+     "max": [
+      0.309,
+      1.734,
+      0.262
+     ]
+    },
+    {
+     "min": [
+      -0.32,
+      -0.063,
+      -0.39
+     ],
+     "max": [
+      0.301,
+      1.68,
+      0.636
+     ]
+    },
+    {
+     "min": [
+      -0.31,
+      -0.05,
+      -0.207
+     ],
+     "max": [
+      0.346,
+      1.715,
+      0.302
+     ]
+    },
+    {
+     "min": [
+      -0.273,
+      -0.06,
+      -0.395
+     ],
+     "max": [
+      0.3,
+      1.682,
+      0.625
+     ]
+    },
+    {
+     "min": [
+      -0.326,
+      -0.045,
+      -0.192
+     ],
+     "max": [
+      0.302,
+      1.725,
+      0.271
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3"
+   }
+  }
+ },
+ {
+  "model": "pilot-flight-suit",
+  "file": "pilot-flight-suit_rigged.glb",
+  "bytes": 19070744,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 61,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "RightHandRing1",
+   "RightHandRing2",
+   "RightHandRing3",
+   "RightHandRing4",
+   "RightHandPinky1",
+   "RightHandPinky2",
+   "RightHandPinky3",
+   "RightHandPinky4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "RightHandRing1": "RightHand",
+   "RightHandRing2": "RightHandRing1",
+   "RightHandRing3": "RightHandRing2",
+   "RightHandRing4": "RightHandRing3",
+   "RightHandPinky1": "RightHand",
+   "RightHandPinky2": "RightHandPinky1",
+   "RightHandPinky3": "RightHandPinky2",
+   "RightHandPinky4": "RightHandPinky3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 40,
+  "weights": {
+   "vertices": 299096,
+   "maxInfluences": 4,
+   "sumMin": 0.792156862745098,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 2,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 52,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "RightHandIndex4",
+    "RightHandMiddle4",
+    "RightHandRing4",
+    "RightHandPinky4",
+    "LeftHandIndex4",
+    "LeftHandMiddle4",
+    "LeftHandRing4",
+    "LeftHandPinky4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 61,
+     "rotation": 61,
+     "scale": 61
+    },
+    "animatedJoints": 61,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05900000035762787,
+     0.0689999982714653,
+     0.04699999839067459
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9707414534797305,
+  "engine": {
+   "triangles": 471920,
+   "avatarMapped": 49,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.359,
+     -0.043,
+     -0.161
+    ],
+    "max": [
+     0.311,
+     1.735,
+     0.26
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.359,
+      -0.043,
+      -0.161
+     ],
+     "max": [
+      0.311,
+      1.735,
+      0.26
+     ]
+    },
+    {
+     "min": [
+      -0.345,
+      -0.064,
+      -0.42
+     ],
+     "max": [
+      0.308,
+      1.683,
+      0.622
+     ]
+    },
+    {
+     "min": [
+      -0.361,
+      -0.049,
+      -0.239
+     ],
+     "max": [
+      0.35,
+      1.716,
+      0.288
+     ]
+    },
+    {
+     "min": [
+      -0.304,
+      -0.06,
+      -0.418
+     ],
+     "max": [
+      0.306,
+      1.685,
+      0.606
+     ]
+    },
+    {
+     "min": [
+      -0.366,
+      -0.042,
+      -0.219
+     ],
+     "max": [
+      0.304,
+      1.727,
+      0.263
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3",
+    "rightRingProximal": "RightHandRing1",
+    "rightRingIntermediate": "RightHandRing2",
+    "rightRingDistal": "RightHandRing3",
+    "rightLittleProximal": "RightHandPinky1",
+    "rightLittleIntermediate": "RightHandPinky2",
+    "rightLittleDistal": "RightHandPinky3"
+   }
+  }
+ },
+ {
+  "model": "sniper-ghillie",
+  "file": "sniper-ghillie_rigged.glb",
+  "bytes": 22512724,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 37,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 16,
+  "weights": {
+   "vertices": 296136,
+   "maxInfluences": 4,
+   "sumMin": 0.6666666666666666,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 35,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "LeftHandIndex4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 37,
+     "rotation": 37,
+     "scale": 37
+    },
+    "animatedJoints": 37,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05900000035762787,
+     0.0689999982714653,
+     0.04600000008940697
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.7611305856576736,
+  "engine": {
+   "triangles": 484015,
+   "avatarMapped": 31,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.341,
+     -0.038,
+     -0.213
+    ],
+    "max": [
+     0.335,
+     1.743,
+     0.376
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.341,
+      -0.038,
+      -0.213
+     ],
+     "max": [
+      0.335,
+      1.743,
+      0.376
+     ]
+    },
+    {
+     "min": [
+      -0.339,
+      -0.053,
+      -0.353
+     ],
+     "max": [
+      0.349,
+      1.691,
+      0.645
+     ]
+    },
+    {
+     "min": [
+      -0.325,
+      -0.043,
+      -0.199
+     ],
+     "max": [
+      0.375,
+      1.727,
+      0.344
+     ]
+    },
+    {
+     "min": [
+      -0.293,
+      -0.048,
+      -0.413
+     ],
+     "max": [
+      0.346,
+      1.694,
+      0.681
+     ]
+    },
+    {
+     "min": [
+      -0.346,
+      -0.037,
+      -0.206
+     ],
+     "max": [
+      0.328,
+      1.735,
+      0.379
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3"
+   }
+  }
+ },
+ {
+  "model": "soldier-light-uniform",
+  "file": "soldier-light-uniform_rigged.glb",
+  "bytes": 19379372,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 61,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "RightHandRing1",
+   "RightHandRing2",
+   "RightHandRing3",
+   "RightHandRing4",
+   "RightHandPinky1",
+   "RightHandPinky2",
+   "RightHandPinky3",
+   "RightHandPinky4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "RightHandRing1": "RightHand",
+   "RightHandRing2": "RightHandRing1",
+   "RightHandRing3": "RightHandRing2",
+   "RightHandRing4": "RightHandRing3",
+   "RightHandPinky1": "RightHand",
+   "RightHandPinky2": "RightHandPinky1",
+   "RightHandPinky3": "RightHandPinky2",
+   "RightHandPinky4": "RightHandPinky3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 40,
+  "weights": {
+   "vertices": 302374,
+   "maxInfluences": 4,
+   "sumMin": 0.807843137254902,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 2,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 55,
+   "unusedJoints": [
+    "RightHandIndex4",
+    "RightHandMiddle4",
+    "RightHandRing4",
+    "RightHandPinky4",
+    "LeftHandIndex4",
+    "LeftHandRing4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 61,
+     "rotation": 61,
+     "scale": 61
+    },
+    "animatedJoints": 61,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.057999998331069946,
+     0.0689999982714653,
+     0.04600000008940697
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9707412174654129,
+  "engine": {
+   "triangles": 471246,
+   "avatarMapped": 49,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.331,
+     -0.047,
+     -0.237
+    ],
+    "max": [
+     0.296,
+     1.738,
+     0.263
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.331,
+      -0.047,
+      -0.237
+     ],
+     "max": [
+      0.296,
+      1.738,
+      0.263
+     ]
+    },
+    {
+     "min": [
+      -0.322,
+      -0.057,
+      -0.402
+     ],
+     "max": [
+      0.292,
+      1.686,
+      0.616
+     ]
+    },
+    {
+     "min": [
+      -0.334,
+      -0.05,
+      -0.203
+     ],
+     "max": [
+      0.341,
+      1.719,
+      0.287
+     ]
+    },
+    {
+     "min": [
+      -0.278,
+      -0.053,
+      -0.414
+     ],
+     "max": [
+      0.293,
+      1.688,
+      0.61
+     ]
+    },
+    {
+     "min": [
+      -0.339,
+      -0.046,
+      -0.225
+     ],
+     "max": [
+      0.291,
+      1.73,
+      0.265
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3",
+    "rightRingProximal": "RightHandRing1",
+    "rightRingIntermediate": "RightHandRing2",
+    "rightRingDistal": "RightHandRing3",
+    "rightLittleProximal": "RightHandPinky1",
+    "rightLittleIntermediate": "RightHandPinky2",
+    "rightLittleDistal": "RightHandPinky3"
+   }
+  }
+ },
+ {
+  "model": "soldier-multicam-backpack",
+  "file": "soldier-multicam-backpack_rigged.glb",
+  "bytes": 23068644,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 41,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 20,
+  "weights": {
+   "vertices": 313563,
+   "maxInfluences": 4,
+   "sumMin": 0.7019607843137254,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 39,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "LeftHandThumb4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 41,
+     "rotation": 41,
+     "scale": 41
+    },
+    "animatedJoints": 41,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05900000035762787,
+     0.07000000029802322,
+     0.04699999839067459
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.88551947919115,
+  "engine": {
+   "triangles": 483717,
+   "avatarMapped": 34,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.387,
+     -0.019,
+     -0.434
+    ],
+    "max": [
+     0.399,
+     1.743,
+     0.289
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.387,
+      -0.019,
+      -0.434
+     ],
+     "max": [
+      0.399,
+      1.743,
+      0.289
+     ]
+    },
+    {
+     "min": [
+      -0.381,
+      -0.043,
+      -0.458
+     ],
+     "max": [
+      0.358,
+      1.693,
+      0.618
+     ]
+    },
+    {
+     "min": [
+      -0.385,
+      -0.024,
+      -0.431
+     ],
+     "max": [
+      0.422,
+      1.727,
+      0.298
+     ]
+    },
+    {
+     "min": [
+      -0.319,
+      -0.036,
+      -0.436
+     ],
+     "max": [
+      0.366,
+      1.693,
+      0.599
+     ]
+    },
+    {
+     "min": [
+      -0.394,
+      -0.017,
+      -0.428
+     ],
+     "max": [
+      0.394,
+      1.734,
+      0.295
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3"
+   }
+  }
+ },
+ {
+  "model": "soldier-multicam-kneepads",
+  "file": "soldier-multicam-kneepads_rigged.glb",
+  "bytes": 23095980,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 45,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 24,
+  "weights": {
+   "vertices": 314265,
+   "maxInfluences": 4,
+   "sumMin": 0.7529411764705882,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 43,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "LeftHandMiddle4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 45,
+     "rotation": 45,
+     "scale": 45
+    },
+    "animatedJoints": 45,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05700000002980232,
+     0.06800000369548798,
+     0.04500000178813934
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.8855214721166593,
+  "engine": {
+   "triangles": 481360,
+   "avatarMapped": 37,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.334,
+     -0.053,
+     -0.274
+    ],
+    "max": [
+     0.359,
+     1.726,
+     0.273
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.334,
+      -0.053,
+      -0.274
+     ],
+     "max": [
+      0.359,
+      1.726,
+      0.273
+     ]
+    },
+    {
+     "min": [
+      -0.329,
+      -0.064,
+      -0.391
+     ],
+     "max": [
+      0.348,
+      1.674,
+      0.611
+     ]
+    },
+    {
+     "min": [
+      -0.314,
+      -0.058,
+      -0.274
+     ],
+     "max": [
+      0.393,
+      1.709,
+      0.284
+     ]
+    },
+    {
+     "min": [
+      -0.291,
+      -0.06,
+      -0.411
+     ],
+     "max": [
+      0.347,
+      1.677,
+      0.61
+     ]
+    },
+    {
+     "min": [
+      -0.336,
+      -0.052,
+      -0.268
+     ],
+     "max": [
+      0.352,
+      1.717,
+      0.274
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3"
+   }
+  }
+ },
+ {
+  "model": "soldier-olive-backpack",
+  "file": "soldier-olive-backpack_rigged.glb",
+  "bytes": 22731928,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 49,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 28,
+  "weights": {
+   "vertices": 317049,
+   "maxInfluences": 4,
+   "sumMin": 0.6941176470588235,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 43,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "RightHandMiddle4",
+    "LeftHandThumb4",
+    "LeftHandIndex4",
+    "LeftHandMiddle4",
+    "LeftHandRing4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 49,
+     "rotation": 49,
+     "scale": 49
+    },
+    "animatedJoints": 49,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.05700000002980232,
+     0.06700000166893005,
+     0.04500000178813934
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9097582162167401,
+  "engine": {
+   "triangles": 484867,
+   "avatarMapped": 40,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.357,
+     -0.076,
+     -0.348
+    ],
+    "max": [
+     0.376,
+     1.703,
+     0.264
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.357,
+      -0.076,
+      -0.348
+     ],
+     "max": [
+      0.376,
+      1.703,
+      0.264
+     ]
+    },
+    {
+     "min": [
+      -0.362,
+      -0.087,
+      -0.403
+     ],
+     "max": [
+      0.361,
+      1.653,
+      0.637
+     ]
+    },
+    {
+     "min": [
+      -0.327,
+      -0.086,
+      -0.356
+     ],
+     "max": [
+      0.412,
+      1.685,
+      0.341
+     ]
+    },
+    {
+     "min": [
+      -0.295,
+      -0.085,
+      -0.381
+     ],
+     "max": [
+      0.361,
+      1.655,
+      0.601
+     ]
+    },
+    {
+     "min": [
+      -0.358,
+      -0.075,
+      -0.343
+     ],
+     "max": [
+      0.369,
+      1.695,
+      0.277
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3"
+   }
+  }
+ },
+ {
+  "model": "soldier-olive-heavy-vest",
+  "file": "soldier-olive-heavy-vest_rigged.glb",
+  "bytes": 23281540,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 53,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 32,
+  "weights": {
+   "vertices": 307891,
+   "maxInfluences": 4,
+   "sumMin": 0.7176470588235294,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 3,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 46,
+   "unusedJoints": [
+    "RightHandThumb4",
+    "RightHandMiddle4",
+    "LeftHandThumb4",
+    "LeftHandIndex4",
+    "LeftHandMiddle4",
+    "LeftHandRing4",
+    "LeftHandPinky4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 53,
+     "rotation": 53,
+     "scale": 53
+    },
+    "animatedJoints": 53,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.057999998331069946,
+     0.06800000369548798,
+     0.04600000008940697
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9114168705603949,
+  "engine": {
+   "triangles": 483016,
+   "avatarMapped": 43,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.338,
+     -0.075,
+     -0.24
+    ],
+    "max": [
+     0.308,
+     1.705,
+     0.343
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.338,
+      -0.075,
+      -0.24
+     ],
+     "max": [
+      0.308,
+      1.705,
+      0.343
+     ]
+    },
+    {
+     "min": [
+      -0.318,
+      -0.082,
+      -0.35
+     ],
+     "max": [
+      0.302,
+      1.653,
+      0.662
+     ]
+    },
+    {
+     "min": [
+      -0.335,
+      -0.073,
+      -0.236
+     ],
+     "max": [
+      0.34,
+      1.69,
+      0.33
+     ]
+    },
+    {
+     "min": [
+      -0.292,
+      -0.074,
+      -0.396
+     ],
+     "max": [
+      0.309,
+      1.656,
+      0.683
+     ]
+    },
+    {
+     "min": [
+      -0.345,
+      -0.073,
+      -0.233
+     ],
+     "max": [
+      0.3,
+      1.697,
+      0.346
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3"
+   }
+  }
+ },
+ {
+  "model": "special-ops-nvg",
+  "file": "special-ops-nvg_rigged.glb",
+  "bytes": 19681240,
+  "generator": "Khronos glTF Blender I/O v4.2.80",
+  "joints": 57,
+  "jointNames": [
+   "Hips",
+   "Spine",
+   "Spine1",
+   "Spine2",
+   "RightShoulder",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "RightHandThumb1",
+   "RightHandThumb2",
+   "RightHandThumb3",
+   "RightHandThumb4",
+   "RightHandIndex1",
+   "RightHandIndex2",
+   "RightHandIndex3",
+   "RightHandIndex4",
+   "RightHandMiddle1",
+   "RightHandMiddle2",
+   "RightHandMiddle3",
+   "RightHandMiddle4",
+   "RightHandRing1",
+   "RightHandRing2",
+   "RightHandRing3",
+   "RightHandRing4",
+   "LeftShoulder",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "LeftHandThumb1",
+   "LeftHandThumb2",
+   "LeftHandThumb3",
+   "LeftHandThumb4",
+   "LeftHandIndex1",
+   "LeftHandIndex2",
+   "LeftHandIndex3",
+   "LeftHandIndex4",
+   "LeftHandMiddle1",
+   "LeftHandMiddle2",
+   "LeftHandMiddle3",
+   "LeftHandMiddle4",
+   "LeftHandRing1",
+   "LeftHandRing2",
+   "LeftHandRing3",
+   "LeftHandRing4",
+   "LeftHandPinky1",
+   "LeftHandPinky2",
+   "LeftHandPinky3",
+   "LeftHandPinky4",
+   "Neck",
+   "Head",
+   "Head_top",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot"
+  ],
+  "hierarchy": {
+   "Hips": "Armature",
+   "Spine": "Hips",
+   "Spine1": "Spine",
+   "Spine2": "Spine1",
+   "RightShoulder": "Spine2",
+   "RightArm": "RightShoulder",
+   "RightForeArm": "RightArm",
+   "RightHand": "RightForeArm",
+   "RightHandThumb1": "RightHand",
+   "RightHandThumb2": "RightHandThumb1",
+   "RightHandThumb3": "RightHandThumb2",
+   "RightHandThumb4": "RightHandThumb3",
+   "RightHandIndex1": "RightHand",
+   "RightHandIndex2": "RightHandIndex1",
+   "RightHandIndex3": "RightHandIndex2",
+   "RightHandIndex4": "RightHandIndex3",
+   "RightHandMiddle1": "RightHand",
+   "RightHandMiddle2": "RightHandMiddle1",
+   "RightHandMiddle3": "RightHandMiddle2",
+   "RightHandMiddle4": "RightHandMiddle3",
+   "RightHandRing1": "RightHand",
+   "RightHandRing2": "RightHandRing1",
+   "RightHandRing3": "RightHandRing2",
+   "RightHandRing4": "RightHandRing3",
+   "LeftShoulder": "Spine2",
+   "LeftArm": "LeftShoulder",
+   "LeftForeArm": "LeftArm",
+   "LeftHand": "LeftForeArm",
+   "LeftHandThumb1": "LeftHand",
+   "LeftHandThumb2": "LeftHandThumb1",
+   "LeftHandThumb3": "LeftHandThumb2",
+   "LeftHandThumb4": "LeftHandThumb3",
+   "LeftHandIndex1": "LeftHand",
+   "LeftHandIndex2": "LeftHandIndex1",
+   "LeftHandIndex3": "LeftHandIndex2",
+   "LeftHandIndex4": "LeftHandIndex3",
+   "LeftHandMiddle1": "LeftHand",
+   "LeftHandMiddle2": "LeftHandMiddle1",
+   "LeftHandMiddle3": "LeftHandMiddle2",
+   "LeftHandMiddle4": "LeftHandMiddle3",
+   "LeftHandRing1": "LeftHand",
+   "LeftHandRing2": "LeftHandRing1",
+   "LeftHandRing3": "LeftHandRing2",
+   "LeftHandRing4": "LeftHandRing3",
+   "LeftHandPinky1": "LeftHand",
+   "LeftHandPinky2": "LeftHandPinky1",
+   "LeftHandPinky3": "LeftHandPinky2",
+   "LeftHandPinky4": "LeftHandPinky3",
+   "Neck": "Spine2",
+   "Head": "Neck",
+   "Head_top": "Head",
+   "RightUpLeg": "Spine",
+   "RightLeg": "RightUpLeg",
+   "RightFoot": "RightLeg",
+   "LeftUpLeg": "Spine",
+   "LeftLeg": "LeftUpLeg",
+   "LeftFoot": "LeftLeg"
+  },
+  "fingerJoints": 36,
+  "weights": {
+   "vertices": 312184,
+   "maxInfluences": 4,
+   "sumMin": 0.776470588235294,
+   "sumMax": 1.0000000000000002,
+   "unweighted": 0,
+   "sets": 2,
+   "jointType": 5121,
+   "weightType": 5121,
+   "usedJoints": 55,
+   "unusedJoints": [
+    "RightHandMiddle4",
+    "LeftHandPinky4"
+   ]
+  },
+  "animations": [
+   {
+    "name": "Armature",
+    "duration": 1.042,
+    "keys": 26,
+    "fps": 24.0,
+    "channels": {
+     "translation": 57,
+     "rotation": 57,
+     "scale": 57
+    },
+    "animatedJoints": 57,
+    "interpolation": "LINEAR",
+    "hipsTranslationRange": [
+     0.0560000017285347,
+     0.06599999964237213,
+     0.04399999976158142
+    ]
+   }
+  ],
+  "bindVsRestMaxError": 1.9707422475517204,
+  "engine": {
+   "triangles": 474904,
+   "avatarMapped": 46,
+   "missingRequired": [],
+   "restPose": "other",
+   "restWarnings": [
+    "Pose de repos non T-Pose : validation manuelle recommandée."
+   ],
+   "restErrors": [],
+   "skinned": true,
+   "states": {
+    "idle": null,
+    "walk": null,
+    "run": null,
+    "jump": null,
+    "attack": null,
+    "death": null
+   },
+   "restBounds": {
+    "min": [
+     -0.349,
+     -0.03,
+     -0.185
+    ],
+    "max": [
+     0.312,
+     1.749,
+     0.266
+    ]
+   },
+   "clipBounds": [
+    {
+     "min": [
+      -0.349,
+      -0.03,
+      -0.185
+     ],
+     "max": [
+      0.312,
+      1.749,
+      0.266
+     ]
+    },
+    {
+     "min": [
+      -0.331,
+      -0.049,
+      -0.385
+     ],
+     "max": [
+      0.32,
+      1.701,
+      0.592
+     ]
+    },
+    {
+     "min": [
+      -0.344,
+      -0.034,
+      -0.174
+     ],
+     "max": [
+      0.359,
+      1.734,
+      0.292
+     ]
+    },
+    {
+     "min": [
+      -0.297,
+      -0.045,
+      -0.395
+     ],
+     "max": [
+      0.311,
+      1.7,
+      0.581
+     ]
+    },
+    {
+     "min": [
+      -0.354,
+      -0.028,
+      -0.18
+     ],
+     "max": [
+      0.308,
+      1.741,
+      0.268
+     ]
+    }
+   ],
+   "mapped": {
+    "hips": "Hips",
+    "spine": "Spine",
+    "chest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "leftThumbProximal": "LeftHandThumb1",
+    "leftThumbIntermediate": "LeftHandThumb2",
+    "leftThumbDistal": "LeftHandThumb3",
+    "leftIndexProximal": "LeftHandIndex1",
+    "leftIndexIntermediate": "LeftHandIndex2",
+    "leftIndexDistal": "LeftHandIndex3",
+    "leftMiddleProximal": "LeftHandMiddle1",
+    "leftMiddleIntermediate": "LeftHandMiddle2",
+    "leftMiddleDistal": "LeftHandMiddle3",
+    "leftRingProximal": "LeftHandRing1",
+    "leftRingIntermediate": "LeftHandRing2",
+    "leftRingDistal": "LeftHandRing3",
+    "leftLittleProximal": "LeftHandPinky1",
+    "leftLittleIntermediate": "LeftHandPinky2",
+    "leftLittleDistal": "LeftHandPinky3",
+    "rightThumbProximal": "RightHandThumb1",
+    "rightThumbIntermediate": "RightHandThumb2",
+    "rightThumbDistal": "RightHandThumb3",
+    "rightIndexProximal": "RightHandIndex1",
+    "rightIndexIntermediate": "RightHandIndex2",
+    "rightIndexDistal": "RightHandIndex3",
+    "rightMiddleProximal": "RightHandMiddle1",
+    "rightMiddleIntermediate": "RightHandMiddle2",
+    "rightMiddleDistal": "RightHandMiddle3",
+    "rightRingProximal": "RightHandRing1",
+    "rightRingIntermediate": "RightHandRing2",
+    "rightRingDistal": "RightHandRing3"
+   }
+  }
+ }
+]

@@ -1,3 +1,4 @@
+import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {tileAtlasEntity2d} from '../core/tile-atlas-2d.js';
 import {planEditorCreation} from '../core/editor-creation-plan.js';
 import {durableStorage} from '../core/durable-storage.js';
@@ -114,7 +115,7 @@ export function installAssetHierarchyDrops(){
   try{
    if(list){
     const row=event.target.closest('.unity-hierarchy-row'),parentId=row?Number(row.dataset.objectId):null;
-    const result=dropAssetInHierarchy(state.entities,state.nextId,event.dataTransfer.getData(assetDragType),{mode:workspace.mode,parentId,place:placeAtCreationPivot});
+    const result=dropAssetInHierarchy(state.entities,state.nextId,event.dataTransfer.getData(assetDragType),{mode:workspace.mode,parentId,place:o=>{placeAtCreationPivot(o);if(workspace.mode==='3d'&&parentId==null)placeNewAssetOnSupport3d(o)}});
     replaceEntities(result.entities,'asset-hierarchy-drop');state.nextId=result.nextId;state.selected=result.selected;
     record('Déposer '+result.entity.name+' dans la Hiérarchie');notify();status('Ajouté à la scène : '+result.entity.name);
     return;

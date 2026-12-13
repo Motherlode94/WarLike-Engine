@@ -1,3 +1,4 @@
+import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
 import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../assets/warlike-collection-index.js';
@@ -106,7 +107,7 @@ export function initVisualAssetPacks(){
  const button=(parent,label,action)=>{const b=element('button','',label);b.type='button';b.disabled=state.playing;b.onclick=action;parent.append(b);return b};
  const add=asset=>{
   if(state.playing)return;
-  if(workspace.mode==='3d'){const entity=prefab3d(asset.id,state.nextId,120+(state.nextId%8)*45,120+(state.nextId%5)*40);if(!entity)return;state.nextId++;state.entities.push(entity);state.selected=[entity.id];record('Ajouter '+asset.name);notify()}
+  if(workspace.mode==='3d'){const entity=prefab3d(asset.id,state.nextId,120+(state.nextId%8)*45,120+(state.nextId%5)*40);if(!entity)return;placeNewAssetOnSupport3d(entity);state.nextId++;state.entities.push(entity);state.selected=[entity.id];record('Ajouter '+asset.name);notify()}
   else addPrefab(asset.id);
  };
  const projectSignature=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,state.playing,(gameProject.scripts||[]).map(s=>[s.id,s.name,s.revision]),state.entities.filter(o=>o.sequence||o.sequences?.length).map(o=>[o.id,o.name,o.sequence?.name,o.sequence?.event,(o.sequences||[]).map(s=>[s.name,s.event])]),gameProject.scenes.map(s=>[s.id,s.name]),state.entities.filter(o=>o.csharpScript).map(o=>[o.id,o.name,o.csharpScript.name]),[...importedModels3d.keys()],readPrefabs().map(p=>[p.id,p.name,p.mode,p.components?.type])]);
@@ -206,7 +207,7 @@ export function initVisualAssetPacks(){
     if(pack.type==='script'){if(asset.ownerId)state.selected=[asset.ownerId];notify();document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:asset.scriptId,entityId:asset.ownerId}}));return}
     if(pack.type==='blueprint'){document.dispatchEvent(new CustomEvent('warlike:open-blueprint-defaults',{detail:{ownerId:asset.ownerId}}));return}
     if(pack.type==='prefab'){const result=instantiatePrefabHierarchy(asset.prefabRecord,state.nextId,160,160);state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier '+asset.name);notify();return}
-    if(pack.type==='animation'){let owner=state.entities.find(o=>state.selected.includes(o.id)&&o.model3dId===universal().id);if(!owner){owner=prefab3d(universal().id,state.nextId++,180,160);state.entities.push(owner)}Object.assign(owner,{animation3dClip:asset.clipName,animationAuto:false,animationPreview:true});state.selected=[owner.id];record('Animation Quaternius : '+asset.clipName);notify();info.textContent='Prévisualisation : '+asset.clipName+' · mannequin du pack Standard gratuit · Quaternius · CC0-1.0';return}
+    if(pack.type==='animation'){let owner=state.entities.find(o=>state.selected.includes(o.id)&&o.model3dId===universal().id);if(!owner){owner=prefab3d(universal().id,state.nextId++,180,160);placeNewAssetOnSupport3d(owner);state.entities.push(owner)}Object.assign(owner,{animation3dClip:asset.clipName,animationAuto:false,animationPreview:true});state.selected=[owner.id];record('Animation Quaternius : '+asset.clipName);notify();info.textContent='Prévisualisation : '+asset.clipName+' · mannequin du pack Standard gratuit · Quaternius · CC0-1.0';return}
     if(pack.type==='audio'){unlockAudio();try{await playRecordedSound(asset.id,{cooldown:0});info.textContent='Écoute : '+asset.name+' · '+asset.packName+' · Kenney · CC0-1.0'}catch(error){info.textContent='Lecture impossible : '+error.message}return}
     if(pack.type==='document'){info.textContent=asset.name+' · '+(projectCreateTypes[asset.docType]?.label||asset.docType)+' · clic droit pour exporter ou supprimer.';return}
     if(pack.type==='ui'&&workspace.mode==='3d'){info.textContent=asset.name+' · Image UI. Les boutons ci-dessus appliquent l’habillage aux menus du jeu.';return}

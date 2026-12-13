@@ -58,7 +58,7 @@ export function followPlayer(player,canvas,dt){
 function gameSequenceContext(){return {mode:'2d',playing:state.playing,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playerEntity(),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(change){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;if(change.camera)Object.assign(state.camera,change.camera);
  // The objects were all replaced: the editor's windows show the new scene. A selection made in another scene
  // would point at strangers; a loaded save keeps the selected objects it still has.
- state.selected=change.kind==='restore'?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}}}
+ state.selected=(change.kind==='restore'||change.kind==='additive')?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}}}
 
 export function updateGame(dt){return runRuntimeFrame(dt,{update:updateGameSystems})}
 function updateGameSystems(dt){

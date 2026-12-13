@@ -8,7 +8,7 @@ Outil générique (WL-ENGINE-001) : aucune logique propre à un jeu. `LoadScene`
 | Lot | Contenu | État |
 |---|---|---|
 | SCENE.ADD.01 | Modèle d'identifiants, d'appartenance et de références (`js/core/scene-instance.js`), sans fusion dans Play | fait |
-| SCENE.ADD.02 | Fusion des entités dans Play : `LoadScene(nom, Additive)`, hiérarchies, scripts, colliders, Animator | à faire |
+| SCENE.ADD.02 | Fusion des entités dans Play (`queueScene(id,{mode:'additive'})`), sans API script | fait |
 | SCENE.ADD.03 | API `Scene` / `SceneManager` WarScript et C# compatible | à faire |
 | SCENE.ADD.04 | Déchargement individuel (`UnloadSceneAsync`) à partir de `unloadPlan` | à faire |
 | SCENE.ADD.05 | Nœuds WarNode « Charger la scène » / « Décharger la scène », sauvegardes, export Web autonome | à faire |
@@ -49,3 +49,15 @@ Le module est du JavaScript pur, sans accès DOM : il est ajouté à la liste du
 ## Compatibilité (WL-COMPAT-001)
 
 Aucun format durable ne change : `_sceneKey` et `_authoredId` sont des champs d'exécution. Sauvegardes de jeu : l'état des scènes chargées entrera dans le format de sauvegarde avec SCENE.ADD.05, versionné et avec lecture de l'ancien format (une sauvegarde sans liste de scènes se lit comme une seule instance en Single).
+
+## SCENE.ADD.02 — fusion dans Play
+
+- `queueScene(id,{mode})` : `single` (défaut, comportement inchangé) ou `additive`. L'API script `LoadScene(nom, mode)` arrive avec SCENE.ADD.03.
+- Une charge additive ajoute les entités de la scène ; elle ne réinitialise rien des scènes ouvertes : ni scripts, ni Blueprints en cours, ni déclencheurs déjà tirés, ni caméra. Le signal `scene:loaded` est émis et le « Start » des nouveaux objets s'exécute une fois, grâce à leurs nouveaux identifiants.
+- Identifiants : les objets créés pendant Play (`Instantiate`…) comptent comme des identifiants vivants ; une scène additive dont un identifiant est déjà pris est renumérotée en entier. Le moteur 2D/3D recalcule `state.nextId` après la charge.
+- Objets créés pendant Play sans étiquette de scène : ils appartiennent à la scène active, comme dans Unity.
+- Objets persistants : un objet persistant d'une scène additive mémorise sa scène d'origine ; une charge Single suivante le fait voyager comme n'importe quel autre. Le reste des scènes additives est retiré avec la scène remplacée : aucune instance ne reste enregistrée.
+- Progression mémorisée (`preserveProgress`) : seule la scène active est mémorisée, jamais les scènes additives autour d'elle.
+- Sauvegardes : `_sceneKey` et `_authoredId` ne sont jamais écrits. Tant que plusieurs scènes sont chargées, la sauvegarde est refusée avec une erreur explicite (le format multi-scènes arrive avec SCENE.ADD.05). Une ancienne sauvegarde se restaure comme une scène unique.
+- Parité : `game-session.js` est partagé par l'éditeur (Play) et le lecteur exporté ; `scene-instance.js` est ajouté à la liste du lecteur par `npm run build:runtime`.
+- Hors périmètre de ce lot : références croisées entre scènes par script (le script ne voit que les ids de sa propre scène ; une recherche par nom voit toutes les scènes) et déchargement (SCENE.ADD.04).

@@ -365,6 +365,11 @@ export function updateSequences(dt,ctx){
  }
  ctx={...ctx,globals:rt.globals,fired:rt.fired,signals:rt.signals,signalActors:rt.signalActors};
  const change=applySessionChange(ctx);
+ if(change?.kind==='additive'){
+  // Another scene joins the running ones: nothing of theirs is reset (jobs, signals, triggers, cooldowns, camera).
+  // The new objects have new ids, so their « start » Blueprints run on their own; the scene announces itself.
+  emitSequenceSignal('scene:loaded');ctx.onSceneChange?.(change);return;
+ }
  if(change){
   rt.interactions=[];rt.signals=change.sequenceSignals?.queue||[];rt.signalActors=new Map(change.sequenceSignals?.actors||[]);
   rt.time=gameSession.elapsed;rt.jobs=[];rt.inside.clear();rt.cooldowns.clear();rt.observed.clear();rt.fired=new Set(change.fired||[]);

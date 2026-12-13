@@ -36,7 +36,7 @@ export const createSceneSet=()=>/** @type {SceneSet} */({instances:[],nextId:1,o
 export const sceneInstanceKey=(sceneId,n)=>String(sceneId)+'#'+n;
 
 /** Deep copy of `value` where every entity reference found in `map` is replaced. Runtime (`_`) fields are left alone.
- *  @param {any} value @param {Map<number,number>} map */
+ *  @param {any} value @param {Map<number,number>} map @returns {any} */
 export function remapEntityReferences(value,map){
  if(Array.isArray(value))return value.map(item=>remapEntityReferences(item,map));
  if(!value||typeof value!=='object')return value;
@@ -82,7 +82,9 @@ export function openSceneInstance(set,live,sceneId,definition,mode='single'){
  if(mode==='single'){set.instances=[];set.nextId=1}
  // Authored ids are kept only if no id of this session was ever handed out at or above them: ids of live objects and of
  // objects of unloaded scenes alike stay unique for the whole session.
- const renumber=mode==='additive'&&definition.some(o=>o.id<set.nextId);
+ // Objects created during Play (Instantiate…) count too: their ids are live ids, whatever the scene says.
+ const floor=Math.max(set.nextId,...kept.map(o=>(Number.isSafeInteger(o?.id)?o.id:0)+1));
+ const renumber=mode==='additive'&&definition.some(o=>o.id<floor);
  /** @type {Map<number,number>} */const idMap=new Map();
  if(renumber){const ids=allocateEntityIds(set,kept,definition.length);definition.forEach((o,i)=>idMap.set(o.id,ids[i]))}
  else{for(const o of definition)idMap.set(o.id,o.id);let top=0;for(const o of definition)top=Math.max(top,o.id);set.nextId=Math.max(set.nextId,top+1)}
@@ -104,7 +106,7 @@ export const findByAuthoredId=(live,key,authoredId)=>live.find(o=>o?.[SCENE_KEY_
  *  Pure: nothing is removed (SCENE.ADD.04). @param {any[]} live @param {string} key */
 export function unloadPlan(live,key){
  const owned=entitiesOfScene(live,key),ids=new Set(owned.map(o=>o.id));
- const dangling=[];
+ /** @type {{ownerId:number,path:string,targetId:number}[]} */const dangling=[];
  const visit=(/** @type {any} */value,/** @type {any} */owner,/** @type {string} */path)=>{
   if(Array.isArray(value)){value.forEach((item,i)=>visit(item,owner,path+'['+i+']'));return}
   if(!value||typeof value!=='object')return;
@@ -126,4 +128,24 @@ export function closeSceneInstance(set,live,key){
  const [gone]=set.instances.splice(index,1);
  if(gone.active&&set.instances.length)set.instances[0].active=true;
  return live.filter(o=>o?.[SCENE_KEY_FIELD]!==key);
+}
+
+/**
+ * Registers a scene whose entities already exist (the Single path builds them with the scene-entry rules, the first
+ * Play frame uses the scene as opened). Single resets the set; the entities are tagged in place, and an entity that
+ * arrived from another scene (a persistent object) keeps its `_authoredId`.
+ * @param {SceneSet} set @param {string} sceneId @param {any[]} entities
+ */
+export function adoptSingleScene(set,sceneId,entities){
+ set.instances=[];set.nextId=1;set.opened={};
+ const instance=/** @type {SceneInstance} */({key:sceneInstanceKey(sceneId,1),sceneId,mode:'single',loadOrder:set.loadCounter++,active:true});
+ set.opened[sceneId]=1;set.instances.push(instance);
+ for(const o of entities){if(!o)continue;o[SCENE_KEY_FIELD]=instance.key;if(!Number.isSafeInteger(o[AUTHORED_ID_FIELD]))o[AUTHORED_ID_FIELD]=o.id;if(Number.isSafeInteger(o.id)&&o.id>=set.nextId)set.nextId=o.id+1}
+ return instance;
+}
+
+/** Entities with no scene tag (created during Play) belong to the active scene, as in Unity. @param {any[]} live @param {SceneSet} set @param {string} key */
+export function entitiesOfSceneWithSpawned(live,set,key){
+ const active=set.instances.find(i=>i.active)?.key;
+ return live.filter(o=>o?.[SCENE_KEY_FIELD]===key||!o?.[SCENE_KEY_FIELD]&&key===active);
 }

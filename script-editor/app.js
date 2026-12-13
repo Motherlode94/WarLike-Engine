@@ -4,7 +4,7 @@ import {authorizeScripts} from '../js/core/script-trust.js';
 import {compileGDScript,compileWarScript,runWarScriptPreview} from './warscript.js';
 import {convertWarScriptToCSharp} from './warscript-to-csharp.js';
 import {convertWarScriptToUnity} from './warscript-to-unity.js';
-import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile} from './core.js';
+import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile,selectionAfterClick,renamedScript,duplicateScriptName,reconcileWithProject} from './core.js';
 
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',session=params.get('session');
 document.body.classList.toggle('is-embedded',embedded);
@@ -22,18 +22,40 @@ function persist(){
 }
 function preserve(){try{persist()}catch{status('Brouillon en mémoire · stockage navigateur plein ou indisponible.',true)}}
 function labelName(d){return (d.dirty?'● ':'')+d.name}
+// ---- explorer: selection of several files, as in a file explorer ----
+const selection=new Set();let anchor=null,focusId=null;
+const ordered=()=>[...docs.values()].sort((a,b)=>(a.folder||'').localeCompare(b.folder||'')||a.name.localeCompare(b.name));
+const selectedDocs=()=>{const list=ordered().filter(d=>selection.has(d.id));return list.length?list:current()?[current()]:[]};
+function setSelection(ids,nextAnchor=anchor){selection.clear();for(const id of ids)if(docs.has(id))selection.add(id);anchor=docs.has(nextAnchor)?nextAnchor:null}
+function pick(id,{ctrl=false,shift=false}={}){
+ const next=selectionAfterClick({order:ordered().map(d=>d.id),selected:selection,anchor,id,ctrl,shift});
+ setSelection(next.selected,next.anchor);focusId=id;
+ // A plain click opens the file; Ctrl and Shift only change the selection (the file being edited stays open).
+ if(!ctrl&&!shift)activate(id);else{if(!next.selected.length&&activeId)setSelection([activeId],activeId);tabs()}
+ focusRow();
+}
+const focusRow=()=>{const row=[...$('fileList').querySelectorAll('button.file-row')].find(r=>r.dataset.id===focusId);row?.focus({preventScroll:false})};
 function tabs(){
+ const hadFocus=$('fileList').contains(document.activeElement);
+ for(const id of [...selection])if(!docs.has(id))selection.delete(id);if(!selection.size&&activeId)setSelection([activeId],activeId);
  $('tabs').replaceChildren();$('fileList').replaceChildren();
  let lastFolder=null;
- for(const d of [...docs.values()].sort((a,b)=>(a.folder||'').localeCompare(b.folder||'')||a.name.localeCompare(b.name))){
+ for(const d of ordered()){
   const folder=d.folder||'';if(folder!==lastFolder){const heading=document.createElement('div');heading.className='file-row';heading.textContent=folder||'Scripts';heading.setAttribute('role','heading');heading.style.fontWeight='bold';$('fileList').append(heading);lastFolder=folder;}
-  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);row.oncontextmenu=e=>{e.preventDefault();activate(d.id);deleteDocument(d)};row.ondblclick=()=>{const value=prompt('Dossier (ex. Client/Camera, Server/Rules, Shared/Math). Vide = racine.',d.folder||'');if(value===null)return;try{const checked=new ScriptDocument({...d.record(),folder:value});d.folder=checked.folder||'';preserve();tabs();publishSave(d,d.source)}catch(error){status(error.message,true)}};row.title='Double-clic : déplacer dans un dossier · '+d.name;
+  const row=document.createElement('button');row.type='button';row.dataset.id=d.id;row.className='file-row'+(d.id===activeId?' active':'')+(selection.has(d.id)?' selected':'');
+  row.setAttribute('role','option');row.setAttribute('aria-selected',String(selection.has(d.id)));row.tabIndex=d.id===(focusId&&docs.has(focusId)?focusId:activeId)?0:-1;
+  // Rows are rebuilt at each click, so a double-click is read from the click count, not from a dblclick on one element.
+  row.onclick=e=>{const ctrl=e.ctrlKey||e.metaKey;if(e.detail===2&&!ctrl&&!e.shiftKey){renameDocument(d);return}pick(d.id,{ctrl,shift:e.shiftKey})};
+  // Right click: a menu for the selection. A file outside the selection becomes the selection first. Nothing is deleted without choosing it.
+  row.oncontextmenu=e=>{e.preventDefault();if(!selection.has(d.id)){setSelection([d.id],d.id);focusId=d.id;tabs()}openFileMenu(e.clientX,e.clientY)};
+  row.title=d.name+' · double-clic ou F2 : renommer · clic droit : actions';
   const icon=document.createElement('span');icon.className='file-icon '+d.language;icon.textContent={javascript:'JS',typescript:'TS',csharp:'C#',warscript:'W#',gdscript:'GD',python:'PY',cpp:'C++',json:'{}'}[d.language]||'▤';
   const name=document.createElement('span');name.className='file-name';name.textContent=d.name;row.append(icon,name);if(d.dirty){const dot=document.createElement('span');dot.className='dirty-dot';dot.textContent='●';row.append(dot)}$('fileList').append(row);
   const tab=document.createElement('button');tab.className='tab'+(d.id===activeId?' active':'');tab.title=d.name;tab.onclick=()=>activate(d.id);tab.append(icon.cloneNode(true),document.createTextNode(labelName(d)));
   const close=document.createElement('span');close.className='close-tab';close.textContent='×';close.setAttribute('role','button');close.tabIndex=0;close.setAttribute('aria-label','Fermer '+d.name);const action=e=>{e.stopPropagation();closeDocument(d)};close.onclick=action;close.onkeydown=e=>{if(e.key==='Enter')action(e)};tab.append(close);$('tabs').append(tab);
  }
- const d=current();$('saveFile').disabled=!d||d.saving;$('deleteFile').disabled=!d||d.saving||!!session&&!connected;$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
+ if(hadFocus)focusRow();
+ const d=current(),chosen=selectedDocs();$('saveFile').disabled=!d||d.saving;$('deleteFile').disabled=!chosen.length||chosen.some(x=>x.saving)||!!session&&!connected;$('deleteFile').textContent=chosen.length>1?'Supprimer '+chosen.length+' scripts':'Supprimer le script';$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
  $('breadcrumb').textContent='Scripts  ›  '+(d?.folder?d.folder+'  ›  ':'')+(d?.name||'');$('language').value=d?.language||'plaintext';
  $('executionHint').textContent=d?.language==='gdscript'?'GDScript v0.1 · Play Web / export Web':d?.language==='warscript'?'WarScript · exécution dans Play et l’export Web':d?.language==='csharp'?'C# natif · compilation .NET locale':d?.language==='typescript'?'TypeScript → JavaScript · Play et export Web':d?.language==='javascript'?'JavaScript natif · Play et export Web':'Fichier source · exécution selon son runtime';
  $('conflict').hidden=d?.external===null||!d;
@@ -49,7 +71,7 @@ function ensureModel(doc){
  return model;
 }
 function showText(){const d=current();updating=true;try{if(editor&&d){const model=ensureModel(d);if(model.getValue()!==d.text)model.setValue(d.text);editor.setModel(model);if(viewStates.has(d.id))editor.restoreViewState(viewStates.get(d.id))}else $('source').value=d?.text||''}finally{updating=false}tabs();fallbackUpdate();updateProblems()}
-function activate(id){if(!docs.has(id))return;if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());activeId=id;showText();preserve()}
+function activate(id){if(!docs.has(id))return;if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());activeId=id;if(!selection.has(id))setSelection([id],id);showText();preserve()}
 function addRecord(record){const d=new ScriptDocument(record);docs.set(d.id,d);activate(d.id);return d}
 function closeDocument(d){if(d.dirty){status('Sauvegarde '+d.name+' avant de fermer son onglet.',true);return}models.get(d.id)?.dispose();models.delete(d.id);docs.delete(d.id);if(d.id===activeId)activeId=docs.keys().next().value||null;if(!activeId)createDefault();else activate(activeId);tabs();preserve()}
 function createDefault(){return addRecord({id:newId(),name:'NewBehaviourScript.wls',source:templates.warscript,revision:0})}
@@ -59,18 +81,101 @@ function applyIncoming(script){
  else{if(script.revision<d.revision)return d;const result=d.externalSave(script.source);if(result!=='conflict'){d.compiledFrom=script.compiledFrom;d.compiledSource=script.compiledSource;}if(result==='conflict')d.pendingRevision=script.revision;else d.revision=script.revision;d.name=script.name;d.folder=script.folder||'';d.language=script.language||languageFor(script.name)}
  return d;
 }
-const pendingSaves=new Map(),pendingDeletes=new Map();
-function removeDocument(id){const d=docs.get(id);if(!d)return;models.get(id)?.dispose();models.delete(id);viewStates.delete(id);docs.delete(id);if(activeId===id){activeId=docs.keys().next().value||null;if(!activeId&&editor)editor.setModel(null)}showText();preserve()}
-function deleteDocument(d=current()){
- if(!d||d.saving)return;
+const pendingSaves=new Map(),pendingDeletes=new Map(),knownToProject=new Set();
+// What the project holds, as last told by the engine: scripts it no longer has leave the list (see reconcileWithProject).
+function syncWithProject(scripts){
+ for(const r of scripts||[])try{applyIncoming(r)}catch(error){log(error.message)}
+ knownToProject.clear();for(const r of scripts||[])knownToProject.add(r.id);
+ const plan=reconcileWithProject([...docs.values()].map(d=>({id:d.id,revision:d.revision,dirty:d.dirty})),scripts);
+ for(const id of plan.orphan){const d=docs.get(id),copy=new ScriptDocument({...d.record(),id:newId(),revision:0});copy.baseText='';copy.edit(d.text);copy.handle=d.handle;const wasActive=activeId===id;removeDocument(id,{refresh:false});docs.set(copy.id,copy);if(wasActive)activeId=copy.id;log('« '+copy.name+' » a été supprimé du projet : tes modifications sont gardées comme nouveau fichier, à enregistrer.')}
+ for(const id of plan.remove)removeDocument(id,{refresh:false});
+ if(activeId&&!docs.has(activeId))activeId=null;
+ return plan;
+}
+function removeDocument(id,{refresh=true}={}){const d=docs.get(id);if(!d)return;
+ // The file that takes the place of a removed open file is its neighbour in the list, not an arbitrary one.
+ const list=ordered(),at=list.findIndex(x=>x.id===id),neighbour=(list[at+1]||list[at-1])?.id||null;
+ models.get(id)?.dispose();models.delete(id);viewStates.delete(id);docs.delete(id);selection.delete(id);if(anchor===id)anchor=null;if(focusId===id)focusId=neighbour;
+ if(activeId===id){activeId=neighbour;if(!activeId&&editor)editor.setModel(null)}
+ if(refresh){showText();preserve()}}
+function removeDocuments(ids){for(const id of ids)removeDocument(id,{refresh:false});if(activeId&&!docs.has(activeId))activeId=ordered()[0]?.id||null;setSelection(activeId?[activeId]:[],activeId);showText();preserve()}
+// Deletes the selected scripts (or the given ones) after one confirmation that names them.
+function deleteDocuments(list=selectedDocs()){
+ list=list.filter(Boolean);if(!list.length)return;
+ if(list.some(d=>d.saving))return status('Attends la fin de la sauvegarde avant de supprimer.',true);
  if(session&&!connected)return status('Reconnecte Script Studio au projet avant de supprimer.',true);
- if(!confirm('Supprimer '+d.name+(session?' du projet et de tous ses objets ?':' de cet espace de travail ?')+(d.dirty?' Les modifications non sauvegardées seront perdues.':'')+(d.handle?' Le fichier sur ton PC sera conservé.':'')))return;
- if(!session){removeDocument(d.id);status('Script supprimé de cet espace.');return}
- if(!host?.scripts?.some(s=>s.id===d.id)&&d.revision===0){removeDocument(d.id);return}
- const requestId=newId();pendingDeletes.set(requestId,d.id);safePost({type:'delete',requestId,binding,scriptId:d.id,baseRevision:d.revision});status('Suppression demandée au moteur…');
+ const many=list.length>1,names=list.slice(0,12).map(d=>'• '+(d.folder?d.folder+'/':'')+d.name).join('\n')+(list.length>12?'\n… et '+(list.length-12)+' autres':'');
+ const where=session?(many?' du projet et de tous leurs objets ?':' du projet et de tous ses objets ?'):' de cet espace de travail ?';
+ const dirty=list.filter(d=>d.dirty).length,linked=list.filter(d=>d.handle).length;
+ if(!confirm((many?'Supprimer '+list.length+' scripts'+where+'\n'+names:'Supprimer '+list[0].name+where)+(dirty?(many?'\nLes modifications non sauvegardées de '+dirty+' script(s) seront perdues.':' Les modifications non sauvegardées seront perdues.'):'')+(linked?(many?'\nLes fichiers liés sur ton PC seront conservés.':' Le fichier sur ton PC sera conservé.'):'')))return;
+ if(!session){removeDocuments(list.map(d=>d.id));status(many?list.length+' scripts supprimés de cet espace.':'Script supprimé de cet espace.');return}
+ // Files the project never received are only removed here; the others are deleted by the engine, in one request.
+ const local=list.filter(d=>d.revision===0&&!knownToProject.has(d.id)),remote=list.filter(d=>!local.includes(d));
+ if(local.length)removeDocuments(local.map(d=>d.id));
+ if(!remote.length){status(many?local.length+' scripts supprimés.':'Script supprimé.');return}
+ const requestId=newId();pendingDeletes.set(requestId,remote.map(d=>d.id));
+ if(remote.length===1)safePost({type:'delete',requestId,binding,scriptId:remote[0].id,baseRevision:remote[0].revision});
+ else safePost({type:'deleteMany',requestId,binding,items:remote.map(d=>({id:d.id,revision:d.revision}))});
+ status('Suppression demandée au moteur…');
  setTimeout(()=>{if(pendingDeletes.delete(requestId))status('Le moteur ne répond pas. Rouvre Script Studio.',true)},8000);
 }
-$('deleteFile').onclick=()=>deleteDocument();
+function renameDocument(d=selectedDocs()[0]){
+ if(!d)return;if(d.saving)return status('Attends la fin de la sauvegarde avant de renommer.',true);
+ const answer=prompt('Nouveau nom du script (l’extension est conservée si tu ne la tapes pas) :',d.name);if(answer===null)return;
+ try{
+  const name=renamedScript(d.name,answer);if(name===d.name)return;
+  if(ordered().some(x=>x!==d&&(x.folder||'')===(d.folder||'')&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Un script porte déjà ce nom dans ce dossier.');
+  if(languageFor(name)==='csharp')templateFor(name);
+  d.name=name;d.language=languageFor(name);models.get(d.id)?.dispose();models.delete(d.id);
+  showText();preserve();publishSave(d,d.source);if(!session)status('Script renommé.');
+ }catch(error){status(error.message,true)}
+}
+function duplicateDocuments(list=selectedDocs()){
+ if(!list.length)return;
+ try{let last=null;for(const d of list){const taken=ordered().filter(x=>(x.folder||'')===(d.folder||'')).map(x=>x.name);const copy=new ScriptDocument({id:newId(),name:duplicateScriptName(d.name,taken),folder:d.folder,source:d.text,revision:0});copy.baseText='';docs.set(copy.id,copy);last=copy}
+  setSelection([last.id],last.id);focusId=last.id;activate(last.id);status(list.length>1?list.length+' copies créées. Enregistre-les pour les ajouter au projet.':'Copie créée. Enregistre-la pour l’ajouter au projet.')}
+ catch(error){status(error.message,true)}
+}
+function moveDocuments(list=selectedDocs()){
+ if(!list.length)return;
+ const value=prompt('Dossier (ex. Client/Camera, Server/Rules, Shared/Math). Vide = racine.',list[0].folder||'');if(value===null)return;
+ try{const folder=new ScriptDocument({...list[0].record(),folder:value}).folder||'';for(const d of list){d.folder=folder}preserve();tabs();for(const d of list)if(d.revision>0||knownToProject.has(d.id)||!session)publishSave(d,d.source)}
+ catch(error){status(error.message,true)}
+}
+// ---- explorer: context menu and keyboard ----
+const fileMenu=document.createElement('div');fileMenu.id='fileMenu';fileMenu.className='file-menu';fileMenu.hidden=true;fileMenu.setAttribute('role','menu');document.body.append(fileMenu);
+const closeFileMenu=()=>{if(!fileMenu.hidden){fileMenu.hidden=true;focusRow()}};
+function openFileMenu(x,y){
+ const list=selectedDocs(),many=list.length>1;fileMenu.replaceChildren();
+ const add=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fileMenu.hidden=true;action()};fileMenu.append(b)};
+ add('Ouvrir',()=>{activate(list[0].id);setSelection([list[0].id],list[0].id);tabs()},many);
+ add('Renommer…  F2',()=>renameDocument(list[0]),many);
+ add(many?'Dupliquer '+list.length+' scripts':'Dupliquer',()=>duplicateDocuments(list));
+ add('Déplacer dans un dossier…',()=>moveDocuments(list));
+ add(many?'Supprimer '+list.length+' scripts  Suppr':'Supprimer  Suppr',()=>deleteDocuments(list),!!session&&!connected);
+ fileMenu.hidden=false;fileMenu.style.left=Math.max(4,Math.min(x,innerWidth-fileMenu.offsetWidth-4))+'px';fileMenu.style.top=Math.max(4,Math.min(y,innerHeight-fileMenu.offsetHeight-4))+'px';
+ [...fileMenu.querySelectorAll('button:not(:disabled)')][0]?.focus();
+}
+fileMenu.addEventListener('keydown',e=>{const items=[...fileMenu.querySelectorAll('button:not(:disabled)')],at=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeFileMenu()}else if(e.key==='ArrowDown'){e.preventDefault();items[(at+1)%items.length]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(at-1+items.length)%items.length]?.focus()}});
+document.addEventListener('pointerdown',e=>{if(!fileMenu.hidden&&!fileMenu.contains(e.target))fileMenu.hidden=true},true);
+window.addEventListener('blur',()=>{fileMenu.hidden=true});
+$('fileList').setAttribute('role','listbox');$('fileList').setAttribute('aria-multiselectable','true');
+$('fileList').addEventListener('keydown',e=>{
+ const list=ordered(),ids=list.map(d=>d.id);if(!ids.length)return;
+ const at=Math.max(0,ids.indexOf(focusId&&docs.has(focusId)?focusId:activeId)),ctrl=e.ctrlKey||e.metaKey;
+ const go=index=>{const id=ids[Math.max(0,Math.min(ids.length-1,index))];if(e.shiftKey){const next=selectionAfterClick({order:ids,selected:selection,anchor,id,shift:true});setSelection(next.selected,next.anchor);focusId=id;tabs();focusRow()}else pick(id)};
+ if(e.key==='ArrowDown'){e.preventDefault();go(at+1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();go(at-1)}
+ else if(e.key==='Home'){e.preventDefault();go(0)}
+ else if(e.key==='End'){e.preventDefault();go(ids.length-1)}
+ else if(e.key==='Delete'){e.preventDefault();deleteDocuments()}
+ else if(e.key==='F2'){e.preventDefault();renameDocument(docs.get(ids[at]))}
+ else if(ctrl&&e.key.toLowerCase()==='a'){e.preventDefault();setSelection(ids,anchor||ids[0]);tabs();focusRow()}
+ else if(ctrl&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateDocuments()}
+ else if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();const r=document.activeElement.getBoundingClientRect();openFileMenu(r.left+24,r.bottom)}
+ else if(e.key==='Escape'&&selection.size>1){e.preventDefault();setSelection(activeId?[activeId]:[],activeId);focusId=activeId;tabs();focusRow()}
+});
+$('deleteFile').onclick=()=>deleteDocuments();
 
 function publishSave(d,text){
  if(!connected){if(!session)d.revision++;preserve();if(session)status('Source conservée localement : connexion au moteur non établie. Réenregistre après connexion.',true);return}
@@ -80,16 +185,18 @@ function receive(message){
  if(!message||message.session!==session)return;
  if(message.type==='init'){
   connected=true;host=message;binding=message.binding;$('connectionState').textContent='◉ Moteur connecté';$('workspaceName').textContent=message.title||'Projet WarLike';$('folderName').textContent=(message.title||'PROJET').toUpperCase();
-  for(const r of message.scripts||[])try{applyIncoming(r)}catch(error){log(error.message)}
-  if(message.activeScriptId&&docs.has(message.activeScriptId))activate(message.activeScriptId);else if(!activeId&&docs.size)activate(docs.keys().next().value);else showText();
-  status('Sources du projet chargées.');return;
+  const plan=syncWithProject(message.scripts);
+  if(message.activeScriptId&&docs.has(message.activeScriptId)){setSelection([message.activeScriptId],message.activeScriptId);activate(message.activeScriptId)}else if(!activeId&&docs.size)activate(ordered()[0].id);else showText();
+  preserve();status('Sources du projet chargées.'+(plan.remove.length?' '+plan.remove.length+' script(s) supprimé(s) du projet retiré(s) de la liste.':'')+(plan.orphan.length?' '+plan.orphan.length+' script(s) supprimé(s) du projet gardé(s) comme nouveau fichier.':''),plan.orphan.length>0);return;
  }
- if(message.type==='deleted'){removeDocument(message.scriptId);status('Script supprimé du projet.');return}
+ // The project's scripts changed outside this editor (undo, redo, another window).
+ if(message.type==='scripts'){const before=docs.size,plan=syncWithProject(message.scripts);if(!activeId&&docs.size)activeId=ordered()[0].id;showText();preserve();if(plan.remove.length||plan.orphan.length||docs.size!==before)status('Liste des scripts actualisée depuis le projet.');return}
+ if(message.type==='deleted'){const ids=message.scriptIds||[message.scriptId];for(const id of ids)knownToProject.delete(id);removeDocuments(ids);status(ids.length>1?ids.length+' scripts supprimés du projet.':'Script supprimé du projet.');return}
  if(message.type==='ack'){
-  if(pendingDeletes.has(message.requestId)){const id=pendingDeletes.get(message.requestId);pendingDeletes.delete(message.requestId);if(message.ok){removeDocument(id);status('Script supprimé du projet.')}else status(message.error||'Suppression refusée.',true);return}
+  if(pendingDeletes.has(message.requestId)){const ids=pendingDeletes.get(message.requestId);pendingDeletes.delete(message.requestId);if(message.ok){for(const id of ids)knownToProject.delete(id);removeDocuments(ids);status(ids.length>1?ids.length+' scripts supprimés du projet.':'Script supprimé du projet.')}else status(message.error||'Suppression refusée.',true);return}
 
   const id=pendingSaves.get(message.requestId);pendingSaves.delete(message.requestId);const d=docs.get(id);if(!d)return;
-  if(message.ok){d.revision=message.script.revision;status('✓ Enregistré et actualisé dans le moteur');log('Source synchronisée : '+d.name);preserve();tabs()}
+  if(message.ok){d.revision=message.script.revision;knownToProject.add(d.id);status('✓ Enregistré et actualisé dans le moteur');log('Source synchronisée : '+d.name);preserve();tabs()}
   else if(message.script){d.external=message.script.source;d.pendingRevision=message.script.revision;tabs();status('Conflit avec la version du moteur : choisis quelle version conserver.',true)}
   else status(message.error||'Le moteur n’est plus sur ce projet. Rouvre le script depuis le moteur.',true);
  }

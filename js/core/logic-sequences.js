@@ -283,7 +283,7 @@ function execute(job,ctx,actionsLeft){
   case 'stopTimer':delete gameSession.timers[key];break;
   case 'saveGame':saveGameSlot({...ctx,globals:rt.globals,fired:rt.fired},a.key?key:'quick');emitSequenceSignal('game:saved');break;
   case 'loadGame':queueLoadGame(ctx,a.key?key:'quick');return count;
-  case 'loadScene':queueScene(String(val||key),a);return count;
+  case 'loadScene':queueScene(String(val||key),{...a,mode:a.mode==='additive'?'additive':'single'});return count;
   case 'pauseGame':setGamePhase('paused');return count;
   case 'resumeGame':setGamePhase('playing');break;
   case 'spawnObject':{const template=ctx.entities.find(o=>o.id===number(val));if(!template)throw Error('Objet modèle introuvable');if(ctx.entities.length>=10000)throw Error('Limite de 10000 objets atteinte');const copy=structuredClone(template);copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...ctx.entities.map(o=>o.id))+1;copy.name=String(a.name||template.name+' · instance');copy.x=number(a.x,template.x+40);copy.y=number(a.y,template.y);copy.playable3d=false;delete copy._sequenceDestroyed;delete copy.sequenceLocal;delete copy.sequenceLocalTypes;ctx.entities.push(copy);break}
@@ -365,6 +365,11 @@ export function updateSequences(dt,ctx){
  }
  ctx={...ctx,globals:rt.globals,fired:rt.fired,signals:rt.signals,signalActors:rt.signalActors};
  const change=applySessionChange(ctx);
+ if(change?.kind==='additive'){
+  // Another scene joins the running ones: nothing of theirs is reset (jobs, signals, triggers, cooldowns, camera).
+  // The new objects have new ids, so their « start » Blueprints run on their own; the scene announces itself.
+  emitSequenceSignal('scene:loaded');ctx.onSceneChange?.(change);return;
+ }
  if(change){
   rt.interactions=[];rt.signals=change.sequenceSignals?.queue||[];rt.signalActors=new Map(change.sequenceSignals?.actors||[]);
   rt.time=gameSession.elapsed;rt.jobs=[];rt.inside.clear();rt.cooldowns.clear();rt.observed.clear();rt.fired=new Set(change.fired||[]);

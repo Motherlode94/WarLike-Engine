@@ -1,0 +1,353 @@
+{
+  "result": "PASS",
+  "checks": [
+    "Import OTF (Inter, 2857 caractères) et TTF (DejaVu Sans, 5918 caractères) : noms, métriques et liste des caractères lus ; un fichier quelconque est refusé",
+    "Import WOFF : tables décompressées, même liste de caractères que le TTF d’origine, glyphes produits",
+    "Import WOFF2 : accepté, glyphes produits, même largeur que le TTF ; couverture mesurée dans le navigateur (latin, accents, hébreu présents ; idéogrammes absents)",
+    "Crénage : largeur mise en page 1002.7 = mesure du navigateur 1002.7 (sans crénage : 1060.0)",
+    "Accents et caractères internationaux : 50 glyphes, aucun manquant, polices default",
+    "Polices de repli : l’hébreu absent de la police latine vient de la police de repli, lettre par lettre de droite à gauche",
+    "Arabe : mot composé d’un bloc, largeur 231.2 = navigateur 231.2, contre 296.7 pour ses lettres isolées (les liaisons sont faites par la police)",
+    "Idéogrammes : police de repli, 3 lignes coupées entre caractères",
+    "Graisse : la vraie face grasse est utilisée ; l’italique absent est signalé au rendu (default|italic)",
+    "Fidélité à 64 px : écart moyen de 1.4 % d’opacité avec le dessin direct du navigateur, sur 4125 pixels",
+    "Netteté agrandi 8 fois : bord de 1 pixel(s) en champ de distance, 13 pixels pour la même lettre en texture",
+    "Liens : 2 liens, 3 zones (une par ligne pour le lien coupé en fin de ligne), chaque zone répond à son lien, rien hors des zones",
+    "Dégradé : vertical du rouge 189,0,66 au bleu 63,0,192 sur la hauteur d’une lettre ; horizontal constant sur la hauteur",
+    "Image en ligne : dessinée dans sa boîte de 36×36 à 40 px, la lettre suivante avance de 40",
+    "Atlas : 148 images sur 1 page(s), 1.0 Mio ; après nettoyage 5 images, 1.0 Mio ; les glyphes retirés se régénèrent à la demande"
+  ],
+  "notRun": [],
+  "errors": [],
+  "fonts": {
+    "otf": "Inter-Regular.otf",
+    "otfBold": "Inter-Bold.otf",
+    "ttf": "DejaVuSans.ttf",
+    "cjk": "NotoSansCJK-Regular.ttc",
+    "woff": "font.woff",
+    "woff2": "font.woff2"
+  },
+  "numbers": {
+    "kerning": {
+      "layout": 1002.734375,
+      "native": 1002.734375,
+      "withoutKerning": 1059.9609375
+    },
+    "accents": {
+      "glyphs": 50,
+      "faces": [
+        "default"
+      ],
+      "missing": []
+    },
+    "hebrew": {
+      "faces": [
+        "world"
+      ],
+      "xs": [
+        157,
+        134,
+        123,
+        96,
+        60,
+        49,
+        27,
+        0
+      ],
+      "rtl": true
+    },
+    "arabic": {
+      "pieces": [
+        "مرحبا",
+        "بالعالم"
+      ],
+      "shaped": [
+        true,
+        true
+      ],
+      "advance": 231.201171875,
+      "native": 231.201171875,
+      "isolatedLetters": 296.6796875,
+      "face": "world"
+    },
+    "mixed": {
+      "faces": [
+        "default",
+        "world"
+      ],
+      "glyphs": 25
+    },
+    "cjk": {
+      "faces": [
+        "cjk"
+      ],
+      "lines": 3,
+      "glyphs": 15
+    },
+    "formats": {
+      "default": {
+        "face": "default",
+        "image": true,
+        "width": 196
+      },
+      "world": {
+        "face": "world",
+        "image": true,
+        "width": 206
+      },
+      "woff": {
+        "face": "woff",
+        "image": true,
+        "width": 206
+      },
+      "woff2": {
+        "face": "woff2",
+        "image": true,
+        "width": 206
+      }
+    },
+    "woff2Coverage": {
+      "latin": true,
+      "accent": true,
+      "hebrew": true,
+      "cjk": false,
+      "privateUse": true
+    },
+    "fallbackOfLatin": {
+      "hebrew": "world",
+      "latin": "default",
+      "bold": "default/bold",
+      "italic": "default|italic",
+      "syntheticItalic": true
+    },
+    "fidelity": {
+      "meanDifferenceOverInk": 0.014409506833036483,
+      "inkPixels": 4125
+    },
+    "sharpness": {
+      "scale": 8,
+      "sdfEdgePixels": 1,
+      "bitmapEdgePixels": 13
+    },
+    "links": {
+      "ids": [
+        "porte",
+        "carte"
+      ],
+      "rects": [
+        2,
+        1
+      ],
+      "hits": [
+        [
+          "porte",
+          "porte"
+        ],
+        [
+          "carte"
+        ]
+      ],
+      "outside": null
+    },
+    "gradient": {
+      "verticalTop": [
+        189,
+        0,
+        66
+      ],
+      "verticalBottom": [
+        63,
+        0,
+        192
+      ],
+      "horizontalTop": [
+        148,
+        0,
+        107
+      ],
+      "horizontalBottom": [
+        148,
+        0,
+        107
+      ]
+    },
+    "sprite": {
+      "box": [
+        [
+          27.59765625,
+          36,
+          36,
+          false
+        ]
+      ],
+      "drawn": 1,
+      "missing": 0,
+      "centre": [
+        255,
+        206,
+        64
+      ],
+      "next": 40
+    },
+    "atlas": {
+      "before": {
+        "pages": 1,
+        "pageSize": 1024,
+        "bytes": 1048576,
+        "glyphs": 148,
+        "usedPixels": 517254,
+        "fill": 0.49329185485839844,
+        "evictions": 0,
+        "frame": 1
+      },
+      "after": {
+        "pages": 1,
+        "pageSize": 1024,
+        "bytes": 1048576,
+        "glyphs": 5,
+        "usedPixels": 14586,
+        "fill": 0.013910293579101562,
+        "evictions": 144,
+        "frame": 3
+      },
+      "dropped": 144,
+      "regenerated": true,
+      "assets": [
+        {
+          "id": "default",
+          "family": "TP Latin",
+          "glyphs": 85,
+          "generated": 87,
+          "failed": 0,
+          "generationMs": 357,
+          "measured": 285
+        },
+        {
+          "id": "default/bold",
+          "family": "TP Latin Bold",
+          "glyphs": 33,
+          "generated": 33,
+          "failed": 0,
+          "generationMs": 134.29999999993015,
+          "measured": 79
+        },
+        {
+          "id": "world",
+          "family": "TP World",
+          "glyphs": 12,
+          "generated": 12,
+          "failed": 0,
+          "generationMs": 97.29999999993015,
+          "measured": 32
+        },
+        {
+          "id": "woff",
+          "family": "TP Woff",
+          "glyphs": 1,
+          "generated": 1,
+          "failed": 0,
+          "generationMs": 2.7000000000116415,
+          "measured": 15
+        },
+        {
+          "id": "woff2",
+          "family": "TP Woff2",
+          "glyphs": 1,
+          "generated": 1,
+          "failed": 0,
+          "generationMs": 2.900000000023283,
+          "measured": 15
+        },
+        {
+          "id": "cjk",
+          "family": "TP CJK",
+          "glyphs": 17,
+          "generated": 17,
+          "failed": 0,
+          "generationMs": 101.69999999995343,
+          "measured": 32
+        }
+      ]
+    },
+    "generationMsPerGlyph": 4.608609271522177
+  },
+  "browser": "158.0.8127.107",
+  "inspect": {
+    "otf": {
+      "valid": true,
+      "format": "otf",
+      "flavor": "otf",
+      "family": "Inter",
+      "style": "Regular",
+      "characters": 2857,
+      "glyphs": 2926,
+      "hasMetrics": true,
+      "hasCoverage": true,
+      "reason": ""
+    },
+    "otfBold": {
+      "valid": true,
+      "format": "otf",
+      "flavor": "otf",
+      "family": "Inter",
+      "style": "Bold",
+      "characters": 2857,
+      "glyphs": 2926,
+      "hasMetrics": true,
+      "hasCoverage": true,
+      "reason": ""
+    },
+    "ttf": {
+      "valid": true,
+      "format": "ttf",
+      "flavor": "ttf",
+      "family": "DejaVu Sans",
+      "style": "Book",
+      "characters": 5918,
+      "glyphs": 6253,
+      "hasMetrics": true,
+      "hasCoverage": true,
+      "reason": ""
+    },
+    "woff": {
+      "valid": true,
+      "format": "woff",
+      "flavor": "ttf",
+      "family": "DejaVu Sans",
+      "style": "Book",
+      "characters": 5918,
+      "glyphs": 6253,
+      "hasMetrics": true,
+      "hasCoverage": true,
+      "reason": ""
+    },
+    "woff2": {
+      "valid": true,
+      "format": "woff2",
+      "flavor": "ttf",
+      "family": "",
+      "style": "",
+      "characters": null,
+      "glyphs": null,
+      "hasMetrics": false,
+      "hasCoverage": false,
+      "reason": "WOFF2 : noms, métriques et couverture lus par le navigateur."
+    },
+    "cjk": {
+      "valid": true,
+      "format": "ttc",
+      "flavor": "otf",
+      "family": "Noto Sans CJK JP",
+      "style": "Regular",
+      "characters": 44810,
+      "glyphs": 65535,
+      "hasMetrics": true,
+      "hasCoverage": true,
+      "reason": ""
+    },
+    "notAFont": {
+      "valid": false,
+      "reason": "Ce fichier n’est pas une police TTF, OTF, TTC, WOFF ou WOFF2."
+    }
+  }
+}

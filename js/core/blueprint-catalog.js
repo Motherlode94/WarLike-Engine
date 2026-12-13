@@ -18,7 +18,7 @@ const groups={
  'Rendu':['volumeWeight','weatherSet','timeSet','environmentSet','environmentSwitch','hazeColorSet','proceduralSet'],
  'Débogage':['debugLog'],
  'Variables':['setVariable','addVariable','setLocal','addLocal'],
- 'Partie & sauvegarde':['pauseGame','resumeGame','saveGame','loadGame','loadScene'],
+ 'Partie & sauvegarde':['pauseGame','resumeGame','saveGame','loadGame','loadScene','unloadScene'],
  'Temps':['startTimer','stopTimer'],
  'Interface':['message','openLink','playSound'],
  'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
@@ -43,7 +43,7 @@ export const instructionLabels={
  emitFx:'Émettre un effet visuel',
  branch:'Si / Sinon',wait:'Attendre',emitSignal:'Envoyer un signal',enableObject:'Activer un objet',
  setVariable:'Définir une variable',addVariable:'Modifier une variable',setLocal:'Définir une variable locale',addLocal:'Modifier une variable locale',
- pauseGame:'Mettre en pause',resumeGame:'Reprendre la partie',saveGame:'Sauvegarder la partie',loadGame:'Charger une sauvegarde',loadScene:'Changer de scène',
+ pauseGame:'Mettre en pause',resumeGame:'Reprendre la partie',saveGame:'Sauvegarder la partie',loadGame:'Charger une sauvegarde',loadScene:'Changer de scène',unloadScene:'Décharger une scène',
  startTimer:'Démarrer un compte à rebours',stopTimer:'Arrêter un compte à rebours',
  message:'Afficher un message',openLink:'Proposer un lien web · Open URL (https)',playSound:'Jouer un son · Play One Shot',
  spawnObject:'Créer une instance d’objet',destroyObject:'Détruire un objet',moveObject:'Déplacer un objet',teleportObject:'Téléporter un objet',setPosition:'Définir la position',setRotation:'Définir la rotation',setScale:'Définir l’échelle',setColor:'Changer la couleur',setVisibility:'Afficher / masquer',setCollision:'Activer la collision',setTag:'Ajouter un tag',removeTag:'Retirer un tag',
@@ -62,7 +62,7 @@ export const actionGroup=type=>Object.entries(groups).find(([,types])=>types.inc
 const keyed=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame']);
 const keyConditions=new Set(['variable','localVariable','timerRunning','timerExpired','saveExists','tagCountAtLeast','tagNoneLeft']);
 const bools=new Set(['enableObject','setVisibility','setCollision','setLight','setAudio']);
-const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene']);
+const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene','unloadScene']);
 const noValue=new Set(['branch','destroyObject','stopTimer','saveGame','loadGame','pauseGame','resumeGame']);
 export const targetable=type=>!['sequenceFlow','forLoop','whileLoop','forEachWithTag','doOnce','flipFlop','gate','forEachArray','castTo','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear','debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
 export function actionFields(type){
@@ -107,6 +107,7 @@ export function actionFields(type){
  if(type==='playDirector')return [{key:'value',label:'Reprendre depuis le début',type:'boolean',default:false}];
  if(type==='skipDirector')return [];
 
+ if(type==='unloadScene')return [{key:'value',label:'Identifiant de la scène à décharger',type:'text'}];
  if(type==='loadScene')return [{key:'value',label:'Identifiant de la scène',type:'text'},{key:'mode',label:'Mode de chargement · single remplace, additive ajoute',type:'select',choices:['single','additive'],default:'single'},{key:'preserveProgress',label:'Conserver le groupe et l’état des scènes visitées',type:'boolean'},{key:'spawnId',label:'ID point d’apparition · 0 = coordonnées',type:'number',default:0},{key:'entryElevation',label:'Hauteur d’entrée · m · optionnel',type:'number'},{key:'entryX',label:'Entrée X · optionnel',type:'number'},{key:'entryY',label:'Entrée Y · optionnel',type:'number'}];
  if(type==='playAnimatorState')return [{key:'value',label:'Identifiant de l’état',type:'text',default:'motion'},{key:'duration',label:'Durée · s',type:'number',default:1}];
  if(type==='setAnimatorParameter')return [{key:'key',label:'Nom du paramètre',type:'text'},{key:'value',label:'Valeur',type:'text'},{key:'valueType',label:'Type',type:'select',choices:['number','boolean','string']}];
@@ -117,7 +118,7 @@ export function actionFields(type){
  if(type==='emitFx')return [{key:'value',label:'Effet',type:'select',choices:['energy','fire','electric','smoke','heal','portal']},{key:'color',label:'Couleur #RRGGBB',type:'text',default:'#64e9ff'},{key:'scale',label:'Échelle',type:'number',default:1}];
  const fields=[];
  if(keyed.has(type))fields.push({key:'key',label:/Game$/.test(type)?'Emplacement de sauvegarde':/Timer/.test(type)?'Identifiant du compte à rebours':/Item/.test(type)?'Identifiant de l’objet':'Nom de variable',type:'text'});
- if(!noValue.has(type))fields.push({key:'value',label:type==='wait'?'Durée (secondes)':type==='loadScene'?'Identifiant de la scène':type==='spawnObject'?'ID de l’objet modèle':type==='startTimer'?'Durée (secondes)':type==='emitSignal'?'Nom du signal':'Valeur',type:bools.has(type)?'boolean':texts.has(type)?'text':'number'});
+ if(!noValue.has(type))fields.push({key:'value',label:type==='wait'?'Durée (secondes)':type==='loadScene'||type==='unloadScene'?'Identifiant de la scène':type==='spawnObject'?'ID de l’objet modèle':type==='startTimer'?'Durée (secondes)':type==='emitSignal'?'Nom du signal':'Valeur',type:bools.has(type)?'boolean':texts.has(type)?'text':'number'});
  if(['moveObject','teleportObject','setPosition','spawnObject'].includes(type))fields.push({key:'x',label:'X',type:'number'},{key:'y',label:'Y / Z au sol',type:'number'});
  if(type==='spawnObject')fields.push({key:'name',label:'Nom de l’instance',type:'text'});
  return fields;

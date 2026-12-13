@@ -40,6 +40,9 @@ ok(b.list.slice(0,3).every((o,i)=>o.id===a.list[i].id&&o.starts===1&&o.frames>fr
 ok(b.list.slice(3).every(o=>o.starts===1&&o.frames>0),'new scene: Start once, Update running');
 ok(b.list[4].parent===b.list[3].id,'hierarchy of the new scene points to its own root');
 const sc=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.map(o=>o.warScripts?.[0]?.runtime?.fields?.scenes)});ok(sc.every(v=>v===2),'every script reads SceneManager.sceneCount = 2: '+JSON.stringify(sc));
+await page.evaluate(async()=>{const {queueUnloadScene}=await import('/js/core/game-session.js'),{state}=await import('/js/core/state.js');queueUnloadScene('extra#1',state.entities)});await page.waitForTimeout(800);
+let u=await snap();ok(u.list.length===3&&u.scenes.join()==='main#1'&&u.list.every((o,i)=>o.id===a.list[i].id&&o.starts===1),'unload: the added scene is gone from the live objects and the set, the running scene is untouched');
+const sc2=await page.evaluate(async()=>{const {state}=await import('/js/core/state.js');return state.entities.map(o=>o.warScripts?.[0]?.runtime?.fields?.scenes)});ok(sc2.every(v=>v===1),'after unload every script reads SceneManager.sceneCount = 1');
 await page.evaluate(async()=>{const {queueScene}=await import('/js/core/game-session.js');queueScene('extra')});await page.waitForTimeout(800);
 let c=await snap();ok(c.list.length===3&&c.scenes.join()==='extra#1'&&c.current==='extra','Single load afterwards: one scene, nothing left behind');
 await page.locator('#play').click();await waitForBrowserCondition(page,async()=>(await import('/js/core/state.js')).state.playing===false,null,{timeout:20000});

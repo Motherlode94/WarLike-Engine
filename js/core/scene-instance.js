@@ -102,23 +102,30 @@ export const entitiesOfScene=(live,key)=>live.filter(o=>o?.[SCENE_KEY_FIELD]===k
  *  @param {any[]} live @param {string} key @param {number} authoredId */
 export const findByAuthoredId=(live,key,authoredId)=>live.find(o=>o?.[SCENE_KEY_FIELD]===key&&o?.[AUTHORED_ID_FIELD]===authoredId)||null;
 
-/** What unloading an instance would remove: its entities, then the ids of the other scenes that point into it.
- *  Pure: nothing is removed (SCENE.ADD.04). @param {any[]} live @param {string} key */
-export function unloadPlan(live,key){
- const owned=entitiesOfScene(live,key),ids=new Set(owned.map(o=>o.id));
- /** @type {{ownerId:number,path:string,targetId:number}[]} */const dangling=[];
+/** Every reference held by an object that is NOT in `removedIds` towards an object that is. With `clear`, the reference
+ *  is removed from its owner (an array loses the id), so nothing can ever retarget another object: never silent, the list
+ *  comes back to the caller. @param {any[]} live @param {Set<number>} removedIds @param {boolean} [clear] */
+export function danglingReferences(live,removedIds,clear=false){
+ /** @type {{ownerId:number,path:string,targetId:number}[]} */const found=[];
  const visit=(/** @type {any} */value,/** @type {any} */owner,/** @type {string} */path)=>{
   if(Array.isArray(value)){value.forEach((item,i)=>visit(item,owner,path+'['+i+']'));return}
   if(!value||typeof value!=='object')return;
   for(const [k,item] of Object.entries(value)){
    if(unsafe.has(k)||k.startsWith('_'))continue;
-   if(refKeys.has(k)&&typeof item==='number'&&ids.has(item))dangling.push({ownerId:owner.id,path:path+'.'+k,targetId:item});
-   else if(refArrayKeys.has(k)&&Array.isArray(item)){for(const id of item)if(ids.has(id))dangling.push({ownerId:owner.id,path:path+'.'+k,targetId:id})}
+   if(refKeys.has(k)&&typeof item==='number'&&removedIds.has(item)){found.push({ownerId:owner.id,path:path+'.'+k,targetId:item});if(clear)delete value[k]}
+   else if(refArrayKeys.has(k)&&Array.isArray(item)){const gone=item.filter(id=>removedIds.has(id));for(const id of gone)found.push({ownerId:owner.id,path:path+'.'+k,targetId:id});if(clear&&gone.length)value[k]=item.filter(id=>!removedIds.has(id))}
    else visit(item,owner,path+'.'+k);
   }
  };
- for(const o of live)if(o?.[SCENE_KEY_FIELD]!==key)visit(o,o,'');
- return {remove:owned.map(o=>o.id),dangling};
+ for(const o of live)if(o&&!removedIds.has(o.id))visit(o,o,'');
+ return found;
+}
+
+/** What unloading an instance would remove: its entities, then the references of the other scenes into it.
+ *  Pure: nothing is removed. @param {any[]} live @param {string} key */
+export function unloadPlan(live,key){
+ const owned=entitiesOfScene(live,key),ids=new Set(owned.map(o=>o.id));
+ return {remove:owned.map(o=>o.id),dangling:danglingReferences(live,ids)};
 }
 
 /** Closes an instance in the set's bookkeeping and returns the entities that stay. Reserved ids are not recycled.

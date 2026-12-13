@@ -52,6 +52,7 @@ import {project3d} from './viewport-3d-picking.js';
 import {quaternionEuler3d,rotationQuaternion3d} from './collider-3d.js';
 import {rapierStatus} from './rapier-physics-3d.js';
 import {rasterizeTextMesh,textMeshActive,textMeshKey,textMeshQuad,textMeshStyle} from './text-mesh.js';
+import {textProRenderer,textMeshProActive,textProQuad,textProPivot,TEXT_PRO_UNITS_PER_WORLD} from './text-pro-render.js';
 import {worldCanvasRasters,cameraCanvasRasters} from './ui-world-raster.js';
 import {worldCanvasCenter3d} from './ui-world-canvas.js';
 import {resolveVolumes} from './volume.js';
@@ -655,6 +656,23 @@ export function createRenderer3d(vp){
  // Game UI in the scene: one texture per canvas (World Space, and Screen Space - Camera), on a shared quad.
  const uiTextures=new Map();let uiQuad=null;
  const uiQuadMesh=()=>{if(!uiQuad){const q=textMeshQuad('middleCenter'),m=makeBuffer(q.vertices),uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,q.uvs,gl.STATIC_DRAW);uiQuad={...m,uvBuffer}}return uiQuad};
+ // Text Pro: the shaded canvas of the renderer as a texture, one quad per look and pivot, freed after 120 idle frames.
+ const textProGl=new Map();
+ const textProFor=(o,entry)=>{
+  const w=Number.isFinite(Number(o.w))?Number(o.w):32,h=Number.isFinite(Number(o.h))?Number(o.h):32;
+  let held=textProGl.get(entry);
+  if(!held){
+   const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,entry.canvas);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   held={texture,quads:new Map(),frame:0};textProGl.set(entry,held);
+  }
+  const [px,py]=textProPivot(entry,w,h),key=px.toFixed(4)+'|'+py.toFixed(4);let mesh=held.quads.get(key);
+  if(!mesh){const quad=textProQuad(px,py),base=makeBuffer(quad.vertices),uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);mesh={...base,texture:held.texture,uvBuffer,alphaMode:'BLEND',unlit:true};held.quads.set(key,mesh);while(held.quads.size>8){const [first,old]=held.quads.entries().next().value;gl.deleteBuffer(old.uvBuffer);gl.deleteBuffer(old.buffer);held.quads.delete(first)}}
+  held.frame=textMeshFrame;return mesh;
+ };
+ const sweepTextPro=()=>{for(const [entry,held] of textProGl)if(textMeshFrame-held.frame>120){gl.deleteTexture(held.texture);for(const m of held.quads.values()){gl.deleteBuffer(m.uvBuffer);gl.deleteBuffer(m.buffer)}textProGl.delete(entry)}};
  const sweepTextMeshes=()=>{textMeshFrame++;for(const [key,entry] of textMeshes)if(textMeshFrame-entry.frame>120){if(entry.mesh){gl.deleteTexture(entry.mesh.texture);gl.deleteBuffer(entry.mesh.uvBuffer);gl.deleteBuffer(entry.mesh.buffer)}textMeshes.delete(key)}};
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
@@ -1127,7 +1145,7 @@ view3d.lastViewport={width:w,height:h};
     continue;
    }
    // A Text Mesh can be far larger than the bounds of the object that carries it.
-   if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
+   if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshProActive(o)&&!textMeshActive(o)){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
     if(cullActive&&!socketParents.has(o.id)){
@@ -1170,6 +1188,11 @@ view3d.lastViewport={width:w,height:h};
    if(textMeshActive(o)){
     const style=textMeshStyle(o.textMesh),text=textMeshFor(style);
     if(text.mesh){const unit=style.characterSize/64,rgb=[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255);drawShape(text.mesh,[b.x,b.y,b.z],[text.widthEm*unit,text.heightEm*unit,1],[...rgb,style.opacity])}
+   }
+   // TextMesh Pro by WarLike: SDF text, shaded once per look (text-pro-render.js), drawn on a quad that turns with the object.
+   if(textMeshProActive(o)){
+    const entry=textProRenderer().render(o,2);
+    if(entry){const mesh=textProFor(o,entry),unit=1/TEXT_PRO_UNITS_PER_WORLD;drawShape(mesh,[b.x,b.y,b.z],[entry.unitsWidth*unit,entry.unitsHeight*unit,1],[1,1,1,1])}
    }
    // Text/effects draw their own output. A helper never receives a stand-in cube.
    if(!hasObjectMesh3d(o))continue;
@@ -1462,7 +1485,7 @@ view3d.lastViewport={width:w,height:h};
    gl.uniform1f(u.localShadowTexel,1/tile);gl.uniform1i(u.localShadows,1);gl.activeTexture(gl.TEXTURE0);
   }
   for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
-  view3d.lastCullStats=cullStats;sweepTextMeshes();
+  view3d.lastCullStats=cullStats;sweepTextMeshes();sweepTextPro();textProRenderer().beginFrame();
   transparentDraws.sort((a,b)=>b.depth-a.depth);
   for(const entry of transparentDraws)entry.draw();
   // Under a river or lake: the veil with light ripples over the whole view.

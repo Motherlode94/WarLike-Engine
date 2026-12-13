@@ -1,5 +1,5 @@
 import {editorViewActive} from './play-view.js';
-import {setHierarchySize3d} from './local-transform-editor.js';
+import {setHierarchySize3d,usesRootMeshPivot3d} from './local-transform-editor.js';
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
@@ -561,8 +561,10 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     const factor=projectedAxisScale3d(drag.pivotScreen,drag.endScreen,dx,dy);
     const scaled=value=>gizmoScaledDimension3d(value,factor,snapStep);
     // Horizontal dimensions are stored from a corner; keep the visual centre fixed.
-    // Vertical scaling preserves the base (ground contact) rather than sinking it.
-    if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
+    // Root meshes share the Inspector's horizontal-centre / ground-contact pivot.
+    // In particular a Plane keeps its upper surface at the same height.
+    if(usesRootMeshPivot3d(o)){const key=drag.axis==='x'?'w':drag.axis==='y'?'h':'depth3d';setHierarchySize3d(state.entities,o,{[key]:scaled(start[key])},{keepRootPivot:true})}
+    else if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
     else if(drag.axis==='y'){setHierarchySize3d(state.entities,o,{h:scaled(start.h)});o.elevation3d=start.elevation3d}
     else{setHierarchySize3d(state.entities,o,{depth3d:scaled(start.depth3d)});o.y=start.y+(start.depth3d-o.depth3d)/2}
    }else{

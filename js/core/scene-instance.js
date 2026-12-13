@@ -51,6 +51,7 @@ export function remapEntityReferences(value,map){
   if(key.startsWith('_'))out[key]=item;
   else if(refKeys.has(key)&&typeof item==='number'&&map.has(item))out[key]=map.get(item);
   else if(key==='value'&&typeof item==='number'&&valueActions.has(value.type)&&map.has(item))out[key]=map.get(item);
+  else if(key==='signal'&&value.event==='directorStopped'&&Number(item)>0&&map.has(Number(item)))out[key]=typeof item==='string'?String(map.get(Number(item))):map.get(Number(item));
   else if(refArrayKeys.has(key)&&Array.isArray(item))out[key]=item.map(id=>typeof id==='number'&&map.has(id)?map.get(id):id);
   else out[key]=remapEntityReferences(item,map);
  }
@@ -119,6 +120,8 @@ export function danglingReferences(live,removedIds,clear=false){
   for(const [k,item] of Object.entries(value)){
    if(unsafe.has(k)||k.startsWith('_'))continue;
    if((refKeys.has(k)||k==='value'&&valueActions.has(value.type))&&typeof item==='number'&&removedIds.has(item)){found.push({ownerId:owner.id,path:path+'.'+k,targetId:item});if(clear)delete value[k]}
+   // `directorStopped` waits for a Timeline director by id. Reported, never cleared: an empty signal would mean "my own director", and ids are never reused, so the trigger simply never fires.
+   else if(k==='signal'&&value.event==='directorStopped'&&Number(item)>0&&removedIds.has(Number(item)))found.push({ownerId:owner.id,path:path+'.'+k,targetId:Number(item)});
    else if(refArrayKeys.has(k)&&Array.isArray(item)){const gone=item.filter(id=>removedIds.has(id));for(const id of gone)found.push({ownerId:owner.id,path:path+'.'+k,targetId:id});if(clear&&gone.length)value[k]=item.filter(id=>!removedIds.has(id))}
    else visit(item,owner,path+'.'+k);
   }

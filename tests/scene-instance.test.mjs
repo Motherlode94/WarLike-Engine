@@ -101,3 +101,15 @@ test('joints, Blueprint actions, Timeline triggers and spawn actions follow a re
  const [look,spawn,other]=y.sequences[0].instructions;assert.equal(look.otherId,3);assert.equal(spawn.value,3,'the model to spawn is in the same scene');assert.equal(other.value,1,'an ordinary value is never an object id');
  const gone=new Set([x.id]);const live=[...a.entities,x,y];assert.deepEqual(danglingReferences(live,gone,false).map(d=>d.path).sort(),['.sequences[0].instructions[0].otherId','.sequences[0].instructions[1].value']);
 });
+
+test('a directorStopped signal follows a renumbered director and an unloaded one is reported, never cleared',()=>{
+ const map=new Map([[3,13]]);
+ const moved=remapEntityReferences({id:1,sequence:{event:'directorStopped',signal:'3'}},map);
+ assert.equal(moved.sequence.signal,'13');
+ assert.equal(remapEntityReferences({sequence:{event:'directorStopped',signal:3}},map).sequence.signal,13);
+ assert.equal(remapEntityReferences({sequence:{event:'update',signal:3}},map).sequence.signal,3,'other events keep their signal text');
+ const live=[{id:1,sequence:{event:'directorStopped',signal:'3'}},{id:3}];
+ const found=danglingReferences(live,new Set([3]),true);
+ assert.deepEqual(found.map(h=>[h.ownerId,h.targetId]),[[1,3]]);
+ assert.equal(live[0].sequence.signal,'3','an empty signal would silently mean "my own director"');
+});

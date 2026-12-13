@@ -132,5 +132,6 @@ Mesures (Chromium headless logiciel, 100 cycles chargement/déchargement d'une s
 **Limites connues, non validées**
 - Le rendu réel du son et des particules n'est pas validé par image/écoute en headless : seules les tables internes le sont.
 - L'émission du composant `particleSystem` en Play 2D headless n'a pas été observée (chantier Particle System, hors périmètre).
-- Non remappés entre scènes : `sunSourceId` (réglages de rendu) et l'identifiant de directeur de `sequence.signal`.
+- `sequence.signal` d'un déclencheur `directorStopped` suit la renumérotation ; si le directeur est déchargé, la référence est signalée (jamais effacée : un signal vide voudrait dire « mon propre directeur »).
+- `sunSourceId` (réglage de projet) désigne un objet de la scène de départ (ids d'origine conservés). Si cet objet est déchargé, le déchargement le signale et le soleil retombe sur la lumière directionnelle automatique ; les ids ne sont jamais réutilisés. Une source de soleil située dans une scène additive renumérotée n'est pas prise en charge.
 - Le focus clavier après changement de scène reste en attente de reproduction.

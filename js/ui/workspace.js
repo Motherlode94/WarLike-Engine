@@ -65,7 +65,7 @@ function drawLogs(){const root=$('#consoleEntries');if(!root)return;root.replace
  const counts={info:0,warn:0,error:0};for(const entry of lines)counts[entry.level]=(counts[entry.level]||0)+1;
  let shown=lines.filter(x=>filters[x.level]&&(!query||String(x.message).toLocaleLowerCase('fr').includes(query)));
  if(consolePrefs.collapse){const groups=new Map();for(const entry of shown){const key=entry.level+'\u0000'+entry.message+'\u0000'+(entry.entityId??'');const group=groups.get(key);if(group){group.count++;group.time=entry.time}else groups.set(key,{...entry,count:1})}shown=[...groups.values()]}
- for(const entry of shown){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;if(entry.entityId!=null)linkLogToEntity(div,entry.entityId,entry.scene);if(entry.count>1){const badge=document.createElement('span');badge.className='console-collapse-count';badge.textContent=String(entry.count);div.append(badge)}root.append(div)}
+ for(const entry of shown){const div=document.createElement('div');div.className='console-line '+entry.level;div.textContent='['+entry.time+'] '+entry.message;if(entry.level==='error'&&String(entry.message).includes('\n')){div.textContent='['+entry.time+'] '+String(entry.message).split('\n')[0];div.title=String(entry.message);div.addEventListener('dblclick',()=>{div.textContent='['+entry.time+'] '+entry.message;div.style.whiteSpace='pre-wrap';});}if(entry.entityId!=null)linkLogToEntity(div,entry.entityId,entry.scene);if(entry.count>1){const badge=document.createElement('span');badge.className='console-collapse-count';badge.textContent=String(entry.count);div.append(badge)}root.append(div)}
  for(const [id,level] of [['consoleInfoCount','info'],['consoleWarnCount','warn'],['consoleErrorCount','error']]){const node=$('#'+id);if(node)node.textContent=String(counts[level]>999?'999+':counts[level])}
  $('#consoleCount').textContent=counts.error||lines.length}
 export function initWorkspace(){
@@ -169,7 +169,9 @@ for(const [id,key] of [['consoleCollapse','collapse'],['consoleClearOnPlay','cle
 if($('#consoleSearch'))$('#consoleSearch').oninput=drawLogs;
 // Clear on Play: empty the Console just before entering Play (button, menu or Ctrl+P).
 document.addEventListener('click',event=>{if(consolePrefs.clearOnPlay&&!state.playing&&event.target.closest?.('#play')){lines=[];drawLogs()}},true);
-window.addEventListener('error',e=>log(e.message,'error'));window.addEventListener('unhandledrejection',e=>log(String(e.reason),'error'));
+// Keep the full diagnostic accessible on hover without expanding every console row.
+window.addEventListener('error',e=>log(e.error?.stack||[e.message,e.filename&&`${e.filename}:${e.lineno}:${e.colno}`].filter(Boolean).join('\n'),'error'));
+window.addEventListener('unhandledrejection',e=>log(e.reason?.stack||String(e.reason),'error'));
 const tree=$('#assetFolders'),select=$('#assetCategory'),search=$('#assetSearch'),grid=$('#assetGrid'),sort=$('#assetSort'),size=$('#assetSize'),preview=$('#assetPreview');
 const lazyGlbObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
  for(const entry of entries)if(entry.isIntersecting){

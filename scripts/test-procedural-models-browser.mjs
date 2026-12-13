@@ -63,7 +63,7 @@ try{
  // 3. Scene: an ordinary GameObject (Inspector Transform), and its recipe reopens from the selection.
  await run(page,`const {state,notify}=await L('core/state.js');state.selected=[arg];notify()`,placed.id);
  const posX=page.locator('#properties input[aria-label="Position X"]');await posX.fill('3');await posX.press('Enter');
- await until(page,`const {state}=await L('core/state.js');const o=state.entities.find(e=>e.id===arg);return Math.abs(o.x/64-3)<0.01`,placed.id);
+ await until(page,`const {state}=await L('core/state.js');const o=state.entities.find(e=>e.id===arg);return Math.abs((o.x+o.w/2)/64-3)<0.01`,placed.id);
  await win.locator('select[aria-label="Recette"]').selectOption({label:'Colonne'});
  await win.locator('button',{hasText:'Recette du modèle sélectionné'}).click();
  await until(page,`return document.querySelector('#proceduralModelWindow input[type=number][aria-label="Poteaux"]')?.value==='11'`);

@@ -28,7 +28,7 @@ export const project3d=(p,cam,width,height)=>{
   return {x:width/2+V.dot(rel,cam.right)*k,y:height/2-V.dot(rel,cam.up)*k,depth:d};
  }
  const rel=V.sub(p,cam.eye),d=V.dot(rel,cam.forward);
- if(d<=.1)return null;
+ if(d<=(Number.isFinite(cam.nearClip)&&cam.nearClip>0?cam.nearClip:.1))return null;
  const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360);
  return {x:width/2+V.dot(rel,cam.right)*f*height/(2*d),y:height/2-V.dot(rel,cam.up)*f*height/(2*d),depth:d};
 };

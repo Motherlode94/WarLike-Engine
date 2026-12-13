@@ -30,3 +30,14 @@ test('2D: zoom out to 4 %, TileMaps up to 1024 × 1024 cells',()=>{
  assert.match(read('js/core/camera.js'),/MIN_ZOOM_2D=\.04/);
  assert.equal(MAX_TILEMAP_CELLS_2D,1024*1024);assert.equal(defaultTilemap2d().columns,20,'a new TileMap starts at the same size');
 });
+
+
+test('precision Scene zoom shares its limit across wheel, dolly and framing, with a matching near plane',()=>{
+ const view=viewport3dSource();
+ assert.match(view,/export const EDITOR_MIN_RADIUS_3D=\.05;/);
+ assert.match(view,/Math\.exp\(dy\*\.01\),EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D/);
+ assert.match(view,/editorViewActive\(\)\?EDITOR_MIN_RADIUS_3D:3/);
+ assert.match(view,/\*1\.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D/);
+ assert.match(view,/nearClip:editorNearClip3d\(view3d\.radius\)/);
+ assert.match(read('js/core/viewport-3d-picking.js'),/Number\.isFinite\(cam\.nearClip\)/);
+});

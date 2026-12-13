@@ -1,7 +1,7 @@
 // WarLike 3D viewport — editor camera (Scene View only): 2D/3D switch, focus, orbit / pan / dolly / fly
 // navigation, marquee selection, drag to move, gizmos and Scene Camera markers. Never loaded by the player.
 import {editorViewActive} from './play-view.js';
-import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
+import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D} from './viewport-3d-shared.js';
 import {editorServices} from './editor-services.js';
 import {groundHit3d,project3d} from './viewport-3d-picking.js';
 import {isTypingTarget} from './editor-clipboard.js';
@@ -95,7 +95,7 @@ export function createEditorCamera3d(vp){
   if(drag.nav==='look'||drag.nav==='orbit'){
    view3d.yaw=drag.yaw-dx*.009;view3d.pitch=clamp(drag.pitch+dy*.009,-1.48,1.48);
    if(drag.nav==='look'){const radius=drag.radius;view3d.target=[drag.eye[0]-radius*Math.cos(view3d.pitch)*Math.sin(view3d.yaw),drag.eye[1]-radius*Math.sin(view3d.pitch),drag.eye[2]-radius*Math.cos(view3d.pitch)*Math.cos(view3d.yaw)]}
-  }else if(drag.nav==='dolly')view3d.radius=clamp(drag.radius*Math.exp(dy*.01),.4,EDITOR_MAX_RADIUS_3D);
+  }else if(drag.nav==='dolly')view3d.radius=clamp(drag.radius*Math.exp(dy*.01),EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);
   else if(drag.nav==='pan'){
    const amount=view3d.radius/Math.max(180,p.h)*1.9;
    view3d.target=V.add(drag.target,V.add(V.mul(cam.right,-dx*amount),V.mul(cam.up,dy*amount)));

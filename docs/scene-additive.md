@@ -9,7 +9,7 @@ Outil générique (WL-ENGINE-001) : aucune logique propre à un jeu. `LoadScene`
 |---|---|---|
 | SCENE.ADD.01 | Modèle d'identifiants, d'appartenance et de références (`js/core/scene-instance.js`), sans fusion dans Play | fait |
 | SCENE.ADD.02 | Fusion des entités dans Play (`queueScene(id,{mode:'additive'})`), sans API script | fait |
-| SCENE.ADD.03 | API `Scene` / `SceneManager` WarScript et C# compatible | à faire |
+| SCENE.ADD.03 | API `Scene` / `SceneManager` WarScript et C# compatible, option de mode du nœud « Changer de scène » | fait |
 | SCENE.ADD.04 | Déchargement individuel (`UnloadSceneAsync`) à partir de `unloadPlan` | à faire |
 | SCENE.ADD.05 | Nœuds WarNode « Charger la scène » / « Décharger la scène », sauvegardes, export Web autonome | à faire |
 
@@ -61,3 +61,21 @@ Aucun format durable ne change : `_sceneKey` et `_authoredId` sont des champs d'
 - Sauvegardes : `_sceneKey` et `_authoredId` ne sont jamais écrits. Tant que plusieurs scènes sont chargées, la sauvegarde est refusée avec une erreur explicite (le format multi-scènes arrive avec SCENE.ADD.05). Une ancienne sauvegarde se restaure comme une scène unique.
 - Parité : `game-session.js` est partagé par l'éditeur (Play) et le lecteur exporté ; `scene-instance.js` est ajouté à la liste du lecteur par `npm run build:runtime`.
 - Hors périmètre de ce lot : références croisées entre scènes par script (le script ne voit que les ids de sa propre scène ; une recherche par nom voit toutes les scènes) et déchargement (SCENE.ADD.04).
+
+## SCENE.ADD.03 — API script
+
+```csharp
+SceneManager.LoadScene("Niveau2");                              // Single, comme avant
+SceneManager.LoadScene("Hud", LoadSceneMode.Additive);          // nom, identifiant ou index de build
+SceneManager.sceneCount / loadedSceneCount                      // scènes chargées (1 hors Play)
+SceneManager.sceneCountInBuildSettings                          // scènes du projet
+SceneManager.GetActiveScene() / GetSceneAt(i) / GetSceneByName(n) / GetSceneByBuildIndex(i)
+SceneManager.SetActiveScene(scene)                              // faux si la scène n'est pas chargée
+scene.name · buildIndex · handle · isLoaded · rootCount          // isLoaded et rootCount sont lus à chaque accès
+```
+
+- `GetSceneByName` d'une scène non chargée renvoie une scène invalide (`isLoaded` faux, `buildIndex` -1), comme Unity. `GetSceneAt` hors limites lève une erreur.
+- Deux copies de la même scène sont deux `Scene` distinctes (`handle` différent).
+- `SetActiveScene` change la scène à laquelle appartiennent les objets créés ensuite, la progression mémorisée et les sauvegardes.
+- Blueprint / WarNode : l'action « Changer de scène » a un champ « Mode de chargement » (`single` par défaut ; les actions déjà enregistrées sans ce champ restent en `single`).
+- `UnloadSceneAsync`, `MoveGameObjectToScene` et `GetRootGameObjects` viennent avec SCENE.ADD.04.

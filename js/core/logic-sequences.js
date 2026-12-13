@@ -1,6 +1,7 @@
 import {pointerState} from './pointer-state.js';
 import {pointerSnapshot,screenPositionOf,callPreviewFromJs,scriptPointerContext} from './script-pointer-snapshot.js';
 import {callSocket2dScript,socketPose2d} from './script-api-sockets-2d.js';
+import {setAssetVisualState} from './script-api-prefab.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import {setProceduralValue} from './procedural-runtime.js';
 import {playSound,knownSound} from './audio.js';
@@ -44,7 +45,7 @@ export const sequenceConditions=['dataBoolean','animatorStateIs','always','varia
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
-sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
+sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet','setAssetState');
 sequenceInstructions.push('previewPlacementAtPointer','confirmPlacement','cancelPlacement','selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
@@ -275,6 +276,7 @@ function execute(job,ctx,actionsLeft){
   case 'setRotation':targetObject.rotation=number(val);break;
   case 'setScale':targetObject.scale=Math.max(.01,number(val,1));break;
   case 'setVisibility':targetObject.visible=val!==false&&String(val)!=='false';break;
+  case 'setAssetState':setAssetVisualState(targetObject,ctx.mode==='3d'?'3d':'2d',String(val));break;
   case 'setCollision':targetObject.collision3d=val!==false&&String(val)!=='false';for(const key of ['collider2d','boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d'])if(targetObject[key]&&typeof targetObject[key]==='object')targetObject[key].enabled=targetObject.collision3d;break;
   case 'setLight':targetObject.lightEnabled=val!==false&&String(val)!=='false';break;
   case 'setAudio':targetObject.audioEnabled=val!==false&&String(val)!=='false';break;

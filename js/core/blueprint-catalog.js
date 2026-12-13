@@ -21,7 +21,7 @@ const groups={
  'Partie & sauvegarde':['pauseGame','resumeGame','saveGame','loadGame','loadScene'],
  'Temps':['startTimer','stopTimer'],
  'Interface':['message','openLink','playSound'],
- 'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
+ 'Monde & objets':['spawnObject','destroyObject','moveObject','teleportObject','setPosition','setRotation','setScale','setColor','setAssetState','setVisibility','toggleVisibility','setCollision','setTag','removeTag','setLight','setAudio'],
 };
 export const instructionLabels={
  previewPlacementAtPointer:'Placement · aperçu sous la souris (vert libre, rouge bloqué)',confirmPlacement:'Placement · confirmer (crée la copie à la place montrée)',cancelPlacement:'Placement · annuler l’aperçu',
@@ -46,7 +46,7 @@ export const instructionLabels={
  pauseGame:'Mettre en pause',resumeGame:'Reprendre la partie',saveGame:'Sauvegarder la partie',loadGame:'Charger une sauvegarde',loadScene:'Changer de scène',
  startTimer:'Démarrer un compte à rebours',stopTimer:'Arrêter un compte à rebours',
  message:'Afficher un message',openLink:'Proposer un lien web · Open URL (https)',playSound:'Jouer un son · Play One Shot',
- spawnObject:'Créer une instance d’objet',destroyObject:'Détruire un objet',moveObject:'Déplacer un objet',teleportObject:'Téléporter un objet',setPosition:'Définir la position',setRotation:'Définir la rotation',setScale:'Définir l’échelle',setColor:'Changer la couleur',setVisibility:'Afficher / masquer',setCollision:'Activer la collision',setTag:'Ajouter un tag',removeTag:'Retirer un tag',
+ spawnObject:'Créer une instance d’objet',destroyObject:'Détruire un objet',moveObject:'Déplacer un objet',teleportObject:'Téléporter un objet',setPosition:'Définir la position',setRotation:'Définir la rotation',setScale:'Définir l’échelle',setColor:'Changer la couleur',setAssetState:'Asset · changer de variante visuelle',setVisibility:'Afficher / masquer',setCollision:'Activer la collision',setTag:'Ajouter un tag',removeTag:'Retirer un tag',
  setAnimation:'Jouer une animation',
  
  
@@ -62,7 +62,7 @@ export const actionGroup=type=>Object.entries(groups).find(([,types])=>types.inc
 const keyed=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame']);
 const keyConditions=new Set(['variable','localVariable','timerRunning','timerExpired','saveExists','tagCountAtLeast','tagNoneLeft']);
 const bools=new Set(['enableObject','setVisibility','setCollision','setLight','setAudio']);
-const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene']);
+const texts=new Set(['message','openLink','playSound','setVariable','setLocal','setAnimation','emitSignal','setTag','removeTag','loadScene','setAssetState']);
 const noValue=new Set(['branch','destroyObject','stopTimer','saveGame','loadGame','pauseGame','resumeGame']);
 export const targetable=type=>!['sequenceFlow','forLoop','whileLoop','forEachWithTag','doOnce','flipFlop','gate','forEachArray','castTo','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear','debugLog','waitRandom','restartSequence','stopSequence','callFunction','returnFunction','branch','wait','message','openLink','playSound','emitSignal','setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'].includes(type);
 export function actionFields(type){

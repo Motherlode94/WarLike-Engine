@@ -12,6 +12,7 @@ import {gameProject,validEntities} from './game-project.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
 import {sharedAnimationSource} from './shared-animation-source.js';
+import {assetVariantFamily} from './script-api-prefab.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {lifeArt,lifeTownSprites} from '../assets/life-sprites-2d.js';
 const encoder=new TextEncoder();
@@ -80,6 +81,12 @@ export function gameRuntimeModels(data){
   else if(value&&typeof value==='object')Object.values(value).forEach(visit);
  };
  visit(data.project);
+ // Only opt-in projects using the variant API need additional GLBs. Existing
+ // projects retain their original export selection and size.
+ const usesVariants=value=>typeof value==='string'?value.includes('AssetState')||value==='setAssetState':Array.isArray(value)?value.some(usesVariants):!!value&&typeof value==='object'&&Object.values(value).some(usesVariants);
+ if(usesVariants(data.project))for(const model of [...models.values()]){
+  const family=assetVariantFamily(model,get3dAsset);if(family)for(const variant of Object.values(family.states))add(variant);
+ }
  return [...models.values()];
 }
 export function gameRuntimeFiles(files,data){

@@ -615,3 +615,7 @@ Update() {
 ```
 
 Détail des composants, réglages et limites : [Physique 3D d’Unity](unity-physics-3d.md).
+
+## API générique de variantes visuelles — AssetState
+
+Sur un objet visuel d'une famille de catalogue déclarée : `AssetState.Get(id)` renvoie `master`, `damagedLight`, `damaged` ou une chaîne vide ; `AssetState.Has(id, "damagedLight")` teste la disponibilité ; `AssetState.Set(id, "master")` change explicitement la référence d'asset. Le nœud WarNode « Asset · changer de variante visuelle » utilise la même fonction. En JS/TS, utiliser `ctx.AssetState` (lecture du snapshot, commande validée par l'hôte). Utiliser un enfant visuel indépendant pour les acteurs ayant un Mesh Collider, Animator ou modèle procédural. Aucun changement de collider, règles de dégâts, faction, réparation, équipage ou économie n'est automatique. Les scripts du jeu définissent ces règles. L'export inclut les variantes des modèles référencés lorsque le projet contient un appel AssetState ou le nœud correspondant. L'API ne prétend pas à une conversion Unity native. Rendu et sauvegardes restent à certifier.

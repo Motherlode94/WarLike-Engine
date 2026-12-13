@@ -16,11 +16,56 @@
 // Stop restores them.
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {getAsset} from '../assets/catalog.js';
-import {prefab3d} from '../assets/catalog-3d.js';
+import {prefab3d,get3dAsset} from '../assets/catalog-3d.js';
 
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
-export const PREFAB_SCRIPT_CALLS=Object.freeze(['Instantiate','Destroy','Find','FindWithTag','CountWithTag','GameObject.Exists','GameObject.Name','GameObject.Position','GameObject.SetPosition','GameObject.SetActive','GameObject.Parent','GameObject.SetParent','Prefab.Preload','Prefab.Release']);
+export const PREFAB_SCRIPT_CALLS=Object.freeze(['Instantiate','Destroy','Find','FindWithTag','CountWithTag','GameObject.Exists','GameObject.Name','GameObject.Position','GameObject.SetPosition','GameObject.SetActive','GameObject.Parent','GameObject.SetParent','Prefab.Preload','Prefab.Release','AssetState.Get','AssetState.Has','AssetState.Set']);
 export const MAX_SCENE_OBJECTS=10000,MAX_SPAWNS_PER_FRAME=128,MAX_POOL_SIZE=256;
+
+// Generic catalogue visual states; no damage, ownership, repair or capture logic.
+// Resolve declared catalogue relationships, never construct arbitrary file URLs.
+/** @param {any} asset @param {(id:string)=>any} lookup */
+export function assetVariantFamily(asset,lookup){
+ if(!asset||!['WarLike','WarLike Originals'].includes(asset.author))return null;
+ const id=asset.id;if(typeof id!=='string')return null;
+ const rootId=asset.stateOf||id.replace(/-damaged(?:-light)?$/,'');
+ const master=rootId===id?asset:lookup(rootId);
+ if(!master||master.author!==asset.author||master.pack!==asset.pack||master.view!==asset.view)return null;
+ /** @type {Record<string,any>} */const states={master};
+ for(const [key,suffix] of [['damagedLight','-damaged-light'],['damaged','-damaged']]){
+  const declared=master.states?.[key]||master[key];if(!declared)continue;
+  const candidate=lookup(declared.id||master.id+suffix),url=declared.url||declared.spriteUrl;
+  if(!candidate||candidate===master||candidate.author!==master.author||candidate.pack!==master.pack||candidate.view!==master.view||candidate.shape!==master.shape)continue;
+  if(typeof url!=='string'||url!==(candidate.url||candidate.spriteUrl))continue;
+  states[key]=candidate;
+ }
+ const current=Object.keys(states).find(k=>states[k].id===id);
+ return current&&Object.keys(states).length>1?{current,states}:null;
+}
+/** @param {any} o @param {string} mode */
+export function assetStateView(o,mode){
+ const three=mode==='3d',lookup=three?get3dAsset:getAsset,asset=lookup(three?(o?.model3dId||o?.assetId):o?.assetId),family=assetVariantFamily(asset,lookup);
+ if(!family)return {current:'',states:[],writable:false};
+ // Use a dedicated visual child when swapping meshes on physical/rigged actors.
+ // Reject systems whose geometry or animation bindings would need rebuilding.
+ const writable=!o._sequenceDestroyed&&!o._pooled&&!o.proceduralModel&&!(o.meshCollider&&o.meshCollider.enabled!==false)&&!(o.animatorGraph&&o.animatorGraph.enabled!==false)&&!o.animation3dClip&&!(o.spriteAnimator2d&&o.spriteAnimator2d.enabled!==false);
+ return {current:family.current,states:Object.keys(family.states),writable};
+}
+/** @param {any} o @param {string} mode @param {any} key */
+export function setAssetVisualState(o,mode,key){
+ if(!['master','damagedLight','damaged'].includes(key))throw Error('État visuel attendu : master, damagedLight ou damaged.');
+ if(!o||o._sequenceDestroyed||o._pooled)throw Error('Objet visuel absent ou détruit.');
+ const three=mode==='3d',lookup=three?get3dAsset:getAsset,id=three?(o.model3dId||o.assetId):o.assetId;
+ const family=assetVariantFamily(lookup(id),lookup),next=family?.states[key];
+ if(!next)throw Error('Variante visuelle non déclarée : '+key);
+ if(next.id===id)return;
+ if(!assetStateView(o,mode).writable)throw Error('Variante : utiliser un enfant visuel sans Mesh Collider, Animator ou modèle procédural.');
+ // Keep ID, transform, scripts, physics settings, material overrides and every
+ // other authored property intact. A model wrapper with a distinct ID stays.
+ if(three&&o.model3dId){o.model3dId=next.id;if(o.assetId===id)o.assetId=next.id}
+ else o.assetId=next.id;
+}
+
 
 /** Runtime state of one Play session; reset at Play and Stop. */
 /** @typedef {{spawnedThisFrame:number,timers:Array<{id:number,remaining:number}>,pools:Map<string,number[]>}} PrefabRuntime */
@@ -145,6 +190,9 @@ export function tickPrefabRuntime(dt,entities){
 export function callPrefabScript(entity,ctx,name,args){
  const entities=/** @type {SceneObject[]} */(ctx.entities),mode=ctx.mode==='3d'?'3d':'2d';
  switch(name){
+  case 'AssetState.Get':if(args.length!==1)throw Error('AssetState.Get(id) attendu.');return assetStateView(liveObject(entities,args[0]),mode).current;
+  case 'AssetState.Has':if(args.length!==2||typeof args[1]!=='string')throw Error('AssetState.Has(id, état) attendu.');return assetStateView(liveObject(entities,args[0]),mode).states.includes(args[1]);
+  case 'AssetState.Set':if(args.length!==2)throw Error('AssetState.Set(id, état) attendu.');setAssetVisualState(liveObject(entities,args[0]),mode,args[1]);return null;
   case 'Instantiate':{
    if(args.length<1||args.length>4)throw Error('Instantiate(source, position, rotationY, parentId) : 1 à 4 arguments.');
    return instantiateObject(ctx,args[0],{position:args[1],rotationY:args[2],parentId:args[3]});

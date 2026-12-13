@@ -1,3 +1,4 @@
+import {validParticleTexture,MAX_PARTICLE_TEXTURE_BYTES} from '../core/particle-system.js';
 import {colliderEdit,editableCollider} from '../core/collider-editor-2d.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
 import {defaultInputActions,inspectInputActions,inputActionDefaults} from '../core/input-actions.js';
@@ -91,6 +92,7 @@ export function renderGenericComponents(root,entity){
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
+   if(definition.id==='particleSystem'&&path[0]==='textureDataUrl')continue;
    if(definition.id==='camera2d'&&['backgroundImage','backgroundLayers'].includes(path[0]))continue;
    if(definition.id==='camera2d'&&path[0].startsWith('rts')&&view.mode!=='strategy')continue;
    if(definition.id==='camera2d'&&/^(deadZone|lookAhead|bounds)/.test(path[0])&&view.mode!=='follow')continue;
@@ -135,6 +137,17 @@ export function renderGenericComponents(root,entity){
    row.append(name,input);body.append(row);
   }
   if(definition.id==='inputActions')customInputEditor(body,entity.inputActions);
+  if(definition.id==='particleSystem'){
+   const cfg=entity.particleSystem,section=document.createElement('section'),file=document.createElement('input'),label=text('label','Texture de particule · PNG embarqué (1 Mio, 1024 × 1024 max.)'),clear=text('button','Retirer la texture'),status=text('p',cfg.textureDataUrl?'Texture enregistrée':'Aucune texture · rendu procédural');
+   file.type='file';file.accept='image/png';file.disabled=clear.disabled=state.playing;clear.type='button';
+   const current=()=>!state.playing&&state.entities.includes(entity)&&entity.particleSystem===cfg;
+   file.onchange=()=>{const image=file.files?.[0];if(!image)return;if(image.type!=='image/png'||image.size>MAX_PARTICLE_TEXTURE_BYTES){status.textContent='PNG trop volumineux ou format non accepté.';return}
+    const reader=new FileReader();reader.onerror=()=>{status.textContent='Lecture impossible.'};reader.onload=()=>{if(!current())return;const data=validParticleTexture(reader.result);if(!data){status.textContent='PNG invalide ou dimensions excessives.';return}
+     const decoded=new Image();decoded.onerror=()=>{status.textContent='PNG non décodable.'};decoded.onload=()=>{if(!current())return;cfg.textureDataUrl=data;record('Particle System : texture');notify()};decoded.src=data;};reader.readAsDataURL(image);
+   };
+   clear.onclick=()=>{if(current()){cfg.textureDataUrl='';record('Particle System : retirer la texture');notify()}};
+   label.append(file);section.append(label,clear,status);body.append(section);
+  }
   if(definition.id==='camera2d'){
    const upload=document.createElement('input'),label=text('label','Image de fond PNG'),clear=text('button','Retirer l’image');upload.type='file';upload.accept='image/png';upload.disabled=clear.disabled=state.playing;clear.type='button';
    upload.onchange=async()=>{const file=upload.files?.[0];if(!file)return;if(file.type!=='image/png'||file.size>1024*1024)return alert('PNG de 1 Mio maximum.');const reader=new FileReader();reader.onload=()=>{if(state.playing||!state.entities.includes(entity)||!entity.camera2d)return;entity.camera2d.backgroundImage=String(reader.result);entity.camera2d.backgroundMode='image';record('Camera 2D : image de fond');notify()};reader.readAsDataURL(file)};

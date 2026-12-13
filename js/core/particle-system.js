@@ -15,7 +15,7 @@ export const defaultParticleSystem=()=>({enabled:true,preview:false,playOnAwake:
  shape:'cone',angle:25,radius:0,emitFromShell:false,boxWidth:64,boxHeight:64,boxDepth:64,direction:-90,axis:'up',
  sizeOverLifetime:'shrink',fadeOut:true,collision:false,
  sizeKeys:'',alphaKeys:'',colorKeys:'',noiseStrength:0,noiseFrequency:1,velocityLimit:0,
- startRotation:0,angularVelocity:0,trails:false,blendMode:'additive',renderShape:'glow'});
+ startRotation:0,angularVelocity:0,trails:false,blendMode:'additive',renderShape:'glow',textureDataUrl:'',tilesX:1,tilesY:1,flipbookCycles:1,flipbookStartFrame:0,flipbookMode:'lifetime',flipbookFPS:12,textureTint:true});
 export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperçu dans l’éditeur',playOnAwake:'Play On Awake',duration:'Duration (s)',looping:'Looping',prewarm:'Prewarm · déjà en régime au départ (Looping)',startDelay:'Start Delay (s)',
  startLifetime:'Start Lifetime (s)',startLifetimeMax:'Start Lifetime · max aléatoire (0 = constant)',startSpeed:'Start Speed (unités/s)',startSpeedMax:'Start Speed · max aléatoire (0 = constant)',startSize:'Start Size (unités)',startSizeMax:'Start Size · max aléatoire (0 = constant)',startColor:'Start Color',endColor:'Color over Lifetime · couleur finale',
  gravityModifier:'Gravity Modifier (1 = gravité terrestre)',drag:'Limit Velocity · Drag (0–10)',simulationSpace:'Simulation Space',maxParticles:'Max Particles',
@@ -25,8 +25,8 @@ export const particleSystemLabels=Object.freeze({enabled:'Actif',preview:'Aperç
  sizeKeys:'Size over Lifetime · clés temps:valeur',alphaKeys:'Alpha over Lifetime · clés temps:valeur',colorKeys:'Color over Lifetime · clés temps:#rrggbb',
  noiseStrength:'Noise · accélération (unités/s²)',noiseFrequency:'Noise · fréquence (Hz)',velocityLimit:'Limit Velocity · vitesse max (0 = illimitée)',
  startRotation:'Start Rotation (°)',angularVelocity:'Rotation over Lifetime (°/s)',trails:'Trails · particules',
- blendMode:'Renderer · Blend Mode',renderShape:'Renderer · forme procédurale'});
-export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']]});
+ blendMode:'Renderer · Blend Mode',renderShape:'Renderer · forme procédurale',textureDataUrl:'Renderer · Texture PNG',tilesX:'Flipbook · colonnes',tilesY:'Flipbook · lignes',flipbookCycles:'Flipbook · cycles par durée de vie',flipbookStartFrame:'Flipbook · image de départ',flipbookMode:'Flipbook · mode',flipbookFPS:'Flipbook · images/s',textureTint:'Renderer · teinter la texture'});
+export const particleSystemOptions=Object.freeze({shape:[['cone','Cone'],['sphere','Sphere'],['circle','Circle'],['box','Box'],['edge','Edge']],sizeOverLifetime:[['shrink','Rétrécit'],['constant','Constante'],['grow','Grandit']],axis:[['up','Up · vers le haut'],['forward','Forward · devant l’objet'],['down','Down · vers le bas']],simulationSpace:[['world','World'],['local','Local · suit l’objet']],blendMode:[['additive','Additive'],['alpha','Alpha']],renderShape:[['glow','Glow (legacy)'],['soft','Soft'],['disc','Disc'],['square','Square']],flipbookMode:[['lifetime','Lifetime'],['fps','FPS']]});
 export const particleSystemActive=o=>!!o?.particleSystem&&typeof o.particleSystem==='object'&&o.particleSystem.enabled!==false&&o.enabled!==false;
 
 // Unity Bursts: « time:count ; time:count », times in seconds inside one cycle.
@@ -53,11 +53,39 @@ export function sampleParticleKeys(keys,time,fallback){
  if(typeof a.value==='string')return '#'+[1,3,5].map(i=>Math.round(parseInt(a.value.slice(i,i+2),16)*(1-t)+parseInt(b.value.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
  return a.value+(b.value-a.value)*t;
 }
+// Self-contained PNG only; inspect the IHDR before allocating a decoded image.
+export const MAX_PARTICLE_TEXTURE_BYTES=1024*1024;
+export const MAX_PARTICLE_TEXTURE_SIZE=1024;
+const base64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const validatedTextures=new Map();
+export function validParticleTexture(value){
+ if(typeof value!=='string'||value.length>Math.ceil(MAX_PARTICLE_TEXTURE_BYTES/3)*4+22||!value.startsWith('data:image/png;base64,'))return '';
+ if(validatedTextures.has(value))return validatedTextures.get(value)?value:'';
+ const payload=value.slice(22);let valid=false;
+ if(payload.length>=44&&payload.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(payload)&&payload.length/4*3-(payload.endsWith('==')?2:payload.endsWith('=')?1:0)<=MAX_PARTICLE_TEXTURE_BYTES){
+  const header=[];for(let i=0;i<32;i+=4){const a=base64.indexOf(payload[i]),b=base64.indexOf(payload[i+1]),c=base64.indexOf(payload[i+2]),d=base64.indexOf(payload[i+3]);header.push((a<<2)|(b>>4),((b&15)<<4)|(c>>2),((c&3)<<6)|d)}
+  const read=i=>header[i]*16777216+header[i+1]*65536+header[i+2]*256+header[i+3],w=read(16),h=read(20);
+  valid=[137,80,78,71,13,10,26,10].every((v,i)=>header[i]===v)&&read(8)===13&&read(12)===1229472850&&w>0&&h>0&&w<=MAX_PARTICLE_TEXTURE_SIZE&&h<=MAX_PARTICLE_TEXTURE_SIZE;
+ }
+ if(validatedTextures.size>=8)validatedTextures.delete(validatedTextures.keys().next().value);validatedTextures.set(value,valid);return valid?value:'';
+}
+export function particleFlipbookFrame(settings,age,life){
+ const x=settings.tilesX||1,y=settings.tilesY||1,total=x*y;
+ const phase=settings.flipbookMode==='fps'?Math.max(0,age)*(settings.flipbookFPS||12):Math.max(0,Math.min(1,age/Math.max(.000001,life)))*(settings.flipbookCycles||1)*total;
+ const frame=Math.floor(phase-(settings.flipbookMode!=='fps'&&age>=life&&phase>0?1e-8:0));
+ return ((settings.flipbookStartFrame||0)+frame)%total;
+}
+export function particleTile(frame,columns,rows,width,height){
+ const col=frame%columns,row=Math.floor(frame/columns)%rows,x=Math.floor(col*width/columns),y=Math.floor(row*height/rows);
+ const w=Math.floor((col+1)*width/columns)-x,h=Math.floor((row+1)*height/rows)-y;
+ return {x,y,w,h,uv:[(x+.5)/width,(y+.5)/height,Math.max(0,w-1)/width,Math.max(0,h-1)/height]};
+}
 // Normalised settings: any stored value is brought into a safe range. Fields
 // missing from older data take the defaults, so those systems behave as before.
 export function particleSystemSettings(c={}){
  const range=(value,max,low,high,fallback)=>{const a=clamp(value??fallback,low,high),b=n(max)>0?clamp(max,low,high):a;return [Math.min(a,b),Math.max(a,b)]};
  const bursts=parseParticleBursts(c.bursts),legacy=Math.round(clamp(c.burstCount??0,0,1600));
+ const tilesX=Math.round(clamp(c.tilesX??1,1,16)),tilesY=Math.round(clamp(c.tilesY??1,1,16));
  return {
   playOnAwake:c.playOnAwake!==false,playing:c.playing,duration:clamp(c.duration??5,.05,600),looping:c.looping!==false,prewarm:c.prewarm===true,startDelay:clamp(c.startDelay??0,0,600),
   lifetime:range(c.startLifetime,c.startLifetimeMax,.05,8,1.5),speed:range(c.startSpeed,c.startSpeedMax,0,4000,60),size:range(c.startSize,c.startSizeMax,.5,512,8),
@@ -71,7 +99,8 @@ export function particleSystemSettings(c={}){
   sizeKeys:parseParticleKeys(c.sizeKeys),alphaKeys:parseParticleKeys(c.alphaKeys,{max:1}),colorKeys:parseParticleKeys(c.colorKeys,{color:true}),
   noiseStrength:clamp(c.noiseStrength??0,0,4000),noiseFrequency:clamp(c.noiseFrequency??1,.01,30),velocityLimit:clamp(c.velocityLimit??0,0,8000),
   startRotation:clamp(c.startRotation??0,-36000,36000),angularVelocity:clamp(c.angularVelocity??0,-3600,3600),trails:c.trails===true,
-  blendMode:c.blendMode==='alpha'?'alpha':'additive',renderShape:['glow','soft','disc','square'].includes(c.renderShape)?c.renderShape:'glow'
+  blendMode:c.blendMode==='alpha'?'alpha':'additive',renderShape:['glow','soft','disc','square'].includes(c.renderShape)?c.renderShape:'glow',
+  textureDataUrl:validParticleTexture(c.textureDataUrl),tilesX,tilesY,flipbookCycles:clamp(c.flipbookCycles??1,.01,100),flipbookStartFrame:Math.round(clamp(c.flipbookStartFrame??0,0,tilesX*tilesY-1)),flipbookMode:c.flipbookMode==='fps'?'fps':'lifetime',flipbookFPS:clamp(c.flipbookFPS??12,.1,120),textureTint:c.textureTint!==false
  };
 }
 
@@ -155,6 +184,7 @@ export function updateParticleAppearance(p){
  p.renderAlpha=clamp(sampleParticleKeys(p.alphaKeys,t,sampleParticleKeys(p.alphaCurve,t,1)),0,1);
  p.renderColor=sampleParticleKeys(p.colorKeys,t,sampleParticleKeys([{time:0,value:p.color},{time:1,value:p.endColor}],t,p.color));
  p.renderRotation=(p.startRotation+p.angularVelocity*p.age)*Math.PI/180;
+ if(p.textureDataUrl)p.renderFrame=particleFlipbookFrame(p,p.age,p.life);
  return p;
 }
 // One particle with exact Start values (or a value between Start and its max).
@@ -183,7 +213,7 @@ export function spawnParticle(settings,pose,mode,rng=Math.random,ownerId=null){
  if(is3d){[px,py,pz]=rotateParticleVector([px,py,pz],pose,mode);[dx,dy,dz]=rotateParticleVector([dx,dy,dz],pose,mode)}
  return updateParticleAppearance({x:n(pose.x)+px,y:n(pose.y)+py,z:Math.max(0,n(pose.z)+pz),vx:dx*speed,vy:dy*speed,vz:dz*speed,gravity:s.gravityModifier*GRAVITY,age:0,life:lerp(s.lifetime,rng()),size:lerp(s.size,rng()),
   color:s.startColor,endColor:s.endColor,...curves(s),sizeKeys:s.sizeKeys,alphaKeys:s.alphaKeys,colorKeys:s.colorKeys,trail:s.trails?[]:null,collision:s.collision,ownerId,drag:s.drag,kind:'energy',mode,anchorId:s.simulationSpace==='local'?ownerId:null,
-  particleSystem:true,noiseStrength:s.noiseStrength,noiseFrequency:s.noiseFrequency,noisePhase:s.noiseStrength>0?rng()*Math.PI*2:0,velocityLimit:s.velocityLimit,startRotation:s.startRotation,angularVelocity:s.angularVelocity,blendMode:s.blendMode,renderShape:s.renderShape});
+  particleSystem:true,noiseStrength:s.noiseStrength,noiseFrequency:s.noiseFrequency,noisePhase:s.noiseStrength>0?rng()*Math.PI*2:0,velocityLimit:s.velocityLimit,startRotation:s.startRotation,angularVelocity:s.angularVelocity,blendMode:s.blendMode,renderShape:s.renderShape,textureDataUrl:s.textureDataUrl,tilesX:s.tilesX,tilesY:s.tilesY,flipbookCycles:s.flipbookCycles,flipbookStartFrame:s.flipbookStartFrame,flipbookMode:s.flipbookMode,flipbookFPS:s.flipbookFPS,textureTint:s.textureTint});
 }
 // Prewarm: a particle as it would be `age` seconds after its emission.
 export function ageParticle(p,age){

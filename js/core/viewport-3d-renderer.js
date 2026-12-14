@@ -29,7 +29,8 @@ import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
-import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
+import {cullSphere3d,cullState3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
+let skinFrame3d=0;
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
@@ -975,6 +976,7 @@ view3d.lastViewport={width:w,height:h};
   // Shadowed Point / Spot lights: an object outside the camera but in their reach still casts into view.
   const localShadowSpheres=lamps.filter((l,i)=>localTiles[i]>=0).map(l=>({c:l.position,r:l.range}));
   const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
+  skinFrame3d++;
   const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
   let shadowOnly=false,inShadow=true,shadowsLive=false;
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
@@ -1145,10 +1147,12 @@ view3d.lastViewport={width:w,height:h};
     },true,o);
     continue;
    }
+   let skinPixels=Infinity;
    // A Text Mesh can be far larger than the bounds of the object that carries it.
    if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshProActive(o)&&!textMeshActive(o)){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
+    skinPixels=screenRadiusPixels3d(cam,sphere,mainRect.height);
     if(cullActive&&!socketParents.has(o.id)){
      const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off',mainRect.height);
      if(visibility==='culled'&&sphere&&localShadowSpheres.some(l=>Math.hypot(sphere.center[0]-l.c[0],sphere.center[1]-l.c[1],sphere.center[2]-l.c[2])<l.r+sphere.radius)){cullStats.shadowOnly++;shadowOnly=true}
@@ -1209,9 +1213,12 @@ view3d.lastViewport={width:w,height:h};
     if(cached?.status==='ready'){
      let posed=null,socketPose=null;const rig=cached.geometry.rig;if(rig)cacheAnimationGeometry(id,cached.geometry);
      const sampleForSockets=(...args)=>{socketPose=sampleEntityRigPose(...args);return socketPose};
+     // Far or tiny characters re-pose 1 image in N (pose and socket pose are reused in between).
+     const skinStale=track=>{const n=skinUpdateInterval3d(skinPixels);if(n<=1||!track?.lastPosed||(skinFrame3d+(Number(o.id)||0))%n===0)return false;posed=track.lastPosed;socketPose=track.lastSocket;return true};
+     const skinKeep=track=>{if(track){track.lastPosed=posed;track.lastSocket=socketPose}};
      const ghost=o._ghost;
      if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
-      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers})}else{
+      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
       const clip=animationClipForState(rig.animations,desired,o.animationMap||{},animationStates.get(o),{automatic:o.animationAuto!==false});
@@ -1220,7 +1227,7 @@ view3d.lastViewport={width:w,height:h};
        if(track.clip!==clip){track.previous={clip:track.clip,time:track.time};track.clip=clip;track.time=0;track.transition=0;track.oneShot=o.animationAuto!==false&&['attack','hurt'].includes(desired)}else if(track.oneShot&&track.time>=clip.duration&&desired==='attack'){track.time=0}
        const step=state.playing&&!gameIsRunning()?0:dt*Math.max(.05,Math.min(4,Number(o.animationSpeed)||1));track.time+=step;track.transition=Math.min(1,track.transition+step/.18);
        const loop=!track.oneShot&&o.animationLoop!==false&&!/death|die|jump_start|jump_land/i.test(clip.name);
-       posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition},state.entities),{buffers:track.buffers});
+       if(!skinStale(track)){posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition},state.entities),{buffers:track.buffers});skinKeep(track)}
       }
       }
      }

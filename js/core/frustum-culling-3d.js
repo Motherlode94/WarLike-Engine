@@ -59,3 +59,16 @@ export function cullState3d(camera,aspect,sphere,shadowFrame=null,castsShadows=t
  if(sphereInFrustum3d(camera,aspect,sphere,pixelHeight))return 'visible';
  return shadowFrame&&castsShadows&&sphereInShadowFrame3d(shadowFrame,sphere)?'shadow':'culled';
 }
+
+// Radius of the sphere on screen, in pixels (Infinity when the camera or sphere is unusable, so nothing is ever reduced by mistake).
+export function screenRadiusPixels3d(camera,sphere,pixelHeight){
+ if(!sphere||!(pixelHeight>0)||!finite3(camera?.eye)||!finite3(camera.forward)||!finite3(sphere.center))return Infinity;
+ const r=sphere.radius,ortho=Number(camera.orthographicSize);
+ if(camera.projection==='orthographic'&&ortho>0)return r/ortho*pixelHeight/2;
+ const depth=dot([sphere.center[0]-camera.eye[0],sphere.center[1]-camera.eye[1],sphere.center[2]-camera.eye[2]],camera.forward);
+ const tanY=Math.tan((Number(camera.fieldOfView)||60)*Math.PI/360);
+ if(!(depth>0)||!(tanY>0))return Infinity;
+ return r/(depth*tanY)*pixelHeight/2;
+}
+// A character that covers few pixels does not need a new skeleton pose every image: 1 image in N is enough.
+export function skinUpdateInterval3d(radiusPixels){return radiusPixels<24?4:radiusPixels<60?2:1}

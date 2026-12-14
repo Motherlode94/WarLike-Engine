@@ -23,7 +23,7 @@ import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
 import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {cameraRay3d,groundHit3d,project3d} from './viewport-3d-picking.js';
-import {createZoomSmoother3d,zoomAboutAnchor3d,zoomAnchor3d} from './editor-zoom-3d.js';
+import {createZoomSmoother3d,zoomAboutAnchor3d,zoomAnchor3d} from './scene-zoom-3d.js';
 import {hasAnimationEditorPreviews} from './animation-clips.js';
 import {isLanGuest} from './lan-state.js';
 import {isTypingTarget} from './editor-clipboard.js';

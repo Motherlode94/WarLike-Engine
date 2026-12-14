@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {zoomAnchor3d,zoomAboutAnchor3d,createZoomSmoother3d} from '../js/core/editor-zoom-3d.js';
+import {zoomAnchor3d,zoomAboutAnchor3d,createZoomSmoother3d} from '../js/core/scene-zoom-3d.js';
 import {cameraRay3d,project3d} from '../js/core/viewport-3d-picking.js';
 import {sceneCamera3d} from '../js/core/viewport-3d-shared.js';
 

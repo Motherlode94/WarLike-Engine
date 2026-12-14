@@ -77,3 +77,55 @@ export function createNarrativeGraphEditor(initial){
   redo:()=>{if(!future.length)return false;past.push(graph);graph=future.pop();return true;}
  };
 }
+
+// Preview is a sandbox: signals are recorded, not dispatched, and all data is copied.
+// Port convention: null for sequential flow, "true"/"false" for conditions,
+// "choice:0" through "choice:5" for choice indices.
+export function createNarrativeGraphPreview(initial,{flags={},relationships={},context={},tension=0}={}){
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const g=clone(initial);
+ if(!validateNarrativeGraph(g).valid)throw new Error('Invalid narrative graph');
+ const nodes=new Map(g.nodes.map(n=>[n.id,n])),outputs=new Map();
+ for(const e of g.connections){
+  const n=nodes.get(e.from),port=e.port??null;
+  const allowed=n.type==='condition'?['true','false']:n.type==='choice'?n.choices.map((_,i)=>'choice:'+i):n.type==='end'?[]:[null];
+  if(!allowed.includes(port)||nodes.get(e.to).type==='start')throw new Error('Invalid preview port: '+e.from);
+  if(!outputs.has(e.from))outputs.set(e.from,new Map());
+  if(outputs.get(e.from).has(port))throw new Error('Ambiguous preview port: '+e.from);
+  outputs.get(e.from).set(port,e.to);
+ }
+ const clean=v=>Object.fromEntries(Object.entries(obj(v)?v:{}).filter(([k,x])=>key(k)&&scalar(x)));
+ const baseline={flags:clean(flags),relationships:clean(relationships),context:clean(context),tension:Number.isFinite(tension)?tension:0};
+ let state,current,status,signals,steps,error;
+ const reset=()=>{state=clone(baseline);current=g.entryId;status='ready';signals=[];steps=0;error=null;};
+ const fail=reason=>{status='error';error=reason;};
+ const follow=port=>{const target=outputs.get(current)?.get(port);if(!target){fail('missing-output:'+current);return;}current=target;status='ready';};
+ const read=(record,k)=>Object.hasOwn(record,k)?record[k]:undefined;
+ const condition=c=>{
+  if(c.type==='flag')return read(state.flags,c.key)===c.value;
+  if(c.type==='context')return read(state.context,c.key)===c.value;
+  if(c.type==='relationship'){const v=read(state.relationships,c.key);return (Number.isFinite(v)?v:0)>=c.value;}
+  return state.tension>=c.value;
+ };
+ const snapshot=()=>clone({node:nodes.get(current),status,state,signals,steps,error});
+ const run=()=>{
+  if(status!=='ready')return snapshot();
+  for(let i=0;i<256;i++){
+   if(++steps>10000){fail('preview-step-limit');break;}
+   const n=nodes.get(current);
+   if(n.type==='dialogue'||n.type==='choice'){status=n.type;break;}
+   if(n.type==='end'){status='ended';break;}
+   if(n.type==='variable')state.flags[n.key]=n.value;
+   if(n.type==='signal')signals.push(n.signal);
+   follow(n.type==='condition'?String(condition(n.condition)):null);
+   if(status==='error')break;
+   if(i===255)fail('automatic-transition-limit');
+  }
+  return snapshot();
+ };
+ reset();
+ return {snapshot,start:run,reset:()=>{reset();return run();},
+  advance:()=>{if(status==='dialogue'){follow(null);return run();}return snapshot();},
+  choose:index=>{if(status==='choice'&&Number.isInteger(index)&&index>=0&&index<nodes.get(current).choices.length){follow('choice:'+index);return run();}return snapshot();}
+ };
+}

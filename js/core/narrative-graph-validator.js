@@ -152,3 +152,31 @@ export function respondToNarrativePreview(preview,nodeId,index=-1){
  if(current.status==='choice'&&Number.isInteger(index)&&index>=0&&index<current.node.choices.length)return {accepted:true,snapshot:preview.choose(index)};
  return {accepted:false,snapshot:current};
 }
+
+// Host-owned, isolated narrative command contract. No global session and no
+// live event dispatch. The WarScript host must supply a trusted graph resolver.
+export function createNarrativeCommandHost(resolveGraph){
+ if(typeof resolveGraph!=='function')throw new Error('Graph resolver required');
+ let preview=null;
+ const requireSession=()=>{if(!preview)throw new Error('No active narrative session');return preview;};
+ const arity=(args,n)=>{if(!Array.isArray(args)||args.length!==n)throw new Error('Invalid narrative arguments');};
+ return {call(name,args=[]){
+  switch(name){
+   case 'Narrative.Start':{
+    arity(args,1);if(!id(args[0]))throw new Error('Invalid graph ID');
+    const graph=resolveGraph(args[0]);if(!graph)throw new Error('Narrative graph not found');
+    const next=createNarrativeGraphPreview(graph);const result=next.start();preview=next;return result.status;
+   }
+   case 'Narrative.Advance':arity(args,0);return requireSession().advance().status;
+   case 'Narrative.Choose':arity(args,1);if(!Number.isInteger(args[0])||args[0]<0||args[0]>5)throw new Error('Invalid choice index');return requireSession().choose(args[0]).status;
+   case 'Narrative.GetFlag':case 'Narrative.GetRelationship':{
+    arity(args,1);if(!key(args[0]))throw new Error('Invalid narrative key');
+    const values=requireSession().snapshot().state[name==='Narrative.GetFlag'?'flags':'relationships'];
+    return Object.hasOwn(values,args[0])?values[args[0]]:name==='Narrative.GetFlag'?null:0;
+   }
+   case 'Narrative.IsActive':arity(args,0);return preview!==null&&!['ended','error'].includes(preview.snapshot().status);
+   case 'Narrative.Stop':arity(args,0);preview=null;return null;
+   default:throw new Error('Unknown narrative command');
+  }
+ },snapshot:()=>preview?.snapshot()??null};
+}

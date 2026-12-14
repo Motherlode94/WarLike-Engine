@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateNarrativeGraph as validate,createNarrativeGraphEditor,createNarrativeGraphPreview,narrativePreviewDialogue,respondToNarrativePreview} from '../js/core/narrative-graph-validator.js';
+import {validateNarrativeGraph as validate,createNarrativeGraphEditor,createNarrativeGraphPreview,narrativePreviewDialogue,respondToNarrativePreview,createNarrativeCommandHost} from '../js/core/narrative-graph-validator.js';
 const graph=()=>({schema:'warlike.narrative.graph.v1',id:'example',entryId:'s',nodes:[{id:'s',type:'start'},{id:'d',type:'dialogue',text:'Hello'},{id:'e',type:'end'}],connections:[{from:'s',to:'d'},{from:'d',to:'e'}]});
 test('valid graph is not mutated',()=>{const g=graph(),before=JSON.stringify(g);assert.equal(validate(g).valid,true);assert.equal(JSON.stringify(g),before);});
 test('invalid input, duplicate nodes and orphan links are rejected',()=>{assert.equal(validate(null).valid,false);const g=graph();g.nodes.push(g.nodes[0]);g.connections.push({from:'s',to:'missing'});const r=validate(g);assert.equal(r.valid,false);assert.ok(r.errors.some(e=>e.code==='duplicate-node'));assert.ok(r.errors.some(e=>e.code==='orphan-connection'));});
@@ -85,4 +85,19 @@ test('preview choice payload preserves index mapping and rejects invalid respons
  assert.equal(respondToNarrativePreview(p,'d',-1).accepted,false);
  assert.equal(respondToNarrativePreview(p,'d',2).accepted,false);
  assert.equal(respondToNarrativePreview(p,'d',1).snapshot.status,'ended');
+});
+
+test('narrative command hosts isolate sessions and validate arguments',()=>{
+ const g=graph(),a=createNarrativeCommandHost(name=>name==='example'?g:null),b=createNarrativeCommandHost(()=>g);
+ assert.equal(a.call('Narrative.IsActive'),false);
+ assert.equal(a.call('Narrative.Start',['example']),'dialogue');
+ assert.equal(a.call('Narrative.IsActive'),true);
+ assert.equal(b.call('Narrative.IsActive'),false);
+ assert.equal(a.call('Narrative.GetFlag',['missing']),null);
+ assert.equal(a.call('Narrative.GetRelationship',['missing']),0);
+ assert.throws(()=>a.call('Narrative.GetFlag',['__proto__']));
+ assert.throws(()=>a.call('Narrative.Start',['missing']));
+ assert.equal(a.call('Narrative.Advance'),'ended');
+ assert.equal(a.call('Narrative.IsActive'),false);
+ a.call('Narrative.Stop');assert.equal(a.snapshot(),null);
 });

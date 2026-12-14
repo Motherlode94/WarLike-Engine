@@ -5,6 +5,7 @@ import {textMeshActive} from './text-mesh.js';import {textMeshProActive} from '.
 import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
 import {affineCorrection3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
+import {createPickIndex3d} from './pick-index-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
@@ -69,14 +70,34 @@ export function raycastPlacementBox3d(origin,direction,box,q,{maxDistance=1e4}={
 }
 export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,width,height)}
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
+// ED.SC.06: one cached index per entity list; refreshed only when an entity's bounds inputs changed.
+const pickIndexes=new WeakMap();
+const pickIndexFor=entities=>{let index=pickIndexes.get(entities);if(!index){index=createPickIndex3d(objectBounds3d);pickIndexes.set(entities,index)}return index};
+const pickScratch=[];
+// Ray vs yaw-rotated box in the box's frame; returns the entry distance or -1 (same maths as before).
+function rayBoxEntry3d(rec,eye,direction,limit){
+ const b=rec.b,cs=rec.cs,sn=rec.sn,dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
+ const o0=dx*cs+dz*sn,o1=dy,o2=-dx*sn+dz*cs,r0=direction[0]*cs+direction[2]*sn,r1=direction[1],r2=-direction[0]*sn+direction[2]*cs;
+ let near=0,far=limit;
+ for(let a=0;a<3;a++){
+  const origin=a===0?o0:a===1?o1:o2,ray=a===0?r0:a===1?r1:r2,extent=(a===0?b.w:a===1?b.h:b.d)/2;
+  if(Math.abs(ray)<1e-8){if(Math.abs(origin)>extent)return -1}
+  else{const t1=(-extent-origin)/ray,t2=(extent-origin)/ray;near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far)return -1}
+ }
+ return far>0&&near<limit?near:-1;
+}
 export function pickEntity3d(entities,point,cam,{playing=false}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
  const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
- for(const o of entities){if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
-  const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
-  for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
-  if(hit&&far>0&&near<distance){distance=near;selected=o}
- }return selected;
+ const index=pickIndexFor(entities);index.refresh(entities);
+ for(const rec of index.candidates(eye,direction,distance,pickScratch)){
+  const o=rec.o;
+  if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;
+  if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;
+  const near=rayBoxEntry3d(rec,eye,direction,distance);
+  if(near>=0){distance=near;selected=o}
+ }
+ pickScratch.length=0;return selected;
 }
 
 // Default insertion of a new upright catalogue mesh; explicit poses and runtime spawns are untouched.

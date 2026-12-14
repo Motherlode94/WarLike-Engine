@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "checks": [
+    "2d 10000: bounded mounted rows",
+    "2d 10000: simple and Ctrl selection",
+    "2d 10000: Shift selects the entire logical range",
+    "2d 10000: End reveals and focuses the last object",
+    "2d 10000: Home reveals and focuses the first object",
+    "2d 10000: keyboard crosses rows",
+    "2d 10000: search reaches an unmounted object",
+    "2d 10000: drag reparents a real entity",
+    "2d 10000: fold hides descendants",
+    "2d 10000: expand restores descendants",
+    "2d 10000: create, duplicate, delete, Undo/Redo",
+    "2d 10000: save succeeded",
+    "2d 10000: reload and reopen preserve all authored entity fields",
+    "2d 10000: Game preview, Play clones, view switching and Stop isolation"
+  ],
+  "errors": [],
+  "source": "The completed 10000 2D matrix, including capacity rejection, saved reopening and Play/Stop. Legacy compatibility was subsequently rerun after loading the reference GLBs; see compatibility-report.json."
+}

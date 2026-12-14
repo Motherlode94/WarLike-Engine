@@ -111,3 +111,14 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row:not(.selected)
 #hierarchyPanel #objects .unity-hierarchy-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:12px 8px}
 #hierarchyPanel #objects .unity-hierarchy-empty>p{margin:0;font-size:12px;color:#b9c2cc}
 #hierarchyPanel #objects .unity-hierarchy-empty-action{min-height:26px;padding:4px 10px;font-size:12px;border-radius:3px;cursor:pointer}
+
+/* ED.UI.01: fixed logical rows, independent of how many objects are mounted. */
+#hierarchyPanel #objects .hierarchy-virtual-list{position:relative;overflow-anchor:none}
+#hierarchyPanel #objects .hierarchy-virtual-list>.hierarchy-virtual-entry{
+ position:absolute;left:0;box-sizing:border-box;width:100%;margin:0;
+ height:var(--hierarchy-virtual-row-height);min-height:var(--hierarchy-virtual-row-height);
+}
+#hierarchyPanel #objects .hierarchy-virtual-list>.unity-hierarchy-group-title{
+ display:flex;align-items:center;gap:5px;padding:0 6px;overflow:hidden;white-space:nowrap;
+}
+#hierarchyPanel #objects .hierarchy-virtual-list>.unity-hierarchy-group-title small{padding:0;margin-left:auto}

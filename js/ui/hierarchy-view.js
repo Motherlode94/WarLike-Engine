@@ -9,10 +9,10 @@ import {getAsset} from '../assets/catalog.js';
 import {record} from '../core/history.js';
 import {installAnimatorControllerDrop,installNativeClipDrop} from './project-animator-assets.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
-const key='warlike.hierarchy.folds.v1';let folds={};try{folds=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+import {hierarchyRows,HIERARCHY_VIRTUAL_THRESHOLD,parseHierarchyFolds} from '../core/hierarchy-rows.js';
+import {disposeHierarchyList,mountHierarchyList,revealHierarchyRow} from './hierarchy-virtual-list.js';
+const key='warlike.hierarchy.folds.v1';let folds=Object.create(null);try{folds=parseHierarchyFolds(localStorage.getItem(key)||'{}')}catch{}
 const el=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
-// Object ids of the rows shown, top to bottom (folded children and filtered rows are not in the range).
-const visibleHierarchyIds=root=>[...root.querySelectorAll('.unity-hierarchy-row[data-object-id]')].map(row=>Number(row.dataset.objectId));
 export function hierarchyRowMetadata(object){
  const tag=Array.isArray(object?.tags)&&object.tags.length?String(object.tags[0]):'Untagged';
  const layer=typeof object?.layer==='string'&&object.layer.trim()?object.layer.trim():'Default';
@@ -45,8 +45,9 @@ export function renderSceneHierarchy(){
  }
 
  const focused=document.activeElement?.closest('.unity-hierarchy-row')?.dataset.objectId;
+ const focusedGroup=document.activeElement?.closest('[data-hierarchy-group]')?.dataset.hierarchyGroup;
  root.setAttribute('role','tree');root.setAttribute('aria-label','Objets de la scène');root.setAttribute('aria-multiselectable','true');
- const scroll=root.scrollTop,query=(document.querySelector('#hierarchySearch')?.value||'').trim().toLocaleLowerCase('fr');root.replaceChildren();
+ const scroll=root.scrollTop,query=(document.querySelector('#hierarchySearch')?.value||'').trim().toLocaleLowerCase('fr');disposeHierarchyList(root);root.replaceChildren();
  const toolbar=el('div','unity-hierarchy-quicktools');
  const command=(text,title,callback)=>{const b=el('button','',text);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=callback;return b};
  toolbar.append(
@@ -58,27 +59,10 @@ export function renderSceneHierarchy(){
  const current=gameProject.scenes.find(scene=>scene.id===(state.playing?gameSession.currentSceneId:gameProject.activeSceneId));
  const scene=el('div','unity-scene-root'),title=el('strong','',current?.name||(workspace.mode==='3d'?'Scène 3D':'Scène 2D'));
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
- const byId=new Map(state.entities.map(o=>[o.id,o]));
+ const view=hierarchyRows(state.entities,{folds,query}),{byId,children,matching}=view;
+ const selectedIds=new Set(state.selected);
  // Unity greys out the whole branch below an inactive GameObject.
  const inactiveByParent=inheritedInactiveIds(state.entities);
- const children=new Map(),top=[];
- for(const object of state.entities){
-  if(object.parentId!==null&&object.parentId!==undefined&&object.parentId!==object.id&&byId.has(object.parentId)){
-   if(!children.has(object.parentId))children.set(object.parentId,[]);
-   children.get(object.parentId).push(object);
-  }else top.push(object);
- }
- const matching=new Set();
- function mark(object,seen=new Set()){
-  if(seen.has(object.id))return false;
-  seen.add(object.id);
-  // The filter also matches tags, so typing a group name lists its members.
-  let ok=!query||(object.name+' '+(object.hierarchyGroup||'')+' '+(Array.isArray(object.tags)?object.tags.join(' '):'')).toLocaleLowerCase('fr').includes(query);
-  for(const child of children.get(object.id)||[])ok=mark(child,new Set(seen))||ok;
-  if(ok)matching.add(object.id);
-  return ok;
- }
- top.forEach(object=>mark(object));
  const dragContext=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,workspace.mode]);
  const clearDrop=()=>root.querySelectorAll('[data-hierarchy-drop]').forEach(node=>delete node.dataset.hierarchyDrop);
  const objectDrag=event=>!state.playing&&Array.from(event.dataTransfer?.types||[]).includes('application/x-warlike-object');
@@ -121,12 +105,12 @@ export function renderSceneHierarchy(){
  root.ondrop=event=>{if(!event.target.closest('.unity-hierarchy-row'))performDrop(event,null,'root')};
  root.ondragend=clearDrop;
  root.ondragleave=event=>{if(!root.contains(event.relatedTarget))clearDrop()};
- const createRow=(object,depth,visited)=>{
+ const createRow=(object,depth,visited,{flat=false}={})=>{
   if(visited.has(object.id)||!matching.has(object.id))return null;
   const row=el('div','unity-hierarchy-row');row.dataset.objectId=String(object.id);
   row.style.paddingLeft=Math.min(depth,20)*14+'px';row.setAttribute('role','treeitem');row.setAttribute('aria-level',String(depth+1));
-  row.setAttribute('aria-selected',String(state.selected.includes(object.id)));
-  row.classList.toggle('selected',state.selected.includes(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true);row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
+  row.setAttribute('aria-selected',String(selectedIds.has(object.id)));
+  row.classList.toggle('selected',selectedIds.has(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true);row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
   row.classList.toggle('hierarchy-static',object.isStatic===true||object.static===true);
   const eye=el('button','hierarchy-eye');eye.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0-7 9-14 0z"/><circle cx="8" cy="8" r="2"/></svg>';
   eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue de travail';
@@ -136,7 +120,7 @@ export function renderSceneHierarchy(){
   button.type='button';button.title=object.name;button.append(objectIcon(object),el('span','hierarchy-object-name',object.name));
   // Unity: click selects one, Ctrl / Cmd adds or removes one, Shift selects the range from the last click
   // (in the order shown), Ctrl / Cmd + Shift adds that range.
-  button.onclick=event=>{state.selected=hierarchyClickSelection(state.selected,object.id,visibleHierarchyIds(root),{toggle:event.ctrlKey||event.metaKey,range:event.shiftKey});notify()};
+  button.onclick=event=>{state.selected=hierarchyClickSelection(state.selected,object.id,view.ids,{toggle:event.ctrlKey||event.metaKey,range:event.shiftKey});notify()};
   button.setAttribute('aria-label','Sélectionner '+object.name);
   // Unity: double-click frames the object in the Scene view (2D and 3D).
   button.ondblclick=()=>{state.selected=[object.id];notify();document.dispatchEvent(new CustomEvent('warlike:frame-selection'))};
@@ -162,24 +146,30 @@ export function renderSceneHierarchy(){
    fold.type='button';fold.title=expanded?'Replier les enfants':'Déplier les enfants';fold.setAttribute('aria-expanded',String(expanded));
    fold.onclick=()=>{folds['object:'+object.id]=!expanded;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}renderSceneHierarchy()};
    row.replaceChild(fold,branch);row.setAttribute('aria-expanded',String(expanded||!!query));
-   if(expanded||query){const next=new Set(visited);next.add(object.id);for(const child of children.get(object.id)||[]){const node=createRow(child,depth+1,next);if(node)wrapper.append(node)}}
+   if(!flat&&(expanded||query)){const next=new Set(visited);next.add(object.id);for(const child of children.get(object.id)||[]){const node=createRow(child,depth+1,next);if(node)wrapper.append(node)}}
   }
-  return wrapper;
+  return flat?row:wrapper;
  };
- const groups=new Map();
- for(const object of top){if(!matching.has(object.id))continue;const name=object.hierarchyGroup||'';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(object)}
- const order=['Joueur','Environnement','Bâtiments','Végétation','Campement','Armurerie','Véhicules','Ennemis','Audio et lumière'];
- const sorted=[...groups].sort(([a],[b])=>{const rank=n=>order.includes(n)?order.indexOf(n):99;return rank(a)-rank(b)||a.localeCompare(b)});
- for(const [name,objects] of sorted){
+ const sorted=view.groups,virtual=state.entities.length>HIERARCHY_VIRTUAL_THRESHOLD;
+ const rowIndex=new Map(view.rows.flatMap((entry,index)=>entry.kind==='object'?[[entry.object.id,index]]:[]));
+ if(virtual)mountHierarchyList(root,view.rows,entry=>{
+  if(entry.kind==='object')return createRow(entry.object,entry.depth,new Set(),{flat:true});
+  const heading=el('button','unity-hierarchy-group-title');heading.type='button';heading.dataset.hierarchyGroup=entry.name;
+  heading.setAttribute('aria-expanded',String(entry.expanded));heading.setAttribute('aria-label',(entry.expanded?'Replier':'Déplier')+' le groupe '+entry.name);
+  heading.append(el('span','',entry.expanded?'▾':'▸'),el('span','unity-folder-icon','▱'),el('span','',entry.name),el('small','',String(entry.count)));
+  heading.onclick=()=>{if(query)return;folds[entry.name]=!entry.expanded;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}renderSceneHierarchy()};
+  return heading;
+ },scroll);
+ else for(const [name,objects] of sorted){
   let parent=root;
-  if(name){const group=el('details','unity-hierarchy-group');group.open=!!query||(folds[name]??name!=='Végétation');
+  if(name){const group=el('details','unity-hierarchy-group');group.dataset.hierarchyGroup=name;group.open=!!query||(folds[name]??name!=='Végétation');
    const heading=el('summary','unity-hierarchy-group-title');heading.append(el('span','unity-folder-icon','▱'),el('span','',name),el('small','',String(objects.length)));group.append(heading);
-   group.addEventListener('toggle',()=>{if(query)return;folds[name]=group.open;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}});
+   group.addEventListener('toggle',()=>{if(!group.isConnected||query||folds[name]===group.open)return;folds[name]=group.open;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}renderSceneHierarchy()});
    root.append(group);parent=group;
   }
   for(const object of objects){const node=createRow(object,0,new Set());if(node)parent.append(node)}
  }
- if(!groups.size){
+ if(!sorted.length){
   const empty=el('div','unity-hierarchy-empty');empty.append(el('p','',query?'Aucun objet correspondant.':'La scène est vide.'));
   // Empty scene: offer the first action instead of a dead end. Reuses the
   // existing create command, so the result is identical to the « + » button.
@@ -192,15 +182,16 @@ export function renderSceneHierarchy(){
  root.onkeydown=event=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
   const row=event.target.closest('.unity-hierarchy-row');if(!row)return;
-  const rows=[...root.querySelectorAll('.unity-hierarchy-row')].filter(node=>node.getClientRects().length),index=rows.indexOf(row);
+  const ids=view.ids,index=ids.indexOf(Number(row.dataset.objectId));
   let target=null;
-  if(event.key==='ArrowDown')target=rows[Math.min(index+1,rows.length-1)];
-  if(event.key==='ArrowUp')target=rows[Math.max(0,index-1)];
-  if(event.key==='Home')target=rows[0];if(event.key==='End')target=rows.at(-1);
-  if(event.key==='ArrowRight'){if(row.getAttribute('aria-expanded')==='false')row.querySelector('.hierarchy-tree-toggle')?.click();else if(Number(rows[index+1]?.getAttribute('aria-level'))>Number(row.getAttribute('aria-level')))target=rows[index+1]}
-  if(event.key==='ArrowLeft'){if(row.getAttribute('aria-expanded')==='true')row.querySelector('.hierarchy-tree-toggle')?.click();else{const parentId=byId.get(Number(row.dataset.objectId))?.parentId;target=rows.find(node=>Number(node.dataset.objectId)===parentId)}}
-  event.preventDefault();if(target){const label=target.querySelector('.hierarchy-object-label');label?.click();root.querySelector('[data-object-id="'+target.dataset.objectId+'"] .hierarchy-object-label')?.focus()}
+  if(event.key==='ArrowDown')target=ids[Math.min(index+1,ids.length-1)];
+  if(event.key==='ArrowUp')target=ids[Math.max(0,index-1)];
+  if(event.key==='Home')target=ids[0];if(event.key==='End')target=ids.at(-1);
+  if(event.key==='ArrowRight'){if(row.getAttribute('aria-expanded')==='false')row.querySelector('.hierarchy-tree-toggle')?.click();else{const child=children.get(Number(row.dataset.objectId))?.[0]?.id;if(ids.includes(child))target=child}}
+  if(event.key==='ArrowLeft'){if(row.getAttribute('aria-expanded')==='true')row.querySelector('.hierarchy-tree-toggle')?.click();else{const parentId=byId.get(Number(row.dataset.objectId))?.parentId;if(ids.includes(parentId))target=parentId}}
+  event.preventDefault();if(target!=null){revealHierarchyRow(root,rowIndex.get(target));root.querySelector('[data-object-id="'+target+'"] .hierarchy-object-label')?.click();revealHierarchyRow(root,rowIndex.get(target));root.querySelector('[data-object-id="'+target+'"] .hierarchy-object-label')?.focus({preventScroll:virtual})}
  };
- if(focused)root.querySelector('[data-object-id="'+focused+'"] .hierarchy-object-label')?.focus({preventScroll:true});
- root.scrollTop=scroll;
+ if(!virtual)root.scrollTop=scroll;
+ if(focused&&rowIndex.has(Number(focused))){revealHierarchyRow(root,rowIndex.get(Number(focused)));root.querySelector('[data-object-id="'+focused+'"] .hierarchy-object-label')?.focus({preventScroll:true})}
+ else if(focusedGroup){const group=[...root.querySelectorAll('[data-hierarchy-group]')].find(node=>node.dataset.hierarchyGroup===focusedGroup);(group?.matches('button')?group:group?.querySelector('summary'))?.focus({preventScroll:true})}
 }

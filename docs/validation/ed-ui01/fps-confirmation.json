@@ -1,0 +1,275 @@
+{
+  "baseline": "a8d8e14d53ae29f74ae8536c973428853ad16981",
+  "environment": {
+    "browser": "158.0.8127.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "SwiftShader, headless Linux; no CPU throttling",
+    "memory": "CDP JS heap after GC and DOM counters; excludes process/GPU memory",
+    "latency": "synchronous click handler plus next two requestAnimationFrame callbacks",
+    "scroll": "2 seconds of frame-driven scroll, p95 frame interval and intervals >25 ms",
+    "repetitions": {
+      "construction": 3,
+      "selection": 5
+    }
+  },
+  "benchmarks": [
+    {
+      "variant": "after",
+      "count": 100,
+      "samples": [
+        {
+          "fps": 59.80384339366877,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 0.3333333333333333,
+          "frames": 300
+        },
+        {
+          "fps": 59.802651250872124,
+          "p95FrameMs": 16.799999999999272,
+          "longFramePercent": 0.3333333333333333,
+          "frames": 300
+        },
+        {
+          "fps": 60.00199342170836,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 0,
+          "frames": 301
+        }
+      ],
+      "medianFps": 59.80384339366877
+    },
+    {
+      "variant": "after",
+      "count": 500,
+      "samples": [
+        {
+          "fps": 55.81580783414731,
+          "p95FrameMs": 33.30000000000018,
+          "longFramePercent": 6.785714285714286,
+          "frames": 280
+        },
+        {
+          "fps": 54.22215134359302,
+          "p95FrameMs": 33.29999999999927,
+          "longFramePercent": 8.088235294117647,
+          "frames": 272
+        },
+        {
+          "fps": 59.00528256752716,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 1.6891891891891893,
+          "frames": 296
+        }
+      ],
+      "medianFps": 55.81580783414731
+    },
+    {
+      "variant": "after",
+      "count": 1000,
+      "samples": [
+        {
+          "fps": 35.4829064088508,
+          "p95FrameMs": 66.60000000000036,
+          "longFramePercent": 52.247191011235955,
+          "frames": 178
+        },
+        {
+          "fps": 34.884879896342085,
+          "p95FrameMs": 50,
+          "longFramePercent": 62.857142857142854,
+          "frames": 175
+        },
+        {
+          "fps": 38.273696800558156,
+          "p95FrameMs": 33.400000000001455,
+          "longFramePercent": 50.520833333333336,
+          "frames": 192
+        }
+      ],
+      "medianFps": 35.4829064088508
+    },
+    {
+      "variant": "after",
+      "count": 5000,
+      "samples": [
+        {
+          "fps": 4.495348291767649,
+          "p95FrameMs": 283.3000000000011,
+          "longFramePercent": 100,
+          "frames": 23
+        },
+        {
+          "fps": 5.0001923150890395,
+          "p95FrameMs": 233.3000000000029,
+          "longFramePercent": 100,
+          "frames": 26
+        },
+        {
+          "fps": 5.311719226456298,
+          "p95FrameMs": 216.70000000000073,
+          "longFramePercent": 100,
+          "frames": 27
+        }
+      ],
+      "medianFps": 5.0001923150890395
+    },
+    {
+      "variant": "after",
+      "count": 10000,
+      "samples": [
+        {
+          "fps": 1.3333841289191966,
+          "p95FrameMs": 1233.300000000001,
+          "longFramePercent": 100,
+          "frames": 7
+        },
+        {
+          "fps": 1.5238675759076539,
+          "p95FrameMs": 733.3000000000029,
+          "longFramePercent": 100,
+          "frames": 8
+        },
+        {
+          "fps": 1.5635994058322265,
+          "p95FrameMs": 666.6999999999971,
+          "longFramePercent": 100,
+          "frames": 8
+        }
+      ],
+      "medianFps": 1.5238675759076539
+    },
+    {
+      "variant": "before",
+      "count": 100,
+      "samples": [
+        {
+          "fps": 60.00199342170835,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 0,
+          "frames": 301
+        },
+        {
+          "fps": 59.2046247383634,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 0.6734006734006734,
+          "frames": 297
+        },
+        {
+          "fps": 60.00318953831431,
+          "p95FrameMs": 16.700000000000728,
+          "longFramePercent": 0,
+          "frames": 301
+        }
+      ],
+      "medianFps": 60.00199342170835
+    },
+    {
+      "variant": "before",
+      "count": 500,
+      "samples": [
+        {
+          "fps": 52.651447418092225,
+          "p95FrameMs": 33.30000000000109,
+          "longFramePercent": 10.566037735849056,
+          "frames": 265
+        },
+        {
+          "fps": 56.41383434665604,
+          "p95FrameMs": 33.19999999999891,
+          "longFramePercent": 5.30035335689046,
+          "frames": 283
+        },
+        {
+          "fps": 53.224359613276185,
+          "p95FrameMs": 33.30000000000291,
+          "longFramePercent": 11.235955056179776,
+          "frames": 267
+        }
+      ],
+      "medianFps": 53.224359613276185
+    },
+    {
+      "variant": "before",
+      "count": 1000,
+      "samples": [
+        {
+          "fps": 33.88816904216086,
+          "p95FrameMs": 50,
+          "longFramePercent": 65.88235294117646,
+          "frames": 170
+        },
+        {
+          "fps": 35.166494476674885,
+          "p95FrameMs": 50,
+          "longFramePercent": 59.32203389830509,
+          "frames": 177
+        },
+        {
+          "fps": 36.28099832549238,
+          "p95FrameMs": 50,
+          "longFramePercent": 49.45054945054945,
+          "frames": 182
+        }
+      ],
+      "medianFps": 35.166494476674885
+    },
+    {
+      "variant": "before",
+      "count": 5000,
+      "samples": [
+        {
+          "fps": 3.8587690526721974,
+          "p95FrameMs": 333.39999999999964,
+          "longFramePercent": 100,
+          "frames": 20
+        },
+        {
+          "fps": 4.217467985583929,
+          "p95FrameMs": 250,
+          "longFramePercent": 100,
+          "frames": 22
+        },
+        {
+          "fps": 4.272010563517028,
+          "p95FrameMs": 283.3999999999978,
+          "longFramePercent": 100,
+          "frames": 22
+        }
+      ],
+      "medianFps": 4.217467985583929
+    },
+    {
+      "variant": "before",
+      "count": 10000,
+      "samples": [
+        {
+          "fps": 1.3208045586625912,
+          "p95FrameMs": 883.2999999999993,
+          "longFramePercent": 100,
+          "frames": 7
+        },
+        {
+          "fps": 1.1576083810846793,
+          "p95FrameMs": 1283.199999999997,
+          "longFramePercent": 100,
+          "frames": 6
+        },
+        {
+          "fps": 1.2613067137554517,
+          "p95FrameMs": 866.5999999999985,
+          "longFramePercent": 100,
+          "frames": 7
+        }
+      ],
+      "medianFps": 1.2613067137554517
+    }
+  ],
+  "checks": [
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "status": "PASS"
+}

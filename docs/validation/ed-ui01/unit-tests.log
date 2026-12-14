@@ -1,0 +1,48 @@
+✔ scenes without inactive objects are untouched (old saves stay identical) (1.619473ms)
+✔ Editor query is pure: the branch below an inactive object is reported, data unchanged (1.187977ms)
+✔ Play: deactivating a parent switches off its descendants, reactivating restores only those (2.771636ms)
+✔ SetActive on a child under an inactive parent follows Unity semantics (0.554761ms)
+✔ a corrupt parent cycle or a missing parent cannot hang or deactivate anything (0.259627ms)
+✔ runtime effect: the child of an inactive parent no longer falls in 2D physics (6.24634ms)
+✔ Play, scripts and the Hierarchy are wired to the module (2.947227ms)
+✔ inactive branch reparented to an active root restores descendants but not explicitly inactive children (0.315494ms)
+✔ WL-CI-001: no workflow lists a feature branch (32.784645ms)
+✔ WL-CI-001: every job that installs the project rebuilds the player bundle first (13.580604ms)
+✔ WL-CI-001: a pull request that commits the bundle is stopped with the fix to apply (1.89894ms)
+✔ CSS !important count never grows past its budget (38.467837ms)
+✔ moving a root follows its child with stable stored local coordinates (5.41002ms)
+✔ moving a child in world space changes its relative local matrix (2.289768ms)
+✔ a dynamic child remains world-authoritative in physics mode (4.646939ms)
+✔ legacy roots do not obtain spurious affine or local matrices (0.286314ms)
+✔ direct Inspector edits to parent and child survive hierarchy propagation (1.301727ms)
+✔ nested hierarchy preserves local transforms when a selected root moves with fractional precision (1.696253ms)
+✔ editing nested child does not change parent or sibling transform (1.659674ms)
+✔ tree derives nested children from one canonical parentId (3.243794ms)
+✔ drag reparent validates cycles, missing IDs and preserves original (3.458775ms)
+✔ delete and duplicate operate on complete subtrees (1.406707ms)
+✔ clipboard paste never retains an orphaned parent (1.590427ms)
+✔ deleting Gaia roads removes dependent junctions and their children only (1.718805ms)
+✔ Hierarchy: click, Ctrl / Cmd and Shift select as in Unity (1.990618ms)
+✔ Hierarchy: Shift with no anchor on screen selects only the clicked object (0.495924ms)
+✔ corrupted and partial fold preferences never prevent old projects from opening (3.223858ms)
+✔ logical hierarchy respects sibling order, groups and both kinds of folds (2.271819ms)
+✔ filter reveals matching descendants and ancestors through folded groups and branches (1.201941ms)
+✔ ten thousand nested entities do not overflow the stack or change saved fields (187.808147ms)
+✔ legacy orphan, self-parent and cyclic references stay visible exactly once (0.528157ms)
+✔ window stays bounded at the beginning, middle, end and after a filter shrinks it (0.238596ms)
+✔ Shift spans unmounted rows and excludes children of closed groups (1.934749ms)
+✔ legacy UI layout is migrated without deleting old project data (1.736478ms)
+✔ fresh installs and existing custom snapshots remain safe (0.901458ms)
+✔ Hierarchy remains scene-native and keeps parent/child and drag reparent (1.931121ms)
+✔ Hierarchy offers expand/collapse all and visible script tag layer metadata (0.535708ms)
+✔ Inspector continues to edit real object components and scene transform (1.641827ms)
+✔ WarLike uses neutral hierarchy layout without loading old Unity visual overrides (17.865303ms)
+✔ Inspector identity metadata is editable and static is editor-only (1.474531ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 602.780538

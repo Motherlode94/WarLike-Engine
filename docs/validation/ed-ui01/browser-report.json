@@ -1,0 +1,693 @@
+{
+  "baseline": "a8d8e14d53ae29f74ae8536c973428853ad16981",
+  "environment": {
+    "browser": "158.0.8127.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "SwiftShader, headless Linux; no CPU throttling",
+    "memory": "CDP JS heap after GC and DOM counters; excludes process/GPU memory",
+    "latency": "synchronous click handler plus next two requestAnimationFrame callbacks",
+    "scroll": "2 seconds of frame-driven scroll, p95 frame interval and intervals >25 ms",
+    "repetitions": {
+      "construction": 3,
+      "selection": 5
+    }
+  },
+  "benchmarks": [
+    {
+      "variant": "before",
+      "count": 100,
+      "hierarchyNodes": 1307,
+      "documentNodes": 4850,
+      "mountedRows": 100,
+      "domNodesIncludingDetached": 13639,
+      "jsHeapMiB": 20.32,
+      "constructionJsMs": 41.6,
+      "constructionWithLayoutMs": 41.6,
+      "selectionSyncMs": 70.9,
+      "selectionToPaintMs": 128.5,
+      "scroll": {
+        "fps": 25.510204081632647,
+        "p95FrameMs": 16.800000000000182,
+        "longFramePercent": 4.225352112676056,
+        "frames": 71
+      },
+      "play": {
+        "fps": 48.10076366160864,
+        "p95FrameMs": 33.30000000000109,
+        "longFramePercent": 5.154639175257732,
+        "frames": 97
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 38.09999999997672,
+            "total": 38.20000000006985
+          },
+          {
+            "js": 42.5,
+            "total": 42.5
+          },
+          {
+            "js": 41.59999999997672,
+            "total": 41.59999999997672
+          }
+        ],
+        "selection": [
+          {
+            "sync": 55.40000000002328,
+            "paint": 860.3000000000466
+          },
+          {
+            "sync": 80.30000000004657,
+            "paint": 194.80000000004657
+          },
+          {
+            "sync": 64.5,
+            "paint": 110.40000000002328
+          },
+          {
+            "sync": 70.89999999990687,
+            "paint": 125.19999999995343
+          },
+          {
+            "sync": 73.90000000002328,
+            "paint": 128.5
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "count": 500,
+      "hierarchyNodes": 6507,
+      "documentNodes": 10050,
+      "mountedRows": 500,
+      "domNodesIncludingDetached": 17179,
+      "jsHeapMiB": 20.83,
+      "constructionJsMs": 250.2,
+      "constructionWithLayoutMs": 250.4,
+      "selectionSyncMs": 325.6,
+      "selectionToPaintMs": 442.7,
+      "scroll": {
+        "fps": 39.34684241589613,
+        "p95FrameMs": 83.30000000000018,
+        "longFramePercent": 25,
+        "frames": 80
+      },
+      "play": {
+        "fps": 23.802439750074377,
+        "p95FrameMs": 100,
+        "longFramePercent": 79.16666666666667,
+        "frames": 48
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 250.20000000006985,
+            "total": 250.40000000002328
+          },
+          {
+            "js": 262.70000000006985,
+            "total": 262.70000000006985
+          },
+          {
+            "js": 237.19999999995343,
+            "total": 237.29999999993015
+          }
+        ],
+        "selection": [
+          {
+            "sync": 387.20000000006985,
+            "paint": 536
+          },
+          {
+            "sync": 347,
+            "paint": 474.5999999999767
+          },
+          {
+            "sync": 325.5999999999767,
+            "paint": 409.79999999993015
+          },
+          {
+            "sync": 271.69999999995343,
+            "paint": 387.29999999993015
+          },
+          {
+            "sync": 324.5,
+            "paint": 442.70000000006985
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "count": 1000,
+      "hierarchyNodes": 13007,
+      "documentNodes": 16550,
+      "mountedRows": 1000,
+      "domNodesIncludingDetached": 25174,
+      "jsHeapMiB": 21.5,
+      "constructionJsMs": 512.3,
+      "constructionWithLayoutMs": 512.5,
+      "selectionSyncMs": 548.2,
+      "selectionToPaintMs": 711.4,
+      "scroll": {
+        "fps": 35.20602965240246,
+        "p95FrameMs": 50.099999999998545,
+        "longFramePercent": 39.436619718309856,
+        "frames": 71
+      },
+      "play": {
+        "fps": 20.65709226834546,
+        "p95FrameMs": 99.89999999999964,
+        "longFramePercent": 97.61904761904762,
+        "frames": 42
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 587.3000000000466,
+            "total": 587.4000000000233
+          },
+          {
+            "js": 512.2999999999302,
+            "total": 512.5
+          },
+          {
+            "js": 460.9000000000233,
+            "total": 460.9000000000233
+          }
+        ],
+        "selection": [
+          {
+            "sync": 558,
+            "paint": 844.9000000000233
+          },
+          {
+            "sync": 548.2000000000698,
+            "paint": 711.4000000000233
+          },
+          {
+            "sync": 604,
+            "paint": 784.6999999999534
+          },
+          {
+            "sync": 527.6000000000931,
+            "paint": 666.7000000000698
+          },
+          {
+            "sync": 357.5999999999767,
+            "paint": 483.9000000000233
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "count": 5000,
+      "hierarchyNodes": 65007,
+      "documentNodes": 68550,
+      "mountedRows": 5000,
+      "domNodesIncludingDetached": 89182,
+      "jsHeapMiB": 27.16,
+      "constructionJsMs": 1822.1,
+      "constructionWithLayoutMs": 1822.3,
+      "selectionSyncMs": 1966.6,
+      "selectionToPaintMs": 2989.5,
+      "scroll": {
+        "fps": 2.9753049687592945,
+        "p95FrameMs": 533.3000000000029,
+        "longFramePercent": 100,
+        "frames": 6
+      },
+      "play": {
+        "fps": 3.360053760860181,
+        "p95FrameMs": 450.09999999999854,
+        "longFramePercent": 100,
+        "frames": 7
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 2361.1999999999534,
+            "total": 2361.4000000000233
+          },
+          {
+            "js": 1718.9000000000233,
+            "total": 1718.9000000000233
+          },
+          {
+            "js": 1822.0999999999767,
+            "total": 1822.2999999999302
+          }
+        ],
+        "selection": [
+          {
+            "sync": 1966.5999999999767,
+            "paint": 3017.0999999999767
+          },
+          {
+            "sync": 2204.9000000000233,
+            "paint": 3115.5
+          },
+          {
+            "sync": 1975.5,
+            "paint": 2989.5
+          },
+          {
+            "sync": 1737.5999999999767,
+            "paint": 2537.3000000000466
+          },
+          {
+            "sync": 1958.5999999999767,
+            "paint": 2778.9000000000233
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "count": 10000,
+      "hierarchyNodes": 130007,
+      "documentNodes": 133550,
+      "mountedRows": 10000,
+      "domNodesIncludingDetached": 169175,
+      "jsHeapMiB": 34.09,
+      "constructionJsMs": 3390.2,
+      "constructionWithLayoutMs": 3390.3,
+      "selectionSyncMs": 3376.4,
+      "selectionToPaintMs": 5614.4,
+      "scroll": {
+        "fps": 1.1321181931393631,
+        "p95FrameMs": 900,
+        "longFramePercent": 100,
+        "frames": 3
+      },
+      "play": {
+        "fps": 0.9917683229197702,
+        "p95FrameMs": 1116.5999999999913,
+        "longFramePercent": 100,
+        "frames": 2
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 4459.699999999953,
+            "total": 4459.79999999993
+          },
+          {
+            "js": 3390.20000000007,
+            "total": 3390.3000000000466
+          },
+          {
+            "js": 2830.0999999999767,
+            "total": 2830.0999999999767
+          }
+        ],
+        "selection": [
+          {
+            "sync": 4407.199999999953,
+            "paint": 6957.5
+          },
+          {
+            "sync": 5126.600000000093,
+            "paint": 7290.800000000047
+          },
+          {
+            "sync": 3244.70000000007,
+            "paint": 5270.800000000047
+          },
+          {
+            "sync": 3357.4000000000233,
+            "paint": 5491.800000000047
+          },
+          {
+            "sync": 3376.4000000000233,
+            "paint": 5614.400000000023
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "count": 100,
+      "hierarchyNodes": 1307,
+      "documentNodes": 4850,
+      "mountedRows": 100,
+      "domNodesIncludingDetached": 10779,
+      "jsHeapMiB": 20.31,
+      "constructionJsMs": 52.1,
+      "constructionWithLayoutMs": 52.1,
+      "selectionSyncMs": 59.9,
+      "selectionToPaintMs": 100.7,
+      "scroll": {
+        "fps": 33.28177002765668,
+        "p95FrameMs": 33.400000000000546,
+        "longFramePercent": 11.267605633802816,
+        "frames": 71
+      },
+      "play": {
+        "fps": 49.58841614598831,
+        "p95FrameMs": 16.799999999999272,
+        "longFramePercent": 3,
+        "frames": 100
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 39.5,
+            "total": 39.5
+          },
+          {
+            "js": 52.09999999997672,
+            "total": 52.09999999997672
+          },
+          {
+            "js": 52.40000000002328,
+            "total": 52.40000000002328
+          }
+        ],
+        "selection": [
+          {
+            "sync": 89.79999999993015,
+            "paint": 297.5
+          },
+          {
+            "sync": 59.40000000002328,
+            "paint": 104.29999999993015
+          },
+          {
+            "sync": 61.199999999953434,
+            "paint": 100.69999999995343
+          },
+          {
+            "sync": 50.40000000002328,
+            "paint": 93.5
+          },
+          {
+            "sync": 59.90000000002328,
+            "paint": 98
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "count": 500,
+      "hierarchyNodes": 502,
+      "documentNodes": 4045,
+      "mountedRows": 38,
+      "domNodesIncludingDetached": 9788,
+      "jsHeapMiB": 20.96,
+      "constructionJsMs": 11.8,
+      "constructionWithLayoutMs": 27.2,
+      "selectionSyncMs": 18.7,
+      "selectionToPaintMs": 102.7,
+      "scroll": {
+        "fps": 34.355946966031155,
+        "p95FrameMs": 66.69999999999982,
+        "longFramePercent": 23.943661971830984,
+        "frames": 71
+      },
+      "play": {
+        "fps": 21.323018942774972,
+        "p95FrameMs": 83.39999999999964,
+        "longFramePercent": 76.74418604651163,
+        "frames": 43
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 11.79999999993015,
+            "total": 31
+          },
+          {
+            "js": 13.399999999906868,
+            "total": 27.199999999953434
+          },
+          {
+            "js": 7.900000000023283,
+            "total": 20.900000000023283
+          }
+        ],
+        "selection": [
+          {
+            "sync": 31,
+            "paint": 215.59999999997672
+          },
+          {
+            "sync": 21.099999999976717,
+            "paint": 111.40000000002328
+          },
+          {
+            "sync": 17,
+            "paint": 93.79999999993015
+          },
+          {
+            "sync": 18.70000000006985,
+            "paint": 102.70000000006985
+          },
+          {
+            "sync": 16.5,
+            "paint": 81.19999999995343
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "count": 1000,
+      "hierarchyNodes": 502,
+      "documentNodes": 4045,
+      "mountedRows": 38,
+      "domNodesIncludingDetached": 9788,
+      "jsHeapMiB": 21.04,
+      "constructionJsMs": 9.2,
+      "constructionWithLayoutMs": 25,
+      "selectionSyncMs": 15.4,
+      "selectionToPaintMs": 155.6,
+      "scroll": {
+        "fps": 35.207775463651686,
+        "p95FrameMs": 66.59999999999945,
+        "longFramePercent": 43.66197183098591,
+        "frames": 71
+      },
+      "play": {
+        "fps": 15.121951219512201,
+        "p95FrameMs": 116.60000000000036,
+        "longFramePercent": 100,
+        "frames": 31
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 9.29999999993015,
+            "total": 20.29999999993015
+          },
+          {
+            "js": 7.599999999976717,
+            "total": 25
+          },
+          {
+            "js": 9.20000000006985,
+            "total": 43.59999999997672
+          }
+        ],
+        "selection": [
+          {
+            "sync": 62.90000000002328,
+            "paint": 246.09999999997672
+          },
+          {
+            "sync": 18.599999999976717,
+            "paint": 159
+          },
+          {
+            "sync": 15.400000000023283,
+            "paint": 155.60000000009313
+          },
+          {
+            "sync": 14.199999999953434,
+            "paint": 102.29999999993015
+          },
+          {
+            "sync": 12.899999999906868,
+            "paint": 111.09999999997672
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "count": 5000,
+      "hierarchyNodes": 502,
+      "documentNodes": 4045,
+      "mountedRows": 38,
+      "domNodesIncludingDetached": 9791,
+      "jsHeapMiB": 24.65,
+      "constructionJsMs": 14.4,
+      "constructionWithLayoutMs": 31.4,
+      "selectionSyncMs": 17.5,
+      "selectionToPaintMs": 486.1,
+      "scroll": {
+        "fps": 4.800307219662058,
+        "p95FrameMs": 250,
+        "longFramePercent": 100,
+        "frames": 10
+      },
+      "play": {
+        "fps": 3.47118913021918,
+        "p95FrameMs": 433.2999999999993,
+        "longFramePercent": 100,
+        "frames": 7
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 22.5,
+            "total": 41
+          },
+          {
+            "js": 13,
+            "total": 30.900000000023283
+          },
+          {
+            "js": 14.400000000023283,
+            "total": 31.400000000023283
+          }
+        ],
+        "selection": [
+          {
+            "sync": 37,
+            "paint": 486.0999999999767
+          },
+          {
+            "sync": 17.5,
+            "paint": 448.80000000004657
+          },
+          {
+            "sync": 12.79999999993015,
+            "paint": 392.29999999993015
+          },
+          {
+            "sync": 12.599999999976717,
+            "paint": 495.0999999999767
+          },
+          {
+            "sync": 31.699999999953434,
+            "paint": 500.9000000000233
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "count": 10000,
+      "hierarchyNodes": 502,
+      "documentNodes": 4045,
+      "mountedRows": 38,
+      "domNodesIncludingDetached": 9791,
+      "jsHeapMiB": 28.46,
+      "constructionJsMs": 20.5,
+      "constructionWithLayoutMs": 32,
+      "selectionSyncMs": 24.5,
+      "selectionToPaintMs": 1344.2,
+      "scroll": {
+        "fps": 1.5095478904068236,
+        "p95FrameMs": 833.2000000000007,
+        "longFramePercent": 100,
+        "frames": 4
+      },
+      "play": {
+        "fps": 0.9677731539727095,
+        "p95FrameMs": 1050,
+        "longFramePercent": 100,
+        "frames": 2
+      },
+      "raw": {
+        "construction": [
+          {
+            "js": 20.5,
+            "total": 33.0999999998603
+          },
+          {
+            "js": 14.200000000186265,
+            "total": 27.600000000093132
+          },
+          {
+            "js": 20.899999999906868,
+            "total": 32
+          }
+        ],
+        "selection": [
+          {
+            "sync": 67.4000000001397,
+            "paint": 1355.7000000001863
+          },
+          {
+            "sync": 24.300000000046566,
+            "paint": 1344.1999999999534
+          },
+          {
+            "sync": 24.5,
+            "paint": 1293
+          },
+          {
+            "sync": 17.9000000001397,
+            "paint": 1242.6999999999534
+          },
+          {
+            "sync": 27,
+            "paint": 1587
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    "before 100: actual Play active",
+    "before 500: actual Play active",
+    "before 1000: actual Play active",
+    "before 5000: actual Play active",
+    "before 10000: actual Play active",
+    "after 100: actual Play active",
+    "after 500: actual Play active",
+    "after 1000: actual Play active",
+    "after 5000: actual Play active",
+    "after 10000: actual Play active",
+    "2d: fewer than 100 mounted rows for 1000 objects",
+    "2d: simple and Ctrl selection",
+    "2d: Shift selects 900 logical objects across unmounted rows",
+    "2d: End reveals and focuses the last object",
+    "2d: Home reveals and focuses the first object",
+    "2d: keyboard crosses rows",
+    "2d: search reaches an unmounted object",
+    "2d: drag reparents a real entity",
+    "2d: fold hides descendants",
+    "2d: expand restores descendants",
+    "2d: create, duplicate, delete, Undo/Redo",
+    "2d: save succeeded",
+    "2d: reload and reopen preserve all authored entity fields",
+    "2d: Game preview, Play clones, view switching and Stop isolation",
+    "3d: fewer than 100 mounted rows for 1000 objects",
+    "3d: simple and Ctrl selection",
+    "3d: Shift selects 900 logical objects across unmounted rows",
+    "3d: End reveals and focuses the last object",
+    "3d: Home reveals and focuses the first object",
+    "3d: keyboard crosses rows",
+    "3d: search reaches an unmounted object",
+    "3d: drag reparents a real entity",
+    "3d: fold hides descendants",
+    "3d: expand restores descendants",
+    "3d: create, duplicate, delete, Undo/Redo",
+    "3d: save succeeded",
+    "3d: reload and reopen preserve all authored entity fields",
+    "3d: Game preview, Play clones, view switching and Stop isolation",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "status": "PASS"
+}

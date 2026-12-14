@@ -192,3 +192,19 @@ export function searchScripts(docs,query,{caseSensitive=false,limit=500}={}){
  return {results,files:files.size,truncated};
 }
 
+
+/**
+ * Scripts matching what is typed in « open by name »: name starting with it, then name containing it, then path
+ * containing it, then letters in order (« plc » finds PlayerController). Case is ignored; an empty query lists everything.
+ * @param {{id:string,name:string,folder?:string}[]} docs @param {string} query @returns {{id:string,name:string,folder:string}[]}
+ */
+export function quickOpenMatches(docs,query,limit=50){
+ const q=String(query||'').trim().toLowerCase(),ranked=[];
+ for(const d of docs){
+  const name=String(d.name).toLowerCase(),full=((d.folder?d.folder+'/':'')+d.name).toLowerCase();let rank=-1;
+  if(!q)rank=0;else if(name.startsWith(q))rank=0;else if(name.includes(q))rank=1;else if(full.includes(q))rank=2;
+  else{let at=0;for(const ch of full)if(ch===q[at])at++;if(at===q.length)rank=3}
+  if(rank>=0)ranked.push({rank,full,item:{id:d.id,name:d.name,folder:d.folder||''}});
+ }
+ return ranked.sort((a,b)=>a.rank-b.rank||a.full.localeCompare(b.full)).slice(0,limit).map(r=>r.item);
+}

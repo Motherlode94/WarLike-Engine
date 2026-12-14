@@ -55,3 +55,25 @@ export function validateNarrativeGraph(graph){
  for(const nodeId of nodes.keys())if(!visited.has(nodeId))warnings.push({code:'unreachable-node',nodeId});
  return {valid:errors.length===0,errors,warnings};
 }
+
+// Isolated authoring session. Invalid intermediate graphs remain editable;
+// diagnostics are exposed separately and no runtime state is changed.
+export function createNarrativeGraphEditor(initial){
+ const clone=value=>JSON.parse(JSON.stringify(value));
+ if(!obj(initial)||initial.schema!=='warlike.narrative.graph.v1'||!Array.isArray(initial.nodes)||!Array.isArray(initial.connections))throw new Error('Unsupported narrative graph');
+ let graph=clone(initial);
+ const past=[],future=[];
+ const save=next=>{past.push(graph);if(past.length>100)past.shift();graph=next;future.length=0;};
+ const edit=fn=>{const next=clone(graph);if(fn(next)===false)return false;save(next);return true;};
+ return {
+  snapshot:()=>clone(graph),
+  diagnostics:()=>validateNarrativeGraph(graph),
+  addNode:node=>edit(g=>{if(!obj(node)||!id(node.id)||!types.has(node.type)||g.nodes.some(n=>n.id===node.id)||g.nodes.length>=10000)return false;g.nodes.push(clone(node));return true;}),
+  updateNode:(nodeId,patch)=>edit(g=>{const n=g.nodes.find(n=>n.id===nodeId);if(!n||!obj(patch)||Object.keys(patch).some(k=>!key(k)||k==='id'||k==='type'))return false;Object.assign(n,clone(patch));return true;}),
+  removeNode:nodeId=>edit(g=>{if(nodeId===g.entryId||!g.nodes.some(n=>n.id===nodeId))return false;g.nodes=g.nodes.filter(n=>n.id!==nodeId);g.connections=g.connections.filter(e=>e.from!==nodeId&&e.to!==nodeId);return true;}),
+  connect:(from,to,port=null)=>edit(g=>{const a=g.nodes.find(n=>n.id===from),b=g.nodes.find(n=>n.id===to);if(!a||!b||a.type==='end'||b.type==='start'||(port!==null&&!id(port))||g.connections.length>=50000||g.connections.some(e=>e.from===from&&(e.port??null)===port))return false;g.connections.push({from,to,port});return true;}),
+  disconnect:(from,port=null)=>edit(g=>{const count=g.connections.length;g.connections=g.connections.filter(e=>!(e.from===from&&(e.port??null)===port));return count!==g.connections.length;}),
+  undo:()=>{if(!past.length)return false;future.push(graph);graph=past.pop();return true;},
+  redo:()=>{if(!future.length)return false;past.push(graph);graph=future.pop();return true;}
+ };
+}

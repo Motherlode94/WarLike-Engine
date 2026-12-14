@@ -34,3 +34,23 @@ Iron Defiance scripts own all game rules: rescue and medical animations, morale,
 
 ## Sequencing
 Stability and open PRs first; certify EXC.02–03, then EXC.04 and audit NAV.3D / LOC / VEH.PHYS. Before coding each lot, inspect existing implementation and Godot bridge ownership; extend rather than duplicate. No performance superiority claims without matched benchmark. Browser/export certification pending. Five PR maximum; explicit publication authorization required.
+
+## Environmental detail and compact HUD — reference screenshot review
+
+Visual targets inferred from the supplied Defilade screenshot, not a verified list of its internal implementation. Extend existing systems after audit; do not introduce a second renderer or duplicate UI state.
+
+| Lot | Priority | Scope | Acceptance |
+|---|---|---|---|
+| DECAL.01 | P0 | Generic surface-projected marks, layer masks, lifespan and bounded batches | Correct projection on uneven terrain, no z-fighting, save/export policy explicit |
+| TRACK.01 | P0 | Generic motion-driven surface marks and optional footprints | Continuous traces through turns, bounded memory, reset on Stop, independent of movement authority |
+| GAIA.FIELD.01 | P1 | Authored agricultural surface patterns, furrows and material variation | Repeatable seed, terrain alignment, no collision changes by default |
+| GAIA.SNOW.01 | P1 | Surface coverage, snow material parameters and optional accumulation | Terrain and vegetation visual consistency, reversible settings, no implicit physics mutation |
+| VEG.01 | P1 | Generic vegetation instances and script-driven state replacement | LOD, collision state consistency, persistence and no duplicate instances |
+| VFX.SMOKE.01 | P0 | Audit existing particle-system.js; improve smoke rendering and budget | Measured performance, depth sorting, browser fallback; volumetric rendering only when supported |
+| SHADOW.01 | P0 | Audit shadow-map-3d.js; improve stable shadow quality | Camera motion stability, quality tiers and measured cost |
+| UI.WORLD.01 | P0 | Generic world-space UI anchors projected to viewport | Occlusion option, clipping, resolution scaling, independent of HUD layout |
+| MAP.01 | P0 | Scene-derived minimap, terrain snapshot, live entity markers and camera footprint | World/minimap round-trip, terrain revision refresh, resize and export parity |
+| UI.TABS.01 | P1 | Generic compact/retractable panels and tab state | Existing HUD commands preserved, no input leakage, keyboard access |
+
+### Implementation order
+Resolve EXC.02–03 integration and overlapping PRs first. Audit MAP.01 / UI.WORLD.01 and DECAL.01 for reusable foundations. TRACK.01 consumes DECAL.01 only after its contract is established. Weather and vegetation use the same scene document and backend ownership. Iron Defiance owns marker semantics and HUD arrangement; Engine exposes generic tools. No real-time functionality is claimed by this documentation change.

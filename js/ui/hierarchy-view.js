@@ -9,6 +9,8 @@ import {getAsset} from '../assets/catalog.js';
 import {record} from '../core/history.js';
 import {installAnimatorControllerDrop,installNativeClipDrop} from './project-animator-assets.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
+import {createSearchMatcher} from '../core/component-search.js';
+import {componentChoices} from '../core/component-definitions.js';
 const key='warlike.hierarchy.folds.v1';let folds={};try{folds=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
 const el=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
 // Object ids of the rows shown, top to bottom (folded children and filtered rows are not in the range).
@@ -68,12 +70,12 @@ export function renderSceneHierarchy(){
    children.get(object.parentId).push(object);
   }else top.push(object);
  }
- const matching=new Set();
+ const matching=new Set(),matcher=createSearchMatcher(query,componentChoices(workspace.mode));
  function mark(object,seen=new Set()){
   if(seen.has(object.id))return false;
   seen.add(object.id);
   // The filter also matches tags, so typing a group name lists its members.
-  let ok=!query||(object.name+' '+(object.hierarchyGroup||'')+' '+(Array.isArray(object.tags)?object.tags.join(' '):'')).toLocaleLowerCase('fr').includes(query);
+  let ok=!query||matcher(object);
   for(const child of children.get(object.id)||[])ok=mark(child,new Set(seen))||ok;
   if(ok)matching.add(object.id);
   return ok;

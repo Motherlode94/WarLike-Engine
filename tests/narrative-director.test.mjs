@@ -43,3 +43,33 @@ test('unsafe keys and invalid relation deltas cannot alter narrative records',()
  applyNarrativeBeat(s,{id:'increase',relationships:{friend:100}});
  assert.equal(s.relationships.friend,100);
 });
+
+test('once-only beats remain ineligible after rolling history eviction and JSON roundtrip',()=>{
+ const state=createNarrativeState(),once={id:'unique',once:true};
+ applyNarrativeBeat(state,once);
+ for(let i=0;i<257;i++)applyNarrativeBeat(state,{id:'repeat-'+i});
+ assert.equal(state.history.length,256);
+ assert.equal(state.history.some(event=>event.id==='unique'),false);
+ assert.equal(chooseNarrativeBeat(JSON.parse(JSON.stringify(state)),[once]),null);
+});
+test('legacy history remains readable without completedOnce field',()=>{
+ const state=createNarrativeState();
+ delete state.completedOnce;
+ state.history.push({id:'legacy',episode:1,beatIndex:1});
+ assert.equal(chooseNarrativeBeat(state,[{id:'legacy',once:true}]),null);
+ applyNarrativeBeat(state,{id:'new',once:true});
+ assert.deepEqual(state.completedOnce,['new']);
+});
+test('missing condition values do not match absent flags or context',()=>{
+ const state=createNarrativeState();
+ for(const type of ['flag','context']){
+  assert.equal(chooseNarrativeBeat(state,[{id:'invalid',conditions:[{type,key:'missing'}]}]),null);
+ }
+});
+test('malformed scalar numeric inputs fall back instead of throwing',()=>{
+ const state=createNarrativeState({episode:{valueOf:null,toString:null}});
+ assert.equal(state.episode,1);
+ applyNarrativeBeat(state,{id:'safe',tensionDelta:{valueOf:null,toString:null},cooldown:null});
+ assert.equal(state.tension,0);
+ assert.equal(state.cooldown,0);
+});

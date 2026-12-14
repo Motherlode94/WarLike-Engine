@@ -22,3 +22,24 @@ test('unknown conditions fail closed; priority ties are stable',()=>{
  assert.equal(chooseNarrativeBeat(s,[{id:'unsafe',conditions:[{type:'js',code:'true'}]}]),null);
  assert.equal(chooseNarrativeBeat(s,[{id:'b'},{id:'a'}]).id,'a');
 });
+
+test('malformed narrative conditions and genre filters fail closed',()=>{
+ const s=createNarrativeState();
+ for(const beat of [{id:'bad',conditions:{}},{id:'bad',genres:'adventure'},{id:'bad',conditions:[{type:'relationship',key:'friend',value:'invalid'}]},{id:'bad',conditions:[{type:'flag',key:'constructor',value:undefined}]}]){
+  assert.equal(chooseNarrativeBeat(s,[beat]),null);
+ }
+ assert.equal(chooseNarrativeBeat(s,{}),null);
+});
+test('unsafe keys and invalid relation deltas cannot alter narrative records',()=>{
+ const s=createNarrativeState();
+ applyNarrativeBeat(s,JSON.parse('{"id":"test","flags":{"__proto__":true,"constructor":true,"known":true},"relationships":{"__proto__":99,"prototype":99,"friend":20,"invalid":"20"}}'));
+ assert.equal(s.flags.known,true);
+ assert.equal(s.relationships.friend,20);
+ assert.equal(Object.hasOwn(s.flags,'constructor'),false);
+ assert.equal(Object.hasOwn(s.relationships,'__proto__'),false);
+ assert.equal(Object.hasOwn(s.relationships,'prototype'),false);
+ assert.equal(Object.hasOwn(s.relationships,'invalid'),false);
+ assert.equal(Object.getPrototypeOf(s.flags),Object.prototype);
+ applyNarrativeBeat(s,{id:'increase',relationships:{friend:100}});
+ assert.equal(s.relationships.friend,100);
+});

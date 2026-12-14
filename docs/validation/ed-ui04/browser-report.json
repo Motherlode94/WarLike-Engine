@@ -1,0 +1,388 @@
+{
+  "status": "PASS",
+  "checks": [
+    "2d 100: component result count and bounded mounted rows",
+    "2d 100: searching never changes the authored objects",
+    "2d 500: component result count and bounded mounted rows",
+    "2d 500: searching never changes the authored objects",
+    "2d 1000: component result count and bounded mounted rows",
+    "2d 1000: searching never changes the authored objects",
+    "2d 5000: component result count and bounded mounted rows",
+    "2d 5000: searching never changes the authored objects",
+    "2d 10000: component result count and bounded mounted rows",
+    "2d 10000: searching never changes the authored objects",
+    "2d: matching child and context parent are visible",
+    "2d: filtering does not change saved folds",
+    "2d: parents stay unfolded during filtering without rewriting preferences",
+    "2d: Enter selects the actual component result",
+    "2d: keyboard skips filtered-out siblings",
+    "2d: Escape clears the filter and retains the old folds",
+    "2d: Shift range spans virtualized filtered rows",
+    "2d: component, tag, layer, property and name combine",
+    "2d: no results provides a working clear action",
+    "2d: clear restores the scene tree",
+    "2d: adding a component invalidates unchanged query results",
+    "2d: Undo removes the new match",
+    "2d: Redo restores the new match",
+    "2d: changing only a property value removes a stale result",
+    "2d: restoring a property value restores the result",
+    "2d: component removal invalidates the search cache",
+    "2d: flat light component data can be located",
+    "2d: disabled script is found by project filename and stored field",
+    "2d: project script rename invalidates matching names",
+    "2d: the new script filename is searchable",
+    "2d: registering an extension refreshes its display-name matches",
+    "2d: unregistering a schema refreshes results without deleting its data",
+    "2d: missing plugin data remains searchable by its declared ID",
+    "2d: the same search works on Play clones",
+    "2d: Stop restores the exact authored document",
+    "2d: save succeeded",
+    "2d: reopening preserves every authored field",
+    "2d: saved components remain searchable after reopening",
+    "2d: switching project clears the transient query",
+    "2d: returning to the project preserves its scene",
+    "3d 100: component result count and bounded mounted rows",
+    "3d 100: searching never changes the authored objects",
+    "3d 500: component result count and bounded mounted rows",
+    "3d 500: searching never changes the authored objects",
+    "3d 1000: component result count and bounded mounted rows",
+    "3d 1000: searching never changes the authored objects",
+    "3d 5000: component result count and bounded mounted rows",
+    "3d 5000: searching never changes the authored objects",
+    "3d 10000: component result count and bounded mounted rows",
+    "3d 10000: searching never changes the authored objects",
+    "3d: matching child and context parent are visible",
+    "3d: filtering does not change saved folds",
+    "3d: parents stay unfolded during filtering without rewriting preferences",
+    "3d: Enter selects the actual component result",
+    "3d: keyboard skips filtered-out siblings",
+    "3d: Escape clears the filter and retains the old folds",
+    "3d: Shift range spans virtualized filtered rows",
+    "3d: component, tag, layer, property and name combine",
+    "3d: no results provides a working clear action",
+    "3d: clear restores the scene tree",
+    "3d: adding a component invalidates unchanged query results",
+    "3d: Undo removes the new match",
+    "3d: Redo restores the new match",
+    "3d: changing only a property value removes a stale result",
+    "3d: restoring a property value restores the result",
+    "3d: component removal invalidates the search cache",
+    "3d: flat light component data can be located",
+    "3d: disabled script is found by project filename and stored field",
+    "3d: project script rename invalidates matching names",
+    "3d: the new script filename is searchable",
+    "3d: registering an extension refreshes its display-name matches",
+    "3d: unregistering a schema refreshes results without deleting its data",
+    "3d: missing plugin data remains searchable by its declared ID",
+    "3d: the same search works on Play clones",
+    "3d: Stop restores the exact authored document",
+    "3d: save succeeded",
+    "3d: reopening preserves every authored field",
+    "3d: saved components remain searchable after reopening",
+    "3d: switching project clears the transient query",
+    "3d: returning to the project preserves its scene",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "mode": "2d",
+      "count": 100,
+      "synchronousMs": 13.400000000372529,
+      "totalMs": 27.5,
+      "samples": [
+        {
+          "synchronousMs": 13.299999999813735,
+          "totalMs": 27.5,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        },
+        {
+          "synchronousMs": 16.600000000558794,
+          "totalMs": 35.200000000186265,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        },
+        {
+          "synchronousMs": 13.400000000372529,
+          "totalMs": 26,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "2d",
+      "count": 500,
+      "synchronousMs": 9.600000000558794,
+      "totalMs": 38.60000000055879,
+      "samples": [
+        {
+          "synchronousMs": 9.600000000558794,
+          "totalMs": 38.60000000055879,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        },
+        {
+          "synchronousMs": 9,
+          "totalMs": 37,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        },
+        {
+          "synchronousMs": 11.600000000558794,
+          "totalMs": 39.200000000186265,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "2d",
+      "count": 1000,
+      "synchronousMs": 7.7000000001862645,
+      "totalMs": 34,
+      "samples": [
+        {
+          "synchronousMs": 7.3999999994412065,
+          "totalMs": 36.5,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        },
+        {
+          "synchronousMs": 7.7000000001862645,
+          "totalMs": 33.90000000037253,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        },
+        {
+          "synchronousMs": 8.5,
+          "totalMs": 34,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "2d",
+      "count": 5000,
+      "synchronousMs": 17.299999999813735,
+      "totalMs": 51.59999999962747,
+      "samples": [
+        {
+          "synchronousMs": 17.299999999813735,
+          "totalMs": 51.59999999962747,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        },
+        {
+          "synchronousMs": 14.700000000186265,
+          "totalMs": 48.299999999813735,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        },
+        {
+          "synchronousMs": 26.59999999962747,
+          "totalMs": 80.59999999962747,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "2d",
+      "count": 10000,
+      "synchronousMs": 50.700000000186265,
+      "totalMs": 124.90000000037253,
+      "samples": [
+        {
+          "synchronousMs": 37.200000000186265,
+          "totalMs": 114.70000000018626,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        },
+        {
+          "synchronousMs": 50.700000000186265,
+          "totalMs": 124.90000000037253,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        },
+        {
+          "synchronousMs": 65.90000000037253,
+          "totalMs": 172.1000000005588,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "3d",
+      "count": 100,
+      "synchronousMs": 21.700000000186265,
+      "totalMs": 175.5,
+      "samples": [
+        {
+          "synchronousMs": 21.700000000186265,
+          "totalMs": 51.700000000186265,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        },
+        {
+          "synchronousMs": 31.59999999962747,
+          "totalMs": 217.5,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        },
+        {
+          "synchronousMs": 17.399999999441206,
+          "totalMs": 175.5,
+          "dom": 281,
+          "rows": 21,
+          "summary": "100 objets · 20 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "3d",
+      "count": 500,
+      "synchronousMs": 10.800000000745058,
+      "totalMs": 103.90000000037253,
+      "samples": [
+        {
+          "synchronousMs": 10.700000000186265,
+          "totalMs": 122.29999999981374,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        },
+        {
+          "synchronousMs": 10.800000000745058,
+          "totalMs": 103.90000000037253,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        },
+        {
+          "synchronousMs": 23.299999999813735,
+          "totalMs": 84.70000000018626,
+          "dom": 503,
+          "rows": 38,
+          "summary": "500 objets · 100 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "3d",
+      "count": 1000,
+      "synchronousMs": 16,
+      "totalMs": 94.40000000037253,
+      "samples": [
+        {
+          "synchronousMs": 16,
+          "totalMs": 112.09999999962747,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        },
+        {
+          "synchronousMs": 10.899999999441206,
+          "totalMs": 87.09999999962747,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        },
+        {
+          "synchronousMs": 17.5,
+          "totalMs": 94.40000000037253,
+          "dom": 503,
+          "rows": 38,
+          "summary": "1000 objets · 200 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "3d",
+      "count": 5000,
+      "synchronousMs": 39.09999999962747,
+      "totalMs": 115.8999999994412,
+      "samples": [
+        {
+          "synchronousMs": 34.09999999962747,
+          "totalMs": 115.8999999994412,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        },
+        {
+          "synchronousMs": 41.700000000186265,
+          "totalMs": 137.59999999962747,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        },
+        {
+          "synchronousMs": 39.09999999962747,
+          "totalMs": 114.3999999994412,
+          "dom": 503,
+          "rows": 38,
+          "summary": "5000 objets · 1000 résultats"
+        }
+      ]
+    },
+    {
+      "mode": "3d",
+      "count": 10000,
+      "synchronousMs": 33.60000000055879,
+      "totalMs": 133.6000000005588,
+      "samples": [
+        {
+          "synchronousMs": 33.60000000055879,
+          "totalMs": 133.6000000005588,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        },
+        {
+          "synchronousMs": 32.700000000186265,
+          "totalMs": 106.20000000018626,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        },
+        {
+          "synchronousMs": 42.39999999944121,
+          "totalMs": 136,
+          "dom": 503,
+          "rows": 38,
+          "summary": "10000 objets · 2000 résultats"
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "browser": "158.0.8127.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "headless Linux, SwiftShader, no CPU throttling",
+    "workload": "hidden neutral objects, 20% disabled rigidbodies; one parent/child branch; 3 query samples per size/mode"
+  }
+}

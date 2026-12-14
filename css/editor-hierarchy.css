@@ -122,3 +122,4 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row:not(.selected)
  display:flex;align-items:center;gap:5px;padding:0 6px;overflow:hidden;white-space:nowrap;
 }
 #hierarchyPanel #objects .hierarchy-virtual-list>.unity-hierarchy-group-title small{padding:0;margin-left:auto}
+#objects .unity-hierarchy-row[data-search-match="true"] .hierarchy-object-name{font-weight:600}

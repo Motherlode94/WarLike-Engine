@@ -1,0 +1,83 @@
+OPEN 2d
+PASS 2d 100: component result count and bounded mounted rows
+PASS 2d 100: searching never changes the authored objects
+PASS 2d 500: component result count and bounded mounted rows
+PASS 2d 500: searching never changes the authored objects
+PASS 2d 1000: component result count and bounded mounted rows
+PASS 2d 1000: searching never changes the authored objects
+PASS 2d 5000: component result count and bounded mounted rows
+PASS 2d 5000: searching never changes the authored objects
+PASS 2d 10000: component result count and bounded mounted rows
+PASS 2d 10000: searching never changes the authored objects
+PASS 2d: matching child and context parent are visible
+PASS 2d: filtering does not change saved folds
+PASS 2d: parents stay unfolded during filtering without rewriting preferences
+PASS 2d: Enter selects the actual component result
+PASS 2d: keyboard skips filtered-out siblings
+PASS 2d: Escape clears the filter and retains the old folds
+PASS 2d: Shift range spans virtualized filtered rows
+PASS 2d: component, tag, layer, property and name combine
+PASS 2d: no results provides a working clear action
+PASS 2d: clear restores the scene tree
+PASS 2d: adding a component invalidates unchanged query results
+PASS 2d: Undo removes the new match
+PASS 2d: Redo restores the new match
+PASS 2d: changing only a property value removes a stale result
+PASS 2d: restoring a property value restores the result
+PASS 2d: component removal invalidates the search cache
+PASS 2d: flat light component data can be located
+PASS 2d: disabled script is found by project filename and stored field
+PASS 2d: project script rename invalidates matching names
+PASS 2d: the new script filename is searchable
+PASS 2d: registering an extension refreshes its display-name matches
+PASS 2d: unregistering a schema refreshes results without deleting its data
+PASS 2d: missing plugin data remains searchable by its declared ID
+PASS 2d: the same search works on Play clones
+PASS 2d: Stop restores the exact authored document
+PASS 2d: save succeeded
+PASS 2d: reopening preserves every authored field
+PASS 2d: saved components remain searchable after reopening
+PASS 2d: switching project clears the transient query
+PASS 2d: returning to the project preserves its scene
+OPEN 3d
+PASS 3d 100: component result count and bounded mounted rows
+PASS 3d 100: searching never changes the authored objects
+PASS 3d 500: component result count and bounded mounted rows
+PASS 3d 500: searching never changes the authored objects
+PASS 3d 1000: component result count and bounded mounted rows
+PASS 3d 1000: searching never changes the authored objects
+PASS 3d 5000: component result count and bounded mounted rows
+PASS 3d 5000: searching never changes the authored objects
+PASS 3d 10000: component result count and bounded mounted rows
+PASS 3d 10000: searching never changes the authored objects
+PASS 3d: matching child and context parent are visible
+PASS 3d: filtering does not change saved folds
+PASS 3d: parents stay unfolded during filtering without rewriting preferences
+PASS 3d: Enter selects the actual component result
+PASS 3d: keyboard skips filtered-out siblings
+PASS 3d: Escape clears the filter and retains the old folds
+PASS 3d: Shift range spans virtualized filtered rows
+PASS 3d: component, tag, layer, property and name combine
+PASS 3d: no results provides a working clear action
+PASS 3d: clear restores the scene tree
+PASS 3d: adding a component invalidates unchanged query results
+PASS 3d: Undo removes the new match
+PASS 3d: Redo restores the new match
+PASS 3d: changing only a property value removes a stale result
+PASS 3d: restoring a property value restores the result
+PASS 3d: component removal invalidates the search cache
+PASS 3d: flat light component data can be located
+PASS 3d: disabled script is found by project filename and stored field
+PASS 3d: project script rename invalidates matching names
+PASS 3d: the new script filename is searchable
+PASS 3d: registering an extension refreshes its display-name matches
+PASS 3d: unregistering a schema refreshes results without deleting its data
+PASS 3d: missing plugin data remains searchable by its declared ID
+PASS 3d: the same search works on Play clones
+PASS 3d: Stop restores the exact authored document
+PASS 3d: save succeeded
+PASS 3d: reopening preserves every authored field
+PASS 3d: saved components remain searchable after reopening
+PASS 3d: switching project clears the transient query
+PASS 3d: returning to the project preserves its scene
+PASS no uncaught browser errors

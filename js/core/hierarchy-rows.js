@@ -8,7 +8,7 @@ export function parseHierarchyFolds(raw){
  for(const [key,expanded] of Object.entries(value))if(typeof expanded==='boolean')folds[key]=expanded;
  return folds;
 }
-export function hierarchyRows(entities,{folds={},query=''}={}){
+export function hierarchyRows(entities,{folds={},query='',matches=null}={}){
  const byId=new Map(entities.map(object=>[object.id,object])),rawChildren=new Map(),roots=[];
  for(const object of entities){
   if(object.parentId!=null&&object.parentId!==object.id&&byId.has(object.parentId)){
@@ -32,10 +32,11 @@ export function hierarchyRows(entities,{folds={},query=''}={}){
  };
  roots.forEach(visit);for(const object of entities)if(!visited.has(object.id))visit(object);
  query=String(query).trim().toLocaleLowerCase('fr');
- const matching=new Set();
+ const matching=new Set(),directMatches=new Set();
  for(let i=order.length-1;i>=0;i--){
   const object=order[i],text=object.name+' '+(object.hierarchyGroup||'')+' '+(Array.isArray(object.tags)?object.tags.join(' '):'');
-  if(!query||matching.has(object.id)||text.toLocaleLowerCase('fr').includes(query)){
+  const direct=!query||(matches?matches(object):text.toLocaleLowerCase('fr').includes(query));if(direct)directMatches.add(object.id);
+  if(direct||matching.has(object.id)){
    matching.add(object.id);if(parent.get(object.id)!=null)matching.add(parent.get(object.id));
   }
  }
@@ -53,7 +54,7 @@ export function hierarchyRows(entities,{folds={},query=''}={}){
    for(let i=kids.length-1;i>=0;i--)pending.push({object:kids[i],depth:depth+1});
   }
  }
- return {byId,children,matching,groups,rows,ids};
+ return {byId,children,matching,directMatches,groups,rows,ids};
 }
 
 export function hierarchyWindow(count,scrollTop,height,rowHeight,overscan=8){

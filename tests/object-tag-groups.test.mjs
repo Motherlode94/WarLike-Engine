@@ -124,7 +124,8 @@ test('the editor exposes tags: Inspector list, Blueprint target, Hierarchy filte
  const controls=read('../js/ui/blueprint-controls.js');
  assert.match(controls,/value:'tag',label:'Tous les objets portant un tag'/);
  assert.match(controls,/data\.targetTag=v/);
- assert.match(read('../js/ui/hierarchy-view.js'),/object\.tags\.join\(' '\)/);
+ assert.match(read('../js/core/component-search.js'),/object\.tags\.join\(' '\)/);
+ assert.match(read('../js/ui/hierarchy-view.js'),/createHierarchySearch/);
  assert.match(read('../js/core/war-script-runtime.js'),/name\.startsWith\('Tags\.'\)\)return callTagsScript\(entity,ctx,name\.slice\(5\),args,\{setActive:setActiveSelf\}\)/);
  assert.ok(read('../js/core/player-modules.js').includes('js/core/object-tags.js'),'the module ships in the exported player');
  assert.doesNotMatch(read('../js/core/object-tags.js'),/from '\.\.\/ui\/|localStorage|document\./);

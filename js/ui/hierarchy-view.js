@@ -1,3 +1,4 @@
+import {createHierarchySearch} from './hierarchy-search.js';
 import {hierarchyClickSelection} from '../core/hierarchy-selection.js';
 import {inheritedInactiveIds} from '../core/active-hierarchy.js';
 import {state,notify,replaceEntities} from '../core/state.js';
@@ -48,11 +49,13 @@ export function renderSceneHierarchy(){
  // Only presentation properties invalidate rows. Transform/runtime changes do
  // not rebuild the tree, but replacement owners must rebind the row callbacks.
  const current=gameProject.scenes.find(scene=>scene.id===(state.playing?gameSession.currentSceneId:gameProject.activeSceneId));
- const query=(document.querySelector('#hierarchySearch')?.value||'').trim().toLocaleLowerCase('fr');
- const signature=JSON.stringify([workspace.mode,gameProject.id,gameProject.activeSceneId,gameSession.currentSceneId,current?.name,state.playing,state.selected,query,folds,
+ const context=JSON.stringify([gameProject.id,gameProject.activeSceneId,workspace.mode]),previous=presentations.get(root),search=document.querySelector('#hierarchySearch');
+ if(previous&&previous.context!==context&&search)search.value='';
+ const query=(search?.value||'').trim().toLocaleLowerCase('fr'),matcher=query?createHierarchySearch(query,workspace.mode,gameProject):null;
+ const direct=query?new Set(state.entities.filter(matcher).map(object=>object.id)):null;
+ const signature=JSON.stringify([workspace.mode,gameProject.id,gameProject.activeSceneId,gameSession.currentSceneId,current?.name,state.playing,state.selected,query,folds,direct?[...direct]:null,
   state.entities.map(object=>[object.id,object.parentId,object.name,object.hierarchyGroup,object.tags,object.layer,object.enabled,object.editorHidden,hierarchyRowMetadata(object),
    object.model3dId,object.assetId,!!object.sceneCamera3d,!!object.camera2d,object.lightType,!!object.light2d,!!object.audioEnabled,!!object.sequence,!!object.ai,!!object.controller3d,!!object.csharpScript])]);
- const previous=presentations.get(root);
  if(previous?.signature===signature&&previous.first===root.firstElementChild&&previous.owners.length===state.entities.length&&state.entities.every((object,index)=>object===previous.owners[index]))return;
 
  const focused=document.activeElement?.closest('.unity-hierarchy-row')?.dataset.objectId;
@@ -60,7 +63,7 @@ export function renderSceneHierarchy(){
  root.setAttribute('role','tree');root.setAttribute('aria-label','Objets de la scène');root.setAttribute('aria-multiselectable','true');
  const scroll=root.scrollTop;disposeHierarchyList(root);root.replaceChildren();
  const toolbar=el('div','unity-hierarchy-quicktools');
- const command=(text,title,callback)=>{const b=el('button','',text);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=callback;return b};
+ const command=(text,title,callback)=>{const b=el('button','',text);b.type='button';b.disabled=!!query;b.title=title;b.setAttribute('aria-label',title);b.onclick=callback;return b};
  toolbar.append(
   command('▾','Déplier tous les GameObjects',()=>foldsAll(true)),
   command('▸','Replier tous les GameObjects',()=>foldsAll(false))
@@ -69,7 +72,7 @@ export function renderSceneHierarchy(){
  // The title follows the game scene while Play is running.
  const scene=el('div','unity-scene-root'),title=el('strong','',current?.name||(workspace.mode==='3d'?'Scène 3D':'Scène 2D'));
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
- const view=hierarchyRows(state.entities,{folds,query}),{byId,children,matching}=view;
+ const view=hierarchyRows(state.entities,{folds,query,matches:direct?object=>direct.has(object.id):null}),{byId,children,matching}=view;
  const selectedIds=new Set(state.selected);
  // Unity greys out the whole branch below an inactive GameObject.
  const inactiveByParent=inheritedInactiveIds(state.entities);
@@ -118,6 +121,7 @@ export function renderSceneHierarchy(){
  const createRow=(object,depth,visited,{flat=false}={})=>{
   if(visited.has(object.id)||!matching.has(object.id))return null;
   const row=el('div','unity-hierarchy-row');row.dataset.objectId=String(object.id);
+  if(query)row.dataset.searchMatch=String(view.directMatches.has(object.id));
   row.style.paddingLeft=Math.min(depth,20)*14+'px';row.setAttribute('role','treeitem');row.setAttribute('aria-level',String(depth+1));
   row.setAttribute('aria-selected',String(selectedIds.has(object.id)));
   row.classList.toggle('selected',selectedIds.has(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true);row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
@@ -150,11 +154,11 @@ export function renderSceneHierarchy(){
   installAnimatorControllerDrop(row,()=>state.entities.find(entity=>entity.id===object.id));
   installNativeClipDrop(row,()=>state.entities.find(entity=>entity.id===object.id));
   const wrapper=document.createDocumentFragment();wrapper.append(row);
-  const expanded=folds['object:'+object.id]!==false;
+  const expanded=!!query||folds['object:'+object.id]!==false;
   if(children.get(object.id)?.length){
    const fold=el('button','hierarchy-tree-toggle',expanded?'▾':'▸');
-   fold.type='button';fold.title=expanded?'Replier les enfants':'Déplier les enfants';fold.setAttribute('aria-expanded',String(expanded));
-   fold.onclick=()=>{folds['object:'+object.id]=!expanded;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}renderSceneHierarchy()};
+   fold.type='button';fold.disabled=!!query;fold.title=query?'Parents dépliés pendant la recherche':expanded?'Replier les enfants':'Déplier les enfants';fold.setAttribute('aria-expanded',String(expanded));
+   fold.onclick=()=>{if(query)return;folds['object:'+object.id]=!expanded;try{localStorage.setItem(key,JSON.stringify(folds))}catch{}renderSceneHierarchy()};
    row.replaceChild(fold,branch);row.setAttribute('aria-expanded',String(expanded||!!query));
    if(!flat&&(expanded||query)){const next=new Set(visited);next.add(object.id);for(const child of children.get(object.id)||[]){const node=createRow(child,depth+1,next);if(node)wrapper.append(node)}}
   }
@@ -188,7 +192,7 @@ export function renderSceneHierarchy(){
   if(query){const clear=el('button','unity-hierarchy-empty-action','Effacer le filtre');clear.type='button';clear.onclick=()=>{const search=document.querySelector('#hierarchySearch');if(search){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));search.focus()}};empty.append(clear)}
   root.append(empty);
  }
- summary.textContent=state.entities.length+(state.entities.length>1?' objets':' objet')+(query?' · filtre actif':'');
+ summary.textContent=state.entities.length+(state.entities.length>1?' objets':' objet')+(query?' · '+view.directMatches.size+' résultat'+(view.directMatches.size>1?'s':''):'');
  root.onkeydown=event=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
   const row=event.target.closest('.unity-hierarchy-row');if(!row)return;
@@ -197,12 +201,16 @@ export function renderSceneHierarchy(){
   if(event.key==='ArrowDown')target=ids[Math.min(index+1,ids.length-1)];
   if(event.key==='ArrowUp')target=ids[Math.max(0,index-1)];
   if(event.key==='Home')target=ids[0];if(event.key==='End')target=ids.at(-1);
-  if(event.key==='ArrowRight'){if(row.getAttribute('aria-expanded')==='false')row.querySelector('.hierarchy-tree-toggle')?.click();else{const child=children.get(Number(row.dataset.objectId))?.[0]?.id;if(ids.includes(child))target=child}}
+  if(event.key==='ArrowRight'){if(row.getAttribute('aria-expanded')==='false')row.querySelector('.hierarchy-tree-toggle')?.click();else{const child=children.get(Number(row.dataset.objectId))?.find(child=>rowIndex.has(child.id))?.id;if(ids.includes(child))target=child}}
   if(event.key==='ArrowLeft'){if(row.getAttribute('aria-expanded')==='true')row.querySelector('.hierarchy-tree-toggle')?.click();else{const parentId=byId.get(Number(row.dataset.objectId))?.parentId;if(ids.includes(parentId))target=parentId}}
   event.preventDefault();if(target!=null){revealHierarchyRow(root,rowIndex.get(target));root.querySelector('[data-object-id="'+target+'"] .hierarchy-object-label')?.click();revealHierarchyRow(root,rowIndex.get(target));root.querySelector('[data-object-id="'+target+'"] .hierarchy-object-label')?.focus({preventScroll:virtual})}
  };
  if(!virtual)root.scrollTop=scroll;
  if(focused&&rowIndex.has(Number(focused))){revealHierarchyRow(root,rowIndex.get(Number(focused)));root.querySelector('[data-object-id="'+focused+'"] .hierarchy-object-label')?.focus({preventScroll:true})}
  else if(focusedGroup){const group=[...root.querySelectorAll('[data-hierarchy-group]')].find(node=>node.dataset.hierarchyGroup===focusedGroup);(group?.matches('button')?group:group?.querySelector('summary'))?.focus({preventScroll:true})}
- presentations.set(root,{signature,owners:[...state.entities],first:root.firstElementChild});
+ if(search)search.onkeydown=event=>{
+  if(event.key==='Escape'&&search.value){event.preventDefault();event.stopPropagation();search.value='';notify();return}
+  if(event.key==='Enter'&&query){const id=view.ids.find(id=>view.directMatches.has(id));if(id!=null){event.preventDefault();revealHierarchyRow(root,rowIndex.get(id));root.querySelector('[data-object-id="'+id+'"] .hierarchy-object-label')?.click();root.querySelector('[data-object-id="'+id+'"] .hierarchy-object-label')?.focus({preventScroll:true})}}
+ };
+ presentations.set(root,{signature,context,owners:[...state.entities],first:root.firstElementChild});
 }

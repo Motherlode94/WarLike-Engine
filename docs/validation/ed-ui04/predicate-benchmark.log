@@ -1,0 +1,10 @@
+prototype 100 0.44 0.39 1
+integrated 100 0.41 0.13 1
+prototype 500 1.08 0.99 1
+integrated 500 0.84 0.98 1
+prototype 1000 2.82 2.32 1
+integrated 1000 0.57 0.45 1
+prototype 5000 11.98 9.13 5
+integrated 5000 1.53 1.17 5
+prototype 10000 32.00 28.49 9
+integrated 10000 2.08 1.71 9

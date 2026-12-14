@@ -19,6 +19,7 @@ import {decorateInspectorComponents} from './inspector-components.js';
 import {inspectedObjects,inspectorContext} from './inspector-context.js';
 import {inspectorWindowHeader,inspectorDebug,renderInspectorDebug,renderMultipleInspector} from './inspector-window.js';
 import {renderInspectorPrefab} from './inspector-prefabs.js';
+import {captureInspectorFocus,createRefreshCoalescer,restoreInspectorFocus} from '../core/ui-refresh.js';
 import {inspectorNumber} from '../core/inspector-model.js';
 import {renderAssetInspector,inspectedAsset,initAssetInspection,assetInspectorLock} from './inspector-assets.js';
 import {renderBlueprintInstance} from './blueprint-variable-details.js';
@@ -714,7 +715,7 @@ function mountAuthoringAudit(root,object){
  gripGroup.append(hint,applyGrip,removeGrip);
  scroll.append(heading,button,poseButton,avatarButton,transferGroup,gripGroup,results);
 }
-export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+function renderInspectorNow(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
 if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveTransformFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
 
@@ -904,9 +905,21 @@ renderBoneSocketInspector(root,o);
 renderSpriteSocketInspector(root,o);
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
-export function renderUI(){renderHierarchy();renderInspector()}
+// ED.UI.02: a rebuild keeps the focused field, its caret and the scroll position (same inspected objects only).
+export function renderInspector(){
+ const root=document.querySelector('#properties');
+ if(!root){renderInspectorNow();return}
+ const before=root.dataset.inspection,saved=captureInspectorFocus(root);
+ renderInspectorNow();
+ if(root.dataset.inspection===before)restoreInspectorFocus(root,saved);
+}
+export function renderUI(){uiRefresh.cancel();renderHierarchy();renderInspector()}
+// Notifications raised in the same task (a handler calling notify() several times) rebuild the panels once.
+const uiRefresh=createRefreshCoalescer(()=>{renderHierarchy();renderInspector()});
+export const flushEditorUi=()=>uiRefresh.flush();
+export const editorUiRefreshStats=()=>({runs:uiRefresh.runs,requests:uiRefresh.requests});
 // During Play the Transform fields follow the running game (what scripts, physics and animation move), without
 // rebuilding the Inspector: a field being edited keeps its text.
 const liveTransformFields=[];
 setInterval(()=>{if(!state.playing)return;for(const {input,read} of liveTransformFields){if(!input.isConnected||document.activeElement===input)continue;try{const value=read();if(input.value!==value)input.value=value}catch{}}},200);
-document.addEventListener('warlike:change',renderUI);
+document.addEventListener('warlike:change',()=>uiRefresh.request());

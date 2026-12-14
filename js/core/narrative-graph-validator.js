@@ -129,3 +129,26 @@ export function createNarrativeGraphPreview(initial,{flags={},relationships={},c
   choose:index=>{if(status==='choice'&&Number.isInteger(index)&&index>=0&&index<nodes.get(current).choices.length){follow('choice:'+index);return run();}return snapshot();}
  };
 }
+
+// Adapter for the existing dialogue action payload. Host owns actual dispatch;
+// preview signals must never be emitted into a live session.
+export function narrativePreviewDialogue(snapshot){
+ if(!obj(snapshot)||!obj(snapshot.node))return null;
+ const n=snapshot.node;
+ if(snapshot.status==='dialogue'&&n.type==='dialogue'){
+  return {speaker:typeof n.speaker==='string'?n.speaker.slice(0,80):'',text:n.text,signal:'dialogue:closed',choices:[]};
+ }
+ if(snapshot.status==='choice'&&n.type==='choice'){
+  return {speaker:typeof n.speaker==='string'?n.speaker.slice(0,80):'',text:typeof n.text==='string'?n.text.slice(0,1200):'',signal:'dialogue:closed',choices:n.choices.map((c,i)=>({label:c.label,signal:'narrative:choice:'+i}))};
+ }
+ return null;
+}
+// A stale callback must not advance a different node. Host supplies the
+// current preview and the node ID captured when displaying its dialogue.
+export function respondToNarrativePreview(preview,nodeId,index=-1){
+ const current=preview.snapshot();
+ if(current.node?.id!==nodeId)return {accepted:false,snapshot:current};
+ if(current.status==='dialogue'&&index===-1)return {accepted:true,snapshot:preview.advance()};
+ if(current.status==='choice'&&Number.isInteger(index)&&index>=0&&index<current.node.choices.length)return {accepted:true,snapshot:preview.choose(index)};
+ return {accepted:false,snapshot:current};
+}

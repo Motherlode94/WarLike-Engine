@@ -98,3 +98,33 @@ test('skip excludes entities without changing the index cache key',()=>{
   assert.equal(a?.id??null,b?.id??null);
  }
 });
+
+test('the allocation-free triangle raycast is bit-for-bit the generic one',async()=>{
+ const {raycastTriangles3d}=await import('../js/core/viewport-3d-picking.js');
+ const r=rng(123);let hits=0;
+ for(let m=0;m<60;m++){
+  const vertices=[];for(let t=0;t<40;t++)for(let k=0;k<3;k++)vertices.push((r()-.5)*4,(r()-.5)*4,(r()-.5)*4,0,1,0);
+  const q=(()=>{const a=[r()-.5,r()-.5,r()-.5,r()-.5],l=Math.hypot(...a);return a.map(v=>v/l)})(),[qx,qy,qz,qw]=q;
+  const scale=[.3+r()*2,.3+r()*2,.3+r()*2],box={x:(r()-.5)*30,z:(r()-.5)*30},renderY=r()*3;
+  const correction=m%2?null:Array.from({length:16},(_,i)=>i%5===0?1+(r()-.5)*.4:(r()-.5)*.2);
+  const transform=pos=>{const v=pos.map((n,i)=>n*scale[i]),t=[2*(qy*v[2]-qz*v[1]),2*(qz*v[0]-qx*v[2]),2*(qx*v[1]-qy*v[0])];
+   const rotated=[v[0]+qw*t[0]+qy*t[2]-qz*t[1],v[1]+qw*t[1]+qz*t[0]-qx*t[2],v[2]+qw*t[2]+qx*t[1]-qy*t[0]],world=[rotated[0]+box.x,rotated[1]+renderY,rotated[2]+box.z];
+   return correction?[correction[0]*world[0]+correction[4]*world[1]+correction[8]*world[2]+correction[12],correction[1]*world[0]+correction[5]*world[1]+correction[9]*world[2]+correction[13],correction[2]*world[0]+correction[6]*world[1]+correction[10]*world[2]+correction[14]]:world};
+  const fast=Object.assign(pos=>transform(pos),{into:(px,py,pz,out)=>{const v0=px*scale[0],v1=py*scale[1],v2=pz*scale[2],t0=2*(qy*v2-qz*v1),t1=2*(qz*v0-qx*v2),t2=2*(qx*v1-qy*v0);
+   const w0=v0+qw*t0+qy*t2-qz*t1+box.x,w1=v1+qw*t1+qz*t0-qx*t2+renderY,w2=v2+qw*t2+qx*t1-qy*t0+box.z;
+   if(correction){out[0]=correction[0]*w0+correction[4]*w1+correction[8]*w2+correction[12];out[1]=correction[1]*w0+correction[5]*w1+correction[9]*w2+correction[13];out[2]=correction[2]*w0+correction[6]*w1+correction[10]*w2+correction[14]}else{out[0]=w0;out[1]=w1;out[2]=w2}}});
+  for(let i=0;i<120;i++){
+   const origin=[box.x+(r()-.5)*20,renderY+(r()-.5)*20,box.z+(r()-.5)*20],d=[r()-.5,r()-.5,r()-.5],l=Math.hypot(...d),direction=d.map(v=>v/l);
+   const slow=raycastTriangles3d(origin,direction,vertices,transform,{maxDistance:50}),quick=raycastTriangles3d(origin,direction,vertices,fast,{maxDistance:50});
+   assert.deepEqual(quick,slow);if(slow)hits++;
+  }
+ }
+ assert.ok(hits>100,'hits exercised: '+hits);
+});
+
+test('meshHit skips a model only when its bounding sphere is MISSED (wiring polarity)',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const src=readFileSync(new URL('../js/core/viewport-3d-picking.js',import.meta.url),'utf8');
+ assert.match(src,/if\(!deformed&&rayMissesModelSphere3d\(ray,transform,loaded\.geometry,glbScale,correction,nearest\?\.distance\?\?1e4\)\)continue;/);
+ assert.doesNotMatch(src,/!rayMissesModelSphere3d\(/,'a negated miss test would skip the models the ray hits');
+});

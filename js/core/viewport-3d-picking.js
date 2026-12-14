@@ -62,8 +62,27 @@ export function rayMissesModelSphere3d(ray,transform,geometry,glbScale,correctio
  if(along<-radius||along-radius>maxDistance)return true;
  return ox*ox+oy*oy+oz*oz-along*along>radius*radius;
 }
+// Allocation-free version for transforms that can write into a buffer (`transform.into`).
+// Identical arithmetic to the generic loop below, so hits are bit-for-bit the same.
+function raycastTrianglesInto3d(origin,direction,vertices,into,maxDistance){
+ const dx=direction[0],dy=direction[1],dz=direction[2],ox=origin[0],oy=origin[1],oz=origin[2],A=[0,0,0],B=[0,0,0],C=[0,0,0];
+ let result=null,best=maxDistance;
+ for(let i=0;i<vertices.length;i+=18){
+  into(vertices[i],vertices[i+1],vertices[i+2],A);into(vertices[i+6],vertices[i+7],vertices[i+8],B);into(vertices[i+12],vertices[i+13],vertices[i+14],C);
+  const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+  const px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,det=ux*px+uy*py+uz*pz;if(Math.abs(det)<1e-9)continue;
+  const inv=1/det,tx=ox-A[0],ty=oy-A[1],tz=oz-A[2],x=(tx*px+ty*py+tz*pz)*inv;if(x<-1e-7||x>1+1e-7)continue;
+  const qx=ty*uz-tz*uy,qy=tz*ux-tx*uz,qz=tx*uy-ty*ux,y=(dx*qx+dy*qy+dz*qz)*inv;if(y<-1e-7||x+y>1+1e-7)continue;
+  const distance=(vx*qx+vy*qy+vz*qz)*inv;if(distance<=1e-6||distance>=best)continue;
+  let n0=uy*vz-uz*vy,n1=uz*vx-ux*vz,n2=ux*vy-uy*vx;const length=Math.hypot(n0,n1,n2);if(length<1e-9)continue;
+  n0/=length;n1/=length;n2/=length;if(n0*dx+n1*dy+n2*dz>0){n0=-n0;n1=-n1;n2=-n2}
+  best=distance;result={distance,point:[ox+dx*distance,oy+dy*distance,oz+dz*distance],normal:[n0,n1,n2],triangle:i/18,vertices:[[A[0],A[1],A[2]],[B[0],B[1],B[2]],[C[0],C[1],C[2]]],barycentric:[1-x-y,x,y]};
+ }
+ return result;
+}
 export function raycastTriangles3d(origin,direction,vertices,transform,{maxDistance=1e4}={}){
  if(!vertices||vertices.length%18!==0||!Array.isArray(origin)||!Array.isArray(direction))return null;
+ if(typeof transform?.into==='function')return raycastTrianglesInto3d(origin,direction,vertices,transform.into,maxDistance);
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0);
  let result=null,best=maxDistance;
@@ -192,10 +211,18 @@ export function createPicking3d(vp){
      correction[2]*world[0]+correction[6]*world[1]+correction[10]*world[2]+correction[14]
     ]:world;
    };
+   // Same operations in the same order as `transform`, writing into a buffer (no per-vertex arrays).
+   const sx=glbScale[0],sy=glbScale[1],sz=glbScale[2],bx=box.x,bz=box.z;
+   transform.into=(px,py,pz,out)=>{
+    const v0=px*sx,v1=py*sy,v2=pz*sz,t0=2*(qy*v2-qz*v1),t1=2*(qz*v0-qx*v2),t2=2*(qx*v1-qy*v0);
+    const w0=v0+qw*t0+qy*t2-qz*t1+bx,w1=v1+qw*t1+qz*t0-qx*t2+renderY,w2=v2+qw*t2+qx*t1-qy*t0+bz;
+    if(correction){out[0]=correction[0]*w0+correction[4]*w1+correction[8]*w2+correction[12];out[1]=correction[1]*w0+correction[5]*w1+correction[9]*w2+correction[13];out[2]=correction[2]*w0+correction[6]*w1+correction[10]*w2+correction[14]}
+    else{out[0]=w0;out[1]=w1;out[2]=w2}
+   };
    const deformed=vp.animatedHitVertices.get(entity);
    contexts.push({entity,loaded,deformed,transform,correction});
    // ED.SC.06: a rest-pose model whose bounding sphere the ray misses cannot be hit.
-   if(!deformed&&!rayMissesModelSphere3d(ray,transform,loaded.geometry,glbScale,correction,nearest?.distance??1e4))continue;
+   if(!deformed&&rayMissesModelSphere3d(ray,transform,loaded.geometry,glbScale,correction,nearest?.distance??1e4))continue;
    for(const [partIndex,part] of loaded.geometry.parts.entries()){
     const hit=raycastTriangles3d(ray.origin,ray.direction,deformed?.[partIndex]||part.vertices,transform,{maxDistance:nearest?.distance??1e4});
     if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,entity,kind:'triangle'};

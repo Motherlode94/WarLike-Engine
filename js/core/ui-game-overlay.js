@@ -81,8 +81,8 @@ export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
 }
-export function gameUiElements(entities,width,height){
- return uiLayoutTree(entities,width,height)
+export function gameUiElements(entities,width,height,options={}){
+ return uiLayoutTree(entities,width,height,options)
   .filter(node=>['panel','text','button','image','rawImage','minimap','progress','scrollbar','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
@@ -206,7 +206,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   if(root.inert!==!playing){root.inert=!playing;root.dataset.mode=playing?'play':'edit'}
   if(!playing)for(const entry of elements.values())entry.hover?.set(false,false);
   let items;entitiesRef=entities;
-  try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);for(const entry of elements.values())entry.hover?.set(false,false);root.hidden=true;return [];}
+  try{items=gameUiElements(entities,width,height,{editor:edit&&!playing})}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);for(const entry of elements.values())entry.hover?.set(false,false);root.hidden=true;return [];}
   root.hidden=items.length===0;
   const active=new Set(items.map(x=>x.id));
   // Unity Shadow / Outline: looked up only when the scene uses them.

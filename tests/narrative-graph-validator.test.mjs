@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateNarrativeGraph as validate,createNarrativeGraphEditor,createNarrativeGraphPreview} from '../js/core/narrative-graph-validator.js';
+import {validateNarrativeGraph as validate,createNarrativeGraphEditor,createNarrativeGraphPreview,narrativePreviewDialogue,respondToNarrativePreview} from '../js/core/narrative-graph-validator.js';
 const graph=()=>({schema:'warlike.narrative.graph.v1',id:'example',entryId:'s',nodes:[{id:'s',type:'start'},{id:'d',type:'dialogue',text:'Hello'},{id:'e',type:'end'}],connections:[{from:'s',to:'d'},{from:'d',to:'e'}]});
 test('valid graph is not mutated',()=>{const g=graph(),before=JSON.stringify(g);assert.equal(validate(g).valid,true);assert.equal(JSON.stringify(g),before);});
 test('invalid input, duplicate nodes and orphan links are rejected',()=>{assert.equal(validate(null).valid,false);const g=graph();g.nodes.push(g.nodes[0]);g.connections.push({from:'s',to:'missing'});const r=validate(g);assert.equal(r.valid,false);assert.ok(r.errors.some(e=>e.code==='duplicate-node'));assert.ok(r.errors.some(e=>e.code==='orphan-connection'));});
@@ -62,4 +62,27 @@ test('preview rejects ambiguous ports and reports missing output',()=>{
 test('preview stops automatic cycles without recursion',()=>{
  const g=graph();g.nodes=[{id:'s',type:'start'},{id:'v',type:'variable',key:'x',value:1}];g.connections=[{from:'s',to:'v'},{from:'v',to:'v'}];
  const result=createNarrativeGraphPreview(g).start();assert.equal(result.status,'error');assert.equal(result.error,'automatic-transition-limit');assert.equal(result.steps,256);
+});
+
+test('preview dialogue payload is compatible with existing dialogue normalization',async()=>{
+ const {makeGameDialogue,validGameDialogue}=await import('../js/core/game-dialogue.js');
+ const p=createNarrativeGraphPreview(graph()),state=p.start(),payload=narrativePreviewDialogue(state);
+ assert.equal(payload.text,'Hello');
+ assert.equal(validGameDialogue(makeGameDialogue(payload)),true);
+ assert.equal(respondToNarrativePreview(p,'old-node').accepted,false);
+ assert.equal(respondToNarrativePreview(p,'d',0).accepted,false);
+ const result=respondToNarrativePreview(p,'d');
+ assert.equal(result.accepted,true);
+ assert.equal(result.snapshot.status,'ended');
+ assert.equal(narrativePreviewDialogue(result.snapshot),null);
+});
+test('preview choice payload preserves index mapping and rejects invalid responses',()=>{
+ const g=graph();
+ g.nodes[1]={id:'d',type:'choice',choices:[{label:'Continue'},{label:'Leave'}]};
+ g.connections=[{from:'s',to:'d'},{from:'d',to:'e',port:'choice:0'},{from:'d',to:'e',port:'choice:1'}];
+ const p=createNarrativeGraphPreview(g),payload=narrativePreviewDialogue(p.start());
+ assert.deepEqual(payload.choices.map(c=>c.signal),['narrative:choice:0','narrative:choice:1']);
+ assert.equal(respondToNarrativePreview(p,'d',-1).accepted,false);
+ assert.equal(respondToNarrativePreview(p,'d',2).accepted,false);
+ assert.equal(respondToNarrativePreview(p,'d',1).snapshot.status,'ended');
 });

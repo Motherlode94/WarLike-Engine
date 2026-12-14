@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {strategyInput,ISO_PITCHES,defaultStrategyCamera3d,strategySettings3d,strategyState3d,updateStrategyCamera3d,strategyView3d,strategyState2d,updateStrategyCamera2d,strategySettings2d} from '../js/core/strategy-camera.js';
+import {strategyZoomOffset3d,strategyInput,ISO_PITCHES,defaultStrategyCamera3d,strategySettings3d,strategyState3d,updateStrategyCamera3d,strategyView3d,strategyState2d,updateStrategyCamera2d,strategySettings2d} from '../js/core/strategy-camera.js';
 import {sceneCameraView,defaultSceneCamera} from '../js/core/scene-camera-3d.js';
 import {cameraView2d,defaultSceneCamera2d} from '../js/core/scene-camera-2d.js';
 
@@ -118,4 +118,25 @@ test('review #469 — wheel input from Edit mode never zooms the next Play view'
  strategyInput.wheel=-600;updateStrategyCamera3d(c,{keys:new Set(),dt:.016});
  assert.ok(strategyState3d(c).zoom<z);
  strategyInput.lastUpdate=-Infinity;strategyInput.wheel=0;
+});
+
+test('CAM.03 — perspective and isometric zoom preserve cursor anchor on pivot plane',()=>{
+ for(const mode of ['strategy','isometric']){
+  const c=cam3d(mode,{controls:true,edgeScroll:false,yaw:37,pitch:60,angle:'custom',zoom:30,zoomMin:5,zoomMax:80});
+  const st=strategyState3d(c),p={x:690,y:400,w:1000,h:700,inside:true,wheel:-300};
+  const world=()=>{const offset=strategyZoomOffset3d(st,mode,c.sceneCamera3d,p,st.zoom);return [st.pivot[0]+offset[0],st.pivot[2]+offset[1]]};
+  const before=world();
+  updateStrategyCamera3d(c,{dt:.016,pointer:p});
+  const after=world();close(after[0],before[0]);close(after[1],before[1]);assert.ok(st.zoom<30);
+  p.wheel=10000;updateStrategyCamera3d(c,{dt:.016,pointer:p});assert.equal(st.zoom,80);
+  const max=world();close(max[0],before[0]);close(max[1],before[1]);
+  const pivot=st.pivot.slice();p.wheel=1000;updateStrategyCamera3d(c,{dt:.016,pointer:p});assert.deepEqual(st.pivot,pivot);
+ }
+});
+test('CAM.03 — missing pointer and near-horizon rays retain centred zoom',()=>{
+ const c=cam3d('strategy',{edgeScroll:false,pitch:20,zoom:30});
+ const st=strategyState3d(c),p={x:500,y:0,w:1000,h:700,inside:true,wheel:-300};
+ assert.equal(strategyZoomOffset3d(st,'strategy',c.sceneCamera3d,p,30),null);
+ updateStrategyCamera3d(c,{dt:.016,pointer:p});assert.deepEqual(st.pivot,[0,0,0]);assert.ok(st.zoom<30);
+ p.inside=false;p.wheel=-100;updateStrategyCamera3d(c,{dt:.016,pointer:p});assert.deepEqual(st.pivot,[0,0,0]);
 });

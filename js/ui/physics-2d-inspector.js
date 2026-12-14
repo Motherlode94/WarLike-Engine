@@ -57,7 +57,7 @@ export function renderPhysics2d(root,o,{component,field,selectField}){
   const anchor=jointAnchor2d(o,state.entities);
   if(anchor){const shape=colliderShape2d(o),error=document.createElement('p');error.textContent='Écart à la distance cible : '+(Math.hypot(shape.cx+(Number(o.joint2d.offsetX)||0)-anchor.x,shape.cy+(Number(o.joint2d.offsetY)||0)-anchor.y)-(Number(o.joint2d.distance)||0)).toFixed(2)+' px';body.append(error)}
   for(const warning of report.warnings){const note=document.createElement('p');note.textContent=warning;body.append(note)}
- });
+ },{dependencies:()=>{const report=physicsDiagnostics2d(state.entities);return JSON.stringify([report.bodies,report.colliders,report.triggers,report.joints,report.effectors,report.warnings,o.x,o.y,o.w,o.h,o.rigidbody2d?.vx,o.rigidbody2d?.vy,jointAnchor2d(o,state.entities)])}});
  if(o.controller2d)component(root,'Contrôleur de personnage 2D',body=>{
   const cfg=o.controller2d,attach=()=>o.controller2d=cfg;
   selectField(body,cfg,'mode','Déplacement',[{value:'auto',label:'Automatique'},{value:'topDown',label:'Vue du dessus'},{value:'platformer',label:'Plateforme · gravité et saut'}]);body.lastElementChild.querySelector('select')?.addEventListener('change',attach,{capture:true});

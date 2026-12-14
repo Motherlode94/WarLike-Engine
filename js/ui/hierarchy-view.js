@@ -11,6 +11,7 @@ import {installAnimatorControllerDrop,installNativeClipDrop} from './project-ani
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 import {hierarchyRows,HIERARCHY_VIRTUAL_THRESHOLD,parseHierarchyFolds} from '../core/hierarchy-rows.js';
 import {disposeHierarchyList,mountHierarchyList,revealHierarchyRow} from './hierarchy-virtual-list.js';
+const presentations=new WeakMap();
 const key='warlike.hierarchy.folds.v1';let folds=Object.create(null);try{folds=parseHierarchyFolds(localStorage.getItem(key)||'{}')}catch{}
 const el=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
 export function hierarchyRowMetadata(object){
@@ -44,10 +45,20 @@ export function renderSceneHierarchy(){
   headerActions.insertBefore(history,headerActions.firstChild);
  }
 
+ // Only presentation properties invalidate rows. Transform/runtime changes do
+ // not rebuild the tree, but replacement owners must rebind the row callbacks.
+ const current=gameProject.scenes.find(scene=>scene.id===(state.playing?gameSession.currentSceneId:gameProject.activeSceneId));
+ const query=(document.querySelector('#hierarchySearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const signature=JSON.stringify([workspace.mode,gameProject.id,gameProject.activeSceneId,gameSession.currentSceneId,current?.name,state.playing,state.selected,query,folds,
+  state.entities.map(object=>[object.id,object.parentId,object.name,object.hierarchyGroup,object.tags,object.layer,object.enabled,object.editorHidden,hierarchyRowMetadata(object),
+   object.model3dId,object.assetId,!!object.sceneCamera3d,!!object.camera2d,object.lightType,!!object.light2d,!!object.audioEnabled,!!object.sequence,!!object.ai,!!object.controller3d,!!object.csharpScript])]);
+ const previous=presentations.get(root);
+ if(previous?.signature===signature&&previous.first===root.firstElementChild&&previous.owners.length===state.entities.length&&state.entities.every((object,index)=>object===previous.owners[index]))return;
+
  const focused=document.activeElement?.closest('.unity-hierarchy-row')?.dataset.objectId;
  const focusedGroup=document.activeElement?.closest('[data-hierarchy-group]')?.dataset.hierarchyGroup;
  root.setAttribute('role','tree');root.setAttribute('aria-label','Objets de la scène');root.setAttribute('aria-multiselectable','true');
- const scroll=root.scrollTop,query=(document.querySelector('#hierarchySearch')?.value||'').trim().toLocaleLowerCase('fr');disposeHierarchyList(root);root.replaceChildren();
+ const scroll=root.scrollTop;disposeHierarchyList(root);root.replaceChildren();
  const toolbar=el('div','unity-hierarchy-quicktools');
  const command=(text,title,callback)=>{const b=el('button','',text);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=callback;return b};
  toolbar.append(
@@ -55,8 +66,7 @@ export function renderSceneHierarchy(){
   command('▸','Replier tous les GameObjects',()=>foldsAll(false))
  );
  const summary=el('span','unity-hierarchy-total',state.entities.length+(state.entities.length>1?' objets':' objet'));toolbar.append(summary);
- // While the game runs, the scene shown is the one the game is in: it may have left the scene being edited.
- const current=gameProject.scenes.find(scene=>scene.id===(state.playing?gameSession.currentSceneId:gameProject.activeSceneId));
+ // The title follows the game scene while Play is running.
  const scene=el('div','unity-scene-root'),title=el('strong','',current?.name||(workspace.mode==='3d'?'Scène 3D':'Scène 2D'));
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
  const view=hierarchyRows(state.entities,{folds,query}),{byId,children,matching}=view;
@@ -194,4 +204,5 @@ export function renderSceneHierarchy(){
  if(!virtual)root.scrollTop=scroll;
  if(focused&&rowIndex.has(Number(focused))){revealHierarchyRow(root,rowIndex.get(Number(focused)));root.querySelector('[data-object-id="'+focused+'"] .hierarchy-object-label')?.focus({preventScroll:true})}
  else if(focusedGroup){const group=[...root.querySelectorAll('[data-hierarchy-group]')].find(node=>node.dataset.hierarchyGroup===focusedGroup);(group?.matches('button')?group:group?.querySelector('summary'))?.focus({preventScroll:true})}
+ presentations.set(root,{signature,owners:[...state.entities],first:root.firstElementChild});
 }

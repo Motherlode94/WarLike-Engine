@@ -6,6 +6,7 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {UNITY_ENUMS,createUnityApi} from '../core/script-api-unity.js';
 import {workspace} from '../core/workspaces.js';
+import {bindInspectorTargets} from './inspector-reactivity.js';
 const plainTypes=['int','float','bool','string','Vector3','Vector2','Color','var'];
 /** A Unity object type or another script's class (GameObject, Rigidbody2D, PlayerHealth). @param {string} t */
 const referenceType=t=>!plainTypes.includes(t)&&!Object.hasOwn(UNITY_ENUMS,t)&&/^[A-Z][A-Za-z0-9_]*$/.test(t)&&t!=='Quaternion';
@@ -32,7 +33,8 @@ export function renderWarScriptInspector(root,entity,{component}){
    // WS.25: object fields (classes) are created by the script, not edited in the Inspector.
    // Unity fields: [Header], [Tooltip], [Range], [Space], Color, enums and scene references (GameObject, Rigidbody, another script).
    for(const field of program.fields.filter(f=>f.public&&!f.static&&inspectable(f.type))){
-    const value=state.playing?script.runtime?.fields?.[field.name]??script.values?.[field.name]??defaults[field.name]:script.values?.[field.name]??defaults[field.name];
+    const readValue=()=>state.playing?script.runtime?.fields?.[field.name]??script.values?.[field.name]??defaults[field.name]:script.values?.[field.name]??defaults[field.name],value=readValue();
+    const bind=(input,read)=>bindInspectorTargets(input,[{object:entity,path:['warScripts',script.scriptId||script.name,'values',field.name,input.getAttribute('aria-label')||'']}],read);
     if(field.header){const h=document.createElement('strong');h.className='warlike-component-header';h.textContent=field.header;body.append(h)}
     else if(field.space){const gap=document.createElement('div');gap.style.height='8px';body.append(gap)}
     const row=document.createElement('label');row.className='warlike-component-field';if(field.tooltip)row.title=field.tooltip;const label=document.createElement('span');label.textContent=niceName(field.name);row.append(label);
@@ -42,6 +44,7 @@ export function renderWarScriptInspector(root,entity,{component}){
     if(userEnum){
      const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','WarScript '+field.name);
      userEnum.members.forEach((/** @type {string} */name,/** @type {number} */i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=name;if(value?.value===name)option.selected=true;select.append(option)});
+     bind(select,()=>String(Math.max(0,userEnum.members.indexOf(readValue()?.value))));
      select.onchange=()=>{const i=Number(select.value);commit({$enum:field.type,value:userEnum.members[i],index:userEnum.values[i]},select)};row.append(select);body.append(row);continue}
     if(referenceType(field.type)){
      // A scene reference is stored as the object's id (0 = None), like dragging an object onto the field in Unity.
@@ -49,24 +52,27 @@ export function renderWarScriptInspector(root,entity,{component}){
      const none=document.createElement('option');none.value='0';none.textContent='None ('+field.type+')';select.append(none);
      const id=typeof value==='number'?value:value&&typeof value==='object'&&Number.isSafeInteger(value.id)?value.id:0;
      for(const o of candidates(field.type)){const option=document.createElement('option');option.value=String(o.id);option.textContent=(o.name||'Objet #'+o.id)+' (#'+o.id+')';if(o.id===id)option.selected=true;select.append(option)}
+     bind(select,()=>{const current=readValue();return String(typeof current==='number'?current:current?.id||0)});
      select.onchange=()=>commit(Number(select.value),select);row.append(select);body.append(row);continue}
     if(Object.hasOwn(UNITY_ENUMS,field.type)){
      const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','WarScript '+field.name);
      for(const v of UNITY_ENUMS[field.type]){const option=document.createElement('option');option.value=v;option.textContent=v;if(value?.value===v)option.selected=true;select.append(option)}
+     bind(select,()=>String(readValue()?.value||UNITY_ENUMS[field.type][0]));
      select.onchange=()=>commit({$enum:field.type,value:select.value},select);row.append(select);body.append(row);continue}
     if(field.type==='Color'){
      const input=document.createElement('input');input.type='color';input.disabled=state.playing;input.setAttribute('aria-label','WarScript '+field.name);const c=value||{r:1,g:1,b:1,a:1};input.value='#'+[c.r,c.g,c.b].map(v=>Math.round(Math.min(1,Math.max(0,Number(v)||0))*255).toString(16).padStart(2,'0')).join('');
-     input.onchange=()=>{const n=parseInt(input.value.slice(1),16);commit({r:(n>>16&255)/255,g:(n>>8&255)/255,b:(n&255)/255,a:Number(c.a??1)},input)};row.append(input);body.append(row);continue}
-    if(field.type==='string'&&field.textArea){const area=document.createElement('textarea');area.value=String(value??'');area.disabled=state.playing;area.rows=3;area.setAttribute('aria-label','WarScript '+field.name);area.onchange=()=>commit(area.value,/** @type {any} */(area));row.append(area);body.append(row);continue}
+     bind(input,()=>{const current=readValue()||{r:1,g:1,b:1};return '#'+[current.r,current.g,current.b].map(v=>Math.round(Math.min(1,Math.max(0,Number(v)||0))*255).toString(16).padStart(2,'0')).join('')});
+     input.onchange=()=>{const n=parseInt(input.value.slice(1),16);commit({r:(n>>16&255)/255,g:(n>>8&255)/255,b:(n&255)/255,a:Number(readValue()?.a??1)},input)};row.append(input);body.append(row);continue}
+    if(field.type==='string'&&field.textArea){const area=document.createElement('textarea');area.value=String(value??'');area.disabled=state.playing;area.rows=3;area.setAttribute('aria-label','WarScript '+field.name);bind(area,()=>String(readValue()??''));area.onchange=()=>commit(area.value,/** @type {any} */(area));row.append(area);body.append(row);continue}
     const axes=field.type==='Vector3'?['x','y','z']:field.type==='Vector2'?['x','y']:[null];
     for(const axis of axes){const input=document.createElement('input'),v=axis?value?.[axis]??0:value;input.type=typeof v==='boolean'?'checkbox':typeof v==='number'?'number':'text';input.step=field.type==='int'?'1':'any';
      if(Array.isArray(field.range)&&!axis){input.type='range';input.min=String(field.range[0]);input.max=String(field.range[1]);input.step=field.type==='int'?'1':String((field.range[1]-field.range[0])/100||.01)}
-     if(input.type==='checkbox')input.checked=v;else input.value=String(v);input.disabled=state.playing;input.setAttribute('aria-label','WarScript '+field.name+(axis?' '+axis:''));
-     input.onchange=()=>{const next=input.type==='checkbox'?input.checked:input.type==='number'||input.type==='range'?(input.value.trim()?Number(input.value):NaN):input.value;commit(axis?{...(value||{}),[axis]:next}:next,input)};row.append(input);
-     if(input.type==='range'){const shown=document.createElement('output');shown.textContent=String(v);input.oninput=()=>{shown.textContent=input.value};row.append(shown)}}
+     if(input.type==='checkbox')input.checked=v;else input.value=String(v);input.disabled=state.playing;input.setAttribute('aria-label','WarScript '+field.name+(axis?' '+axis:''));bind(input,()=>{const current=readValue(),next=axis?current?.[axis]??0:current;return typeof v==='boolean'?Boolean(next):String(next??'')});
+     input.onchange=()=>{const next=input.type==='checkbox'?input.checked:input.type==='number'||input.type==='range'?(input.value.trim()?Number(input.value):NaN):input.value;commit(axis?{...(readValue()||{}),[axis]:next}:next,input)};row.append(input);
+     if(input.type==='range'){const shown=document.createElement('output');shown.textContent=String(v);bind(shown,()=>({textContent:String(readValue())}));input.oninput=()=>{shown.textContent=input.value};row.append(shown)}}
     body.append(row);
    }
-   const status=document.createElement('small');status.textContent=script.runtime?.error||('✓ Script valide · '+Object.keys(program.methods).join(', '));body.append(status);
+   const status=document.createElement('small');bindInspectorTargets(status,[{object:entity,path:['warScripts',script.scriptId||script.name,'status']}],()=>({textContent:script.runtime?.error||('✓ Script valide · '+Object.keys(program.methods).join(', '))}));status.textContent=script.runtime?.error||('✓ Script valide · '+Object.keys(program.methods).join(', '));body.append(status);
   });const card=root.lastElementChild;card.dataset.warScriptIndex=String(index);card.dataset.componentKey='warScripts';
  }
 }

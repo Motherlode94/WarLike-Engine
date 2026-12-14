@@ -1,0 +1,55 @@
+OPEN http://127.0.0.1:44241 2d
+LOADED
+EDITOR READY
+PASS 2d 1000: bounded mounted rows
+PASS 2d 1000: simple and Ctrl selection
+PASS 2d 1000: Shift selects the entire logical range
+PASS 2d 1000: End reveals and focuses the last object
+PASS 2d 1000: Home reveals and focuses the first object
+PASS 2d 1000: keyboard crosses rows
+PASS 2d 1000: search reaches an unmounted object
+PASS 2d 1000: drag reparents a real entity
+PASS 2d 1000: fold hides descendants
+PASS 2d 1000: expand restores descendants
+PASS 2d 1000: create, duplicate, delete, Undo/Redo
+PASS 2d 1000: save succeeded
+PASS 2d 1000: reload and reopen preserve all authored entity fields
+PASS 2d 1000: Game preview, Play clones, view switching and Stop isolation
+OPEN http://127.0.0.1:44241 3d
+LOADED
+EDITOR READY
+PASS 3d 1000: bounded mounted rows
+PASS 3d 1000: simple and Ctrl selection
+PASS 3d 1000: Shift selects the entire logical range
+PASS 3d 1000: End reveals and focuses the last object
+PASS 3d 1000: Home reveals and focuses the first object
+PASS 3d 1000: keyboard crosses rows
+PASS 3d 1000: search reaches an unmounted object
+PASS 3d 1000: drag reparents a real entity
+PASS 3d 1000: fold hides descendants
+PASS 3d 1000: expand restores descendants
+PASS 3d 1000: create, duplicate, delete, Undo/Redo
+PASS 3d 1000: save succeeded
+PASS 3d 1000: reload and reopen preserve all authored entity fields
+PASS 3d 1000: Game preview, Play clones, view switching and Stop isolation
+OPEN http://127.0.0.1:44241 2d
+LOADED
+EDITOR READY
+PASS 2d: filter expansion does not overwrite group fold preferences
+PASS 2d: a collapsed large group does not mount hidden object rows
+PASS 2d: group collapse and expand preserve scene data
+PASS 2d: filtering a large scene to one result keeps bounded DOM
+PASS 2d: existing fixture unchanged by repeated hierarchy renders
+PASS 2d: actual JSON export preserves every normalized entity field
+PASS 2d: exported legacy fixture reopens with the same IDs, Transform and asset paths
+OPEN http://127.0.0.1:44241 3d
+LOADED
+EDITOR READY
+PASS 3d: filter expansion does not overwrite group fold preferences
+PASS 3d: a collapsed large group does not mount hidden object rows
+PASS 3d: group collapse and expand preserve scene data
+PASS 3d: filtering a large scene to one result keeps bounded DOM
+PASS 3d: existing fixture unchanged by repeated hierarchy renders
+PASS 3d: actual JSON export preserves every normalized entity field
+PASS 3d: exported legacy fixture reopens with the same IDs, Transform and asset paths
+PASS no uncaught browser errors

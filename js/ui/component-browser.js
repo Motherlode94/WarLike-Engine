@@ -370,6 +370,16 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
   const rank=card=>card.dataset.runtime==='dotnet'?80:inspectorComponentRank(card.dataset.componentTitle);
   return rank(a)-rank(b);
  });
+ refreshInspectorIssues(root,owner);
+ root.append(...cards);
+ for(const card of cards){const actions=card.querySelector(':scope>.warlike-component-actions,:scope>.component-content>.warlike-component-actions');if(!actions)continue;actions.classList.add('unity-component-menu');actions.hidden=true;const menu=make('button','component-menu-toggle','⋮');menu.type='button';menu.title='Actions du composant';menu.setAttribute('aria-label','Actions : '+card.dataset.componentTitle);menu.setAttribute('aria-expanded','false');menu.onclick=event=>{event.preventDefault();event.stopPropagation();actions.hidden=!actions.hidden;menu.setAttribute('aria-expanded',String(!actions.hidden));card.classList.toggle('component-menu-open',!actions.hidden)};card.querySelector(':scope>summary')?.append(menu);card.append(actions)}
+ renderComponentBrowser(root,owner,nativeCatalog,openScript);
+ if(templates)root.append(templates);
+ const remove=root.querySelector('.delete-object');if(remove)root.append(remove);
+}
+
+// Refresh diagnostics independently of the component DOM.
+export function refreshInspectorIssues(root,owner){
  const header=root.querySelector('.inspector-object');if(header){
   header.querySelector('small')?.remove();
   // Problèmes de ce GameObject, visibles avant Play : un composant incomplet (Articulation sans corps,
@@ -386,9 +396,4 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
    for(const issue of issues.slice(0,4)){const line=make('p',issue.severity==='error'?'issue-error':'issue-warning',(issue.severity==='error'?'⚠ Play bloqué : ':'⚠ ')+issue.message);if(issue.fix){const fix=make('button','issue-fix',issue.fix.label);fix.type='button';fix.disabled=state.playing;fix.onclick=()=>issue.fix.run();line.append(' ',fix)}box.append(line)}
    header.append(box)},0);
  }
- root.append(...cards);
- for(const card of cards){const actions=card.querySelector(':scope>.warlike-component-actions,:scope>.component-content>.warlike-component-actions');if(!actions)continue;actions.classList.add('unity-component-menu');actions.hidden=true;const menu=make('button','component-menu-toggle','⋮');menu.type='button';menu.title='Actions du composant';menu.setAttribute('aria-label','Actions : '+card.dataset.componentTitle);menu.setAttribute('aria-expanded','false');menu.onclick=event=>{event.preventDefault();event.stopPropagation();actions.hidden=!actions.hidden;menu.setAttribute('aria-expanded',String(!actions.hidden));card.classList.toggle('component-menu-open',!actions.hidden)};card.querySelector(':scope>summary')?.append(menu);card.append(actions)}
- renderComponentBrowser(root,owner,nativeCatalog,openScript);
- if(templates)root.append(templates);
- const remove=root.querySelector('.delete-object');if(remove)root.append(remove);
 }

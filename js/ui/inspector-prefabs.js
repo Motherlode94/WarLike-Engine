@@ -7,6 +7,9 @@ import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 
 const button=(label,action)=>{const node=document.createElement('button');node.type='button';node.textContent=label;node.disabled=state.playing;node.onclick=action;return node};
+// The source can change in the library while the inspected instance stays the
+// same object. Include that external dependency in the Inspector invalidation.
+export const inspectorPrefabSignature=owner=>owner?.prefabSourceId?JSON.stringify(readPrefabs().find(prefab=>prefab.id===owner.prefabSourceId)||null):'';
 // Unity: saving a GameObject as a prefab turns the original (and its children)
 // into an instance of the new prefab. Shared by the Inspector button and by a
 // drag from the Hierarchy to the Project window. Throws when the prefab is invalid.

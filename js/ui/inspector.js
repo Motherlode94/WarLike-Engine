@@ -14,11 +14,14 @@ import {gameProject} from '../core/game-project.js';
 import {animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,saveAnimatorControllerAsset,animatorControllerOutdated,synchronizeAnimatorControllerAsset,setAnimatorControllerShared} from '../core/animator-controller-assets.js';
 import {renderWarScriptInspector} from './war-script-inspector.js';
 import {renderGenericComponents} from './generic-component-inspector.js';
-import {enhanceInspectorDetails} from './inspector-details.js';
-import {decorateInspectorComponents} from './inspector-components.js';
-import {inspectedObjects,inspectorContext} from './inspector-context.js';
+import {enhanceInspectorDetails,refreshInspectorDetails} from './inspector-details.js';
+import {decorateInspectorComponents,inspectorComponentUiRevision} from './inspector-components.js';
+import {inspectedObjects,inspectorContext,inspectorSelection} from './inspector-context.js';
+import {componentRegistryVersion} from '../core/component-registry.js';
+import {bindInspectorValue,renderReactiveInspector,registerInspectorCard,trackInspectorSection,inspectorNeedsRebind} from './inspector-reactivity.js';
+export {inspectorRenderStats} from './inspector-reactivity.js';
 import {inspectorWindowHeader,inspectorDebug,renderInspectorDebug,renderMultipleInspector} from './inspector-window.js';
-import {renderInspectorPrefab} from './inspector-prefabs.js';
+import {renderInspectorPrefab,inspectorPrefabSignature} from './inspector-prefabs.js';
 import {inspectorNumber} from '../core/inspector-model.js';
 import {renderAssetInspector,inspectedAsset,initAssetInspection,assetInspectorLock} from './inspector-assets.js';
 import {renderBlueprintInstance} from './blueprint-variable-details.js';
@@ -34,7 +37,7 @@ import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectCom
 import {portableComponentKinds} from '../core/runtime-capabilities.js';
 import {resetNativeComponent} from '../core/csharp-inspector.js';
 import {newSequence} from '../core/logic-sequences.js';
-import {finishInspector as finishComponentInspector,openComponentBrowser} from './component-browser.js';
+import {finishInspector as finishComponentInspector,openComponentBrowser,refreshInspectorIssues} from './component-browser.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {scaleOf,sizeOf,sizeForScale} from '../core/transform-scale.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -111,7 +114,7 @@ function playKeepBar(root,o){
  root.append(bar);
 }
 function deleteInspectedObject(object){if(state.playing)return;const result=deleteEntitySubtrees(state.entities,[object.id]);if(!result.removed.size)return;replaceEntities(result.entities,'inspector');state.selected=state.selected.filter(id=>!result.removed.has(id));record('Supprimer '+object.name+' et ses enfants');notify()}
-function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
+function field(parent,o,key,label,type='number'){const line=document.createElement('div');line.className='property-row';const name=document.createElement('label');name.textContent=label;const input=document.createElement('input');input.id='inspector-field-'+(++inspectorFieldSerial);name.htmlFor=input.id;input.type=type==='number'?'text':type;if(type==='number')input.inputMode='decimal';input.value=o[key]??(type==='number'?0:'');bindInspectorValue(input,o,key,()=>o[key]===undefined&&['materialRoughness','materialMetallic'].includes(key)?'':String(o[key]??(type==='number'?0:'')));input.onchange=()=>{let v;try{v=type==='number'?inspectorNumber(input.value):input.value;if(['w','h'].includes(key)&&v<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}o[key]=v;record('Inspector : '+label);notify()};input.oninput=()=>input.setCustomValidity('');line.append(name,input);if(type==='number'&&animationFields.includes(key)){const k=document.createElement('button');k.type='button';k.textContent='◆';k.title='Insérer une image clé dans le clip actif';k.setAttribute('aria-label','Image clé '+label);k.onclick=()=>insertInspectorAnimationKey(o,key);line.append(k);line.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr) 26px';}parent.append(line)}
 const colorsPreset=['#41cdb5','#ffffff','#1b2535','#ef5350','#ff9f43','#ffd166','#74c96c','#4f9ce9','#9b78ef','#e667b4','#926b4c','#9daab5'];
 const normalizedHex=value=>/^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():'#8195ef';
 // Colours per material of a GLB model (uniform, car body, team stripe…): one row per material name of the
@@ -161,7 +164,7 @@ function colorPalette(parent,o,key,label='Couleur'){
  for(const color of colorsPreset){const btn=document.createElement('button');btn.type='button';btn.className='warlike-color-swatch';btn.dataset.color=color;btn.style.setProperty('background-color',color,'important');btn.style.setProperty('--swatch-color',color);btn.title=color;btn.setAttribute('aria-label','Appliquer '+color);btn.onclick=()=>apply(color);palette.append(btn)}
  root.append(palette);parent.append(root);
 }
-function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
+function selectField(parent,o,key,label,opts){const line=document.createElement('div');line.className='property-row';const title=document.createElement('label');title.textContent=label;const select=document.createElement('select');select.id='inspector-select-'+(++inspectorFieldSerial);title.htmlFor=select.id;for(const value of opts){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option)}select.value=o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0]);bindInspectorValue(select,o,key,()=>String(o[key]||(typeof opts[0]==='object'?opts[0].value:opts[0])));select.onchange=()=>{o[key]=typeof o[key]==='number'?Number(select.value):select.value;record('Inspector : '+label);notify()};if(objectReferenceKeys.includes(key))bindObjectReferenceDrop(select);line.append(title,select);parent.append(line)}
 
 // Unity Light (3D): Type, Color, Intensity, Range, Spot Angle / Inner Spot Angle, Shadow Type and Strength.
 // Values a saved scene does not have are shown with the behaviour it keeps (sun: Soft Shadows; point/spot: No Shadows).
@@ -222,12 +225,13 @@ function renderLight2d(body,o){
  body.append(targets);
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Light 2D';remove.disabled=state.playing;remove.onclick=()=>{delete o.light2d;record('Retirer Light 2D');notify()};body.append(remove);
 }
-function component(parent,title,build){
+function component(parent,title,build,options={}){
  const details=document.createElement('details');details.className='inspector-component';details.dataset.componentTitle=title;
  details.open=title==='Transform';
  const summary=document.createElement('summary');const icon=document.createElement('span');icon.className='unity-component-icon';icon.textContent=title==='Transform'?'✥':title.includes('Collider')?'◇':title.includes('Animator')?'▷':title.includes('Renderer')?'▧':title.includes('Audio')?'♫':'▣';summary.append(icon,document.createTextNode(title));
  const body=document.createElement('div');body.className='component-content';
  details.append(summary,body);build(body);parent.append(details);
+ registerInspectorCard(parent,details,()=>component(parent,title,build,options),options);
 
 }
 const nativeComponentCatalog={
@@ -276,7 +280,7 @@ function removedComponentCards(root,o){
   body.append(note,drop);
  });
 }
-function finishInspector(root,o,templates){removedComponentCards(root,o);renderWebScriptInspector(root,o,{component});renderWarScriptInspector(root,o,{component});if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});renderBlueprintInstance(root,o,component);if(o.animatorGraph)component(root,'Animator',body=>{
+function finishInspector(root,o,templates){removedComponentCards(root,o);trackInspectorSection(root,['webScripts'],()=>renderWebScriptInspector(root,o,{component}));trackInspectorSection(root,['warScripts'],()=>renderWarScriptInspector(root,o,{component}));if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});trackInspectorSection(root,['sequence','sequences','blueprintOverrides','blueprintVariables'],()=>renderBlueprintInstance(root,o,component));if(o.animatorGraph)component(root,'Animator',body=>{
  const row=(name,value)=>{const item=document.createElement('div');item.className='inspector-animator-field';
   const label=document.createElement('span');label.textContent=name;
   const current=document.createElement('span');current.textContent=value;current.title=value;item.append(label,current);body.append(item)};
@@ -334,7 +338,7 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
  const b=document.createElement('button');b.type='button';b.className='inspector-animator-open';b.textContent='Ouvrir Animator';
  b.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:o.id}}));body.append(b);
-});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
+});trackInspectorSection(root,['uiCanvas','uiRect','uiElement'],()=>renderUiComponentsInspector(root,o));trackInspectorSection(root,['sceneCamera3d'],()=>renderEditorCameraInspector(root,o));trackInspectorSection(root,['roadSpline','roadJunction3d'],()=>renderGaiaRoadInspector(root,o));renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,(host,owner)=>trackInspectorSection(host,['csharpComponents'],()=>renderNativeComponents(host,owner)),openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
 function renderObjectBehaviors(root,owner){
  const entries=[...(owner.sequence?[{index:-1,sequence:owner.sequence}]:[]),...(owner.sequences||[]).map((sequence,index)=>({index,sequence}))];
  for(const entry of entries){
@@ -714,15 +718,15 @@ function mountAuthoringAudit(root,object){
  gripGroup.append(hint,applyGrip,removeGrip);
  scroll.append(heading,button,poseButton,avatarButton,transferGroup,gripGroup,results);
 }
-export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+function buildInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
-if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveTransformFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
+const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
 
 const header=document.createElement('div');header.className='inspector-object';
 const identity=document.createElement('div');identity.className='unity-object-identity';
 const icon=document.createElement('span');icon.className='unity-object-icon';icon.textContent=workspace.mode==='3d'?'◇':'▧';
-const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
-const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
+const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;bindInspectorValue(visible,o,'visible',()=>o.visible!==false);visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
+const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;bindInspectorValue(name,o,'name',()=>o.name);name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
 const meta=document.createElement('small');meta.className='unity-object-meta';meta.textContent=o.type+' · #'+o.id;
 const labels=document.createElement('div');labels.className='unity-object-labels';
 // Tags are the object's groups: several are allowed, separated by commas. Blueprints and WarScript can target a whole tag.
@@ -745,7 +749,7 @@ for(const [key,label,value] of [['tags','Tag',tagsOf(o).join(', ')],['layer','La
 }
 const staticField=document.createElement('label');staticField.className='unity-object-static-field';
 const staticToggle=document.createElement('input');staticToggle.type='checkbox';
-staticToggle.checked=o.isStatic===true;staticToggle.disabled=state.playing;
+staticToggle.checked=o.isStatic===true;bindInspectorValue(staticToggle,o,'isStatic',()=>o.isStatic===true);staticToggle.disabled=state.playing;
 staticToggle.setAttribute('aria-label','Marquer comme statique dans la Hierarchy');
 staticToggle.title='Marqueur d’organisation dans l’éditeur ; ne remplace pas le type du Rigidbody';
 staticToggle.onchange=()=>{o.isStatic=staticToggle.checked;record('Marquer objet statique : '+o.name);notify()};
@@ -753,7 +757,7 @@ staticField.append(staticToggle,document.createTextNode('Statique'));
 // Autoload: the object survives scene changes during Play (score keeper, music, game rules).
 const persistField=document.createElement('label');persistField.className='unity-object-static-field unity-object-persist-field';
 const persistToggle=document.createElement('input');persistToggle.type='checkbox';
-persistToggle.checked=o.persistAcrossScenes===true;persistToggle.disabled=state.playing;
+persistToggle.checked=o.persistAcrossScenes===true;bindInspectorValue(persistToggle,o,'persistAcrossScenes',()=>o.persistAcrossScenes===true);persistToggle.disabled=state.playing;
 persistToggle.setAttribute('aria-label','Garder cet objet d’une scène à l’autre');
 persistToggle.title='Persistant (autoload) : pendant le jeu, l’objet passe dans la scène suivante avec ses enfants, ses variables et ses scripts au lieu d’être détruit. Pour un score, une musique ou des règles de partie.';
 persistToggle.onchange=()=>{if(persistToggle.checked)o.persistAcrossScenes=true;else delete o.persistAcrossScenes;record((persistToggle.checked?'Rendre persistant : ':'Ne plus rendre persistant : ')+o.name);notify()};
@@ -761,12 +765,12 @@ persistField.append(persistToggle,document.createTextNode('Persistant'));
 // Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
 const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
 const activeToggle=document.createElement('input');activeToggle.type='checkbox';
-activeToggle.checked=o.enabled!==false;
+activeToggle.checked=o.enabled!==false;bindInspectorValue(activeToggle,o,'enabled',()=>o.enabled!==false);
 activeToggle.setAttribute('aria-label','GameObject actif');
 activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
 activeToggle.onchange=()=>{if(activeToggle.checked)delete o.enabled;else o.enabled=false;record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
 activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
-header.append(identity,labels,meta);root.append(header);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
+header.append(identity,labels,meta);root.append(header);if(state.playing)trackInspectorSection(root,[],()=>playKeepBar(root,o),{dependencies:()=>JSON.stringify([keptPlayChanges(o.id),canKeepPlayChanges(gameProject.activeSceneId)])});trackInspectorSection(root,['*'],()=>renderInspectorPrefab(root,o),{dependencies:()=>inspectorPrefabSignature(o)});
 component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
   // Attached transforms are authored in bone space, not in the sampled world pose.
@@ -781,7 +785,9 @@ component(root,'Transform',body=>{
   for(const [axis,key] of axes){
    const item=document.createElement('label');item.className='inspector-axis';
    const tag=document.createElement('span');tag.textContent=axis;tag.dataset.axis=axis;
-   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.setAttribute('aria-label',title+' '+axis);if(!io)liveTransformFields.push({input,read:()=>{const pose=(o.parentId!=null&&['Position','Rotation'].includes(title)||workspace.mode==='3d'&&title==='Position'&&usesRootMeshPivot3d(o))?localInspectorPose(state.entities,o,workspace.mode):null;return String(Number((((pose||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)))}});input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
+   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;
+   const read=()=>{if(io)return io.value(key);const pose=(o.parentId!=null&&['Position','Rotation'].includes(title)||workspace.mode==='3d'&&title==='Position'&&usesRootMeshPivot3d(o))?localInspectorPose(state.entities,o,workspace.mode):null;return String(Number((((pose||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)))};
+   input.value=read();input.setAttribute('aria-label',title+' '+axis);bindInspectorValue(input,o,key,read);input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
    input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(socketField){const index=['X','Y','Z'].indexOf(axis);const values=Array.isArray(socket[socketField])?[...socket[socketField]]:[0,0,0];values[index]=value;socket[socketField]=values;record('Transform Bone Socket '+title+' '+axis);notify();return}if(local){const pose=localInspectorPose(state.entities,o,workspace.mode);if(pose){pose[key]=value;setLocalInspectorPose(state.entities,o,workspace.mode,pose);if(workspace.mode==='3d')document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform local '+title+' '+axis);notify();return}}if(o[key]===value)return;if(workspace.mode==='3d'&&title==='Scale'){setHierarchySize3d(state.entities,o,{[key]:value},{keepRootPivot:true});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform Scale '+axis);notify();return}const before2d=snapshotPose2d(o);const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}else propagatePose2d(state.entities,o,before2d);record('Transform '+title+' '+axis);notify()};
    input.oninput=()=>input.setCustomValidity('');item.append(tag,input);group.append(item);
   }
@@ -795,9 +801,8 @@ component(root,'Transform',body=>{
  }
  // Unity shows Scale; sizes stay stored as before (w, h, depth3d), the Scale
  // is size ÷ reference size, and the real size is in each field's tooltip.
- const scaleNow=workspace.mode==='2d'?inspectorLocalScale(state.entities,o,workspace.mode):scaleOf(o,workspace.mode);
  vector('Scale',workspace.mode==='3d'?[['X','w'],['Y','h'],['Z','depth3d']]:[['X','w'],['Y','h']],{
-  value:key=>String(scaleNow[key]),
+  value:key=>String((workspace.mode==='2d'?inspectorLocalScale(state.entities,o,workspace.mode):scaleOf(o,workspace.mode))[key]),
   title:key=>'Taille : '+(workspace.mode==='3d'?(sizeOf(o,key)/64).toFixed(3)+' m':Math.round(sizeOf(o,key))+' px'),
   parse:(key,scale)=>workspace.mode==='2d'?sizeForLocalScale(state.entities,o,workspace.mode,key,scale):sizeForScale(o,workspace.mode,key,scale)
  });
@@ -829,7 +834,7 @@ if(workspace.mode==='3d'&&o.rigidbody3d)component(root,'Rigidbody 3D',body=>{
  const info=document.createElement('p');info.textContent='Rapier : corps dynamiques, colliders orientés, masse, impulsions, CCD et articulations. Le contrôleur du joueur partage le même monde physique.';body.append(info);
 
 });
-renderObjectBehaviors(root,o);
+trackInspectorSection(root,['sequence','sequences'],()=>renderObjectBehaviors(root,o));
 if(o.cameraRig){
  component(root,'Caméra de jeu',body=>{
   const cfg=o.cameraRig||{mode:o.fpsController?'firstPerson':'thirdPerson',distance:4.8,height:.72,followSharpness:10,sensitivity:.0026,collision:true};
@@ -889,24 +894,39 @@ if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightTy
  const label=document.createElement('label'),input=document.createElement('input');label.className='logic-flag';input.type='checkbox';input.checked=o.collision3d!==false;input.onchange=()=>{o.collision3d=input.checked;record('Collider 3D');notify()};label.append(input,document.createTextNode('Collisions actives'));body.append(label);
  const note=document.createElement('small');note.textContent='Volume de collision AABB, calculé à partir des dimensions de l’objet.';body.append(note);
 });
-if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
+if(o.animatorGraph||o.animationRig||o.animationStudio)trackInspectorSection(root,['animatorGraph','animationRig','animationStudio','animatorParameters'],()=>renderAnimator3d(root,o));
 if(hasObjectMesh3d(o))component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau ; une couleur par matériau ne change que ce matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}if(isGlb)materialColorsEditor(body,o,get3dAsset(o.model3dId||o.assetId))});
 // Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
-renderBoneSocketInspector(root,o);
+trackInspectorSection(root,['socket3d'],()=>renderBoneSocketInspector(root,o));
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);
 return;
 }
 if(hasObjectSprite2d(o))component(root,'Sprite Renderer',body=>{const config=o.spriteRenderer2d||{};const row=document.createElement('div');row.className='property-row';const label=document.createElement('label');label.textContent='Pivot';const select=document.createElement('select');select.disabled=state.playing;for(const [v,t] of [['custom','Custom'],['center','Center'],['bottom','Bottom Center'],['visible','Visible Center']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)}select.value='custom';const apply=(x,y)=>{if(state.playing||!state.entities.includes(o))return;setSpritePivot2d(o,x,y);record('Sprite Renderer : Pivot');notify()};select.onchange=async()=>{if(select.value==='center')apply(.5,.5);else if(select.value==='bottom')apply(.5,1);else if(select.value==='visible'){try{let img;if(o.spriteDataUrl){img=new Image();img.src=o.spriteDataUrl;await img.decode()}else{img=spriteFrameFor(o.assetId,o.animation,0,false);if(img&&!img.complete)await img.decode()}if(!img?.naturalWidth||!img.naturalHeight)throw Error('Sprite indisponible');const c=document.createElement('canvas');c.width=Math.min(2048,img.naturalWidth);c.height=Math.min(2048,img.naturalHeight);const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);const p=visiblePivot2d(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(p)apply(p.x,p.y)}catch(error){alert(error.message)}}};row.append(label,select);body.append(row);for(const [key,title] of [['pivotX','Pivot X'],['pivotY','Pivot Y']]){const input=document.createElement('input');input.type='number';input.min='0';input.max='1';input.step='.01';input.value=String(config[key]??.5);input.disabled=state.playing;const l=document.createElement('label');l.textContent=title;input.onchange=()=>{const v=Math.max(0,Math.min(1,Number(input.value)));if(Number.isFinite(v))apply(key==='pivotX'?v:config.pivotX??.5,key==='pivotY'?v:config.pivotY??.5)};l.append(input);body.append(l)};if(!getAsset(o.assetId)?.spriteUrl)colorPalette(body,o,'color','Couleur de l’objet');if(o.type==='prefab'){const label=document.createElement('p');label.textContent='Source : '+(getAsset(o.assetId)?.name||o.assetId);body.append(label);const asset=getAsset(o.assetId);if(asset?.author)body.append(assetCredits(asset))}if(o.type==='character')selectField(body,o,'skin','Character',['scout','soldier']);spriteMaterialMaskEditor(body,o)});
 if(o.animatorGraph||o.animationStudio||o.animationRig)component(root,'Animator 2D',body=>{const kind=o.type==='character'?'actor':getAsset(o.assetId)?.kind||'prop';selectField(body,o,'animation','Clip',getAsset(o.assetId)?.sourceType==='png'?['idle',...Object.keys(getAsset(o.assetId).frames||{}).filter(key=>key!=='idle')]:availableClips(kind,o.assetId));if(o.animationSpeed===undefined)o.animationSpeed=1;field(body,o,'animationSpeed','Playback Speed');const line=document.createElement('label');line.className='logic-flag';const check=document.createElement('input');check.type='checkbox';check.checked=!!o.animationPreview;check.disabled=state.playing;check.onchange=()=>{o.animationPreview=check.checked;record('Prévisualisation animation');notify()};line.append(check,document.createTextNode('Preview animation in Scene'));body.append(line)});
 
-for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o);
-renderBoneSocketInspector(root,o);
-renderSpriteSocketInspector(root,o);
+trackInspectorSection(root,['editorComponents','components'],()=>{for(const instance of (o.editorComponents||o.components||[]))renderTypedComponent(root,instance,o)});
+trackInspectorSection(root,['socket3d'],()=>renderBoneSocketInspector(root,o));
+trackInspectorSection(root,['socket2d'],()=>renderSpriteSocketInspector(root,o));
 renderPhysics2d(root,o,{component,field,selectField});
 const del=document.createElement('button');del.className='delete-object';del.textContent='Supprimer GameObject';del.disabled=state.playing;del.onclick=()=>deleteInspectedObject(o);root.append(del);mountAuthoringAudit(root,o);finishInspector(root,o)}
-export function renderUI(){renderHierarchy();renderInspector()}
-// During Play the Transform fields follow the running game (what scripts, physics and animation move), without
-// rebuilding the Inspector: a field being edited keeps its text.
-const liveTransformFields=[];
-setInterval(()=>{if(!state.playing)return;for(const {input,read} of liveTransformFields){if(!input.isConnected||document.activeElement===input)continue;try{const value=read();if(input.value!==value)input.value=value}catch{}}},200);
-document.addEventListener('warlike:change',renderUI);
+let pendingUI=0,inspectorViewRevision=0;
+export function renderInspector(){
+ const root=document.querySelector('#properties');if(!root)return;
+ const objects=inspectedObjects(),asset=inspectedAsset(),identity=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+ const scriptReferences=objects.some(object=>object.warScripts?.length);
+ const references=state.entities.map(object=>JSON.stringify([object.id,object.name,object.tags,object.parentId,object.assetId,object.model3dId,
+  scriptReferences?Object.keys(object).filter(key=>!key.startsWith('_')&&key!=='runtime'&&object[key]&&typeof object[key]==='object').sort():null,
+  scriptReferences?object.warScripts?.map(script=>script.scriptId||script.name):null,scriptReferences?object.csharpComponents?.map(component=>component.kind):null])).join('|');
+ const project=JSON.stringify(gameProject,(key,value)=>key==='scenes'||key==='runtime'||key.startsWith('_')?undefined:value);
+ const catalog=componentRegistryVersion();
+ const dependencies=JSON.stringify([catalog,state.playing,inspectorDebug(),inspectorSelection.locked,assetInspectorLock().locked,inspectorComponentUiRevision(),inspectorViewRevision,references,project,gameProject.scenes.map(scene=>[scene.id,scene.name])]);
+ renderReactiveInspector(root,{objects:asset?[asset]:objects,key:identity,dependencies,
+  onCards:cards=>{if(!asset&&objects.length===1)decorateInspectorComponents(root,objects[0],{cards})},
+  refreshDetails:()=>refreshInspectorDetails(root),onChange:()=>{if(!asset&&objects.length===1)refreshInspectorIssues(root,objects[0])}},buildInspector);
+}
+export function renderUI(){if(pendingUI){cancelAnimationFrame(pendingUI);pendingUI=0}renderHierarchy();renderInspector()}
+const scheduleUI=()=>{renderHierarchy();const root=document.querySelector('#properties'),asset=inspectedAsset();if(root&&inspectorNeedsRebind(root,asset?[asset]:inspectedObjects()))renderInspector();if(!pendingUI)pendingUI=requestAnimationFrame(()=>{pendingUI=0;renderInspector()})};
+// Periodic runtime reads are bounded to 5 Hz, independently of simulation frames.
+setInterval(()=>{if(state.playing)renderInspector()},200);
+document.addEventListener('warlike:change',scheduleUI);
+document.addEventListener('warlike:inspector-refresh-request',()=>{inspectorViewRevision++;scheduleUI()});

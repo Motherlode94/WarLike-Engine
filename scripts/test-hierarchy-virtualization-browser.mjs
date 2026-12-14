@@ -7,7 +7,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
-const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'docs/validation/ed-ui01');
+const root=path.resolve(import.meta.dirname,'..'),output=path.resolve(root,process.env.ED_UI_OUTPUT||'docs/validation/ed-ui01');
 const baseline=process.env.ED_UI_BASELINE_REF||'a8d8e14d53ae29f74ae8536c973428853ad16981';
 const reportName=process.env.ED_UI_REPORT||(process.env.ED_UI_SKIP_BENCH?'acceptance-report.json':'browser-report.json');
 const counts=(process.env.ED_UI_COUNTS||'100,500,1000,5000,10000').split(',').map(Number);

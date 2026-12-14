@@ -1,3 +1,4 @@
+import {bindInspectorTargets,registerInspectorCard} from './inspector-reactivity.js';
 import {validParticleTexture,MAX_PARTICLE_TEXTURE_BYTES} from '../core/particle-system.js';
 import {colliderEdit,editableCollider} from '../core/collider-editor-2d.js';
 import {bindObjectReferenceDrop,objectReferenceKeys} from './object-reference-drag-drop.js';
@@ -72,10 +73,11 @@ export function genericComponentDefinitions(entity,mode,rendered=[]){
    entity?.[d.id]!=null&&!present.has(d.id)&&
    entity[d.id]&&typeof entity[d.id]==='object'&&!Array.isArray(entity[d.id]));
 }
-export function renderGenericComponents(root,entity){
+export function renderGenericComponents(root,entity,{only=null}={}){
  const shown=[...root.querySelectorAll(':scope>.inspector-component')]
   .map(card=>card.dataset.componentKey).filter(Boolean);
  for(const definition of genericComponentDefinitions(entity,workspace.mode,shown)){
+  if(only&&definition.id!==only)continue;
   const card=document.createElement('details');
   card.className='inspector-component';
   card.dataset.componentKey=definition.id;
@@ -88,7 +90,7 @@ export function renderGenericComponents(root,entity){
   const data=entity[definition.id],view=defaults&&typeof defaults==='object'&&!Array.isArray(defaults)?{...defaults,...data}:data;
   // The curves (size, opacity) are edited in the FX Studio; the plain values stay in this card.
   if(definition.id==='fxEmitter'){const open=document.createElement('button');open.type='button';open.textContent='Courbes et préréglages · FX Studio';open.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:fx-open',{detail:{id:entity.id}}));body.append(open)}
-  if(editableCollider(entity,definition.id)){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===entity.id&&colliderEdit.key===definition.id;colliderEdit.id=active?null:entity.id;colliderEdit.key=active?null:definition.id;notify()};body.append(edit);}
+  if(editableCollider(entity,definition.id)){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit Collider';edit.disabled=state.playing;edit.setAttribute('aria-pressed',String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id));bindInspectorTargets(edit,[{object:entity,path:[definition.id]}],()=>({ariaPressed:String(colliderEdit.id===entity.id&&colliderEdit.key===definition.id)}));edit.onclick=()=>{if(state.playing)return;const active=colliderEdit.id===entity.id&&colliderEdit.key===definition.id;colliderEdit.id=active?null:entity.id;colliderEdit.key=active?null:definition.id;notify()};body.append(edit);}
   const fields=commonInspectorFields([view]);
   for(const path of fields){
    if(definition.id==='inputActions'&&path[0]==='customActions')continue;
@@ -121,6 +123,7 @@ export function renderGenericComponents(root,entity){
    }else if(choices){for(const choice of choices){const option=document.createElement('option');option.value=String(choice);option.textContent=enumOptions&&!enumOptions.includes(choice)?choice+' · valeur hors schéma':String(choice);input.append(option)}}else input.type=typeof value==='boolean'?'checkbox':typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?'color':'text';
    if(!cameraMode&&typeof value==='number')input.inputMode='decimal';
    if(typeof value==='boolean')input.checked=value;else input.value=String(value);
+   if(!cameraMode&&!(definition.id==='camera2d'&&path[0]==='boundsEnabled'))bindInspectorTargets(input,[{object:entity,path:[definition.id,...path]}],()=>{const next=inspectValue(entity[definition.id],path)??value;return typeof value==='boolean'?Boolean(next):String(next)});
    const hint=extensionNumberHint(meta);if(hint)input.title=hint;
    input.setAttribute('aria-label',name.textContent);if(definition.id==='inputActions')input.setAttribute('aria-label',inputLabels[path[0]]||path.join(' · '));
    input.onchange=()=>{
@@ -189,6 +192,6 @@ export function renderGenericComponents(root,entity){
   if(blockers.length)remove.title='Requis par : '+blockers.join(', ');
   reset.onclick=()=>{if(state.playing)return;if(resetObjectComponent(entity,definition.id)){record('Réinitialiser '+definition.name);notify()}};
   remove.onclick=()=>{if(state.playing)return;if(removeObjectComponent(entity,definition.id)){record('Supprimer '+definition.name);notify()}};
-  actions.append(reset,remove);body.append(actions);card.append(summary,body);root.append(card);
+  actions.append(reset,remove);body.append(actions);card.append(summary,body);root.append(card);registerInspectorCard(root,card,()=>renderGenericComponents(root,entity,{only:definition.id}));
  }
 }

@@ -1,3 +1,4 @@
+import {bindInspectorValue,bindInspectorTargets} from './inspector-reactivity.js';
 import {resetTransformComplete} from '../core/local-transform-editor.js';
 import {detachScript} from '../../script-editor/core.js';
 import {reorderKeys} from '../core/inspector-order.js';
@@ -9,7 +10,8 @@ import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {inspectorContext} from './inspector-context.js';
-let clipboard=null;
+let clipboard=null,uiRevision=0;
+export const inspectorComponentUiRevision=()=>uiRevision;
 const make=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
 const flatComponents={
  Transform:['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d'],
@@ -30,10 +32,10 @@ function binding(card,owner){
  if(flatComponents[title])return {id:title,family:title+':'+workspace.mode,keys:flatComponents[title],reset:title==='Transform'?()=>resetTransformComplete(state.entities,owner,workspace.mode):null};
  return null;
 }
-export function decorateInspectorComponents(root,owner){
- const cards=[...root.querySelectorAll(':scope>.inspector-component')],context=inspectorContext()+':'+owner.id+':';
+export function decorateInspectorComponents(root,owner,{cards=[...root.querySelectorAll(':scope>.inspector-component')]}={}){
+ const context=inspectorContext()+':'+owner.id+':';
  const keyFor=card=>card.dataset.inspectorKey;
- cards.forEach((card,index)=>{
+ cards.forEach(card=>{const index=[...root.querySelectorAll(':scope>.inspector-component')].indexOf(card);
   const descriptor=binding(card,owner),title=card.dataset.componentTitle;
   card.dataset.inspectorKey=descriptor?.id||title+':'+index;
   const summary=card.querySelector(':scope>summary');if(!summary)return;
@@ -43,12 +45,12 @@ export function decorateInspectorComponents(root,owner){
   const value=descriptor?.get?.();
   if(value&&typeof value.enabled==='boolean'){
    const scriptToggle=descriptor.family==='warscript'||descriptor.family==='webscript';
-   const enabled=make('input','inspector-component-enabled');enabled.type='checkbox';enabled.checked=value.enabled;enabled.disabled=state.playing&&!scriptToggle;enabled.setAttribute('aria-label','Activer '+title);enabled.onclick=event=>event.stopPropagation();enabled.onchange=()=>{if(state.playing&&!scriptToggle)return;descriptor.attach?.();value.enabled=enabled.checked;if(!state.playing)record('Activer '+title);notify()};summary.prepend(enabled);
+   const enabled=make('input','inspector-component-enabled');enabled.type='checkbox';enabled.checked=value.enabled;if(scriptToggle)bindInspectorTargets(enabled,[{object:owner,path:[descriptor.family==='warscript'?'warScripts':'webScripts',value.scriptId||value.name,'enabled']}],()=>descriptor.get()?.enabled===true);else bindInspectorValue(enabled,value,'enabled',()=>value.enabled);enabled.disabled=state.playing&&!scriptToggle;enabled.setAttribute('aria-label','Activer '+title);enabled.onclick=event=>event.stopPropagation();enabled.onchange=()=>{if(state.playing&&!scriptToggle)return;descriptor.attach?.();value.enabled=enabled.checked;if(!state.playing)record('Activer '+title);notify()};summary.prepend(enabled);
   }
   const menu=make('div','unity-component-menu inspector-component-actions');menu.hidden=true;
   const action=(label,run,disabled=false)=>{const button=make('button','',label);button.type='button';button.disabled=disabled;button.onclick=()=>{run();menu.hidden=true};menu.append(button);return button};
   if(descriptor){
-   action('Copier le composant',()=>{clipboard={family:descriptor.family,value:descriptor.snapshot?descriptor.snapshot():descriptor.keys?copyInspectorComponent(owner,descriptor.keys):structuredClone(descriptor.get())};notify()});
+   action('Copier le composant',()=>{clipboard={family:descriptor.family,value:descriptor.snapshot?descriptor.snapshot():descriptor.keys?copyInspectorComponent(owner,descriptor.keys):structuredClone(descriptor.get())};uiRevision++;notify()});
    action('Coller les valeurs',()=>{if(descriptor.keys)pasteInspectorComponent(owner,descriptor.keys,clipboard.value);else descriptor.set(structuredClone(clipboard.value));record('Coller '+title);notify()},state.playing||clipboard?.family!==descriptor.family);
    if(descriptor.reset)action(title==='Transform'?'Réinitialiser Transform':'Réinitialiser',()=>{descriptor.reset();record('Réinitialiser '+title);notify()},state.playing);
    if(descriptor.remove){

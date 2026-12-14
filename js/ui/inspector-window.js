@@ -1,3 +1,4 @@
+import {bindInspectorTargets,bindInspectorComputed} from './inspector-reactivity.js';
 import {bindObjectReferenceDrop} from './object-reference-drag-drop.js';
 import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
@@ -18,7 +19,7 @@ export function inspectorWindowHeader(root,objects,{locked=inspectorSelection.lo
  if(state.playing)root.append(make('p','inspector-play-note','Play · valeurs modifiables ici et dans la vue Scène. Les changements sont rétablis à Stop, sauf ceux que tu gardes (« Garder le Transform » / « Garder tout l’objet »).'));
 }
 export function renderInspectorDebug(root,objects){
- const note=make('p','inspector-debug-note','Données sérialisées · lecture seule'),code=make('pre','inspector-debug-data');code.textContent=JSON.stringify(objects.length===1?objects[0]:objects,null,2);root.append(note,code);
+ const note=make('p','inspector-debug-note','Données sérialisées · lecture seule'),code=make('pre','inspector-debug-data');code.textContent=JSON.stringify(objects.length===1?objects[0]:objects,null,2);bindInspectorComputed(code,['*'],()=>({textContent:JSON.stringify(objects.length===1?objects[0]:objects,null,2)}));root.append(note,code);
 }
 const enumFields={'collider2d.shape':['box','circle','capsule'],'joint2d.kind':['distance','spring'],'rigidbody2d.bodyType':['dynamic','kinematic','static'],'controller2d.mode':['auto','topDown','platformer'],'collider3d.shape':['box','capsule','sphere'],'joint3d.kind':['hinge','ball','fixed'],'joint3d.limitMode':['off','on'],'ai.state':['idle','patrol','chase','attack','investigate','search','return','dead']};
 const fieldLabels={bodyType:'Type de corps',mode:'Mode',shape:'Forme',gravityScale:'Multiplicateur de gravité',restitution:'Rebond',friction:'Friction',vx:'Vitesse X',vy:'Vitesse Y',vz:'Vitesse Z',x:'Position X',y:'Position Y',elevation3d:'Position Y',rotation:'Rotation (°)',rotationX3d:'Rotation X (°)',rotationZ3d:'Rotation Z (°)',w:'Largeur',h:'Hauteur',depth3d:'Profondeur',enabled:'Actif',speed:'Vitesse',mass:'Masse',gravity:'Gravité',hp:'Santé',maxHp:'Santé maximale',walkSpeed:'Marche',sprintSpeed:'Sprint',jumpForce:'Saut',name:'Nom',color:'Couleur'};
@@ -37,7 +38,14 @@ function multiField(parent,objects,path,{label=fieldLabels[path.at(-1)]||path.sl
  const placeholder=make('option','','Valeur de…');placeholder.value='';values.append(placeholder);
  for(const object of objects){const option=make('option','',object.name);option.value=String(object.id);values.append(option)}
  values.onchange=()=>{const source=views.find(object=>String(object.id)===values.value);if(!source)return;const next=mixedInspectorValue([source],path).value;if(apply(next)){record('Copier la propriété : '+label);notify()}};
- row.append(title,input);if(mixed)row.append(values);parent.append(row);
+ values.hidden=!mixed;row.append(title,input,values);parent.append(row);
+ bindInspectorTargets(input,objects.map(object=>({object,path})),()=>{
+  const currentViews=fallback?objects.map(object=>Object.hasOwn(object,path[0])?object:{...object,[path[0]]:fallback(object)}):objects;
+  const next=mixedInspectorValue(currentViews,path);values.hidden=!next.mixed;
+  if((reference||choices)&&next.mixed&&!input.querySelector('option[value=""]')){const option=make('option','','— Valeurs différentes');option.value='';input.prepend(option)}
+  if(typeof value==='boolean')return {checked:Boolean(next.value),indeterminate:next.mixed,ariaChecked:next.mixed?'mixed':String(Boolean(next.value)),mixed:next.mixed};
+  return {value:next.mixed?'':String(typeof next.value==='number'?Number((next.value/divisor).toFixed(4)):next.value),placeholder:next.mixed?'— Valeurs différentes':'',mixed:next.mixed};
+ });
 }
 export function renderMultipleInspector(root,objects){
  const header=make('div','inspector-object'),heading=make('strong','',objects.length+' GameObjects sélectionnés'),meta=make('small','',objects.map(object=>object.name).join(', '));header.append(heading,meta);root.append(header);

@@ -173,10 +173,10 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- const zoomSmoother=createZoomSmoother3d(),zoomAnchorBuffer=[0,0,0];let zoomLoop=0,zoomLast=0;
+ const zoomSmoother=createZoomSmoother3d(),zoomAnchorBuffer=[0,0,0],zoomLimits=[EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D];let zoomLoop=0,zoomLast=0;
  const zoomFrame=now=>{zoomLoop=0;const dt=Math.min(.1,(now-zoomLast)/1000);zoomLast=now;
   if(view3d.drag||!view3d.enabled||state.playing&&!scenePlayView()){zoomSmoother.cancel();return}
-  if(zoomSmoother.advance(dt,(factor,anchor)=>zoomAboutAnchor3d(view3d,anchor,factor,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D)))zoomLoop=requestAnimationFrame(zoomFrame)};
+  if(zoomSmoother.advance(dt,(factor,anchor)=>zoomAboutAnchor3d(view3d,anchor,factor,zoomLimits[0],zoomLimits[1])))zoomLoop=requestAnimationFrame(zoomFrame)};
  canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;if(!gameView&&!globalThis.__WARLIKE_BUILD__&&editorViewActive()){ // ED.SC.02: zoom toward the pointer, smoothed over a few frames
   const pointer=vp.rectPoint(e);zoomSmoother.push(e.deltaY*.001,zoomAnchor3d(cameraRay3d(pointer.x,pointer.y,vp.camera(),pointer.w,pointer.h),view3d,zoomAnchorBuffer));
   if(!zoomLoop){zoomLast=performance.now();zoomLoop=requestAnimationFrame(zoomFrame)}

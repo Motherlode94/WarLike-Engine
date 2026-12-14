@@ -50,6 +50,6 @@ test('the Scene View wheel zooms toward the pointer, the Game view path is uncha
  const wheel=src.slice(src.indexOf("canvas.addEventListener('wheel'"),src.indexOf('// Third-person yaw'));
  assert.match(wheel,/!gameView&&!globalThis\.__WARLIKE_BUILD__&&editorViewActive\(\)/);
  assert.match(wheel,/zoomSmoother\.push\(/);
- assert.match(wheel,/gameView\?1\.2:3,gameView\?16:EDITOR_MAX_RADIUS_3D/,'game view keeps its 1.2–16 range');
+ assert.match(wheel,/gameView\?1\.2:!globalThis\.__WARLIKE_BUILD__&&editorViewActive\(\)\?EDITOR_MIN_RADIUS_3D:3,gameView\?16:EDITOR_MAX_RADIUS_3D/,'game view keeps its 1.2–16 range and the other branches their limits');
  assert.match(wheel,/STRATEGY_MODES_3D\.includes/,'RTS camera guard stays');
 });

@@ -51,5 +51,5 @@ export function createPickIndex3d(boundsOf){
   sampled+=steps+1;
   return out.sort((a,b)=>a.index-b.index);
  }
- return {refresh,candidates,get size(){return records.length},get rebuilds(){return rebuilds}};
+ return {refresh,candidates,get records(){return records},get size(){return records.length},get rebuilds(){return rebuilds}};
 }

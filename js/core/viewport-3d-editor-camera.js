@@ -3,7 +3,8 @@
 import {editorViewActive} from './play-view.js';
 import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D} from './viewport-3d-shared.js';
 import {editorServices} from './editor-services.js';
-import {groundHit3d,project3d} from './viewport-3d-picking.js';
+import {groundHit3d,pickIndexFor,project3d} from './viewport-3d-picking.js';
+import {marqueeIds3d} from './marquee-select-3d.js';
 import {isTypingTarget} from './editor-clipboard.js';
 import {notify,state} from './state.js';
 import {switchWorkspace,workspace} from './workspaces.js';
@@ -87,6 +88,7 @@ export function createEditorCamera3d(vp){
   view3d.drag={sceneEntities:state.entities,originalTransforms:!nav&&selected?captureEditorTransforms(state.entities,state.selected):[],selectionBefore:[...state.selected],button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
   canvas.setPointerCapture(e.pointerId);
  });
+ const marqueeBuffer=[];
  canvas.addEventListener('pointermove',e=>{
   if(!view3d.enabled||!editorViewActive())return;const p=vp.rectPoint(e),cam=vp.camera();
   const drag=view3d.drag;if(!drag||drag.pointer!==e.pointerId)return;
@@ -102,7 +104,7 @@ export function createEditorCamera3d(vp){
   }else if(drag.nav==='marquee'&&drag.moved){
    const left=Math.min(drag.x,p.x),top=Math.min(drag.y,p.y),right=Math.max(drag.x,p.x),bottom=Math.max(drag.y,p.y),scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
    Object.assign(vp.selectionRect.style,{left:left/scale+'px',top:top/scale+'px',width:(right-left)/scale+'px',height:(bottom-top)/scale+'px'});vp.selectionRect.hidden=false;
-   const ids=state.entities.filter(o=>{if(o.editorHidden)return false;const b=objectBounds3d(o),screen=project3d([b.x,b.y,b.z],cam,p.w,p.h);return screen&&screen.x>=left&&screen.x<=right&&screen.y>=top&&screen.y<=bottom}).map(o=>o.id);
+   const ids=[...marqueeIds3d(pickIndexFor(state.entities),state.entities,{left,top,right,bottom},point=>project3d(point,cam,p.w,p.h),marqueeBuffer)];
    state.selected=drag.add?[...new Set([...drag.baseSelection,...ids])]:ids;
   }else if(drag.button===0&&drag.selected&&drag.start){
    const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);

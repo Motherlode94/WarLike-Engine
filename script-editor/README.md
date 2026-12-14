@@ -44,6 +44,7 @@ Le service se limite à `127.0.0.1:8891`, contrôle les origines Web et exige la
 - Ctrl+Maj+F : rechercher dans tous les scripts.
 - Ctrl+Alt+S : enregistrer tous les scripts modifiés.
 - Ctrl+G : aller à la ligne.
+- Ctrl+P : ouvrir un script par son nom (début du nom, puis nom, chemin, lettres dans l'ordre).
 - Ctrl+B : afficher ou masquer l’explorateur.
 
 ## Explorateur : gérer les fichiers

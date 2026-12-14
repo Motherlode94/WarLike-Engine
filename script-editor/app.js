@@ -4,7 +4,7 @@ import {authorizeScripts} from '../js/core/script-trust.js';
 import {compileGDScript,compileWarScript,runWarScriptPreview} from './warscript.js';
 import {convertWarScriptToCSharp} from './warscript-to-csharp.js';
 import {convertWarScriptToUnity} from './warscript-to-unity.js';
-import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile,selectionAfterClick,renamedScript,duplicateScriptName,reconcileWithProject,searchScripts} from './core.js';
+import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile,selectionAfterClick,renamedScript,duplicateScriptName,reconcileWithProject,searchScripts,quickOpenMatches} from './core.js';
 
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',session=params.get('session');
 document.body.classList.toggle('is-embedded',embedded);
@@ -260,8 +260,9 @@ $('fileList').addEventListener('keydown',e=>{
 $('deleteFile').onclick=()=>deleteDocuments();
 
 function publishSave(d,text){
+ // The folder is always sent, even empty: a save without one keeps the project's folder, so a move back to the root would be lost.
  if(!connected){if(!session)d.revision++;preserve();if(session)status('Source conservée localement : connexion au moteur non établie. Réenregistre après connexion.',true);return}
- const requestId=newId();pendingSaves.set(requestId,d.id);safePost({type:'save',requestId,binding,baseRevision:d.revision,script:{...d.record(),source:text}});setTimeout(()=>{if(pendingSaves.has(requestId)){pendingSaves.delete(requestId);status('Source sauvegardée · moteur sans réponse. Rouvre le script depuis le moteur pour reconnecter.',true)}},8000);status('Fichier sauvegardé · synchronisation avec le moteur…');
+ const requestId=newId();pendingSaves.set(requestId,d.id);safePost({type:'save',requestId,binding,baseRevision:d.revision,script:{...d.record(),folder:d.folder||'',source:text}});setTimeout(()=>{if(pendingSaves.has(requestId)){pendingSaves.delete(requestId);status('Source sauvegardée · moteur sans réponse. Rouvre le script depuis le moteur pour reconnecter.',true)}},8000);status('Fichier sauvegardé · synchronisation avec le moteur…');
 }
 function receive(message){
  if(!message||message.session!==session)return;
@@ -304,6 +305,25 @@ function goToLine(){
  const line=Math.max(1,Math.min(total,parseInt(value,10)));if(!Number.isFinite(line))return status('Numéro de ligne attendu.',true);
  revealMatch({id:d.id,line,column:1,length:0});
 }
+// ---- open a script by its name (Ctrl+P) ----
+const quick=document.createElement('div');quick.id='quickOpen';quick.className='quick-open';quick.hidden=true;quick.setAttribute('role','dialog');quick.setAttribute('aria-label','Ouvrir un script par son nom');
+quick.innerHTML='<input id="quickInput" type="search" placeholder="Nom du script…" autocomplete="off" spellcheck="false" aria-label="Nom du script"><div id="quickList" role="listbox"></div>';document.body.append(quick);
+let quickAt=0;
+function quickRender(){
+ const found=quickOpenMatches(ordered().map(d=>({id:d.id,name:d.name,folder:d.folder})),$('quickInput').value),box=$('quickList');box.replaceChildren();quickAt=Math.max(0,Math.min(quickAt,found.length-1));
+ if(!found.length){const none=document.createElement('div');none.className='quick-none';none.textContent='Aucun script ne correspond';box.append(none);return}
+ found.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='quick-item'+(i===quickAt?' active':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===quickAt));b.dataset.id=f.id;
+  const name=document.createElement('span');name.textContent=f.name+(docs.get(f.id)?.dirty?' ●':'');const where=document.createElement('span');where.className='quick-folder';where.textContent=f.folder;b.append(name,where);b.onclick=()=>quickPick(f.id);box.append(b)});
+ box.querySelector('.active')?.scrollIntoView({block:'nearest'});
+}
+function quickPick(id){quick.hidden=true;if(!docs.has(id))return;setSelection([id],id);focusId=id;activate(id);if(editor)editor.focus();else $('source').focus()}
+function quickOpen(){if(!docs.size)return;quick.hidden=false;quickAt=0;$('quickInput').value='';quickRender();$('quickInput').focus()}
+$('quickInput').oninput=()=>{quickAt=0;quickRender()};
+$('quickInput').onkeydown=e=>{const n=$('quickList').querySelectorAll('.quick-item').length;
+ if(e.key==='ArrowDown'){e.preventDefault();quickAt=n?(quickAt+1)%n:0;quickRender()}else if(e.key==='ArrowUp'){e.preventDefault();quickAt=n?(quickAt-1+n)%n:0;quickRender()}
+ else if(e.key==='Enter'){e.preventDefault();const id=$('quickList').querySelector('.quick-item.active')?.dataset.id;if(id)quickPick(id)}else if(e.key==='Escape'){e.preventDefault();quick.hidden=true;if(editor)editor.focus();else $('source').focus()}};
+document.addEventListener('pointerdown',e=>{if(!quick.hidden&&!quick.contains(e.target))quick.hidden=true},true);
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();e.stopPropagation();quickOpen()}},true);
 async function openFile(){
  try{
   if(typeof window.showOpenFilePicker!=='function'){ $('fileImport').click();return }

@@ -113,6 +113,20 @@ try{
  assert.ok(!(await list()).some(x=>x.startsWith('Alpha'))&&!(await project()).scripts.includes('Alpha.wls'),'undo then redo while closed does not bring it back');
  check('Script supprimé pendant que l’éditeur est fermé : plus de fichier fantôme à la réouverture');
 
+ // ---- folders, connected to the project: the project follows ----
+ {const folders=()=>page.evaluate(async()=>{const {gameProject}=await import('/js/core/game-project.js');return Object.fromEntries((gameProject.scripts||[]).map(s=>[s.name,s.folder||'']).sort())});
+  const folderOf=async(name,folder)=>{await waitForBrowserCondition(page,async([name,folder])=>{const {gameProject}=await import('/js/core/game-project.js');const s=(gameProject.scripts||[]).find(s=>s.name===name);return !!s&&(s.folder||'')===folder},[name,folder])};
+  const heading=name=>frame.locator('#fileList .folder-row',{hasText:name});
+  await row('Omega').dragTo(heading('Client'));await folderOf('Omega.wls','Client');
+  await heading('Client').click({button:'right'});answers.push('Joueur');await frame.locator('#fileMenu button',{hasText:'Renommer le dossier'}).click();await folderOf('Omega.wls','Joueur');await folderOf('Zeta.wls','Joueur');
+  await heading('Joueur').click({button:'right'});await frame.locator('#fileMenu button',{hasText:'Nouveau script ici'}).click();await frame.locator('#newDialog[open]').waitFor();await frame.locator('#newName').fill('Saut.wls');await frame.locator('#createFile').click();
+  await frame.locator('#tabs .tab',{hasText:'Saut'}).waitFor();await frame.locator('#saveAll').click();await folderOf('Saut.wls','Joueur');
+  await heading('Joueur').click({button:'right'});await frame.locator('#fileMenu button',{hasText:'Sortir les scripts du dossier'}).click();await folderOf('Saut.wls','');await folderOf('Zeta.wls','');
+  assert.ok(Object.values(await folders()).every(f=>f===''),'every script is back at the root in the project');
+  await close();await open({entityId:2});await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();await row('Saut').waitFor();
+  assert.equal(await frame.locator('#fileList .folder-row').count(),1,'reopened: only the root heading');
+  check('Dossiers, éditeur connecté : glisser, renommer le dossier, nouveau script dans le dossier, sortir du dossier — le projet suit')}
+
 
  // ==== Tabs, folders by drag and drop, search in every script (stand-alone editor, same code) ====
  {const sp=await context.newPage();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
@@ -194,6 +208,16 @@ try{
   typed.push('3');await sp.keyboard.press('Control+g');
   assert.equal(await sp.locator('#source').evaluate(a=>a.value.slice(0,a.selectionStart).split('\n').length),3,'the caret is on line 3');
   check('Tout enregistrer (bouton et Ctrl+Alt+S), Aller à la ligne (Ctrl+G)');
+
+  // ---- open a script by its name ----
+  await sp.keyboard.press('Control+p');await sp.locator('#quickInput').waitFor({state:'visible'});
+  assert.equal(await sp.locator('#quickList .quick-item').count(),6,'every script is listed when nothing is typed');
+  await sp.locator('#quickInput').fill('me');assert.deepEqual(await sp.locator('#quickList .quick-item').evaluateAll(b=>b.map(x=>x.firstChild.textContent)),['Menu.wls','Camera.wls']);
+  await sp.keyboard.press('ArrowDown');await sp.keyboard.press('Enter');
+  assert.equal(await sp.locator('#quickOpen').isHidden(),true);assert.equal((await tabsNow()).find(t=>t.endsWith('*')),'Camera.wls*');
+  await sp.keyboard.press('Control+p');await sp.locator('#quickInput').fill('zzz');assert.equal(await sp.locator('.quick-none').textContent(),'Aucun script ne correspond');
+  await sp.keyboard.press('Escape');assert.equal(await sp.locator('#quickOpen').isHidden(),true);
+  check('Ouvrir par nom : Ctrl+P, filtre, flèches + Entrée, Échap');
   await sp.close()}
  assert.deepEqual(errors.filter(e=>!/Maximum call stack/.test(e)),[],'unexpected page errors');
  console.log('PASS: Script Studio files — '+checks.length+' vérifications');

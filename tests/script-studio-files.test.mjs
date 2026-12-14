@@ -65,3 +65,16 @@ test('search in every script: lines, columns, previews, case and limit',()=>{
  assert.deepEqual(searchScripts(docs,''),{results:[],files:0,truncated:false});assert.equal(searchScripts(docs,'zzz').results.length,0);
  assert.equal(searchScripts([{id:'o',name:'O',text:'aaaa'}],'aa').results.length,2,'matches do not overlap');
 });
+
+test('open by name: prefix, then name, then path, then letters in order; a move to the root is saved', async()=>{
+ const {quickOpenMatches,applyScriptSave}=await import('../script-editor/core.js');
+ const docs=[{id:'1',name:'PlayerController.wls',folder:'Client'},{id:'2',name:'Camera.wls',folder:'Client/Player'},{id:'3',name:'EnemyPlayer.wls'},{id:'4',name:'Hud.wls',folder:'UI'}];
+ assert.deepEqual(quickOpenMatches(docs,'play').map(d=>d.id),['1','3','2']);
+ assert.deepEqual(quickOpenMatches(docs,'PCtrl').map(d=>d.name),['PlayerController.wls']);
+ assert.deepEqual(quickOpenMatches(docs,'ui/').map(d=>d.id),['4']);
+ assert.equal(quickOpenMatches(docs,'').length,4);assert.equal(quickOpenMatches(docs,'zzz').length,0);assert.equal(quickOpenMatches(docs,'',2).length,2);
+ // The engine keeps the folder when a save names none (older editors); an empty folder moves the script to the root.
+ const project={scripts:[{id:'s',name:'S.wls',language:'warscript',source:'// s\n',folder:'Client',revision:1}]},script=project.scripts[0];
+ const kept=applyScriptSave(project,{baseRevision:1,script:{id:'s',name:'S.wls',source:'// s2\n'}});assert.equal(kept.ok,true);assert.equal(project.scripts[0].folder,'Client');
+ const moved=applyScriptSave(project,{baseRevision:project.scripts[0].revision,script:{id:'s',name:'S.wls',source:'// s2\n',folder:''}});assert.equal(moved.ok,true);assert.equal('folder' in project.scripts[0],false);
+});

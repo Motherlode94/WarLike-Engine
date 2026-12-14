@@ -27,3 +27,10 @@
 .search-text{overflow:hidden;text-overflow:ellipsis}
 .search-hit mark{background:#613214;color:#fff;border-radius:2px}
 
+.quick-open{position:fixed;z-index:60;top:48px;left:50%;transform:translateX(-50%);width:min(520px,92vw);background:#252526;border:1px solid #454545;border-radius:6px;box-shadow:0 12px 32px #000b;padding:6px}
+.quick-open[hidden]{display:none}
+.quick-open input{box-sizing:border-box;width:100%;padding:6px 8px;background:#3c3c3c;border:1px solid #3794ff;border-radius:3px;color:#fff;font:inherit;font-size:13px;outline:none}
+#quickList{max-height:320px;overflow:auto;margin-top:4px}
+.quick-item{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:5px 8px;font-size:12px;color:#ccc;border-radius:3px;cursor:pointer}
+.quick-item:hover{background:#2a2d2e}.quick-item.active{background:#04395e;color:#fff}
+.quick-folder{color:#8b8b8b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-none{padding:8px;font-size:12px;color:#8b8b8b}

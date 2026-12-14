@@ -182,7 +182,7 @@ export function createGameFlow3d(vp){
   if(!zoomLoop){zoomLast=performance.now();zoomLoop=requestAnimationFrame(zoomFrame)}
   return;
  }
- view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:!globalThis.__WARLIKE_BUILD__&&editorViewActive()?EDITOR_MIN_RADIUS_3D:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});

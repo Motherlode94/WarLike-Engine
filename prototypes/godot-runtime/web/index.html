@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>WarLike Godot runtime prototype</title>
+<style>body{font:13px system-ui;margin:12px}canvas{border:1px solid #888;width:640px;height:360px}pre{background:#111;color:#9f9;padding:8px;max-height:200px;overflow:auto}button{margin:2px}</style>
+<canvas id="c" width="640" height="360"></canvas><div id="b"></div><pre id="log"></pre>
+<script type="module">
+import {createGodotRuntimeHost} from './runtime-host.js';
+const log=document.getElementById('log'),say=t=>{log.textContent+=t+'\n';log.scrollTop=1e9};
+const host=globalThis.host=createGodotRuntimeHost({baseUrl:new URL('./runtime',location.href).pathname.replace(/\/$/,''),canvas:document.getElementById('c'),onMessage:m=>say('← '+JSON.stringify(m)),onLog:(k,t)=>say(k+': '+t)});
+const buttons={start:()=>host.start().then(m=>say('timings '+JSON.stringify(m))),
+ 'box 3D':()=>host.spawn('b1','box3d',{position:[0,0,0]}),'sprite 2D':()=>host.spawn('s1','sprite2d',{position:[100,100]}),
+ 'move':()=>host.setTransform('b1',{position:[1,0.5,0],rotation:[0,45,0]}),'read':()=>host.getTransform('b1').then(t=>say('transform '+JSON.stringify(t))),
+ 'delete':()=>host.remove('b1'),pause:()=>host.pause(),resume:()=>host.resume(),memory:()=>host.memory(),stop:()=>host.stop()};
+for(const [k,f] of Object.entries(buttons)){const b=document.createElement('button');b.textContent=k;b.onclick=f;document.getElementById('b').append(b)}
+</script>

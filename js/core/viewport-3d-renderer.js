@@ -995,7 +995,7 @@ view3d.lastViewport={width:w,height:h};
     },true,null);
     transparentDraws[transparentDraws.length-1].uiPlane=true;
    };
-   for(const {canvas,raster,size} of worldCanvasRasters(state.entities)){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
+   for(const {canvas,raster,size} of worldCanvasRasters(state.entities,{editor:!state.playing})){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
    if(cam.eye&&cam.forward&&cam.right&&cam.up){
     for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height)){
      const far=Number(cam.farClip)||300,d=Math.min(Math.max(.05,Number(canvas.uiCanvas.planeDistance)||100),far*.9),aspect=mainRect.width/Math.max(1,mainRect.height);

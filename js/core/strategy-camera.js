@@ -35,19 +35,38 @@ export function strategySettings3d(raw={},mode='isometric'){
 }
 
 // ---- Input (wheel, pointer inside the canvas), shared by 2D and 3D ------------------------------------------
-export const strategyInput={x:0,y:0,w:1,h:1,inside:false,wheel:0,lastUpdate:-Infinity};
+export const strategyInput={x:0,y:0,w:1,h:1,inside:false,wheel:0,panX:0,panY:0,orbitX:0,orbitY:0,dragging:false,lastUpdate:-Infinity};
 const now=()=>globalThis.performance?.now?.()??Date.now();
 // The wheel only counts while a strategy camera is being driven (updated in the last half second):
 // scrolling in Edit mode, while paused or with another camera never zooms the next Play view.
 const driving=()=>now()-strategyInput.lastUpdate<500;
 // Called at the start of each update: a pause (new Play, camera switch) discards pending input.
 // The Scene view during Play edits the scene: its mouse never pans or zooms the game camera (edges, wheel).
-function takeInput(pointer){if(pointer===strategyInput){if(!driving()||scenePlayView())pointer.wheel=0;if(scenePlayView())pointer.inside=false;pointer.lastUpdate=now()}}
+function takeInput(pointer){if(pointer===strategyInput){if(!driving()||scenePlayView()){pointer.wheel=pointer.panX=pointer.panY=pointer.orbitX=pointer.orbitY=0;pointer.dragging=false}if(scenePlayView())pointer.inside=false;pointer.lastUpdate=now()}}
 const bound=new WeakSet();
 export function bindStrategyInput(canvas){
  if(!canvas||bound.has(canvas))return;bound.add(canvas);
  const place=e=>{if(scenePlayView()){strategyInput.inside=false;return}const r=canvas.getBoundingClientRect();strategyInput.w=r.width||1;strategyInput.h=r.height||1;strategyInput.x=e.clientX-r.left;strategyInput.y=e.clientY-r.top;strategyInput.inside=true};
- canvas.addEventListener('pointermove',place);canvas.addEventListener('pointerenter',place);
+ let drag=null;
+ const stop=()=>{drag=null;strategyInput.dragging=false};
+ canvas.addEventListener('pointerdown',e=>{
+  if(!driving()||scenePlayView())return;
+  if(e.button===1){
+   e.preventDefault();place(e);drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit:false};strategyInput.dragging=true;
+   try{canvas.setPointerCapture(e.pointerId)}catch{}
+  }else if(drag&&e.button===2){e.preventDefault();drag.orbit=true}
+ });
+ canvas.addEventListener('pointermove',e=>{
+  place(e);if(!drag||drag.id!==e.pointerId)return;
+  if(!driving()||scenePlayView()||!(e.buttons&4)){stop();return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(e.buttons&2){strategyInput.orbitX+=dx;strategyInput.orbitY+=dy}
+  else{strategyInput.panX+=dx;strategyInput.panY+=dy}
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId&&(type!=='pointerup'||!(e.buttons&4)))stop()});
+ globalThis.addEventListener?.('blur',()=>{stop();strategyInput.inside=false;strategyInput.wheel=strategyInput.panX=strategyInput.panY=strategyInput.orbitX=strategyInput.orbitY=0});
+ canvas.addEventListener('auxclick',e=>{if(e.button===1&&driving()&&!scenePlayView())e.preventDefault()});
+ canvas.addEventListener('pointerenter',place);
  canvas.addEventListener('pointerleave',()=>{strategyInput.inside=false});
  canvas.addEventListener('wheel',e=>{if(driving()&&!scenePlayView())strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
 }
@@ -56,7 +75,7 @@ const has=(keys,...names)=>names.some(k=>keys?.has?.(k));
 function panInput(keys,settings,pointer){
  let x=Number(has(keys,'d','arrowright','KeyD','ArrowRight'))-Number(has(keys,'a','arrowleft','KeyA','ArrowLeft'));
  let y=Number(has(keys,'w','z','arrowup','KeyW','ArrowUp'))-Number(has(keys,'s','arrowdown','KeyS','ArrowDown'));
- if(settings.edgeScroll&&pointer?.inside){const m=12;if(pointer.x<m)x-=1;else if(pointer.x>pointer.w-m)x+=1;if(pointer.y<m)y+=1;else if(pointer.y>pointer.h-m)y-=1}
+ if(settings.edgeScroll&&pointer?.inside&&!pointer.dragging){const m=Math.max(16,Math.min(40,Math.min(pointer.w,pointer.h)*.04));if(pointer.x<m)x-=1;else if(pointer.x>pointer.w-m)x+=1;if(pointer.y<m)y+=1;else if(pointer.y>pointer.h-m)y-=1}
  const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y};
 }
 
@@ -81,12 +100,17 @@ export function updateStrategyCamera3d(camera,{keys,dt,pointer=strategyInput,bou
    const yaw=st.yaw*rad,speed=s.panSpeed*Math.max(4,st.zoom)*1.2*t,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-Math.cos(yaw),rz=Math.sin(yaw); // cameraPose's right vector: screen right
    st.pivot[0]+=(rx*p.x+fx*p.y)*speed;st.pivot[2]+=(rz*p.x+fz*p.y)*speed;
   }
+  const dx=n(pointer.panX),dy=n(pointer.panY),ox=n(pointer.orbitX),oy=n(pointer.orbitY);
+  pointer.panX=pointer.panY=pointer.orbitX=pointer.orbitY=0;
+  if(dx||dy){const yaw=st.yaw*rad,k=2*st.zoom/Math.max(1,n(pointer.h,600));st.pivot[0]+=(-Math.cos(yaw)*(-dx)+Math.sin(yaw)*dy)*k;st.pivot[2]+=(Math.sin(yaw)*(-dx)+Math.cos(yaw)*dy)*k}
+  if(ox){st.yaw+=ox*.35;st.targetYaw=st.yaw}
+  if(oy&&s.tilt)st.pitch=clamp(st.pitch-oy*.25,s.tiltMin,s.tiltMax);
   if(pointer.wheel){st.zoom=clamp(st.zoom*Math.exp(pointer.wheel*.0015),s.zoomMin,s.zoomMax);pointer.wheel=0}
   const turn=rotate??(Number(has(keys,'e','KeyE'))-Number(has(keys,'q','KeyQ')));
   if(s.rotateStep>0&&turn&&!st.turning){st.targetYaw+=turn*s.rotateStep;st.turning=true}
   if(!turn)st.turning=false;
   if(s.tilt){const tilt=Number(has(keys,'r','KeyR'))-Number(has(keys,'f','KeyF'));if(tilt)st.pitch=clamp(st.pitch+tilt*40*t,s.tiltMin,s.tiltMax)}
- }else pointer.wheel=0;
+ }else pointer.wheel=pointer.panX=pointer.panY=pointer.orbitX=pointer.orbitY=0;
  // Smooth turn towards the step.
  st.yaw+=(st.targetYaw-st.yaw)*(1-Math.exp(-10*t));if(Math.abs(st.targetYaw-st.yaw)<.05)st.yaw=st.targetYaw;
  if(bounds){st.pivot[0]=clamp(st.pivot[0],bounds.minX,bounds.maxX);st.pivot[2]=clamp(st.pivot[2],bounds.minZ,bounds.maxZ)}
@@ -118,8 +142,9 @@ export function updateStrategyCamera2d(camera,{keys,dt,pointer=strategyInput,bou
  if(s.controls){
   const p=panInput(keys,s,pointer),speed=s.panSpeed*500*t/Math.max(.05,zoom*st.zoom);
   st.x+=p.x*speed;st.y-=p.y*speed;
+  st.x-=n(pointer.panX)/Math.max(.05,zoom*st.zoom);st.y-=n(pointer.panY)/Math.max(.05,zoom*st.zoom);pointer.panX=pointer.panY=pointer.orbitX=pointer.orbitY=0;
   if(pointer.wheel){st.zoom=clamp(st.zoom*Math.exp(-pointer.wheel*.0015),s.zoomMin,s.zoomMax);pointer.wheel=0}
- }else pointer.wheel=0;
+ }else pointer.wheel=pointer.panX=pointer.panY=pointer.orbitX=pointer.orbitY=0;
  if(bounds){st.x=clamp(st.x,bounds.minX,bounds.maxX);st.y=clamp(st.y,bounds.minY,bounds.maxY)}
  return before!==st.x+','+st.y+','+st.zoom;
 }

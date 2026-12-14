@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateNarrativeGraph as validate,createNarrativeGraphEditor} from '../js/core/narrative-graph-validator.js';
+import {validateNarrativeGraph as validate,createNarrativeGraphEditor,createNarrativeGraphPreview} from '../js/core/narrative-graph-validator.js';
 const graph=()=>({schema:'warlike.narrative.graph.v1',id:'example',entryId:'s',nodes:[{id:'s',type:'start'},{id:'d',type:'dialogue',text:'Hello'},{id:'e',type:'end'}],connections:[{from:'s',to:'d'},{from:'d',to:'e'}]});
 test('valid graph is not mutated',()=>{const g=graph(),before=JSON.stringify(g);assert.equal(validate(g).valid,true);assert.equal(JSON.stringify(g),before);});
 test('invalid input, duplicate nodes and orphan links are rejected',()=>{assert.equal(validate(null).valid,false);const g=graph();g.nodes.push(g.nodes[0]);g.connections.push({from:'s',to:'missing'});const r=validate(g);assert.equal(r.valid,false);assert.ok(r.errors.some(e=>e.code==='duplicate-node'));assert.ok(r.errors.some(e=>e.code==='orphan-connection'));});
@@ -35,4 +35,31 @@ test('authoring rejects duplicate ports and clears redo after new edit',()=>{
  assert.equal(editor.updateNode('d',{text:'New'}),true);
  assert.equal(editor.redo(),false);
  assert.equal(editor.updateNode('d',{id:'other'}),false);
+});
+
+test('preview advances dialogue and isolates authoring data',()=>{
+ const g=graph(),before=JSON.stringify(g),preview=createNarrativeGraphPreview(g);
+ assert.equal(preview.start().status,'dialogue');
+ assert.equal(preview.advance().status,'ended');
+ assert.equal(JSON.stringify(g),before);
+ assert.equal(preview.reset().status,'dialogue');
+});
+test('preview choice applies variable, evaluates condition and records signal locally',()=>{
+ const g=graph();
+ g.nodes=[{id:'s',type:'start'},{id:'c',type:'choice',choices:[{label:'Yes'},{label:'No'}]},{id:'v',type:'variable',key:'accepted',value:true},{id:'q',type:'condition',condition:{type:'flag',key:'accepted',value:true}},{id:'sig',type:'signal',signal:'accepted'},{id:'e',type:'end'}];
+ g.connections=[{from:'s',to:'c'},{from:'c',to:'v',port:'choice:0'},{from:'c',to:'e',port:'choice:1'},{from:'v',to:'q'},{from:'q',to:'sig',port:'true'},{from:'q',to:'e',port:'false'},{from:'sig',to:'e'}];
+ const flags={},p=createNarrativeGraphPreview(g,{flags});
+ assert.equal(p.start().status,'choice');assert.equal(p.choose(9).status,'choice');
+ const result=p.choose(0);assert.equal(result.status,'ended');assert.equal(result.state.flags.accepted,true);assert.deepEqual(result.signals,['accepted']);assert.deepEqual(flags,{});
+ p.reset();assert.deepEqual(p.choose(1).signals,[]);
+});
+test('preview rejects ambiguous ports and reports missing output',()=>{
+ const g=graph();g.connections.push({from:'s',to:'e'});
+ assert.throws(()=>createNarrativeGraphPreview(g),/Ambiguous/);
+ const incomplete=graph();incomplete.connections.pop();
+ const p=createNarrativeGraphPreview(incomplete);p.start();assert.equal(p.advance().status,'error');
+});
+test('preview stops automatic cycles without recursion',()=>{
+ const g=graph();g.nodes=[{id:'s',type:'start'},{id:'v',type:'variable',key:'x',value:1}];g.connections=[{from:'s',to:'v'},{from:'v',to:'v'}];
+ const result=createNarrativeGraphPreview(g).start();assert.equal(result.status,'error');assert.equal(result.error,'automatic-transition-limit');assert.equal(result.steps,256);
 });

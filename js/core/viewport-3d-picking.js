@@ -40,6 +40,28 @@ export const groundHit3d=(sx,sy,cam,width,height)=>{
 };
 // Triangle-accurate raycasting against the same normalized vertex positions the
 // WebGL renderer draws. Double-sided Moller-Trumbore; nearest positive hit.
+// Largest distance from the model origin to any vertex, per loaded geometry (computed once).
+const localRadii=new WeakMap();
+function modelLocalRadius3d(geometry){
+ let radius=localRadii.get(geometry);
+ if(radius!==undefined)return radius;
+ let max=0;
+ for(const part of geometry.parts){const v=part.vertices;if(!v)continue;for(let i=0;i+2<v.length;i+=6){const d=v[i]*v[i]+v[i+1]*v[i+1]+v[i+2]*v[i+2];if(d>max)max=d}}
+ radius=Math.sqrt(max);localRadii.set(geometry,radius);return radius;
+}
+// Conservative: world sphere around the transformed origin, scaled by the largest axis scale.
+export function rayMissesModelSphere3d(ray,transform,geometry,glbScale,correction,maxDistance){
+ const local=modelLocalRadius3d(geometry);
+ if(!Number.isFinite(local))return false;
+ let scale=Math.max(Math.abs(glbScale[0]),Math.abs(glbScale[1]),Math.abs(glbScale[2]));
+ if(correction)scale*=Math.max(Math.hypot(correction[0],correction[1],correction[2]),Math.hypot(correction[4],correction[5],correction[6]),Math.hypot(correction[8],correction[9],correction[10]),1);
+ const radius=local*scale*1.01+.01,c=transform([0,0,0]);
+ if(!c.every(Number.isFinite))return false;
+ const ox=c[0]-ray.origin[0],oy=c[1]-ray.origin[1],oz=c[2]-ray.origin[2];
+ const along=ox*ray.direction[0]+oy*ray.direction[1]+oz*ray.direction[2];
+ if(along<-radius||along-radius>maxDistance)return true;
+ return ox*ox+oy*oy+oz*oz-along*along>radius*radius;
+}
 export function raycastTriangles3d(origin,direction,vertices,transform,{maxDistance=1e4}={}){
  if(!vertices||vertices.length%18!==0||!Array.isArray(origin)||!Array.isArray(direction))return null;
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -86,12 +108,13 @@ function rayBoxEntry3d(rec,eye,direction,limit){
  }
  return far>0&&near<limit?near:-1;
 }
-export function pickEntity3d(entities,point,cam,{playing=false}={}){
+export function pickEntity3d(entities,point,cam,{playing=false,skip=null}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
  const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
  const index=pickIndexFor(entities);index.refresh(entities);
  for(const rec of index.candidates(eye,direction,distance,pickScratch)){
   const o=rec.o;
+  if(skip&&skip(o))continue;
   if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;
   if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;
   const near=rayBoxEntry3d(rec,eye,direction,distance);
@@ -171,6 +194,8 @@ export function createPicking3d(vp){
    };
    const deformed=vp.animatedHitVertices.get(entity);
    contexts.push({entity,loaded,deformed,transform,correction});
+   // ED.SC.06: a rest-pose model whose bounding sphere the ray misses cannot be hit.
+   if(!deformed&&!rayMissesModelSphere3d(ray,transform,loaded.geometry,glbScale,correction,nearest?.distance??1e4))continue;
    for(const [partIndex,part] of loaded.geometry.parts.entries()){
     const hit=raycastTriangles3d(ray.origin,ray.direction,deformed?.[partIndex]||part.vertices,transform,{maxDistance:nearest?.distance??1e4});
     if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,entity,kind:'triangle'};
@@ -236,11 +261,7 @@ export function createPicking3d(vp){
   if(mesh)return mesh.entity;
   // A loaded GLB missed by triangle raycasting must not be selected by its
   // much larger oriented bounding box (e.g. through a doorway).
-  const fallback=state.entities.filter(o=>{
-   const id=o.model3dId||o.assetId;
-   return vp.realGlbBuffers.get(id)?.status!=='ready';
-  });
-  return pickEntity3d(fallback,point,cam,{playing:state.playing});
+  return pickEntity3d(state.entities,point,cam,{playing:state.playing,skip:o=>vp.realGlbBuffers.get(o.model3dId||o.assetId)?.status==='ready'});
  };
  view3d.groundAt=(clientX,clientY)=>{const r=canvas.getBoundingClientRect(),hit=groundHit3d(clientX-r.left,clientY-r.top,vp.camera(),r.width,r.height);return hit?{x:hit[0]*64,y:hit[2]*64}:null};
  view3d.pickAt=(clientX,clientY)=>{const r=canvas.getBoundingClientRect();return pick({x:clientX-r.left,y:clientY-r.top,w:r.width,h:r.height},vp.camera())};

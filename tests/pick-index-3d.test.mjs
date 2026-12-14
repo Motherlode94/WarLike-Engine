@@ -67,3 +67,34 @@ test('the Scene View picking path still goes through pickEntity3d',()=>{
  assert.match(src,/createPickIndex3d\(objectBounds3d\)/);
  assert.doesNotMatch(src.slice(src.indexOf('export function pickEntity3d'),src.indexOf('// Default insertion')),/for\(const o of entities\)/,'no full scan');
 });
+
+test('the model sphere test never rejects a ray that hits a triangle',async()=>{
+ const {rayMissesModelSphere3d,raycastTriangles3d}=await import('../js/core/viewport-3d-picking.js');
+ const r=rng(77);let totalHits=0;
+ for(let m=0;m<40;m++){
+  const triangles=1+Math.floor(r()*30),vertices=[];
+  for(let t=0;t<triangles;t++)for(let k=0;k<3;k++)vertices.push((r()-.5)*4,(r()-.5)*4,(r()-.5)*4,0,1,0);
+  const geometry={parts:[{vertices}]};
+  const scale=[.2+r()*3,.2+r()*3,.2+r()*3],yaw=r()*6.28,c=Math.cos(yaw),s=Math.sin(yaw),pos=[(r()-.5)*80,r()*5,(r()-.5)*80];
+  const transform=p=>{const v=[p[0]*scale[0],p[1]*scale[1],p[2]*scale[2]];return [v[0]*c+v[2]*s+pos[0],v[1]+pos[1],-v[0]*s+v[2]*c+pos[2]]};
+  for(let i=0;i<150;i++){
+   const origin=[(r()-.5)*120,r()*40,(r()-.5)*120],target=[pos[0]+(r()-.5)*8,pos[1]+(r()-.5)*8,pos[2]+(r()-.5)*8];
+   const d=[target[0]-origin[0],target[1]-origin[1],target[2]-origin[2]],len=Math.hypot(...d),ray={origin,direction:d.map(v=>v/len)};
+   const hit=raycastTriangles3d(ray.origin,ray.direction,vertices,transform,{maxDistance:300});
+   if(hit){totalHits++;assert.equal(rayMissesModelSphere3d(ray,transform,geometry,scale,null,300),false,'a real hit is never rejected')}
+  }
+ }
+ assert.ok(totalHits>100,'real hits were exercised: '+totalHits);
+ const far={origin:[0,0,0],direction:[1,0,0]},geometry={parts:[{vertices:[0,0,0,0,1,0,1,0,0,0,1,0,0,1,0,0,1,0]}]};
+ assert.equal(rayMissesModelSphere3d(far,p=>[p[0]+50,p[1]+30,p[2]],geometry,[1,1,1],null,300),true,'a model off to the side is rejected');
+ assert.equal(rayMissesModelSphere3d(far,p=>[p[0]+50,p[1],p[2]],geometry,[1,1,1],null,10),true,'beyond the current nearest hit');
+});
+
+test('skip excludes entities without changing the index cache key',()=>{
+ const r=rng(5),entities=scene(200,60,r),cam=cams(r)[0];
+ const odd=o=>o.id%2===0;
+ for(const p of points(r,60)){
+  const a=pickEntity3d(entities,p,cam,{skip:odd}),b=pickEntity3d(entities.filter(o=>!odd(o)),p,cam);
+  assert.equal(a?.id??null,b?.id??null);
+ }
+});

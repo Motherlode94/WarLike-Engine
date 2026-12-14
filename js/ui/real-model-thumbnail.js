@@ -1,18 +1,21 @@
 import {renderGlbPreview} from './glb-preview.js';
-import {model3dById} from '../assets/real-models-3d.js';
+import {model3dById,onModelForgotten} from '../assets/real-models-3d.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {resolveThumbnailUrl} from '../assets/thumbnail-atlas.js';
+import {createThumbnailCache,openIndexedDbThumbnailStore,pickNextJob} from '../core/thumbnail-cache.js';
 // Thumbnail is rendered from the real mesh triangles, not a generic prefab symbol.
 // Simple software raster preview (no additional WebGL contexts).
-const thumbCache=new Map();
-export async function realModelThumbnail(id){
- if(thumbCache.has(id))return thumbCache.get(id);
- const task=(async()=>{
+// ED.UI.05: bounded memory cache in front of a persistent IndexedDB store; the key carries the resource version.
+const thumbnails=createThumbnailCache({store:openIndexedDbThumbnailStore()});
+export const thumbnailCacheStats=()=>thumbnails.stats;
+export const invalidateModelThumbnail=id=>thumbnails.invalidate(id);
+onModelForgotten(id=>{invalidateModelThumbnail(id)});
+const thumbnailKey=id=>{const e=model3dById(id);return id+'|'+(e?.url||'')+'|'+(e?.bytes??e?.size??e?.file?.size??'')+'|'+(e?.version??e?.updatedAt??e?.modified??e?.file?.lastModified??'')};
+export function realModelThumbnail(id){
+ return thumbnails.getOrCreate(thumbnailKey(id),async()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
   await renderGlbPreview(canvas,id);return canvas.toDataURL('image/png');
- })();
- thumbCache.set(id,task);
- try{return await task}catch(error){thumbCache.delete(id);throw error}
+ });
 }
 const thumbnailPlaceholder=(title,subtitle)=>{
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="10" fill="#1a2e3f"/><text x="60" y="54" fill="#b9d8e7" font-size="12" text-anchor="middle" font-family="Arial">'+title+'</text><text x="60" y="74" fill="#86a7ba" font-size="10" text-anchor="middle" font-family="Arial">'+subtitle+'</text></svg>';
@@ -22,12 +25,12 @@ const thumbnailPlaceholder=(title,subtitle)=>{
 // so a panel full of cards never freezes the editor.
 const previewQueue=[];let previewRunning=false;
 const idle=()=>new Promise(resolve=>typeof requestIdleCallback==='function'?requestIdleCallback(()=>resolve(),{timeout:500}):setTimeout(resolve,16));
-function queueGeometryPreview(wanted,run){
- return new Promise((resolve,reject)=>{previewQueue.push({wanted,run,resolve,reject});pumpPreviews()});
+function queueGeometryPreview(wanted,run,visible){
+ return new Promise((resolve,reject)=>{previewQueue.push({wanted,run,visible,resolve,reject});pumpPreviews()});
 }
 async function pumpPreviews(){
  if(previewRunning)return;previewRunning=true;
- try{while(previewQueue.length){const job=previewQueue.shift();if(!job.wanted()){job.resolve(null);continue}await idle();if(!job.wanted()){job.resolve(null);continue}try{job.resolve(await job.run())}catch(error){job.reject(error)}}}
+ try{while(previewQueue.length){const job=previewQueue.splice(pickNextJob(previewQueue),1)[0];if(!job.wanted()){job.resolve(null);continue}await idle();if(!job.wanted()){job.resolve(null);continue}try{job.resolve(await job.run())}catch(error){job.reject(error)}}}
  finally{previewRunning=false}
 }
 const pending=new WeakMap();let observer=null;
@@ -53,7 +56,7 @@ export function assignModelThumbnail(image,id){
   image.dataset.modelStatus='loading';
   image.src=thumbnailPlaceholder('GLB','Calcul aperçu…');
   // One preview at a time, when the editor is idle; a card replaced or removed meanwhile is skipped.
-  queueGeometryPreview(()=>current()&&image.isConnected,()=>realModelThumbnail(id)).then(src=>{
+  queueGeometryPreview(()=>current()&&image.isConnected,()=>realModelThumbnail(id),()=>{const r=image.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}).then(src=>{
    if(src==null)return;
    if(!current())return;
    image.onerror=null;

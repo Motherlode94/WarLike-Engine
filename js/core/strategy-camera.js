@@ -68,7 +68,7 @@ export function bindStrategyInput(canvas){
  canvas.addEventListener('auxclick',e=>{if(e.button===1&&driving()&&!scenePlayView())e.preventDefault()});
  canvas.addEventListener('pointerenter',place);
  canvas.addEventListener('pointerleave',()=>{strategyInput.inside=false});
- canvas.addEventListener('wheel',e=>{if(driving()&&!scenePlayView())strategyInput.wheel+=Number(e.deltaY)||0},{passive:true});
+ canvas.addEventListener('wheel',e=>{if(driving()&&!scenePlayView()){place(e);strategyInput.wheel+=Number(e.deltaY)||0}},{passive:true});
 }
 const has=(keys,...names)=>names.some(k=>keys?.has?.(k));
 // Pan direction from the keys and the screen edges: x right, y up the screen.
@@ -80,6 +80,30 @@ function panInput(keys,settings,pointer){
 }
 
 // ---- 3D -------------------------------------------------------------------------------------------------------
+// Intersection of the cursor ray with the horizontal plane through the pivot.
+// For perspective the offset scales linearly with distance; for orthographic with size.
+// Near-horizontal rays fall back to centred zoom rather than jumping across the map.
+export function strategyZoomOffset3d(st,mode,settings,pointer,zoom){
+ if(!pointer?.inside||!(pointer.w>0&&pointer.h>0)||!Number.isFinite(pointer.x)||!Number.isFinite(pointer.y))return null;
+ const rect=settings.viewportRect||{},x=n(rect.x),y=n(rect.y),w=n(rect.w,1),h=n(rect.h,1);
+ if(w<=0||h<=0)return null;
+ const u=(pointer.x/pointer.w-x)/w,v=(pointer.y/pointer.h-(1-y-h))/h;
+ if(u<0||u>1||v<0||v>1)return null;
+ const sx=2*u-1,sy=1-2*v,aspect=pointer.w*w/(pointer.h*h);
+ const yaw=st.yaw*rad,pitch=st.pitch*rad,sp=Math.sin(pitch),cp=Math.cos(pitch);
+ const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-Math.cos(yaw),rz=Math.sin(yaw);
+ let lateral,along;
+ if(mode==='isometric'){lateral=sx*aspect*zoom;along=sy*zoom/sp}
+ else{
+  const k=Math.tan(clamp(n(settings.fieldOfView,60),1,179)*rad/2);
+  const a=sx*aspect*k,b=sy*k,den=sp-b*cp;
+  if(den<.08)return null;
+  const t=zoom*sp/den;
+  lateral=t*a;along=-zoom*cp+t*(cp+b*sp);
+ }
+ return [rx*lateral+fx*along,rz*lateral+fz*along];
+}
+
 export function strategyState3d(camera){
  const mode=camera?.sceneCamera3d?.mode,s=strategySettings3d(camera?.sceneCamera3d?.strategy,mode);
  // Rebuilt whenever the saved settings or the Transform change (Inspector edits, Play/Stop restore).
@@ -105,7 +129,15 @@ export function updateStrategyCamera3d(camera,{keys,dt,pointer=strategyInput,bou
   if(dx||dy){const yaw=st.yaw*rad,k=2*st.zoom/Math.max(1,n(pointer.h,600));st.pivot[0]+=(-Math.cos(yaw)*(-dx)+Math.sin(yaw)*dy)*k;st.pivot[2]+=(Math.sin(yaw)*(-dx)+Math.cos(yaw)*dy)*k}
   if(ox){st.yaw+=ox*.35;st.targetYaw=st.yaw}
   if(oy&&s.tilt)st.pitch=clamp(st.pitch-oy*.25,s.tiltMin,s.tiltMax);
-  if(pointer.wheel){st.zoom=clamp(st.zoom*Math.exp(pointer.wheel*.0015),s.zoomMin,s.zoomMax);pointer.wheel=0}
+  if(pointer.wheel){
+   const next=clamp(st.zoom*Math.exp(pointer.wheel*.0015),s.zoomMin,s.zoomMax);
+   if(next!==st.zoom){
+    const a=strategyZoomOffset3d(st,mode,camera.sceneCamera3d,pointer,st.zoom),b=strategyZoomOffset3d(st,mode,camera.sceneCamera3d,pointer,next);
+    if(a&&b){st.pivot[0]+=a[0]-b[0];st.pivot[2]+=a[1]-b[1]}
+    st.zoom=next;
+   }
+   pointer.wheel=0;
+  }
   const turn=rotate??(Number(has(keys,'e','KeyE'))-Number(has(keys,'q','KeyQ')));
   if(s.rotateStep>0&&turn&&!st.turning){st.targetYaw+=turn*s.rotateStep;st.turning=true}
   if(!turn)st.turning=false;

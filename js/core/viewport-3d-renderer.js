@@ -8,7 +8,7 @@ import {editorViewActive,scenePlayView} from './play-view.js';
 import {gameViewGizmos} from './game-view-detached.js';
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
 import {cameraOutput3d,activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
-import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
+import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d,createHierarchySyncGuard3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
@@ -31,6 +31,7 @@ import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowView
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
 import {cullSphere3d,cullState3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 let skinFrame3d=0;
+const hierarchySync3d=createHierarchySyncGuard3d();
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
@@ -891,7 +892,7 @@ view3d.lastViewport={width:w,height:h};
   gl.disable(gl.CULL_FACE);
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
-  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
+  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
   const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
   const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));

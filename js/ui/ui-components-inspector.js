@@ -241,9 +241,10 @@ export function renderUiComponentsInspector(root,entity){
    number(body,'uiElement','mapMarkerSize','Marker Size',2,24,1,6);
    flag(body,'uiElement','mapInteractive','Clic sur la mini-map (écran)');
    if(entity.uiElement.mapInteractive===true){
+    flag(body,'uiElement','mapNavigateCamera','Déplacer la caméra RTS (clic / glisser)');
     text('mapVariableX','Variable X · m','minimap_'+entity.id+'_x');
     text('mapVariableY','Variable Y/Z · m','minimap_'+entity.id+'_y');
-    const hint=document.createElement('p');hint.className='inspector-note';hint.textContent='Le clic écrit les coordonnées avant le signal (par défaut ui:minimap:'+entity.id+'). Le script décide du déplacement de caméra.';body.append(hint);
+    const hint=document.createElement('p');hint.className='inspector-note';hint.textContent='Le clic écrit les coordonnées avant le signal (par défaut ui:minimap:'+entity.id+'). Active le déplacement natif de la caméra RTS, ou traite le signal dans un script.';body.append(hint);
    }
   }
   if(kind==='panel')text('sprite','Source Image · ID d’asset 2D','aucune');

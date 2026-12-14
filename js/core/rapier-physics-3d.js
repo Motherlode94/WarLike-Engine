@@ -325,14 +325,18 @@ export function activateRapierQueries3d(scene){
   raycast:(origin,direction,entities,options)=>raycastRapierScene3d(scene,origin,direction,entities,options)});
 }
 export function synchronizeRapierScene(scene,entities){
- const current=new Map(entities.map(o=>[o.id,o]));if(current.size!==scene.entityCount||entities.filter(included).length!==scene.actors.size+(scene.skipped?.size||0))return false;
+ // Validate membership once, without an extra filtered array or repeated inclusion tests.
+ const current=new Map();let count=0;
+ for(const o of entities){current.set(o.id,o);if(included(o))count++}
+ if(current.size!==scene.entityCount||count!==scene.actors.size+(scene.skipped?.size||0))return false;
  for(const [id,r] of scene.skipped||[]){const o=current.get(id);if(o!==r.entity||!included(o)||skippedColliderSignature(o)!==r.signature)return false;}
  for(const [id,r] of scene.actors){const o=current.get(id);if(o!==r.entity||!included(o)||bodyConfig(o)!==r.config)return false;
   if(o.roadSpline||o.roadJunction3d||o.gaiaRiver3d||o.gaiaLake3d)continue;
   if(Math.abs(n(o.w,32)/64-r.width)+Math.abs(n(o.h,32)/64-r.height)+Math.abs(n(o.depth3d,o.h||32)/64-r.depth)>1e-5)return false;
   const pos=terrainPose(o),rotation=rotationQuaternion3d(o);
   let affine=null;
-  try{affine=affineColliderData(o,colliderGeometry3d(o),pos,rotation)}catch{return false}
+  // Ordinary TRS colliders do not need geometry construction for the affine check.
+  try{if(hasAffinePose(o)||r.affineHullSignature)affine=affineColliderData(o,colliderGeometry3d(o),pos,rotation)}catch{return false}
   // If the authored affine shape changes, rebuild the physics shape. A pose
   // translation alone keeps the same body-local vertex hull.
   if((affine?.signature||null)!==r.affineHullSignature)return false;

@@ -10,7 +10,7 @@
 .file-menu button:hover,.file-menu button:focus-visible{background:#04395e;color:#fff}
 .file-menu button:disabled{color:#6b6b6b;cursor:default;background:none}
 /* Explorer: folders accept dropped scripts. */
-.file-row.folder-row{cursor:default}
+.file-row.folder-row{cursor:pointer;user-select:none}
 .file-row.drop-target{outline:1px dashed #3794ff;outline-offset:-2px;background:#04395e}
 /* Search in every script. */
 .search-panel{display:flex;flex-direction:column;gap:6px;padding:0 10px 8px;min-height:0;flex:1 1 auto;overflow:hidden}

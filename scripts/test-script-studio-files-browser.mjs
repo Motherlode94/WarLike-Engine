@@ -117,9 +117,11 @@ try{
  // ==== Tabs, folders by drag and drop, search in every script (stand-alone editor, same code) ====
  {const sp=await context.newPage();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
   const said=[],typed=[];sp.on('dialog',d=>{said.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(typed.shift()??d.defaultValue());else d.accept()});
-  await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});await sp.locator('#tabs .tab').first().waitFor();
+  await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});
+  // If the editor does not come up, say why instead of a bare timeout.
+  await sp.locator('#tabs .tab').first().waitFor().catch(async error=>{console.error('Stand-alone editor did not open a tab.',JSON.stringify({errors,state:await sp.evaluate(()=>({status:document.querySelector('#status')?.textContent,engine:document.querySelector('#editorEngine')?.textContent,rows:document.querySelectorAll('#fileList > *').length,tabs:document.querySelectorAll('#tabs > *').length,stored:Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k).slice(0,300)]))})).catch(e=>String(e))},null,1));throw error});
   const file=name=>sp.locator('#fileList button.file-row',{hasText:name}),tab=name=>sp.locator('#tabs .tab',{hasText:name});
-  const files=()=>sp.locator('#fileList > *').evaluateAll(n=>n.map(x=>x.classList.contains('folder-row')?'['+x.textContent+']':x.querySelector('.file-name').textContent+(x.querySelector('.dirty-dot')?'●':'')));
+  const files=()=>sp.locator('#fileList > *').evaluateAll(n=>n.map(x=>x.classList.contains('folder-row')?'['+x.textContent.replace(/^[▸▾] /,'')+']':x.querySelector('.file-name').textContent+(x.querySelector('.dirty-dot')?'●':'')));
   const tabsNow=()=>sp.locator('#tabs .tab').evaluateAll(n=>n.map(x=>{const c=x.cloneNode(true);c.querySelectorAll('.file-icon,.close-tab').forEach(e=>e.remove());return c.textContent.replace(/●/g,'').trim()+(x.classList.contains('active')?'*':'')}));
   const say=text=>sp.locator('#status',{hasText:text}).waitFor();
   for(const name of ['Player.wls','Enemy.wls','Camera.wls','Hud.wls']){await sp.locator('#newFile').click();await sp.locator('#newDialog[open]').waitFor();await sp.locator('#newName').fill(name);await sp.locator('#createFile').click();await tab(name).waitFor()}
@@ -166,6 +168,32 @@ try{
   await sp.locator('#searchAll').fill('void Update');assert.equal(await sp.locator('#searchResults .search-hit').count(),5);
   await sp.locator('#explorerButton').click();assert.equal(await sp.locator('#fileList').isVisible(),true);assert.equal(await sp.locator('#searchPanel').isHidden(),true);
   check('Recherche dans tous les scripts : Ctrl+Maj+F, résultats par fichier, clic qui ouvre le fichier sur l’occurrence, casse');
+
+  // ---- folders: fold, menu, new script inside, rename ----
+  const heading=name=>sp.locator('#fileList .folder-row',{hasText:name});
+  await heading('UI').click();assert.deepEqual(await names(),['[Scripts]','Hud.wls','NewBehaviourScript.wls','[UI  (3)]'],'a folded folder hides its rows and shows its count');
+  await file('NewBehaviourScript').click();await sp.keyboard.press('ArrowDown');assert.equal(await sp.locator('#fileList .file-row.active .file-name').textContent(),'NewBehaviourScript.wls','arrows stay on visible rows');
+  await sp.reload({waitUntil:'load'});await sp.locator('#tabs .tab').first().waitFor();assert.equal((await names()).at(-1),'[UI  (3)]','folding is remembered');
+  await sp.locator('#searchActivity').click();await sp.locator('#searchAll').fill('brouillon');await sp.locator('#searchResults .search-hit').first().click();await sp.locator('#explorerButton').click();
+  assert.ok((await names()).includes('Player.wls'),'opening a script of a folded folder unfolds it');
+  await heading('UI').click({button:'right'});
+  assert.deepEqual(await sp.locator('#fileMenu button').evaluateAll(b=>b.map(x=>x.textContent)),['Nouveau script ici…','Plier','Renommer le dossier…','Sortir les scripts du dossier','Supprimer les 3 script(s) du dossier…']);
+  await sp.locator('#fileMenu button',{hasText:'Nouveau script ici'}).click();await sp.locator('#newDialog[open]').waitFor();await sp.locator('#newName').fill('Menu.wls');await sp.locator('#createFile').click();await tab('Menu').waitFor();
+  assert.deepEqual(await names(),['[Scripts]','Hud.wls','NewBehaviourScript.wls','[UI]','Camera.wls','Enemy.wls','Menu.wls','Player.wls'],'the new script is created in the folder');
+  await heading('UI').click({button:'right'});typed.push('Interface');await sp.locator('#fileMenu button',{hasText:'Renommer le dossier'}).click();await say('Dossier « UI » renommé en « Interface » · 4 script(s).');
+  assert.deepEqual(await names(),['[Scripts]','Hud.wls','NewBehaviourScript.wls','[Interface]','Camera.wls','Enemy.wls','Menu.wls','Player.wls']);
+  check('Dossiers : plier/déplier (mémorisé), nouveau script dans un dossier, renommer un dossier');
+
+  // ---- save all, go to line ----
+  const dirtyCount=async()=>(await files()).filter(x=>x.endsWith('●')).length;
+  await sp.keyboard.press('Control+Alt+s');await say(/script\(s\) enregistré\(s\)|Tout est déjà enregistré/);assert.equal(await dirtyCount(),0);
+  for(const name of ['Camera','Enemy']){await file(name).click();await sp.locator('#source').click();await sp.keyboard.press('Control+End');await sp.keyboard.type('// modif')}
+  assert.equal(await dirtyCount(),2);assert.equal(await sp.locator('#saveAll').textContent(),'Tout enregistrer (2)');
+  await sp.locator('#saveAll').click();await say('✓ 2 script(s) enregistré(s)');assert.equal(await dirtyCount(),0);assert.equal(await sp.locator('#saveAll').isDisabled(),true);
+  await sp.reload({waitUntil:'load'});await sp.locator('#tabs .tab').first().waitFor();await file('Camera').click();assert.match(await sp.locator('#source').inputValue(),/\/\/ modif$/,'saved text survives a reload');
+  typed.push('3');await sp.keyboard.press('Control+g');
+  assert.equal(await sp.locator('#source').evaluate(a=>a.value.slice(0,a.selectionStart).split('\n').length),3,'the caret is on line 3');
+  check('Tout enregistrer (bouton et Ctrl+Alt+S), Aller à la ligne (Ctrl+G)');
   await sp.close()}
  assert.deepEqual(errors.filter(e=>!/Maximum call stack/.test(e)),[],'unexpected page errors');
  console.log('PASS: Script Studio files — '+checks.length+' vérifications');

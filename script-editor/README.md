@@ -42,6 +42,8 @@ Le service se limite à `127.0.0.1:8891`, contrôle les origines Web et exige la
 - Ctrl+O : ouvrir un fichier.
 - Ctrl+F / Ctrl+H : rechercher / remplacer.
 - Ctrl+Maj+F : rechercher dans tous les scripts.
+- Ctrl+Alt+S : enregistrer tous les scripts modifiés.
+- Ctrl+G : aller à la ligne.
 - Ctrl+B : afficher ou masquer l’explorateur.
 
 ## Explorateur : gérer les fichiers
@@ -52,6 +54,8 @@ Le service se limite à `127.0.0.1:8891`, contrôle les origines Web et exige la
 - **Renommer** : F2 ou double-clic. L'extension est conservée si elle n'est pas tapée ; un nom déjà pris dans le même dossier est refusé.
 - **Dupliquer** : Ctrl+D ou menu. La copie est un nouveau fichier, à enregistrer pour l'ajouter au projet.
 - **Dossiers par glisser-déposer** : glisser un script, ou toute la sélection, sur un titre de dossier ou sur un fichier de ce dossier. Le titre « Scripts » ramène à la racine. Le déplacement s'enregistre dans le projet comme avec « Déplacer dans un dossier ».
+- **Dossiers** : un clic sur un titre de dossier le plie ou le déplie (mémorisé ; ouvrir un script d'un dossier plié le déplie). Clic droit sur le titre : Nouveau script ici, Plier/Déplier, Renommer le dossier (les sous-dossiers suivent), Sortir les scripts du dossier, Supprimer les scripts du dossier (avec la confirmation habituelle).
+- **Tout enregistrer** : bouton ou Ctrl+Alt+S ; le bouton indique le nombre de scripts modifiés.
 - **Onglets** : un onglet est une vue ; le fermer (croix, clic molette) ne supprime jamais le script, qui reste dans l'explorateur avec ses modifications non enregistrées. Clic droit sur un onglet : Fermer, Fermer les autres, Fermer les onglets à droite, Fermer les onglets enregistrés, Fermer tout. Les onglets ouverts sont retrouvés au rechargement.
 - **Recherche dans tous les scripts** : Ctrl+Maj+F ou l'icône de recherche. Résultats groupés par fichier, option de casse ; un clic ouvre le fichier sur l'occurrence. Ctrl+F reste la recherche dans le fichier courant.
 - **Synchronisation avec le projet** : l'éditeur suit les scripts du projet. Un script supprimé ailleurs (Inspector, Annuler/Rétablir, autre fenêtre) quitte la liste, même si l'éditeur était fermé ; s'il portait des modifications non enregistrées, il est gardé comme nouveau fichier pour ne rien perdre. Un script rétabli par Annuler réapparaît et s'enregistre de nouveau.

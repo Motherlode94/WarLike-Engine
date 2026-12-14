@@ -1,0 +1,219 @@
+{
+  "baseline": "5a0146d1944d5f6b665877d963b4fe5295274e00",
+  "status": "PASS",
+  "checks": [
+    "after 2d: notification bursts preserve scene data",
+    "after 2d: unchanged notifications cause no root rebuild",
+    "after 2d: each burst is coalesced into one inspector pass",
+    "after 2d: unchanged notifications retain Hierarchy rows",
+    "2d: transform updates in place",
+    "2d: unrelated field update preserves focus, draft and caret",
+    "2d: an uncommitted draft does not change authoring data",
+    "2d: mass refresh preserves its component DOM",
+    "2d: replacing a component rebinds only that card",
+    "2d: refreshed field callbacks write the current component",
+    "2d: multiple editing updates both objects",
+    "2d: multiple editing retains its input",
+    "2d: Undo restores the previous multiple values",
+    "2d: Redo restores the grouped edit",
+    "2d: history replacement leaves no stale multi-object callbacks",
+    "2d: locked Inspector keeps its original owner",
+    "2d: unlocking follows the current selection",
+    "2d: Debug updates its existing text node, including runtime data",
+    "2d: generic camera mode refreshes its card without replacing the header",
+    "2d: script parameter edits refresh their sections, preserving Transform and header",
+    "2d: collider tool state refreshes without changing scene data",
+    "2d: running WarScript and JS values update without rebuilding the Inspector",
+    "2d: Play values refresh without full rebuilds",
+    "2d: runtime changes without notifications refresh only the affected card",
+    "2d: keeping Play changes refreshes its status",
+    "2d: forgetting Play changes restores its status",
+    "2d: Stop restores the exact authored document",
+    "2d: save succeeded",
+    "2d: reload and reopen preserve all authored data",
+    "2d: component catalog changes invalidate the Inspector",
+    "2d: one failed read is explicit, isolated and recoverable",
+    "after 3d: notification bursts preserve scene data",
+    "after 3d: unchanged notifications cause no root rebuild",
+    "after 3d: each burst is coalesced into one inspector pass",
+    "after 3d: unchanged notifications retain Hierarchy rows",
+    "3d: transform updates in place",
+    "3d: unrelated field update preserves focus, draft and caret",
+    "3d: an uncommitted draft does not change authoring data",
+    "3d: mass refresh preserves its component DOM",
+    "3d: replacing a component rebinds only that card",
+    "3d: refreshed field callbacks write the current component",
+    "3d: multiple editing updates both objects",
+    "3d: multiple editing retains its input",
+    "3d: Undo restores the previous multiple values",
+    "3d: Redo restores the grouped edit",
+    "3d: history replacement leaves no stale multi-object callbacks",
+    "3d: locked Inspector keeps its original owner",
+    "3d: unlocking follows the current selection",
+    "3d: Debug updates its existing text node, including runtime data",
+    "3d: script parameter edits refresh their sections, preserving Transform and header",
+    "3d: running WarScript and JS values update without rebuilding the Inspector",
+    "3d: Play values refresh without full rebuilds",
+    "3d: runtime changes without notifications refresh only the affected card",
+    "3d: keeping Play changes refreshes its status",
+    "3d: forgetting Play changes restores its status",
+    "3d: Stop restores the exact authored document",
+    "3d: save succeeded",
+    "3d: reload and reopen preserve all authored data",
+    "3d: component catalog changes invalidate the Inspector",
+    "3d: one failed read is explicit, isolated and recoverable",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "measurements": [
+    {
+      "variant": "after",
+      "mode": "2d",
+      "synchronousMs": 13.5,
+      "totalMs": 36.09999999962747,
+      "fullRootRemovals": [
+        0,
+        0,
+        0
+      ],
+      "samples": [
+        {
+          "synchronousMs": 22.700000000186265,
+          "totalMs": 52.700000000186265,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 1
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 2
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        },
+        {
+          "synchronousMs": 10.899999999441206,
+          "totalMs": 32.700000000186265,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 2
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 3
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        },
+        {
+          "synchronousMs": 13.5,
+          "totalMs": 36.09999999962747,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 3
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 4
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "mode": "3d",
+      "synchronousMs": 9.700000000186265,
+      "totalMs": 1345.8999999994412,
+      "fullRootRemovals": [
+        0,
+        0,
+        0
+      ],
+      "samples": [
+        {
+          "synchronousMs": 9.700000000186265,
+          "totalMs": 771.7000000001863,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 1
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 2
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        },
+        {
+          "synchronousMs": 21.699999999254942,
+          "totalMs": 1345.8999999994412,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 2
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 3
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        },
+        {
+          "synchronousMs": 6.7000000001862645,
+          "totalMs": 1674.0999999996275,
+          "fullRootRemovals": 0,
+          "statsBefore": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 3
+          },
+          "statsAfter": {
+            "fullBuilds": 2,
+            "componentBuilds": 0,
+            "fieldWrites": 0,
+            "skipped": 4
+          },
+          "hierarchyPreserved": true,
+          "dataPreserved": true
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "browser": "158.0.8127.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "headless Linux, SwiftShader, no CPU throttling",
+    "workload": "100 simple visible objects; two disabled rigidbodies; 30 synchronous notifications per burst; 3 bursts"
+  }
+}

@@ -14264,6 +14264,7 @@
     "js/ui/inspector-context.js",
     "js/ui/inspector-details.js",
     "js/ui/inspector-folds.js",
+    "js/ui/inspector-multiple-model.js",
     "js/ui/inspector-prefabs.js",
     "js/ui/inspector-reactivity.js",
     "js/ui/inspector-window.js",

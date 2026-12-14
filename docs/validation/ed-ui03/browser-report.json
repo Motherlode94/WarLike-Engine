@@ -1,0 +1,277 @@
+{
+  "baseline": "4b413a886de46e41fcbaaa59c7c7bf6b5d13cb82",
+  "status": "PASS",
+  "checks": [
+    "before 2d: baseline exposes the world/local mismatch",
+    "before 2d: 100-object scalar batch produces the requested values",
+    "before 3d: baseline exposes the world/local mismatch",
+    "before 3d: 100-object scalar batch produces the requested values",
+    "after 2d: parent + child edit uses local values and propagates once",
+    "after 2d: 100-object scalar batch produces the requested values",
+    "2d: 100-object edits preserve the Inspector header",
+    "2d: 1000-object selection keeps source options lazy and Inspector DOM bounded",
+    "2d: Inspector presentation preserves all authored fields",
+    "2d: a multi-object edit creates one history entry",
+    "2d: one Undo restores the whole authored scene",
+    "2d: one Redo restores the complete batch",
+    "2d: edits after history use the current owners",
+    "2d: copy-value uses the displayed transform space",
+    "2d: rotation batch sets both local angles",
+    "2d: numerical round trips do not produce a false mixed rotation",
+    "2d: scale batch sets both displayed scales",
+    "2d: invalid scale preserves data and history with an explicit error",
+    "2d: bulk add installs the component on both targets",
+    "2d: bulk add keeps its search query",
+    "2d: component scalar edits affect every selected target",
+    "2d: bulk reset applies independent defaults",
+    "2d: bulk remove removes both components",
+    "2d: controls from a replaced Inspector cannot write while inspecting an asset",
+    "2d: detached controls cannot edit a later selection",
+    "2d: locked multi-selection retains its owners",
+    "2d: multiple editing is disabled during Play",
+    "2d: programmatic change on a disabled Play field cannot write",
+    "2d: Play/Stop restores the exact authored document",
+    "2d: unlocking follows the current selection",
+    "2d: saving succeeds",
+    "2d: reload and reopen preserve all authored fields",
+    "2d: old controls cannot write into another project with reused IDs",
+    "2d: returning from another project preserves the saved scene",
+    "after 3d: parent + child edit uses local values and propagates once",
+    "after 3d: 100-object scalar batch produces the requested values",
+    "3d: 100-object edits preserve the Inspector header",
+    "3d: 1000-object selection keeps source options lazy and Inspector DOM bounded",
+    "3d: Inspector presentation preserves all authored fields",
+    "3d: a multi-object edit creates one history entry",
+    "3d: one Undo restores the whole authored scene",
+    "3d: one Redo restores the complete batch",
+    "3d: edits after history use the current owners",
+    "3d: copy-value uses the displayed transform space",
+    "3d: rotation batch sets both local angles",
+    "3d: numerical round trips do not produce a false mixed rotation",
+    "3d: scale batch sets both displayed scales",
+    "3d: invalid scale preserves data and history with an explicit error",
+    "3d: bulk add installs the component on both targets",
+    "3d: bulk add keeps its search query",
+    "3d: component scalar edits affect every selected target",
+    "3d: bulk reset applies independent defaults",
+    "3d: bulk remove removes both components",
+    "3d: blocked component removal is atomic and reported",
+    "3d: controls from a replaced Inspector cannot write while inspecting an asset",
+    "3d: detached controls cannot edit a later selection",
+    "3d: locked multi-selection retains its owners",
+    "3d: multiple editing is disabled during Play",
+    "3d: programmatic change on a disabled Play field cannot write",
+    "3d: Play/Stop restores the exact authored document",
+    "3d: unlocking follows the current selection",
+    "3d: saving succeeds",
+    "3d: reload and reopen preserve all authored fields",
+    "3d: old controls cannot write into another project with reused IDs",
+    "3d: returning from another project preserves the saved scene",
+    "no uncaught browser errors"
+  ],
+  "errors": [],
+  "beforeAfter": [
+    {
+      "variant": "before",
+      "mode": "2d",
+      "operation": "set local Position X = 64 scene units (1 m in 3D), parent and child selected",
+      "expected": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 48
+      },
+      "actual": {
+        "parent": 64,
+        "child": -16,
+        "grandchildLocal": 176
+      },
+      "hierarchyCorrect": false
+    },
+    {
+      "variant": "before",
+      "mode": "3d",
+      "operation": "set local Position X = 64 scene units (1 m in 3D), parent and child selected",
+      "expected": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 24
+      },
+      "actual": {
+        "parent": 64,
+        "child": -16,
+        "grandchildLocal": 24
+      },
+      "hierarchyCorrect": false
+    },
+    {
+      "variant": "after",
+      "mode": "2d",
+      "operation": "set local Position X = 64 scene units (1 m in 3D), parent and child selected",
+      "expected": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 48
+      },
+      "actual": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 48
+      },
+      "hierarchyCorrect": true
+    },
+    {
+      "variant": "after",
+      "mode": "3d",
+      "operation": "set local Position X = 64 scene units (1 m in 3D), parent and child selected",
+      "expected": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 24
+      },
+      "actual": {
+        "parent": 64,
+        "child": 64,
+        "grandchildLocal": 24
+      },
+      "hierarchyCorrect": true
+    }
+  ],
+  "measurements": [
+    {
+      "variant": "before",
+      "mode": "2d",
+      "objects": 100,
+      "selected": 100,
+      "inspectorDOM": 752,
+      "samples": [
+        {
+          "synchronousMs": 1.599999999627471,
+          "totalMs": 35.5,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 1.5,
+          "totalMs": 28.700000000186265,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 1.099999999627471,
+          "totalMs": 24,
+          "headerRetained": true,
+          "correct": true
+        }
+      ],
+      "synchronousMs": 1.5,
+      "totalMs": 28.700000000186265
+    },
+    {
+      "variant": "before",
+      "mode": "3d",
+      "objects": 100,
+      "selected": 100,
+      "inspectorDOM": 1165,
+      "samples": [
+        {
+          "synchronousMs": 3.099999999627471,
+          "totalMs": 303.59999999962747,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 1.7000000001862645,
+          "totalMs": 123.3999999994412,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 1.8999999994412065,
+          "totalMs": 501.29999999981374,
+          "headerRetained": true,
+          "correct": true
+        }
+      ],
+      "synchronousMs": 1.8999999994412065,
+      "totalMs": 303.59999999962747
+    },
+    {
+      "variant": "after",
+      "mode": "2d",
+      "objects": 100,
+      "selected": 100,
+      "inspectorDOM": 164,
+      "samples": [
+        {
+          "synchronousMs": 4.599999999627471,
+          "totalMs": 52,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 5.5,
+          "totalMs": 41.799999999813735,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 3.400000000372529,
+          "totalMs": 36.10000000055879,
+          "headerRetained": true,
+          "correct": true
+        }
+      ],
+      "synchronousMs": 4.599999999627471,
+      "totalMs": 41.799999999813735
+    },
+    {
+      "variant": "after",
+      "mode": "3d",
+      "objects": 100,
+      "selected": 100,
+      "inspectorDOM": 182,
+      "samples": [
+        {
+          "synchronousMs": 4.7999999998137355,
+          "totalMs": 454,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 4.7000000001862645,
+          "totalMs": 115.09999999962747,
+          "headerRetained": true,
+          "correct": true
+        },
+        {
+          "synchronousMs": 2.5,
+          "totalMs": 542.0999999996275,
+          "headerRetained": true,
+          "correct": true
+        }
+      ],
+      "synchronousMs": 4.7000000001862645,
+      "totalMs": 454
+    }
+  ],
+  "environment": {
+    "browser": "158.0.8127.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "headless Linux, SwiftShader, no CPU throttling"
+  },
+  "largeSelections": [
+    {
+      "mode": "2d",
+      "selected": 1000,
+      "inspectorDOM": 164
+    },
+    {
+      "mode": "3d",
+      "selected": 1000,
+      "inspectorDOM": 182
+    }
+  ]
+}

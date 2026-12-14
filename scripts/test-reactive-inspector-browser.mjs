@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
-const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'docs/validation/ed-ui02'),baseline=process.env.ED_UI02_BASELINE_REF||'2f03edd310cbdd1570f8f2906c2c81c9cd228ca1';
+const root=path.resolve(import.meta.dirname,'..'),output=path.resolve(root,process.env.ED_UI02_OUTPUT||'docs/validation/ed-ui02'),baseline=process.env.ED_UI02_BASELINE_REF||'2f03edd310cbdd1570f8f2906c2c81c9cd228ca1';
 const changed=['hierarchy-view','component-browser','generic-component-inspector','inspector-components','inspector-details','inspector-window','inspector','inspector-prefabs','physics-2d-inspector','war-script-inspector','web-script-inspector'].map(name=>'js/ui/'+name+'.js');
 const before=new Map(changed.map(file=>[file,execFileSync('git',['show',baseline+':'+file],{cwd:root})]));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};

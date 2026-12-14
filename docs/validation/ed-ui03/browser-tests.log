@@ -1,0 +1,70 @@
+OPEN before 2d
+PASS before 2d: baseline exposes the world/local mismatch
+PASS before 2d: 100-object scalar batch produces the requested values
+OPEN before 3d
+PASS before 3d: baseline exposes the world/local mismatch
+PASS before 3d: 100-object scalar batch produces the requested values
+OPEN after 2d
+PASS after 2d: parent + child edit uses local values and propagates once
+PASS after 2d: 100-object scalar batch produces the requested values
+PASS 2d: 100-object edits preserve the Inspector header
+PASS 2d: 1000-object selection keeps source options lazy and Inspector DOM bounded
+PASS 2d: Inspector presentation preserves all authored fields
+PASS 2d: a multi-object edit creates one history entry
+PASS 2d: one Undo restores the whole authored scene
+PASS 2d: one Redo restores the complete batch
+PASS 2d: edits after history use the current owners
+PASS 2d: copy-value uses the displayed transform space
+PASS 2d: rotation batch sets both local angles
+PASS 2d: numerical round trips do not produce a false mixed rotation
+PASS 2d: scale batch sets both displayed scales
+PASS 2d: invalid scale preserves data and history with an explicit error
+PASS 2d: bulk add installs the component on both targets
+PASS 2d: bulk add keeps its search query
+PASS 2d: component scalar edits affect every selected target
+PASS 2d: bulk reset applies independent defaults
+PASS 2d: bulk remove removes both components
+PASS 2d: controls from a replaced Inspector cannot write while inspecting an asset
+PASS 2d: detached controls cannot edit a later selection
+PASS 2d: locked multi-selection retains its owners
+PASS 2d: multiple editing is disabled during Play
+PASS 2d: programmatic change on a disabled Play field cannot write
+PASS 2d: Play/Stop restores the exact authored document
+PASS 2d: unlocking follows the current selection
+PASS 2d: saving succeeds
+PASS 2d: reload and reopen preserve all authored fields
+PASS 2d: old controls cannot write into another project with reused IDs
+PASS 2d: returning from another project preserves the saved scene
+OPEN after 3d
+PASS after 3d: parent + child edit uses local values and propagates once
+PASS after 3d: 100-object scalar batch produces the requested values
+PASS 3d: 100-object edits preserve the Inspector header
+PASS 3d: 1000-object selection keeps source options lazy and Inspector DOM bounded
+PASS 3d: Inspector presentation preserves all authored fields
+PASS 3d: a multi-object edit creates one history entry
+PASS 3d: one Undo restores the whole authored scene
+PASS 3d: one Redo restores the complete batch
+PASS 3d: edits after history use the current owners
+PASS 3d: copy-value uses the displayed transform space
+PASS 3d: rotation batch sets both local angles
+PASS 3d: numerical round trips do not produce a false mixed rotation
+PASS 3d: scale batch sets both displayed scales
+PASS 3d: invalid scale preserves data and history with an explicit error
+PASS 3d: bulk add installs the component on both targets
+PASS 3d: bulk add keeps its search query
+PASS 3d: component scalar edits affect every selected target
+PASS 3d: bulk reset applies independent defaults
+PASS 3d: bulk remove removes both components
+PASS 3d: blocked component removal is atomic and reported
+PASS 3d: controls from a replaced Inspector cannot write while inspecting an asset
+PASS 3d: detached controls cannot edit a later selection
+PASS 3d: locked multi-selection retains its owners
+PASS 3d: multiple editing is disabled during Play
+PASS 3d: programmatic change on a disabled Play field cannot write
+PASS 3d: Play/Stop restores the exact authored document
+PASS 3d: unlocking follows the current selection
+PASS 3d: saving succeeds
+PASS 3d: reload and reopen preserve all authored fields
+PASS 3d: old controls cannot write into another project with reused IDs
+PASS 3d: returning from another project preserves the saved scene
+PASS no uncaught browser errors

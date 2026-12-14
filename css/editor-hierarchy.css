@@ -111,3 +111,10 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row:not(.selected)
 #hierarchyPanel #objects .unity-hierarchy-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:12px 8px}
 #hierarchyPanel #objects .unity-hierarchy-empty>p{margin:0;font-size:12px;color:#b9c2cc}
 #hierarchyPanel #objects .unity-hierarchy-empty-action{min-height:26px;padding:4px 10px;font-size:12px;border-radius:3px;cursor:pointer}
+
+/* ED.UI.01: virtualized Hierarchy (large scenes). Rows are absolutely positioned inside a host whose
+   height is rows × 24 px; only the rows around the visible window exist in the DOM. */
+#hierarchyPanel #objects .unity-hierarchy-virtual{position:relative;contain:layout style;width:100%}
+#hierarchyPanel #objects .unity-hierarchy-virtual > .unity-hierarchy-row{width:auto;box-sizing:border-box;overflow:hidden}
+#hierarchyPanel #objects .unity-hierarchy-virtual > .virtual-group{display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box;cursor:pointer;font-weight:600;overflow:hidden;white-space:nowrap}
+#hierarchyPanel #objects .unity-hierarchy-virtual > .virtual-group small{margin-left:auto;opacity:.7}

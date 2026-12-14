@@ -20,6 +20,7 @@ import {exportModelForUnity} from '../assets/unity-obj-export.js';
 import {free3dLibraries} from '../assets/free-3d-libraries.js';
 import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {registerLocalModel,registerRemoteModel,realModels3d} from '../assets/real-models-3d.js';
+import {createImportQueue,fileKey} from '../core/import-queue.js';
 import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d} from '../assets/catalog-3d.js';
@@ -250,17 +251,27 @@ const classifyLocal=(path)=>{
  if(/nature|tree|rock|plant|grass/.test(value))return 'Nature';
  return 'Imported 3D';
 };
+// Files imported in this session, by path | size | date: the same folder picked twice is not imported twice.
+const importedFileKeys=new Set();
 folderInput.onchange=async()=>{
  const files=Array.from(folderInput.files||[]),glbs=files.filter(file=>/\.glb$/i.test(file.name));
  const fbxs=files.filter(file=>/\.fbx$/i.test(file.name)),gltfs=files.filter(file=>/\.gltf$/i.test(file.name));
  let imported=0,rejected=0;
  folderInput.disabled=true;folderStatus.textContent='Import des modèles GLB en cours…';
  try{
+  // ED.UI.06: files go through a queue (2 at a time) with progress, cancel and duplicate protection.
+  const importQueue=createImportQueue({concurrency:2,onChange:s=>{folderStatus.textContent='Import GLB '+Math.round(s.fraction*100)+' % · '+s.done+'/'+s.total+(s.failed?' · '+s.failed+' refusés':'')+(s.canceled?' · '+s.canceled+' annulés':'')}});
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuler l’import';cancel.onclick=()=>importQueue.cancelAll();folderPanel.append(cancel);
+  const already=file=>importedFileKeys.has(fileKey(file));
+  const jobs=[];
   for(const file of glbs){
-   try{
+   if(already(file)){log('Déjà importé, ignoré : '+file.name,'warn');continue}
+   importedFileKeys.add(fileKey(file));// reserved now, released below if the import fails or is cancelled
+   jobs.push(importQueue.enqueue({key:fileKey(file),label:file.name,run:async({signal,progress})=>{
     if(file.size>25*1024*1024)throw Error('trop volumineux');
     const header=new DataView(await file.slice(0,12).arrayBuffer());
     if(header.byteLength<12||header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('GLB 2.0 invalide');
+    if(signal.aborted)return null;progress(.3);
     const asset=registerLocalModel(file);
     asset.category=classifyLocal(file.webkitRelativePath||file.name);
     asset.sourcePath=file.webkitRelativePath||file.name;
@@ -272,9 +283,10 @@ folderInput.onchange=async()=>{
      const mimeType=image.type||(/\.png$/i.test(path)?'image/png':/\.webp$/i.test(path)?'image/webp':/\.jpe?g$/i.test(path)?'image/jpeg':'');
      return {bytes:await image.arrayBuffer(),mimeType};
     }});
-    imported++;
-   }catch(error){rejected++;log('Asset ignoré '+file.name+' : '+String(error?.message||error),'warn')}
+    progress(1);return asset;
+   }}).promise.then(outcome=>{if(outcome.error||outcome.canceled)importedFileKeys.delete(fileKey(file));if(outcome.error){rejected++;log('Asset ignoré '+file.name+' : '+String(outcome.error?.message||outcome.error),'warn')}else if(!outcome.canceled)imported++}));
   }
+  await Promise.all(jobs);cancel.remove();
   document.dispatchEvent(new Event('warlike:workspace'));
   folderStatus.textContent=imported+' GLB importés · '+rejected+' refusés · '+fbxs.length+' FBX et '+gltfs.length+' glTF texte à convertir.';
   log('Dossier local : '+folderStatus.textContent);

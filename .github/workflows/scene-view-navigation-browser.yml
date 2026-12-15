@@ -1,0 +1,29 @@
+name: Scene View Navigation Browser
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  scene-view-navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Orbit, pan, zoom to pointer, picking, parent selection and selection rectangle with a real mouse
+        run: node scripts/test-scene-view-navigation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scene-view-navigation-browser
+          path: .validation-tools/scene-view-navigation/
+          if-no-files-found: warn

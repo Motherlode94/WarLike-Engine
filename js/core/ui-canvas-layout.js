@@ -81,7 +81,16 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   return false;
  };
  const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas&&active(e)&&!hidden(e));
- const childrenOf=id=>entities.filter(e=>e.parentId===id&&!e.uiCanvas&&e.uiRect?.enabled!==false&&active(e));
+ if(!canvasNodes.length)return result;
+ // Build a parent index once per layout pass, retaining original sibling order.
+ // No persistent cache: in-place script changes remain visible on the next pass.
+ const childrenByParent=new Map();
+ for(const e of entities){
+  if(e.uiCanvas||e.uiRect?.enabled===false||!active(e))continue;
+  const siblings=childrenByParent.get(e.parentId);
+  if(siblings)siblings.push(e);else childrenByParent.set(e.parentId,[e]);
+ }
+ const childrenOf=id=>childrenByParent.get(id)||[];
  // Unity layout pass: Aspect Ratio Fitter, Content Size Fitter, Layout Groups,
  // Canvas Group (alpha / interactable / raycasts), Mask / Rect Mask 2D, Scroll Rect.
  const render=(entity,canvas,parentRect,depth,inherited,override=null,driven=false)=>{
@@ -127,8 +136,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   for(const child of childrenOf(canvas.id))render(child,canvas,root,0,{...base,clip:null});
   if(world)for(const item of result.slice(start)){item.world=canvas.id;item.worldSize=worldSize}
   const sc=r=>r&&{x:r.x*scale,y:r.y*scale,width:r.width*scale,height:r.height*scale};
-  for(const item of result.filter(e=>e.canvasId===canvas.id&&!e._scaled)){item.rect={...sc(item.rect),rotation:item.rect.rotation};if(all){item.parentRect=sc(item.parentRect);item.scale=scale}if(item.element?.imageType==='sliced')item.sliceScale=scale;item.clip=sc(item.clip);if(item.scrollContent){item.scrollContent=sc(item.scrollContent);item.scrollViewport=sc(item.scrollViewport)}item._scaled=true}
+  for(const item of result.slice(start)){item.rect={...sc(item.rect),rotation:item.rect.rotation};if(all){item.parentRect=sc(item.parentRect);item.scale=scale}if(item.element?.imageType==='sliced')item.sliceScale=scale;item.clip=sc(item.clip);if(item.scrollContent){item.scrollContent=sc(item.scrollContent);item.scrollViewport=sc(item.scrollViewport)}}
  }
- for(const item of result)delete item._scaled;
  return result.sort((a,b)=>a.sortOrder-b.sortOrder);
 }

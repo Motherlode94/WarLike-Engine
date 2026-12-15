@@ -113,7 +113,7 @@ export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,widt
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
 // ED.SC.06: one cached index per entity list; refreshed only when an entity's bounds inputs changed.
 const pickIndexes=new WeakMap();
-const pickIndexFor=entities=>{let index=pickIndexes.get(entities);if(!index){index=createPickIndex3d(objectBounds3d);pickIndexes.set(entities,index)}return index};
+export const pickIndexFor=entities=>{let index=pickIndexes.get(entities);if(!index){index=createPickIndex3d(objectBounds3d);pickIndexes.set(entities,index)}return index};
 const pickScratch=[];
 // Ray vs yaw-rotated box in the box's frame; returns the entry distance or -1 (same maths as before).
 function rayBoxEntry3d(rec,eye,direction,limit){

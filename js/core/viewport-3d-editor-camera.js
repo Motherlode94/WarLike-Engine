@@ -10,6 +10,7 @@ import {notify,state} from './state.js';
 import {switchWorkspace,workspace} from './workspaces.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
 import {captureEditorTransforms,restoreEditorTransforms} from './editor-transform-snapshot.js';
+import {climbSelection} from './selection-hierarchy-3d.js';
 
 // Transform only the topmost selected ancestors; descendants inherit the edit.
 function transformSelectionRoots(entities,ids){
@@ -105,6 +106,15 @@ export function createEditorCamera3d(vp){
    const hit=groundHit3d(p.x,p.y,cam,p.w,p.h);
    if(hit){for(const start of drag.selected){const obj=state.entities.find(o=>o.id===start.id);if(obj){obj.x=Math.round(start.x+(hit[0]-drag.start[0])*64);obj.y=Math.round(start.y+(hit[2]-drag.start[2])*64);if(start.worldMatrix3d&&start.matrixReference3d)updateAffineEditorPose3d(obj,start.worldMatrix3d,start.matrixReference3d)}}updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set(drag.selected.map(o=>o.id))})}
   }
+ });
+ // ED.SC.07: double-click climbs from the object under the pointer to its parent group, then higher, then back.
+ let climbState=null;
+ canvas.addEventListener('dblclick',e=>{
+  if(!view3d.enabled||!editorViewActive()||state.playing||e.button!==0)return;
+  const hit=view3d.pickAt?.(e.clientX,e.clientY);if(!hit)return;
+  const result=climbSelection(state.entities,hit.id,state.selected,climbState,performance.now());
+  climbState=result.state;
+  if(result.ids.length&&(result.ids.length!==state.selected.length||result.ids.some((id,i)=>id!==state.selected[i]))){state.selected=result.ids;notify()}
  });
  function cancelEditorDrag(e){
   const d=view3d.drag;if(!d||e?.pointerId!==undefined&&e.pointerId!==d.pointer)return false;

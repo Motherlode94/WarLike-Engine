@@ -14139,6 +14139,7 @@
     "js/core/script-lifecycle.js",
     "js/core/script-pointer-snapshot.js",
     "js/core/script-trust.js",
+    "js/core/selection-hierarchy-3d.js",
     "js/core/shadow-map-3d.js",
     "js/core/shared-animation-source.js",
     "js/core/skeletal-animation.js",

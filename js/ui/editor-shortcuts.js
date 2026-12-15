@@ -17,7 +17,7 @@ export const EDITOR_SHORTCUTS=[
  ['Édition',[
   ['Ctrl+Z','Annuler'],['Ctrl+Y · Ctrl+Shift+Z','Rétablir'],['Ctrl+X','Couper'],['Ctrl+C','Copier'],['Ctrl+V','Coller'],
   ['Ctrl+Shift+V','Coller comme enfant'],['Ctrl+D','Dupliquer'],['F2','Renommer'],['Suppr','Supprimer'],
-  ['Ctrl+A','Tout sélectionner'],['Shift+D','Désélectionner tout'],['Shift+C','Sélectionner les enfants'],['Ctrl+I','Inverser la sélection']]],
+  ['Ctrl+A','Tout sélectionner'],['Shift+D','Désélectionner tout'],['Shift+P','Sélectionner le parent'],['Shift+C','Sélectionner les enfants'],['Ctrl+I','Inverser la sélection']]],
  ['GameObject',[
   ['Ctrl+Shift+N','Créer un objet vide'],['Alt+Shift+N','Créer un objet vide enfant'],['Ctrl+Shift+G','Créer un parent vide'],
   ['Alt+Shift+A','Activer / désactiver'],['Ctrl+Shift+A','Ajouter un composant'],['Ctrl+Alt+F','Déplacer vers la vue (3D)'],['Ctrl+Shift+F','Aligner avec la vue (3D)']]],

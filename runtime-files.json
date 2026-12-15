@@ -13950,6 +13950,7 @@
     "js/core/editor-create-catalog.js",
     "js/core/editor-creation-plan.js",
     "js/core/editor-hierarchy-drop.js",
+    "js/core/editor-navigation-3d.js",
     "js/core/editor-play-camera.js",
     "js/core/editor-prefab-placement.js",
     "js/core/editor-services.js",

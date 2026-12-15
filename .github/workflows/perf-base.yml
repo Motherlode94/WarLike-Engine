@@ -1,0 +1,49 @@
+name: PERF.BASE certification
+on:
+  push:
+    paths:
+      - '.github/workflows/perf-base.yml'
+      - 'scripts/perf-base-*.mjs'
+  pull_request:
+    paths:
+      - '.github/workflows/perf-base.yml'
+      - 'scripts/perf-base-*.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p .validation-tools/perf-base
+      - run: npm run bench:perf-base -- .validation-tools/perf-base/physics.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-base-physics
+          path: .validation-tools/perf-base/
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:runtime
+      - run: npm run bench:perf-base:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-base-browser
+          path: .validation-tools/perf-base/

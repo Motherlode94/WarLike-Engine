@@ -129,3 +129,23 @@ test('OPT.02 unchanged immediate queries skip propagation, script moves still up
   assert.equal(ray(3.5)?.entity,o);assert.equal(calls,2);
  }finally{disposeRapierScene(scene)}
 });
+
+test('OPT.03 nearest-hit raycasts preserve ordering, distance and exclusion with real Rapier colliders',async()=>{
+ const {loadRapier3d,createRapierScene,raycastRapierScene3d,disposeRapierScene}=await import('../js/core/rapier-physics-3d.js');
+ const R=await loadRapier3d();assert(R);
+ const box=(id,x)=>({id,name:'Query box '+id,type:'mesh3d',meshShape:'box',x,y:0,w:64,h:64,depth3d:64,elevation3d:0,collision3d:true});
+ const nearBox=box(1,128),farBox=box(2,512);
+ const scene=createRapierScene(R,[nearBox,farBox]);
+ try{
+  assert.deepEqual(scene.errors,[]);assert.equal(scene.actors.size,2);
+  const ray=(entities,options={})=>raycastRapierScene3d(scene,[0,.5,.5],[3,0,0],entities,{target:()=>true,...options});
+  const first=ray([nearBox,farBox]),reverse=ray([farBox,nearBox]);
+  assert.equal(first?.entity,nearBox);assert.equal(reverse?.entity,nearBox);
+  assert.ok(Math.abs(first.distance-2)<1e-5);assert.equal(reverse.distance,first.distance);
+  assert.ok(Math.abs(first.point.x-128)<1e-3);
+  assert.equal(ray([nearBox,farBox],{exclude:nearBox})?.entity,farBox);
+  assert.equal(ray([nearBox,farBox],{maxDistance:1}),null);
+  assert.equal(ray([nearBox,farBox],{maxDistance:-1}),null);
+  assert.equal(ray([nearBox,farBox],{maxDistance:NaN}),null);
+ }finally{disposeRapierScene(scene)}
+});

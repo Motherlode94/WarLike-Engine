@@ -397,13 +397,16 @@ function refreshFlatMeshOffsets3d(actor){
  for(const {collider,center} of actor.flatMeshBindings)collider.setTranslationWrtParent({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z});
 }
 function refreshRapierQueryPoses3d(scene){
+ // Keep checking live entities: scripts can mutate transforms between queries,
+ // even in the same frame. Only skip propagation when no pose was modified.
+ let dirty=false;
  for(const r of scene.actors.values()){
   const o=r.entity;if(!included(o))continue;
   const position=terrainPose(o),rotation=rotationQuaternion3d(o);
-  if(changed(position,r.body.translation()))r.body.setTranslation(position,true);
-  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation(rotation,true);r.lastRotation=rotation;}
+  if(changed(position,r.body.translation())){r.body.setTranslation(position,true);dirty=true}
+  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation(rotation,true);r.lastRotation=rotation;dirty=true}
  }
- scene.world.propagateModifiedBodyPositionsToColliders?.();
+ if(dirty)scene.world.propagateModifiedBodyPositionsToColliders?.();
 }
 export function canPlaceRapierBody3d(scene,o,pose,{ignore=null}={}){
  refreshRapierQueryPoses3d(scene);

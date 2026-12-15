@@ -227,6 +227,7 @@ export const playerModules=[
   "js/core/scene-graph-v2.js",
   "js/core/scene-instance.js",
   "js/core/scene-progress.js",
+  "js/core/scene-zoom-3d.js",
   "js/core/script-api-collections.js",
   "js/core/script-api-events.js",
   "js/core/script-api-linq.js",

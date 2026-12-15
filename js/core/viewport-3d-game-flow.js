@@ -22,7 +22,8 @@ import {emitSequenceSignal,sequenceEntries,sequenceRuntime,updateSequences} from
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
 import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
-import {groundHit3d,project3d} from './viewport-3d-picking.js';
+import {cameraRay3d,groundHit3d,project3d} from './viewport-3d-picking.js';
+import {createZoomSmoother3d,zoomAboutAnchor3d,zoomAnchor3d} from './scene-zoom-3d.js';
 import {hasAnimationEditorPreviews} from './animation-clips.js';
 import {isLanGuest} from './lan-state.js';
 import {isTypingTarget} from './editor-clipboard.js';
@@ -172,7 +173,16 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:!globalThis.__WARLIKE_BUILD__&&editorViewActive()?EDITOR_MIN_RADIUS_3D:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ const zoomSmoother=createZoomSmoother3d(),zoomAnchorBuffer=[0,0,0],zoomLimits=[EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D];let zoomLoop=0,zoomLast=0;
+ const zoomFrame=now=>{zoomLoop=0;const dt=Math.min(.1,(now-zoomLast)/1000);zoomLast=now;
+  if(view3d.drag||!view3d.enabled||state.playing&&!scenePlayView()){zoomSmoother.cancel();return}
+  if(zoomSmoother.advance(dt,(factor,anchor)=>zoomAboutAnchor3d(view3d,anchor,factor,zoomLimits[0],zoomLimits[1])))zoomLoop=requestAnimationFrame(zoomFrame)};
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;if(!gameView&&!globalThis.__WARLIKE_BUILD__&&editorViewActive()){ // ED.SC.02: zoom toward the pointer, smoothed over a few frames
+  const pointer=vp.rectPoint(e);zoomSmoother.push(e.deltaY*.001,zoomAnchor3d(cameraRay3d(pointer.x,pointer.y,vp.camera(),pointer.w,pointer.h),view3d,zoomAnchorBuffer));
+  if(!zoomLoop){zoomLast=performance.now();zoomLoop=requestAnimationFrame(zoomFrame)}
+  return;
+ }
+ view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:!globalThis.__WARLIKE_BUILD__&&editorViewActive()?EDITOR_MIN_RADIUS_3D:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});

@@ -188,6 +188,7 @@ export const playerModules=[
   "js/core/physics-overlay-2d.js",
   "js/core/physics-queries.js",
   "js/core/physics-tools-2d.js",
+  "js/core/pick-index-3d.js",
   "js/core/placement-footprint.js",
   "js/core/placement-preview.js",
   "js/core/placement.js",

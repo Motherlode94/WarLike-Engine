@@ -5,6 +5,7 @@ import {textMeshActive} from './text-mesh.js';import {textMeshProActive} from '.
 import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
 import {affineCorrection3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
+import {createPickIndex3d} from './pick-index-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
@@ -39,8 +40,49 @@ export const groundHit3d=(sx,sy,cam,width,height)=>{
 };
 // Triangle-accurate raycasting against the same normalized vertex positions the
 // WebGL renderer draws. Double-sided Moller-Trumbore; nearest positive hit.
+// Largest distance from the model origin to any vertex, per loaded geometry (computed once).
+const localRadii=new WeakMap();
+function modelLocalRadius3d(geometry){
+ let radius=localRadii.get(geometry);
+ if(radius!==undefined)return radius;
+ let max=0;
+ for(const part of geometry.parts){const v=part.vertices;if(!v)continue;for(let i=0;i+2<v.length;i+=6){const d=v[i]*v[i]+v[i+1]*v[i+1]+v[i+2]*v[i+2];if(d>max)max=d}}
+ radius=Math.sqrt(max);localRadii.set(geometry,radius);return radius;
+}
+// Conservative: world sphere around the transformed origin, scaled by the largest axis scale.
+export function rayMissesModelSphere3d(ray,transform,geometry,glbScale,correction,maxDistance){
+ const local=modelLocalRadius3d(geometry);
+ if(!Number.isFinite(local))return false;
+ let scale=Math.max(Math.abs(glbScale[0]),Math.abs(glbScale[1]),Math.abs(glbScale[2]));
+ if(correction)scale*=Math.max(Math.hypot(correction[0],correction[1],correction[2]),Math.hypot(correction[4],correction[5],correction[6]),Math.hypot(correction[8],correction[9],correction[10]),1);
+ const radius=local*scale*1.01+.01,c=transform([0,0,0]);
+ if(!c.every(Number.isFinite))return false;
+ const ox=c[0]-ray.origin[0],oy=c[1]-ray.origin[1],oz=c[2]-ray.origin[2];
+ const along=ox*ray.direction[0]+oy*ray.direction[1]+oz*ray.direction[2];
+ if(along<-radius||along-radius>maxDistance)return true;
+ return ox*ox+oy*oy+oz*oz-along*along>radius*radius;
+}
+// Allocation-free version for transforms that can write into a buffer (`transform.into`).
+// Identical arithmetic to the generic loop below, so hits are bit-for-bit the same.
+function raycastTrianglesInto3d(origin,direction,vertices,into,maxDistance){
+ const dx=direction[0],dy=direction[1],dz=direction[2],ox=origin[0],oy=origin[1],oz=origin[2],A=[0,0,0],B=[0,0,0],C=[0,0,0];
+ let result=null,best=maxDistance;
+ for(let i=0;i<vertices.length;i+=18){
+  into(vertices[i],vertices[i+1],vertices[i+2],A);into(vertices[i+6],vertices[i+7],vertices[i+8],B);into(vertices[i+12],vertices[i+13],vertices[i+14],C);
+  const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+  const px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,det=ux*px+uy*py+uz*pz;if(Math.abs(det)<1e-9)continue;
+  const inv=1/det,tx=ox-A[0],ty=oy-A[1],tz=oz-A[2],x=(tx*px+ty*py+tz*pz)*inv;if(x<-1e-7||x>1+1e-7)continue;
+  const qx=ty*uz-tz*uy,qy=tz*ux-tx*uz,qz=tx*uy-ty*ux,y=(dx*qx+dy*qy+dz*qz)*inv;if(y<-1e-7||x+y>1+1e-7)continue;
+  const distance=(vx*qx+vy*qy+vz*qz)*inv;if(distance<=1e-6||distance>=best)continue;
+  let n0=uy*vz-uz*vy,n1=uz*vx-ux*vz,n2=ux*vy-uy*vx;const length=Math.hypot(n0,n1,n2);if(length<1e-9)continue;
+  n0/=length;n1/=length;n2/=length;if(n0*dx+n1*dy+n2*dz>0){n0=-n0;n1=-n1;n2=-n2}
+  best=distance;result={distance,point:[ox+dx*distance,oy+dy*distance,oz+dz*distance],normal:[n0,n1,n2],triangle:i/18,vertices:[[A[0],A[1],A[2]],[B[0],B[1],B[2]],[C[0],C[1],C[2]]],barycentric:[1-x-y,x,y]};
+ }
+ return result;
+}
 export function raycastTriangles3d(origin,direction,vertices,transform,{maxDistance=1e4}={}){
  if(!vertices||vertices.length%18!==0||!Array.isArray(origin)||!Array.isArray(direction))return null;
+ if(typeof transform?.into==='function')return raycastTrianglesInto3d(origin,direction,vertices,transform.into,maxDistance);
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0);
  let result=null,best=maxDistance;
@@ -69,14 +111,35 @@ export function raycastPlacementBox3d(origin,direction,box,q,{maxDistance=1e4}={
 }
 export function sceneRay3d(x,y,cam,width,height){return cameraRay3d(x,y,cam,width,height)}
 // Ray against oriented scene boxes. Thin ground tiles cannot swallow actor clicks.
-export function pickEntity3d(entities,point,cam,{playing=false}={}){
+// ED.SC.06: one cached index per entity list; refreshed only when an entity's bounds inputs changed.
+const pickIndexes=new WeakMap();
+const pickIndexFor=entities=>{let index=pickIndexes.get(entities);if(!index){index=createPickIndex3d(objectBounds3d);pickIndexes.set(entities,index)}return index};
+const pickScratch=[];
+// Ray vs yaw-rotated box in the box's frame; returns the entry distance or -1 (same maths as before).
+function rayBoxEntry3d(rec,eye,direction,limit){
+ const b=rec.b,cs=rec.cs,sn=rec.sn,dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
+ const o0=dx*cs+dz*sn,o1=dy,o2=-dx*sn+dz*cs,r0=direction[0]*cs+direction[2]*sn,r1=direction[1],r2=-direction[0]*sn+direction[2]*cs;
+ let near=0,far=limit;
+ for(let a=0;a<3;a++){
+  const origin=a===0?o0:a===1?o1:o2,ray=a===0?r0:a===1?r1:r2,extent=(a===0?b.w:a===1?b.h:b.d)/2;
+  if(Math.abs(ray)<1e-8){if(Math.abs(origin)>extent)return -1}
+  else{const t1=(-extent-origin)/ray,t2=(extent-origin)/ray;near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far)return -1}
+ }
+ return far>0&&near<limit?near:-1;
+}
+export function pickEntity3d(entities,point,cam,{playing=false,skip=null}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
  const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
- for(const o of entities){if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;const b=objectBounds3d(o),angle=(Number(o.rotation)||0)*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),dx=eye[0]-b.x,dy=eye[1]-b.y,dz=eye[2]-b.z;
-  const origin=[dx*cs+dz*sn,dy,-dx*sn+dz*cs],ray=[direction[0]*cs+direction[2]*sn,direction[1],-direction[0]*sn+direction[2]*cs],extents=[b.w/2,b.h/2,b.d/2];let near=0,far=distance,hit=true;
-  for(let a=0;a<3;a++){if(Math.abs(ray[a])<1e-8){if(Math.abs(origin[a])>extents[a]){hit=false;break}}else{const t1=(-extents[a]-origin[a])/ray[a],t2=(extents[a]-origin[a])/ray[a];near=Math.max(near,Math.min(t1,t2));far=Math.min(far,Math.max(t1,t2));if(near>far){hit=false;break}}}
-  if(hit&&far>0&&near<distance){distance=near;selected=o}
- }return selected;
+ const index=pickIndexFor(entities);index.refresh(entities);
+ for(const rec of index.candidates(eye,direction,distance,pickScratch)){
+  const o=rec.o;
+  if(skip&&skip(o))continue;
+  if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;
+  if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;
+  const near=rayBoxEntry3d(rec,eye,direction,distance);
+  if(near>=0){distance=near;selected=o}
+ }
+ pickScratch.length=0;return selected;
 }
 
 // Default insertion of a new upright catalogue mesh; explicit poses and runtime spawns are untouched.
@@ -148,8 +211,18 @@ export function createPicking3d(vp){
      correction[2]*world[0]+correction[6]*world[1]+correction[10]*world[2]+correction[14]
     ]:world;
    };
+   // Same operations in the same order as `transform`, writing into a buffer (no per-vertex arrays).
+   const sx=glbScale[0],sy=glbScale[1],sz=glbScale[2],bx=box.x,bz=box.z;
+   transform.into=(px,py,pz,out)=>{
+    const v0=px*sx,v1=py*sy,v2=pz*sz,t0=2*(qy*v2-qz*v1),t1=2*(qz*v0-qx*v2),t2=2*(qx*v1-qy*v0);
+    const w0=v0+qw*t0+qy*t2-qz*t1+bx,w1=v1+qw*t1+qz*t0-qx*t2+renderY,w2=v2+qw*t2+qx*t1-qy*t0+bz;
+    if(correction){out[0]=correction[0]*w0+correction[4]*w1+correction[8]*w2+correction[12];out[1]=correction[1]*w0+correction[5]*w1+correction[9]*w2+correction[13];out[2]=correction[2]*w0+correction[6]*w1+correction[10]*w2+correction[14]}
+    else{out[0]=w0;out[1]=w1;out[2]=w2}
+   };
    const deformed=vp.animatedHitVertices.get(entity);
    contexts.push({entity,loaded,deformed,transform,correction});
+   // ED.SC.06: a rest-pose model whose bounding sphere the ray misses cannot be hit.
+   if(!deformed&&rayMissesModelSphere3d(ray,transform,loaded.geometry,glbScale,correction,nearest?.distance??1e4))continue;
    for(const [partIndex,part] of loaded.geometry.parts.entries()){
     const hit=raycastTriangles3d(ray.origin,ray.direction,deformed?.[partIndex]||part.vertices,transform,{maxDistance:nearest?.distance??1e4});
     if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,entity,kind:'triangle'};
@@ -215,11 +288,7 @@ export function createPicking3d(vp){
   if(mesh)return mesh.entity;
   // A loaded GLB missed by triangle raycasting must not be selected by its
   // much larger oriented bounding box (e.g. through a doorway).
-  const fallback=state.entities.filter(o=>{
-   const id=o.model3dId||o.assetId;
-   return vp.realGlbBuffers.get(id)?.status!=='ready';
-  });
-  return pickEntity3d(fallback,point,cam,{playing:state.playing});
+  return pickEntity3d(state.entities,point,cam,{playing:state.playing,skip:o=>vp.realGlbBuffers.get(o.model3dId||o.assetId)?.status==='ready'});
  };
  view3d.groundAt=(clientX,clientY)=>{const r=canvas.getBoundingClientRect(),hit=groundHit3d(clientX-r.left,clientY-r.top,vp.camera(),r.width,r.height);return hit?{x:hit[0]*64,y:hit[2]*64}:null};
  view3d.pickAt=(clientX,clientY)=>{const r=canvas.getBoundingClientRect();return pick({x:clientX-r.left,y:clientY-r.top,w:r.width,h:r.height},vp.camera())};

@@ -62,7 +62,7 @@ export function createUiRectTool(host,api){
   try{
    const entities=api.entities(),byId=new Map(entities.map(e=>[e.id,e])),maps=new Map();
    items=[];
-   for(const i of w>0&&h>0?uiLayoutTree(entities,w,h,{all:true}):[]){
+   for(const i of w>0&&h>0?uiLayoutTree(entities,w,h,{all:true,editor:true}):[]){
     // Canvas units → screen: the Canvas Scaler for screen canvases, the projected quad for World Space.
     let map=maps.get(i.canvasId);
     if(map===undefined){

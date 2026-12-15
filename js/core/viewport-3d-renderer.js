@@ -914,9 +914,19 @@ view3d.lastViewport={width:w,height:h};
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
   // painted density or the roads and objects they avoid change; frozen while playing.
   // Gaia water: the mesh follows the river or lake data and the terrain revisions.
-  const drawGaiaWater=o=>{
+  // A render pass shares the same terrain dependencies across all water surfaces.
+  // Lazy initialization avoids scanning the scene when no water is rendered.
+  const waterTerrain=()=>waterTerrainSnapshot??=( ()=>{
    const tiles=state.entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
-   const data=o.gaiaRiver3d||o.gaiaLake3d,signature=JSON.stringify(data)+'|'+tiles.map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(Number(t.elevation3d)||0)).join(',');
+   return {tiles,signature:tiles.map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(Number(t.elevation3d)||0)).join(',')};
+  })();
+  /** @type {{tiles:any[],signature:string}|null} */
+  let waterTerrainSnapshot=null;
+  /** @type {string|null} */
+  let scatterObstacles=null;
+  const drawGaiaWater=o=>{
+   const {tiles,signature:terrainKey}=waterTerrain();
+   const data=o.gaiaRiver3d||o.gaiaLake3d,signature=JSON.stringify(data)+'|'+terrainKey;
    let cached=waterMeshes.get(o.id);
    if(!cached||cached.signature!==signature){
     if(cached?.mesh.buffer)waterPass.release(cached.mesh.buffer);
@@ -938,7 +948,7 @@ view3d.lastViewport={width:w,height:h};
   };
   const drawTerrainScatter=(o,terrainSignature)=>{
    let cached=scatterCache.get(o.id);
-   const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+scatterObstacleSignature(state.entities);
+   const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+(scatterObstacles??=scatterObstacleSignature(state.entities));
    if(!cached||cached.signature!==signature){
     for(const chunk of cached?.chunks||[])gl.deleteBuffer(chunk.buffer);
     const instances=scatterInstances(o,state.entities),chunks=[];
@@ -995,7 +1005,7 @@ view3d.lastViewport={width:w,height:h};
     },true,null);
     transparentDraws[transparentDraws.length-1].uiPlane=true;
    };
-   for(const {canvas,raster,size} of worldCanvasRasters(state.entities)){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
+   for(const {canvas,raster,size} of worldCanvasRasters(state.entities,{editor:!state.playing})){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
    if(cam.eye&&cam.forward&&cam.right&&cam.up){
     for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height)){
      const far=Number(cam.farClip)||300,d=Math.min(Math.max(.05,Number(canvas.uiCanvas.planeDistance)||100),far*.9),aspect=mainRect.width/Math.max(1,mainRect.height);

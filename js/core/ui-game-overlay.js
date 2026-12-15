@@ -1,7 +1,9 @@
 // Native game UI overlay: UI components are Engine scene data, not Editor windows.
 // No HTML markup from projects is interpreted, and buttons emit signals only.
 import {gameCursor,gameCursorCss,gameCursorActive} from './pointer-state.js';
-import {cameraRenderTextureFrame3d} from './scene-camera-3d.js';
+import {cameraRenderTextureFrame3d,activeSceneCamera} from './scene-camera-3d.js';
+import {activeSceneCamera2d} from './scene-camera-2d.js';
+import {strategyState3d,strategyState2d,strategySettings3d,strategySettings2d,STRATEGY_MODES_3D,strategyInput} from './strategy-camera.js';
 import {uiLayoutTree,uiCanvasScale} from './ui-canvas-layout.js';
 import {emitUiEvent,takeUiFocus,setUiPointerState,createUiHover} from './ui-events.js';
 import {worldCanvasQuad,quadMatrix3d} from './ui-world-canvas.js';
@@ -77,12 +79,30 @@ export function gameUiMinimapClick(item,x,y,globals,onSignal){
  onSignal?.(safeSignal.test(signal)&&signal.length<=60?signal:'ui:minimap:'+item.id,item.id);
  return true;
 }
+// Explicit opt-in; old minimaps keep their signal-only behaviour. Runtime state
+// only: authoring transforms and the saved scene must never be changed.
+export function gameUiMinimapNavigate(item,x,y,entities,mode){
+ if(item?.element?.mapNavigateCamera!==true)return false;
+ const p=uiMinimapClickPoint(item,x,y);if(!p)return false;
+ if(mode==='3d'&&item.element.mapPlane==='xz'){
+  const camera=activeSceneCamera(entities),settings=camera?.sceneCamera3d;
+  if(!STRATEGY_MODES_3D.includes(settings?.mode)||!strategySettings3d(settings.strategy,settings.mode).controls)return false;
+  const st=strategyState3d(camera);st.pivot[0]=p.x;st.pivot[2]=p.y;
+ }else if(mode==='2d'&&item.element.mapPlane!=='xz'){
+  const camera=activeSceneCamera2d(entities);
+  if(camera?.camera2d?.mode!=='strategy'||!strategySettings2d(camera.camera2d).controls)return false;
+  const st=strategyState2d(camera);st.x=p.x*64;st.y=p.y*64;
+ }else return false;
+ // Do not continue edge-scrolling from the last canvas pointer location.
+ strategyInput.inside=false;
+ return true;
+}
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
 }
-export function gameUiElements(entities,width,height){
- return uiLayoutTree(entities,width,height)
+export function gameUiElements(entities,width,height,options={}){
+ return uiLayoutTree(entities,width,height,options)
   .filter(node=>['panel','text','button','image','rawImage','minimap','progress','scrollbar','toggle','slider','dropdown','inputField','scrollRect'].includes(node.element?.kind)&&node.rect.width>0&&node.rect.height>0);
 }
 export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
@@ -94,7 +114,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  root.hidden=true;host.append(root);
  const cursorStyle=document.createElement('style');cursorStyle.textContent='[data-warlike-game-cursor], [data-warlike-game-cursor] * {cursor:var(--warlike-game-cursor)!important}';root.append(cursorStyle);
  const syncCursor=playing=>{const css=gameCursorActive(playing)?gameCursorCss(gameCursor,urlFor):'';if(css){if(host.style.getPropertyValue('--warlike-game-cursor')!==css)host.style.setProperty('--warlike-game-cursor',css);host.setAttribute('data-warlike-game-cursor','')}else{host.removeAttribute('data-warlike-game-cursor');host.style.removeProperty('--warlike-game-cursor')}};
- const elements=new Map();let entitiesRef=[];
+ const elements=new Map();let entitiesRef=[],viewMode=null;
  // Scroll Rect: the wheel scrolls the top-most Scroll Rect under the pointer,
  // also over its child items (Unity bubbles scroll events to the Scroll Rect).
  root.addEventListener('wheel',event=>{
@@ -171,13 +191,35 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    }
    if(kind==='minimap'){
     const allowed=()=>!root.hidden&&!root.inert&&element._mapInteractive===true;
-    for(const type of ['pointerdown','pointerup'])element.addEventListener(type,event=>{if(allowed())event.stopPropagation()});
+    let dragId=null;
+    const navigate=event=>{
+     const current=elements.get(item.id)?.item,bounds=root.getBoundingClientRect();
+     if(!current||!bounds.width||!bounds.height)return false;
+     return gameUiMinimapNavigate(current,(event.clientX-bounds.left)*root.clientWidth/bounds.width,(event.clientY-bounds.top)*root.clientHeight/bounds.height,entitiesRef,viewMode);
+    };
+    element.addEventListener('pointerdown',event=>{
+     if(!allowed())return;
+     event.stopPropagation();
+     if(event.button!==0||!navigate(event))return;
+     event.preventDefault();dragId=event.pointerId;
+     try{element.setPointerCapture(event.pointerId)}catch{}
+    });
+    element.addEventListener('pointermove',event=>{
+     if(!allowed())return;
+     event.stopPropagation();strategyInput.inside=false;
+     if(dragId===event.pointerId&&(event.buttons&1))navigate(event);
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])element.addEventListener(type,event=>{
+     if(allowed())event.stopPropagation();
+     if(dragId===event.pointerId)dragId=null;
+    });
+    element.addEventListener('contextmenu',event=>{if(allowed()){event.preventDefault();event.stopPropagation()}});
     element.addEventListener('click',event=>{
      if(!allowed()||event.button!==0||event.target!==element)return;
      event.preventDefault();event.stopPropagation();
      const current=elements.get(item.id)?.item,bounds=root.getBoundingClientRect();
      if(!current)return;
-     gameUiMinimapClick(current,event.clientX-bounds.left,event.clientY-bounds.top,sequenceRuntime.globals,onSignal);
+     gameUiMinimapClick(current,(event.clientX-bounds.left)*root.clientWidth/bounds.width,(event.clientY-bounds.top)*root.clientHeight/bounds.height,sequenceRuntime.globals,onSignal);
     });
    }
    const hover=kind==='button'||controlKinds.has(kind)&&kind!=='scrollRect'?createUiHover(item.id):null;
@@ -205,8 +247,8 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
   // Edit mode (Scene view): the same layout, shown but inert — no click, focus or signal.
   if(root.inert!==!playing){root.inert=!playing;root.dataset.mode=playing?'play':'edit'}
   if(!playing)for(const entry of elements.values())entry.hover?.set(false,false);
-  let items;entitiesRef=entities;
-  try{items=gameUiElements(entities,width,height)}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);for(const entry of elements.values())entry.hover?.set(false,false);root.hidden=true;return [];}
+  let items;entitiesRef=entities;viewMode=view?.mode??null;
+  try{items=gameUiElements(entities,width,height,{editor:edit&&!playing})}catch(error){console.warn('[WarLike UI] Invalid Canvas:',error);for(const entry of elements.values())entry.hover?.set(false,false);root.hidden=true;return [];}
   root.hidden=items.length===0;
   const active=new Set(items.map(x=>x.id));
   // Unity Shadow / Outline: looked up only when the scene uses them.

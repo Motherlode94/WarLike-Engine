@@ -41,7 +41,7 @@ try{
   const crate=prefab3d('primitive-cube',state.nextId++,160,-32);Object.assign(crate,{name:'Caisse',w:64,h:64,depth3d:64,elevation3d:4,collision3d:true,rigidbody3d:defaultRigidbody3d()});
   state.entities.push(model,crate);notify()`);
  await page.locator('#hubClose').click();await page.locator('#hubOverlay').waitFor({state:'hidden'});
- await inPage(page,`const {view3d}=await ${L('core/viewport-3d-shared.js')};Object.assign(view3d,{target:[0,0,0],yaw:.4,pitch:.7,radius:14});const {editorPacing}=await ${L('core/frame-pacing.js')};editorPacing.enabled=false`);
+ await inPage(page,`const {view3d}=await ${L('core/viewport-3d-shared.js')};Object.assign(view3d,{target:[0,0,0],yaw:.4,pitch:.7,radius:14});view3d.dynamicResolution=false;view3d.renderScale=1;const {editorPacing}=await ${L('core/frame-pacing.js')};editorPacing.enabled=false`);
  // The project bodies must stay byte-identical; in the hub index only the autosave timestamp « updated » may move (Play/Stop autosaves).
  const projectData=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('warlike.hub.project')).sort().map(k=>[k,k==='warlike.hub.projects.v1'?JSON.stringify(JSON.parse(localStorage.getItem(k)).map(({updated,...p})=>p)):localStorage.getItem(k)]));
  await inPage(page,`(await ${L('core/project-hub.js')}).saveProject()`);
@@ -88,6 +88,8 @@ try{
   const result=await inPage(page,`const {runtimeProfiler,stopProfiler}=await ${L('core/runtime-profiler.js')},{state}=await ${L('core/state.js')};const r=runtimeProfiler.report();stopProfiler();
    const crate=state.entities.find(e=>e.name==='Caisse');return {frameMs:r.frameMs.p50,fps:r.averageFps,drawCalls:r.last?.drawCalls,triangles:r.last?.triangles,crate:[crate.x,crate.elevation3d,crate.y]}`);
   const size=await canvasSize();
+  const scale=name==='low'?.75:1;
+  assert.ok(Math.abs(size.w-Math.round(size.cw*size.dpr*scale))<=1&&Math.abs(size.h-Math.round(size.ch*size.dpr*scale))<=1,name+' fixed render scale: '+JSON.stringify(size));
   await page.locator('#play').click();await until(page,new Function(`return ${L('core/state.js')}.then(m=>!m.state.playing)`));
   return {...result,look,canvas:[size.w,size.h],view:[size.cw,size.ch]};
  };

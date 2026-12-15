@@ -134,10 +134,10 @@ export function pruneUiRasters(live){for(const id of rasters.keys())if(!live.has
  * World Space canvases of the scene with their image: [{canvas entity, raster}].
  * @param {any[]} entities
  */
-export function worldCanvasRasters(entities){
+export function worldCanvasRasters(entities,options={}){
  const worlds=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='world'&&e.enabled!==false&&!e._sequenceDestroyed);
  if(!worlds.length){if(rasters.size)pruneUiRasters(new Set());return []}
- let items=[];try{items=uiLayoutTree(entities,1,1)}catch{return []}
+ let items=[];try{items=uiLayoutTree(entities,1,1,options)}catch{return []}
  const out=[];
  for(const canvas of worlds){
   const own=items.filter(i=>i.world===canvas.id),size=own[0]?.worldSize||(()=>{const sd=canvas.uiRect?.sizeDelta;return Array.isArray(sd)&&sd[0]>0&&sd[1]>0?sd:canvas.uiCanvas.referenceResolution||[800,600]})();
@@ -150,10 +150,10 @@ export function worldCanvasRasters(entities){
  * renderer on a plane planeDistance metres in front of the camera.
  * @param {any[]} entities @param {number} width @param {number} height
  */
-export function cameraCanvasRasters(entities,width,height){
+export function cameraCanvasRasters(entities,width,height,options={}){
  const cams=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='camera'&&e.enabled!==false&&!e._sequenceDestroyed);
  if(!cams.length||!(width>0&&height>0))return [];
- let items=[];try{items=uiLayoutTree(entities,width,height)}catch{return []}
+ let items=[];try{items=uiLayoutTree(entities,width,height,options)}catch{return []}
  const out=[];
  for(const canvas of cams){const raster=rasterizeUiCanvas(canvas.id,items.filter(i=>i.canvasId===canvas.id),[width,height],entities,{maxSide:Math.max(width,height)});if(raster)out.push({canvas,raster,size:[width,height]})}
  return out;

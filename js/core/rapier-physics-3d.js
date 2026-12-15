@@ -325,14 +325,18 @@ export function activateRapierQueries3d(scene){
   raycast:(origin,direction,entities,options)=>raycastRapierScene3d(scene,origin,direction,entities,options)});
 }
 export function synchronizeRapierScene(scene,entities){
- const current=new Map(entities.map(o=>[o.id,o]));if(current.size!==scene.entityCount||entities.filter(included).length!==scene.actors.size+(scene.skipped?.size||0))return false;
+ // Validate membership once, without an extra filtered array or repeated inclusion tests.
+ const current=new Map();let count=0;
+ for(const o of entities){current.set(o.id,o);if(included(o))count++}
+ if(current.size!==scene.entityCount||count!==scene.actors.size+(scene.skipped?.size||0))return false;
  for(const [id,r] of scene.skipped||[]){const o=current.get(id);if(o!==r.entity||!included(o)||skippedColliderSignature(o)!==r.signature)return false;}
  for(const [id,r] of scene.actors){const o=current.get(id);if(o!==r.entity||!included(o)||bodyConfig(o)!==r.config)return false;
   if(o.roadSpline||o.roadJunction3d||o.gaiaRiver3d||o.gaiaLake3d)continue;
   if(Math.abs(n(o.w,32)/64-r.width)+Math.abs(n(o.h,32)/64-r.height)+Math.abs(n(o.depth3d,o.h||32)/64-r.depth)>1e-5)return false;
   const pos=terrainPose(o),rotation=rotationQuaternion3d(o);
   let affine=null;
-  try{affine=affineColliderData(o,colliderGeometry3d(o),pos,rotation)}catch{return false}
+  // Ordinary TRS colliders do not need geometry construction for the affine check.
+  try{if(hasAffinePose(o)||r.affineHullSignature)affine=affineColliderData(o,colliderGeometry3d(o),pos,rotation)}catch{return false}
   // If the authored affine shape changes, rebuild the physics shape. A pose
   // translation alone keeps the same body-local vertex hull.
   if((affine?.signature||null)!==r.affineHullSignature)return false;
@@ -393,13 +397,16 @@ function refreshFlatMeshOffsets3d(actor){
  for(const {collider,center} of actor.flatMeshBindings)collider.setTranslationWrtParent({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z});
 }
 function refreshRapierQueryPoses3d(scene){
+ // Keep checking live entities: scripts can mutate transforms between queries,
+ // even in the same frame. Only skip propagation when no pose was modified.
+ let dirty=false;
  for(const r of scene.actors.values()){
   const o=r.entity;if(!included(o))continue;
   const position=terrainPose(o),rotation=rotationQuaternion3d(o);
-  if(changed(position,r.body.translation()))r.body.setTranslation(position,true);
-  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation(rotation,true);r.lastRotation=rotation;}
+  if(changed(position,r.body.translation())){r.body.setTranslation(position,true);dirty=true}
+  if(changed(rotation,r.lastRotation)){refreshFlatMeshOffsets3d(r);r.body.setRotation(rotation,true);r.lastRotation=rotation;dirty=true}
  }
- scene.world.propagateModifiedBodyPositionsToColliders?.();
+ if(dirty)scene.world.propagateModifiedBodyPositionsToColliders?.();
 }
 export function canPlaceRapierBody3d(scene,o,pose,{ignore=null}={}){
  refreshRapierQueryPoses3d(scene);
@@ -429,9 +436,10 @@ export function moveRapierBody3d(scene,o,dx,dy,dz,options={}){
  return moveRapierCharacter3d(scene,o,dx,dy,dz,options);
 }
 export function raycastRapierScene3d(scene,origin,direction,entities,{exclude=null,maxDistance=45,target=()=>false}={}){
- const length=Math.hypot(...direction);if(!length)return null;
+ const length=Math.hypot(...direction);if(!Number.isFinite(length)||!length||!Number.isFinite(maxDistance)||maxDistance<0)return null;
  refreshRapierQueryPoses3d(scene);
- const ray=new scene.api.Ray({x:origin[0],y:origin[1],z:origin[2]},{x:direction[0]/length,y:direction[1]/length,z:direction[2]/length});
+ const unit={x:direction[0]/length,y:direction[1]/length,z:direction[2]/length};
+ const ray=new scene.api.Ray({x:origin[0],y:origin[1],z:origin[2]},unit);
  let nearest=null,distance=maxDistance;
  for(const o of entities){
   const isTarget=target(o);
@@ -440,17 +448,17 @@ export function raycastRapierScene3d(scene,origin,direction,entities,{exclude=nu
   // Collider-local cast avoids the query pipeline's one-step latency when an
   // interaction opens a door immediately before a shot.
   let hit=-1;
-  if(r&&included(o))hit=r.collider.castRay(ray,maxDistance,true);
+  if(r&&included(o))hit=r.collider.castRay(ray,distance,true);
   else if(isTarget&&!scene.skipped.has(o.id)){
    const g=colliderGeometry3d(o),p=colliderPosition3d(o),q=rotationQuaternion3d(o);
    const shape=g.shape==='capsule'?new scene.api.Capsule(g.halfHeight,g.radius):g.shape==='sphere'?new scene.api.Ball(g.radius):new scene.api.Cuboid(g.w/2,g.h/2,g.d/2);
    const v=g.offset,t={x:2*(q.y*v.z-q.z*v.y),y:2*(q.z*v.x-q.x*v.z),z:2*(q.x*v.y-q.y*v.x)};
    const offset={x:v.x+q.w*t.x+q.y*t.z-q.z*t.y,y:v.y+q.w*t.y+q.z*t.x-q.x*t.z,z:v.z+q.w*t.z+q.x*t.y-q.y*t.x};
-   hit=shape.castRay(ray,{x:p.x+offset.x,y:p.y+offset.y,z:p.z+offset.z},q,maxDistance,true);
+   hit=shape.castRay(ray,{x:p.x+offset.x,y:p.y+offset.y,z:p.z+offset.z},q,distance,true);
   }
   if(hit>=0&&hit<=distance){distance=hit;nearest=o;}
  }
- return nearest?{entity:nearest,distance,point:{x:(origin[0]+direction[0]/length*distance)*64,y:(origin[2]+direction[2]/length*distance)*64,z:(origin[1]+direction[1]/length*distance)*64}}:null;
+ return nearest?{entity:nearest,distance,point:{x:(origin[0]+unit.x*distance)*64,y:(origin[2]+unit.z*distance)*64,z:(origin[1]+unit.y*distance)*64}}:null;
 }
 // Articulation drive (Unity ArticulationDrive): force = stiffness × (target − position) − damping × velocity,
 // clamped to Force Limit, applied along the joint axis between the link and its parent.

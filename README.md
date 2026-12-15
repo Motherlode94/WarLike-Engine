@@ -1,5 +1,24 @@
 # WarLike Engine + WarLike Editor — un moteur et son éditeur dans un seul dépôt
 
+**One Engine. Unlimited Worlds.**
+
+> Version Engine et Editor : `3.0.0-beta.10` · 15 décembre 2026 · préversion de développement.
+
+## État de la version 3.0.0-beta.10
+
+Cette version regroupe les améliorations intégrées à main avant sa préparation :
+
+- [CAM.02 (#819)](https://github.com/Motherlode94/WarLike-Engine/pull/819) : déplacement RTS à la souris, panoramique et orbite.
+- [OPT.01 (#820)](https://github.com/Motherlode94/WarLike-Engine/pull/820) : réduction des allocations et calculs de synchronisation physique.
+- [CAM.03 (#821)](https://github.com/Motherlode94/WarLike-Engine/pull/821) : zoom RTS 3D vers le pointeur.
+- [FIX Canvas (#822)](https://github.com/Motherlode94/WarLike-Engine/pull/822) : visibilité de travail des Canvas et descendants, distincte de leur activation en jeu.
+- [CAM.04 (#829)](https://github.com/Motherlode94/WarLike-Engine/pull/829) : navigation RTS optionnelle par clic et glissement sur la minimap.
+
+La migration vers Godot comme backend Scene/Game est expérimentale. Le runtime historique reste actif jusqu'à certification et migration réversible. WarLike conserve son éditeur, son document de scène, WarScript et WarNode. Voir [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Les lots ED.SC, ED.UI, GODOT.01 et OPT.02 restent des chantiers distincts ; leur présence sur une branche ou dans une PR ne constitue pas une livraison dans cette version. Les performances GPU réelles et la validation complète d'IRON DEFIANCE restent à mesurer.
+
+
 > **Documentation.** [Guide du moteur](docs/engine-guide.md) · [Guide de l'éditeur](docs/editor-guide.md) · [Index de tous les documents](docs/README.md)
 
 > **Politique de création (20 novembre 2026).** WarLike Engine ne propose plus de jeux de démonstration préinstallés. Un nouveau projet 3D contient uniquement Main Camera, Terrain et Directional Light ; un nouveau projet 2D ne contient qu’une caméra 2D. Chaque créateur construit son propre gameplay, ses personnages et ses animations à partir des ressources et composants du moteur. Les anciennes scènes de certification sont conservées uniquement comme fixtures techniques et ne sont plus proposées dans les menus de création. Les projets existants ne sont pas effacés.
@@ -127,7 +146,7 @@ La touche **E** change la valeur `opened` et émet un **signal** nommé `door:to
 WarLike Engine et WarLike Editor restent des applications Web TypeScript/JavaScript. Des outils **optionnels**, non utilisés automatiquement par le runtime, sont disponibles : [Rust (noyau géométrique), Python (audit GLB) et WGSL (shader WebGPU pilote)](docs/engine-toolchain-rust-python-wgsl.md). L'objectif est de valider leur valeur avant intégration, sans imposer de dépendance au navigateur ni modifier le build actuel.
 
 
-**Référence de conception : UnityEngine / UnityEditor 6000.6, réinterprétés pour le Web.** Le dépôt `Motherlode94/WarLike-Engine` contient deux modules logiques : **WarLike Engine**, runtime qui doit faire fonctionner les jeux dans le navigateur et leurs exports, et **WarLike Editor**, application Web de création de scènes, scripts, assets et builds. L'Editor dépend de l'Engine ; **le jeu exporté ne dépend pas de l'Editor**. Il ne s'agit ni d'un second dépôt ni d'une compatibilité binaire avec Unity.
+**Références de conception : ergonomie Unity pour l'édition ; Godot comme backend cible de Scene/Game, selon l'architecture de transition.** Le dépôt `Motherlode94/WarLike-Engine` contient deux modules logiques : **WarLike Engine**, runtime qui doit faire fonctionner les jeux dans le navigateur et leurs exports, et **WarLike Editor**, application Web de création de scènes, scripts, assets et builds. L'Editor dépend de l'Engine ; **le jeu exporté ne dépend pas de l'Editor**. Il ne s'agit ni d'un second dépôt ni d'une compatibilité binaire avec Unity.
 
 **Documentation centrale :** [Architecture Web Unity 6000.6 et différence Engine / Editor](docs/unity-6000-6-web-architecture.md) · [Architecture du dépôt](ARCHITECTURE.md) · [Scripts et leurs limites](docs/script-languages.md) · [Tests Play et export](docs/runtime-acceptance.md).
 

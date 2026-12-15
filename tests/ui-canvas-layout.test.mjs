@@ -50,3 +50,24 @@ test('different viewport resolutions preserve relative UI scale and ordering',()
  assert.deepEqual(small.map(x=>x.id),[4,2]);
  assert.ok(Math.abs(small[0].rect.width-large[0].rect.width*.5)<1e-8);
 });
+
+test('OPT.04 indexed layout preserves order and sees in-place reparenting and activation',()=>{
+ const canvas={id:1,uiCanvas:defaultUiCanvas()},panel={id:2,parentId:1,uiRect:defaultUiRect(),uiElement:{kind:'panel'}};
+ const a={id:3,parentId:2,uiRect:defaultUiRect(),uiElement:{kind:'text'}},b={id:4,parentId:1,uiRect:defaultUiRect(),uiElement:{kind:'button'}};
+ const scene=[canvas,b,panel,a,...Array.from({length:3000},(_,i)=>({id:i+10,parentId:null}))];
+ const layout=()=>uiLayoutTree(scene,960,540);
+ assert.deepEqual(layout().map(x=>x.id),[4,2,3]);
+ a.parentId=1;assert.deepEqual(layout().map(x=>x.id),[4,2,3]);
+ panel.enabled=false;assert.deepEqual(layout().map(x=>x.id),[4,3]);
+ b.uiRect.enabled=false;assert.deepEqual(layout().map(x=>x.id),[3]);
+ canvas.uiCanvas.enabled=false;assert.deepEqual(layout(),[]);
+});
+test('OPT.04 world and overlay canvases each retain their own coordinate scale',()=>{
+ const scene=[{id:1,uiCanvas:defaultUiCanvas()},{id:2,parentId:1,uiRect:defaultUiRect(),uiElement:{kind:'panel'}},
+ {id:3,uiCanvas:{...defaultUiCanvas(),renderMode:'world'},uiRect:{...defaultUiRect(),sizeDelta:[800,600]}},
+ {id:4,parentId:3,uiRect:defaultUiRect(),uiElement:{kind:'text'}}];
+ const items=uiLayoutTree(scene,960,540,{all:true});
+ assert.equal(items[0].rect.width,100);assert.equal(items[0].scale,.5);
+ assert.equal(items[1].rect.width,200);assert.equal(items[1].scale,1);
+ assert.equal(items[1].world,3);assert.deepEqual(items[1].worldSize,[800,600]);
+});

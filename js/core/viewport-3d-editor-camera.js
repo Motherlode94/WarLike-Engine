@@ -5,6 +5,7 @@ import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D,E
 import {editorServices} from './editor-services.js';
 import {groundHit3d,project3d} from './viewport-3d-picking.js';
 import {isTypingTarget} from './editor-clipboard.js';
+import {applyNavigationMove3d} from './editor-navigation-3d.js';
 import {notify,state} from './state.js';
 import {switchWorkspace,workspace} from './workspaces.js';
 import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
@@ -85,22 +86,18 @@ export function createEditorCamera3d(vp){
    else {if(!state.selected.includes(selected.id))state.selected=[selected.id];notify()}
   }else if(!nav&&e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){state.selected=[];notify()}
   const point=groundHit3d(p.x,p.y,cam,p.w,p.h);
-  view3d.drag={sceneEntities:state.entities,originalTransforms:!nav&&selected?captureEditorTransforms(state.entities,state.selected):[],selectionBefore:[...state.selected],button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
+  view3d.drag={sceneEntities:state.entities,originalTransforms:!nav&&selected?captureEditorTransforms(state.entities,state.selected):[],selectionBefore:[...state.selected],button:e.button,nav:nav||(!selected?'marquee':'move'),x:p.x,y:p.y,cx:e.clientX,cy:e.clientY,h:p.h,right:nav==='pan'?cam.right.slice():null,up:nav==='pan'?cam.up.slice():null,target:[...view3d.target],eye:cam.eye.slice(),radius:view3d.radius,yaw:view3d.yaw,pitch:view3d.pitch,start:point,baseSelection,add:e.shiftKey||e.ctrlKey||e.metaKey,selected:selected&&e.button===0?state.entities.filter(o=>transformSelectionRoots(state.entities,state.selected).includes(o.id)).map(o=>({id:o.id,x:o.x,y:o.y,z:o.z||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null})):null,moved:false,pointer:e.pointerId};
   canvas.setPointerCapture(e.pointerId);
  });
  canvas.addEventListener('pointermove',e=>{
-  if(!view3d.enabled||!editorViewActive())return;const p=vp.rectPoint(e),cam=vp.camera();
-  const drag=view3d.drag;if(!drag||drag.pointer!==e.pointerId)return;
+  if(!view3d.enabled)return;
+  const drag=view3d.drag;if(!drag||drag.pointer!==e.pointerId||!editorViewActive())return;
+  // ED.SC.01: orbit, look and dolly only need the pointer delta: no layout read, no camera pose.
+  if(applyNavigationMove3d(drag,e.clientX,e.clientY,view3d,{min:EDITOR_MIN_RADIUS_3D,max:EDITOR_MAX_RADIUS_3D}))return;
+  const p=vp.rectPoint(e),cam=vp.camera();
   const dx=p.x-drag.x,dy=p.y-drag.y;
   if(Math.hypot(dx,dy)>4)drag.moved=true;
-  if(drag.nav==='look'||drag.nav==='orbit'){
-   view3d.yaw=drag.yaw-dx*.009;view3d.pitch=clamp(drag.pitch+dy*.009,-1.48,1.48);
-   if(drag.nav==='look'){const radius=drag.radius;view3d.target=[drag.eye[0]-radius*Math.cos(view3d.pitch)*Math.sin(view3d.yaw),drag.eye[1]-radius*Math.sin(view3d.pitch),drag.eye[2]-radius*Math.cos(view3d.pitch)*Math.cos(view3d.yaw)]}
-  }else if(drag.nav==='dolly')view3d.radius=clamp(drag.radius*Math.exp(dy*.01),EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);
-  else if(drag.nav==='pan'){
-   const amount=view3d.radius/Math.max(180,p.h)*1.9;
-   view3d.target=V.add(drag.target,V.add(V.mul(cam.right,-dx*amount),V.mul(cam.up,dy*amount)));
-  }else if(drag.nav==='marquee'&&drag.moved){
+  if(drag.nav==='marquee'&&drag.moved){
    const left=Math.min(drag.x,p.x),top=Math.min(drag.y,p.y),right=Math.max(drag.x,p.x),bottom=Math.max(drag.y,p.y),scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
    Object.assign(vp.selectionRect.style,{left:left/scale+'px',top:top/scale+'px',width:(right-left)/scale+'px',height:(bottom-top)/scale+'px'});vp.selectionRect.hidden=false;
    const ids=state.entities.filter(o=>{if(o.editorHidden)return false;const b=objectBounds3d(o),screen=project3d([b.x,b.y,b.z],cam,p.w,p.h);return screen&&screen.x>=left&&screen.x<=right&&screen.y>=top&&screen.y<=bottom}).map(o=>o.id);

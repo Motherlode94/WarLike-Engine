@@ -129,7 +129,12 @@ try{
 
 
  // ==== Tabs, folders by drag and drop, search in every script (stand-alone editor, same code) ====
- {const sp=await context.newPage();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
+ // The connected phase is complete. Close its editor/runtime before exercising the
+ // standalone page so background rendering and shared storage cannot affect input.
+ await context.close();
+ {const standalone=await browser.newContext({viewport:{width:1440,height:900}});
+  await standalone.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
+  const sp=await standalone.newPage();await sp.bringToFront();sp.setDefaultTimeout(10000);sp.on('pageerror',e=>errors.push('editor: '+e.message));
   const said=[],typed=[];sp.on('dialog',d=>{said.push(d.type()+': '+d.message().replace(/\n/g,' / '));if(d.type()==='prompt')d.accept(typed.shift()??d.defaultValue());else d.accept()});
   await sp.goto('http://127.0.0.1:'+server.address().port+'/script-editor/index.html',{waitUntil:'load'});await sp.locator('#source').waitFor({state:'visible'});
   // If the editor does not come up, say why instead of a bare timeout.
@@ -218,7 +223,7 @@ try{
   await sp.keyboard.press('Control+p');await sp.locator('#quickInput').fill('zzz');assert.equal(await sp.locator('.quick-none').textContent(),'Aucun script ne correspond');
   await sp.keyboard.press('Escape');assert.equal(await sp.locator('#quickOpen').isHidden(),true);
   check('Ouvrir par nom : Ctrl+P, filtre, flèches + Entrée, Échap');
-  await sp.close()}
+  await standalone.close()}
  assert.deepEqual(errors.filter(e=>!/Maximum call stack/.test(e)),[],'unexpected page errors');
  console.log('PASS: Script Studio files — '+checks.length+' vérifications');
 }finally{await browser.close();server.closeAllConnections();server.close()}

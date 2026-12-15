@@ -540,11 +540,19 @@ async function compileTypeScript(d){
 async function loadMonaco(){
  const base='https://cdn.jsdelivr.net/npm/monaco-editor@0.57.0/min/';
  try{
-  await new Promise((resolve,reject)=>{const loader=document.createElement('script');loader.src=base+'vs/loader.js';loader.onload=resolve;loader.onerror=()=>reject(Error('Monaco indisponible'));document.head.append(loader)});
+  await new Promise((resolve,reject)=>{
+   const loader=document.createElement('script');
+   const finish=error=>{clearTimeout(timer);loader.onload=loader.onerror=null;if(error){loader.remove();reject(error)}else resolve()};
+   const timer=setTimeout(()=>finish(Error('Délai de chargement Monaco dépassé')),5000);
+   loader.src=base+'vs/loader.js';loader.onload=()=>finish();loader.onerror=()=>finish(Error('Monaco indisponible'));document.head.append(loader);
+  });
   const workerCode='self.MonacoEnvironment={baseUrl:'+JSON.stringify(base)+'};importScripts('+JSON.stringify(base+'vs/base/worker/workerMain.js')+');';
   const workerUrl=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
   window.MonacoEnvironment={getWorkerUrl:()=>workerUrl};window.require.config({paths:{vs:base+'vs'}});
-  await new Promise((resolve,reject)=>window.require(['vs/editor/editor.main'],resolve,reject));monaco=window.monaco;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('Délai d’initialisation Monaco dépassé')),5000);
+   window.require(['vs/editor/editor.main'],()=>{clearTimeout(timer);resolve()},error=>{clearTimeout(timer);reject(error)});
+  });monaco=window.monaco;
   monaco.languages.typescript.typescriptDefaults.setCompilerOptions({target:monaco.languages.typescript.ScriptTarget.ES2022,module:monaco.languages.typescript.ModuleKind.ESNext,strict:true,noEmitOnError:true,allowNonTsExtensions:true});
   editor=monaco.editor.create($('monaco'),{theme:'vs-dark',automaticLayout:true,fontFamily:'Consolas, monospace',fontSize:13,lineHeight:21,padding:{top:18},minimap:{enabled:true},scrollBeyondLastLine:false,renderWhitespace:'selection',tabSize:4,insertSpaces:true,bracketPairColorization:{enabled:true},smoothScrolling:true,accessibilitySupport:'on',editContext:false,ariaLabel:'Code du script',readOnly:false});
   editor.onDidChangeCursorPosition(e=>{$('cursorPosition').textContent='Ln '+e.position.lineNumber+', Col '+e.position.column});

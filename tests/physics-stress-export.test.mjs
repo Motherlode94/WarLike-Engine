@@ -11,5 +11,8 @@ test('the reproducible stress scene is editable and rejects unbounded allocation
  const a=createPhysicsValidationScene(),b=createPhysicsValidationScene();assert.deepEqual(a,b);
  assert.equal(a.entities.filter(o=>o.rigidbody3d).length,108);
  assert.equal(new Set(a.entities.map(o=>o.id)).size,a.entities.length);
- assert.throws(()=>createPhysicsValidationScene({bodies:10000}),/512/);
+ const maximum=createPhysicsValidationScene({bodies:1024});
+ assert.equal(maximum.entities.filter(o=>o.rigidbody3d).length,1024);
+ assert.equal(new Set(maximum.entities.map(o=>o.id)).size,maximum.entities.length);
+ for(const bodies of [0,1025,10000,1.5,NaN])assert.throws(()=>createPhysicsValidationScene({bodies}),/1024/);
 });

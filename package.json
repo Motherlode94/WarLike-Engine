@@ -31,7 +31,8 @@
     "bench:perf-base": "node scripts/perf-base-report.mjs",
     "bench:perf-base:browser": "node scripts/perf-base-browser.mjs",
     "bench:perf-rts:navigation": "node scripts/perf-rts-navigation.mjs",
-    "bench:perf-rts:animation": "node scripts/perf-rts-animation.mjs"
+    "bench:perf-rts:animation": "node scripts/perf-rts-animation.mjs",
+    "bench:perf-rts:vehicles": "node scripts/perf-rts-vehicles.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

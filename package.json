@@ -28,7 +28,8 @@
     "test:ws:browser": "node scripts/run-ws-browser-tests.mjs",
     "test:tactical": "node scripts/check-tactical-pack.mjs",
     "test:tactical:browser": "node scripts/test-tactical-pack-browser.mjs",
-    "bench:perf-base": "node scripts/perf-base-report.mjs"
+    "bench:perf-base": "node scripts/perf-base-report.mjs",
+    "bench:perf-base:browser": "node scripts/perf-base-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

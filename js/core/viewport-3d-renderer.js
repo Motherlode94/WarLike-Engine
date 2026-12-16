@@ -1024,6 +1024,13 @@ view3d.lastViewport={width:w,height:h};
   bind(cubes);
   // ISO.10 (3D): objects between the followed object and an isometric / strategy camera, see-through in Play.
   const occlusionFade=state.playing&&!scenePlayView()?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
+  // Socket ownership is stable during this synchronous render traversal. Build once,
+  // instead of scanning the entire scene for every rigged GLB.
+  /** @type {Map<any,any[]>} */const socketChildren=new Map();
+  for(const child of state.entities){
+   const socket=child.socket3d;if(!socket||socket.enabled===false||socket.targetId==null)continue;
+   let children=socketChildren.get(socket.targetId);if(!children){children=[];socketChildren.set(socket.targetId,children)}children.push(child);
+  }
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.terrainHeightfield)continue;
@@ -1270,11 +1277,12 @@ view3d.lastViewport={width:w,height:h};
        posed=track.posed;
       }
      }else if(posed)ghostPoses.set(o,posed);
-     if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
+     const attachedSockets=socketChildren.get(o.id);
+     if(rig&&attachedSockets?.length){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
       // Socket pose uses the same authored per-axis box and centre as the drawn mesh.
-      for(const child of state.entities){
+      for(const child of attachedSockets){
        const socket=child.socket3d;
        if(!socket||socket.enabled===false||socket.targetId!==o.id||child.id===o.id)continue;
        const index=rig.nodes.findIndex(node=>node.name===socket.bone);
@@ -1307,13 +1315,14 @@ view3d.lastViewport={width:w,height:h};
       }
      }
      if(ghost){}else if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
+     const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
+     const exportMetalAsPlastic=graphicsProfile3d().exportMetalAsPlastic;
      for(const [partIndex,part] of cached.parts.entries()){
       const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
       const material=materialColorOverride(o,cached.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
-      const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
       drawShape(part.mesh,position,scale,material,{
-       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&graphicsProfile3d().exportMetalAsPlastic?0:part.metallic)??0,vertices
+       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices
       });
      }
     }else{

@@ -159,6 +159,46 @@ export function navDynamicObstacles(entities,agent,mode,ignore=null){
  }
  return rects;
 }
+/** Frame-local broad phase. Large or unusual footprints fall back to the original scan.
+ * Positions are refreshed after each agent, preserving sequential collision semantics.
+ * @param {any[]} entities @param {string} mode
+ */
+export function createNavDynamicIndex(entities,mode){
+ const cell=256,limit=256;
+ /** @type {Map<string,Set<any>>} */const buckets=new Map();
+ /** @type {Map<any,string[]>} */const memberships=new Map();
+ /** @type {Set<any>} */const overflow=new Set();
+ /** @param {number} x @param {number} y @param {number} w @param {number} h */
+ const keys=(x,y,w,h)=>{
+  const a=Math.floor(x/cell),b=Math.floor((x+w)/cell),c=Math.floor(y/cell),d=Math.floor((y+h)/cell);
+  if(![a,b,c,d].every(Number.isSafeInteger)||w<0||h<0||(b-a+1)*(d-c+1)>limit)return null;
+  const out=[];for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)out.push(i+':'+j);return out;
+ };
+ /** @param {any} o */
+ const refresh=o=>{
+  for(const key of memberships.get(o)||[]){const bucket=buckets.get(key);bucket?.delete(o);if(!bucket?.size)buckets.delete(key)}
+  memberships.delete(o);overflow.delete(o);
+  if(!activeBody3d(o))return;
+  const moving=on(o)||(mode==='3d'?o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic:o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic');
+  if(!moving)return;
+  const r=mode==='3d'?{x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))}:colliderRect2d(o);
+  const list=keys(r.x,r.y,r.w,r.h);
+  if(!list){overflow.add(o);return}
+  memberships.set(o,list);
+  for(const key of list){let bucket=buckets.get(key);if(!bucket){bucket=new Set();buckets.set(key,bucket)}bucket.add(o)}
+ };
+ for(const o of entities)refresh(o);
+ return {refresh,
+  /** @param {any} agent @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} pad */
+  obstacles(agent,a,b,pad){
+   const list=keys(Math.min(a.x,b.x)-pad,Math.min(a.y,b.y)-pad,Math.abs(b.x-a.x)+2*pad,Math.abs(b.y-a.y)+2*pad);
+   if(!list)return navDynamicObstacles(entities,agent,mode);
+   const candidates=new Set(overflow);
+   for(const key of list)for(const o of buckets.get(key)||[])candidates.add(o);
+   return navDynamicObstacles([...candidates],agent,mode);
+  }
+ };
+}
 /** Swept point against inflated rectangles; permit recovery from existing overlaps.
  * @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {{x:number,y:number,w:number,h:number}[]} rects @param {number} pad
  */
@@ -247,8 +287,10 @@ export function remainingDistance(o,mode){
 export function updateNavMeshAgents(entities,dt,mode){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  const water=mode==='3d'?(activeWaterQuery()||createWaterQuery(entities)):null;
+ const index=createNavDynamicIndex(entities,mode);
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
+  try{
   const baseSpeed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
   let p=agentPoint(o,mode);
   const surfaces=mode==='3d'?navTerrains(entities):[],heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
@@ -262,7 +304,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5)){
    // The destination itself (last corner) is reached exactly: the agent stops on it when the step is clear, rather
    // than braking past it with no target — it used to stop up to half a frame of travel away (more at low frame rate).
-   if(s.path.length===1&&!s.stopped){const last=s.path[0];if(navDynamicClear(p,last,navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){moveAgent(o,last.x-p.x,last.y-p.y);p=agentPoint(o,mode);s.vx=0;s.vy=0}}
+   if(s.path.length===1&&!s.stopped){const last=s.path[0];if(navDynamicClear(p,last,index.obstacles(o,p,last,Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){moveAgent(o,last.x-p.x,last.y-p.y);p=agentPoint(o,mode);s.vx=0;s.vy=0}}
    s.path.shift();
   }
   const remaining=remainingDistance(o,mode)*PX;
@@ -283,7 +325,7 @@ export function updateNavMeshAgents(entities,dt,mode){
    continue}
   // Same clearance as the path planner (padding .8 × radius, calculateAgentPath): a stricter check here stopped an
   // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
-  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){
+  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},index.obstacles(o,p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
    if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
@@ -302,6 +344,7 @@ export function updateNavMeshAgents(entities,dt,mode){
    const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
    o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
   }
+  }finally{index.refresh(o)}
  }
 }
 /** @param {any} o @param {{x:number,y:number}} point @param {string} mode */

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,rm} from 'node:fs/promises';
 import {gaiaWorldToEntities,heightfieldAt3d} from '../js/core/gaia-terrain-physics.js';
-import {fillTerrainScatter} from '../js/core/gaia-scatter.js';
-import {defaultNavMeshAgent} from '../js/core/nav-mesh-agent.js';
+import {fillTerrainScatter,scatterInstances,scatterColliders} from '../js/core/gaia-scatter.js';
+import {defaultNavMeshAgent,agentPoint,navObstacles,navDynamicClear} from '../js/core/nav-mesh-agent.js';
 import {createProductionValidationScene} from '../js/core/production-validation-scene.js';
 import {ENGINE_VERSION} from '../js/core/engine-version.js';
 import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
@@ -14,7 +14,7 @@ const report={schema:'warlike.perf-rts.combined.v1',version:ENGINE_VERSION,rende
 const browser=await launch();
 try{
  for(const [km,count] of workloads){
-  let folder,server,context,page,profiling=false,stage='setup',orderEvidence=null;const errors=[];
+  let folder,server,context,page,profiling=false,stage='setup',orderEvidence=null,placementEvidence=null;const errors=[];
   try{
    const side=Math.ceil(km*1000/2048),size=km*1000/side,resolution=129,tiles=[];
    for(let z=0;z<side;z++)for(let x=0;x<side;x++){
@@ -35,10 +35,29 @@ try{
     fillTerrainScatter(t,{kind:'tree',density:1});
    }
    const grid=Math.ceil(Math.sqrt(count)),spacing=8;
+   // Keep the original vegetation distribution; adjust only conflicting QA spawn corridors.
+   const scatterRects=terrain.flatMap(t=>scatterColliders(scatterInstances(t,entities)).map(c=>({id:t.id,x:(c.x-c.radius)*64,y:(c.z-c.radius)*64,w:c.radius*128,h:c.radius*128})));
+   let adjustedSpawns=0;
    for(let i=0;i<count;i++){
     const x=300+(i%grid-grid/2)*spacing,z=300+(Math.floor(i/grid)-grid/2)*spacing,vehicle=i%5===0;
-    add({...(!vehicle?structuredClone(template):{type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',w:128,h:96,depth3d:256,color:'#708365'}),name:'QA unit '+i,hierarchyGroup:'PERF units',x:x*64,y:z*64,elevation3d:ground(x,z),collision3d:false,navMeshAgent:{...defaultNavMeshAgent(),speed:vehicle?6:3.5,radius:vehicle?1.5:.4,acceleration:vehicle?3:8}});
+    const unit={...(!vehicle?structuredClone(template):{type:'mesh3d',assetId:'primitive-cube',meshShape:'cube',w:128,h:96,depth3d:256,color:'#708365'}),name:'QA unit '+i,hierarchyGroup:'PERF units',x:x*64,y:z*64,elevation3d:ground(x,z),collision3d:false,navMeshAgent:{...defaultNavMeshAgent(),speed:vehicle?6:3.5,radius:vehicle?1.5:.4,acceleration:vehicle?3:8}};
+    const pad=unit.navMeshAgent.radius*64;
+    const rects=navObstacles(entities,unit,'3d',scatterRects);
+    const clear=(dx,dz)=>{
+     unit.x=(x+dx)*64;unit.y=(z+dz)*64;
+     const a=agentPoint(unit,'3d'),b={x:a.x,y:a.y+128};
+     const overlaps=p=>rects.some(r=>p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad);
+     return !overlaps(a)&&!overlaps(b)&&navDynamicClear(a,b,rects,pad);
+    };
+    // Small deterministic offsets within the original eight-metre formation spacing.
+    const offsets=[[0,0],[1,0],[-1,0],[2,0],[-2,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,1],[-2,1],[2,-1],[-2,-1]];
+    const selected=offsets.find(([dx,dz])=>clear(dx,dz));
+    assert.ok(selected,'No clear QA spawn corridor for unit '+i);
+    if(selected[0]||selected[1])adjustedSpawns++;
+    const p=agentPoint(unit,'3d');unit.elevation3d=ground(p.x/64,p.y/64);
+    add(unit);
    }
+   placementEvidence={adjustedSpawns,scatterColliders:scatterRects.length};
    add({name:'QA camera',type:'object',x:300*64,y:300*64,elevation3d:350,w:16,h:16,depth3d:16,rotation:0,rotationX3d:90,collision3d:false,sceneCamera3d:{enabled:true,mode:'fixed',orientation:'unity',projection:'orthographic',orthographicSize:grid*spacing/2+20,nearClip:.1,farClip:1000}});
    folder=await exportScene({entities,mode:'3d',id:'perf-combined-'+count,title:'PERF.RTS.05 '+count});
    const served=await serve(folder);server=served.server;
@@ -64,7 +83,7 @@ try{
    await until(page,async()=>{const {runtimeProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const r=runtimeProfiler.report();return r.frames>=30&&r.stages.animation?.calls>0&&r.samples.some(s=>s.drawCalls>0)},null,{timeout:300000});
    stage='collect';
    const result=await page.evaluate(async starts=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {agentPoint}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');const {runtimeProfiler,stopProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const {renderedRecently}=await globalThis.__WARLIKE_IMPORT__('js/core/render-visibility.js');const units=state.entities.filter(o=>o.name?.startsWith('QA unit ')),byId=new Map(starts.map(o=>[o.id,o]));const moved=units.filter(o=>{const p=agentPoint(o,'3d'),s=byId.get(o.id);return Math.hypot(p.x-s.x,p.y-s.y)>1}).length;const invalid=units.filter(o=>![o.x,o.y,o.elevation3d].every(Number.isFinite)).length;const {samples,...profile}=runtimeProfiler.report();stopProfiler();const c=document.querySelector('#canvas3d');return {moved,invalid,visible:units.filter(renderedRecently).length,canvas:[c.width,c.height],...profile,drawCallsMax:Math.max(...samples.map(s=>s.drawCalls)),trianglesMax:Math.max(...samples.map(s=>s.triangles))}},order.starts);
-   const row={areaKm2:km*km,count,tiles:terrain.length,entities:entities.length,accepted:order.accepted,orderMs:order.orderMs,refused:order.refused,...result,errors};
+   const row={areaKm2:km*km,count,tiles:terrain.length,entities:entities.length,accepted:order.accepted,orderMs:order.orderMs,refused:order.refused,...placementEvidence,...result,errors};
    row.passed=errors.length===0&&row.accepted===count&&row.moved===count&&row.invalid===0&&row.visible>0&&row.trianglesMax>0&&row.canvas[0]===1920&&row.canvas[1]===1080;
    report.cases.push(row);
   }catch(error){
@@ -76,7 +95,7 @@ try{
      partial=await Promise.race([page.evaluate(async()=>{const {runtimeProfiler,stopProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const {samples,...summary}=runtimeProfiler.report();stopProfiler();return {...summary,drawCallsMax:samples.length?Math.max(...samples.map(s=>s.drawCalls)):null,trianglesMax:samples.length?Math.max(...samples.map(s=>s.triangles)):null}}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Partial profile unavailable within 45s')),45000)})]);
     }catch(captureError){partialError=String(captureError)}finally{clearTimeout(timer)}
    }
-   report.cases.push({areaKm2:km*km,count,passed:false,stage,error:String(error),errors,...(orderEvidence||{}),partial,partialError});
+   report.cases.push({areaKm2:km*km,count,passed:false,stage,error:String(error),errors,...(orderEvidence||{}),...(placementEvidence||{}),partial,partialError});
   }
   finally{await writeFile(out+'/combined.json',JSON.stringify(report,null,2));await context?.close();server?.closeAllConnections();server?.close();if(folder)await rm(folder,{recursive:true,force:true});console.log(JSON.stringify(report.cases.at(-1)))}
  }

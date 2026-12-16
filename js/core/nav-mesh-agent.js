@@ -220,8 +220,8 @@ export function navDynamicClear(a,b,rects,pad){
 }
 
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
-/** @param {any[]} entities @param {any} agent @param {string} mode */
-export function navObstacles(entities,agent,mode){
+/** @param {any[]} entities @param {any} agent @param {string} mode @param {ReturnType<typeof navScatterObstacles>|null} [scatterSnapshot] */
+export function navObstacles(entities,agent,mode,scatterSnapshot=null){
  const rects=[...navBlockers(entities)];
  const feet=n(agent.elevation3d),step=.4;
  for(const o of entities){
@@ -233,7 +233,15 @@ export function navObstacles(entities,agent,mode){
    rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
   }else{if(!solidCollider2d(o))continue;const r=colliderRect2d(o);rects.push({id:o.id,...r})}
  }
- if(mode==='3d')for(const terrain of navTerrains(entities)){
+ if(mode==='3d')rects.push(...(scatterSnapshot??navScatterObstacles(entities)));
+ return rects;
+}
+/** Build once per synchronous planning operation. No persistent cache survives scene edits.
+ * @param {any[]} entities
+ */
+export function navScatterObstacles(entities){
+ const rects=[];
+ for(const terrain of navTerrains(entities)){
   if(!terrain.terrainScatter3d)continue;
   for(const c of scatterColliders(scatterInstances(terrain,entities)).slice(0,8000))rects.push({id:terrain.id,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
  }
@@ -243,11 +251,11 @@ export function navObstacles(entities,agent,mode){
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
-export function calculateAgentPath(entities,o,target,mode,{ignore=null}={}){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
- const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const obstacles=[...navObstacles(entities,o,mode,scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -369,7 +377,7 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  return slots;
 }
 /** The ground, water and terrains a group check reads (built once per plan or confirmation). @param {any[]} entities @param {string} mode */
-function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null}}
+function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null,scatterSnapshot:three?navScatterObstacles(entities):null}}
 /** Where an agent would stand at a point (metres): ground, water it swims on or ice it walks on, + Base Offset.
  * null on flat scenes without a heightfield: navigation keeps the agent's own height there.
  * @param {ReturnType<typeof placeEnvironment>} env @param {any} o @param {{x:number,y:number}} q */
@@ -390,7 +398,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
  const c=o.navMeshAgent||defaultNavMeshAgent(),p=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX,slope=n(o.characterController?.slopeLimit,45);
  // The pathfinder recovers from blocked start and goal cells: the arrival point itself is checked with the agent's
  // full radius, so nobody is sent into a wall or onto another body.
- const blockers=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,together)];
+ const blockers=[...navObstacles(entities,o,mode,env.scatterSnapshot),...navDynamicObstacles(entities,o,mode,together)];
  if(blockers.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius))return {ok:false,reason:'occupied'};
  // Ground it can stand on: its travel medium (land / water) and, out of water, a slope under its Slope Limit.
  if(env.three){
@@ -398,7 +406,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
   if(!navMediumSegment(env.water,env.terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope))return {ok:false,reason:'surface'};
  }
  // A path that really ends at the place (finite, last point on it).
- const r=calculateAgentPath(entities,o,slot,mode,{ignore:together}),last=r.points.at(-1)??p;
+ const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,scatterSnapshot:env.scatterSnapshot}),last=r.points.at(-1)??p;
  if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
  return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
 }

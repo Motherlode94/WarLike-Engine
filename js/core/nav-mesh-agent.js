@@ -295,13 +295,15 @@ export function remainingDistance(o,mode){
 export function updateNavMeshAgents(entities,dt,mode){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  const water=mode==='3d'?(activeWaterQuery()||createWaterQuery(entities)):null;
+ // Terrain membership is unchanged by the synchronous agent movement loop.
+ const surfaces=mode==='3d'?navTerrains(entities):[];
  const index=createNavDynamicIndex(entities,mode);
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
   try{
   const baseSpeed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
   let p=agentPoint(o,mode);
-  const surfaces=mode==='3d'?navTerrains(entities):[],heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
+  const heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
   const look={x:p.x+(heading.x-p.x)*Math.min(16,dist)/dist,y:p.y+(heading.y-p.y)*Math.min(16,dist)/dist};
   const swim=mode==='3d'&&navTravelMode(c)!=='land'&&navSwimSurface(water,surfaces,p,c)!==null;
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
@@ -339,7 +341,7 @@ export function updateNavMeshAgents(entities,dt,mode){
    continue;
   }
   if(mode==='3d'){
-   const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
+   const terrains=surfaces,next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
    if(!navMediumSegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX,n(o.characterController?.slopeLimit,45),c)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
    const ground=navGroundHeight(terrains,next),wet=water?.at(next.x/PX,next.y/PX);
    const swimHeight=navTravelMode(c)!=='land'?navSwimSurface(water,terrains,next,c):null;

@@ -33,7 +33,8 @@
     "bench:perf-rts:navigation": "node scripts/perf-rts-navigation.mjs",
     "bench:perf-rts:animation": "node scripts/perf-rts-animation.mjs",
     "bench:perf-rts:vehicles": "node scripts/perf-rts-vehicles.mjs",
-    "bench:perf-rts:environment": "node scripts/perf-rts-environment.mjs"
+    "bench:perf-rts:environment": "node scripts/perf-rts-environment.mjs",
+    "bench:perf-rts:combined": "node scripts/perf-rts-combined.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

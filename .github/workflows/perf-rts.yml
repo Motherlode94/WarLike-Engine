@@ -1,0 +1,33 @@
+name: PERF.RTS certification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        scenario: [navigation, animation, vehicles, environment, combined]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: matrix.scenario == 'animation' || matrix.scenario == 'combined'
+        run: npx playwright install --with-deps chromium
+      - if: matrix.scenario == 'animation' || matrix.scenario == 'combined'
+        run: npm run build:runtime
+      - run: npm run bench:perf-rts:${{ matrix.scenario }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-rts-${{ matrix.scenario }}
+          path: .validation-tools/perf-rts/
+          include-hidden-files: true
+          if-no-files-found: warn

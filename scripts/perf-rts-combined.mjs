@@ -14,7 +14,7 @@ const report={schema:'warlike.perf-rts.combined.v1',version:ENGINE_VERSION,rende
 const browser=await launch();
 try{
  for(const [km,count] of workloads){
-  let folder,server,context;const errors=[];
+  let folder,server,context,page,profiling=false,stage='setup',orderEvidence=null;const errors=[];
   try{
    const side=Math.ceil(km*1000/2048),size=km*1000/side,resolution=129,tiles=[];
    for(let z=0;z<side;z++)for(let x=0;x<side;x++){
@@ -43,9 +43,11 @@ try{
    folder=await exportScene({entities,mode:'3d',id:'perf-combined-'+count,title:'PERF.RTS.05 '+count});
    const served=await serve(folder);server=served.server;
    context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1});
-   const page=await play(context,served.origin,{errors});
+   stage='boot';page=await play(context,served.origin,{errors});
    await page.evaluate(async()=>{const {view3d}=await globalThis.__WARLIKE_IMPORT__('js/core/viewport-3d-shared.js');view3d.dynamicResolution=false;view3d.renderScale=1});
+   stage='asset-readiness';
    await until(page,async expected=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {animationGeometry}=await globalThis.__WARLIKE_IMPORT__('js/core/skeletal-animation.js');const units=state.entities.filter(o=>o.name?.startsWith('QA unit '));return units.length===expected&&units.filter(o=>o.model3dId).every(o=>animationGeometry(o)&&Number.isFinite(o._animatorFrame?.normalizedTime))},count,{timeout:240000});
+   stage='orders';
    const order=await page.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {setAgentDestination,agentPoint,navObstacles,navDynamicObstacles}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');const units=state.entities.filter(o=>o.name?.startsWith('QA unit '));const starts=units.map(o=>({id:o.id,...agentPoint(o,'3d')}));const t=performance.now();let accepted=0;const refused=[];for(let i=0;i<units.length;i++){const p=starts[i],target={x:p.x,y:p.y+128};if(setAgentDestination(state.entities,units[i],target,'3d'))accepted++;else refused.push({id:units[i].id,start:p,target})}const orderMs=performance.now()-t;
     const {createEnvironmentQuery}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');
     const env=createEnvironmentQuery(state.entities);
@@ -56,14 +58,27 @@ try{
      entry.dynamicAtStart=dynamicRects.filter(r=>overlap(r,entry.start));entry.dynamicAtTarget=dynamicRects.filter(r=>overlap(r,entry.target));
      const metres=p=>({x:p.x/64,z:p.y/64});entry.startSurface=env.sample(metres(entry.start));entry.targetSurface=env.sample(metres(entry.target));entry.directSurfaceAllowed=env.segment(metres(entry.start),metres(entry.target),{radius:radius/64,slopeLimit:o.characterController?.slopeLimit??45,travelMode:o.navMeshAgent.travelMode??'land',waterDraft:o.navMeshAgent.waterDraft??.3});
     }return {starts,accepted,orderMs,refused}});
-   await page.evaluate(async()=>{const {startProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');startProfiler()});
+   orderEvidence={accepted:order.accepted,orderMs:order.orderMs,refused:order.refused};
+   stage='profiling';
+   await page.evaluate(async()=>{const {startProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');startProfiler()});profiling=true;
    await until(page,async()=>{const {runtimeProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const r=runtimeProfiler.report();return r.frames>=30&&r.stages.animation?.calls>0&&r.samples.some(s=>s.drawCalls>0)},null,{timeout:300000});
+   stage='collect';
    const result=await page.evaluate(async starts=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {agentPoint}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');const {runtimeProfiler,stopProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const {renderedRecently}=await globalThis.__WARLIKE_IMPORT__('js/core/render-visibility.js');const units=state.entities.filter(o=>o.name?.startsWith('QA unit ')),byId=new Map(starts.map(o=>[o.id,o]));const moved=units.filter(o=>{const p=agentPoint(o,'3d'),s=byId.get(o.id);return Math.hypot(p.x-s.x,p.y-s.y)>1}).length;const invalid=units.filter(o=>![o.x,o.y,o.elevation3d].every(Number.isFinite)).length;const {samples,...profile}=runtimeProfiler.report();stopProfiler();const c=document.querySelector('#canvas3d');return {moved,invalid,visible:units.filter(renderedRecently).length,canvas:[c.width,c.height],...profile,drawCallsMax:Math.max(...samples.map(s=>s.drawCalls)),trianglesMax:Math.max(...samples.map(s=>s.triangles))}},order.starts);
    const row={areaKm2:km*km,count,tiles:terrain.length,entities:entities.length,accepted:order.accepted,orderMs:order.orderMs,refused:order.refused,...result,errors};
    row.passed=errors.length===0&&row.accepted===count&&row.moved===count&&row.invalid===0&&row.visible>0&&row.trianglesMax>0&&row.canvas[0]===1920&&row.canvas[1]===1080;
    report.cases.push(row);
-  }catch(error){report.cases.push({areaKm2:km*km,count,passed:false,error:String(error),errors})}
-  finally{await context?.close();server?.closeAllConnections();server?.close();if(folder)await rm(folder,{recursive:true,force:true});await writeFile(out+'/combined.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report.cases.at(-1)))}
+  }catch(error){
+   // A partial sample is evidence, never a successful 30-frame benchmark.
+   let partial=null,partialError=null;
+   if(page&&profiling&&!page.isClosed()){
+    let timer;
+    try{
+     partial=await Promise.race([page.evaluate(async()=>{const {runtimeProfiler,stopProfiler}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-profiler.js');const {samples,...summary}=runtimeProfiler.report();stopProfiler();return {...summary,drawCallsMax:samples.length?Math.max(...samples.map(s=>s.drawCalls)):null,trianglesMax:samples.length?Math.max(...samples.map(s=>s.triangles)):null}}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Partial profile unavailable within 45s')),45000)})]);
+    }catch(captureError){partialError=String(captureError)}finally{clearTimeout(timer)}
+   }
+   report.cases.push({areaKm2:km*km,count,passed:false,stage,error:String(error),errors,...(orderEvidence||{}),partial,partialError});
+  }
+  finally{await writeFile(out+'/combined.json',JSON.stringify(report,null,2));await context?.close();server?.closeAllConnections();server?.close();if(folder)await rm(folder,{recursive:true,force:true});console.log(JSON.stringify(report.cases.at(-1)))}
  }
 }finally{await browser.close()}
 report.passed=report.cases.length===workloads.length&&report.cases.every(c=>c.passed);

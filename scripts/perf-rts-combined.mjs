@@ -5,13 +5,15 @@ import {fillTerrainScatter,scatterInstances,scatterColliders} from '../js/core/g
 import {defaultNavMeshAgent,agentPoint,navObstacles,navDynamicClear} from '../js/core/nav-mesh-agent.js';
 import {createProductionValidationScene} from '../js/core/production-validation-scene.js';
 import {ENGINE_VERSION} from '../js/core/engine-version.js';
-import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
-const workloads=[[1,20],[1,50],[1,100],[2,250],[4,500],[8,1000]],out='.validation-tools/perf-rts';
+import {exportScene,serve,launch,play,until,inspectBenchmarkGpu} from './ws-export-browser.mjs';
+const workloads=[[1,20],[1,50],[1,100],[2,250],[4,500],[8,1000]],out=process.env.WARLIKE_PERF_GPU==='hardware'?'.validation-tools/perf-rts-hardware':'.validation-tools/perf-rts';
+const hardware=process.env.WARLIKE_PERF_GPU==='hardware';
 await mkdir(out,{recursive:true});
 const template=createProductionValidationScene().entities.find(o=>o.model3dId==='quaternius-ual1-mannequin');
 assert.ok(template);
-const report={schema:'warlike.perf-rts.combined.v1',version:ENGINE_VERSION,renderer:'Chromium SwiftShader',cases:[],limitations:['Synthetic buildings and vehicle proxies; no production game or vehicle mechanical simulation.','Units concentrated in a local test zone; total map coverage is not simultaneous visibility.','No hardware GPU, streaming or mobile certification.','Navigation orders injected through existing native API for QA only.']};
-const browser=await launch();
+const report={schema:'warlike.perf-rts.combined.v1',version:ENGINE_VERSION,renderer:hardware?'Chromium hardware requested':'Chromium SwiftShader',hardwareRequested:hardware,cases:[],limitations:['Synthetic buildings and vehicle proxies; no production game or vehicle mechanical simulation.','Units concentrated in a local test zone; total map coverage is not simultaneous visibility.','No streaming or mobile certification; hardware GPU requires verified renderer evidence.','Navigation orders injected through existing native API for QA only.']};
+const browser=await launch({hardware});
+report.browserVersion=browser.version();
 try{
  for(const [km,count] of workloads){
   let folder,server,context,page,profiling=false,stage='setup',orderEvidence=null,placementEvidence=null;const errors=[];
@@ -63,6 +65,9 @@ try{
    const served=await serve(folder);server=served.server;
    context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1});
    stage='boot';page=await play(context,served.origin,{errors});
+   stage='gpu-verification';
+   const gpu=await inspectBenchmarkGpu(page);report.gpuChecks??=[];report.gpuChecks.push({count,...gpu});
+   if(hardware)assert.ok(gpu.verified,'Physical GPU not identified: '+JSON.stringify(gpu));
    await page.evaluate(async()=>{const {view3d}=await globalThis.__WARLIKE_IMPORT__('js/core/viewport-3d-shared.js');view3d.dynamicResolution=false;view3d.renderScale=1});
    stage='asset-readiness';
    await until(page,async expected=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {animationGeometry}=await globalThis.__WARLIKE_IMPORT__('js/core/skeletal-animation.js');const units=state.entities.filter(o=>o.name?.startsWith('QA unit '));return units.length===expected&&units.filter(o=>o.model3dId).every(o=>animationGeometry(o)&&Number.isFinite(o._animatorFrame?.normalizedTime))},count,{timeout:240000});

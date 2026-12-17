@@ -27,7 +27,7 @@ import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js'
 import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
-import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
+import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
 import {cullSphere3d,cullState3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 let skinFrame3d=0;
@@ -266,7 +266,17 @@ export const program3d=gl=>{
  // « Classique » and « Bas » pass 0 and 1: the historical light, unchanged.
  vec3 neutralAmbient(vec3 light){return mix(light,vec3(dot(light,vec3(.2126,.7152,.0722))),uAmbientNeutral)*uAmbientBoost;}
  void main(){
- vec4 baseColor=uColor*vVertexColor;if(uUseTexture){vec4 texel=texture2D(uBaseColorTexture,vTexcoord);baseColor*=vec4(pow(texel.rgb,vec3(2.2)),texel.a);}if(uAlphaCutoff<0.)baseColor.a=1.;else if(baseColor.a<uAlphaCutoff)discard;if(uShadowPass){gl_FragColor=vec4(packShadowDepth(clamp(vShadowDepth,0.,1.)),1.);return;}
+ // The shadow map stores depth, not colour. Opaque casters do not need
+ // texture reads; alpha-tested casters need only the original alpha product.
+ if(uShadowPass){
+  if(uAlphaCutoff>=0.){
+   float alpha=uColor.a*vVertexColor.a;
+   if(uUseTexture)alpha*=texture2D(uBaseColorTexture,vTexcoord).a;
+   if(alpha<uAlphaCutoff)discard;
+  }
+  gl_FragColor=vec4(packShadowDepth(clamp(vShadowDepth,0.,1.)),1.);return;
+ }
+ vec4 baseColor=uColor*vVertexColor;if(uUseTexture){vec4 texel=texture2D(uBaseColorTexture,vTexcoord);baseColor*=vec4(pow(texel.rgb,vec3(2.2)),texel.a);}if(uAlphaCutoff<0.)baseColor.a=1.;else if(baseColor.a<uAlphaCutoff)discard;
  // Game UI drawn in the scene (World Space canvas): its own colours, depth-tested but not lit, fogged nor tone mapped.
  if(uRawColor){gl_FragColor=vec4(pow(max(baseColor.rgb,vec3(0.)),vec3(1./2.2)),baseColor.a);return;}
  float roughness=uRoughness,metallic=uMetallic;
@@ -567,8 +577,9 @@ export function createRenderer3d(vp){
  const instancedArrays=gl.getExtension('ANGLE_instanced_arrays'),instancedUniform=loc('uInstanced'),instanceBuffer=gl.createBuffer();
  const instanceAttributes=/** @type {[string,number,number][]} */([['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]]).map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
  const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
+ let shadowDrawing=false;
  const drawInstances=(mesh,data,count,roughness,metallic)=>{
-  gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic);bind(mesh);
+  if(!shadowDrawing){gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic)}bind(mesh,mesh.buffer,shadowDrawing);
   gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
   gl.bindBuffer(gl.ARRAY_BUFFER,instanceBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
   for(const a of instanceAttributes){gl.enableVertexAttribArray(a.location);gl.vertexAttribPointer(a.location,a.size,gl.FLOAT,false,instanceStride3d*4,a.offset);instancedArrays.vertexAttribDivisorANGLE(a.location,1)}
@@ -578,7 +589,7 @@ export function createRenderer3d(vp){
  };
  // Gaia scatter: the instance data of a chunk stays on the GPU between frames.
  const drawInstanceBuffer=(mesh,buffer,count,roughness,sway,time,foliage=false)=>{
-  gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,0);bind(mesh);
+  if(!shadowDrawing){gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,0)}bind(mesh,mesh.buffer,shadowDrawing);
   gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
   if(u.wind)gl.uniform3fv(u.wind,[time,view3d.windStrength??1,sway]);if(u.foliage)gl.uniform1i(u.foliage,foliage?1:0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -812,7 +823,27 @@ export function createRenderer3d(vp){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  // glTF models may include material surfaces wound in either orientation. Keep them visible in the editor.
  gl.disable(gl.CULL_FACE);
- const bind=(mesh,vertexBuffer=mesh.buffer)=>{gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
+ const bind=(mesh,vertexBuffer=mesh.buffer,depthOnly=false)=>{
+  if(depthOnly){
+   gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(aPos);
+   // Disabled attributes prevent stale, shorter buffers from invalidating
+   // indexed or instanced draws. The normal/PBR UVs are unused in depth.
+   gl.disableVertexAttribArray(aNormal);
+   for(const attribute of materialUVAttributes)if(attribute>=0)gl.disableVertexAttribArray(attribute);
+   const cutoff=mesh.alphaMode==='OPAQUE'?-1:mesh.alphaMode==='MASK'?mesh.alphaCutoff:.01;
+   const alphaTest=cutoff>=0;
+   gl.uniform1f(alphaCutoff,cutoff);
+   if(alphaTest&&mesh.colorBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.vertexAttribPointer(aVertexColor,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aVertexColor)}
+   else{gl.disableVertexAttribArray(aVertexColor);gl.vertexAttrib4f(aVertexColor,1,1,1,1)}
+   gl.uniform1i(useTexture,alphaTest&&mesh.texture?1:0);
+   if(alphaTest&&mesh.texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mesh.texture);gl.uniform1i(textureUniform,0);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.uvBuffer);gl.vertexAttribPointer(aTexcoord,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aTexcoord)}
+   else{gl.disableVertexAttribArray(aTexcoord);gl.vertexAttrib2f(aTexcoord,0,0)}
+   // Preserve the established depth/blend behaviour for all alpha modes.
+   gl.depthMask(mesh.alphaMode!=='BLEND');
+   if(mesh.alphaMode==='BLEND'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
+   return;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
   gl.uniform1i(unlitUniform,mesh.unlit?1:0);gl.uniform1i(rawColorUniform,mesh.rawColor?1:0);gl.uniform3fv(emissiveUniform,mesh.emissive||[0,0,0]);
   if(mesh.colorBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.vertexAttribPointer(aVertexColor,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aVertexColor)}else{gl.disableVertexAttribArray(aVertexColor);gl.vertexAttrib4f(aVertexColor,1,1,1,1)}
   gl.uniform1f(normalScaleUniform,mesh.normalScale??1);gl.uniform1f(occlusionStrengthUniform,mesh.occlusionStrength??1);
@@ -877,7 +908,7 @@ export function createRenderer3d(vp){
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
   if(implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
-  gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?(scenePlayView()?vp.drawnPose:cam):null;
+  shadowDrawing=false;gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?(scenePlayView()?vp.drawnPose:cam):null;
   // The last game camera and the last editor camera are kept apart, with their viewports (CSS pixels): gameplay
   // rays (Camera.ScreenPointToRay, pointer events) use the game one only, never the editor camera.
   view3d.lastViewport={width:canvas.clientWidth||mainRect.width,height:canvas.clientHeight||mainRect.height};
@@ -1244,8 +1275,8 @@ view3d.lastViewport={width:w,height:h};
     drawSingle();
     function drawSingle(){submit(p,()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
-     gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
-     bind(mesh,vertexBuffer);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     if(!shadowDrawing){gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1))}
+     bind(mesh,vertexBuffer,shadowDrawing&&!fade);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
      model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
@@ -1254,7 +1285,7 @@ view3d.lastViewport={width:w,height:h};
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
-     bind(mesh,vertexBuffer);model(p,scale,shade,angle,o);if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     bind(mesh,vertexBuffer,shadowDrawing);model(p,scale,shade,angle,o);if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
@@ -1530,7 +1561,7 @@ view3d.lastViewport={width:w,height:h};
    gl.viewport(0,0,shadowMap.size,shadowMap.size);
    gl.depthMask(true);gl.disable(gl.BLEND);
    gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.uniform1i(u.shadowPass,1);gl.uniform1i(u.shadowEnabled,0);
+   shadowDrawing=true;gl.uniform1i(u.shadowPass,1);gl.uniform1i(u.shadowEnabled,0);
    gl.uniform3fv(u.shadowEye,lightFrame.eye);
    gl.uniform3fv(u.shadowRight,lightFrame.right);
    gl.uniform3fv(u.shadowUp,lightFrame.up);
@@ -1544,7 +1575,7 @@ view3d.lastViewport={width:w,height:h};
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
    if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.enable(gl.SCISSOR_TEST);gl.scissor(mainRect.x,mainRect.y,mainRect.width,mainRect.height)}
    gl.depthMask(true);gl.disable(gl.BLEND);
-   gl.uniform1i(u.shadowPass,0);
+   shadowDrawing=false;gl.uniform1i(u.shadowPass,0);
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,shadowMap.texture);
    gl.uniform1i(u.shadowMap,5);
    gl.uniform1f(u.shadowTexel,1/shadowMap.size);
@@ -1567,25 +1598,28 @@ view3d.lastViewport={width:w,height:h};
      }
      sphere=shadowBounds.get(object);
     }
-    return {entry,sphere};
+    // Only rigid, root-level primitives have a guaranteed authored-box bound.
+    // Animated, parented, custom and batched geometry keeps the existing path.
+    const simple=object&&!object.assetId&&!object.model3dId&&!object.terrainHeightfield&&!object.terrainScatter3d&&!object.cloth&&!object.textMesh&&!object.textMeshPro&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)&&['cube','sphere','cylinder','capsule','cone'].includes(object.meshShape);
+    return {entry,sphere,faceSphere:simple?sphere:null};
    });
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,localShadowAtlas.framebuffer);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,localShadowAtlas.width,localShadowAtlas.height);
    gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.uniform1i(u.shadowPass,1);gl.uniform1i(u.shadowEnabled,0);gl.uniform1i(u.shadowPerspective,1);gl.enable(gl.SCISSOR_TEST);
+   shadowDrawing=true;gl.uniform1i(u.shadowPass,1);gl.uniform1i(u.shadowEnabled,0);gl.uniform1i(u.shadowPerspective,1);gl.enable(gl.SCISSOR_TEST);
    const tile=localShadowAtlas.tile;
    for(const view of views){
     const x=(view.tile%LOCAL_SHADOW_COLUMNS)*tile,y=Math.floor(view.tile/LOCAL_SHADOW_COLUMNS)*tile;
     gl.viewport(x,y,tile,tile);gl.scissor(x,y,tile,tile);
     gl.uniform3fv(u.shadowEye,view.eye);gl.uniform3fv(u.shadowRight,view.right);gl.uniform3fv(u.shadowUp,view.up);gl.uniform3fv(u.shadowForward,view.forward);
     gl.uniform1f(u.shadowFactor,view.factor);gl.uniform1f(u.shadowNear,view.near);gl.uniform1f(u.shadowFar,view.far);
-    for(const {entry,sphere} of casters){if(sphere&&Math.hypot(sphere.c[0]-view.eye[0],sphere.c[1]-view.eye[1],sphere.c[2]-view.eye[2])>view.far+sphere.r)continue;entry.draw()}
+    for(const {entry,sphere,faceSphere} of casters){if(sphere&&Math.hypot(sphere.c[0]-view.eye[0],sphere.c[1]-view.eye[1],sphere.c[2]-view.eye[2])>view.far+sphere.r)continue;if(faceSphere&&!shadowFaceContainsSphere3d(view,faceSphere))continue;entry.draw()}
    }
    gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
    if(liveOutput&&!isFullViewport3d(liveOutput.rect)){gl.enable(gl.SCISSOR_TEST);gl.scissor(mainRect.x,mainRect.y,mainRect.width,mainRect.height)}
-   gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowPerspective,0);if(shadowsLive)gl.uniform1i(u.shadowEnabled,1);
+   shadowDrawing=false;gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowPerspective,0);if(shadowsLive)gl.uniform1i(u.shadowEnabled,1);
    // The sun's shadow lookup reads the same uniforms: give them back the sun's view, not the last cube face.
    {const f=u.sunFrame;if(f){gl.uniform3fv(u.shadowEye,f.eye);gl.uniform3fv(u.shadowRight,f.right);gl.uniform3fv(u.shadowUp,f.up);gl.uniform3fv(u.shadowForward,f.forward);gl.uniform1f(u.shadowExtent,f.extent);gl.uniform1f(u.shadowNear,f.near);gl.uniform1f(u.shadowFar,f.far)}}
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,localShadowAtlas.texture);gl.uniform1i(u.localShadowAtlas,8);

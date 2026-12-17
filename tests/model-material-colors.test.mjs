@@ -78,7 +78,7 @@ test('the colours survive the scene document and a scene import, and old scenes 
 
 test('the renderer asks for the material override before the tint, and the Inspector edits it',()=>{
  const renderer=viewport3dSource();
- assert.match(renderer,/materialColorOverride\(o,cached\.geometry\.parts\[partIndex\]\)\|\|\(o\.colorCustomized\?color:part\.color\)/);
+ assert.match(renderer,/materialColorOverride\(o,renderModel\.geometry\.parts\[partIndex\]\)\|\|\(o\.colorCustomized\?color:part\.color\)/);
  const inspector=source('js/ui/inspector.js');
  assert.match(inspector,/function materialColorsEditor/);assert.match(inspector,/if\(isGlb\)materialColorsEditor\(/);assert.match(inspector,/Rétablir les couleurs du modèle/);
 });

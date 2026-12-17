@@ -68,3 +68,27 @@ export function compatibleAnimatedLod3d(master,lod){
  if(!same(a.parents,b.parents)||!same(a.nodes,b.nodes)||!same(a.skins,b.skins))return false;
  return Number(lod.triangleCount)>0&&Number(lod.triangleCount)<Number(master.triangleCount);
 }
+
+// Frame-local exact pose cache: geometry and clip identity are part of the key.
+// No quantization or cross-frame mutation; callers must treat results as read-only.
+export function createExactPoseCache3d(limit=128){
+ const geometries=new Map();let entries=0,hits=0,misses=0;
+ return {
+  get(geometry,clip,time,loop,previous,blend,build){
+   if(!geometry||!clip||!Number.isFinite(time)||!Number.isFinite(blend))return build();
+   let clips=geometries.get(geometry),times=clips?.get(clip);
+   // Clip object identity prevents collisions between same-named external clips.
+   const oldClip=blend<1?previous?.clip:null,oldTime=oldClip?previous.time:0;
+   const key=JSON.stringify([time,!!loop,oldTime,oldClip?blend:1]);
+   let transitions=times?.get(oldClip),value=transitions?.get(key);
+   if(value){hits++;return value}
+   misses++;value=build();
+   if(entries>=limit)return value;
+   if(!clips){clips=new Map();geometries.set(geometry,clips)}
+   if(!times){times=new Map();clips.set(clip,times)}
+   if(!transitions){transitions=new Map();times.set(oldClip,transitions)}
+   transitions.set(key,value);entries++;return value;
+  },
+  stats:()=>({entries,hits,misses})
+ };
+}

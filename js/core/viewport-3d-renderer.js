@@ -27,7 +27,7 @@ import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js'
 import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
-import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
+import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
 import {cullSphere3d,cullState3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
 let skinFrame3d=0;
@@ -1598,7 +1598,10 @@ view3d.lastViewport={width:w,height:h};
      }
      sphere=shadowBounds.get(object);
     }
-    return {entry,sphere};
+    // Only rigid, root-level primitives have a guaranteed authored-box bound.
+    // Animated, parented, custom and batched geometry keeps the existing path.
+    const simple=object&&!object.assetId&&!object.model3dId&&!object.terrainHeightfield&&!object.terrainScatter3d&&!object.cloth&&!object.textMesh&&!object.textMeshPro&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)&&['cube','sphere','cylinder','capsule','cone'].includes(object.meshShape);
+    return {entry,sphere,faceSphere:simple?sphere:null};
    });
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,localShadowAtlas.framebuffer);
@@ -1611,7 +1614,7 @@ view3d.lastViewport={width:w,height:h};
     gl.viewport(x,y,tile,tile);gl.scissor(x,y,tile,tile);
     gl.uniform3fv(u.shadowEye,view.eye);gl.uniform3fv(u.shadowRight,view.right);gl.uniform3fv(u.shadowUp,view.up);gl.uniform3fv(u.shadowForward,view.forward);
     gl.uniform1f(u.shadowFactor,view.factor);gl.uniform1f(u.shadowNear,view.near);gl.uniform1f(u.shadowFar,view.far);
-    for(const {entry,sphere} of casters){if(sphere&&Math.hypot(sphere.c[0]-view.eye[0],sphere.c[1]-view.eye[1],sphere.c[2]-view.eye[2])>view.far+sphere.r)continue;entry.draw()}
+    for(const {entry,sphere,faceSphere} of casters){if(sphere&&Math.hypot(sphere.c[0]-view.eye[0],sphere.c[1]-view.eye[1],sphere.c[2]-view.eye[2])>view.far+sphere.r)continue;if(faceSphere&&!shadowFaceContainsSphere3d(view,faceSphere))continue;entry.draw()}
    }
    gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);

@@ -74,3 +74,15 @@ export function localShadowViews3d(light,start){
  if(light.spot){const b=shadowBasis3d(light.direction),half=Math.min(Math.PI*.49,Math.acos(Math.max(-1,Math.min(1,light.cone)))+.02);return [{tile:start,eye:light.position,...b,factor:1/Math.tan(half),near,far}]}
  return POINT_SHADOW_FACES.map((face,i)=>({tile:start+i,eye:light.position,...shadowBasis3d(face),factor:1,near,far}));
 }
+
+// Conservative perspective shadow-face rejection. The sphere must be in world
+// coordinates and enclose the entire caster. Unknown bounds always draw.
+export function shadowFaceContainsSphere3d(view,sphere){
+ if(!view||!sphere||!Array.isArray(sphere.c)||sphere.c.length!==3||!Number.isFinite(sphere.r)||sphere.r<0)return true;
+ const {eye,right,up,forward,factor,near,far}=view;
+ if(![eye,right,up,forward].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))||!sphere.c.every(Number.isFinite)||![factor,near,far].every(Number.isFinite)||factor<=0||near<0||far<near)return true;
+ const d=sphere.c.map((v,i)=>v-eye[i]),r=sphere.r,dot=v=>d[0]*v[0]+d[1]*v[1]+d[2]*v[2];
+ const z=dot(forward),x=dot(right),y=dot(up),margin=r*Math.hypot(factor,1);
+ if(z+r<near||z-r>far)return false;
+ return factor*Math.abs(x)-z<=margin&&factor*Math.abs(y)-z<=margin;
+}

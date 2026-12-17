@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 10,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/israel-soldier/israel-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8759,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8759,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8759,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 10978704,
+      "sourceSha256": "8a7cb3d4b720129b769a1dcbceb1307699df9374b5ff7fa984a05ef3e5480743",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/japan-jsdf-soldier/japan-jsdf-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8428,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8428,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8428,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11605952,
+      "sourceSha256": "20adb90de9ce6c64aa55fbd0033fbd49482041047955774b0c4f68271a3cd61c",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/russia-rifleman/russia-rifleman.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4351,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4351,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4351,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 10808992,
+      "sourceSha256": "fc26d31ee629cbc3a840b46f5bbaf578a26c6d87581bc775f9c7bc2404d0aa43",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/ukraine-soldier/ukraine-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9160,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9160,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9160,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 10508932,
+      "sourceSha256": "7618b79c1b530c311f3f8b2895a19f2017631b506f310404e0a20bee8b676de6",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+      "url": "./assets/free/warlike/realistic-assets/characters/nations/usa-army-soldier/usa-army-soldier.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8698,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8698,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 8698,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11890592,
+      "sourceSha256": "50378f6552d959324607b1a1f69cde862f6f8e09c56be81a7f5b2f49d930cd64",
+      "visualReview": "PENDING"
+    }
+  ]
+}

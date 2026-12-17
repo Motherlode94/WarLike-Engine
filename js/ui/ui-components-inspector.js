@@ -1,6 +1,6 @@
 import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,uiLayoutTree,resolveUiRect} from '../core/ui-canvas-layout.js';
 import {UI_ANCHOR_H,UI_ANCHOR_V,uiAnchorPresetOf,applyUiAnchorPreset,uiRectOffsets,setUiRectOffset} from '../core/ui-rect-edit.js';
-import {childAlignments} from '../core/ui-layout-components.js';
+import {childAlignments,readUiFontFile,registerUiFont,uiFontState,uiFontElement} from '../core/ui-layout-components.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {compileAttachedScript} from '../core/war-script-runtime.js';
@@ -165,7 +165,7 @@ export function renderUiComponentsInspector(root,entity){
  if(entity.uiElement){
   entity.uiElement={...defaultUiElement(),...entity.uiElement};
   const body=panel(root,'UI Element');
-  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image']]);
+  options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image'],['minimap','Mini-map']]);
   for(const [key,label] of [['dataKey','Clé objectif / chrono / variable'],['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic']]){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
@@ -180,13 +180,40 @@ export function renderUiComponentsInspector(root,entity){
   if(entity.uiElement.kind==='button')onClickList(body,entity);
   const kind=entity.uiElement.kind,text=(key,label,placeholder='')=>{
    const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;
-   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:160;input.disabled=state.playing;input.setAttribute('aria-label',label);
+   const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.placeholder=placeholder;input.maxLength=key==='texture'?200000:key==='mapTargets'?2048:160;input.disabled=state.playing;input.setAttribute('aria-label',label);
    input.onchange=()=>{const value=input.value.trim();if(key.endsWith('Color')&&value&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise (ou vide).');input.reportValidity();return}input.setCustomValidity('');if(value)save('uiElement',key,value);else{delete entity.uiElement[key];record('UI uiElement '+key);notify()}};
    row.append(caption,input);body.append(row);
   };
   // Unity Text (Character / Paragraph). Defaults reproduce the historical rendering.
   if(['text','button','panel','image','rawImage'].includes(kind)){
    number(body,'uiElement','fontSize','Font Size',1,300,1,15);
+   const fontRow=document.createElement('div');fontRow.className='property-row';
+   const label=document.createElement('span');label.textContent='Font Asset';
+   const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Font Asset');
+   const addOption=(value,text)=>{const opt=document.createElement('option');opt.value=value;opt.textContent=text;select.append(opt)};
+   addOption('',entity.uiElement.fontData?'Police locale historique':'Police système');
+   for(const asset of gameProject.fontAssets||[])if(asset?.id&&asset?.name)addOption(asset.id,asset.name+' · '+(asset.variant||'Regular'));
+   const current=entity.uiElement.fontAssetId||'';
+   if(current&&!Array.from(select.options).some(o=>o.value===current))addOption(current,'Police manquante : '+current);
+   select.value=current;
+   select.onchange=()=>{if(state.playing)return;if(select.value)entity.uiElement.fontAssetId=select.value;else delete entity.uiElement.fontAssetId;record('UI assigner police');notify()};
+   const file=document.createElement('input');file.type='file';file.accept='.woff2,.ttf,.otf';file.disabled=state.playing;file.setAttribute('aria-label','Importer une police');
+   const fontStatus=document.createElement('span');
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Police système';remove.disabled=state.playing||(!current&&!entity.uiElement.fontData);
+   remove.onclick=()=>{delete entity.uiElement.fontAssetId;delete entity.uiElement.fontData;delete entity.uiElement.fontName;record('UI retirer police');notify()};
+   file.onchange=async()=>{
+    const chosen=file.files?.[0],original=entity.uiElement,projectId=gameProject.id,registry=gameProject.fontAssets;
+    if(!chosen||state.playing)return;
+    try{
+     const input=await readUiFontFile(chosen);
+     if(!state.entities.includes(entity)||entity.uiElement!==original||state.playing||gameProject.id!==projectId||gameProject.fontAssets!==registry)return;
+     const asset=registerUiFont(gameProject,input);
+     original.fontAssetId=asset.id;record('UI importer police partagée');notify();
+    }catch(error){fontStatus.textContent=error instanceof Error?error.message:'Impossible de charger la police.'}
+   };
+   fontRow.append(label,select,file,fontStatus,remove);body.append(fontRow);
+   const fontState=uiFontState(uiFontElement(gameProject,entity.uiElement));
+   if(['failed','invalid','limit','unavailable'].includes(fontState.status)||(current&&!gameProject.fontAssets?.some(a=>a?.id===current))){const warning=document.createElement('p');warning.className='inspector-note';warning.textContent='Police non disponible : rendu de secours utilisé.';body.append(warning)}
    options(body,'uiElement','fontStyle','Font Style',[['','Semi-gras (historique)'],['normal','Normal'],['bold','Bold'],['italic','Italic'],['boldItalic','Bold And Italic']]);
    options(body,'uiElement','alignment','Alignment',childAlignments.map(v=>[v,v.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())]).sort((a,b)=>(a[0]==='middleCenter'?-1:0)-(b[0]==='middleCenter'?-1:0)));
    options(body,'uiElement','overflow','Overflow',[['wrap','Wrap'],['overflow','Overflow'],['truncate','Truncate']]);
@@ -203,16 +230,37 @@ export function renderUiComponentsInspector(root,entity){
   }
   // Unity Raw Image: Texture (fichier du projet, image intégrée ou adresse https).
   if(kind==='rawImage')text('texture','Texture · ./assets/… , data:image ou https','./assets/…');
+  if(kind==='rawImage'||kind==='minimap')number(body,'uiElement','renderTextureCameraId','Render Texture · ID caméra 3D (0 = aucune)',0,1000000000,1,0);
   // Unity Image: Source Image, Image Type, Fill.
+  if(kind==='minimap'){
+   text('sprite','Fond de carte · ID d’asset 2D','facultatif');
+   options(body,'uiElement','mapPlane','Plan',[['xy','XY · 2D'],['xz','XZ · 3D']]);
+   for(const [key,label,value] of [['mapMinX','X minimum · m',-20],['mapMaxX','X maximum · m',20],['mapMinY','Y/Z minimum · m',-20],['mapMaxY','Y/Z maximum · m',20]])number(body,'uiElement',key,label,-1000000,1000000,.5,value);
+   text('mapTargets','IDs des objets suivis','ex. 12, 23, 45');
+   text('mapMarkerColor','Marker Color','#48cba9');
+   number(body,'uiElement','mapMarkerSize','Marker Size',2,24,1,6);
+   flag(body,'uiElement','mapInteractive','Clic sur la mini-map (écran)');
+   if(entity.uiElement.mapInteractive===true){
+    flag(body,'uiElement','mapNavigateCamera','Déplacer la caméra RTS (clic / glisser)');
+    text('mapVariableX','Variable X · m','minimap_'+entity.id+'_x');
+    text('mapVariableY','Variable Y/Z · m','minimap_'+entity.id+'_y');
+    const hint=document.createElement('p');hint.className='inspector-note';hint.textContent='Le clic écrit les coordonnées avant le signal (par défaut ui:minimap:'+entity.id+'). Active le déplacement natif de la caméra RTS, ou traite le signal dans un script.';body.append(hint);
+   }
+  }
+  if(kind==='panel')text('sprite','Source Image · ID d’asset 2D','aucune');
   if(kind==='image'){
    text('sprite','Source Image · ID d’asset 2D','ex. crate');
-   options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['filled','Filled']]);
+   options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['filled','Filled'],['sliced','Sliced (Nine Slice)']]);
    {const row=document.createElement('label');row.className='logic-flag';const input=document.createElement('input');input.type='checkbox';input.checked=entity.uiElement.preserveAspect===true;input.disabled=state.playing;input.onchange=()=>save('uiElement','preserveAspect',input.checked);row.append(input,document.createTextNode('Preserve Aspect'));body.append(row)}
    if(entity.uiElement.imageType==='filled'){
     options(body,'uiElement','fillMethod','Fill Method',[['horizontal','Horizontal'],['vertical','Vertical']]);
     options(body,'uiElement','fillOrigin','Fill Origin',[['start','Left / Bottom'],['end','Right / Top']]);
     number(body,'uiElement','fillAmount','Fill Amount',0,1,.05,1);
    }
+  }
+  if(kind==='panel'||kind==='button')options(body,'uiElement','imageType','Image Type',[['simple','Simple'],['sliced','Sliced (Nine Slice)']]);
+  if(['image','panel','button'].includes(kind)&&entity.uiElement.imageType==='sliced'){
+   for(const side of ['Left','Top','Right','Bottom'])number(body,'uiElement','slice'+side,'Border '+side+' · px',0,4096,1,8);
   }
  }
 }

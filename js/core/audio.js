@@ -6,6 +6,47 @@ const masterGain=()=>audio.editorMuted?0:audio.volume;
 /** Game view « Mute Audio »: silences the editor's game sound without changing its volume. */
 export function setEditorAudioMuted(value){audio.editorMuted=!!value;if(audio.master)audio.master.gain.value=masterGain();return audio.editorMuted}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Fractional spatial blend is opt-in; absent values preserve the old flag.
+export function audioSpatialBlend(o={}){
+ return Number.isFinite(o.audioSpatialBlend)?clamp(o.audioSpatialBlend,0,1):o.audioSpatial===false?0:1;
+}
+export function audioSourceSpatialMix(o,delta,right=[1,0,0]){
+ const radius=Math.max(1,Number(o.audioRange)||18),blend=audioSpatialBlend(o);
+ const d=Math.hypot(...delta),min=Number.isFinite(o.audioMinDistance)?clamp(o.audioMinDistance,0,radius-.001):0;
+ const attenuation=Math.pow(clamp(1-(d-min)/(radius-min),0,1),2);
+ const pan=clamp(delta.reduce((sum,v,i)=>sum+v*(right[i]||0),0)/radius,-1,1)*blend;
+ return {distance:d,gain:o.audioMuted===true?0:1-blend+blend*attenuation,pan};
+}
+
+// Flat project-owned groups. Master remains the existing global output.
+// Legacy projects have no groups and retain their original signal path.
+export function normalizeAudioMixerGroups(value){
+ const groups=[],seen=new Set(['master']);
+ for(const raw of Array.isArray(value)?value.slice(0,128):[]){
+  if(!raw||typeof raw.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(raw.id)||seen.has(raw.id))continue;
+  seen.add(raw.id);
+  groups.push({id:raw.id,name:String(raw.name||raw.id).slice(0,80),gain:Number.isFinite(raw.gain)?clamp(raw.gain,0,1):1,mute:raw.mute===true});
+  if(groups.length===32)break;
+ }
+ return groups;
+}
+const mixerNodes=new Map();
+let mixerContext=null;
+/** Sync real gain nodes, not just volume metadata. No node creation before audio initialization. */
+export function syncAudioMixer(groups){
+ if(!audio.context||!audio.master)return;
+ if(mixerContext!==audio.context){for(const node of mixerNodes.values())node.disconnect();mixerNodes.clear();mixerContext=audio.context}
+ const wanted=normalizeAudioMixerGroups(groups),ids=new Set(wanted.map(g=>g.id));
+ for(const [id,node] of mixerNodes)if(!ids.has(id)){node.disconnect();mixerNodes.delete(id)}
+ for(const group of wanted){
+  let node=mixerNodes.get(group.id);
+  const gain=group.mute?0:group.gain;
+  if(!node){node=audio.context.createGain();node.gain.value=gain;node.connect(audio.master);mixerNodes.set(group.id,node)}
+  else if(node.gain.value!==gain)node.gain.value=gain;
+ }
+}
+export function audioMixerDestination(id){return mixerNodes.get(id)||audio.master}
+
 export function audioSettings(){return {enabled:audio.enabled,volume:audio.volume}}
 export function setAudioEnabled(value){audio.enabled=!!value;return audio.enabled}
 export function setAudioVolume(value){audio.volume=clamp(Number(value)||0,0,1);if(audio.master)audio.master.gain.value=masterGain();return audio.volume}

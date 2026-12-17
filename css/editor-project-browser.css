@@ -117,3 +117,18 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 .unity-hierarchy-row[data-hierarchy-drop="inside"],.unity-scene-root[data-hierarchy-drop="root"],.editor-behavior-drop-target,.editor-asset-drop-target,.editor-prefab-drop-target,.editor-reference-drop-target{outline:2px solid var(--editor-accent,#58bdb4);outline-offset:-2px}
 .editor-drop-status{font-size:11px;min-width:0;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inspector-component[data-component-drop="before"]{box-shadow:0 -2px 0 var(--editor-accent,#48cba9)}.inspector-component[data-component-drop="after"]{box-shadow:0 2px 0 var(--editor-accent,#48cba9)}.inspector-component.component-dragging{opacity:.55}
+/* User asset folders ("Mes dossiers"): the tools stay visible above the folder tree. */
+#warlikeVisualPacks .asset-user-folder-tools{position:sticky;top:-5px;z-index:2;padding:3px 6px 4px;margin:-5px 0 2px;background:var(--wl-theme-panel,#1f2833);border-bottom:1px solid var(--wl-theme-border)}
+#warlikeVisualPacks .asset-user-folder-bar{display:flex;gap:2px}
+#warlikeVisualPacks #assetFolderNew{flex:2 1 auto}
+#warlikeVisualPacks .asset-user-folder-notes{padding:0 6px}
+#warlikeVisualPacks .asset-user-folder-bar button{flex:1 1 auto;min-width:0;padding:2px 5px;font-size:10px;line-height:15px;white-space:nowrap}
+#warlikeVisualPacks .asset-user-folder-bar button:disabled{opacity:.4}
+#warlikeVisualPacks .asset-user-folder-form{display:flex;gap:3px;margin:4px 0 0}
+#warlikeVisualPacks .asset-user-folder-form[hidden],#warlikeVisualPacks .asset-user-folder-status[hidden],#warlikeVisualPacks .asset-user-folder-file[hidden]{display:none}
+#warlikeVisualPacks .asset-user-folder-form input{flex:1 1 70px;min-width:0;font-size:11px}
+#warlikeVisualPacks .asset-user-folder-form button{padding:2px 6px;font-size:10px}
+#warlikeVisualPacks .asset-user-folder-status{display:block;margin:3px 0 0;font-size:10px;line-height:1.3;color:#9fb2c4;white-space:normal}
+#warlikeVisualPacks .asset-user-folder-file{display:block;margin-top:4px;font-size:10px;color:#9fb2c4}
+#warlikeVisualPacks .asset-user-folder-file select{display:block;width:100%;margin-top:2px;font-size:11px}
+#warlikeVisualPacks #visualPackFolders .project-folder.drop-target{outline:1px dashed #a3ebd6;outline-offset:-1px;background:#2c5964!important}

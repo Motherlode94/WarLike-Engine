@@ -1,3 +1,4 @@
+import {scriptHost} from '../../core/script-host.js';
 import {blueprintDebugger} from '../../core/blueprint-debugger.js';
 import {lanState,lanCommands,isLanGuest} from '../../core/lan-state.js';
 import {playSound,unlockAudio} from '../../core/audio.js';
@@ -66,7 +67,7 @@ export function initGameFlowUi(){
   if(['F5','F9'].includes(event.key)){event.preventDefault();if(!isLanGuest()&&state.entities.some(o=>o.survivalWorld?.enabled||o.adventure||o.lifeSim?.enabled)){try{const slot=state.entities.some(o=>o.lifeSim?.enabled)?'life':'quick';if(event.key==='F5')saveGameSlot(context(),slot);else{queueLoadGame(context(),slot);setGamePhase('playing')}}catch(error){gameSession.notice=error.message}signature=''}return}
   // A guest cannot pause the host's game; Escape opens its own menu, from which it can leave the room.
   if(event.key==='Escape'&&isLanGuest()&&gameSession.phase==='playing'&&!gameSession.dialogue){event.preventDefault();document.exitPointerLock?.();lanState.menuOpen=!lanState.menuOpen;state.keys.clear();state.keyPresses?.clear();signature='';return}
-  if(event.key==='Escape'&&!isLanGuest()&&['playing','paused'].includes(gameSession.phase)){event.preventDefault();document.exitPointerLock?.();setGamePhase(gameSession.phase==='paused'?'playing':'paused');state.keys.clear();signature=''}
+  if(event.key==='Escape'&&scriptHost.builtInPause&&!isLanGuest()&&['playing','paused'].includes(gameSession.phase)){event.preventDefault();document.exitPointerLock?.();setGamePhase(gameSession.phase==='paused'?'playing':'paused');state.keys.clear();signature=''}
  });
  const frame=now=>{requestAnimationFrame(frame);if(now-last<100)return;last=now;
   const next=JSON.stringify([state.playing,gameSession.phase,!!gameSession.editorPause,!!gameSession.checkpoint,pendingDialogue,lanState.peerId,lanState.menuOpen,gameSession.notice,gameSession.dialogue,gameSession.objectives,Object.entries(gameSession.timers).map(([id,t])=>[id,Math.ceil(t.remaining)]),gameProject.title,gameProject.uiSkin]);if(next!==signature){signature=next;draw()}

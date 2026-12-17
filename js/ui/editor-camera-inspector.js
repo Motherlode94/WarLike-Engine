@@ -19,7 +19,7 @@ export function renderEditorCameraInspector(parent,object){
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent=label;
   const input=document.createElement('input');input.type='number';input.step=String(step);input.min=String(min);input.max=String(max);
-  input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:0));
+  input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:key==='renderTextureWidth'?320:key==='renderTextureHeight'?180:key==='renderTextureFps'?5:0));
   input.setAttribute('aria-label','Camera · '+label);
   input.onchange=()=>{
    const value=Number(input.value);
@@ -96,6 +96,7 @@ export function renderEditorCameraInspector(parent,object){
  field('depth','Depth · ordre de dessin',-100,100,1);
  viewportRectEditor();
  toggle('independent','Caméra indépendante · rendue en plus (split-screen, overlay)',false);
+ if(camera.independent===true){toggle('renderTexture','Sortie Render Texture · hors écran',false);if(camera.renderTexture===true){field('renderTextureWidth','Texture Width',64,512,1);field('renderTextureHeight','Texture Height',64,512,1);field('renderTextureFps','Texture FPS',1,10,1)}}
  toggle('enabled','Camera active');
  // Cinemachine-like controller: which camera is live and how it moves.
  section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');

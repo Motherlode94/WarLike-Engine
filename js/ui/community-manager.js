@@ -46,7 +46,8 @@ export function initCommunityManager(){
    'État : '+(information.action==='install'?'Nouvelle installation':information.action==='upgrade'?'Mise à jour '+information.installedVersion+' → '+information.pack.version:information.action==='same-version'?'Déjà installé':'Version antérieure refusée'),
    'Permissions autorisées : '+information.permissions.join(' ; '),
    'Recettes ('+information.recipes.length+') :',
-   ...information.recipes.map(recipe=>' • '+recipe.name+' ['+recipe.modes.map(m=>m.toUpperCase()).join('/')+'] ('+recipe.event+') : '+recipe.actions.join(', '))
+   ...information.recipes.map(recipe=>' • '+recipe.name+' ['+recipe.modes.map(m=>m.toUpperCase()).join('/')+'] ('+recipe.event+') : '+recipe.actions.join(', ')),
+   ...(information.components||[]).map(component=>' ◆ Composant '+component.name+' ['+component.modes.map(m=>m.toUpperCase()).join('/')+'] ('+component.category+') : '+component.properties.join(', '))
   ].join('\n');
   confirm.disabled=!pending;
   confirm.textContent=information.action==='upgrade'?'Mettre à jour le pack':'Installer le pack validé';
@@ -77,7 +78,7 @@ export function initCommunityManager(){
    const heading=document.createElement('strong');heading.textContent=pack.name+' · v'+pack.version;
    const subtitle=document.createElement('small');subtitle.textContent='Par '+pack.author+' · '+pack.recipes.length+' recette(s) · '+pack.modes.map(m=>m.toUpperCase()).join('/');
    const desc=document.createElement('p');desc.textContent=pack.description||'Pack communautaire';
-   const names=document.createElement('small');names.textContent='Blueprint : '+pack.recipes.map(r=>r.name).join(', ');
+   const names=document.createElement('small');names.textContent=[pack.recipes.length?'Blueprint : '+pack.recipes.map(r=>r.name).join(', '):'',pack.components?.length?'Composants : '+pack.components.map(c=>c.name).join(', '):''].filter(Boolean).join(' · ');
    const remove=document.createElement('button');remove.type='button';remove.textContent='Désinstaller';
    remove.disabled=state.playing;
    remove.onclick=()=>{

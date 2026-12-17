@@ -1,18 +1,18 @@
 // WarLike 3D viewport — game flow: Play entry/exit, game cameras (Camera objects, the follow rig of the
 // object tagged « Player »), Rapier physics session, Play input and the per-image tick (tickFrame3d).
 // Game behaviour (moving, shooting, health…) belongs to scripts: there is no built-in character here.
-import {scenePlayView,gamePreviewActive} from './play-view.js';
+import {scenePlayView,gamePreviewActive,editorViewActive} from './play-view.js';
 import {gameViewCamera} from './game-view-detached.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
-import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D} from './viewport-3d-shared.js';
+import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D,editorNearClip3d} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {prepareMeshColliders3d,setMeshColliderLoader} from './unity-physics-3d.js';
 import {prepareCloth3d,resetCloth3d,setClothMeshLoader,stepCloth3d} from './cloth-3d.js';
 import {activateRapierQueries3d,createRapierScene,disposeRapierScene,loadRapier3d,moveRapierCharacter3d,stepRapierScene,synchronizeRapierScene} from './rapier-physics-3d.js';
-import {activeSceneCamera,cameraMovementYaw,sceneCameraView} from './scene-camera-3d.js';
+import {activeSceneCamera,cameraMovementYaw,cameraOwnLook,sceneCameraView} from './scene-camera-3d.js';
 import {cameraHandoffStep,cameraObstacleForEntity,cameraPose,cameraRigFor,cameraTargetFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createEditorPlayCamera} from './editor-play-camera.js';
@@ -20,9 +20,10 @@ import {editorPacer,editorPacing} from './frame-pacing.js';
 import {emitFx} from './fx-runtime.js';
 import {emitSequenceSignal,sequenceEntries,sequenceRuntime,updateSequences} from './logic-sequences.js';
 import {gameIsRunning,gameSession,setGamePhase} from './game-session.js';
-import {gameProject} from './game-project.js';
+import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
-import {groundHit3d,project3d} from './viewport-3d-picking.js';
+import {cameraRay3d,groundHit3d,project3d} from './viewport-3d-picking.js';
+import {createZoomSmoother3d,zoomAboutAnchor3d,zoomAnchor3d} from './scene-zoom-3d.js';
 import {hasAnimationEditorPreviews} from './animation-clips.js';
 import {isLanGuest} from './lan-state.js';
 import {isTypingTarget} from './editor-clipboard.js';
@@ -85,23 +86,24 @@ export function createGameFlow3d(vp){
   rememberPlatforms3d(state.entities);
   profileScope('cloth3d',()=>stepCloth3d(state.entities,dt));
  };
- const isFps=vp.isFps=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
+ const isFps=vp.isFps=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&(activeSceneCamera(state.entities)?.sceneCamera3d?.mode==='firstPerson'||implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)&&!!playableActor(state.entities)&&cameraRigFor(playableActor(state.entities)).mode==='firstPerson');
  vp.boomDistance=null;vp.cameraFrame=1/60;let lastCameraActor=null;let lastCameraScene=null;let cameraHandoffRemaining=0;
  // The camera of the image. The Timeline shake track wobbles whichever camera draws it: a Scene Camera
  // (already shaken in transitionPose) or the default game camera, first person included.
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
   // Separate Game view: the camera chosen in its « Display » list (view only; the game keeps its own).
-  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(pose)return pose}
+  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,state.playing?{yaw:view3d.yaw,pitch:view3d.pitch}:cameraOwnLook(shown));if(pose)return pose}
   // Scene view during Play: the editor camera, as outside Play (play-view.js).
   if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
   // Game tab outside Play: the scene through its game camera, still.
-  if(gamePreviewActive()){const preview=sceneCameraView(activeSceneCamera(state.entities),state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});if(preview)return preview}
+  if(gamePreviewActive()){const live=activeSceneCamera(state.entities),preview=sceneCameraView(live,state.entities,live?cameraOwnLook(live):{});if(preview)return preview}
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
    const actor=playableActor(state.entities);
-   if(!state.playing||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
+   if(!globalThis.__WARLIKE_BUILD__&&editorViewActive())return {...desired,nearClip:editorNearClip3d(view3d.radius),farClip:Math.max(300,view3d.radius*4)};
+   if(!state.playing||!implicitPlayerBehaviors()||!actor||scenePlayView())return {...desired,farClip:Math.max(300,view3d.radius*4)};
    const rig=cameraRigFor(actor);
    const obstacles=state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity);
    const boom=rig.collision?resolveCameraBoom(view3d.target,desired.eye,obstacles,{previousDistance:vp.boomDistance,dt:0}):{eye:desired.eye,distance:view3d.radius};
@@ -112,7 +114,7 @@ export function createGameFlow3d(vp){
   const right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
   return {eye,forward,right,up};
  }
- const playerTarget=()=>{const p=playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p)):null};
+ const playerTarget=()=>{if(!implicitPlayerBehaviors())return null;const p=playableActor(state.entities);return p?cameraTargetFor(objectBounds3d(p),cameraRigFor(p)):null};
 
  vp.physicsSession=null;let physicsGeneration=0;let physicsAccumulator=0;let lastFollowScene=null;
  const stopRapier=()=>{physicsGeneration++;disposeRapierScene(vp.physicsSession);vp.physicsSession=null;physicsAccumulator=0;resetCloth3d();};
@@ -156,7 +158,7 @@ export function createGameFlow3d(vp){
   }
  });
  // Free mouse look in Play around the player object (no click or pointer lock required).
- const shouldMouseLook=()=>state.playing&&!scenePlayView()&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
+ const shouldMouseLook=()=>implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&workspace.mode==='3d'&&view3d.enabled&&gameIsRunning()&&!gameplayInputBlocked()&&!!playableActor(state.entities)&&!activeSceneCamera(state.entities);
  const applyMouseLook=e=>{
   if(!shouldMouseLook()||e.pointerType==='touch')return;
   const rig=cameraRigFor(playableActor(state.entities));
@@ -171,7 +173,16 @@ export function createGameFlow3d(vp){
   view3d.drag=null;editorKeys.clear();selectionRect.hidden=true;notify();
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
- canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
+ const zoomSmoother=createZoomSmoother3d(),zoomAnchorBuffer=[0,0,0],zoomLimits=[EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D];let zoomLoop=0,zoomLast=0;
+ const zoomFrame=now=>{zoomLoop=0;const dt=Math.min(.1,(now-zoomLast)/1000);zoomLast=now;
+  if(view3d.drag||!view3d.enabled||state.playing&&!scenePlayView()){zoomSmoother.cancel();return}
+  if(zoomSmoother.advance(dt,(factor,anchor)=>zoomAboutAnchor3d(view3d,anchor,factor,zoomLimits[0],zoomLimits[1])))zoomLoop=requestAnimationFrame(zoomFrame)};
+ canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;if(!gameView&&!globalThis.__WARLIKE_BUILD__&&editorViewActive()){ // ED.SC.02: zoom toward the pointer, smoothed over a few frames
+  const pointer=vp.rectPoint(e);zoomSmoother.push(e.deltaY*.001,zoomAnchor3d(cameraRay3d(pointer.x,pointer.y,vp.camera(),pointer.w,pointer.h),view3d,zoomAnchorBuffer));
+  if(!zoomLoop){zoomLast=performance.now();zoomLoop=requestAnimationFrame(zoomFrame)}
+  return;
+ }
+ view3d.radius=clamp(view3d.radius*Math.exp(e.deltaY*.001),gameView?1.2:!globalThis.__WARLIKE_BUILD__&&editorViewActive()?EDITOR_MIN_RADIUS_3D:3,gameView?16:EDITOR_MAX_RADIUS_3D)},{passive:false});
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
@@ -194,7 +205,7 @@ export function createGameFlow3d(vp){
   if(workspace.mode==='3d'&&!state.playing)syncSkyClock(state.entities,lighting,false);
   updateLighting(dt,state.playing&&workspace.mode==='3d'&&!skyOwner(state.entities));
   syncPlayCamera(state.playing&&workspace.mode==='3d');
-  if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);update3dGameFlow(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(change){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;state.selected=change?.kind==='restore'?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}});}});}
+  if(state.playing&&workspace.mode==='3d'&&!isLanGuest()){runRuntimeFrame(dt,{update(dt){update3dPlay(dt);update3dGameFlow(dt,{mode:'3d',yaw:view3d.yaw,playing:true,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playableActor(state.entities),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(change){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;state.selected=change?.kind!=='scene'?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}});}});}
   // A scene loaded during Play may or may not have its own Camera: decide again
   // whether the legacy follow rig drives the view (it was only decided at enterPlay).
   if(state.playing&&workspace.mode==='3d'&&lastFollowScene!==gameSession.currentSceneId){
@@ -202,7 +213,7 @@ export function createGameFlow3d(vp){
    lastFollowScene=gameSession.currentSceneId;
   }
   if(!state.playing)lastFollowScene=null;
-  if(state.playing&&!scenePlayView()&&gameIsRunning()&&view3d.followPlayer){
+  if(implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&gameIsRunning()&&view3d.followPlayer){
    const actor=playableActor(state.entities),pt=playerTarget();
    if(pt){
     const sceneChanged=lastCameraScene!==null&&gameSession.currentSceneId!==lastCameraScene;

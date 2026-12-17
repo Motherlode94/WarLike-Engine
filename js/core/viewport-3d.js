@@ -6,6 +6,7 @@
 //   viewport-3d-editor-camera.js  Scene View camera, selection and gizmos (editor only)
 // The game player uses initRuntime3d (viewport-3d-runtime.js): the same renderer,
 // game flow and picking, without the editor camera.
+import {syncNoCameraCover} from './game-camera-source.js';
 import './play-2d.js';
 import {workspace} from './workspaces.js';
 import {state} from './state.js';
@@ -31,6 +32,8 @@ export {program3d,capsuleVerts,quadVerts} from './viewport-3d-renderer.js';
  */
 export function init3d(canvas,host,buttons){
  const vp=createViewport3dContext(canvas,host,buttons);
+ // FIX.CAMERA.01: after each image, cover the canvas with « Aucune caméra active » while the game has no camera.
+ vp.afterFrame=()=>syncNoCameraCover(canvas);
  // Detached Game view (Unity): the game runs and its camera follows as in the Game view, then the image is
  // drawn through the game camera (copied into the Game window) and through the editor camera (this view).
  vp.drawFrame3d=now=>{

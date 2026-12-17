@@ -28,3 +28,34 @@ import {canonicalScene,runtimeEntities} from '../js/core/scene-contract.js';
 test('canonical roundtrip preserves authored affine dimensions across repeated loads',()=>{const p={id:1,x:0,y:0,w:64,h:64,depth3d:64},c={id:2,parentId:1,x:64,y:0,w:64,h:64,depth3d:64};setHierarchySize3d([p,c],p,{w:128});let scene=[p,c];for(let i=0;i<3;i++){scene=runtimeEntities(canonicalScene(scene));near(scene[1].w,64);near(scene[1].worldMatrix3d[0],2);near(scene[1].x,128)}});
 
 test('scaled rotated parent converts child local position both ways',()=>{const p={id:1,x:0,y:0,w:128,h:192,rotation:90,scaleBase:{w:64,h:64}},c={id:2,parentId:1,x:0,y:0,w:32,h:32};setLocalPose2d([p,c],c,{x:10,y:20,rotation:15});near(c.x+c.w/2,4);near(c.y+c.h/2,116);const pose=localPose2d(c,p);near(pose.x,10);near(pose.y,20);near(pose.rotation,15)});
+
+
+import {rootMeshInspectorPose3d,setLocalInspectorPose} from '../js/core/local-transform-editor.js';
+import {sizeForScale} from '../js/core/transform-scale.js';
+test('root Plane Transform displays its centre and scales without shifting the pivot',()=>{
+ const o={id:1,type:'mesh3d',assetId:'primitive-platform',x:0,y:0,elevation3d:0,w:640,h:16,depth3d:640,scaleBase:{w:640,h:16,depth3d:640}};
+ const all=[o],before=JSON.stringify(o),pose=localInspectorPose(all,o,'3d');
+ near(pose.x,320);near(pose.y,320);near(pose.elevation3d,.25);assert.equal(JSON.stringify(o),before);
+ setLocalInspectorPose(all,o,'3d',{...pose,x:0,y:0,elevation3d:0});
+ for(const key of ['w','depth3d'])setHierarchySize3d(all,o,{[key]:sizeForScale(o,'3d',key,10)},{keepRootPivot:true});
+ near(o.w,6400);near(o.depth3d,6400);near(o.x,-3200);near(o.y,-3200);
+ const after=rootMeshInspectorPose3d(o);near(after.x,0);near(after.y,0);near(after.elevation3d,0);near(o.elevation3d,-.25);
+ setHierarchySize3d(all,o,{h:32},{keepRootPivot:true});near(rootMeshInspectorPose3d(o).elevation3d,0);near(o.elevation3d,-.5);
+ resetTransformComplete(all,o,'3d');near(o.w,640);near(o.depth3d,640);near(o.h,16);near(rootMeshInspectorPose3d(o).x,0);near(rootMeshInspectorPose3d(o).y,0);near(rootMeshInspectorPose3d(o).elevation3d,0);
+});
+test('root mesh scale keeps nonzero visual pivot and leaves saved dimensions readable',()=>{
+ const o={id:1,type:'mesh3d',assetId:'primitive-cube',x:128,y:-96,elevation3d:3,w:64,h:64,depth3d:64};
+ const old=rootMeshInspectorPose3d(o);setHierarchySize3d([o],o,{w:128,h:192,depth3d:32},{keepRootPivot:true});
+ const now=rootMeshInspectorPose3d(o);for(const k of ['x','y','elevation3d'])near(now[k],old[k]);
+ assert.deepEqual(rootMeshInspectorPose3d(JSON.parse(JSON.stringify(o))),now);
+});
+
+
+test('Plane top and upright model base agree at Y=0 regardless of scale',()=>{
+ const floor={id:1,type:'mesh3d',assetId:'primitive-platform',x:-320,y:-320,w:640,h:16,depth3d:640,elevation3d:-.25};
+ const unit={id:2,type:'mesh3d',model3dId:'test-glb',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0};
+ const all=[floor,unit];near(rootMeshInspectorPose3d(floor).elevation3d,0);near(rootMeshInspectorPose3d(unit).elevation3d,0);
+ setHierarchySize3d(all,unit,{w:128,h:256,depth3d:128},{keepRootPivot:true});near(unit.elevation3d,0);near(rootMeshInspectorPose3d(unit).elevation3d,0);
+ setHierarchySize3d(all,floor,{h:64},{keepRootPivot:true});near(floor.elevation3d,-1);near(floor.elevation3d+floor.h/64,unit.elevation3d);
+ const old=JSON.stringify(all);for(const o of all)rootMeshInspectorPose3d(o);assert.equal(JSON.stringify(all),old,'reading an existing project does not move its objects');
+});

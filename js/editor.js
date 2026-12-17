@@ -1,4 +1,5 @@
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
+import {syncFootprintGizmos} from './core/footprint-gizmo.js';
 import {playView,setPlayView,setGamePreview} from './core/play-view.js';
 import {strategySettings3d,strategySettings2d} from './core/strategy-camera.js';
 import {activeSceneCamera as activeStrategyCamera3d} from './core/scene-camera-3d.js';
@@ -40,6 +41,7 @@ import {hydrateLibraryModels} from './core/library-transfer.js';
 import {registerLocalModel} from './assets/real-models-3d.js';
 import {initVisualAssetPacks} from './ui/visual-asset-packs.js';
 import {initCommunityManager} from './ui/community-manager.js';
+import {initPluginComponents} from './core/plugin-components.js';
 import {initGodotSceneImport} from './ui/godot-scene-import.js';
 import {initUnityPackageImport} from './ui/unitypackage-import.js';
 import {gameProject} from './core/game-project.js';
@@ -85,7 +87,7 @@ import {workspace as uiWorkspace} from './core/workspaces.js';
 import {view3d as uiView3d} from './core/viewport-3d-shared.js';
 import {emitSequenceSignal} from './core/logic-sequences.js';
 import {createUnityMediaRuntime} from './core/unity-media-events.js';
-installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable,csharpConversionHint});
+installEditorServices({record,renderHistory,drawOverlay2d,initSceneGizmo3d,makeWindowResizable,csharpConversionHint,syncFootprintGizmos});
 const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
@@ -415,7 +417,7 @@ document.getElementById('menuAddComponent')?.addEventListener('click',()=>{
  document.getElementById('menuAddComponent')?.closest('details')?.removeAttribute('open');
 });
 initStudioMenus();
-initCommunityManager();
+initPluginComponents();initCommunityManager();
 initEditorAppearance();
 initEditorPalette();
 initCursorSettings();

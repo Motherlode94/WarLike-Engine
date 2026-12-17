@@ -1,6 +1,6 @@
 import {inspectAnimationRig} from './skeletal-animation.js';
 import {inspectInputActions} from './input-actions.js';
-import {getRegisteredComponentManifests} from './component-registry.js';
+import {getRegisteredComponentManifests,componentSource} from './component-registry.js';
 import {inspectAnimationStudio} from './animation-clips.js';
 import {inspectAnimatorGraph} from './animator-graph.js';
 import {inspectWebScripts} from './web-script-runtime.js';
@@ -21,6 +21,9 @@ export function inspectRuntimeCompatibility(entities,{target='web',backend='web'
   // Extension manifests currently provide editable data, not a verified runtime adapter.
   // Fail explicitly rather than shipping apparently functional components with no behavior.
   for(const spec of new Map([...getRegisteredComponentManifests('2d'),...getRegisteredComponentManifests('3d')].map(spec=>[spec.id,spec])).values()){
+   // A community pack's component (PLUG.01) is declared as data only (no behaviour claimed): Play and the
+   // export carry its values as they are.
+   if(componentSource(spec.id))continue;
    if(e?.[spec.id]!=null) add((e.name||'#'+e.id)+' · '+spec.name+' : composant d’extension sans runtime vérifié. Exécution et export indisponibles.',e.id);
   }
   // The lightweight built-in solver handles rigidbody contacts but does not

@@ -11,6 +11,8 @@ import {installAssetHierarchyDrops,materialDragType} from './asset-hierarchy-dro
 // WarLike Editor project documents. Authoring assets are versioned project-local
 // JSON documents; no implied runtime support until an importer consumes the type.
 import {gameProject} from '../core/game-project.js';
+import {normalizeGameCursor} from '../core/pointer-state.js';
+import {readUiFontFile,registerUiFont} from '../core/ui-layout-components.js';
 import {mountEditorBehaviorAssets} from './editor-behavior-drag-drop.js';
 import {mountAnimatorControllerProjectAssets,createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 // Editor-only copies of the tested example sources; parity checked by unit tests.
@@ -194,6 +196,65 @@ export function mountProjectCreateBrowser(){
  // Keep the draggable project-owned Controllers in the always-visible Project dock.
  // Import/library panels can overflow the inner Project content area.
  mountAnimatorControllerProjectAssets(toolbar);
+ const fonts=document.createElement('details');fonts.className='warlike-project-font-assets';
+ const fontHeading=document.createElement('summary');fontHeading.textContent='Assets / Fonts';
+ const fontImport=document.createElement('input');fontImport.type='file';fontImport.accept='.woff2,.ttf,.otf';fontImport.setAttribute('aria-label','Importer Font Asset');
+ const variant=document.createElement('select');variant.setAttribute('aria-label','Variante de police');
+ for(const name of ['Regular','Bold','Italic','Bold Italic']){const opt=document.createElement('option');opt.value=name;opt.textContent=name;variant.append(opt)}
+ const fontList=document.createElement('div'),fontMessage=document.createElement('p');
+ fonts.append(fontHeading,fontImport,variant,fontMessage,fontList);toolbar.append(fonts);
+ const redrawFonts=()=>{
+  fontImport.disabled=variant.disabled=state.playing; fontList.replaceChildren();
+  for(const a of gameProject.fontAssets||[]){if(!a?.id||!a?.name)continue;const row=document.createElement('div');row.textContent=a.name+' · '+(a.variant||'Regular');row.dataset.fontAssetId=a.id;fontList.append(row)}
+ };
+ fontImport.onchange=async()=>{
+  const file=fontImport.files?.[0],registry=gameProject.fontAssets,projectId=gameProject.id,style=variant.value;
+  if(!file||state.playing)return;
+  try{const data=await readUiFontFile(file);
+   if(state.playing||gameProject.id!==projectId||gameProject.fontAssets!==registry||!fontImport.isConnected)return;
+   registerUiFont(gameProject,{...data,variant:style});record('Importer Font Asset');notify();fontMessage.textContent='Police disponible dans Inspector.';
+  }catch(error){fontMessage.textContent=error.message}finally{fontImport.value=''}
+ };
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawFonts);
+ redrawFonts();
+ const mixer=document.createElement('details'),mixerHeading=document.createElement('summary'),mixerList=document.createElement('div'),addGroup=document.createElement('button');
+ mixerHeading.textContent='Audio Mixer';addGroup.type='button';addGroup.textContent='＋ Groupe audio';mixer.append(mixerHeading,addGroup,mixerList);toolbar.append(mixer);
+ const mixerChanged=label=>{record(label);notify()};
+ const redrawMixer=()=>{
+  const groups=gameProject.audioMixerGroups||[];
+  addGroup.disabled=state.playing||groups.length>=32;mixerList.replaceChildren();
+  for(const g of groups){
+   const row=document.createElement('div'),name=document.createElement('input'),gain=document.createElement('input'),mute=document.createElement('input'),remove=document.createElement('button'),muteLabel=document.createElement('label');
+   name.type='text';name.maxLength=80;name.value=g.name;name.setAttribute('aria-label','Nom du groupe '+g.name);
+   gain.type='range';gain.min='0';gain.max='1';gain.step='.01';gain.value=String(g.gain);gain.setAttribute('aria-label','Volume '+g.name);gain.title=Math.round(g.gain*100)+' %';
+   mute.type='checkbox';mute.checked=g.mute;muteLabel.append(mute,document.createTextNode(' Muet'));remove.type='button';remove.textContent='Supprimer';
+   for(const input of [name,gain,mute,remove])input.disabled=state.playing;
+   const valid=()=>!state.playing&&gameProject.audioMixerGroups.includes(g);
+   name.onchange=()=>{if(valid()){g.name=name.value.trim()||g.id;mixerChanged('Nom groupe audio')}};
+   gain.onchange=()=>{if(valid()){g.gain=Number(gain.value);mixerChanged('Volume groupe audio')}};
+   mute.onchange=()=>{if(valid()){g.mute=mute.checked;mixerChanged('Mute groupe audio')}};
+   remove.onclick=()=>{if(valid()&&window.confirm('Supprimer '+g.name+' ? Les sources associées utiliseront le Master.')){gameProject.audioMixerGroups=gameProject.audioMixerGroups.filter(x=>x!==g);mixerChanged('Supprimer groupe audio')}};
+   row.append(name,gain,muteLabel,remove);mixerList.append(row);
+  }
+ };
+ addGroup.onclick=()=>{
+  if(state.playing||gameProject.audioMixerGroups.length>=32)return;
+  const name=window.prompt('Nom du groupe audio (ex. Music, SFX, UI)','Music')?.trim();if(!name)return;
+  gameProject.audioMixerGroups.push({id:'group-'+newId(),name:name.slice(0,80),gain:1,mute:false});mixerChanged('Créer groupe audio');
+ };
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawMixer);
+ redrawMixer();
+ const cursor=document.createElement('details'),cursorHeading=document.createElement('summary');cursorHeading.textContent='Game Cursor';cursor.append(cursorHeading);toolbar.append(cursor);
+ const cursorInputs={};
+ for(const [key,label,type] of [['assetId','Cursor · ID asset 2D','text'],['hotspotX','Hotspot X · px','number'],['hotspotY','Hotspot Y · px','number'],['visible','Visible','checkbox']]){
+  const row=document.createElement('label'),input=document.createElement('input');input.type=type;input.setAttribute('aria-label',label);
+  if(type==='number'){input.min='0';input.max='127';input.step='1'}else if(type==='text')input.maxLength=160;
+  row.append(document.createTextNode(label+' '),input);cursor.append(row);cursorInputs[key]=input;
+  input.onchange=()=>{if(state.playing)return;gameProject.cursor=normalizeGameCursor({...gameProject.cursor,[key]:type==='checkbox'?input.checked:type==='number'?Number(input.value):input.value.trim()});record('Game Cursor '+key);notify()};
+ }
+ const redrawCursor=()=>{const value=normalizeGameCursor(gameProject.cursor);for(const [key,input] of Object.entries(cursorInputs)){input.disabled=state.playing;if(input.type==='checkbox')input.checked=value[key];else input.value=String(value[key])}};
+ for(const type of ['warlike:change','warlike:project-opened','warlike:project-documents-changed'])document.addEventListener(type,redrawCursor);
+ redrawCursor();
  mountEditorBehaviorAssets(toolbar);
  installPrefabDrops();installAssetHierarchyDrops();
  function draw(){

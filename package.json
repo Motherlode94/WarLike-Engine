@@ -1,7 +1,7 @@
 {
   "name": "warlike-engine",
   "private": true,
-  "version": "3.0.0-beta.8",
+  "version": "3.0.0-beta.10",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.progressive.json --noEmit",
@@ -27,7 +27,14 @@
     "bench:physics": "node scripts/physics-stress-report.mjs",
     "test:ws:browser": "node scripts/run-ws-browser-tests.mjs",
     "test:tactical": "node scripts/check-tactical-pack.mjs",
-    "test:tactical:browser": "node scripts/test-tactical-pack-browser.mjs"
+    "test:tactical:browser": "node scripts/test-tactical-pack-browser.mjs",
+    "bench:perf-base": "node scripts/perf-base-report.mjs",
+    "bench:perf-base:browser": "node scripts/perf-base-browser.mjs",
+    "bench:perf-rts:navigation": "node scripts/perf-rts-navigation.mjs",
+    "bench:perf-rts:animation": "node scripts/perf-rts-animation.mjs",
+    "bench:perf-rts:vehicles": "node scripts/perf-rts-vehicles.mjs",
+    "bench:perf-rts:environment": "node scripts/perf-rts-environment.mjs",
+    "bench:perf-rts:combined": "node scripts/perf-rts-combined.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

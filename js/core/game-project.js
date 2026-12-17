@@ -1,3 +1,5 @@
+import {normalizeGameCursor} from './pointer-state.js';
+import {normalizeAudioMixerGroups} from './audio.js';
 import {sanitizeRenderSettings} from './render-settings.js';
 import {validateScript} from '../../script-editor/core.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
@@ -7,9 +9,13 @@ import {restoreAnimatorControllerAssets} from './animator-controller-assets.js';
 import {validRoadSpline} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
+import {emptyAssetFolders,sanitizeAssetFolders} from './asset-user-folders.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null});
-export const gameProject=freshGameProject();
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,assetFolders:emptyAssetFolders()});
+// Compatibility policy v1: only the historical project format may use implicit player
+// camera and sprite facing. New Hub projects explicitly select neutral v1.
+export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1'};
+export const implicitPlayerBehaviors=()=>gameProject.behaviorPolicy!=='neutral-v1';
 const clone=value=>structuredClone(value);
 export const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','prototype','constructor'].includes(key);
 export function validEntities(entities){
@@ -21,7 +27,7 @@ export function validEntities(entities){
    ||(o.type==='terrain3d'&&validTerrainHeightfield(o.terrainHeightfield))));
 }
 export function restoreGameProject(value,{entities=null,genre=null}={}){
- const next=freshGameProject();
+ const next={...freshGameProject(),behaviorPolicy:value?.behaviorPolicy==='neutral-v1'?'neutral-v1':'legacy-v1'};
  if(value&&typeof value==='object'){
   for(const key of ['id','activeSceneId','startupSceneId'])if(safeKey(value[key]))next[key]=value[key];
   if(['classic','kenney-blue','kenney-grey'].includes(value.uiSkin))next.uiSkin=value.uiSkin;
@@ -30,6 +36,12 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.scenes=next.scenes.filter((s,i,a)=>a.findIndex(other=>other.id===s.id)===i);
   next.animatorControllers=restoreAnimatorControllerAssets(value.animatorControllers);
   next.nativeAnimationAssets=value.nativeAnimationAssets===undefined?[]:clone(value.nativeAnimationAssets);
+  // Preserve unknown/missing font asset records for diagnosis; never mutate scenes on load.
+  next.fontAssets=Array.isArray(value.fontAssets)?clone(value.fontAssets):[];
+  next.audioMixerGroups=normalizeAudioMixerGroups(value.audioMixerGroups);
+  // User asset folders; absent in older projects = no folders.
+  next.assetFolders=sanitizeAssetFolders(value.assetFolders);
+  next.cursor=normalizeGameCursor(value.cursor);
   if(Array.isArray(value.scripts)){const seen=new Set();for(const raw of value.scripts){try{const s=validateScript(raw);if(!seen.has(s.id)){seen.add(s.id);next.scripts.push(s)}}catch{}}}
   if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;

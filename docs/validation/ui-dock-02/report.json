@@ -1,0 +1,17 @@
+{
+ "test": "dock-views-browser",
+ "result": "PASS",
+ "checks": [
+  "Console tab dragged out of the Project bar: floating Console window, content moved, tab hidden, logs still shown",
+  "Console window dropped on the Hierarchy: left stack (Hiérarchie, Console)",
+  "a tab dragged out of a stack becomes a floating window (Console, Inspector)",
+  "Timeline tab dragged to the right edge: docked in the right column, drawn",
+  "Animation tab torn out: Animation Studio open in its window; tab menu › Fermer l’onglet: back in the bar",
+  "tab menu › Ajouter un onglet › Animation: opens as a tab of the Timeline area; Fermer l’onglet: back in the bar",
+  "reload: Console window and docked Timeline restored ([\"console\",\"timeline\"])",
+  "Console window dropped on the Project bar: back as a tab, content back in Project",
+  "Réinitialiser: every torn view back in the Project bar, usual layout",
+  "project entities unchanged"
+ ],
+ "errors": []
+}

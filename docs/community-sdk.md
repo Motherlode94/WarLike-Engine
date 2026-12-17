@@ -42,3 +42,19 @@ La propriété facultative `modes` au niveau du manifest accepte `["2d"]`, `["3d
 Le gestionnaire **Assets → Communauté · Plugins** permet de rechercher les exemples, prévisualiser les actions et permissions, puis confirmer l'installation. Une nouvelle version d'un pack doit être strictement supérieure à la version déjà installée (`x.y.z`) ; une version antérieure ou identique est refusée.
 
 Ces packs sont des **comportements Blueprint**. Ils ne contiennent pas encore de textures, de modèles 3D, de sons ni d'exécutables tiers. L'import des assets communautaires nécessitera un format de paquet et des contrôles de licences, taille et contenu distincts.
+
+## API 1.1 — composants de données (PLUG.01)
+
+Un pack `"apiVersion": "1.1"` peut déclarer jusqu’à 16 `components`, en plus des recettes (facultatives quand il y a des composants). Chaque composant suit le manifest du registre de composants :
+
+```json
+{"id":"editorNote","name":"Editor Note","category":"Plugins","description":"…","supportedModes":["2d","3d"],
+ "properties":{"text":{"type":"string"},"color":{"type":"color"},"priority":{"type":"enum","options":["basse","normale","haute"]},"reviewed":{"type":"boolean"}},
+ "defaults":{"text":"À vérifier","color":"#ffd166","priority":"normale","reviewed":false}}
+```
+
+- Types de propriétés : `number` (avec `min`/`max`), `boolean`, `string`, `color`, `enum` (`options`), `vector3`.
+- Installé, le composant apparaît dans **Add Component** ; ses champs s’éditent dans l’Inspector. Un identifiant appartient à un seul pack et ne peut pas reprendre celui d’un composant du moteur.
+- **Données uniquement** : aucun code, aucun comportement. Play et l’export Web transportent les valeurs telles quelles.
+- L’objet retient le pack d’origine (`pluginComponents`). Pack désinstallé : le composant quitte Add Component, l’objet garde ses données et l’Inspector nomme le pack à installer (bouton « Supprimer ces données » si on n’en veut plus). Réinstallé : tout revient.
+- Exemple : `tests/fixtures/community/editor-notes.json`.

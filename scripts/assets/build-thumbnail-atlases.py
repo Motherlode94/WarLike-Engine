@@ -7,7 +7,8 @@ Catalog thumbnailUrl strings are unchanged; js/assets/thumbnail-atlas.js resolve
 
 Rerunnable: loose images dropped into previews/ are merged with what the existing sheets
 already hold, then the sheets are rebuilt and the loose files removed.
-Usage: python3 scripts/assets/build-thumbnail-atlases.py [--keep-loose]
+Usage: python3 scripts/assets/build-thumbnail-atlases.py [--keep-loose] [--pack <vendor>/<pack> ...]
+--pack limits the run to the named packs (e.g. warlike/realistic-assets); the other packs are not rewritten.
 """
 import json, math, sys
 from pathlib import Path
@@ -64,7 +65,10 @@ def build(previews, keep_loose):
 def main():
     keep = '--keep-loose' in sys.argv
     total = removed = packs = 0
+    only = {sys.argv[i + 1].strip('/') for i, a in enumerate(sys.argv[:-1]) if a == '--pack'}
     for previews in sorted((ROOT / 'assets/free').glob('*/*/previews')):
+        if only and previews.parent.relative_to(ROOT / 'assets/free').as_posix() not in only:
+            continue
         count, loose = build(previews, keep)
         if count:
             packs += 1

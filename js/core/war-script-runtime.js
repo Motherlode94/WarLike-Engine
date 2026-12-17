@@ -20,7 +20,8 @@ import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuilti
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
-import {playSound} from './audio.js';
+import {playSound,syncAudioMixer,audioMixerDestination} from './audio.js';
+import {sourceSpatialMix} from './audio-sources.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
@@ -131,7 +132,9 @@ const bounded=(value,min,max)=>Math.min(max,Math.max(min,numeric(value)));
 export function createScriptApi(entity,ctx,clock,component,scripts=null){
  // MonoBehaviour API (GameObject, Rigidbody, Vector3, Physics.Raycast…). A script created with the Unity axes
  // (component.unityAxes) also reads transform.* in Unity's frame: object centre, y up in 2D.
- if(!ctx.prefs)ctx.prefs=(/** @type {string} */name,/** @type {any[]} */args)=>{
+ // PlayerPrefs.* (script-api-unity.js) arrives as « Save.SetInt », older callers as « SetInt »: both mean Save.SetInt.
+ if(!ctx.prefs)ctx.prefs=(/** @type {string} */rawName,/** @type {any[]} */args)=>{
+  const name=rawName.replace(/^Save\./,'');
   if(name==='Save')return null;
   const typed=/^(Set|Get)(Int|Float|String)$/.exec(name);
   if(typed){const fallback=typed[2]==='String'?'':0;return callSaveScript(ctx,'Save.'+name,typed[1]==='Get'?[args[0],args.length>1?args[1]:fallback]:args)}
@@ -261,12 +264,20 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
   if(socket2dCalls.has(name))return callSocket2dScript(entity,ctx,name,args);
+  if(name==='Scene.Unload'){
+   // Scene.Unload("id") : unloads the most recently loaded copy of a scene (SCENE.ADD); refused for the last loaded scene.
+   if(args.length!==1||typeof args[0]!=='string')throw Error('Scene.Unload attend l’identifiant d’une scène.');
+   const hit=(ctx.scenes?.()||[]).filter((/** @type {any} */i)=>i.sceneId===args[0]).sort((/** @type {any} */x,/** @type {any} */y)=>y.loadOrder-x.loadOrder)[0];
+   if(!hit)throw Error('Scène non chargée : '+args[0]);if(!ctx.unloadScene)throw Error('Déchargement de scène indisponible.');
+   return ctx.unloadScene(hit.key);
+  }
   if(name==='Scene.Load'||name==='Scene.Restart'){
-   if(name==='Scene.Load'&&(args.length!==1||typeof args[0]!=='string')||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
+   // Scene.Load("id") replaces the scene (default); Scene.Load("id", "additive") adds it to the loaded ones.
+   if(name==='Scene.Load'&&(args.length<1||args.length>2||typeof args[0]!=='string'||args.length===2&&!['single','additive'].includes(args[1]))||name==='Scene.Restart'&&args.length)throw Error('Arguments scène invalides.');
    const id=name==='Scene.Load'?args[0]:ctx.project?.activeSceneId;
    if(!id||!ctx.project?.scenes?.some((/** @type {{id:string}} */s)=>s.id===id))throw Error('Scène introuvable.');
    if(!ctx.requestScene)throw Error('Transition de scène indisponible.');
-   return ctx.requestScene(id);
+   return ctx.requestScene(id,name==='Scene.Load'&&args[1]==='additive'?{mode:'additive'}:undefined);
   }
   if(name==='UI.SetText'||name==='UI.SetInteractable'){
    if(args.length!==2||!Number.isSafeInteger(args[0]))throw Error('ID UI et valeur requis.');
@@ -285,10 +296,10 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');
    if(name==='Audio.Play'||name==='Audio.Stop'){if(args.length)throw Error('Aucun argument attendu.');entity.audioEnabled=name==='Audio.Play';return null;}
    // AudioSource.PlayOneShot([clip name], [volumeScale]): one more sound on top, the Audio Source keeps playing.
-   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');playSound(clip,{gain:Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});return null}
+   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');syncAudioMixer(ctx.project?.audioMixerGroups);const mix=entity.audioSpatialModel==='world3d'||Number.isFinite(entity.audioSpatialBlend)?sourceSpatialMix(entity,{mode:ctx.mode,entities:ctx.entities}):{gain:1,pan:0};if(entity.audioMuted===true||mix.gain<=0||Number(entity.audioGain??1)<=0||scale<=0)return null;playSound(clip,{destination:audioMixerDestination(entity.audioMixerGroup),pan:mix.pan,gain:mix.gain*Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});return null}
    if(args.length!==1)throw Error('Un argument attendu.');
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
-   if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];return null;}
+   if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];delete entity.audioSpatialBlend;return null;}
   }
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');
    // One dispatcher for WarScript, JavaScript and C# (animator-api.js): same calls, same meaning, same errors.
@@ -477,16 +488,18 @@ export class WarScriptRuntime {
   // Blueprints read / write / call this runtime's scripts (blueprint-script-bridge.js).
   setBlueprintScriptApi(this.blueprintApi??=this.scriptsApi());
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
+  // UI callbacks read this frame's time, including a zero scaled delta at pause.
+  for(const entry of this.instances.values()){entry.clock.delta=delta;entry.clock.elapsed=this.elapsed}
   this.dispatchUiEvents(ctx);this.dispatchMouseEvents();
   const entries=[...this.instances.values()],enter=orderGdEntries(entries,this.gdOrder.enter),ready=orderGdEntries(entries,this.gdOrder.ready);
   for(const entry of enter)if(entry.lifecycle){entry.clock.elapsed=this.elapsed;entry.clock.delta=delta;this.phase(entry,'activation')}
   for(const entry of ready)if(entry.lifecycle)this.phase(entry);
-  while(this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
+  while(delta>0&&this.fixed>=.02-1e-8){this.fixed-=.02;for(const entry of enter)if(entry.lifecycle){entry.clock.delta=.02;this.phase(entry,'FixedUpdate')}}
   for(const entry of enter)if(entry.lifecycle){entry.clock.delta=delta;this.phase(entry,'Update')}
   // Coroutines and Invoke run after Update, like Unity; an inactive GameObject stops them.
   for(const entry of enter){if(!entry.instance?.tick||entry.failed)continue;
    if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
-   try{entry.clock.delta=delta;entry.instance.tick(delta,Number(ctx.time?.unscaledDelta)||delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
+   try{entry.clock.delta=delta;entry.instance.tick(delta,Number.isFinite(ctx.time?.unscaledDelta)?Math.max(0,ctx.time.unscaledDelta):delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.markAnimatorMovers();
   this.flushPersisted(ctx);
@@ -515,7 +528,7 @@ export class WarScriptRuntime {
   if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
   for(const l of this.uiListeners.slice()){
    if(l.id!==ev.id||l.event!==ev.type||l.owner.failed||!this.uiListeners.includes(l))continue;
-   try{l.owner.instance.callLambda(l.fn,ev.type==='click'?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
+   try{l.owner.instance.callLambda(l.fn,['click','pointerEnter','pointerExit'].includes(ev.type)?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
   }
  }
  /**

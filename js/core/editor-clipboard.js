@@ -1,6 +1,7 @@
+import {ENTITY_REFERENCE_KEYS} from './scene-instance.js';
 const maxBytes=4*1024*1024;
 const unsafe=new Set(['__proto__','constructor','prototype']);
-const refs=new Set(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId']);
+const refs=new Set(ENTITY_REFERENCE_KEYS);
 export const isTypingTarget=target=>!!target&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||!!target.closest?.('[contenteditable="true"],[role="textbox"]'));
 const cleanClone=value=>JSON.parse(JSON.stringify(value,(key,item)=>unsafe.has(key)||key.startsWith('_')?undefined:item));
 export function copyEntitiesPayload(entities,ids,mode){

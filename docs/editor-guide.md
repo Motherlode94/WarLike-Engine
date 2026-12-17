@@ -1,6 +1,6 @@
 # WarLike Editor — guide de l'éditeur
 
-> Document d'orientation rédigé le 1er décembre 2026 à partir du code de `main` (version `3.0.0-beta.8`). Il rassemble en un seul endroit ce qui était réparti entre le README et une quinzaine de documents. Il décrit le comportement présent dans le code ; il ne remplace pas la vérification dans un navigateur réel. Pour le moteur, voir [engine-guide.md](engine-guide.md) ; pour tout le reste, l'[index](README.md).
+> Document d'orientation rédigé le 1er décembre 2026 à partir du code de `main` (version `3.0.0-beta.9`). Il rassemble en un seul endroit ce qui était réparti entre le README et une quinzaine de documents. Il décrit le comportement présent dans le code ; il ne remplace pas la vérification dans un navigateur réel. Pour le moteur, voir [engine-guide.md](engine-guide.md) ; pour tout le reste, l'[index](README.md).
 
 ## 1. Ce qu'est l'éditeur
 

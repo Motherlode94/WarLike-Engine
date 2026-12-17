@@ -1,0 +1,15 @@
+{
+ "test": "dock-scene-browser",
+ "result": "PASS",
+ "checks": [
+  "Scène tab dropped on the bottom quarter of the Hierarchy: Scene window (tabs, toolbar, view) under the Hierarchy, still drawing; Project takes the centre (808 px)",
+  "Game view docked beside the Scene: moves inside the Scene window; closed by its tab menu",
+  "reload: Scene window still under the Hierarchy",
+  "Scène tab dropped on the top edge of the centre: Scene back in the middle, left split closed",
+  "Scène tab dropped on the right quarter of Project: Project | Scene side by side, Scene drawing",
+  "Inspector on the right edge of the Scene: Scene | Inspector; Hierarchy on the Scene tab strip: a tab beside « Scène »",
+  "Réinitialiser: Scene in the middle",
+  "project entities unchanged"
+ ],
+ "errors": []
+}

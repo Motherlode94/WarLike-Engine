@@ -19,17 +19,20 @@ export const detachedGameView={enabled:false,canvas:null,pass:null,lastSource:nu
  settings:{aspect:'free',width:1920,height:1080,scale:1,fit:true,panX:0,panY:0,cameraId:null,gizmos:false}};
 
 /** True while both views are drawn: the Game view is open and this is the editor (Edit, Play or Pause). */
-export const detachedGameViewActive=()=>detachedGameView.enabled&&!!detachedGameView.canvas&&globalThis.__WARLIKE_BUILD__!==true;
+export const detachedGameViewActive=()=>detachedGameView.enabled&&!!detachedGameView.canvas&&/** @type {any} */(globalThis).__WARLIKE_BUILD__!==true;
 // The editor's canvases show the Scene while the Game view feeds the game: their clicks never reach the scripts.
 setPointerSceneOnly(detachedGameViewActive);
 /** The pass being drawn is the Game view's. */
 export const drawingGameView=()=>detachedGameView.pass==='game';
 /** Gizmos asked for in the Game view (selection outlines and editor markers), during its pass only. */
 export const gameViewGizmos=()=>drawingGameView()&&detachedGameView.settings.gizmos===true;
-/** The camera chosen in the Game view's « Display » list, if it still exists. @param {any[]} entities */
+/** FIX.CAMERA.01: set by game-camera-source.js — whether any game camera feeds the Game view, and how to paint « no camera ». */
+export const gameViewHooks=/** @type {{noCamera:()=>boolean,paintNoCamera:((target:HTMLCanvasElement)=>boolean)|null}} */({noCamera:()=>false,paintNoCamera:null});
+/** The camera chosen in the Game view's « Display » list, if it still exists and is enabled (the object and its camera component). @param {any[]} entities */
 export function gameViewCamera(entities){
  const id=detachedGameView.settings.cameraId;if(!drawingGameView()||id==null)return null;
- return (entities||[]).find(o=>o?.id===id&&o.enabled!==false)||null;
+ const o=(entities||[]).find(e=>e?.id===id&&e.enabled!==false);
+ return o&&(o.sceneCamera3d?o.sceneCamera3d.enabled!==false:o.camera2d?o.camera2d.enabled!==false:true)?o:null;
 }
 
 /** Aspect ratio of the Game view's image, or null for Free Aspect. */
@@ -71,6 +74,8 @@ export function blitGameView(source){
  if(target.width!==width)target.width=width;
  if(target.height!==height)target.height=height;
  const ctx=target.getContext('2d');if(!ctx)return false;
+ // No game camera: black and the message, never the previous image nor the editor's. Clicks on it reach nothing.
+ if(gameViewHooks.noCamera()&&gameViewHooks.paintNoCamera){detachedGameView.lastSource=null;return gameViewHooks.paintNoCamera(target)}
  const l=gameViewLayout(source,{width,height});
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);
  ctx.drawImage(/** @type {CanvasImageSource} */(/** @type {unknown} */(source)),l.sx,l.sy,l.sw,l.sh,l.dx,l.dy,l.dw,l.dh);

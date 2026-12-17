@@ -5,7 +5,7 @@ import {viewport3dSource} from './viewport-3d-source.mjs';
 const source=viewport3dSource();
 test('Play mouse rotation has an unlocked pointer path and play-only guard',()=>{
  assert.match(source,/canvas\.addEventListener\('pointermove',e=>\{if\(document\.pointerLockElement!==canvas\)applyMouseLook\(e\)/);
- assert.match(source,/const shouldMouseLook=\(\)=>state\.playing/);
+ assert.match(source,/const shouldMouseLook=\(\)=>implicitPlayerBehaviors\(\)&&state\.playing/);
  assert.match(source,/!!playableActor\(state\.entities\)&&!activeSceneCamera\(state\.entities\)/);
  assert.match(source,/view3d\.yaw-=dx\*sensitivity/);
 });

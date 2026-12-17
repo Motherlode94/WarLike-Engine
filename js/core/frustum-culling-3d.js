@@ -2,6 +2,7 @@
 // Pure maths over the renderer's camera convention: eye + right/up/forward basis,
 // vertical field of view, near/far clip, optional orthographic Size.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const MIN_PIXEL_RADIUS=.75;
 const finite3=v=>Array.isArray(v)&&v.length>=3&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Number.isFinite(v[2]);
 
 // Bounding sphere of a rendered object. `bounds` is its centre and size in world
@@ -25,7 +26,7 @@ export function cullSphere3d(bounds,affine=null,margin=1.5){
 
 // True when the sphere may be visible. An unusable camera or sphere is never
 // culled: drawing too much is harmless, hiding an object is a bug.
-export function sphereInFrustum3d(camera,aspect,sphere){
+export function sphereInFrustum3d(camera,aspect,sphere,pixelHeight=0){
  if(!sphere||!finite3(camera?.eye)||!finite3(camera.forward)||!finite3(camera.right)||!finite3(camera.up)||!(aspect>0))return true;
  const rel=[sphere.center[0]-camera.eye[0],sphere.center[1]-camera.eye[1],sphere.center[2]-camera.eye[2]],r=sphere.radius;
  const depth=dot(rel,camera.forward),near=camera.nearClip||.1,far=camera.farClip||300;
@@ -33,10 +34,13 @@ export function sphereInFrustum3d(camera,aspect,sphere){
  const x=Math.abs(dot(rel,camera.right)),y=Math.abs(dot(rel,camera.up));
  if(camera.projection==='orthographic'){
   const size=Math.max(.01,Number(camera.orthographicSize)||5);
+  if(pixelHeight>0&&r/size*pixelHeight/2<MIN_PIXEL_RADIUS)return false;
   return y<=size+r&&x<=size*aspect+r;
  }
  const tanY=Math.tan((camera.fieldOfView||60)*Math.PI/360),tanX=tanY*aspect;
  if(!(tanY>0)||!Number.isFinite(tanX))return true;
+ // Smaller than about a pixel on screen: it can no longer be seen (the sphere already carries a safety margin).
+ if(pixelHeight>0&&depth>0&&r/(depth*tanY)*pixelHeight/2<MIN_PIXEL_RADIUS)return false;
  return y<=depth*tanY+r*Math.hypot(1,tanY)&&x<=depth*tanX+r*Math.hypot(1,tanX);
 }
 
@@ -51,7 +55,20 @@ export function sphereInShadowFrame3d(frame,sphere){
 }
 
 // 'visible' · 'shadow' (off screen but may cast a visible shadow) · 'culled'.
-export function cullState3d(camera,aspect,sphere,shadowFrame=null,castsShadows=true){
- if(sphereInFrustum3d(camera,aspect,sphere))return 'visible';
+export function cullState3d(camera,aspect,sphere,shadowFrame=null,castsShadows=true,pixelHeight=0){
+ if(sphereInFrustum3d(camera,aspect,sphere,pixelHeight))return 'visible';
  return shadowFrame&&castsShadows&&sphereInShadowFrame3d(shadowFrame,sphere)?'shadow':'culled';
 }
+
+// Radius of the sphere on screen, in pixels (Infinity when the camera or sphere is unusable, so nothing is ever reduced by mistake).
+export function screenRadiusPixels3d(camera,sphere,pixelHeight){
+ if(!sphere||!(pixelHeight>0)||!finite3(camera?.eye)||!finite3(camera.forward)||!finite3(sphere.center))return Infinity;
+ const r=sphere.radius,ortho=Number(camera.orthographicSize);
+ if(camera.projection==='orthographic'&&ortho>0)return r/ortho*pixelHeight/2;
+ const depth=dot([sphere.center[0]-camera.eye[0],sphere.center[1]-camera.eye[1],sphere.center[2]-camera.eye[2]],camera.forward);
+ const tanY=Math.tan((Number(camera.fieldOfView)||60)*Math.PI/360);
+ if(!(depth>0)||!(tanY>0))return Infinity;
+ return r/(depth*tanY)*pixelHeight/2;
+}
+// A character that covers few pixels does not need a new skeleton pose every image: 1 image in N is enough.
+export function skinUpdateInterval3d(radiusPixels){return radiusPixels<24?4:radiusPixels<60?2:1}

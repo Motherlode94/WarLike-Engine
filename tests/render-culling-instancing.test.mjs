@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {cullSphere3d,sphereInFrustum3d,sphereInShadowFrame3d,cullState3d} from '../js/core/frustum-culling-3d.js';
+import {cullSphere3d,sphereInFrustum3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d,cullState3d} from '../js/core/frustum-culling-3d.js';
 import {createInstanceBatches3d,instanceStride3d} from '../js/core/instancing-3d.js';
 import {sunShadowFrame3d} from '../js/core/shadow-map-3d.js';
 import {viewport3dSource} from './viewport-3d-source.mjs';
@@ -98,4 +98,24 @@ test('shadow pass: objects outside the sun shadow volume are skipped, also when 
  assert.equal(sphereInShadowFrame3d(frame,at(0,0,-120,1)),false,'a distant building');
  assert.equal(sphereInShadowFrame3d(frame,at(0,0,-120,90)),true,'unless it is big enough to reach the volume');
  assert.equal(sphereInShadowFrame3d(null,at(0,0,0,1)),false);
+});
+
+test('an object smaller than a pixel is culled, a nearby one of the same size is not',()=>{
+ const camera={eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fieldOfView:60,nearClip:.1,farClip:1000};
+ const small={center:[0,0,-600],radius:.5};
+ assert.equal(sphereInFrustum3d(camera,1.6,small),true);
+ assert.equal(sphereInFrustum3d(camera,1.6,small,720),false);
+ assert.equal(sphereInFrustum3d(camera,1.6,{center:[0,0,-20],radius:.5},720),true);
+ assert.equal(sphereInFrustum3d(camera,1.6,{center:[0,0,-400],radius:5},720),true);
+});
+
+test('far or tiny characters are re-posed less often, near ones every image',()=>{
+ const camera={eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fieldOfView:60,nearClip:.1,farClip:1000};
+ const near=screenRadiusPixels3d(camera,{center:[0,0,-5],radius:1},720),far=screenRadiusPixels3d(camera,{center:[0,0,-200],radius:1},720);
+ assert.ok(near>far&&far>0);
+ assert.equal(skinUpdateInterval3d(near),1);
+ assert.equal(skinUpdateInterval3d(10),4);
+ assert.equal(skinUpdateInterval3d(40),2);
+ assert.equal(skinUpdateInterval3d(Infinity),1);
+ assert.equal(screenRadiusPixels3d(null,{center:[0,0,0],radius:1},720),Infinity);
 });

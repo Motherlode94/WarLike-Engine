@@ -14,6 +14,7 @@ import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/co
 import {componentMenuPath} from './component-menu-tree.js';
 import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
 import {frameEditorSelection} from './desktop-interactions.js';
+import {hasSelectionChildren,hasSelectionParent,selectionDescendants,selectionParents} from '../core/selection-hierarchy-3d.js';
 import {projectCreateTypes,createProjectDocument,listProjectDocuments,downloadProjectDocument,removeProjectDocument} from './project-create-browser.js';
 import {createNativeAnimatorControllerFromSelection} from './project-animator-assets.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
@@ -289,6 +290,7 @@ function menuSpec(){
    action('Cadrer la sélection',frameEditorSelection,hasSelection,{key:'F'}),
    action('Tout sélectionner',selectAll,()=>editing()&&state.entities.length>0,{key:'Ctrl+A'}),
    action('Désélectionner tout',deselectAll,()=>state.selected.length>0,{key:'Shift+D'}),
+   action('Sélectionner le parent',()=>selectParent(),()=>hasParent(),{key:'Shift+P'}),
    action('Sélectionner les enfants',()=>selectChildren(),()=>hasChildren(),{key:'Shift+C'}),
    action('Inverser la sélection',invertSelection,()=>editing()&&state.entities.length>0,{key:'Ctrl+I'}),
    sep,
@@ -358,7 +360,7 @@ function menuSpec(){
     {...createItem('Text','ui-text'),enabled:()=>editing()},
     {...createItem('Image','ui-image'),enabled:()=>editing()},
     {...createItem('Button','ui-button'),enabled:()=>editing()},
-    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image'],['Mini-map','ui-minimap']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
     sep,
     createItem('Event System','event-system')
    ]),
@@ -592,12 +594,10 @@ async function pasteAsChild(){
  const pasted=state.entities.filter(o=>state.selected.includes(o.id)&&o.id!==parent.id);
  try{for(const o of pasted)if(o.parentId==null||!pasted.some(p=>p.id===o.parentId))reparentSelected(o.id,parent.id);notify()}catch(error){notice(error.message)}
 }
-function selectChildren(){
- const ids=new Set(state.selected);let grew=true;
- while(grew){grew=false;for(const o of state.entities)if(o.parentId!=null&&ids.has(o.parentId)&&!ids.has(o.id)){ids.add(o.id);grew=true}}
- state.selected=state.entities.filter(o=>ids.has(o.id)).map(o=>o.id);notify();
-}
-const hasChildren=()=>hasSelection()&&state.entities.some(o=>o.parentId!=null&&state.selected.includes(o.parentId));
+function selectChildren(){state.selected=selectionDescendants(state.entities,state.selected);notify()}
+function selectParent(){state.selected=selectionParents(state.entities,state.selected);notify()}
+const hasChildren=()=>hasSelection()&&hasSelectionChildren(state.entities,state.selected);
+const hasParent=()=>hasSelection()&&hasSelectionParent(state.entities,state.selected);
 function hierarchyContextItems(){
  const create=menuSpec().GameObject,parent=state.selected.length===1?selection()[0]:null;
  // Unity: creating from a GameObject's context menu makes the new object its
@@ -624,6 +624,7 @@ function hierarchyContextItems(){
   studio('Dupliquer','duplicate',{key:'Ctrl+D',enabled:hasSelection}),
   studio('Supprimer','delete',{key:'Suppr',enabled:hasSelection}),
   sep,
+  action('Sélectionner le parent',selectParent,hasParent),
   action('Sélectionner les enfants',selectChildren,hasChildren),
   action('Placer en premier frère',()=>setSibling('first'),()=>canSibling('first'),{title:'Set as first sibling · objets ayant un parent'}),
   action('Placer en dernier frère',()=>setSibling('last'),()=>canSibling('last'),{title:'Set as last sibling · objets ayant un parent'}),
@@ -775,6 +776,7 @@ function shortcuts(event){
  if(ctrl&&!event.shiftKey&&!event.altKey&&key==='i'){if(editing()){event.preventDefault();invertSelection()}return}
  // Not while flying the Scene view (right mouse + WASD, Shift = fast) nor in Play.
  const flying=view3d?.drag?.nav==='look';
+ if(!ctrl&&event.shiftKey&&!event.altKey&&key==='p'&&!flying){if(hasParent()){event.preventDefault();selectParent()}return}
  if(!ctrl&&event.shiftKey&&!event.altKey&&key==='c'&&!flying){if(hasChildren()){event.preventDefault();selectChildren()}return}
  if(!ctrl&&event.shiftKey&&!event.altKey&&key==='d'&&!flying){if(editing()&&state.selected.length){event.preventDefault();deselectAll()}return}
  if(event.altKey&&event.shiftKey&&!ctrl&&key==='a'){event.preventDefault();if(hasSelection())toggleActiveState();return}

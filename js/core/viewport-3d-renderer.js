@@ -7,8 +7,8 @@ import {hasObjectMesh3d} from './object-visual.js';
 import {editorViewActive,scenePlayView} from './play-view.js';
 import {gameViewGizmos} from './game-view-detached.js';
 import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewport-3d-shared.js';
-import {activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d} from './scene-camera-3d.js';
-import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d} from './scene-graph-v2.js';
+import {cameraOutput3d,activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
+import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d,createHierarchySyncGuard3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
 import {animatorPoseOptions} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
@@ -20,27 +20,30 @@ import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
 import {ghostObjects,ghostShade} from './ghost-preview.js';
+import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
 import {ambientColors3d,renderSettingsFog,sunSourceId} from './render-settings.js';
-import {cullSphere3d,cullState3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
+import {cullSphere3d,cullState3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d} from './frustum-culling-3d.js';
+let skinFrame3d=0;
+const hierarchySync3d=createHierarchySyncGuard3d();
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {environmentProbeUniforms3d} from './environment-probes-3d.js';
 import {gameIsRunning} from './game-session.js';
 import {gaiaJunctionSignalPositions,gaiaTrafficSignalSeconds} from './gaia-road-junctions.js';
-import {gameProject} from './game-project.js';
+import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
-import {glbVisualPlacement3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
+import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d} from './render-quality.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
@@ -51,6 +54,7 @@ import {project3d} from './viewport-3d-picking.js';
 import {quaternionEuler3d,rotationQuaternion3d} from './collider-3d.js';
 import {rapierStatus} from './rapier-physics-3d.js';
 import {rasterizeTextMesh,textMeshActive,textMeshKey,textMeshQuad,textMeshStyle} from './text-mesh.js';
+import {textProRenderer,textMeshProActive,textProQuad,textProPivot,TEXT_PRO_UNITS_PER_WORLD} from './text-pro-render.js';
 import {worldCanvasRasters,cameraCanvasRasters} from './ui-world-raster.js';
 import {worldCanvasCenter3d} from './ui-world-canvas.js';
 import {resolveVolumes} from './volume.js';
@@ -137,7 +141,8 @@ export const program3d=gl=>{
   float od=dot(rel,uForward);
   gl_Position=vec4(dot(rel,uRight)/(uOrthoSize*uAspect),dot(rel,uUp)/uOrthoSize,2.0*(od-uNearClip)/(uFarClip-uNearClip)-1.0,1.0);
  }else{
- float d=max(0.01,dot(rel,uForward));
+ // Preserve signed camera depth for homogeneous near-plane clipping.
+ float d=dot(rel,uForward);
  float f=uProjectionFactor;
  float clipZ=d*(uFarClip+uNearClip)/(uFarClip-uNearClip)-2.0*uFarClip*uNearClip/(uFarClip-uNearClip);
  gl_Position=vec4(dot(rel,uRight)*f/uAspect,dot(rel,uUp)*f,clipZ,d);
@@ -654,10 +659,65 @@ export function createRenderer3d(vp){
  // Game UI in the scene: one texture per canvas (World Space, and Screen Space - Camera), on a shared quad.
  const uiTextures=new Map();let uiQuad=null;
  const uiQuadMesh=()=>{if(!uiQuad){const q=textMeshQuad('middleCenter'),m=makeBuffer(q.vertices),uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,q.uvs,gl.STATIC_DRAW);uiQuad={...m,uvBuffer}}return uiQuad};
+ // Text Pro: the shaded canvas of the renderer as a texture, one quad per look and pivot, freed after 120 idle frames.
+ const textProGl=new Map();
+ const textProFor=(o,entry)=>{
+  const w=Number.isFinite(Number(o.w))?Number(o.w):32,h=Number.isFinite(Number(o.h))?Number(o.h):32;
+  let held=textProGl.get(entry);
+  if(!held){
+   const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,entry.canvas);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   held={texture,quads:new Map(),frame:0};textProGl.set(entry,held);
+  }
+  const [px,py]=textProPivot(entry,w,h),key=px.toFixed(4)+'|'+py.toFixed(4);let mesh=held.quads.get(key);
+  if(!mesh){const quad=textProQuad(px,py),base=makeBuffer(quad.vertices),uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,quad.uvs,gl.STATIC_DRAW);mesh={...base,texture:held.texture,uvBuffer,alphaMode:'BLEND',unlit:true};held.quads.set(key,mesh);while(held.quads.size>8){const [first,old]=held.quads.entries().next().value;gl.deleteBuffer(old.uvBuffer);gl.deleteBuffer(old.buffer);held.quads.delete(first)}}
+  held.frame=textMeshFrame;return mesh;
+ };
+ const sweepTextPro=()=>{for(const [entry,held] of textProGl)if(textMeshFrame-held.frame>120){gl.deleteTexture(held.texture);for(const m of held.quads.values()){gl.deleteBuffer(m.uvBuffer);gl.deleteBuffer(m.buffer)}textProGl.delete(entry)}};
  const sweepTextMeshes=()=>{textMeshFrame++;for(const [key,entry] of textMeshes)if(textMeshFrame-entry.frame>120){if(entry.mesh){gl.deleteTexture(entry.mesh.texture);gl.deleteBuffer(entry.mesh.uvBuffer);gl.deleteBuffer(entry.mesh.buffer)}textMeshes.delete(key)}};
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
+ // Bounded renderer-local pose buffers: one upload per distinct vertex array per
+ // render frame, shared by shadow, colour and camera preview passes. The old
+ // shared GLB upload path remains available when the pool is full.
+ const POSE_UPLOAD_BUDGET=32*1024*1024;
+ const poseUploadPool=new Map();let poseUploadBytes=0,poseUploadFrame=0;
+ const beginPoseUploads=()=>{
+  poseUploadFrame++;
+  for(const [size,slots] of poseUploadPool){
+   for(let i=slots.length-1;i>=0;i--)if(poseUploadFrame-slots[i].frame>120){
+    gl.deleteBuffer(slots[i].buffer);slots.splice(i,1);poseUploadBytes-=size;
+   }
+   if(!slots.length)poseUploadPool.delete(size);
+  }
+  const uploaded=new WeakMap();
+  return (mesh,vertices)=>{
+   if(!vertices)return mesh.buffer;
+   let buffer=uploaded.get(vertices);
+   if(buffer)return buffer;
+   const size=vertices.byteLength;
+   let slots=poseUploadPool.get(size),slot=slots?.find(s=>s.frame!==poseUploadFrame);
+   if(!slot&&size>0&&poseUploadBytes+size<=POSE_UPLOAD_BUDGET){
+    buffer=gl.createBuffer();
+    if(buffer){
+     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,size,gl.DYNAMIC_DRAW);
+     slot={buffer,frame:0};if(!slots){slots=[];poseUploadPool.set(size,slots)}slots.push(slot);poseUploadBytes+=size;
+    }
+   }
+   if(slot){
+    slot.frame=poseUploadFrame;buffer=slot.buffer;
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+    uploaded.set(vertices,buffer);return buffer;
+   }
+   // Overflow: the shared buffer can contain another object's pose, so always
+   // restore the captured vertices immediately before drawing.
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+   return mesh.buffer;
+  };
+ };
  const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Free each shared texture exactly once, including assets removed mid-stream.
@@ -665,7 +725,7 @@ export function createRenderer3d(vp){
   if(!entry)return;
   const textures=new Set(entry.uploadedTextures||[]);
   for(const {mesh} of entry.parts||[]){
-   for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
+   for(const b of [mesh.buffer,mesh.indexBuffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
    for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)textures.add(t);
   }
   for(const texture of textures)gl.deleteTexture(texture);
@@ -683,21 +743,26 @@ export function createRenderer3d(vp){
    if(!gl.getExtension('OES_standard_derivatives')&&data.parts.some(part=>part.materialMaps?.normal))textureWarnings.push('Normal maps indisponibles : extension WebGL OES_standard_derivatives absente.');
    const jobs=[];
    for(const part of data.parts){
-    const mesh=makeBuffer(part.vertices,!!data.rig);
+    const indexed=indexedAnimatedCorners3d(part),compact=(values,stride)=>indexed?compactAnimatedStream3d(values,indexed.corners,stride):values;
+    const mesh=makeBuffer(compact(part.vertices,6),!!data.rig);
+    if(indexed){
+     mesh.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indexed.indices,gl.STATIC_DRAW);
+     mesh.indexCount=indexed.indices.length;mesh.indexCorners=indexed.corners;
+    }
     mesh.materialMaps={};
     entry.parts.push({mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true});
     const maps={base:part.texture?{texture:part.texture,texcoords:part.texcoords}:null,...part.materialMaps};
-    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,maps.base.texcoords,gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
+    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,compact(maps.base.texcoords,2),gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
     mesh.materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>{
      if(!keys.some(key=>maps[key]))return null;
-     const values=new Float32Array(mesh.count*4);
-     for(let i=0;i<mesh.count;i++)for(let j=0;j<2;j++){
+     const values=new Float32Array(part.vertices.length/6*4);
+     for(let i=0;i<part.vertices.length/6;i++)for(let j=0;j<2;j++){
       const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
      }
-     const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);return buffer;
+     const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,compact(values,4),gl.STATIC_DRAW);return buffer;
     });
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
-    if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,part.vertexColors,gl.STATIC_DRAW);}
+    if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,compact(part.vertexColors,4),gl.STATIC_DRAW);}
     Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
     for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
    }
@@ -747,7 +812,7 @@ export function createRenderer3d(vp){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  // glTF models may include material surfaces wound in either orientation. Keep them visible in the editor.
  gl.disable(gl.CULL_FACE);
- const bind=mesh=>{gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
+ const bind=(mesh,vertexBuffer=mesh.buffer)=>{gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
   gl.uniform1i(unlitUniform,mesh.unlit?1:0);gl.uniform1i(rawColorUniform,mesh.rawColor?1:0);gl.uniform3fv(emissiveUniform,mesh.emissive||[0,0,0]);
   if(mesh.colorBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.vertexAttribPointer(aVertexColor,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aVertexColor)}else{gl.disableVertexAttribArray(aVertexColor);gl.vertexAttrib4f(aVertexColor,1,1,1,1)}
   gl.uniform1f(normalScaleUniform,mesh.normalScale??1);gl.uniform1f(occlusionStrengthUniform,mesh.occlusionStrength??1);
@@ -774,6 +839,8 @@ export function createRenderer3d(vp){
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
  const effectRenderer=createEffectRenderer3d(gl);
+ /** @type {any} */ let secondaryTarget=null;
+ const releaseSecondaryTarget=()=>{if(secondaryTarget){gl.deleteFramebuffer(secondaryTarget.framebuffer);gl.deleteTexture(secondaryTarget.color);gl.deleteRenderbuffer(secondaryTarget.depth);secondaryTarget=null}clearCameraRenderTexture3d()};
  let captureFrame=null;document.addEventListener('warlike:capture-frame',event=>{captureFrame=/** @type {CustomEvent} */(event).detail?.resolve});
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
@@ -781,7 +848,7 @@ export function createRenderer3d(vp){
   beginVisibilityFrame(now);
   nativeFrame++;
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
-  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(playableActor(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
+  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(implicitPlayerBehaviors()&&playableActor(state.entities)&&!activeSceneCamera(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
   if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
@@ -796,6 +863,10 @@ export function createRenderer3d(vp){
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
   // The Scene view during Play draws from the editor camera only (no game camera stack, viewport rects).
   const cameraStack=state.playing&&!scenePlayView()?renderingCameras3d(state.entities):[];
+  const secondaryCamera=state.playing&&!scenePlayView()?cameraRenderTextureSource3d(state.entities):null;
+  if(!secondaryCamera||secondaryTarget&&secondaryTarget.camera!==secondaryCamera)releaseSecondaryTarget();
+  const secondarySettings=cameraRenderTextureSettings3d(secondaryCamera);
+  const secondaryDue=!!secondarySettings&&(!secondaryTarget||secondaryTarget.width!==secondarySettings.width||secondaryTarget.height!==secondarySettings.height||now-secondaryTarget.at>=1000/secondarySettings.fps);
   const liveOutput=cameraStack.find(c=>c.live)||null;
   const mainRect=liveOutput?viewportPixels3d(liveOutput.rect,canvas.width,canvas.height):{x:0,y:0,width:canvas.width,height:canvas.height};
   gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
@@ -805,7 +876,7 @@ export function createRenderer3d(vp){
   if(!atmosphere.sky&&!liveOutput&&(!state.playing||scenePlayView())&&viewCamera.projection!=='orthographic'&&graphicsProfile3d().sceneBackdrop)skyPass?.draw(editorBackdropSky(clearSolar.sky),viewCamera,mainRect.width/Math.max(1,mainRect.height));
   if(atmosphere.sky&&(liveOutput?.clearFlags||'skybox')==='skybox'&&viewCamera.projection!=='orthographic')skyPass?.draw(atmosphere.sky,viewCamera,mainRect.width/Math.max(1,mainRect.height),{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
   if(!liveOutput||isFullViewport3d(liveOutput.rect))gl.disable(gl.SCISSOR_TEST);
-  if(state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
+  if(implicitPlayerBehaviors()&&state.playing&&!scenePlayView()&&!activeSceneCamera(state.entities)&&!vp.isFps()&&playableActor(state.entities)){const actor=playableActor(state.entities),rig=cameraRigFor(actor),desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);vp.boomDistance=rig.collision?resolveCameraBoom(view3d.target,desired.eye,state.entities.filter(o=>o!==actor&&solidBody3d(o)).map(cameraObstacleForEntity),{previousDistance:vp.boomDistance,dt:vp.cameraFrame}).distance:view3d.radius}
   gl.useProgram(program);gl.uniform1i(u.shadowPass,0);gl.uniform1i(u.shadowEnabled,0);let cam=vp.camera();view3d.lastCamera=cam;vp.drawnPose=state.playing?(scenePlayView()?vp.drawnPose:cam):null;
   // The last game camera and the last editor camera are kept apart, with their viewports (CSS pixels): gameplay
   // rays (Camera.ScreenPointToRay, pointer events) use the game one only, never the editor camera.
@@ -864,7 +935,7 @@ view3d.lastViewport={width:w,height:h};
   gl.disable(gl.CULL_FACE);
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
-  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{updateEditorEntityHierarchy3d(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
+  if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
   const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
   const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
@@ -876,18 +947,36 @@ view3d.lastViewport={width:w,height:h};
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // FP.02 ghosts: translucent stand-ins of real objects (not entities), drawn after their sources.
   objects.push(...ghostObjects(state.entities,'3d'));
+  editorServices.syncFootprintGizmos(state.entities,state.selected,'3d',editorViewActive());
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
+  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap();
+  const poseBufferFor=(mesh,vertices)=>{
+   if(!vertices||!mesh.indexCorners)return uploadPose(mesh,vertices);
+   let compact=compactPoses.get(vertices);
+   if(!compact){compact=compactAnimatedStream3d(vertices,mesh.indexCorners,6);compactPoses.set(vertices,compact)}
+   return uploadPose(mesh,compact);
+  };
   /** @type {any[]} */
   const transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
   // painted density or the roads and objects they avoid change; frozen while playing.
   // Gaia water: the mesh follows the river or lake data and the terrain revisions.
-  const drawGaiaWater=o=>{
+  // A render pass shares the same terrain dependencies across all water surfaces.
+  // Lazy initialization avoids scanning the scene when no water is rendered.
+  const waterTerrain=()=>waterTerrainSnapshot??=( ()=>{
    const tiles=state.entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
-   const data=o.gaiaRiver3d||o.gaiaLake3d,signature=JSON.stringify(data)+'|'+tiles.map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(Number(t.elevation3d)||0)).join(',');
+   return {tiles,signature:tiles.map(t=>t.id+':'+(t.terrainRevision3d||0)+':'+(Number(t.elevation3d)||0)).join(',')};
+  })();
+  /** @type {{tiles:any[],signature:string}|null} */
+  let waterTerrainSnapshot=null;
+  /** @type {string|null} */
+  let scatterObstacles=null;
+  const drawGaiaWater=o=>{
+   const {tiles,signature:terrainKey}=waterTerrain();
+   const data=o.gaiaRiver3d||o.gaiaLake3d,signature=JSON.stringify(data)+'|'+terrainKey;
    let cached=waterMeshes.get(o.id);
    if(!cached||cached.signature!==signature){
     if(cached?.mesh.buffer)waterPass.release(cached.mesh.buffer);
@@ -909,7 +998,7 @@ view3d.lastViewport={width:w,height:h};
   };
   const drawTerrainScatter=(o,terrainSignature)=>{
    let cached=scatterCache.get(o.id);
-   const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+scatterObstacleSignature(state.entities);
+   const signature=state.playing&&cached?cached.signature:terrainSignature+'|'+(o.terrainScatter3d.revision||0)+'|'+(Number(o.elevation3d)||0)+'|'+(scatterObstacles??=scatterObstacleSignature(state.entities));
    if(!cached||cached.signature!==signature){
     for(const chunk of cached?.chunks||[])gl.deleteBuffer(chunk.buffer);
     const instances=scatterInstances(o,state.entities),chunks=[];
@@ -934,20 +1023,21 @@ view3d.lastViewport={width:w,height:h};
     // Use the same affine correction as the vertex shader for parented meshes.
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
-    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw});
+    transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw,object});
    }else opaqueDraws.push({draw,object,shadowOnly,inShadow});
   };
   // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
   // Objects that can still cast a shadow into view are kept for the shadow pass only.
   // Off when several cameras reuse this draw list (camera stack, camera preview).
   const cullAspect=mainRect.width/Math.max(1,mainRect.height);
-  const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
+  const cullActive=view3d.frustumCulling!==false&&cameraStack.length<=1&&!secondaryDue&&(state.playing||!timelinePreview.cameraId&&!state.entities.some(e=>e.sceneCamera3d&&state.selected.includes(e.id)));
   // The sun's shadow volume is the same for every camera: an object outside it
   // is left out of the shadow pass even when frustum culling itself is off.
   const cullShadowFrame=view3d.frustumCulling!==false&&shadowMap&&shadows3dEnabled()&&solar.intensity>.035&&solar.shadows!=='none'?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
   // Shadowed Point / Spot lights: an object outside the camera but in their reach still casts into view.
   const localShadowSpheres=lamps.filter((l,i)=>localTiles[i]>=0).map(l=>({c:l.position,r:l.range}));
   const socketParents=cullActive?new Set(state.entities.map(e=>e.socket3d?.targetId).filter(id=>id!==undefined&&id!==null)):null;
+  skinFrame3d++;
   const cullStats={active:cullActive,objects:objects.length,culled:0,shadowOnly:0,outsideShadow:0};
   let shadowOnly=false,inShadow=true,shadowsLive=false;
   const instanceBatches=createInstanceBatches3d(),instancingActive=instancingReady&&view3d.instancing!==false;
@@ -963,8 +1053,9 @@ view3d.lastViewport={width:w,height:h};
      const quad=uiQuadMesh();bind({...quad,texture:tex.texture,alphaMode:'BLEND',unlit:true,rawColor:true});gl.uniform1f(alphaCutoff,.001);
      model(center,scale,[1,1,1,1],0,object);profileDraw(quad.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,quad.count);gl.uniform1i(rawColorUniform,0);
     },true,null);
+    transparentDraws[transparentDraws.length-1].uiPlane=true;
    };
-   for(const {canvas,raster,size} of worldCanvasRasters(state.entities)){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
+   for(const {canvas,raster,size} of worldCanvasRasters(state.entities,{editor:!state.playing})){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
    if(cam.eye&&cam.forward&&cam.right&&cam.up){
     for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height)){
      const far=Number(cam.farClip)||300,d=Math.min(Math.max(.05,Number(canvas.uiCanvas.planeDistance)||100),far*.9),aspect=mainRect.width/Math.max(1,mainRect.height);
@@ -983,6 +1074,13 @@ view3d.lastViewport={width:w,height:h};
   bind(cubes);
   // ISO.10 (3D): objects between the followed object and an isometric / strategy camera, see-through in Play.
   const occlusionFade=state.playing&&!scenePlayView()?occlusionFades3d(state.entities,cam,objectBounds3d):null;view3d.lastOcclusionFades=occlusionFade?[...occlusionFade.keys()]:[];
+  // Socket ownership is stable during this synchronous render traversal. Build once,
+  // instead of scanning the entire scene for every rigged GLB.
+  /** @type {Map<any,any[]>} */const socketChildren=new Map();
+  for(const child of state.entities){
+   const socket=child.socket3d;if(!socket||socket.enabled===false||socket.targetId==null)continue;
+   let children=socketChildren.get(socket.targetId);if(!children){children=[];socketChildren.set(socket.targetId,children)}children.push(child);
+  }
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.terrainHeightfield)continue;
@@ -1117,12 +1215,14 @@ view3d.lastViewport={width:w,height:h};
     },true,o);
     continue;
    }
+   let skinPixels=Infinity;
    // A Text Mesh can be far larger than the bounds of the object that carries it.
-   if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshActive(o)){
+   if((cullActive||cullShadowFrame)&&o!==view3d.assetPlacementPreview&&!textMeshProActive(o)&&!textMeshActive(o)){
     let correction=null;try{correction=affineCorrection3d(o)}catch{}
     const sphere=cullSphere3d(b,correction);
+    skinPixels=screenRadiusPixels3d(cam,sphere,mainRect.height);
     if(cullActive&&!socketParents.has(o.id)){
-     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off');
+     const visibility=cullState3d(cam,cullAspect,sphere,cullShadowFrame,casting!=='off',mainRect.height);
      if(visibility==='culled'&&sphere&&localShadowSpheres.some(l=>Math.hypot(sphere.center[0]-l.c[0],sphere.center[1]-l.c[1],sphere.center[2]-l.c[2])<l.r+sphere.radius)){cullStats.shadowOnly++;shadowOnly=true}
      else if(visibility==='culled'){cullStats.culled++;continue}
      if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
@@ -1137,30 +1237,35 @@ view3d.lastViewport={width:w,height:h};
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
     const unshadowed=!receivesShadows(o),fade=o._ghost?Math.max(.001,o._ghost.opacity):o._survivalPreview?.5:occlusionFade?.get(o.id)||0;if(o._ghost)shade=ghostShade(o,shade);
-    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+    if(instancingActive&&!vertices&&!mesh.indexBuffer&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!helper&&!affineCorrection3d(o)}catch{}
      if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
     }
     drawSingle();
     function drawSingle(){submit(p,()=>{
-     if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
+     const vertexBuffer=poseBufferFor(mesh,vertices);
      gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
-     bind(mesh);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     bind(mesh,vertexBuffer);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
-     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
      if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!fade,o)}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
-     if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
-     bind(mesh);model(p,scale,shade,angle,o);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     const vertexBuffer=poseBufferFor(mesh,vertices);
+     bind(mesh,vertexBuffer);model(p,scale,shade,angle,o);if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
    if(textMeshActive(o)){
     const style=textMeshStyle(o.textMesh),text=textMeshFor(style);
     if(text.mesh){const unit=style.characterSize/64,rgb=[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255);drawShape(text.mesh,[b.x,b.y,b.z],[text.widthEm*unit,text.heightEm*unit,1],[...rgb,style.opacity])}
+   }
+   // TextMesh Pro by WarLike: SDF text, shaded once per look (text-pro-render.js), drawn on a quad that turns with the object.
+   if(textMeshProActive(o)){
+    const entry=textProRenderer().render(o,2);
+    if(entry){const mesh=textProFor(o,entry),unit=1/TEXT_PRO_UNITS_PER_WORLD;drawShape(mesh,[b.x,b.y,b.z],[entry.unitsWidth*unit,entry.unitsHeight*unit,1],[1,1,1,1])}
    }
    // Text/effects draw their own output. A helper never receives a stand-in cube.
    if(!hasObjectMesh3d(o))continue;
@@ -1176,9 +1281,12 @@ view3d.lastViewport={width:w,height:h};
     if(cached?.status==='ready'){
      let posed=null,socketPose=null;const rig=cached.geometry.rig;if(rig)cacheAnimationGeometry(id,cached.geometry);
      const sampleForSockets=(...args)=>{socketPose=sampleEntityRigPose(...args);return socketPose};
+     // Far or tiny characters re-pose 1 image in N (pose and socket pose are reused in between).
+     const skinStale=track=>{const n=skinUpdateInterval3d(skinPixels);if(n<=1||!track?.lastPosed||(skinFrame3d+(Number(o.id)||0))%n===0)return false;posed=track.lastPosed;socketPose=track.lastSocket;return true};
+     const skinKeep=track=>{if(track){track.lastPosed=posed;track.lastSocket=socketPose}};
      const ghost=o._ghost;
      if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
-      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers})}else{
+      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
       const clip=animationClipForState(rig.animations,desired,o.animationMap||{},animationStates.get(o),{automatic:o.animationAuto!==false});
@@ -1187,7 +1295,7 @@ view3d.lastViewport={width:w,height:h};
        if(track.clip!==clip){track.previous={clip:track.clip,time:track.time};track.clip=clip;track.time=0;track.transition=0;track.oneShot=o.animationAuto!==false&&['attack','hurt'].includes(desired)}else if(track.oneShot&&track.time>=clip.duration&&desired==='attack'){track.time=0}
        const step=state.playing&&!gameIsRunning()?0:dt*Math.max(.05,Math.min(4,Number(o.animationSpeed)||1));track.time+=step;track.transition=Math.min(1,track.transition+step/.18);
        const loop=!track.oneShot&&o.animationLoop!==false&&!/death|die|jump_start|jump_land/i.test(clip.name);
-       posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition},state.entities),{buffers:track.buffers});
+       if(!skinStale(track)){posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition},state.entities),{buffers:track.buffers});skinKeep(track)}
       }
       }
      }
@@ -1219,12 +1327,12 @@ view3d.lastViewport={width:w,height:h};
        posed=track.posed;
       }
      }else if(posed)ghostPoses.set(o,posed);
-     if(rig&&state.entities.some(child=>child.socket3d?.targetId===o.id)){
+     const attachedSockets=socketChildren.get(o.id);
+     if(rig&&attachedSockets?.length){
       socketPose??=sampleRigPose(rig,null,0);
       const normalization=cached.geometry,bounds=objectBounds3d(o),q=rotationQuaternion3d(o);
-      const dims=cached.normalizedSize||[1,1,1],factor=glbUniformScale3d(bounds,dims);
-      bounds.y=(Number(o.elevation3d)||0)+dims[1]*factor/2;
-      for(const child of state.entities){
+      // Socket pose uses the same authored per-axis box and centre as the drawn mesh.
+      for(const child of attachedSockets){
        const socket=child.socket3d;
        if(!socket||socket.enabled===false||socket.targetId!==o.id||child.id===o.id)continue;
        const index=rig.nodes.findIndex(node=>node.name===socket.bone);
@@ -1257,13 +1365,14 @@ view3d.lastViewport={width:w,height:h};
       }
      }
      if(ghost){}else if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
+     const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
+     const exportMetalAsPlastic=graphicsProfile3d().exportMetalAsPlastic;
      for(const [partIndex,part] of cached.parts.entries()){
       const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
       const material=materialColorOverride(o,cached.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
-      const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
       drawShape(part.mesh,position,scale,material,{
-       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&graphicsProfile3d().exportMetalAsPlastic?0:part.metallic)??0,vertices
+       roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices
       });
      }
     }else{
@@ -1430,7 +1539,20 @@ view3d.lastViewport={width:w,height:h};
   // Point / Spot light shadows: each shadow view renders the casters in its reach into its atlas tile.
   if(localShadowAtlas&&localTiles.some(t=>t>=0)&&opaqueDraws.length){
    const views=lamps.flatMap((l,i)=>localShadowViews3d(l,localTiles[i]??-1));
-   const casters=opaqueDraws.filter(entry=>entry.object?.castShadows!==false&&!entry.object?.lightType).map(entry=>{let sphere=null;if(entry.object&&entry.object.id!==undefined){try{const b=objectBounds3d(entry.object);sphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2}}catch{}}return {entry,sphere}});
+   // All material primitives of an object share the same bounds in this pass.
+   // Preserve the original per-object visibility test, including unbounded entries.
+   const shadowBounds=new Map();
+   const casters=opaqueDraws.filter(entry=>entry.object?.castShadows!==false&&!entry.object?.lightType).map(entry=>{
+    const object=entry.object;let sphere=null;
+    if(object&&object.id!==undefined){
+     if(!shadowBounds.has(object)){
+      try{const b=objectBounds3d(object);sphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2}}catch{}
+      shadowBounds.set(object,sphere);
+     }
+     sphere=shadowBounds.get(object);
+    }
+    return {entry,sphere};
+   });
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,localShadowAtlas.framebuffer);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,localShadowAtlas.width,localShadowAtlas.height);
@@ -1454,7 +1576,7 @@ view3d.lastViewport={width:w,height:h};
    gl.uniform1f(u.localShadowTexel,1/tile);gl.uniform1i(u.localShadows,1);gl.activeTexture(gl.TEXTURE0);
   }
   for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
-  view3d.lastCullStats=cullStats;sweepTextMeshes();
+  view3d.lastCullStats=cullStats;sweepTextMeshes();sweepTextPro();textProRenderer().beginFrame();
   transparentDraws.sort((a,b)=>b.depth-a.depth);
   for(const entry of transparentDraws)entry.draw();
   // Under a river or lake: the veil with light ripples over the whole view.
@@ -1496,6 +1618,45 @@ view3d.lastViewport={width:w,height:h};
   // Post-processing (Unity URP-style Volume stack) on the finished frame of every camera.
   {// The sun of the sky (below the horizon at night), not the lighting's direction, which never goes under it.
   const shafts=sunShafts3d(atmosphere.effects?.rays,atmosphere.sky?.sunDirection||atmosphere.solar.direction,view3d.lastCamera,canvas.width/Math.max(1,canvas.height),atmosphere.solar.color);view3d.lastShafts=shafts;view3d.lastSunDirection=atmosphere.sky?.sunDirection||atmosphere.solar.direction;view3d.lastPostApplied=postStack?.apply(volumeFrame.post,canvas.width,canvas.height,shafts)??false}
+  // Target-only camera: reuse the existing material draw lists without ticking gameplay.
+  // Read back at a bounded cadence; no UI planes are drawn into their own texture.
+  if(secondaryDue&&secondaryCamera&&secondarySettings){
+   const pose=sceneCameraView(secondaryCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
+   if(pose){
+    const previousCam=cam,{width:pw,height:ph}=secondarySettings;
+    try{
+     if(!secondaryTarget||secondaryTarget.width!==pw||secondaryTarget.height!==ph){
+      releaseSecondaryTarget();
+      const framebuffer=gl.createFramebuffer(),color=gl.createTexture(),depth=gl.createRenderbuffer();
+      secondaryTarget={camera:secondaryCamera,framebuffer,color,depth,width:pw,height:ph,at:-Infinity,canvas:document.createElement('canvas'),bytes:new Uint8Array(pw*ph*4)};
+      secondaryTarget.canvas.width=pw;secondaryTarget.canvas.height=ph;
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,color);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,pw,ph);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Secondary camera framebuffer incomplete');
+     }
+     gl.bindFramebuffer(gl.FRAMEBUFFER,secondaryTarget.framebuffer);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,pw,ph);
+     gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+     gl.useProgram(program);gl.uniform1i(u.shadowPass,0);cam=pose;
+     gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
+     gl.uniform1f(u.aspect,pw/ph);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
+     for(const entry of opaqueDraws)if(!entry.shadowOnly&&!entry.ghostShadow)entry.draw();
+     const sorted=transparentDraws.filter(entry=>!entry.uiPlane).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
+     for(const {entry} of sorted)entry.draw();
+     gl.readPixels(0,0,pw,ph,gl.RGBA,gl.UNSIGNED_BYTE,secondaryTarget.bytes);
+     const ctx=secondaryTarget.canvas.getContext('2d'),image=ctx.createImageData(pw,ph);
+     for(let y=0;y<ph;y++)image.data.set(secondaryTarget.bytes.subarray((ph-y-1)*pw*4,(ph-y)*pw*4),y*pw*4);
+     ctx.putImageData(image,0,0);secondaryTarget.at=now;publishCameraRenderTexture3d(secondaryCamera,secondaryTarget.canvas);
+    }catch(error){releaseSecondaryTarget();if(!view3d._secondaryErrorLogged){console.warn('[WarLike] Secondary camera render target',error);view3d._secondaryErrorLogged=true}}
+    finally{
+     cam=previousCam;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.disable(gl.BLEND);gl.activeTexture(gl.TEXTURE0);gl.useProgram(program);
+     gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,w/h);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
+    }
+   }else clearCameraRenderTexture3d();
+  }
   // Render the selected Main Camera through the SAME WebGL material pipeline.
   // This is a 320x180 offscreen pass: no duplicate renderer, no editor layout change.
   // Throttled so large authored scenes remain responsive.
@@ -1516,6 +1677,8 @@ view3d.lastViewport={width:w,height:h};
        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
        gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,pw,ph);
        gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
@@ -1529,8 +1692,10 @@ view3d.lastViewport={width:w,height:h};
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,pw,ph);
       gl.depthMask(true);gl.disable(gl.BLEND);
-      gl.clearColor(solar.sky[0],solar.sky[1],solar.sky[2],1);
-      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      const output=cameraOutput3d(selectedCamera),rect={x:0,y:0,width:pw,height:ph};
+       clearCameraAreaWith(gl,output,rect,rect,clearSolar,true);
+       if(atmosphere.sky&&output.clearFlags==='skybox'&&previewCam.projection!=='orthographic')skyPass?.draw(atmosphere.sky,previewCam,pw/ph,{color:sceneFog.color,amount:skyHaze,top:sceneFog.falloff>0?.9:.25},atmosphere.effects?.clouds||null,cloudDrift3d(atmosphere.effects?.clouds,now/1000));
+       gl.disable(gl.SCISSOR_TEST);
       gl.useProgram(program);
       gl.uniform1i(u.shadowPass,0);
       cam=previewCam;
@@ -1543,9 +1708,12 @@ view3d.lastViewport={width:w,height:h};
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
       // The draw closures contain GLB geometry, texture bindings, PBR settings
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
-      for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
-      gl.depthMask(true);gl.disable(gl.BLEND);
-      for(const entry of transparentDraws)entry.draw();
+      const hidden=editorHiddenInactiveIds(state.entities,[]);
+       const gameGeometry=entry=>!entry.shadowOnly&&!entry.ghostShadow&&(!entry.object||!hidden.has(entry.object.id)&&!entry.object._ghost&&entry.object!==view3d.assetPlacementPreview&&!((entry.object.lightType||entry.object.audioEnabled)&&!entry.object.assetId&&!entry.object.model3dId));
+       for(const entry of opaqueDraws)if(gameGeometry(entry))entry.draw();
+       gl.depthMask(true);gl.disable(gl.BLEND);
+       const sorted=transparentDraws.filter(entry=>!entry.uiPlane&&gameGeometry(entry)).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
+       for(const {entry} of sorted)entry.draw();
       const bytes=new Uint8Array(pw*ph*4);
       gl.readPixels(0,0,pw,ph,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
       const context=preview.getContext('2d');
@@ -1583,3 +1751,4 @@ view3d.lastViewport={width:w,height:h};
  }
  return true;
 }
+

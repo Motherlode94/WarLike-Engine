@@ -26,7 +26,20 @@ export async function serve(folder){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  return {server,origin:'http://127.0.0.1:'+server.address().port};
 }
-export const launch=()=>chromium.launch({headless:true,...(process.env.WARLIKE_CHROMIUM?{executablePath:process.env.WARLIKE_CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
+export const launch=({hardware=false}={})=>chromium.launch({headless:!hardware,...(process.env.WARLIKE_CHROMIUM?{executablePath:process.env.WARLIKE_CHROMIUM}:{}),args:hardware?[]:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu']});
+/** Inspect the actual exported player's context; never infer GPU from launch flags. */
+export async function inspectBenchmarkGpu(page){
+ return page.evaluate(()=>{
+  const canvas=document.querySelector('#canvas3d');
+  const gl=canvas?.getContext('webgl')||canvas?.getContext('webgl2');
+  if(!gl)return {verified:false,reason:'No WebGL context',renderer:null};
+  const ext=gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
+  const vendor=ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null;
+  const software=/swiftshader|llvmpipe|softpipe|software|basic render|lavapipe|warp\b/i.test(renderer||'');
+  return {renderer,vendor,version:gl.getParameter(gl.VERSION),software,verified:!!renderer&&!software&&/nvidia|geforce|quadro|radeon|amd|intel|apple|adreno|mali|powervr|arc\b/i.test(renderer),userAgent:navigator.userAgent};
+ });
+}
 /** Opens the game, blocks every outside request, presses « Jouer » and waits for the runtime. */
 export async function play(context,origin,{errors=[]}={}){
  const page=await context.newPage();page.setDefaultTimeout(45000);

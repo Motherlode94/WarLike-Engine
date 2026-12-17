@@ -12,7 +12,7 @@ import {stepPhysics2d} from './physics-2d.js';
 import {transportMovedPlatforms2d,rememberPlatforms2d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
 import {loadRapier2d,createRapierScene2d,disposeRapierScene2d,synchronizeRapierScene2d,stepRapierScene2d,activateRapierQueries2d} from './rapier-physics-2d.js';
-import {gameProject} from './game-project.js';
+import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {faceMovement2d} from './character-facing.js';
 import {gameIsRunning,gameSession} from './game-session.js';
 import {findPlayerActor} from './player-actor.js';
@@ -51,14 +51,14 @@ export function followPlayer(player,canvas,dt){
   return;
  }
  motion.lastCameraId=null;clearCameraOutput2d();
- if(!motion.cameraFollow||!player)return;
+ if(!implicitPlayerBehaviors()||!motion.cameraFollow||!player)return;
  const gameCamera=gameCamera2d();Object.assign(gameCamera,followCamera2d(gameCamera,player,{width:canvas.clientWidth,height:canvas.clientHeight},dt,{snap:!motion.cameraInitialized}));motion.cameraInitialized=true;
 }
 
 function gameSequenceContext(){return {mode:'2d',playing:state.playing,entities:state.entities,keys:gameplayKeys(state.keys),pressedKeys:gameplayInputBlocked()?new Set():state.keyPresses,player:playerEntity(),allocateId(){state.nextId=Math.max(state.nextId,...state.entities.map(o=>o.id+1));return state.nextId++},onSceneChange(change){state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;if(change.camera)Object.assign(state.camera,change.camera);
  // The objects were all replaced: the editor's windows show the new scene. A selection made in another scene
  // would point at strangers; a loaded save keeps the selected objects it still has.
- state.selected=change.kind==='restore'?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}}}
+ state.selected=change.kind!=='scene'?state.selected.filter(id=>state.entities.some(o=>o.id===id)):[];notify()}}}
 
 export function updateGame(dt){return runRuntimeFrame(dt,{update:updateGameSystems})}
 function updateGameSystems(dt){
@@ -119,9 +119,9 @@ export function startGameSimulation(){
   const delta=Math.min(.05,Math.max(0,(now-previous)/1000));previous=now;
   if(!state.playing&&physics2d.scene)stopPhysics2d();
   if(state.playing&&workspace.mode==='2d'){
-   const positions=new Map(state.entities.map(o=>[o,{x:o.x,y:o.y}]));updateGame(delta);
+   const positions=implicitPlayerBehaviors()?new Map(state.entities.map(o=>[o,{x:o.x,y:o.y}])):null;updateGame(delta);
    // Characters face where they move, whatever moved them (script, physics, Blueprint).
-   for(const o of state.entities){const before=positions.get(o);if(before&&(o.type==='character'||o.type==='player'))faceMovement2d(o,o.x-before.x,o.y-before.y)}
+   if(positions)for(const o of state.entities){const before=positions.get(o);if(before&&(o.type==='character'||o.type==='player'))faceMovement2d(o,o.x-before.x,o.y-before.y)}
   }
  }
  requestAnimationFrame(frame);

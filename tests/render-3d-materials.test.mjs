@@ -18,7 +18,8 @@ test('the levels draw those materials as non-metal, except « Classique » (hist
  for(const level of ['low','high','ultra'])assert.equal(GRAPHICS_LEVELS_3D[level].exportMetalAsPlastic,true,level);
  assert.equal(GRAPHICS_LEVELS_3D.legacy.exportMetalAsPlastic,undefined);
  const src=readFileSync(new URL('../js/core/viewport-3d-renderer.js',import.meta.url),'utf8');
- assert.match(src,/metallic:o\.materialMetallic\?\?\(part\.exportDefaultMetal&&graphicsProfile3d\(\)\.exportMetalAsPlastic\?0:part\.metallic\)\?\?0/);
+ assert.match(src,/const exportMetalAsPlastic=graphicsProfile3d\(\)\.exportMetalAsPlastic;/);
+ assert.match(src,/metallic:o\.materialMetallic\?\?\(part\.exportDefaultMetal&&exportMetalAsPlastic\?0:part\.metallic\)\?\?0/);
  assert.match(src,/exportDefaultMetal:part\.exportDefaultMetal===true/,'the flag survives the GPU mesh cache');
 });
 

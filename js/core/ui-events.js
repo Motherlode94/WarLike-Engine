@@ -6,7 +6,7 @@
  */
 /** @type {Array<{id:number,type:string,value?:any}>} */
 const queue=[];
-/** @param {number} id GameObject id @param {'click'|'valueChanged'|'endEdit'} type @param {any} [value] */
+/** @param {number} id GameObject id @param {'click'|'valueChanged'|'endEdit'|'pointerEnter'|'pointerExit'} type @param {any} [value] */
 export function emitUiEvent(id,type,value){queue.push({id,type,...(value!==undefined?{value}:{})});if(queue.length>256)queue.shift()}
 /** The queued events, oldest first; the queue is emptied. */
 export function takeUiEvents(){return queue.splice(0)}
@@ -21,3 +21,17 @@ export function setUiPointerState(id,value){if(value.hovered||value.pressed)poin
 /** @param {number} id */
 export function uiPointerState(id){return pointers.get(id)||null}
 export function resetUiEvents(){queue.length=0;focus=null;pointers.clear()}
+
+// Pointer hover is independent of keyboard focus and the visual Selectable state.
+/** @param {number} id */
+export function createUiHover(id){
+ let inside=false;
+ return {
+  /** @param {boolean} next @param {boolean} [notify] */
+  set(next,notify=true){
+   if(next===inside)return;
+   inside=next;
+   if(notify)emitUiEvent(id,next?'pointerEnter':'pointerExit');
+  }
+ };
+}

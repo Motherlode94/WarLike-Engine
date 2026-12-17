@@ -1,0 +1,320 @@
+{
+  "result": "PASS_AUTOMATED",
+  "scope": {
+    "start": 60,
+    "count": 5,
+    "total": 75
+  },
+  "models": [
+    {
+      "id": "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+      "url": "./assets/free/warlike/realistic-assets/weapons/launchers/rotary-grenade-launcher/rotary-grenade-launcher.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4648,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4648,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 4648,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 6563272,
+      "sourceSha256": "5485286d6c99838bcfdff47337cfb9b7bff78a7c4f86740cf52a8998cc7d08ca",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun",
+      "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/drum-squad-machine-gun/drum-squad-machine-gun.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13674,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13674,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 13674,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 9764148,
+      "sourceSha256": "f99234957b69b49d3f2a720003b37006b11733970483f36dddeac8a3c37d99dc",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg",
+      "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/heavy-50cal-tripod-mg/heavy-50cal-tripod-mg.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9161,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9161,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 9161,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 9821576,
+      "sourceSha256": "b07f3f18a89461455c523d5893604bf138c9298973f9e1cd33d08016d4ab71a6",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun",
+      "url": "./assets/free/warlike/realistic-assets/weapons/machine-guns/heavy-support-machine-gun/heavy-support-machine-gun.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5270,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5270,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5270,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 8770980,
+      "sourceSha256": "cbb669c9e32074d06236e5840b92211eab897dff3f87409ecf3acadf18394eb2",
+      "visualReview": "PENDING"
+    },
+    {
+      "id": "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm",
+      "url": "./assets/free/warlike/realistic-assets/weapons/mortars/infantry-mortar-81mm/infantry-mortar-81mm.glb",
+      "result": "PASS_AUTOMATED",
+      "errors": [],
+      "stages": {
+        "editor": {
+          "id": "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5146,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "play": {
+          "id": "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5146,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        },
+        "export": {
+          "id": "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm",
+          "status": "ready",
+          "geometryReady": true,
+          "textureStatus": "complete",
+          "texturesLoaded": 3,
+          "texturesTotal": 3,
+          "triangles": 5146,
+          "warnings": [],
+          "message": null,
+          "maps": [
+            [
+              "normal",
+              "metallicRoughness"
+            ]
+          ]
+        }
+      },
+      "sourceBytes": 11405248,
+      "sourceSha256": "588283c49e44eabe8bdd83bea0b540ed1dc96c2051ec488dc0103728f095a01a",
+      "visualReview": "PENDING"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import {setScriptPointerContext} from './script-pointer-snapshot.js';
 import {clearAllMarkers} from './ground-markers.js';
 import {clearDestinationPreviews} from './destination-preview.js';
 import {clearPlacementPreviews} from './placement-preview.js';
-import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot} from './game-session.js';
+import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot,ensureSceneSet,loadedScenes as loadedGameScenes,setActiveScene as setActiveGameScene,queueUnloadScene} from './game-session.js';
 import {syncTransformHierarchy3d,syncTransformHierarchy2d,keepTransformPoses2d,resetTransformHierarchy} from './transform-hierarchy.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
 import {tickPrefabRuntime,purgeDestroyedCopies,resetPrefabRuntime} from './script-api-prefab.js';
@@ -22,7 +22,7 @@ import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
 import {warScriptRuntime} from './war-script-runtime.js';
 import {gameTime,advanceGameTime,resetGameTime} from './game-time.js';
-import {pointerState,endPointerFrame,resetPointerState} from './pointer-state.js';
+import {pointerState,endPointerFrame,resetPointerState,resetGameCursor} from './pointer-state.js';
 import {physicsContactEvents2d} from './physics-contact-events-2d.js';
 import {physicsContactEvents3d} from './physics-contact-events-3d.js';
 import {activeRapierScene3d} from './rapier-physics-3d.js';
@@ -52,6 +52,7 @@ const sameWebScene=entities=>webScene!==null&&entities.filter(entity=>entity.web
 const announce=()=>globalThis.document?.dispatchEvent(new Event('warlike:runtime'));
 export function startRuntimeSession(){
  stopRuntimeSession();Object.assign(runtimeSession,{backend:gameProject.runtimeBackend||'web',phase:'ready',error:'',frame:0});
+ resetGameCursor(gameProject.cursor);
  initializeWebComponents(state.entities,sequenceRuntime.globals);announce();
 }
 export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();clearAllMarkers();clearDestinationPreviews();clearPlacementPreviews();
@@ -63,7 +64,7 @@ export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
+  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -94,7 +95,7 @@ const worldToScreenPoint3d=(id,p)=>{
  if(!q)return {x:NaN,y:NaN,z:-1};
  return {x:rect.x+q.x,y:rect.y+rect.height-q.y,z:q.depth};
 };
-const scriptContext=()=>({time:gameTime,pointer:pointerState,activeCamera3dId:activeSceneCamera(state.entities)?.id??null,screenPointToRay3d,worldToScreenPoint3d,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
+const scriptContext=()=>({time:gameTime,pointer:pointerState,activeCamera3dId:activeSceneCamera(state.entities)?.id??null,screenPointToRay3d,worldToScreenPoint3d,camera2d:{x:Number(state.camera?.x)||0,y:Number(state.camera?.y)||0,zoom:Number(state.camera?.zoom)||1,width:pointerState.screenWidth,height:pointerState.screenHeight},entities:state.entities,project:gameProject,mode:workspace.mode,globals:sequenceRuntime.globals,keys:scriptFrameInput?.keys??new Set(gameplayKeys(state.keys)),pressedKeys:scriptFrameInput?.pressedKeys??new Set(gameplayInputBlocked()?[]:state.keyPresses),previousKeys:scriptFrameInput?.previousKeys??scriptPreviousKeys,signal:emitSequenceSignal,requestScene:queueWarScriptScene,scenes:()=>{ensureSceneSet(state.entities);return loadedGameScenes()},setActiveScene:setActiveGameScene,unloadScene:key=>queueUnloadScene(key,state.entities),saveGame:saveScriptGame,loadGame:slot=>queueLoadGame({},slot),hasSave:slot=>hasGameSlot({},slot),log:(message,level,entity)=>globalThis.document?.dispatchEvent(new CustomEvent('warlike:script-log',{detail:{message:(entity.name||'GameObject')+' · '+message,level}}))});
 setScriptPointerContext(()=>state.playing?scriptContext():null);
 // Where an animation FX appears: the middle of the object.
 const fxCenter=(o,mode)=>{const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;return {x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,64)*.55:0}};
@@ -144,7 +145,7 @@ export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  pollGamepadInput(state,{enabled:gameIsRunning()&&!gameplayInputBlocked()});
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests
  if((!sameWebScene(state.entities)||webScriptRuntime.needsPrepare(scriptContext()))&&!isLanGuest()){
-  if(webLoading||runtimeSession.busy)return false;webScene=[...state.entities];
+  if(webLoading||runtimeSession.busy)return false;webScene=[...state.entities];import('../assets/real-models-3d.js').then(m=>m.prefetchSceneModels(state.entities)).catch(()=>{});
   if(state.entities.some(e=>e.webScripts?.length||e.animationRig)){
    const generation=runtimeSession.generation,entities=state.entities;webLoading=true;runtimeSession.phase='connecting';announce();
    runtimeSession.completion=Promise.all([webScriptRuntime.prepare(scriptContext()),prepareSkeletalAssets(state.entities)]).then(()=>{if(generation===runtimeSession.generation){webLoading=false;if(!sameWebScene(state.entities)){webScene=null;webScriptRuntime.stop()}runtimeSession.phase='ready';announce()}}).catch(error=>{if(generation===runtimeSession.generation){webLoading=false;runtimeSession.phase='error';runtimeSession.error='Scripts / animation : '+error.message;announce()}});return false;

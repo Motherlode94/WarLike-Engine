@@ -1,0 +1,16 @@
+{
+ "test": "dock-slots-browser",
+ "result": "PASS",
+ "checks": [
+  "usual layout: Hierarchy left, Inspector right, Project under the Scene",
+  "Inspector dropped on the Hierarchy: one left tab stack (Hiérarchie, Inspecteur), tabs switch; the right column released (890 → 1220 px of Scene)",
+  "Project dropped on the right edge: docked in the right column, the Scene takes the bottom",
+  "Hierarchy dropped at the bottom of the Scene area: docked under the Scene; Inspector alone on the left",
+  "reload: every panel back in its slot (warlike.workspace.layout.v1 slots {\"hierarchy\":\"bottom\",\"inspector\":\"left\",\"project\":\"right\"})",
+  "dropped over the Scene: the panel floats, as before",
+  "Réinitialiser la disposition: Hierarchy left, Inspector right, Project under the Scene",
+  "layout saved before UI.DOCK: opens as it was (floating Project kept), Hierarchy left, Inspector right",
+  "project entities unchanged by every docking change"
+ ],
+ "errors": []
+}

@@ -6,7 +6,7 @@ import {defaultCollider3d} from './collider-3d.js';
  * @param {{bodies?:number}} [options]
  */
 export function createPhysicsValidationScene({bodies=108}={}){
- if(!Number.isInteger(bodies)||bodies<1||bodies>512)throw Error('Physics lab supports 1–512 bodies');
+ if(!Number.isInteger(bodies)||bodies<1||bodies>1024)throw Error('Physics lab supports 1–1024 bodies');
  /** @type {SceneObject[]} */
  const entities=[];
  /**

@@ -1,0 +1,20 @@
+{
+ "test": "dock-tools-browser",
+ "result": "PASS",
+ "checks": [
+  "Lighting: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Qualité graphique: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Blueprint: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Script Studio: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Squelette: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Animator: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "FX: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "C# Runtime: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "MCP: opens floating (its own binding inactive), docks as a tab of the Inspector, closes by the tab menu, opens again in the same place",
+  "Lighting dropped on the right edge of Project: Project | Lighting under the Scene, resized by the area bar (444→595 px)",
+  "Qualité graphique dropped on the floating Script Studio: one floating window with two tabs",
+  "reload: Lighting opens again right of Project, at its resized width",
+  "project entities unchanged"
+ ],
+ "errors": []
+}

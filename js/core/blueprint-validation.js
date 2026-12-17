@@ -30,7 +30,7 @@ export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer
    if(requiredKey.has(a.type)&&!String(a.key??'').trim())add('warning','« '+a.type+' » n’a pas d’identifiant : renseigne le champ clé.',owner.id);
    if(a.targetId>0&&!ids.has(Number(a.targetId)))add('error','Objet cible absent : '+a.targetId,owner.id);
    if(a.key&&!safeKey(a.key))add('error','Nom de variable réservé ou invalide.',owner.id);
-   if(a.type==='loadScene'&&!knownScenes.has(String(a.value||a.key)))add('error','Scène de destination absente : '+String(a.value||a.key),owner.id);
+   if((a.type==='loadScene'||a.type==='unloadScene')&&!knownScenes.has(String(a.value||a.key)))add('error','Scène de destination absente : '+String(a.value||a.key),owner.id);
    if(a.type==='spawnObject'&&!ids.has(Number(a.value)))add('error','Modèle d’instance absent : '+a.value,owner.id);
    if(a.type==='branch'){checkConditions(a.conditions,owner);scan(a.thenInstructions,owner,depth+1);scan(a.elseInstructions,owner,depth+1)}
    // Flow nodes: Sequence outputs, loop bodies, Flip Flop A / B.

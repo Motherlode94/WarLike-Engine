@@ -20,14 +20,14 @@ import {typedValue,resolveBlueprintValue,resolveBlueprintAction} from './bluepri
 import {entitiesWithTag,countTag,MAX_TAG_TARGETS,hasTag} from './object-tags.js';
 import {blueprintDebugger,resetBlueprintDebugger,beforeBlueprintAction,afterBlueprintAction} from './blueprint-debugger.js';
 import {playAnimatorState,setAnimatorParameter} from './animator-graph.js';
-import {emitFx} from './fx-runtime.js';
+import {emitFx,fxRuntime} from './fx-runtime.js';
 import {gameProject,safeKey} from './game-project.js';
 import {resolveInputKeys} from './input-actions.js';
 import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-nodes.js';
 import {FLOW_TYPES,startFlow,loopNext} from './blueprint-flow.js';
 import {withScripts,scriptIdentifier,toWarScript,fromWarScript,blueprintScripts} from './blueprint-script-bridge.js';
 import {MAX_ARRAY_ITEMS} from './blueprint-types.js';
-import {gameSession,resetGameSession,chooseGameDialogue,gameIsRunning,setGamePhase,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,queueScene,applySessionChange} from './game-session.js';
+import {gameSession,resetGameSession,chooseGameDialogue,gameIsRunning,setGamePhase,startTimer,tickGameSession,saveGameSlot,queueLoadGame,hasGameSlot,queueScene,queueUnloadScene,applySessionChange,ensureSceneSet,loadedScenes} from './game-session.js';
 import {recordEngineEvent} from './engine-diagnostics.js';
 import {coerceVariable} from './blueprint-graph.js';
 import {updateEffectRenderers,resetEffectRenderers} from './effect-renderers.js';
@@ -42,7 +42,7 @@ sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","director
 export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','timerRunning','timerExpired','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
-export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','pauseGame','resumeGame','spawnObject'];
+export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','unloadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
 sequenceInstructions.push('previewPlacementAtPointer','confirmPlacement','cancelPlacement','selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
@@ -69,6 +69,20 @@ export const addSequenceSignalListener=listener=>{signalListeners.add(listener);
 export const emitSequenceSignal=(name,actorId=null)=>{const key=String(name||'').slice(0,60);if(sequenceRuntime.signals.length<MAX_SIGNALS){sequenceRuntime.signals.push(key);if(Number.isSafeInteger(actorId))sequenceRuntime.signalActors.set(key,actorId)}for(const listener of signalListeners)try{listener(key,actorId)}catch(error){console.warn('[WarLike] signal',error)}};
 export function queueSequenceInteraction(actorId,targetId){if(![actorId,targetId].every(id=>Number.isSafeInteger(id)&&id>0)||sequenceRuntime.interactions.length>=8)return false;sequenceRuntime.interactions.push({actorId,targetId});return true}
 export function chooseSequenceDialogue(index,options={}){if(!gameIsRunning())return false;const owner=gameSession.dialogue?.actorId,signals=chooseGameDialogue(index,options);if(!signals)return false;for(const signal of signals)emitSequenceSignal(signal,owner);return true}
+/** The object id a runtime key belongs to: keys are « <id> », « <id>:extra:<n> », « <id>:blueprint:<component> », optionally
+ *  behind a prefix (start:, busy:, inside-ok:, visible:…). @param {unknown} key */
+const keyOwner=key=>Number(String(key).replace(/^[a-zA-Z-]+:/,'').split(':')[0]);
+/** Forgets everything the sequence runtime keeps for objects that no longer exist (an unloaded scene).
+ *  @param {number[]} ids */
+export function purgeSequenceState(ids){
+ const rt=sequenceRuntime,gone=new Set(ids);if(!gone.size)return 0;let purged=0;
+ const before=rt.jobs.length;rt.jobs=rt.jobs.filter(job=>!gone.has(job.objectId));purged+=before-rt.jobs.length;
+ for(const set of [rt.inside,rt.fired])for(const key of [...set])if(gone.has(keyOwner(key))){set.delete(key);purged++}
+ for(const map of [rt.cooldowns,rt.observed,rt.customPayloads])for(const key of [...map.keys()])if(gone.has(keyOwner(key))){map.delete(key);purged++}
+ for(const [signal,actor] of [...rt.signalActors])if(gone.has(actor)){rt.signalActors.delete(signal);purged++}
+ const interactions=rt.interactions.length;rt.interactions=rt.interactions.filter(entry=>!(entry&&(gone.has(entry.objectId)||gone.has(entry.actorId))));purged+=interactions-rt.interactions.length;
+ return purged;
+}
 export function sequenceEntries(owner){
  const entries=owner.sequence&&typeof owner.sequence==='object'?[{key:owner.id,sequence:owner.sequence}]:[];
  if(Array.isArray(owner.sequences))owner.sequences.slice(0,32).forEach((sequence,i)=>{if(sequence&&typeof sequence==='object')entries.push({key:owner.id+':extra:'+i,sequence})});
@@ -283,7 +297,8 @@ function execute(job,ctx,actionsLeft){
   case 'stopTimer':delete gameSession.timers[key];break;
   case 'saveGame':saveGameSlot({...ctx,globals:rt.globals,fired:rt.fired},a.key?key:'quick');emitSequenceSignal('game:saved');break;
   case 'loadGame':queueLoadGame(ctx,a.key?key:'quick');return count;
-  case 'loadScene':queueScene(String(val||key),a);return count;
+  case 'unloadScene':{ensureSceneSet(ctx.entities);const hit=loadedScenes().reverse().find(i=>i.sceneId===String(val||key));if(!hit)throw Error('Scène non chargée : '+String(val||key));queueUnloadScene(hit.key,ctx.entities);return count}
+  case 'loadScene':queueScene(String(val||key),{...a,mode:a.mode==='additive'?'additive':'single'});return count;
   case 'pauseGame':setGamePhase('paused');return count;
   case 'resumeGame':setGamePhase('playing');break;
   case 'spawnObject':{const template=ctx.entities.find(o=>o.id===number(val));if(!template)throw Error('Objet modèle introuvable');if(ctx.entities.length>=10000)throw Error('Limite de 10000 objets atteinte');const copy=structuredClone(template);copy.id=ctx.allocateId?ctx.allocateId():Math.max(0,...ctx.entities.map(o=>o.id))+1;copy.name=String(a.name||template.name+' · instance');copy.x=number(a.x,template.x+40);copy.y=number(a.y,template.y);copy.playable3d=false;delete copy._sequenceDestroyed;delete copy.sequenceLocal;delete copy.sequenceLocalTypes;ctx.entities.push(copy);break}
@@ -365,6 +380,20 @@ export function updateSequences(dt,ctx){
  }
  ctx={...ctx,globals:rt.globals,fired:rt.fired,signals:rt.signals,signalActors:rt.signalActors};
  const change=applySessionChange(ctx);
+ if(change?.kind==='unload'){
+  // Objects left through the destroy path. What the scene owned in the sequence runtime goes with it: no job, cooldown,
+  // trigger or signal state is kept for an id that no longer exists (nothing leaks, nothing retargets a later object).
+  purgeSequenceState(change.removed);
+  // Cosmetic particles owned by an unloaded object would otherwise keep drawing until they expire (read-only use of the FX runtime).
+  {const gone=new Set(change.removed);fxRuntime.particles=fxRuntime.particles.filter(p=>p.ownerId==null||!gone.has(p.ownerId))}
+  for(const hit of change.dangling||[])ctx.log?.('Référence retirée : l’objet '+hit.ownerId+' visait l’objet '+hit.targetId+' d’une scène déchargée ('+hit.path+').','warning',ctx.entities.find((/** @type {any} */o)=>o.id===hit.ownerId)||{});
+  emitSequenceSignal('scene:unloaded');ctx.onSceneChange?.(change);return;
+ }
+ if(change?.kind==='additive'){
+  // Another scene joins the running ones: nothing of theirs is reset (jobs, signals, triggers, cooldowns, camera).
+  // The new objects have new ids, so their « start » Blueprints run on their own; the scene announces itself.
+  emitSequenceSignal('scene:loaded');ctx.onSceneChange?.(change);return;
+ }
  if(change){
   rt.interactions=[];rt.signals=change.sequenceSignals?.queue||[];rt.signalActors=new Map(change.sequenceSignals?.actors||[]);
   rt.time=gameSession.elapsed;rt.jobs=[];rt.inside.clear();rt.cooldowns.clear();rt.observed.clear();rt.fired=new Set(change.fired||[]);

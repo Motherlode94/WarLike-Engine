@@ -2,6 +2,7 @@ import {annotationState} from './annotations.js';
 import {blueprintDebugger} from './blueprint-debugger.js';
 import {makeGameDialogue,validGameDialogue} from './game-dialogue.js';
 import {gameProject,safeKey,validEntities,sceneDefinition} from './game-project.js';
+import {createSceneSet,adoptSingleScene,openSceneInstance,entitiesOfSceneWithSpawned,closeSceneInstance,danglingReferences,serializeSceneSet,validateSceneSetData,restoreSceneSet} from './scene-instance.js';
 import {savedSceneEntities,carrySceneParty,resolveSceneSpawn,applySceneEntry,carryPersistentObjects,persistentTravellers} from './scene-progress.js';
 const clone=value=>structuredClone(value);
 const finite=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -9,7 +10,7 @@ const ended=phase=>phase==='won'||phase==='lost';
 function validateSequenceSignals(value){
  if(!value||value.version!==1||!Array.isArray(value.queue)||value.queue.length>64||value.queue.some(s=>typeof s!=='string'||!s||s.length>60)||!Array.isArray(value.actors)||value.actors.length>64||value.actors.some(pair=>!Array.isArray(pair)||pair.length!==2||!value.queue.includes(pair[0])||!Number.isSafeInteger(pair[1])||pair[1]<=0))throw Error('Signaux de sauvegarde invalides.');
 }
-export const freshSession=()=>({phase:'playing',elapsed:0,currentSceneId:gameProject.activeSceneId,sceneProgress:{},objectives:{},timers:{},dialogue:null,checkpoint:null,pending:null,notice:'',revision:0});
+export const freshSession=()=>({phase:'playing',elapsed:0,currentSceneId:gameProject.activeSceneId,sceneProgress:{},objectives:{},timers:{},dialogue:null,checkpoint:null,pending:null,notice:'',revision:0,sceneSet:createSceneSet(),unloads:[]});
 export const gameSession=freshSession();
 export function resetGameSession(){Object.assign(gameSession,freshSession())}
 let stepping=false;
@@ -60,6 +61,7 @@ export function captureGameSave(ctx){
  if(sequenceSignals)validateSequenceSignals(sequenceSignals);
  return {format:'warlike.save.v1',projectId:gameProject.id,sceneId:gameSession.currentSceneId,
   ...(sequenceSignals?{sequenceSignals}:{}),
+  ...(gameSession.sceneSet.instances.length>1?{sceneSet:serializeSceneSet(gameSession.sceneSet,ctx.entities)}:{}),
   entities:savedSceneEntities(ctx.entities),sceneProgress:clone(gameSession.sceneProgress),globals:clone(ctx.globals||{}),fired:[...(ctx.fired||[])],
   session:clone({phase:gameSession.phase,notice:ended(gameSession.phase)?gameSession.notice:'',elapsed:gameSession.elapsed,objectives:gameSession.objectives,timers:gameSession.timers,dialogue:gameSession.dialogue})};
 }
@@ -70,6 +72,7 @@ export function validateGameSave(data,{checkpoint=false}={}){
  if(Object.hasOwn(data.session,'phase')&&!['playing','paused','won','lost'].includes(data.session.phase))throw Error('État de partie sauvegardé invalide.');
  if(Object.hasOwn(data.session,'notice')&&(typeof data.session.notice!=='string'||data.session.notice.length>240))throw Error('Texte de fin de partie invalide.');
  if(Object.hasOwn(data,'sequenceSignals'))validateSequenceSignals(data.sequenceSignals);
+ if(Object.hasOwn(data,'sceneSet')){validateSceneSetData(data.sceneSet,new Set(data.entities.map(o=>o.id)));if(data.sceneSet.instances.find(i=>i.active)?.sceneId!==data.sceneId)throw Error('Scènes sauvegardées invalides : la scène active ne correspond pas.')}
  for(const key of Object.keys(data.globals))if(!safeKey(key))throw Error('Variable de sauvegarde invalide.');
  for(const collection of ['objectives','timers']){
   const record=data.session[collection];if(!record||typeof record!=='object'||Array.isArray(record)||Object.keys(record).length>256)throw Error('Progression invalide.');
@@ -105,12 +108,73 @@ export function queueCheckpointRestore(){
  gameSession.pending={kind:'restore',data};return true;
 }
 export function queueLoadGame(ctx,slot='quick'){gameSession.pending={kind:'restore',data:readGameSlot(ctx,slot)};return true}
-export function queueScene(id,{preserveProgress=false,entryX,entryY,entryElevation,spawnId=0}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);if(!Number.isSafeInteger(spawnId)||spawnId<0)throw Error('ID du point d’entrée invalide.');gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY,entryElevation,spawnId};return true}
+/** The scenes loaded in this Play session. A session that never loaded an additive scene has exactly one instance. */
+export function ensureSceneSet(entities){
+ const set=gameSession.sceneSet;
+ if(!set.instances.length)adoptSingleScene(set,gameSession.currentSceneId,entities);
+ return set;
+}
+export const loadedScenes=()=>gameSession.sceneSet.instances.map(i=>({...i}));
+/** Makes a loaded scene the active one (the one new objects, progress and saves belong to). Returns false if it is not loaded. */
+export function setActiveScene(key){
+ const set=gameSession.sceneSet,target=set.instances.find(i=>i.key===key);if(!target)return false;
+ if(!target.active){for(const i of set.instances)i.active=i===target;gameSession.currentSceneId=target.sceneId;gameSession.revision++}
+ return true;
+}
+/** Entities of the active scene (and of what was created during Play), without the additive scenes around it. */
+const activeSceneEntities=entities=>{const set=ensureSceneSet(entities),active=set.instances.find(i=>i.active);return active?entitiesOfSceneWithSpawned(entities,set,active.key):entities};
+/** Asks to unload one loaded scene at the next frame boundary (the same moment a scene change happens). Refused for the last
+ *  loaded scene and for a scene that is not loaded. @param {string} key instance key, as given by loadedScenes() */
+export function queueUnloadScene(key,entities=null){
+ const set=entities?ensureSceneSet(entities):gameSession.sceneSet;
+ if(!set.instances.some(i=>i.key===key))throw Error('Scène non chargée : '+key);
+ if(set.instances.length<2)throw Error('Impossible de décharger la dernière scène chargée.');
+ if(!gameSession.unloads.includes(key))gameSession.unloads.push(key);return true;
+}
+export function queueScene(id,{preserveProgress=false,entryX,entryY,entryElevation,spawnId=0,mode='single'}={}){if(!sceneDefinition(id))throw Error('Scène introuvable : '+id);if(mode!=='single'&&mode!=='additive')throw Error('Mode de chargement de scène inconnu : '+mode);if(!Number.isSafeInteger(spawnId)||spawnId<0)throw Error('ID du point d’entrée invalide.');gameSession.pending={kind:'scene',id,preserveProgress:preserveProgress===true,entryX,entryY,entryElevation,spawnId,mode};return true}
+/** Unloads one scene: its objects leave through the usual destroy path (OnDestroy, pools, physics), persistent objects stay
+ *  and join the active scene, and every reference the remaining objects still held to it is removed and reported. */
+function unloadSceneNow(ctx,key){
+ const set=ensureSceneSet(ctx.entities),inst=set.instances.find(i=>i.key===key);
+ if(!inst||set.instances.length<2)return null;
+ const owned=entitiesOfSceneWithSpawned(ctx.entities,set,key),ownedIds=new Set(owned.map(o=>o.id));
+ const travelling=new Set(persistentTravellers(owned).map(o=>o.id)),removed=owned.filter(o=>!travelling.has(o.id)),removedIds=new Set(removed.map(o=>o.id));
+ const wasActive=inst.active;closeSceneInstance(set,ctx.entities,key);
+ const heir=set.instances.find(i=>i.active)||set.instances[0];if(heir&&!heir.active)heir.active=true;
+ if(wasActive&&heir)gameSession.currentSceneId=heir.sceneId;
+ for(const o of owned)if(travelling.has(o.id)){
+  // A persistent object leaves with nothing of its scene: it joins the active scene; a parent that stays behind is let go.
+  o._sceneKey=heir?.key;if(o.parentId!=null&&!ownedIds.has(o.parentId)||o.parentId!=null&&removedIds.has(o.parentId)){delete o.parentId;delete o.localMatrix3d}
+ }
+ const dangling=danglingReferences(ctx.entities,removedIds,true);
+ // Project-level sun source: reported when its object leaves. The id is never reused and the sun falls back to the automatic one.
+ {const sun=Number(gameProject.lighting?.sunSourceId);if(sun>0&&removedIds.has(sun))dangling.push({ownerId:0,path:'lighting.sunSourceId',targetId:sun})}
+ for(const o of removed)o._sequenceDestroyed=true;
+ gameSession.revision++;
+ return {kind:'unload',scene:inst.sceneId,instance:key,removed:[...removedIds],kept:[...travelling],dangling,active:heir?.key??null,fired:[]};
+}
 export function applySessionChange(ctx){
- const pending=gameSession.pending;if(!pending)return null;gameSession.pending=null;
+ const pending=gameSession.pending;
+ if(!pending){
+  const keys=gameSession.unloads.splice(0);if(!keys.length)return null;
+  /** @type {any} */let last=null;const all={removed:[],kept:[],dangling:[]};
+  for(const key of keys){const change=unloadSceneNow(ctx,key);if(change){last=change;all.removed.push(...change.removed);all.kept.push(...change.kept);all.dangling.push(...change.dangling)}}
+  return last&&{...last,...all};
+ }
+ gameSession.unloads.length=0;// a Single load or a restore replaces every scene anyway
+ gameSession.pending=null;
  if(pending.kind==='scene'){
   const scene=sceneDefinition(pending.id);if(!scene)throw Error('La scène demandée a disparu.');
-  const remembered=pending.preserveProgress?(scene.id===gameSession.currentSceneId?{entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote)),fired:[...(ctx.fired||[])]}:Object.hasOwn(gameSession.sceneProgress,scene.id)?gameSession.sceneProgress[scene.id]:null):null;
+  if(pending.mode==='additive'){
+   // The scenes already open are not touched: no entity, script state, fired trigger or camera of theirs changes.
+   const set=ensureSceneSet(ctx.entities);
+   const opened=openSceneInstance(set,ctx.entities,scene.id,clone(scene.entities),'additive');
+   // A persistent object of this scene remembers where it comes from, so a later Single load treats it like any other.
+   for(const o of opened.entities)if(o.persistAcrossScenes===true&&!o._persistOrigin)o._persistOrigin={sceneId:scene.id,id:o._authoredId};
+   ctx.entities.push(...opened.entities);gameSession.revision++;
+   return {kind:'additive',scene:scene.id,instance:opened.instance.key,loaded:opened.entities.map(o=>o.id),fired:[]};
+  }
+  const remembered=pending.preserveProgress?(scene.id===gameSession.currentSceneId?{entities:savedSceneEntities(activeSceneEntities(ctx.entities).filter(o=>!o._netRemote)),fired:[...(ctx.fired||[])]}:Object.hasOwn(gameSession.sceneProgress,scene.id)?gameSession.sceneProgress[scene.id]:null):null;
   let entities=clone(remembered?.entities||scene.entities);
   const marker=pending.spawnId?resolveSceneSpawn(entities,pending.spawnId):null;
   if(pending.spawnId&&!marker)throw Error('Point d’entrée absent ou désactivé : '+pending.spawnId);
@@ -119,12 +183,12 @@ export function applySessionChange(ctx){
    entities=carrySceneParty(entities,ctx.entities,entry);
    // Persistent objects leave with the game: the scene left behind does not remember them.
    const leaving=new Set(persistentTravellers(ctx.entities));
-   gameSession.sceneProgress[gameSession.currentSceneId]={entities:savedSceneEntities(ctx.entities.filter(o=>!o._netRemote&&!leaving.has(o))),fired:[...(ctx.fired||[])]};
+   gameSession.sceneProgress[gameSession.currentSceneId]={entities:savedSceneEntities(activeSceneEntities(ctx.entities).filter(o=>!o._netRemote&&!leaving.has(o))),fired:[...(ctx.fired||[])]};
   }
   applySceneEntry(entities,entry);
   // Autoloads: objects marked persistent move, live, into the scene being opened.
   const persistent=carryPersistentObjects(entities,ctx.entities,{fromSceneId:gameSession.currentSceneId,toSceneId:scene.id});entities=persistent.entities;
-  ctx.entities.splice(0,ctx.entities.length,...entities);gameSession.currentSceneId=scene.id;
+  ctx.entities.splice(0,ctx.entities.length,...entities);gameSession.currentSceneId=scene.id;adoptSingleScene(gameSession.sceneSet,scene.id,ctx.entities);
   gameSession.phase='playing';gameSession.dialogue=null;gameSession.notice='';gameSession.revision++;return {kind:'scene',camera:clone(scene.camera),fired:remembered?.fired||[],persistent:persistent.carried};
  }
  const data=validateGameSave(pending.data);
@@ -136,5 +200,7 @@ export function applySessionChange(ctx){
  const phase=ended(data.session.phase)?data.session.phase:'playing';
  const notice=ended(phase)?data.session.notice||(phase==='won'?'Mission accomplie.':'Partie terminée.'):'';
  Object.assign(gameSession,{elapsed:data.session.elapsed,sceneProgress:clone(data.sceneProgress||{}),objectives:clone(data.session.objectives),timers:clone(data.session.timers),checkpoint:Object.hasOwn(data,'checkpoint')?clone(data.checkpoint):gameSession.checkpoint,phase,notice,currentSceneId:data.sceneId,pending:null,dialogue:data.session.dialogue?makeGameDialogue(data.session.dialogue,{actorId:data.session.dialogue.actorId}):null,revision:gameSession.revision+1});
+ // An older save (or any save) holds one scene: it opens as a single scene.
+ if(Object.hasOwn(data,'sceneSet'))restoreSceneSet(gameSession.sceneSet,data.sceneSet,ctx.entities);else adoptSingleScene(gameSession.sceneSet,data.sceneId,ctx.entities);
  return {kind:'restore',fired:data.fired,sequenceSignals:data.sequenceSignals?clone(data.sequenceSignals):null};
 }

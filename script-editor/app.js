@@ -4,7 +4,7 @@ import {authorizeScripts} from '../js/core/script-trust.js';
 import {compileGDScript,compileWarScript,runWarScriptPreview} from './warscript.js';
 import {convertWarScriptToCSharp} from './warscript-to-csharp.js';
 import {convertWarScriptToUnity} from './warscript-to-unity.js';
-import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile} from './core.js';
+import {ScriptDocument,MAX_SOURCE,newId,languageFor,templates,templateFor,readLinkedFile,saveLinkedFile,selectionAfterClick,renamedScript,duplicateScriptName,reconcileWithProject,searchScripts,quickOpenMatches} from './core.js';
 
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',session=params.get('session');
 document.body.classList.toggle('is-embedded',embedded);
@@ -18,22 +18,105 @@ function status(message,error=false){$('status').textContent=message;document.qu
 function log(message){const row=document.createElement('div');row.textContent=new Date().toLocaleTimeString()+'  '+message;$('output').prepend(row);while($('output').children.length>60)$('output').lastChild.remove()}
 function persist(){
  const records=[...docs.values()].map(d=>({...d.record(),text:d.text,baseText:d.baseText}));
- localStorage.setItem(storageKey,JSON.stringify({activeId,docs:records}));
+ localStorage.setItem(storageKey,JSON.stringify({activeId,tabs:openTabs.filter(id=>docs.has(id)),docs:records}));
 }
 function preserve(){try{persist()}catch{status('Brouillon en mémoire · stockage navigateur plein ou indisponible.',true)}}
 function labelName(d){return (d.dirty?'● ':'')+d.name}
+// ---- tabs: the files being worked on. The explorer lists every script; a tab is only an open view of one. ----
+// Closing a tab never removes a script: it stays in the explorer, with its unsaved changes if it has some.
+const openTabs=[];
+const openTab=id=>{if(docs.has(id)&&!openTabs.includes(id))openTabs.push(id)};
+function closeTabs(ids){
+ const closing=new Set(ids.filter(id=>openTabs.includes(id)));if(!closing.size)return;
+ const order=[...openTabs],at=order.indexOf(activeId),kept=order.filter(id=>!closing.has(id)),unsaved=[...closing].filter(id=>docs.get(id)?.dirty).length;
+ openTabs.splice(0,openTabs.length,...kept);
+ if(closing.has(activeId)){
+  if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());
+  // The tab that takes over is the nearest one still open: the next on the right, else the previous one.
+  let next=null;for(let k=at+1;k<order.length&&!next;k++)if(!closing.has(order[k]))next=order[k];for(let k=at-1;k>=0&&!next;k--)if(!closing.has(order[k]))next=order[k];
+  activeId=next;if(activeId)setSelection([activeId],activeId);else{setSelection([],null);if(editor)editor.setModel(null)}
+ }
+ showText();preserve();
+ if(unsaved)status(unsaved>1?unsaved+' scripts fermés gardent leurs modifications non enregistrées dans l’explorateur.':'Le script fermé garde ses modifications non enregistrées dans l’explorateur.');
+}
+const tabMenu=document.createElement('div');tabMenu.id='tabMenu';tabMenu.className='file-menu';tabMenu.hidden=true;tabMenu.setAttribute('role','menu');document.body.append(tabMenu);
+function openTabMenu(id,x,y){
+ tabMenu.replaceChildren();const at=openTabs.indexOf(id);
+ const add=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;b.disabled=disabled;b.onclick=()=>{tabMenu.hidden=true;action()};tabMenu.append(b)};
+ add('Fermer',()=>closeTabs([id]));
+ add('Fermer les autres',()=>closeTabs(openTabs.filter(x=>x!==id)),openTabs.length<2);
+ add('Fermer les onglets à droite',()=>closeTabs(openTabs.slice(at+1)),at>=openTabs.length-1);
+ add('Fermer les onglets enregistrés',()=>closeTabs(openTabs.filter(x=>!docs.get(x)?.dirty)),!openTabs.some(x=>!docs.get(x)?.dirty));
+ add('Fermer tout',()=>closeTabs([...openTabs]));
+ tabMenu.hidden=false;tabMenu.style.left=Math.max(4,Math.min(x,innerWidth-tabMenu.offsetWidth-4))+'px';tabMenu.style.top=Math.max(4,Math.min(y,innerHeight-tabMenu.offsetHeight-4))+'px';
+ tabMenu.querySelector('button:not(:disabled)')?.focus();
+}
+tabMenu.addEventListener('keydown',e=>{const items=[...tabMenu.querySelectorAll('button:not(:disabled)')],at=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();tabMenu.hidden=true}else if(e.key==='ArrowDown'){e.preventDefault();items[(at+1)%items.length]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(at-1+items.length)%items.length]?.focus()}});
+document.addEventListener('pointerdown',e=>{if(!tabMenu.hidden&&!tabMenu.contains(e.target))tabMenu.hidden=true},true);
+window.addEventListener('blur',()=>{tabMenu.hidden=true});
+// ---- explorer: selection of several files, as in a file explorer ----
+const selection=new Set();let anchor=null,focusId=null;
+const ordered=()=>[...docs.values()].sort((a,b)=>(a.folder||'').localeCompare(b.folder||'')||a.name.localeCompare(b.name));
+// ---- explorer: folders can be folded; a folded folder hides its rows, not its scripts ----
+const foldKey=storageKey+'.folded',collapsed=new Set();try{for(const f of JSON.parse(localStorage.getItem(foldKey)||'[]'))collapsed.add(String(f))}catch{}
+const rememberFolds=()=>{try{localStorage.setItem(foldKey,JSON.stringify([...collapsed]))}catch{}};
+const visible=()=>ordered().filter(d=>!collapsed.has(d.folder||''));
+const inFolder=folder=>ordered().filter(d=>(d.folder||'')===folder||folder!==''&&(d.folder||'').startsWith(folder+'/'));
+function toggleFolder(folder){if(collapsed.has(folder))collapsed.delete(folder);else collapsed.add(folder);rememberFolds();tabs()}
+const selectedDocs=()=>{const list=ordered().filter(d=>selection.has(d.id));return list.length?list:current()?[current()]:[]};
+function setSelection(ids,nextAnchor=anchor){selection.clear();for(const id of ids)if(docs.has(id))selection.add(id);anchor=docs.has(nextAnchor)?nextAnchor:null}
+function pick(id,{ctrl=false,shift=false}={}){
+ const next=selectionAfterClick({order:visible().map(d=>d.id),selected:selection,anchor,id,ctrl,shift});
+ setSelection(next.selected,next.anchor);focusId=id;
+ // A plain click opens the file; Ctrl and Shift only change the selection (the file being edited stays open).
+ if(!ctrl&&!shift)activate(id);else{if(!next.selected.length&&activeId)setSelection([activeId],activeId);tabs()}
+ focusRow();
+}
+const focusRow=()=>{const row=[...$('fileList').querySelectorAll('button.file-row')].find(r=>r.dataset.id===focusId);row?.focus({preventScroll:false})};
+// ---- explorer: folders as drop targets ----
+let dragging=null;
+function moveTo(list,folder){
+ const moved=list.filter(d=>(d.folder||'')!==folder);if(!moved.length)return 0;
+ for(const d of moved)d.folder=folder;preserve();tabs();
+ for(const d of moved)if(d.revision>0||knownToProject.has(d.id)||!session)publishSave(d,d.source);
+ status(moved.length>1?moved.length+' scripts déplacés dans '+(folder||'la racine')+'.':'« '+moved[0].name+' » déplacé dans '+(folder||'la racine')+'.');return moved.length;
+}
+function dropTarget(el,folder){
+ el.addEventListener('dragover',e=>{if(!dragging)return;e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('drop-target')});
+ el.addEventListener('dragleave',()=>el.classList.remove('drop-target'));
+ el.addEventListener('drop',e=>{if(!dragging)return;e.preventDefault();el.classList.remove('drop-target');const list=dragging.map(id=>docs.get(id)).filter(Boolean);dragging=null;try{moveTo(list,folder)}catch(error){status(error.message,true)}});
+}
+function folderHeading(folder){const heading=document.createElement('div');heading.className='file-row folder-row';heading.dataset.folder=folder;const folded=collapsed.has(folder),count=ordered().filter(d=>(d.folder||'')===folder).length;heading.textContent=(folded?'▸ ':'▾ ')+(folder||'Scripts')+(folded&&count?'  ('+count+')':'');heading.setAttribute('role','heading');heading.setAttribute('aria-expanded',String(!folded));heading.style.fontWeight='bold';heading.title='Clic : plier ou déplier · clic droit : actions du dossier · dépose des scripts ici pour les ranger dans '+(folder?'« '+folder+' »':'la racine');heading.onclick=()=>toggleFolder(folder);heading.oncontextmenu=e=>{e.preventDefault();openFolderMenu(folder,e.clientX,e.clientY)};dropTarget(heading,folder);return heading}
 function tabs(){
+ const hadFocus=$('fileList').contains(document.activeElement);
+ for(const id of [...selection])if(!docs.has(id))selection.delete(id);if(!selection.size&&activeId)setSelection([activeId],activeId);
  $('tabs').replaceChildren();$('fileList').replaceChildren();
  let lastFolder=null;
- for(const d of [...docs.values()].sort((a,b)=>(a.folder||'').localeCompare(b.folder||'')||a.name.localeCompare(b.name))){
-  const folder=d.folder||'';if(folder!==lastFolder){const heading=document.createElement('div');heading.className='file-row';heading.textContent=folder||'Scripts';heading.setAttribute('role','heading');heading.style.fontWeight='bold';$('fileList').append(heading);lastFolder=folder;}
-  const row=document.createElement('button');row.className='file-row'+(d.id===activeId?' active':'');row.title=d.name;row.onclick=()=>activate(d.id);row.oncontextmenu=e=>{e.preventDefault();activate(d.id);deleteDocument(d)};row.ondblclick=()=>{const value=prompt('Dossier (ex. Client/Camera, Server/Rules, Shared/Math). Vide = racine.',d.folder||'');if(value===null)return;try{const checked=new ScriptDocument({...d.record(),folder:value});d.folder=checked.folder||'';preserve();tabs();publishSave(d,d.source)}catch(error){status(error.message,true)}};row.title='Double-clic : déplacer dans un dossier · '+d.name;
+ for(const d of ordered()){
+  const folder=d.folder||'';if(folder!==lastFolder){if(lastFolder===null&&folder!=='')$('fileList').append(folderHeading(''));$('fileList').append(folderHeading(folder));lastFolder=folder;}
+  if(collapsed.has(folder))continue;
+  const row=document.createElement('button');row.type='button';row.dataset.id=d.id;row.className='file-row'+(d.id===activeId?' active':'')+(selection.has(d.id)?' selected':'');
+  row.setAttribute('role','option');row.setAttribute('aria-selected',String(selection.has(d.id)));row.tabIndex=d.id===(focusId&&docs.has(focusId)?focusId:activeId)?0:-1;
+  // Rows are rebuilt at each click, so a double-click is read from the click count, not from a dblclick on one element.
+  row.onclick=e=>{const ctrl=e.ctrlKey||e.metaKey;if(e.detail===2&&!ctrl&&!e.shiftKey){renameDocument(d);return}pick(d.id,{ctrl,shift:e.shiftKey})};
+  // Right click: a menu for the selection. A file outside the selection becomes the selection first. Nothing is deleted without choosing it.
+  row.oncontextmenu=e=>{e.preventDefault();if(!selection.has(d.id)){setSelection([d.id],d.id);focusId=d.id;tabs()}openFileMenu(e.clientX,e.clientY)};
+  row.title=d.name+' · double-clic ou F2 : renommer · clic droit : actions · glisser vers un dossier';
+  // Dragging a file moves the whole selection it belongs to; a file outside the selection is dragged alone.
+  row.draggable=true;row.ondragstart=e=>{if(!selection.has(d.id)){setSelection([d.id],d.id);focusId=d.id}dragging=selectedDocs().map(x=>x.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragging.map(id=>docs.get(id).name).join('\n'))};row.ondragend=()=>{dragging=null;for(const el of $('fileList').querySelectorAll('.drop-target'))el.classList.remove('drop-target')};
+  dropTarget(row,folder);
   const icon=document.createElement('span');icon.className='file-icon '+d.language;icon.textContent={javascript:'JS',typescript:'TS',csharp:'C#',warscript:'W#',gdscript:'GD',python:'PY',cpp:'C++',json:'{}'}[d.language]||'▤';
   const name=document.createElement('span');name.className='file-name';name.textContent=d.name;row.append(icon,name);if(d.dirty){const dot=document.createElement('span');dot.className='dirty-dot';dot.textContent='●';row.append(dot)}$('fileList').append(row);
-  const tab=document.createElement('button');tab.className='tab'+(d.id===activeId?' active':'');tab.title=d.name;tab.onclick=()=>activate(d.id);tab.append(icon.cloneNode(true),document.createTextNode(labelName(d)));
-  const close=document.createElement('span');close.className='close-tab';close.textContent='×';close.setAttribute('role','button');close.tabIndex=0;close.setAttribute('aria-label','Fermer '+d.name);const action=e=>{e.stopPropagation();closeDocument(d)};close.onclick=action;close.onkeydown=e=>{if(e.key==='Enter')action(e)};tab.append(close);$('tabs').append(tab);
  }
- const d=current();$('saveFile').disabled=!d||d.saving;$('deleteFile').disabled=!d||d.saving||!!session&&!connected;$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
+ if(lastFolder===null)$('fileList').append(folderHeading(''));
+ for(const id of [...openTabs]){const d=docs.get(id);if(!d){openTabs.splice(openTabs.indexOf(id),1);continue}
+  const icon=document.createElement('span');icon.className='file-icon '+d.language;icon.textContent={javascript:'JS',typescript:'TS',csharp:'C#',warscript:'W#',gdscript:'GD',python:'PY',cpp:'C++',json:'{}'}[d.language]||'▤';
+  const tab=document.createElement('button');tab.type='button';tab.dataset.id=d.id;tab.className='tab'+(d.id===activeId?' active':'');tab.title=(d.folder?d.folder+'/':'')+d.name+' · clic droit : fermer plusieurs onglets';tab.onclick=()=>activate(d.id);tab.append(icon,document.createTextNode(labelName(d)));
+  tab.oncontextmenu=e=>{e.preventDefault();openTabMenu(d.id,e.clientX,e.clientY)};tab.onauxclick=e=>{if(e.button===1){e.preventDefault();closeTabs([d.id])}};
+  const close=document.createElement('span');close.className='close-tab';close.textContent='×';close.setAttribute('role','button');close.tabIndex=0;close.setAttribute('aria-label','Fermer '+d.name);const action=e=>{e.stopPropagation();closeTabs([d.id])};close.onclick=action;close.onkeydown=e=>{if(e.key==='Enter')action(e)};tab.append(close);$('tabs').append(tab);
+ }
+ if(hadFocus)focusRow();
+ const d=current(),chosen=selectedDocs();$('saveFile').disabled=!d||d.saving;{const n=[...docs.values()].filter(x=>x.dirty).length;$('saveAll').disabled=!n;$('saveAll').textContent=n?'Tout enregistrer ('+n+')':'Tout enregistrer'}$('deleteFile').disabled=!chosen.length||chosen.some(x=>x.saving)||!!session&&!connected;$('deleteFile').textContent=chosen.length>1?'Supprimer '+chosen.length+' scripts':'Supprimer le script';$('saveAs').disabled=!d;$('downloadFile').disabled=!d;$('refreshFile').disabled=!d?.handle;
  $('breadcrumb').textContent='Scripts  ›  '+(d?.folder?d.folder+'  ›  ':'')+(d?.name||'');$('language').value=d?.language||'plaintext';
  $('executionHint').textContent=d?.language==='gdscript'?'GDScript v0.1 · Play Web / export Web':d?.language==='warscript'?'WarScript · exécution dans Play et l’export Web':d?.language==='csharp'?'C# natif · compilation .NET locale':d?.language==='typescript'?'TypeScript → JavaScript · Play et export Web':d?.language==='javascript'?'JavaScript natif · Play et export Web':'Fichier source · exécution selon son runtime';
  $('conflict').hidden=d?.external===null||!d;
@@ -49,9 +132,9 @@ function ensureModel(doc){
  return model;
 }
 function showText(){const d=current();updating=true;try{if(editor&&d){const model=ensureModel(d);if(model.getValue()!==d.text)model.setValue(d.text);editor.setModel(model);if(viewStates.has(d.id))editor.restoreViewState(viewStates.get(d.id))}else $('source').value=d?.text||''}finally{updating=false}tabs();fallbackUpdate();updateProblems()}
-function activate(id){if(!docs.has(id))return;if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());activeId=id;showText();preserve()}
+function activate(id){if(!docs.has(id))return;if(collapsed.delete(docs.get(id).folder||''))rememberFolds();if(editor&&activeId)viewStates.set(activeId,editor.saveViewState());activeId=id;openTab(id);if(!selection.has(id))setSelection([id],id);showText();preserve()}
 function addRecord(record){const d=new ScriptDocument(record);docs.set(d.id,d);activate(d.id);return d}
-function closeDocument(d){if(d.dirty){status('Sauvegarde '+d.name+' avant de fermer son onglet.',true);return}models.get(d.id)?.dispose();models.delete(d.id);docs.delete(d.id);if(d.id===activeId)activeId=docs.keys().next().value||null;if(!activeId)createDefault();else activate(activeId);tabs();preserve()}
+function closeDocument(d){closeTabs([d.id])}
 function createDefault(){return addRecord({id:newId(),name:'NewBehaviourScript.wls',source:templates.warscript,revision:0})}
 function ready(){safePost({type:'ready'})}
 function applyIncoming(script){
@@ -59,37 +142,144 @@ function applyIncoming(script){
  else{if(script.revision<d.revision)return d;const result=d.externalSave(script.source);if(result!=='conflict'){d.compiledFrom=script.compiledFrom;d.compiledSource=script.compiledSource;}if(result==='conflict')d.pendingRevision=script.revision;else d.revision=script.revision;d.name=script.name;d.folder=script.folder||'';d.language=script.language||languageFor(script.name)}
  return d;
 }
-const pendingSaves=new Map(),pendingDeletes=new Map();
-function removeDocument(id){const d=docs.get(id);if(!d)return;models.get(id)?.dispose();models.delete(id);viewStates.delete(id);docs.delete(id);if(activeId===id){activeId=docs.keys().next().value||null;if(!activeId&&editor)editor.setModel(null)}showText();preserve()}
-function deleteDocument(d=current()){
- if(!d||d.saving)return;
+const pendingSaves=new Map(),pendingDeletes=new Map(),knownToProject=new Set();
+// What the project holds, as last told by the engine: scripts it no longer has leave the list (see reconcileWithProject).
+function syncWithProject(scripts){
+ for(const r of scripts||[])try{applyIncoming(r)}catch(error){log(error.message)}
+ knownToProject.clear();for(const r of scripts||[])knownToProject.add(r.id);
+ const plan=reconcileWithProject([...docs.values()].map(d=>({id:d.id,revision:d.revision,dirty:d.dirty})),scripts);
+ for(const id of plan.orphan){const d=docs.get(id),copy=new ScriptDocument({...d.record(),id:newId(),revision:0});copy.baseText='';copy.edit(d.text);copy.handle=d.handle;const wasActive=activeId===id,tabAt=openTabs.indexOf(id);removeDocument(id,{refresh:false});docs.set(copy.id,copy);if(tabAt>=0)openTabs.splice(Math.min(tabAt,openTabs.length),0,copy.id);if(wasActive)activeId=copy.id;log('« '+copy.name+' » a été supprimé du projet : tes modifications sont gardées comme nouveau fichier, à enregistrer.')}
+ for(const id of plan.remove)removeDocument(id,{refresh:false});
+ if(activeId&&!docs.has(activeId))activeId=null;
+ return plan;
+}
+function removeDocument(id,{refresh=true}={}){const d=docs.get(id);if(!d)return;
+ // The file that takes the place of a removed open file is its neighbour in the list, not an arbitrary one.
+ const list=ordered(),at=list.findIndex(x=>x.id===id),neighbour=(list[at+1]||list[at-1])?.id||null;
+ models.get(id)?.dispose();models.delete(id);viewStates.delete(id);docs.delete(id);selection.delete(id);if(anchor===id)anchor=null;if(focusId===id)focusId=neighbour;if(openTabs.includes(id))openTabs.splice(openTabs.indexOf(id),1);
+ if(activeId===id){activeId=neighbour;if(!activeId&&editor)editor.setModel(null)}
+ if(refresh){showText();preserve()}}
+function removeDocuments(ids){for(const id of ids)removeDocument(id,{refresh:false});if(activeId&&!docs.has(activeId))activeId=ordered()[0]?.id||null;setSelection(activeId?[activeId]:[],activeId);showText();preserve()}
+// Deletes the selected scripts (or the given ones) after one confirmation that names them.
+function deleteDocuments(list=selectedDocs()){
+ list=list.filter(Boolean);if(!list.length)return;
+ if(list.some(d=>d.saving))return status('Attends la fin de la sauvegarde avant de supprimer.',true);
  if(session&&!connected)return status('Reconnecte Script Studio au projet avant de supprimer.',true);
- if(!confirm('Supprimer '+d.name+(session?' du projet et de tous ses objets ?':' de cet espace de travail ?')+(d.dirty?' Les modifications non sauvegardées seront perdues.':'')+(d.handle?' Le fichier sur ton PC sera conservé.':'')))return;
- if(!session){removeDocument(d.id);status('Script supprimé de cet espace.');return}
- if(!host?.scripts?.some(s=>s.id===d.id)&&d.revision===0){removeDocument(d.id);return}
- const requestId=newId();pendingDeletes.set(requestId,d.id);safePost({type:'delete',requestId,binding,scriptId:d.id,baseRevision:d.revision});status('Suppression demandée au moteur…');
+ const many=list.length>1,names=list.slice(0,12).map(d=>'• '+(d.folder?d.folder+'/':'')+d.name).join('\n')+(list.length>12?'\n… et '+(list.length-12)+' autres':'');
+ const where=session?(many?' du projet et de tous leurs objets ?':' du projet et de tous ses objets ?'):' de cet espace de travail ?';
+ const dirty=list.filter(d=>d.dirty).length,linked=list.filter(d=>d.handle).length;
+ if(!confirm((many?'Supprimer '+list.length+' scripts'+where+'\n'+names:'Supprimer '+list[0].name+where)+(dirty?(many?'\nLes modifications non sauvegardées de '+dirty+' script(s) seront perdues.':' Les modifications non sauvegardées seront perdues.'):'')+(linked?(many?'\nLes fichiers liés sur ton PC seront conservés.':' Le fichier sur ton PC sera conservé.'):'')))return;
+ if(!session){removeDocuments(list.map(d=>d.id));status(many?list.length+' scripts supprimés de cet espace.':'Script supprimé de cet espace.');return}
+ // Files the project never received are only removed here; the others are deleted by the engine, in one request.
+ const local=list.filter(d=>d.revision===0&&!knownToProject.has(d.id)),remote=list.filter(d=>!local.includes(d));
+ if(local.length)removeDocuments(local.map(d=>d.id));
+ if(!remote.length){status(many?local.length+' scripts supprimés.':'Script supprimé.');return}
+ const requestId=newId();pendingDeletes.set(requestId,remote.map(d=>d.id));
+ if(remote.length===1)safePost({type:'delete',requestId,binding,scriptId:remote[0].id,baseRevision:remote[0].revision});
+ else safePost({type:'deleteMany',requestId,binding,items:remote.map(d=>({id:d.id,revision:d.revision}))});
+ status('Suppression demandée au moteur…');
  setTimeout(()=>{if(pendingDeletes.delete(requestId))status('Le moteur ne répond pas. Rouvre Script Studio.',true)},8000);
 }
-$('deleteFile').onclick=()=>deleteDocument();
+function renameDocument(d=selectedDocs()[0]){
+ if(!d)return;if(d.saving)return status('Attends la fin de la sauvegarde avant de renommer.',true);
+ const answer=prompt('Nouveau nom du script (l’extension est conservée si tu ne la tapes pas) :',d.name);if(answer===null)return;
+ try{
+  const name=renamedScript(d.name,answer);if(name===d.name)return;
+  if(ordered().some(x=>x!==d&&(x.folder||'')===(d.folder||'')&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Un script porte déjà ce nom dans ce dossier.');
+  if(languageFor(name)==='csharp')templateFor(name);
+  d.name=name;d.language=languageFor(name);models.get(d.id)?.dispose();models.delete(d.id);
+  showText();preserve();publishSave(d,d.source);if(!session)status('Script renommé.');
+ }catch(error){status(error.message,true)}
+}
+function duplicateDocuments(list=selectedDocs()){
+ if(!list.length)return;
+ try{let last=null;for(const d of list){const taken=ordered().filter(x=>(x.folder||'')===(d.folder||'')).map(x=>x.name);const copy=new ScriptDocument({id:newId(),name:duplicateScriptName(d.name,taken),folder:d.folder,source:d.text,revision:0});copy.baseText='';docs.set(copy.id,copy);last=copy}
+  setSelection([last.id],last.id);focusId=last.id;activate(last.id);status(list.length>1?list.length+' copies créées. Enregistre-les pour les ajouter au projet.':'Copie créée. Enregistre-la pour l’ajouter au projet.')}
+ catch(error){status(error.message,true)}
+}
+function moveDocuments(list=selectedDocs()){
+ if(!list.length)return;
+ const value=prompt('Dossier (ex. Client/Camera, Server/Rules, Shared/Math). Vide = racine.',list[0].folder||'');if(value===null)return;
+ try{moveTo(list,new ScriptDocument({...list[0].record(),folder:value}).folder||'')}
+ catch(error){status(error.message,true)}
+}
+let newFolder='';
+function renameFolder(folder){
+ const list=inFolder(folder);if(!folder||!list.length)return;
+ const value=prompt('Nouveau nom du dossier « '+folder+' » ('+list.length+' script(s)).',folder);if(value===null)return;
+ try{const target=new ScriptDocument({...list[0].record(),folder:value}).folder||'';if(!target)throw Error('Donne un nom au dossier. Pour vider un dossier, glisse ses scripts vers « Scripts ».');if(target===folder)return;
+  // Sub-folders follow: Client/Camera becomes New/Camera.
+  const groups=new Map();for(const d of list){const to=target+(d.folder||'').slice(folder.length);if(!groups.has(to))groups.set(to,[]);groups.get(to).push(d)}
+  for(const [to,docsIn] of groups)moveTo(docsIn,to);
+  if(collapsed.delete(folder)){collapsed.add(target);rememberFolds()}tabs();status('Dossier « '+folder+' » renommé en « '+target+' » · '+list.length+' script(s).')}
+ catch(error){status(error.message,true)}
+}
+function openFolderMenu(folder,x,y){
+ const list=inFolder(folder);fileMenu.replaceChildren();
+ const add=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fileMenu.hidden=true;action()};fileMenu.append(b)};
+ add('Nouveau script ici…',()=>{newFolder=folder;$('newFile').click()});
+ add(collapsed.has(folder)?'Déplier':'Plier',()=>toggleFolder(folder));
+ add('Renommer le dossier…',()=>renameFolder(folder),!folder||!list.length);
+ add('Sortir les scripts du dossier',()=>{try{moveTo(list,'')}catch(error){status(error.message,true)}},!folder||!list.length);
+ add('Supprimer les '+list.length+' script(s) du dossier…',()=>deleteDocuments(list),!folder||!list.length||!!session&&!connected);
+ fileMenu.hidden=false;fileMenu.style.left=Math.max(4,Math.min(x,innerWidth-fileMenu.offsetWidth-4))+'px';fileMenu.style.top=Math.max(4,Math.min(y,innerHeight-fileMenu.offsetHeight-4))+'px';fileMenu.querySelector('button:not(:disabled)')?.focus();
+}
+// ---- explorer: context menu and keyboard ----
+const fileMenu=document.createElement('div');fileMenu.id='fileMenu';fileMenu.className='file-menu';fileMenu.hidden=true;fileMenu.setAttribute('role','menu');document.body.append(fileMenu);
+const closeFileMenu=()=>{if(!fileMenu.hidden){fileMenu.hidden=true;focusRow()}};
+function openFileMenu(x,y){
+ const list=selectedDocs(),many=list.length>1;fileMenu.replaceChildren();
+ const add=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;b.disabled=disabled;b.onclick=()=>{fileMenu.hidden=true;action()};fileMenu.append(b)};
+ add('Ouvrir',()=>{activate(list[0].id);setSelection([list[0].id],list[0].id);tabs()},many);
+ add('Renommer…  F2',()=>renameDocument(list[0]),many);
+ add(many?'Dupliquer '+list.length+' scripts':'Dupliquer',()=>duplicateDocuments(list));
+ add('Déplacer dans un dossier…',()=>moveDocuments(list));
+ add(many?'Supprimer '+list.length+' scripts  Suppr':'Supprimer  Suppr',()=>deleteDocuments(list),!!session&&!connected);
+ fileMenu.hidden=false;fileMenu.style.left=Math.max(4,Math.min(x,innerWidth-fileMenu.offsetWidth-4))+'px';fileMenu.style.top=Math.max(4,Math.min(y,innerHeight-fileMenu.offsetHeight-4))+'px';
+ [...fileMenu.querySelectorAll('button:not(:disabled)')][0]?.focus();
+}
+fileMenu.addEventListener('keydown',e=>{const items=[...fileMenu.querySelectorAll('button:not(:disabled)')],at=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeFileMenu()}else if(e.key==='ArrowDown'){e.preventDefault();items[(at+1)%items.length]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(at-1+items.length)%items.length]?.focus()}});
+document.addEventListener('pointerdown',e=>{if(!fileMenu.hidden&&!fileMenu.contains(e.target))fileMenu.hidden=true},true);
+window.addEventListener('blur',()=>{fileMenu.hidden=true});
+$('fileList').setAttribute('role','listbox');$('fileList').setAttribute('aria-multiselectable','true');
+$('fileList').addEventListener('keydown',e=>{
+ const list=visible(),ids=list.map(d=>d.id);if(!ids.length)return;
+ const at=Math.max(0,ids.indexOf(focusId&&docs.has(focusId)?focusId:activeId)),ctrl=e.ctrlKey||e.metaKey;
+ const go=index=>{const id=ids[Math.max(0,Math.min(ids.length-1,index))];if(e.shiftKey){const next=selectionAfterClick({order:ids,selected:selection,anchor,id,shift:true});setSelection(next.selected,next.anchor);focusId=id;tabs();focusRow()}else pick(id)};
+ if(e.key==='ArrowDown'){e.preventDefault();go(at+1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();go(at-1)}
+ else if(e.key==='Home'){e.preventDefault();go(0)}
+ else if(e.key==='End'){e.preventDefault();go(ids.length-1)}
+ else if(e.key==='Delete'){e.preventDefault();deleteDocuments()}
+ else if(e.key==='F2'){e.preventDefault();renameDocument(docs.get(ids[at]))}
+ else if(ctrl&&e.key.toLowerCase()==='a'){e.preventDefault();setSelection(ids,anchor||ids[0]);tabs();focusRow()}
+ else if(ctrl&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateDocuments()}
+ else if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();const r=document.activeElement.getBoundingClientRect();openFileMenu(r.left+24,r.bottom)}
+ else if(e.key==='Escape'&&selection.size>1){e.preventDefault();setSelection(activeId?[activeId]:[],activeId);focusId=activeId;tabs();focusRow()}
+});
+$('deleteFile').onclick=()=>deleteDocuments();
 
 function publishSave(d,text){
+ // The folder is always sent, even empty: a save without one keeps the project's folder, so a move back to the root would be lost.
  if(!connected){if(!session)d.revision++;preserve();if(session)status('Source conservée localement : connexion au moteur non établie. Réenregistre après connexion.',true);return}
- const requestId=newId();pendingSaves.set(requestId,d.id);safePost({type:'save',requestId,binding,baseRevision:d.revision,script:{...d.record(),source:text}});setTimeout(()=>{if(pendingSaves.has(requestId)){pendingSaves.delete(requestId);status('Source sauvegardée · moteur sans réponse. Rouvre le script depuis le moteur pour reconnecter.',true)}},8000);status('Fichier sauvegardé · synchronisation avec le moteur…');
+ const requestId=newId();pendingSaves.set(requestId,d.id);safePost({type:'save',requestId,binding,baseRevision:d.revision,script:{...d.record(),folder:d.folder||'',source:text}});setTimeout(()=>{if(pendingSaves.has(requestId)){pendingSaves.delete(requestId);status('Source sauvegardée · moteur sans réponse. Rouvre le script depuis le moteur pour reconnecter.',true)}},8000);status('Fichier sauvegardé · synchronisation avec le moteur…');
 }
 function receive(message){
  if(!message||message.session!==session)return;
  if(message.type==='init'){
   connected=true;host=message;binding=message.binding;$('connectionState').textContent='◉ Moteur connecté';$('workspaceName').textContent=message.title||'Projet WarLike';$('folderName').textContent=(message.title||'PROJET').toUpperCase();
-  for(const r of message.scripts||[])try{applyIncoming(r)}catch(error){log(error.message)}
-  if(message.activeScriptId&&docs.has(message.activeScriptId))activate(message.activeScriptId);else if(!activeId&&docs.size)activate(docs.keys().next().value);else showText();
-  status('Sources du projet chargées.');return;
+  const plan=syncWithProject(message.scripts);
+  if(message.activeScriptId&&docs.has(message.activeScriptId)){setSelection([message.activeScriptId],message.activeScriptId);activate(message.activeScriptId)}else if(!activeId&&docs.size)activate(ordered()[0].id);else showText();
+  preserve();status('Sources du projet chargées.'+(plan.remove.length?' '+plan.remove.length+' script(s) supprimé(s) du projet retiré(s) de la liste.':'')+(plan.orphan.length?' '+plan.orphan.length+' script(s) supprimé(s) du projet gardé(s) comme nouveau fichier.':''),plan.orphan.length>0);return;
  }
- if(message.type==='deleted'){removeDocument(message.scriptId);status('Script supprimé du projet.');return}
+ // The project's scripts changed outside this editor (undo, redo, another window).
+ if(message.type==='scripts'){const before=docs.size,plan=syncWithProject(message.scripts);if(!activeId&&docs.size)activeId=ordered()[0].id;showText();preserve();if(plan.remove.length||plan.orphan.length||docs.size!==before)status('Liste des scripts actualisée depuis le projet.');return}
+ if(message.type==='deleted'){const ids=message.scriptIds||[message.scriptId];for(const id of ids)knownToProject.delete(id);removeDocuments(ids);status(ids.length>1?ids.length+' scripts supprimés du projet.':'Script supprimé du projet.');return}
  if(message.type==='ack'){
-  if(pendingDeletes.has(message.requestId)){const id=pendingDeletes.get(message.requestId);pendingDeletes.delete(message.requestId);if(message.ok){removeDocument(id);status('Script supprimé du projet.')}else status(message.error||'Suppression refusée.',true);return}
+  if(pendingDeletes.has(message.requestId)){const ids=pendingDeletes.get(message.requestId);pendingDeletes.delete(message.requestId);if(message.ok){for(const id of ids)knownToProject.delete(id);removeDocuments(ids);status(ids.length>1?ids.length+' scripts supprimés du projet.':'Script supprimé du projet.')}else status(message.error||'Suppression refusée.',true);return}
 
   const id=pendingSaves.get(message.requestId);pendingSaves.delete(message.requestId);const d=docs.get(id);if(!d)return;
-  if(message.ok){d.revision=message.script.revision;status('✓ Enregistré et actualisé dans le moteur');log('Source synchronisée : '+d.name);preserve();tabs()}
+  if(message.ok){d.revision=message.script.revision;knownToProject.add(d.id);status('✓ Enregistré et actualisé dans le moteur');log('Source synchronisée : '+d.name);preserve();tabs()}
   else if(message.script){d.external=message.script.source;d.pendingRevision=message.script.revision;tabs();status('Conflit avec la version du moteur : choisis quelle version conserver.',true)}
   else status(message.error||'Le moteur n’est plus sur ce projet. Rouvre le script depuis le moteur.',true);
  }
@@ -97,14 +287,43 @@ function receive(message){
 }
 channel?.addEventListener('message',e=>receive(e.data));
 window.addEventListener('message',e=>{if(e.origin!==origin||!embedded||e.source!==parent)return;receive(e.data)});
-function restoreDrafts(){try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');for(const r of data?.docs||[]){const d=new ScriptDocument(r);if(typeof r.baseText==='string')d.baseText=r.baseText;if(typeof r.text==='string')d.edit(r.text);docs.set(d.id,d)}activeId=docs.has(data?.activeId)?data.activeId:null}catch(error){log('Brouillon invalide ignoré : '+error.message)}}
-restoreDrafts();if(!activeId&&docs.size)activeId=docs.keys().next().value;if(!activeId&&!session)createDefault();else showText();ready();
+function restoreDrafts(){try{const data=JSON.parse(localStorage.getItem(storageKey)||'null');for(const r of data?.docs||[]){const d=new ScriptDocument(r);if(typeof r.baseText==='string')d.baseText=r.baseText;if(typeof r.text==='string')d.edit(r.text);docs.set(d.id,d)}activeId=docs.has(data?.activeId)?data.activeId:null;for(const id of Array.isArray(data?.tabs)?data.tabs:[])openTab(id);if(activeId)openTab(activeId)}catch(error){log('Brouillon invalide ignoré : '+error.message)}}
+restoreDrafts();if(!activeId&&docs.size&&!openTabs.length){activeId=docs.keys().next().value;openTab(activeId)}if(!docs.size&&!session)createDefault();else showText();ready();
 
-async function save(){
- const d=current();if(!d||d.saving)return;
+async function save(d=current()){
+ if(!d||d.saving)return;
  try{if(d.language==='typescript')await compileTypeScript(d);const oldBase=d.baseText,oldSource=d.source;const text=await saveLinkedFile(d);try{persist()}catch(error){d.baseText=oldBase;d.source=oldSource;throw Error('Le navigateur n’a pas pu conserver la source : '+error.message)}publishSave(d,text);log('Enregistré : '+d.name);if(!connected)status(d.handle?'✓ Fichier sauvegardé':'✓ Source enregistrée dans le navigateur');tabs();return true}
  catch(error){tabs();status(error.message,true);log(error.message);return false}
 }
+async function saveAll(){
+ const list=ordered().filter(d=>d.dirty&&!d.saving);if(!list.length)return status('Tout est déjà enregistré.');
+ let done=0;const failed=[];for(const d of list){if(await save(d))done++;else failed.push(d.name)}
+ if(failed.length)status(done+' script(s) enregistré(s) · échec : '+failed.join(', '),true);else status('✓ '+done+' script(s) enregistré(s)');
+}
+function goToLine(){
+ const d=current();if(!d)return;const total=d.text.split('\n').length,value=prompt('Aller à la ligne (1 à '+total+')','');if(value===null)return;
+ const line=Math.max(1,Math.min(total,parseInt(value,10)));if(!Number.isFinite(line))return status('Numéro de ligne attendu.',true);
+ revealMatch({id:d.id,line,column:1,length:0});
+}
+// ---- open a script by its name (Ctrl+P) ----
+const quick=document.createElement('div');quick.id='quickOpen';quick.className='quick-open';quick.hidden=true;quick.setAttribute('role','dialog');quick.setAttribute('aria-label','Ouvrir un script par son nom');
+quick.innerHTML='<input id="quickInput" type="search" placeholder="Nom du script…" autocomplete="off" spellcheck="false" aria-label="Nom du script"><div id="quickList" role="listbox"></div>';document.body.append(quick);
+let quickAt=0;
+function quickRender(){
+ const found=quickOpenMatches(ordered().map(d=>({id:d.id,name:d.name,folder:d.folder})),$('quickInput').value),box=$('quickList');box.replaceChildren();quickAt=Math.max(0,Math.min(quickAt,found.length-1));
+ if(!found.length){const none=document.createElement('div');none.className='quick-none';none.textContent='Aucun script ne correspond';box.append(none);return}
+ found.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='quick-item'+(i===quickAt?' active':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===quickAt));b.dataset.id=f.id;
+  const name=document.createElement('span');name.textContent=f.name+(docs.get(f.id)?.dirty?' ●':'');const where=document.createElement('span');where.className='quick-folder';where.textContent=f.folder;b.append(name,where);b.onclick=()=>quickPick(f.id);box.append(b)});
+ box.querySelector('.active')?.scrollIntoView({block:'nearest'});
+}
+function quickPick(id){quick.hidden=true;if(!docs.has(id))return;setSelection([id],id);focusId=id;activate(id);if(editor)editor.focus();else $('source').focus()}
+function quickOpen(){if(!docs.size)return;quick.hidden=false;quickAt=0;$('quickInput').value='';quickRender();$('quickInput').focus()}
+$('quickInput').oninput=()=>{quickAt=0;quickRender()};
+$('quickInput').onkeydown=e=>{const n=$('quickList').querySelectorAll('.quick-item').length;
+ if(e.key==='ArrowDown'){e.preventDefault();quickAt=n?(quickAt+1)%n:0;quickRender()}else if(e.key==='ArrowUp'){e.preventDefault();quickAt=n?(quickAt-1+n)%n:0;quickRender()}
+ else if(e.key==='Enter'){e.preventDefault();const id=$('quickList').querySelector('.quick-item.active')?.dataset.id;if(id)quickPick(id)}else if(e.key==='Escape'){e.preventDefault();quick.hidden=true;if(editor)editor.focus();else $('source').focus()}};
+document.addEventListener('pointerdown',e=>{if(!quick.hidden&&!quick.contains(e.target))quick.hidden=true},true);
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();e.stopPropagation();quickOpen()}},true);
 async function openFile(){
  try{
   if(typeof window.showOpenFilePicker!=='function'){ $('fileImport').click();return }
@@ -135,24 +354,49 @@ setInterval(async()=>{if(polling||document.hidden||!$('watchFile').checked)retur
 window.addEventListener('focus',()=>{if($('watchFile').checked)refresh()});
 $('fileImport').addEventListener('change',async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>MAX_SOURCE*4)throw Error('Fichier trop volumineux.');const d=addRecord({id:newId(),name:file.name,source:await file.text(),revision:0});publishSave(d,d.text);status('Fichier importé · relie-le avec « Enregistrer sous » pour suivre ses modifications.')}catch(error){status(error.message,true)}finally{e.target.value=''}});
 $('newFile').onclick=$('newFileSmall').onclick=()=>{$('newDialog').returnValue='cancel';$('newDialog').showModal();$('newName').focus();$('newName').select()};
-$('newDialog').addEventListener('close',()=>{if($('newDialog').returnValue!=='create')return;try{const name=$('newName').value.trim(),source=templateFor(name);const d=addRecord({id:newId(),name,source,revision:0});d.baseText='';tabs();preserve()}catch(error){status(error.message,true)}});
-$('openFile').onclick=openFile;$('saveFile').onclick=save;$('saveAs').onclick=saveAs;$('downloadFile').onclick=download;$('refreshFile').onclick=()=>refresh();
+$('newDialog').addEventListener('close',()=>{const folder=newFolder;newFolder='';if($('newDialog').returnValue!=='create')return;try{const name=$('newName').value.trim(),source=templateFor(name);const d=addRecord({id:newId(),name,source,revision:0,folder});d.baseText='';tabs();preserve()}catch(error){status(error.message,true)}});
+$('openFile').onclick=openFile;$('saveFile').onclick=()=>save();$('saveAll').onclick=saveAll;$('saveAs').onclick=saveAs;$('downloadFile').onclick=download;$('refreshFile').onclick=()=>refresh();
 for(const [id,choice] of [['keepLocal','keep'],['loadExternal','reload']])$(id).onclick=()=>{const d=current();if(!d)return;d.resolve(choice);if(d.pendingRevision!==undefined){d.revision=d.pendingRevision;delete d.pendingRevision}showText();preserve();status(choice==='keep'?'Modifications conservées · Ctrl S pour les enregistrer.':'Version du fichier chargée.')};
 $('source').addEventListener('input',()=>changed($('source').value));$('source').addEventListener('scroll',()=>{$('lineNumbers').scrollTop=$('source').scrollTop});$('source').addEventListener('keyup',fallbackUpdate);$('source').addEventListener('click',fallbackUpdate);
 $('source').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const area=e.target;area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end');changed(area.value)}});
 $('language').onchange=()=>{const d=current();if(!d)return;d.language=$('language').value;if(monaco&&models.has(d.id))monaco.editor.setModelLanguage(models.get(d.id),d.language==='warscript'?'csharp':d.language==='gdscript'?'python':d.language);updateProblems();status('Coloration : '+d.language+' · l’extension du fichier détermine son exécution')};
 $('wordWrap').onchange=()=>{editor?.updateOptions({wordWrap:$('wordWrap').checked?'on':'off'});$('source').wrap=$('wordWrap').checked?'soft':'off'};
 $('minimap').onchange=()=>editor?.updateOptions({minimap:{enabled:$('minimap').checked}});
-$('explorerButton').onclick=()=>document.body.classList.toggle('sidebar-hidden');$('settingsButton').onclick=()=>{editorFont=editorFont===13?16:13;editor?.updateOptions({fontSize:editorFont});$('source').style.fontSize=editorFont+'px'};
+$('explorerButton').onclick=()=>{if(!searchPanel.hidden)showSearch(false);else document.body.classList.toggle('sidebar-hidden')};$('settingsButton').onclick=()=>{editorFont=editorFont===13?16:13;editor?.updateOptions({fontSize:editorFont});$('source').style.fontSize=editorFont+'px'};
 function findPanel(replace=false){$('findPanel').hidden=false;$('findInput').focus();if(replace)$('replaceInput').focus()}
-$('findButton').onclick=$('searchActivity').onclick=()=>findPanel();$('closeFind').onclick=()=>{$('findPanel').hidden=true;editor?.focus()};
+$('findButton').onclick=()=>findPanel();
+// ---- search in every script (activity bar, Ctrl+Shift+F) ----
+const searchPanel=document.createElement('section');searchPanel.id='searchPanel';searchPanel.className='search-panel';searchPanel.hidden=true;
+searchPanel.innerHTML='<div class="sidebar-heading"><span>RECHERCHE</span></div><input id="searchAll" type="search" placeholder="Chercher dans tous les scripts" aria-label="Chercher dans tous les scripts" autocomplete="off" spellcheck="false"><label class="toggle"><input type="checkbox" id="searchCase"> Respecter la casse</label><div id="searchSummary" role="status"></div><div id="searchResults" role="list" aria-label="Résultats de la recherche"></div>';
+$('fileList').before(searchPanel);
+function revealMatch(result){
+ activate(result.id);const d=current();if(!d)return;
+ if(editor){const range={startLineNumber:result.line,startColumn:result.column,endLineNumber:result.line,endColumn:result.column+result.length};editor.setSelection(range);editor.revealRangeInCenter(range);editor.focus()}
+ else{const lines=d.text.split('\n'),offset=lines.slice(0,result.line-1).reduce((n,l)=>n+l.length+1,0)+result.column-1,area=$('source');area.focus();area.setSelectionRange(offset,offset+result.length);area.scrollTop=Math.max(0,(result.line-4)*parseFloat(getComputedStyle(area).lineHeight||'18'))}
+}
+function runSearch(){
+ const query=$('searchAll').value,found=searchScripts(ordered().map(d=>({id:d.id,name:d.name,folder:d.folder,text:d.text})),query,{caseSensitive:$('searchCase').checked}),box=$('searchResults');box.replaceChildren();
+ $('searchSummary').textContent=!query?'':found.results.length?found.results.length+(found.truncated?'+':'')+' résultat(s) dans '+found.files+' script(s)':'Aucun résultat';
+ let last=null;for(const r of found.results){
+  if(r.id!==last){const head=document.createElement('div');head.className='search-file';head.textContent=(r.folder?r.folder+'/':'')+r.name;box.append(head);last=r.id}
+  const row=document.createElement('button');row.type='button';row.className='search-hit';row.setAttribute('role','listitem');row.title='Ligne '+r.line+', colonne '+r.column;
+  const line=document.createElement('span');line.className='search-line';line.textContent=String(r.line);const text=document.createElement('span');text.className='search-text';
+  const mark=document.createElement('mark');mark.textContent=r.preview.slice(r.at,r.at+r.length);text.append(r.preview.slice(0,r.at),mark,r.preview.slice(r.at+r.length));
+  row.append(line,text);row.onclick=()=>revealMatch(r);box.append(row);
+ }
+}
+function showSearch(on){document.body.classList.remove('sidebar-hidden');searchPanel.hidden=!on;$('fileList').hidden=on;document.querySelector('.folder-name').hidden=on;$('searchActivity').classList.toggle('active',on);$('explorerButton').classList.toggle('active',!on);if(on){$('searchAll').focus();$('searchAll').select();runSearch()}}
+$('searchActivity').onclick=()=>showSearch(searchPanel.hidden);
+$('searchAll').oninput=runSearch;$('searchCase').onchange=runSearch;
+$('searchAll').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('searchResults').querySelector('button')?.click()}else if(e.key==='Escape'){e.preventDefault();showSearch(false)}};
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();e.stopPropagation();showSearch(true)}},true);$('closeFind').onclick=()=>{$('findPanel').hidden=true;editor?.focus()};
 function findNext(){const d=current(),query=$('findInput').value;if(!d||!query)return null;const start=editor?editor.getModel().getOffsetAt(editor.getSelection().getEndPosition()):$('source').selectionEnd;let offset=d.text.indexOf(query,start);if(offset<0)offset=d.text.indexOf(query);if(offset<0){$('findResult').textContent='Aucun résultat';return null}if(editor){const m=editor.getModel(),a=m.getPositionAt(offset),b=m.getPositionAt(offset+query.length);editor.setSelection(new monaco.Range(a.lineNumber,a.column,b.lineNumber,b.column));editor.revealLineInCenter(a.lineNumber)}else{$('source').focus();$('source').setSelectionRange(offset,offset+query.length)}$('findResult').textContent='Résultat trouvé';return offset}
 $('findNext').onclick=findNext;$('findInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();findNext()}};
 $('replaceOne').onclick=()=>{const d=current(),query=$('findInput').value;if(!d||!query)return;const range=editor?.getSelection(),start=editor?editor.getModel().getOffsetAt(range.getStartPosition()):$('source').selectionStart,end=editor?editor.getModel().getOffsetAt(range.getEndPosition()):$('source').selectionEnd,offset=d.text.slice(start,end)===query?start:findNext();if(offset===null)return;const value=d.text.slice(0,offset)+$('replaceInput').value+d.text.slice(offset+query.length);d.edit(value);showText();preserve()};
 $('replaceAll').onclick=()=>{const d=current(),q=$('findInput').value;if(!d||!q)return;const count=d.text.split(q).length-1;d.edit(d.text.split(q).join($('replaceInput').value));showText();preserve();$('findResult').textContent=count+' remplacement(s)'};
 $('problemsTab').onclick=()=>{$('problems').hidden=false;$('output').hidden=true;$('problemsTab').classList.add('active');$('outputTab').classList.remove('active')};$('outputTab').onclick=()=>{$('problems').hidden=true;$('output').hidden=false;$('outputTab').classList.add('active');$('problemsTab').classList.remove('active')};
 $('popout').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('embedded');window.open(url.href,'warlike-script-'+(session||'standalone'));};
-window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();if(e.shiftKey)saveAs();else save()}if(key==='o'){e.preventDefault();openFile()}if(key==='f'){e.preventDefault();findPanel()}if(key==='h'){e.preventDefault();findPanel(true)}if(key==='b'){e.preventDefault();document.body.classList.toggle('sidebar-hidden')}});
+window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();if(e.altKey)saveAll();else if(e.shiftKey)saveAs();else save()}if(key==='g'){e.preventDefault();goToLine()}if(key==='o'){e.preventDefault();openFile()}if(key==='f'){e.preventDefault();findPanel()}if(key==='h'){e.preventDefault();findPanel(true)}if(key==='b'){e.preventDefault();document.body.classList.toggle('sidebar-hidden')}});
 window.addEventListener('beforeunload',e=>{preserve();if([...docs.values()].some(d=>d.dirty)){e.preventDefault();e.returnValue=''}});
 function updateProblems(){
  if(checkingProblems||!current())return;checkingProblems=true;
@@ -296,11 +540,19 @@ async function compileTypeScript(d){
 async function loadMonaco(){
  const base='https://cdn.jsdelivr.net/npm/monaco-editor@0.57.0/min/';
  try{
-  await new Promise((resolve,reject)=>{const loader=document.createElement('script');loader.src=base+'vs/loader.js';loader.onload=resolve;loader.onerror=()=>reject(Error('Monaco indisponible'));document.head.append(loader)});
+  await new Promise((resolve,reject)=>{
+   const loader=document.createElement('script');
+   const finish=error=>{clearTimeout(timer);loader.onload=loader.onerror=null;if(error){loader.remove();reject(error)}else resolve()};
+   const timer=setTimeout(()=>finish(Error('Délai de chargement Monaco dépassé')),5000);
+   loader.src=base+'vs/loader.js';loader.onload=()=>finish();loader.onerror=()=>finish(Error('Monaco indisponible'));document.head.append(loader);
+  });
   const workerCode='self.MonacoEnvironment={baseUrl:'+JSON.stringify(base)+'};importScripts('+JSON.stringify(base+'vs/base/worker/workerMain.js')+');';
   const workerUrl=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
   window.MonacoEnvironment={getWorkerUrl:()=>workerUrl};window.require.config({paths:{vs:base+'vs'}});
-  await new Promise((resolve,reject)=>window.require(['vs/editor/editor.main'],resolve,reject));monaco=window.monaco;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('Délai d’initialisation Monaco dépassé')),5000);
+   window.require(['vs/editor/editor.main'],()=>{clearTimeout(timer);resolve()},error=>{clearTimeout(timer);reject(error)});
+  });monaco=window.monaco;
   monaco.languages.typescript.typescriptDefaults.setCompilerOptions({target:monaco.languages.typescript.ScriptTarget.ES2022,module:monaco.languages.typescript.ModuleKind.ESNext,strict:true,noEmitOnError:true,allowNonTsExtensions:true});
   editor=monaco.editor.create($('monaco'),{theme:'vs-dark',automaticLayout:true,fontFamily:'Consolas, monospace',fontSize:13,lineHeight:21,padding:{top:18},minimap:{enabled:true},scrollBeyondLastLine:false,renderWhitespace:'selection',tabSize:4,insertSpaces:true,bracketPairColorization:{enabled:true},smoothScrolling:true,accessibilitySupport:'on',editContext:false,ariaLabel:'Code du script',readOnly:false});
   editor.onDidChangeCursorPosition(e=>{$('cursorPosition').textContent='Ln '+e.position.lineNumber+', Col '+e.position.column});

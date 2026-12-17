@@ -214,6 +214,81 @@ export const uiFontStyles=Object.freeze(['normal','bold','italic','boldItalic'])
 export const uiTextOverflows=Object.freeze(['wrap','overflow','truncate']);
 // Text component → CSS. Absent fields keep the historical look (15 px, semi-bold,
 // centred, wrapped) so existing projects render exactly as before.
+// UI.01a: embedded WOFF2 face, optional on a UI element. No network URL or CSS
+// supplied by project data is interpreted. The document owns its face cache.
+export const UI_FONT_MAX_BYTES=512*1024;
+const fontCaches=new WeakMap();
+let fontVersion=0;
+export function uiFontVersion(){return fontVersion}
+const fontPrefixes=['data:font/woff2;base64,','data:font/ttf;base64,','data:font/otf;base64,'];
+function fontBytes(value){
+ if(typeof value!=='string'||value.length>Math.ceil(UI_FONT_MAX_BYTES/3)*4+32)return null;
+ const prefix=fontPrefixes.find(p=>value.startsWith(p));if(!prefix)return null;
+ const encoded=value.slice(prefix.length);
+ if(!encoded||encoded.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return null;
+ try{
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  if(bytes.length>UI_FONT_MAX_BYTES||bytes.length<12)return null;
+  const view=new DataView(bytes.buffer),magic=view.getUint32(0);
+  if(prefix===fontPrefixes[0]&&(magic!==0x774f4632||bytes.length<48||view.getUint32(8)!==bytes.length))return null;
+  if(prefix===fontPrefixes[1]&&magic!==0x00010000)return null;
+  if(prefix===fontPrefixes[2]&&magic!==0x4f54544f)return null;
+  return bytes;
+ }catch{return null}
+}
+export function validateUiFontData(value){return !!fontBytes(value)}
+export function fontAssetData(project,element){
+ if(!element?.fontAssetId)return element?.fontData;
+ const asset=project?.fontAssets?.find?.(a=>a?.id===element.fontAssetId);
+ return asset?.data||element.fontData;
+}
+export function uiFontElement(project,element){return element?.fontAssetId?{...element,fontData:fontAssetData(project,element)}:element}
+export function registerUiFont(project,{name,data,variant='Regular'}){
+ if(!validateUiFontData(data))throw Error('Police invalide');
+ if(typeof name!=='string'||!name.trim()||name.length>120)throw Error('Nom de police invalide');
+ if(!['Regular','Bold','Italic','Bold Italic'].includes(variant))throw Error('Variante invalide');
+ const assets=Array.isArray(project.fontAssets)?project.fontAssets:(project.fontAssets=[]);
+ const existing=assets.find(a=>a?.data===data);
+ if(existing)return existing;
+ if(assets.length>=64)throw Error('Maximum 64 polices par projet');
+ if(assets.reduce((n,a)=>n+(typeof a?.data==='string'?a.data.length:0),0)+data.length>4*1024*1024)throw Error('Budget de polices du projet dépassé (4 Mio encodés)');
+ let id;do{id='font-'+globalThis.crypto.randomUUID()}while(assets.some(a=>a?.id===id));
+ const asset={schema:'warlike.font.v1',id,name:name.trim(),variant,data};
+ assets.push(asset);return asset;
+}
+export async function readUiFontFile(file){
+ if(!file||file.size>UI_FONT_MAX_BYTES)throw Error('Police : maximum 512 Kio');
+ const ext=file.name.split('.').pop()?.toLowerCase();
+ if(!['woff2','ttf','otf'].includes(ext))throw Error('Format WOFF2, TTF ou OTF requis');
+ const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+ for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ const data='data:font/'+ext+';base64,'+btoa(binary);
+ if(!validateUiFontData(data))throw Error('Fichier de police invalide');
+ const face=new FontFace('WarLikeFontImportCheck',bytes.buffer);await face.load();
+ return {name:file.name,data};
+}
+export function uiFontState(element={},doc=globalThis.document){
+ const source=element.fontData;
+ if(!source)return {status:'default',family:''};
+ if(!doc?.fonts||typeof globalThis.FontFace!=='function')return {status:'unavailable',family:''};
+ let cache=fontCaches.get(doc);
+ if(!cache){cache=new Map();fontCaches.set(doc,cache)}
+ let entry=cache.get(source);
+ if(entry)return entry;
+ if(!validateUiFontData(source))return {status:'invalid',family:''};
+ if(cache.size>=64)return {status:'limit',family:''};
+ const family='WarLikeEmbeddedUI'+(cache.size+1);
+ entry={status:'loading',family:''};cache.set(source,entry);
+ try{
+  const bytes=fontBytes(source);
+  const face=new FontFace(family,bytes.buffer);
+  face.load().then(loaded=>{doc.fonts.add(loaded);entry.status='ready';entry.family=family;fontVersion++})
+   .catch(()=>{entry.status='failed';fontVersion++;console.warn('WarLike: embedded UI font failed to load')});
+ }catch{entry.status='failed';fontVersion++}
+ return entry;
+}
+export function uiFontFamily(element,doc){return uiFontState(element,doc).family}
+
 export function uiTextStyle(element={}){
  const size=Number.isFinite(Number(element.fontSize))&&element.fontSize!==null&&element.fontSize!==''?clamp(element.fontSize,1,300):15;
  const style=uiFontStyles.includes(element.fontStyle)?element.fontStyle:null;
@@ -257,7 +332,33 @@ export function applyToggleChange(entities,entity,value){
  return changed;
 }
 // Image: Simple or Filled (Fill Method horizontal / vertical, Fill Amount 0–1).
-export const uiImageTypes=Object.freeze(['simple','filled']);
+export const uiImageTypes=Object.freeze(['simple','filled','sliced']);
+export function uiSliceBorders(e={}){
+ return [e.sliceLeft,e.sliceTop,e.sliceRight,e.sliceBottom].map(v=>Math.max(0,Math.min(4096,Math.round(n(v,8)))));
+}
+// Source borders are pixels, destination borders are canvas units multiplied by the Canvas Scaler.
+// Overlapping borders shrink proportionally, leaving a non-negative center.
+export function uiNineSlicePlan(e,sw,sh,r,scale=1){
+ if(![sw,sh,r?.x,r?.y,r?.width,r?.height,scale].every(Number.isFinite)||sw<=0||sh<=0||r.width<=0||r.height<=0||scale<=0)return [];
+ const [l,t,bR,b]=uiSliceBorders(e);
+ const axis=(source,dest,start,end,offset)=>{
+  const ratio=start+end>source?source/(start+end):1;
+  const a=start*ratio,b=end*ratio,k=a+b>0?Math.min(scale,dest/(a+b)):scale;
+  return {s:[0,a,source-b,source],d:[offset,offset+a*k,offset+dest-b*k,offset+dest]};
+ };
+ const x=axis(sw,r.width,l,bR,r.x),y=axis(sh,r.height,t,b,r.y),out=[];
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  const srcW=x.s[col+1]-x.s[col],srcH=y.s[row+1]-y.s[row],dstW=x.d[col+1]-x.d[col],dstH=y.d[row+1]-y.d[row];
+  if(srcW>1e-8&&srcH>1e-8&&dstW>1e-8&&dstH>1e-8)out.push([x.s[col],y.s[row],srcW,srcH,x.d[col],y.d[row],dstW,dstH]);
+ }
+ return out;
+}
+export function drawUiNineSlice(ctx,img,e,r,scale=1){
+ const plan=uiNineSlicePlan(e,img.naturalWidth,img.naturalHeight,r,scale);
+ for(const p of plan)ctx.drawImage(img,...p);
+ return plan.length>0;
+}
+
 export function uiImageStyle(element={},url=''){
  const filled=element.imageType==='filled',amount=clamp(element.fillAmount??1,0,1)*100,vertical=element.fillMethod==='vertical';
  const reverse=element.fillOrigin==='end';
@@ -312,4 +413,64 @@ export function uiEffectStyle(entity,kind,scale=1){
  if(!offsets.length)return {textShadow:'',filter:''};
  return kind==='text'?{textShadow:offsets.map(([x,y,c])=>px(x)+' '+px(y)+' 0 '+c).join(', '),filter:''}
   :{textShadow:'',filter:offsets.map(([x,y,c])=>'drop-shadow('+px(x)+' '+px(y)+' 0 '+c+')').join(' ')};
+}
+
+// Generic, north-up map in scene ground-plane metres (64 scene units per metre).
+// Only explicitly selected entities appear; there is no genre, team or gameplay policy.
+export function uiMinimapBounds(e={}){
+ const x=n(e.mapMinX,-20),y=n(e.mapMinY,-20),right=n(e.mapMaxX,20),bottom=n(e.mapMaxY,20);
+ return right>x&&bottom>y&&Number.isFinite(right-x)&&Number.isFinite(bottom-y)?{x,y,width:right-x,height:bottom-y}:null;
+}
+export function uiMinimapProject(e,x,y){
+ const b=uiMinimapBounds(e);
+ if(!b||!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const u=(x-b.x)/b.width,v=(y-b.y)/b.height;
+ return u>=0&&u<=1&&v>=0&&v<=1?{u,v}:null;
+}
+export function uiMinimapUnproject(e,u,v){
+ const b=uiMinimapBounds(e);
+ if(!b||![u,v].every(Number.isFinite)||u<0||u>1||v<0||v>1)return null;
+ return {x:b.x+u*b.width,y:b.y+v*b.height};
+}
+export function uiMinimapTargetIds(e={}){
+ const raw=typeof e.mapTargets==='string'?e.mapTargets.slice(0,2048).split(/[\s,;]+/):[];
+ return [...new Set(raw.map(Number).filter(v=>Number.isSafeInteger(v)&&v>0))].slice(0,128);
+}
+export function uiMinimapMarkers(e,entities=[]){
+ const ids=new Set(uiMinimapTargetIds(e));
+ if(!ids.size)return [];
+ const fallback=typeof e.mapMarkerColor==='string'&&/^#[0-9a-f]{6}$/i.test(e.mapMarkerColor)?e.mapMarkerColor:'#48cba9',out=[];
+ for(const o of entities){
+  if(!ids.has(o?.id)||o.enabled===false||o._sequenceDestroyed||o.visible===false)continue;
+  const depth=e.mapPlane==='xz'?n(o.depth3d,n(o.h)):n(o.h);
+  if(!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
+  const p=uiMinimapProject(e,(o.x+n(o.w)/2)/64,(o.y+depth/2)/64);
+  if(p)out.push({id:o.id,...p,color:fallback});
+ }
+ return out;
+}
+export function drawUiMinimapMarkers(ctx,e,r,markers){
+ if(!(r.width>0&&r.height>0))return;
+ const size=clamp(e.mapMarkerSize??6,2,24);
+ ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.width,r.height);ctx.clip();
+ for(const marker of markers){
+  ctx.fillStyle=marker.color;ctx.beginPath();ctx.arc(r.x+marker.u*r.width,r.y+marker.v*r.height,size/2,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+
+// A screen-space map click is converted through the inverse RectTransform rotation.
+// World-space perspective picking is deliberately not inferred from a bounding box.
+export function uiMinimapClickPoint(item,x,y){
+ const e=item?.element,r=item?.rect;
+ if(!e||e.kind!=='minimap'||e.mapInteractive!==true||e.interactable===false||item.interactable===false||item.blocksRaycasts===false||item.hiddenGraphic||item.world!=null||!r)return null;
+ if(![x,y,r.x,r.y,r.width,r.height].every(Number.isFinite)||r.width<=0||r.height<=0)return null;
+ const clip=item.clip;
+ if(clip&&(clip.width<=0||clip.height<=0||x<clip.x||y<clip.y||x>clip.x+clip.width||y>clip.y+clip.height))return null;
+ const cx=r.x+r.width/2,cy=r.y+r.height/2,angle=-n(r.rotation)*Math.PI/180;
+ const dx=x-cx,dy=y-cy,cos=Math.cos(angle),sin=Math.sin(angle);
+ const u=(dx*cos-dy*sin)/r.width+.5,v=(dx*sin+dy*cos)/r.height+.5;
+ // Tolerate only floating-point roundoff at rotated edges.
+ if(u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8)return null;
+ return uiMinimapUnproject(e,clamp(u,0,1),clamp(v,0,1));
 }

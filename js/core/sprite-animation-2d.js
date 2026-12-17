@@ -18,7 +18,7 @@ export function spriteSheetFrame2d(animation,timeSeconds,playing=false){
 }
 function drawSpriteSheetBase2d(ctx,image,entity,timeSeconds,playing=false){
  if(!image?.complete||!image.naturalWidth||!image.naturalHeight)return false;
- const source=tintedSpriteImage2d(image,spriteTint2d(entity),entity.spriteRenderer2d?.materialMask);
+ const drawFrame=(sx,sy,sw,sh)=>drawTintedSpriteRegion2d(ctx,image,spriteTint2d(entity),entity.spriteRenderer2d?.materialMask,sx,sy,sw,sh,entity.x,entity.y,entity.w,entity.h);
  const base=entity.spriteAnimation2d;
  const frameState=playing?entity._animatorFrame:null;
  const named=frameState&&Array.isArray(base?.clips)?base.clips.find(c=>c.name===entity.animation):null;
@@ -33,14 +33,14 @@ function drawSpriteSheetBase2d(ctx,image,entity,timeSeconds,playing=false){
   const frame=!playing&&!animation.preview&&Number.isInteger(animation.editorFrame)?Math.max(0,Math.min(sequence.length-1,animation.editorFrame)):spriteSheetFrame2d({...animation,frames:sequence.length},timeSeconds,playing).index;
   const cell=sequence[frame],fw=image.naturalWidth/columns,fh=image.naturalHeight/rows;
   if(fw<1||fh<1)return false;
-  ctx.drawImage(source,(cell%columns)*fw,Math.floor(cell/columns)*fh,fw,fh,entity.x,entity.y,entity.w,entity.h);
+  drawFrame((cell%columns)*fw,Math.floor(cell/columns)*fh,fw,fh);
   return true;
  }
  const frameWidth=image.naturalWidth/count;
  if(!Number.isFinite(frameWidth)||frameWidth<1)return false;
  const manual=!playing&&animation?.enabled&&!animation.preview&&Number.isInteger(animation.editorFrame)?Math.max(0,Math.min(Math.max(1,Math.min(256,Math.floor(finite(animation.frames,1))))-1,animation.editorFrame)):null;
  const width=manual===null?frameWidth:image.naturalWidth/Math.max(1,Math.min(256,Math.floor(finite(animation.frames,1))));
- if(width<1)return false;ctx.drawImage(source,(manual??index)*width,0,width,image.naturalHeight,entity.x,entity.y,entity.w,entity.h);
+ if(width<1)return false;drawFrame((manual??index)*width,0,width,image.naturalHeight);
  return true;
 }
 
@@ -157,30 +157,59 @@ export function tintSpritePixels2d(pixels,tint){
 }
 // Shared bounded LRU by image identity, URL and tint. The neutral path never allocates.
 // Cache is not serialized and does not modify the source image, including shared sprite sheets.
-const tintedImages2d=[];
-const tintPixelLimit2d=8*1024*1024;
-let tintPixels2d=0;
+const tintedImages2d=new Map();
+const tintPixelLimit2d=32*1024*1024; // 128 MiB nominal RGBA canvas storage, excluding browser overhead
+const tintEntryLimit2d=512;
+const tintSingleRegionLimit2d=8*1024*1024; // retain the previous single allocation bound
+let tintPixels2d=0,tintImageSerial2d=0;
+const tintImageKeys2d=new WeakMap();
+function tintImageKey2d(image){
+ const url=image.currentSrc||image.src,previous=tintImageKeys2d.get(image);
+ if(previous&&previous.url===url)return previous.id;
+ const id=++tintImageSerial2d;tintImageKeys2d.set(image,{url,id});return id;
+}
+/** Cache diagnostics: pixel count is an allocation bound, not a process memory reading. */
+export function spriteTintCacheStats2d(){return {entries:tintedImages2d.size,pixels:tintPixels2d,entryLimit:tintEntryLimit2d,pixelLimit:tintPixelLimit2d}}
+
 /** @param {HTMLImageElement} image @param {unknown} tint @param {any} [material] @returns {CanvasImageSource} */
-export function tintedSpriteImage2d(image,tint,material){
+export function tintedSpriteImage2d(image,tint,material){return tintedSpriteRegion2d(image,tint,material,null).source}
+
+// Cache only the region sampled by drawImage, with a one-pixel filtering gutter.
+// A full-sheet request keeps the original public API and behavior.
+export function spriteTintRegion2d(width,height,sx,sy,sw,sh){
+ if(![width,height,sx,sy,sw,sh].every(Number.isFinite)||sw<=0||sh<=0||sx<0||sy<0||sx+sw>width+1e-8||sy+sh>height+1e-8)return null;
+ const x=Math.max(0,Math.floor(sx)-1),y=Math.max(0,Math.floor(sy)-1);
+ return {x,y,w:Math.min(width,Math.ceil(sx+sw)+1)-x,h:Math.min(height,Math.ceil(sy+sh)+1)-y};
+}
+function drawTintedSpriteRegion2d(ctx,image,tint,material,sx,sy,sw,sh,dx,dy,dw,dh){
+ const region=spriteTintRegion2d(image.naturalWidth,image.naturalHeight,sx,sy,sw,sh);
+ const result=tintedSpriteRegion2d(image,tint,material,region);
+ ctx.drawImage(result.source,sx-result.x,sy-result.y,sw,sh,dx,dy,dw,dh);
+}
+function tintedSpriteRegion2d(image,tint,material,region){
+ const original={source:image,x:0,y:0};
  const c=normalizeSpriteTint2d(tint),config=normalizeSpriteMaterials2d(material);
  const active=config?.slots.some(s=>typeof material.colors?.[s.id]==='string'&&/^#[0-9a-f]{6}$/i.test(material.colors[s.id])&&material.colors[s.id].toLowerCase()!==s.default);
  const mask=active?materialImage2d(material):null;
  const ready=!!mask?.complete&&mask.naturalWidth===image?.naturalWidth&&mask.naturalHeight===image?.naturalHeight;
  const signature=ready?JSON.stringify([config,config.slots.map(s=>material.colors?.[s.id]||null)]):'';
- if(c==='#ffffff'&&!ready||!image?.complete||!image.naturalWidth||!image.naturalHeight||typeof document==='undefined')return image;
- const url=image.currentSrc||image.src,w=image.naturalWidth,h=image.naturalHeight,size=w*h;
- if(size>tintPixelLimit2d)return image;
- const i=tintedImages2d.findIndex(x=>x.image===image&&x.url===url&&x.tint===c&&x.mask===(ready?mask:null)&&x.signature===signature&&x.w===w&&x.h===h);
- if(i>=0){const item=tintedImages2d.splice(i,1)[0];tintedImages2d.push(item);return item.canvas||image}
+ if(c==='#ffffff'&&!ready||!image?.complete||!image.naturalWidth||!image.naturalHeight||typeof document==='undefined')return original;
+ const {x,y,w,h}=region||{x:0,y:0,w:image.naturalWidth,h:image.naturalHeight},size=w*h;
+ if(size>tintSingleRegionLimit2d)return original;
+ const key=JSON.stringify([tintImageKey2d(image),ready?tintImageKey2d(mask):0,c,x,y,w,h,signature]);
+ const cached=tintedImages2d.get(key);
+ if(cached){tintedImages2d.delete(key);tintedImages2d.set(key,cached);return cached.canvas?{source:cached.canvas,x,y}:original}
  let canvas=null;
  try{
   const target=document.createElement('canvas');target.width=w;target.height=h;
-  const ctx=target.getContext('2d',{willReadFrequently:true});if(!ctx)return image;
-  ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,w,h);if(ready){ctx.clearRect(0,0,w,h);ctx.drawImage(mask,0,0);const weights=ctx.getImageData(0,0,w,h);recolorSpritePixels2d(data.data,weights.data,material)}tintSpritePixels2d(data.data,c);ctx.putImageData(data,0,0);canvas=target;
+  const ctx=target.getContext('2d',{willReadFrequently:true});if(!ctx)return original;
+  ctx.drawImage(image,x,y,w,h,0,0,w,h);const data=ctx.getImageData(0,0,w,h);if(ready){ctx.clearRect(0,0,w,h);ctx.drawImage(mask,x,y,w,h,0,0,w,h);const weights=ctx.getImageData(0,0,w,h);recolorSpritePixels2d(data.data,weights.data,material)}tintSpritePixels2d(data.data,c);ctx.putImageData(data,0,0);canvas=target;
  }catch(error){console.warn('[WarLike Sprite Tint] source non lisible, rendu original conservé',error)}
  const pixels=canvas?size:0;
- while(tintedImages2d.length&&(tintedImages2d.length>=64||tintPixels2d+pixels>tintPixelLimit2d)){tintPixels2d-=tintedImages2d.shift().pixels}
- tintedImages2d.push({image,url,tint:c,mask:ready?mask:null,signature,w,h,canvas,pixels});tintPixels2d+=pixels;return canvas||image;
+ while(tintedImages2d.size&&(tintedImages2d.size>=tintEntryLimit2d||tintPixels2d+pixels>tintPixelLimit2d)){
+  const oldest=tintedImages2d.keys().next().value;tintPixels2d-=tintedImages2d.get(oldest).pixels;tintedImages2d.delete(oldest);
+ }
+ tintedImages2d.set(key,{canvas,pixels});tintPixels2d+=pixels;return canvas?{source:canvas,x,y}:original;
 }
 
 
@@ -188,13 +217,14 @@ export function tintedSpriteImage2d(image,tint,material){
 // Source alpha and unassigned pixels are never changed by selective recoloring.
 /** @param {any} value */
 export function normalizeSpriteMaterials2d(value){
- if(value?.encoding!=='rgb-slot-weights'||!Array.isArray(value.slots)||value.slots.length<1||value.slots.length>3)return null;
+ const white=value?.encoding==='rgb-white-slot-weights';
+ if((!white&&value?.encoding!=='rgb-slot-weights')||!Array.isArray(value.slots)||value.slots.length<1||value.slots.length>(white?4:3))return null;
  const ids=new Set(),channels=new Set(),slots=[];
  for(const s of value.slots){
-  if(!s||!['r','g','b'].includes(s.channel)||channels.has(s.channel)||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.default!=='string'||!/^#[0-9a-f]{6}$/i.test(s.default))return null;
+  if(!s||!(white?['r','g','b','white']:['r','g','b']).includes(s.channel)||channels.has(s.channel)||typeof s.id!=='string'||!/^[a-zA-Z0-9_-]{1,60}$/.test(s.id)||ids.has(s.id)||typeof s.default!=='string'||!/^#[0-9a-f]{6}$/i.test(s.default))return null;
   channels.add(s.channel);ids.add(s.id);slots.push({channel:s.channel,id:s.id,label:String(s.label||s.id).slice(0,120),default:s.default.toLowerCase()});
  }
- return {encoding:'rgb-slot-weights',slots};
+ return {encoding:value.encoding,slots};
 }
 /** @param {any} entity @param {string} id @param {string} color */
 export function setSpriteMaterialColor2d(entity,id,color){
@@ -210,17 +240,21 @@ export function recolorSpritePixels2d(pixels,mask,material){
  const slots=config.slots.map(s=>{
   const color=material.colors?.[s.id];
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)||color.toLowerCase()===s.default)return null;
-  return {channel:'rgb'.indexOf(s.channel),rgb:tintRgb2d(color),lum:Math.max(1,luminance2d(tintRgb2d(s.default)))};
+  return {channel:s.channel==='white'?3:'rgb'.indexOf(s.channel),rgb:tintRgb2d(color),lum:Math.max(1,luminance2d(tintRgb2d(s.default)))};
  }).filter(Boolean);
  if(!slots.length)return pixels;
  for(let i=0;i<pixels.length;i+=4){
   if(!pixels[i+3]||!mask[i+3])continue;
   const original=[pixels[i],pixels[i+1],pixels[i+2]],lum=luminance2d(original);
-  const weight=slots.reduce((sum,s)=>sum+mask[i+s.channel]/255,0),den=Math.max(1,weight);
+  // Opt-in categorical white encoding: common RGB weight belongs only to the fourth slot.
+  // Legacy RGB encoding is intentionally unchanged.
+  const common=config.encoding==='rgb-white-slot-weights'?Math.min(mask[i],mask[i+1],mask[i+2]):0;
+  const slotWeight=s=>(s.channel===3?common:mask[i+s.channel]-common)/255;
+  const weight=slots.reduce((sum,s)=>sum+slotWeight(s),0),den=Math.max(1,weight);
   if(!weight)continue;
   for(let k=0;k<3;k++){
    let v=original[k]*(1-weight/den);
-   for(const s of slots)v+=Math.min(255,s.rgb[k]*lum/s.lum)*mask[i+s.channel]/255/den;
+   for(const s of slots)v+=Math.min(255,s.rgb[k]*lum/s.lum)*slotWeight(s)/den;
    pixels[i+k]=Math.round(v);
   }
  }
@@ -230,8 +264,10 @@ const maskImages2d=new Map();
 /** @param {any} material */
 function materialImage2d(material){
  const src=material?.dataUrl;
- if(typeof src!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>6*1024*1024||typeof Image==='undefined')return null;
+ if(typeof src!=='string'||src.length>6*1024*1024||typeof Image==='undefined')return null;
+ // Only previously validated URLs can hit this cache; avoid scanning large base64 on every draw.
  if(maskImages2d.has(src)){const img=maskImages2d.get(src);maskImages2d.delete(src);maskImages2d.set(src,img);return img}
+ if(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src))return null;
  const img=new Image();img.src=src;maskImages2d.set(src,img);
  if(maskImages2d.size>12)maskImages2d.delete(maskImages2d.keys().next().value);
  return img;

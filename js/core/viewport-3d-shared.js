@@ -6,9 +6,13 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {lanActor} from './lan-state.js';
 import {state} from './state.js';
+import {glbAuthoredDimensions3d} from './glb-visual-transform-3d.js';
 export const record=(...args)=>editorServices.record(...args);
 // Scene View zoom-out limit in metres: a 500 m map fits on screen.
 export const EDITOR_MAX_RADIUS_3D=750;
+export const EDITOR_MIN_RADIUS_3D=.05;
+// Near plane follows precision zoom, but keeps the normal depth precision at scene scale.
+export const editorNearClip3d=radius=>Math.max(.002,Math.min(.1,radius*.1));
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d'}));
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -19,9 +23,12 @@ export const V={
  norm:a=>{const d=Math.hypot(...a)||1;return a.map(v=>v/d)}
 };
 export const objectBounds3d=o=>{
- const asset=getAsset(o.assetId)||get3dAsset(o.assetId);
- const width=Math.max(.25,o.w/64),depth=Math.max(.25,(o.depth3d??(asset?.category==='Vehicles'?o.h*.65:o.w*.8))/64);
- const height=Math.max(.2,(asset?.shape==='glb'?o.h:asset?.category==='Buildings'?o.h*1.45:asset?.category==='Vehicles'?o.h*.60:o.h)/64);
+ const asset3d=get3dAsset(o.assetId),asset=getAsset(o.assetId)||asset3d;
+ // GLB dimensions are authored metres (64 px/m), not interaction hit targets.
+ // Keep the historical primitive bounds, but never inflate a thin GLB mesh.
+ const glb=!!o.model3dId||asset3d?.shape==='glb'||asset?.shape==='glb';
+ const fallback={w:Math.max(.25,o.w/64),d:Math.max(.25,(o.depth3d??(asset?.category==='Vehicles'?o.h*.65:o.w*.8))/64),h:Math.max(.2,(asset?.shape==='glb'?o.h:asset?.category==='Buildings'?o.h*1.45:asset?.category==='Vehicles'?o.h*.60:o.h)/64)};
+ const {w:width,h:height,d:depth}=glb?glbAuthoredDimensions3d(o,fallback):fallback;
  return {x:(o.x+o.w/2)/64,y:height/2+(Number(o.elevation3d)||0),z:(o.y+(o.depth3d??o.h)/2)/64,w:width,h:height,d:depth};
 };
 export const sceneCamera3d=(target,yaw,pitch,radius)=>{
@@ -56,7 +63,7 @@ export function focusScene3d(){
  if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
  for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
- view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,2.5,EDITOR_MAX_RADIUS_3D);
+ view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);
 }
 /**
  * One image per animation frame: the game flow ticks, then the renderer draws.
@@ -66,9 +73,10 @@ export function startViewportLoop3d(vp){
  function draw(now=performance.now()){
   requestAnimationFrame(draw);
   // The editor may draw the image itself (detached Game view); the game player never sets this.
-  if(vp.drawFrame3d?.(now))return;
+  if(vp.drawFrame3d?.(now)){vp.afterFrame?.();return}
   const frame=vp.tickFrame3d(now);
   if(frame)vp.renderFrame3d(frame);
+  vp.afterFrame?.();
  }
  requestAnimationFrame(draw);
 }

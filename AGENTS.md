@@ -1,5 +1,18 @@
 # Règles permanentes de développement — WarLike Engine
 
+## Règle WL-GODOT-001 : délégation progressive de Scene et Game à Godot (13 décembre 2026)
+
+Godot devient le backend cible réel de Scene View et Game View (2D/3D), et non une simple inspiration visuelle. La parité Unity n'est plus un objectif architectural pour ces deux vues. Les API historiques de style Unity restent des contrats de compatibilité tant que des projets les utilisent.
+
+- WarLike conserve le Hub, l'authentification, les assets, le document de scène canonique, l'interface d'édition, l'historique, WarScript et WarNode.
+- Godot doit prendre en charge le scene tree projeté, les transformations, le rendu, les caméras, les collisions, la physique, la navigation et les animations via un bridge versionné. WarLike garde les outils d'authoring et délègue leurs opérations spatiales au backend.
+- Un seul propriétaire de la simulation et des transformations runtime à la fois : aucun double tick ni double moteur physique pour une même scène. Scene et Game sont des instances isolées du document ; Stop restaure exactement l'état d'édition.
+- Le backend historique reste disponible et maintenu pour les corrections P0 jusqu'à certification du remplacement. Aucun changement de backend automatique pour les projets existants ; activation expérimentale explicite, retour réversible, sans perte de données.
+- Ne pas réimplémenter de nouveaux systèmes Unity dans Scene/Game lorsqu'une capacité Godot couvre le besoin. Les corrections de stabilité du backend historique restent autorisées.
+- Avant intégration, prouver dans un navigateur réel la faisabilité d'un runtime Godot WebAssembly embarqué et pilotable, sans présumer que l'éditeur Godot natif ou le C# natif sont disponibles sur le Web. Tester le bridge WarScript/WarNode, l'export et les limites de plateforme.
+- Aucun gameplay spécifique dans le bridge. WL-COMPAT-001, WL-SCOPE-001, WL-ENGINE-001, WL-PR-005 et WL-PR-006 restent applicables.
+- Aucune déclaration de migration achevée sans preuves navigateur 2D et 3D, Play/Stop, sauvegarde, réouverture et export ; voir ARCHITECTURE.md.
+
 ## Règle obligatoire WL-COMPAT-001 : rétrocompatibilité des projets et de l’interface
 
 **Toute amélioration de WarLike Engine (UI, Inspector, Hierarchy, scène 2D/3D, moteur, assets, scripts, démos, composants et Hub) doit fonctionner avec les projets et sauvegardes déjà existants.** Cette règle s’applique aux nouveaux projets **et** à toutes les anciennes sauvegardes prises en charge. Une interface actualisée ne doit jamais être réservée aux nouveaux projets.

@@ -4,6 +4,9 @@
 // tactics and building games draw under a selection, from a unit to where it will go, or to show a facing.
 // Markers are not entities: never saved, simulated or picked; they live in named groups and are all removed when
 // Play stops. A ring can follow an object (by id): it stays under it as it moves.
+// A group shown with {editorOnly:true} (editor gizmos, e.g. the Placement Footprint outline) is drawn only in the
+// editor's Scene view: never in the Game view (in the editor or detached, in Edit or Play) nor in an exported game.
+import {editorViewActive} from './play-view.js';
 
 /** @typedef {{x:number,y:number}|string|number} MarkerPoint  a scene point (pixels: x across, y along the ground) or an object id */
 /** @typedef {{type:'ring',at:MarkerPoint,radius?:number,color?:string,alpha?:number,width?:number,dashed?:boolean}
@@ -15,18 +18,27 @@ const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const HEX=/^#[0-9a-f]{6}$/i;
 /** @type {Map<string,Marker[]>} */
 const groups=new Map();
+/** Groups drawn only in the editor's Scene view. @type {Set<string>} */
+const editorOnly=new Set();
+/** The pass being drawn is the editor's Scene view (never in an exported game). */
+const sceneViewPass=()=>/** @type {any} */(globalThis).__WARLIKE_BUILD__!==true&&editorViewActive();
 const LIFT=2; // above the ground (scene pixels: 64 = 1 m), so a marker is not hidden by the surface it lies on
 
-/** Show (or replace) a group of markers. @param {string} key @param {Marker[]} markers */
-export function showMarkers(key,markers){
+/**
+ * Show (or replace) a group of markers. @param {string} key @param {Marker[]} markers
+ * @param {{editorOnly?:boolean}} [options] editorOnly: drawn in the editor's Scene view only
+ */
+export function showMarkers(key,markers,options={}){
  const id=String(key||'');if(!id)return 0;
  const list=(Array.isArray(markers)?markers:[]).filter(m=>m&&['ring','line','path','arrow'].includes(m.type)).slice(0,1024);
- if(!list.length){groups.delete(id);return 0}
- groups.set(id,list.map(m=>({...m})));return list.length;
+ if(!list.length){groups.delete(id);editorOnly.delete(id);return 0}
+ groups.set(id,list.map(m=>({...m})));
+ if(options?.editorOnly===true)editorOnly.add(id);else editorOnly.delete(id);
+ return list.length;
 }
 /** @param {string} key */
-export function clearMarkers(key){return groups.delete(String(key||''))}
-export function clearAllMarkers(){groups.clear()}
+export function clearMarkers(key){const id=String(key||'');editorOnly.delete(id);return groups.delete(id)}
+export function clearAllMarkers(){groups.clear();editorOnly.clear()}
 export function markerGroups(){return [...groups.keys()]}
 
 /** Centre on the ground of an object (agentPoint in 3D) or a point. */
@@ -64,7 +76,8 @@ export function markerStrips(entities,mode){
  const byId=new Map((entities||[]).map(o=>[o.id,o])),out=[],three=mode==='3d';
  // In 2D the scene has no height: rings are flattened ellipses (seen from above at an angle) and lines lie flat.
  const P=(/** @type {{x:number,y:number,h:number}} */p,dx=0,dy=0)=>three?[p.x+dx,p.y+dy,p.h+LIFT]:[p.x+dx,p.y+dy*.5,0];
- for(const list of groups.values())for(const m of list){
+ const scene=sceneViewPass();
+ for(const [key,list] of groups)if(scene||!editorOnly.has(key))for(const m of list){
   const width=Math.max(.5,Math.min(32,n(m.width,three?3:2))),st=style(m,width);
   if(m.type==='ring'){
    const c=resolve(m.at,byId,mode);if(!c)continue;const r=Math.max(2,n(m.radius,24)),seg=32,pts=[];

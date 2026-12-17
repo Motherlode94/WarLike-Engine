@@ -1,5 +1,6 @@
 // Aide de l'Inspector : un objet soumis à la gravité sans rien de solide sous lui tombe dans le vide
 // dès Play. On le signale avant le lancement (avertissement, Play n'est pas bloqué).
+import {inspectPlacementFootprint} from './placement-footprint.js';
 import {collider2dOf} from './collider-shapes-2d.js';
 import {defaultBoxCollider2d} from './unity-physics-2d.js';
 const M=64;
@@ -33,6 +34,7 @@ export function referenceHints(owner,entities,names={}){
     const label=names[key]||CONSTRAINTS[key]||key;
     for(const ref of REFERENCE_KEYS){const id=Number(value[ref]);if(Number.isFinite(id)&&id>0&&!ids.has(id))out.push(label+' : l’objet #'+id+' n’existe plus (supprimé ?). Choisis une autre référence.')}
     if(CONSTRAINTS[key]&&!(Number(value.sourceId)>0))out.push(label+' : choisis l’objet Source, sinon la contrainte ne fait rien.');
+    if(key==='placementFootprint')out.push(...inspectPlacementFootprint(value));
     if(key==='navigationAgent'&&!(Number(value.targetId)>0)&&!(value.waypoints||[]).length)out.push((names[key]||'Navigation Agent')+' : ajoute une cible ou des points de passage, sinon l’agent reste sur place.');
   }
   return out;

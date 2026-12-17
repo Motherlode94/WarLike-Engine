@@ -159,6 +159,46 @@ export function navDynamicObstacles(entities,agent,mode,ignore=null){
  }
  return rects;
 }
+/** Frame-local broad phase. Large or unusual footprints fall back to the original scan.
+ * Positions are refreshed after each agent, preserving sequential collision semantics.
+ * @param {any[]} entities @param {string} mode
+ */
+export function createNavDynamicIndex(entities,mode){
+ const cell=256,limit=256;
+ /** @type {Map<string,Set<any>>} */const buckets=new Map();
+ /** @type {Map<any,string[]>} */const memberships=new Map();
+ /** @type {Set<any>} */const overflow=new Set();
+ /** @param {number} x @param {number} y @param {number} w @param {number} h */
+ const keys=(x,y,w,h)=>{
+  const a=Math.floor(x/cell),b=Math.floor((x+w)/cell),c=Math.floor(y/cell),d=Math.floor((y+h)/cell);
+  if(![a,b,c,d].every(Number.isSafeInteger)||w<0||h<0||(b-a+1)*(d-c+1)>limit)return null;
+  const out=[];for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)out.push(i+':'+j);return out;
+ };
+ /** @param {any} o */
+ const refresh=o=>{
+  for(const key of memberships.get(o)||[]){const bucket=buckets.get(key);bucket?.delete(o);if(!bucket?.size)buckets.delete(key)}
+  memberships.delete(o);overflow.delete(o);
+  if(!activeBody3d(o))return;
+  const moving=on(o)||(mode==='3d'?o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic:o.rigidbody2d?.enabled&&o.rigidbody2d.bodyType==='dynamic');
+  if(!moving)return;
+  const r=mode==='3d'?{x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))}:colliderRect2d(o);
+  const list=keys(r.x,r.y,r.w,r.h);
+  if(!list){overflow.add(o);return}
+  memberships.set(o,list);
+  for(const key of list){let bucket=buckets.get(key);if(!bucket){bucket=new Set();buckets.set(key,bucket)}bucket.add(o)}
+ };
+ for(const o of entities)refresh(o);
+ return {refresh,
+  /** @param {any} agent @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} pad */
+  obstacles(agent,a,b,pad){
+   const list=keys(Math.min(a.x,b.x)-pad,Math.min(a.y,b.y)-pad,Math.abs(b.x-a.x)+2*pad,Math.abs(b.y-a.y)+2*pad);
+   if(!list)return navDynamicObstacles(entities,agent,mode);
+   const candidates=new Set(overflow);
+   for(const key of list)for(const o of buckets.get(key)||[])candidates.add(o);
+   return navDynamicObstacles([...candidates],agent,mode);
+  }
+ };
+}
 /** Swept point against inflated rectangles; permit recovery from existing overlaps.
  * @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {{x:number,y:number,w:number,h:number}[]} rects @param {number} pad
  */
@@ -180,8 +220,8 @@ export function navDynamicClear(a,b,rects,pad){
 }
 
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
-/** @param {any[]} entities @param {any} agent @param {string} mode */
-export function navObstacles(entities,agent,mode){
+/** @param {any[]} entities @param {any} agent @param {string} mode @param {ReturnType<typeof navScatterObstacles>|null} [scatterSnapshot] */
+export function navObstacles(entities,agent,mode,scatterSnapshot=null){
  const rects=[...navBlockers(entities)];
  const feet=n(agent.elevation3d),step=.4;
  for(const o of entities){
@@ -193,7 +233,15 @@ export function navObstacles(entities,agent,mode){
    rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
   }else{if(!solidCollider2d(o))continue;const r=colliderRect2d(o);rects.push({id:o.id,...r})}
  }
- if(mode==='3d')for(const terrain of navTerrains(entities)){
+ if(mode==='3d')rects.push(...(scatterSnapshot??navScatterObstacles(entities)));
+ return rects;
+}
+/** Build once per synchronous planning operation. No persistent cache survives scene edits.
+ * @param {any[]} entities
+ */
+export function navScatterObstacles(entities){
+ const rects=[];
+ for(const terrain of navTerrains(entities)){
   if(!terrain.terrainScatter3d)continue;
   for(const c of scatterColliders(scatterInstances(terrain,entities)).slice(0,8000))rects.push({id:terrain.id,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
  }
@@ -203,11 +251,11 @@ export function navObstacles(entities,agent,mode){
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null}} [options] */
-export function calculateAgentPath(entities,o,target,mode,{ignore=null}={}){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
- const obstacles=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const obstacles=[...navObstacles(entities,o,mode,scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
  const water=mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -247,11 +295,15 @@ export function remainingDistance(o,mode){
 export function updateNavMeshAgents(entities,dt,mode){
  const frame=clamp(n(dt),0,.1);if(!frame)return;
  const water=mode==='3d'?(activeWaterQuery()||createWaterQuery(entities)):null;
+ // Terrain membership is unchanged by the synchronous agent movement loop.
+ const surfaces=mode==='3d'?navTerrains(entities):[];
+ const index=createNavDynamicIndex(entities,mode);
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
+  try{
   const baseSpeed=Math.max(0,n(c.speed,3.5))*PX,accel=Math.max(.01,n(c.acceleration,8))*PX,stop=Math.max(0,n(c.stoppingDistance))*PX;
   let p=agentPoint(o,mode);
-  const surfaces=mode==='3d'?navTerrains(entities):[],heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
+  const heading=s.path[0]||p,dist=Math.hypot(heading.x-p.x,heading.y-p.y)||1;
   const look={x:p.x+(heading.x-p.x)*Math.min(16,dist)/dist,y:p.y+(heading.y-p.y)*Math.min(16,dist)/dist};
   const swim=mode==='3d'&&navTravelMode(c)!=='land'&&navSwimSurface(water,surfaces,p,c)!==null;
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
@@ -262,7 +314,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5)){
    // The destination itself (last corner) is reached exactly: the agent stops on it when the step is clear, rather
    // than braking past it with no target — it used to stop up to half a frame of travel away (more at low frame rate).
-   if(s.path.length===1&&!s.stopped){const last=s.path[0];if(navDynamicClear(p,last,navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){moveAgent(o,last.x-p.x,last.y-p.y);p=agentPoint(o,mode);s.vx=0;s.vy=0}}
+   if(s.path.length===1&&!s.stopped){const last=s.path[0];if(navDynamicClear(p,last,index.obstacles(o,p,last,Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){moveAgent(o,last.x-p.x,last.y-p.y);p=agentPoint(o,mode);s.vx=0;s.vy=0}}
    s.path.shift();
   }
   const remaining=remainingDistance(o,mode)*PX;
@@ -283,13 +335,13 @@ export function updateNavMeshAgents(entities,dt,mode){
    continue}
   // Same clearance as the path planner (padding .8 × radius, calculateAgentPath): a stricter check here stopped an
   // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
-  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},navDynamicObstacles(entities,o,mode),Math.max(0,n(c.radius,.5))*PX*.8)){
+  if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},index.obstacles(o,p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
    if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
   }
   if(mode==='3d'){
-   const terrains=navTerrains(entities),next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
+   const terrains=surfaces,next={x:p.x+s.vx*frame,y:p.y+s.vy*frame};
    if(!navMediumSegment(water,terrains,p,next,Math.max(0,n(c.radius,.5))*PX,n(o.characterController?.slopeLimit,45),c)){s.path=[];s.vx=0;s.vy=0;s.failed=true;continue}
    const ground=navGroundHeight(terrains,next),wet=water?.at(next.x/PX,next.y/PX);
    const swimHeight=navTravelMode(c)!=='land'?navSwimSurface(water,terrains,next,c):null;
@@ -302,6 +354,7 @@ export function updateNavMeshAgents(entities,dt,mode){
    const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
    o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
   }
+  }finally{index.refresh(o)}
  }
 }
 /** @param {any} o @param {{x:number,y:number}} point @param {string} mode */
@@ -326,7 +379,7 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  return slots;
 }
 /** The ground, water and terrains a group check reads (built once per plan or confirmation). @param {any[]} entities @param {string} mode */
-function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null}}
+function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null,scatterSnapshot:three?navScatterObstacles(entities):null}}
 /** Where an agent would stand at a point (metres): ground, water it swims on or ice it walks on, + Base Offset.
  * null on flat scenes without a heightfield: navigation keeps the agent's own height there.
  * @param {ReturnType<typeof placeEnvironment>} env @param {any} o @param {{x:number,y:number}} q */
@@ -347,7 +400,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
  const c=o.navMeshAgent||defaultNavMeshAgent(),p=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX,slope=n(o.characterController?.slopeLimit,45);
  // The pathfinder recovers from blocked start and goal cells: the arrival point itself is checked with the agent's
  // full radius, so nobody is sent into a wall or onto another body.
- const blockers=[...navObstacles(entities,o,mode),...navDynamicObstacles(entities,o,mode,together)];
+ const blockers=[...navObstacles(entities,o,mode,env.scatterSnapshot),...navDynamicObstacles(entities,o,mode,together)];
  if(blockers.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius))return {ok:false,reason:'occupied'};
  // Ground it can stand on: its travel medium (land / water) and, out of water, a slope under its Slope Limit.
  if(env.three){
@@ -355,7 +408,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
   if(!navMediumSegment(env.water,env.terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope))return {ok:false,reason:'surface'};
  }
  // A path that really ends at the place (finite, last point on it).
- const r=calculateAgentPath(entities,o,slot,mode,{ignore:together}),last=r.points.at(-1)??p;
+ const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,scatterSnapshot:env.scatterSnapshot}),last=r.points.at(-1)??p;
  if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
  return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
 }

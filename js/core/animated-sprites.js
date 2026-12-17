@@ -4,6 +4,7 @@
 // Optional `sockets` (named animated points, one per frame of each clip) are kept for the Socket 2D component.
 import {normalizeSpriteSockets2d} from './sprite-sockets-2d.js';
 import {spriteImportScale2d} from './scene-contract.js';
+import {normalizeSpriteMaterials2d} from './sprite-animation-2d.js';
 export const ANIMATED_SPRITES_SCHEMA='warlike.animated.sprites.v1';
 const finite=v=>Number.isFinite(Number(v));
 const clip=(c,i)=>{
@@ -37,13 +38,20 @@ function importedSpriteRenderer(json){
  return {spriteRenderer2d:{enabled:true,opacity:1,sortingOrder:0,pivotX:pivot.x,pivotY:pivot.y}};
 }
 /** A scene object showing the sheet with its animations. */
-export function animatedSpriteObject({json,dataUrl,id,x=120,y=100,name}){
+export function animatedSpriteObject({json,dataUrl,id,x=120,y=100,name,materialMask}){
  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/png;base64,'))throw Error('Feuille de sprites : image PNG manquante.');
  const cell=animatedSpriteCell(json),component=animatedSpriteComponent(json);
  const factor=spriteImportScale2d(cell.w,cell.h,json.pixelsPerMeter??json.warlikeOriginals?.pixelsPerMeter)??1;
  // Only the scene rectangle is scaled; atlas cells and socket coordinates stay in source pixels.
  const w=Math.max(.001,cell.w*factor),h=Math.max(.001,cell.h*factor);
- return {id,name:String(name||String(json.image||'Sprites').replace(/\.png$/i,'')).slice(0,80),type:'object',x,y,w,h,color:'#96a5b8',spriteDataUrl:dataUrl,spriteAnimation2d:component,animation:component.activeClip,...importedSpriteRenderer(json)};
+ const object={id,name:String(name||String(json.image||'Sprites').replace(/\.png$/i,'')).slice(0,80),type:'object',x,y,w,h,color:'#96a5b8',spriteDataUrl:dataUrl,spriteAnimation2d:component,animation:component.activeClip,...importedSpriteRenderer(json)};
+ if(materialMask!==undefined){
+  const config=normalizeSpriteMaterials2d(materialMask),src=materialMask?.dataUrl;
+  if(!config||typeof src!=='string'||src.length>6*1024*1024||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('Feuille de sprites : masque de matériaux invalide.');
+  const colors=Object.fromEntries(config.slots.flatMap(slot=>{const color=materialMask.colors?.[slot.id];return typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)?[[slot.id,color.toLowerCase()]]:[]}));
+  object.spriteRenderer2d={enabled:true,opacity:1,sortingOrder:0,...object.spriteRenderer2d,materialMask:{...config,dataUrl:src,colors}};
+ }
+ return object;
 }
 /** Files of a zip written without compression (as WarLike ANIMATED writes its sprite zips). */
 export function storedZipFiles(bytes){

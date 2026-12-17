@@ -18,3 +18,22 @@ test('material overrides are independent, invalid channels and IDs rejected',()=
  assert.equal(setSpriteMaterialColor2d(a,'missing','#000000'),false);
  assert.equal(normalizeSpriteMaterials2d({...config,slots:[...config.slots,{channel:'r',id:'other',default:'#ffffff'}]}),null);
 });
+
+
+test('opt-in white slot is independent of the three paint slots',()=>{
+ const material={encoding:'rgb-white-slot-weights',slots:[
+  {channel:'r',id:'Paint1',default:'#808080'},
+  {channel:'g',id:'Paint2',default:'#808080'},
+  {channel:'b',id:'Paint3',default:'#808080'},
+  {channel:'white',id:'Insignia',default:'#808080'}
+ ],colors:{Paint1:'#ff0000',Paint2:'#00ff00',Paint3:'#0000ff',Insignia:'#ffff00'}};
+ const pixels=Uint8ClampedArray.from([128,128,128,255,128,128,128,255,128,128,128,128,128,128,128,255]);
+ const mask=Uint8ClampedArray.from([255,0,0,255,0,255,0,255,255,255,255,128,0,0,0,0]);
+ recolorSpritePixels2d(pixels,mask,material);
+ assert.deepEqual([...pixels],[255,0,0,255,0,255,0,255,255,255,0,128,128,128,128,255]);
+ const noInsignia={...material,colors:{Paint1:'#ff0000'}};
+ const white=Uint8ClampedArray.from([128,128,128,255]);
+ recolorSpritePixels2d(white,Uint8ClampedArray.from([255,255,255,255]),noInsignia);
+ assert.deepEqual([...white],[128,128,128,255]);
+ assert.equal(normalizeSpriteMaterials2d({...material,encoding:'rgb-slot-weights'}),null);
+});

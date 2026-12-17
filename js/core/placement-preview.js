@@ -11,7 +11,7 @@
 // Scripts: Placement.Preview / Confirm / Cancel / GetPreviewPosition (C#, WarScript), ctx.Placement (JavaScript),
 // WarNode nodes.
 
-import {placementBlockedBy,footprint3d,footprint2d} from './placement.js';
+import {placementBlockedBy,footprintOutline} from './placement.js';
 import {showGhosts,clearGhosts} from './ghost-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
@@ -52,8 +52,10 @@ export function previewPlacement(key,entities,source,probe,mode,options={}){
  // The footprint on the ground: the area the overlap test checks.
  if(options.markers!==false){
   const color=valid?PLACEMENT_COLORS.valid:PLACEMENT_COLORS.invalid;let points;
-  if(three){const F=footprint3d(candidate),h=candidate.elevation3d*64,corner=(/** @type {number} */sx,/** @type {number} */sz)=>({x:(F.cx+sx*F.hx*F.axes[0][0]+sz*F.hz*F.axes[1][0])*64,y:(F.cz+sx*F.hx*F.axes[0][1]+sz*F.hz*F.axes[1][1])*64,h});points=[corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),corner(-1,-1)]}
-  else{const F=footprint2d(candidate);points=[{x:F.x,y:F.y},{x:F.x+F.w,y:F.y},{x:F.x+F.w,y:F.y+F.h},{x:F.x,y:F.y+F.h},{x:F.x,y:F.y}]}
+  // The same polygon the overlap test uses (placement.js footprintOutline: custom Placement Footprint or the
+  // object's rectangle), closed.
+  const outline=footprintOutline(candidate,mode),h=three?candidate.elevation3d*64:0;
+  points=[...outline,outline[0]].map(([x,z])=>three?{x:x*64,y:z*64,h}:{x,y:z});
   showMarkers(id,/** @type {any} */([{type:'path',points,color,dashed:!valid,width:three?3:2}]));
  }else clearMarkers(id);
  const plan={sourceId:source.id,probe:{x:candidate.x,y:candidate.y,elevation3d:candidate.elevation3d,rotation:candidate.rotation},mode,valid,blockerId:blocker?.id??null,reason:/** @type {null|'blocked'|'refused'} */(valid?null:!allowed?'refused':'blocked'),meta:options.meta};

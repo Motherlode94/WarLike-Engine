@@ -1,3 +1,4 @@
+import * as footprint from './placement-footprint.js';
 import {newId,templates} from '../../script-editor/core.js';
 import {defaultCollider3d,defaultJoint3d} from './collider-3d.js';
 import {defaultAnimatorGraph} from './animator-graph.js';
@@ -144,6 +145,7 @@ export const webComponentDefinitions=[
  {id:'navMeshLink',name:'Nav Mesh Link',category:'Navigation',description:'Unity · Navigation : passage entre deux points (saut, échelle, téléporteur) utilisé quand aucun chemin au sol n’existe.',fieldLabels:misc.miscComponentLabels.navMeshLink,fieldOptions:misc.miscComponentOptions.navMeshLink,create:misc.defaultNavMeshLink},
  {id:'lodGroup',name:'LOD Group',category:'Rendu',description:'Unity · Rendering : masque l’objet quand il devient trop petit à l’écran (Culled), en Play.',modes:['3d'],fieldLabels:misc.miscComponentLabels.lodGroup,fieldOptions:misc.miscComponentOptions.lodGroup,create:misc.defaultLodGroup},
  {id:'billboard',name:'Billboard',category:'Rendu',description:'Unity · Rendering : l’objet fait toujours face à la caméra (arbres, panneaux, sprites en 3D).',modes:['3d'],fieldLabels:misc.miscComponentLabels.billboard,fieldOptions:misc.miscComponentOptions.billboard,create:misc.defaultBillboard},
+ {id:'placementFootprint',name:'Placement Footprint',category:'Navigation',description:'Placement : surface au sol occupée par l’objet, indépendante de sa taille visuelle (rectangle, losange, cercle, polygone). Utilisée par le test de chevauchement (pinceau, Placement.CanPlace, aperçu de placement) et le tracé au sol.',fieldLabels:footprint.placementFootprintLabels,fieldOptions:footprint.placementFootprintOptions,create:footprint.defaultPlacementFootprint},
  {id:'windZone',name:'Wind Zone',category:'Effets visuels',description:'Unity · Miscellaneous : vent directionnel ou sphérique, rafales et turbulence sur les particules FX.',fieldLabels:misc.miscComponentLabels.windZone,fieldOptions:misc.miscComponentOptions.windZone,create:misc.defaultWindZone},
  {id:'videoPlayer',name:'Video Player',category:'Vidéo',description:'Unity · Video : lit une vidéo du projet en plein écran ou sur l’objet (2D), boucle, vitesse, volume ; signal video:ID:finished.',fieldLabels:media.mediaComponentLabels.videoPlayer,fieldOptions:media.mediaComponentOptions.videoPlayer,create:media.defaultVideoPlayer},
  {id:'eventTrigger',name:'Event Trigger',category:'Événements',description:'Unity · Event : clic, appui, survol de l’objet à la souris → signaux Blueprint (pointer:click:ID…).',fieldLabels:media.mediaComponentLabels.eventTrigger,fieldOptions:media.mediaComponentOptions.eventTrigger,create:media.defaultEventTrigger},
@@ -166,7 +168,7 @@ export const webComponentDefinitions=[
  {id:'audioChorusFilter',name:'Audio Chorus Filter',category:'Audio',description:'Unity · Audio : chorus (voix doublées, modulation).',fieldLabels:audioLabels.audioChorusFilter,create:defaultAudioChorusFilter},
 ];
 // Extension registration rejects built-in IDs and preserves existing scene fields unchanged.
-export const registerWarLikeComponent=spec=>registerComponentManifest(spec,{builtinIds:webComponentDefinitions.map(d=>d.id)});
+export const registerWarLikeComponent=(/** @type {any} */spec,/** @type {any} */source=null)=>registerComponentManifest(spec,{builtinIds:webComponentDefinitions.map(d=>d.id),source});
 // Stable Inspector metadata: classification never depends on translated display names.
 export const inspectorCoreComponentIds=new Set(['collider2d','rigidbody2d','joint2d','effector2d','collider3d','rigidbody3d','joint3d','cameraRig']);
 export function inspectorComponentGroup(id){return inspectorCoreComponentIds.has(id)?(id==='cameraRig'?'render':'physics'):'extension'}
@@ -192,6 +194,8 @@ export function addObjectComponent(object,id,mode){
  }
  if(hasObjectComponent(object,id))return false;
  object[id]=definition.createFor?definition.createFor(object):definition.create();
+ // A plugin component remembers its pack: if the pack is missing later, the Inspector names it (data kept).
+ if(definition.source)object.pluginComponents={...(object.pluginComponents&&typeof object.pluginComponents==='object'?object.pluginComponents:{}),[id]:{pack:definition.source.pack,version:definition.source.version}};
  if(id==='collider2d')object.collision2d=true;
  // A body needs a collider: Unity's Box Collider, unless the object already has one (old Collider 3D included).
  const ensureCollider3d=()=>{if(!object.collider3d&&!uphys.hasUnityCollider3d(object))object.boxCollider=uphys.defaultBoxCollider();object.collision3d=true};
@@ -214,7 +218,9 @@ function reconcileResetComponent(object,id){
  if(id==='rigidbody3d'&&object.rigidbody3d&&(object.joint3d||object.constantForce))object.rigidbody3d.lockRotations=false;
 }
 export function resetObjectComponent(object,id){const definition=[...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].find(d=>d.id===id);if(!definition||!hasObjectComponent(object,id))return false;const previous=object[id];object[id]=definition.create();reconcileResetComponent(object,id,previous);return true}
-export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];if(id==='collider2d')object.collision2d=false;
+/** Removes the pack record of a plugin component (the component left the object). */
+export function forgetPluginComponent(object,id){if(!object?.pluginComponents||typeof object.pluginComponents!=='object')return;delete object.pluginComponents[id];if(!Object.keys(object.pluginComponents).length)delete object.pluginComponents}
+export function removeObjectComponent(object,id){if(![...webComponentDefinitions,...registeredComponentChoices('2d'),...registeredComponentChoices('3d')].some(d=>d.id===id)||!hasObjectComponent(object,id)||componentRemovalBlockers(object,id).length)return false;delete object[id];forgetPluginComponent(object,id);if(id==='collider2d')object.collision2d=false;
  // Removing the last Unity 2D collider leaves the object without collision (not solid by its sprite).
  if(uphys2d.unityPhysics2dComponentIds.includes(id)&&!uphys2d.hasCollider2dComponent(object))object.collision2d=false;if(id==='collider3d')object.collision3d=false;if(id==='superhero')delete object.heroState;if(id==='survival')delete object.survivalState;return true}
 export {webComponentKinds as webDataComponentKinds} from './runtime-capabilities.js';

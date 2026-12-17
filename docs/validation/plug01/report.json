@@ -1,0 +1,16 @@
+{
+ "test": "plugin-components-browser",
+ "result": "PASS",
+ "checks": [
+  "Assets › Communauté · Plugins: the API 1.1 pack previewed with its component « Editor Note », installed",
+  "3d: Add Component › Editor Note; text and priority edited in the Inspector; the object remembers its pack",
+  "3d: saved, reloaded, reopened — the component and its values are there",
+  "3d: pack uninstalled — Editor Note leaves Add Component, the object keeps « Porte du niveau 2 », the Inspector names the missing pack; reinstalled — warning gone",
+  "3d: the Web export carries the component data",
+  "2d: Add Component › Editor Note; text and priority edited in the Inspector; the object remembers its pack",
+  "2d: saved, reloaded, reopened — the component and its values are there",
+  "2d: pack uninstalled — Editor Note leaves Add Component, the object keeps « Porte du niveau 2 », the Inspector names the missing pack; reinstalled — warning gone",
+  "2d: the Web export carries the component data"
+ ],
+ "errors": []
+}

@@ -31,3 +31,52 @@ try {
 `node scripts/test-sprite-baker-browser.mjs` (requires installed Playwright Chromium).
 
 The browser test is included in the existing Engine integrity workflow (pbr-3d job). It uses a synthetic untextured animated GLB and checks transparent and half-alpha pixels, straight-alpha RGB, 32/64 px per metre, material recoloration, PNG encoding, exact sampled translation, loop restart, clipping refusal and unknown clip refusal. Actual MIL.02 pilot, real rig and glass, all orientations, visual PBR comparison and Chromium execution remain to certify. Do not start full sprite generation until pilot approval.
+
+## BAKER.01 — Tiled capture (pending browser certification)
+
+Opt in with `baker.captureTiled({...options, tileSize: 2048})`. The legacy
+`capture()` limit remains unchanged; the returned frame schema and PNG helper
+are unchanged. Full dimensions are limited to 8192 × 8192 logical pixels (up
+to 256 MiB of assembled RGBA); each physical render buffer is limited to 2048
+pixels per side, reduced further for 2x supersampling or smaller GPU limits.
+The full supersampled viewport must fit MAX_VIEWPORT_DIMS; unsupported hardware
+fails explicitly rather than silently reducing resolution.
+
+Tiles use the identical full-frame camera, pose, shader uniforms and depth
+range, with an offset WebGL viewport. Each tile is converted to top-left
+straight-alpha RGBA and copied into the full frame. Clipping is checked against
+the whole image, not against each tile. This preserves the global anchor and
+material lighting across tile boundaries. The production-only module is
+modified; no shared renderer or runtime bundle change.
+
+The tests cover odd dimensions, tile boundaries, supersampling, invalid
+dimensions, animation, palette overrides, translucent material and a frame
+wider than 2048. Browser execution and real master comparison are required
+before certification. Store planning, large atlas representation, textured
+materials and regeneration of the 38 affected assets are separate work;
+this change does not claim that oversized sprites are already usable in Engine.
+
+## BAKER.02 — Textured PBR capture (pending certification)
+
+Use `const baker = await createTexturedSpriteBaker(glbArrayBuffer)` from the
+same capture module, then use `capture` or `captureTiled` as before.
+The existing synchronous factory remains available for untextured assets.
+The async factory waits for all decoded images and uploads before returning;
+it rejects unsupported materials, missing images, oversized GPU textures
+and normal maps without derivative support rather than capturing placeholders.
+
+Base colour, metallic/roughness, normal, occlusion and emissive maps use
+the Engine GLB parser's per-map UVs (including supported texture transforms)
+and its existing PBR shader, with the same linear filtering and WebGL1
+non-power-of-two clamping. OPAQUE ignores sampled alpha; MASK uses the
+cutoff and a stencil coverage pass to make surviving samples opaque;
+BLEND retains the existing sorted straight-alpha capture. Supersampling
+still averages coverage. The async capture reports profile
+`war.sprite-capture.pbr.v2` and the same frame structure.
+
+This is a production-only API; the shared renderer and runtime are unchanged.
+Synthetic browser tests cover base texture, opaque alpha, mask coverage and
+tiled parity. Tests of each secondary map, mixed materials, actual Meshy
+GLBs, animated rigs and visual comparisons remain required before certification.
+The Store caller and texture-aware palette mask generation remain separate;
+a tint multiplied by a source texture is not a categorical RGB mask.

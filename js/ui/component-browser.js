@@ -1,5 +1,6 @@
 import {defaultLight2d} from '../core/light-2d.js';
-import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank} from '../core/component-definitions.js';
+import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank,forgetPluginComponent} from '../core/component-definitions.js';
+import {missingPluginComponents} from '../core/component-registry.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
@@ -32,7 +33,7 @@ const unityCategories=Object.freeze({
  UI:['uiToggle','toggleGroup','uiScrollbar','uiSlider','uiDropdown','uiInputField','uiScrollRect','uiMask','rectMask2d','uiShadow','uiOutline'],
  Mesh:['textMesh'],
  Tilemap:['tilemap2d'],
- Navigation:['navMeshAgent','navMeshObstacle','navMeshSurface','navMeshLink'],
+ Navigation:['navMeshAgent','navMeshObstacle','navMeshSurface','navMeshLink','placementFootprint'],
  'Physics 2D':['boxCollider2d','circleCollider2d','capsuleCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','rigidbody2d','constantForce2d','edgeCollider2d','polygonCollider2d','collider2d','joint2d','effector2d','platformEffector2d','surfaceEffector2d','pointEffector2d','buoyancyEffector2d','areaEffector2d','distanceJoint2d','springJoint2d','fixedJoint2d','hingeJoint2d','sliderJoint2d','targetJoint2d','frictionJoint2d','relativeJoint2d','wheelJoint2d'],
  Physics:['boxCollider','sphereCollider','capsuleCollider','meshCollider','wheelCollider','terrainCollider','characterController','rigidbody3d','articulationBody','constantForce','hingeJoint3d','fixedJoint3d','springJoint3d','characterJoint3d','configurableJoint3d','cloth','collider3d','joint3d','data-Rigidbody'],
  Rendering:['light','light2d','sceneCamera3d','camera2d','pixelPerfectCamera2d','environmentProbe3d','spriteRenderer2d','sortingGroup','spriteMask','lodGroup','billboard','meshShadows','volume','sky','weather'],
@@ -379,6 +380,8 @@ export function finishInspector(root,owner,templates,nativeCatalog,renderNative,
      const ground=await createGroundUnder(owner,workspace.mode,state.nextId++);
      state.entities.push(ground);state.selected=[owner.id];record('Ajouter un sol sous '+owner.name);notify();}}});
    const names=Object.fromEntries(componentChoices(workspace.mode).map(d=>[d.id,d.name]));for(const message of [...referenceHints(owner,state.entities,names),...cinematicHints(owner,state.entities)])issues.push({severity:'warning',message,entityId:owner.id});
+   // PLUG.01: a plugin component whose pack is missing keeps its data; the Inspector names the pack to install.
+   for(const missing of missingPluginComponents(owner))issues.push({severity:'warning',entityId:owner.id,message:'Composant de plugin « '+missing.id+' » : pack « '+missing.pack+' » '+missing.version+' non installé — données conservées.',fix:{label:'Supprimer ces données',run:()=>{delete owner[missing.id];forgetPluginComponent(owner,missing.id);record('Supprimer les données du composant '+missing.id);notify()}}});
    if(!issues.length)return;const box=make('div','inspector-object-issues');box.setAttribute('role','status');
    for(const issue of issues.slice(0,4)){const line=make('p',issue.severity==='error'?'issue-error':'issue-warning',(issue.severity==='error'?'⚠ Play bloqué : ':'⚠ ')+issue.message);if(issue.fix){const fix=make('button','issue-fix',issue.fix.label);fix.type='button';fix.disabled=state.playing;fix.onclick=()=>issue.fix.run();line.append(' ',fix)}box.append(line)}
    header.append(box)},0);

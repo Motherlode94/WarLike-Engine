@@ -1,4 +1,4 @@
-import {glbVisualScale3d,glbUniformScale3d} from './glb-visual-transform-3d.js';
+import {glbVisualScale3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {multiplyMatrix4Math,invertMatrix4Math} from './math-kernel.js';
 // WarLike Core V2 — independent, versioned scene graph. No browser dependency.
@@ -410,9 +410,9 @@ export function boneSocketPoint3d(parent,boneWorld,geometry,renderBox,quaternion
  if(!Array.isArray(boneWorld)||boneWorld.length!==16||!boneWorld.every(finite))throw Error('Pose osseuse invalide');
  const scale=geometry?.normalizationScale,center=geometry?.normalizationCenter,size=geometry?.normalizedSize;
  if(!Number.isFinite(scale)||scale<=0||!Array.isArray(center)||center.length!==3||!Array.isArray(size))throw Error('Normalisation GLB indisponible');
- const factor=glbUniformScale3d(renderBox,size);
- if(!Number.isFinite(factor)||factor<=0)throw Error('Échelle de rendu GLB invalide');
- const point=[0,1,2].map(i=>((boneWorld[12+i]-center[i])/scale)*factor+([0,1,2].reduce((total,axis)=>total+boneWorld[axis*4+i]*(Number(offset[axis])||0),0))*factor/scale);
+ const factors=glbVisualScale3d(renderBox,size);
+ if(!factors.every(v=>Number.isFinite(v)&&v>0))throw Error('Échelle de rendu GLB invalide');
+ const point=[0,1,2].map(i=>((boneWorld[12+i]-center[i])/scale)*factors[i]+([0,1,2].reduce((total,axis)=>total+boneWorld[axis*4+i]*(Number(offset[axis])||0),0))*factors[i]/scale);
  const q=quaternion,mag=Math.hypot(q.x,q.y,q.z,q.w);
  if(mag<1e-9)throw Error('Rotation parent invalide');
  const [x,y,z,w]=[q.x/mag,q.y/mag,q.z/mag,q.w/mag];
@@ -606,4 +606,37 @@ export function configureImportedSocket3d(entities,sourceId,targetId,rig,{name,o
  if(!validVector(offset)||!validVector(rotationOffset)||typeof followRotation!=='boolean')throw Error('Transform du socket invalide.');
  if(source.socket3d&&!replace)throw Error('Socket existant : remplacement explicite requis.');
  return source.socket3d={enabled:true,targetId,bone:name,offset:[...offset],rotationOffset:[...rotationOffset],followRotation};
+}
+
+// Per-image hierarchy sync for the renderer: when no object's pose inputs changed since the previous sync (same
+// objects, same x/y/elevation/rotations/size/parent, same matrix arrays), the sync would recompute the same
+// matrices, so it is skipped. Any change, any added or removed object, or a different option set runs it again.
+const hierarchyPoseFields=['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d','parentId'];
+export function createHierarchySyncGuard3d(update=updateEditorEntityHierarchy3d){
+ let previous=null,optionsKey='';
+ const signature=entities=>{
+  const rows=new Array(entities.length);
+  for(let i=0;i<entities.length;i++){
+   const o=entities[i],row=new Array(hierarchyPoseFields.length+4);
+   for(let k=0;k<hierarchyPoseFields.length;k++)row[k]=o[hierarchyPoseFields[k]];
+   row[hierarchyPoseFields.length]=o;row[hierarchyPoseFields.length+1]=o.worldMatrix3d;row[hierarchyPoseFields.length+2]=o.localMatrix3d;row[hierarchyPoseFields.length+3]=o.localSpace3d;
+   rows[i]=row;
+  }
+  return rows;
+ };
+ const same=(a,b)=>{
+  if(!a||a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++){const x=a[i],y=b[i];for(let k=0;k<x.length;k++)if(x[k]!==y[k])return false}
+  return true;
+ };
+ return {
+  run(entities,options={}){
+   const key=options.physicsOwnsDynamics?'p':'e';
+   if(!options.worldOverrideIds&&key===optionsKey&&same(previous,signature(entities))){return false}
+   update(entities,options);
+   previous=signature(entities);optionsKey=key;
+   return true;
+  },
+  reset(){previous=null}
+ };
 }

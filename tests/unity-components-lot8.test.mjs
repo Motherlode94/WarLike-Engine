@@ -115,8 +115,8 @@ test('Particle System: delay, rate, bursts, duration, looping and Max Particles'
  const base=particleSystemSettings({...defaultParticleSystem(),rateOverTime:16,burstCount:5,duration:1,startDelay:.5,maxParticles:1000});
  const run=(settings,frames,alive=0)=>{const t={time:0,accumulator:0,cycle:-1};let total=0;for(let i=0;i<frames;i++)total+=particleSystemEmission(settings,t,.0625,alive);return total};
  assert.equal(run(base,7),0,'nothing during Start Delay');
- assert.equal(run(base,23),5+16,'one cycle: its burst plus one particle per frame');
- assert.equal(run(base,55),3*5+48,'looping: a burst at the start of each cycle');
+ assert.equal(run(base,23),5+15,'only elapsed active time after Start Delay contributes');
+ assert.equal(run(base,55),3*5+47,'looping: a burst at the start of each cycle');
  const once={...base,looping:false};assert.equal(run(once,160),5+16,'not looping: stops after Duration');
  assert.equal(run({...base,maxParticles:8},55,8),0,'Max Particles reached: no emission');
  const t={time:0,accumulator:0,cycle:-1};assert.equal(particleSystemEmission({...base,startDelay:0,maxParticles:3},t,.05,1),2,'never more than the room left');

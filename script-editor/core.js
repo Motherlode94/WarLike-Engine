@@ -103,3 +103,108 @@ export function applyScriptDelete(project,id,entities=[],revision){
  for(const o of [...entities,...(project.scenes||[]).flatMap(s=>s.entities||[])])detachScript(o,id);
  return {ok:true,deletedId:id};
 }
+
+// ---- file management (Script Studio explorer) -----------------------------------------------------------------------
+/**
+ * Selection after a click in the file list, as in a file explorer. `order` is the list as displayed.
+ * Plain click: that file alone. Ctrl/Cmd: add or remove it. Shift: everything from the anchor to it (Ctrl+Shift adds
+ * the range to what is selected). Returns the new selection in display order and the new anchor.
+ * @param {{order:string[],selected:Iterable<string>,anchor:string|null,id:string,ctrl?:boolean,shift?:boolean}} o
+ */
+export function selectionAfterClick({order,selected,anchor,id,ctrl=false,shift=false}){
+ if(!order.includes(id))return {selected:order.filter(x=>new Set(selected).has(x)),anchor:order.includes(anchor)?anchor:null};
+ const current=new Set([...selected].filter(x=>order.includes(x)));
+ if(shift){
+  const from=order.includes(anchor)?anchor:id,a=order.indexOf(from),b=order.indexOf(id),range=order.slice(Math.min(a,b),Math.max(a,b)+1);
+  const next=ctrl?new Set([...current,...range]):new Set(range);
+  return {selected:order.filter(x=>next.has(x)),anchor:from};
+ }
+ if(ctrl){if(current.has(id))current.delete(id);else current.add(id);return {selected:order.filter(x=>current.has(x)),anchor:id}}
+ return {selected:[id],anchor:id};
+}
+/** The name a script takes when renamed: trimmed, same extension when none is typed, validated like any script name. */
+export function renamedScript(name,wanted){
+ let next=String(wanted??'').trim();
+ if(!next)throw Error('Nom de fichier invalide.');
+ const extension=/\.[A-Za-z0-9]+$/.exec(name)?.[0]||'';
+ if(!/\.[A-Za-z0-9]+$/.test(next))next+=extension;
+ validateScript({id:'rename',name:next,source:'',revision:0});
+ return next;
+}
+/** A free name for a copy: « Player copie.wls », then « Player copie 2.wls »… among `taken` (compared without case). */
+export function duplicateScriptName(name,taken){
+ const used=new Set([...taken].map(n=>String(n).toLowerCase())),dot=name.lastIndexOf('.'),stem=dot>0?name.slice(0,dot):name,extension=dot>0?name.slice(dot):'';
+ const base=stem.replace(/ copie(?: \d+)?$/,'');
+ for(let i=1;i<1000;i++){const candidate=(base+' copie'+(i>1?' '+i:'')).slice(0,100-extension.length)+extension;if(!used.has(candidate.toLowerCase()))return candidate}
+ throw Error('Trop de copies de ce script.');
+}
+/**
+ * Delete several scripts at once, all or nothing: if one is missing or was changed meanwhile, nothing is deleted.
+ * @param {{scripts?:any[],scenes?:any[]}} project @param {{id:string,revision?:number}[]} items @param {any[]} [entities]
+ */
+export function applyScriptDeleteMany(project,items,entities=[]){
+ if(!Array.isArray(items)||!items.length||items.length>500)return {ok:false,error:'Aucun script à supprimer.'};
+ const ids=[...new Set(items.map(i=>i?.id))];
+ if(ids.length!==items.length||ids.some(id=>typeof id!=='string'||!id))return {ok:false,error:'Liste de scripts invalide.'};
+ for(const item of items){
+  const existing=project.scripts?.find(s=>s.id===item.id);
+  if(!existing)return {ok:false,error:'Script introuvable : il a déjà été supprimé.',missingId:item.id};
+  if(item.revision!==undefined&&existing.revision!==item.revision)return {ok:false,error:'« '+existing.name+' » a changé. Actualise avant de le supprimer.',changedId:item.id};
+ }
+ const gone=new Set(ids);
+ project.scripts=project.scripts.filter(s=>!gone.has(s.id));
+ for(const o of [...entities,...(project.scenes||[]).flatMap(s=>s.entities||[])])for(const id of ids)detachScript(o,id);
+ return {ok:true,deletedIds:ids};
+}
+/**
+ * What to do with the scripts the editor kept locally once the project says which scripts it has.
+ * A local script the project once had (revision > 0) and no longer has was deleted there: without unsaved changes it
+ * is removed from the editor; with unsaved changes it is kept as a new, never-saved file so that nothing typed is lost.
+ * @param {{id:string,revision:number,dirty:boolean}[]} local @param {{id:string}[]} hostScripts
+ */
+export function reconcileWithProject(local,hostScripts){
+ const host=new Set((hostScripts||[]).map(s=>s.id)),remove=[],orphan=[];
+ for(const d of local)if(!host.has(d.id)&&d.revision>0)(d.dirty?orphan:remove).push(d.id);
+ return {remove,orphan};
+}
+/**
+ * Search a text in every script. `docs` are {id,name,folder,text}. Results are in the order of the files given, line by
+ * line; `preview` is the line trimmed around the match, `at` the position of the match inside it.
+ * @param {{id:string,name:string,folder?:string,text:string}[]} docs @param {string} query
+ * @param {{caseSensitive?:boolean,limit?:number}} [options]
+ */
+export function searchScripts(docs,query,{caseSensitive=false,limit=500}={}){
+ const needle=String(query??'');if(!needle)return {results:[],files:0,truncated:false};
+ const find=caseSensitive?needle:needle.toLowerCase(),results=[],files=new Set();let truncated=false;
+ outer:for(const d of docs){
+  const lines=String(d.text??'').split('\n');
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],hay=caseSensitive?line:line.toLowerCase();let from=0;
+   for(;;){
+    const column=hay.indexOf(find,from);if(column<0)break;
+    if(results.length>=limit){truncated=true;break outer}
+    const start=Math.max(0,column-30),preview=(start>0?'…':'')+line.slice(start,column+needle.length+60).replace(/\t/g,' ');
+    results.push({id:d.id,name:d.name,folder:d.folder||'',line:i+1,column:column+1,length:needle.length,preview,at:column-start+(start>0?1:0)});files.add(d.id);
+    from=column+Math.max(1,needle.length);
+   }
+  }
+ }
+ return {results,files:files.size,truncated};
+}
+
+
+/**
+ * Scripts matching what is typed in « open by name »: name starting with it, then name containing it, then path
+ * containing it, then letters in order (« plc » finds PlayerController). Case is ignored; an empty query lists everything.
+ * @param {{id:string,name:string,folder?:string}[]} docs @param {string} query @returns {{id:string,name:string,folder:string}[]}
+ */
+export function quickOpenMatches(docs,query,limit=50){
+ const q=String(query||'').trim().toLowerCase(),ranked=[];
+ for(const d of docs){
+  const name=String(d.name).toLowerCase(),full=((d.folder?d.folder+'/':'')+d.name).toLowerCase();let rank=-1;
+  if(!q)rank=0;else if(name.startsWith(q))rank=0;else if(name.includes(q))rank=1;else if(full.includes(q))rank=2;
+  else{let at=0;for(const ch of full)if(ch===q[at])at++;if(at===q.length)rank=3}
+  if(rank>=0)ranked.push({rank,full,item:{id:d.id,name:d.name,folder:d.folder||''}});
+ }
+ return ranked.sort((a,b)=>a.rank-b.rank||a.full.localeCompare(b.full)).slice(0,limit).map(r=>r.item);
+}

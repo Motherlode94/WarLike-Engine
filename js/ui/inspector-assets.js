@@ -1,3 +1,4 @@
+import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {getAsset,urlFor} from '../assets/catalog.js';
 import {get3dAsset,url3d,prefab3d} from '../assets/catalog-3d.js';
@@ -30,6 +31,6 @@ export function renderAssetInspector(root,asset){
  for(const [label,value] of [['Identifiant',asset.id],['Type',asset.shape||asset.sourceType||asset.kind],['Dimensions',asset.width&&asset.height?asset.width+' × '+asset.height:null],['Source',asset.sourcePath||asset.url||(asset.spriteUrl?.startsWith('data:')?'Image intégrée au projet':asset.spriteUrl)],['Collection',asset.collection||asset.packName]])if(value){const name=document.createElement('dt'),data=document.createElement('dd');name.textContent=label;data.textContent=String(value);fields.append(name,data)}root.append(fields);
  if(asset.author)root.append(assetCredits(asset));
  const add=document.createElement('button');add.type='button';add.className='inspector-asset-add';const kind=selection?.kind,open=selection?.open;add.textContent=kind==='script'?'Ouvrir dans Script Studio':kind==='scene'?'Ouvrir la scène':kind==='audio'?'Écouter le son':kind==='animation'?'Prévisualiser l’animation':'Ajouter une instance à la scène';add.disabled=state.playing;
- add.onclick=()=>{if(state.playing)return;selection=null;if(open){open();return}if(workspace.mode==='3d'){const object=prefab3d(asset.id,state.nextId);if(!object)return;state.nextId++;state.entities.push(object);state.selected=[object.id];record('Ajouter '+asset.name);notify()}else addPrefab(asset.id)};
+ add.onclick=()=>{if(state.playing)return;selection=null;if(open){open();return}if(workspace.mode==='3d'){const object=prefab3d(asset.id,state.nextId);if(!object)return;placeNewAssetOnSupport3d(object);state.nextId++;state.entities.push(object);state.selected=[object.id];record('Ajouter '+asset.name);notify()}else addPrefab(asset.id)};
  const note=document.createElement('p');note.className='inspector-multi-note';note.textContent='Métadonnées de la ressource en lecture seule. Les propriétés de jeu se modifient sur ses instances dans la scène.';root.append(add,note);
 }

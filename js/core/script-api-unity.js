@@ -1,9 +1,12 @@
 // @ts-check
+import {gameCursor,setGameCursor} from './pointer-state.js';
+import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
 import {syncTransformHierarchy3d} from './transform-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
+import {scriptHost} from './script-host.js';
 import {getEnvironment,setEnvironment,setEnvironmentSwitch,getWeatherType,setWeatherType,setHazeColor} from './environment-controls.js';
 import {isoCellAt2d,isoTilemaps2d,isoWalkable2d,isoFindPath2d,isoDirection2d,isoHeightAt2d} from './isometric-2d.js';
 import {placementBlockedBy,objectsInRadius} from './placement.js';
@@ -52,9 +55,9 @@ export const UNITY_OBJECT_TYPES=Object.freeze(['GameObject',...UNITY_COMPONENT_T
 const KEYS=['None','Backspace','Tab','Return','Escape','Space','Delete','UpArrow','DownArrow','RightArrow','LeftArrow','LeftShift','RightShift','LeftControl','RightControl','LeftAlt','RightAlt','Insert','Home','End','PageUp','PageDown',
  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Alpha'+n),...[0,1,2,3,4,5,6,7,8,9].map(n=>'Keypad'+n),...[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'F'+n),'Mouse0','Mouse1','Mouse2','KeypadEnter','Comma','Period','Slash','Minus','Equals'];
 export const UNITY_ENUMS=Object.freeze({
- KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],AnimatorUpdateMode:['Normal','AnimatePhysics','UnscaledTime'],AvatarIKGoal:['LeftFoot','RightFoot','LeftHand','RightHand'],AvatarIKHint:['LeftKnee','RightKnee','LeftElbow','RightElbow'],AnimatorCullingMode:['AlwaysAnimate','CullUpdateTransforms','CullCompletely'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
+ KeyCode:KEYS,ForceMode:['Force','Acceleration','Impulse','VelocityChange'],CapsuleDirection2D:['Vertical','Horizontal'],QueryTriggerInteraction:['UseGlobal','Ignore','Collide'],AnimatorControllerParameterType:['Float','Int','Bool','Trigger'],AnimatorUpdateMode:['Normal','AnimatePhysics','UnscaledTime'],AvatarIKGoal:['LeftFoot','RightFoot','LeftHand','RightHand'],AvatarIKHint:['LeftKnee','RightKnee','LeftElbow','RightElbow'],AnimatorCullingMode:['AlwaysAnimate','CullUpdateTransforms','CullCompletely'],ForceMode2D:['Force','Impulse'],Space:['World','Self'],
  RigidbodyType2D:['Dynamic','Kinematic','Static'],CollisionFlags:['None','Sides','Above','Below','CollidedSides','CollidedAbove','CollidedBelow'],PrimitiveType:['Cube','Sphere','Capsule','Cylinder','Plane','Quad'],
- LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft']
+ LightType:['Spot','Directional','Point'],LightShadows:['None','Hard','Soft'],LoadSceneMode:['Single','Additive']
 });
 /** [Flags] enums: their values combine with | and test with &. */
 export const UNITY_FLAG_ENUMS=Object.freeze(/** @type {Record<string,Record<string,number>>} */({CollisionFlags:{None:0,Sides:1,Above:2,Below:4,CollidedSides:1,CollidedAbove:2,CollidedBelow:4}}));
@@ -100,18 +103,18 @@ export const UNITY_MEMBERS=Object.freeze({
  Ray:{origin:V3,direction:V3},
  RaycastHit:{point:V3,normal:V3,distance:F,collider:'Collider',transform:T,rigidbody:'Rigidbody',gameObject:GO},
  RaycastHit2D:{point:V2,normal:V2,distance:F,fraction:F,collider:'Collider2D',transform:T,rigidbody:'Rigidbody2D'},
- Scene:{name:S,buildIndex:I,isLoaded:B},
+ Scene:{name:S,buildIndex:I,isLoaded:B,handle:I,rootCount:I},
  // Unity UI
  RectTransform:{...common,anchoredPosition:V2,sizeDelta:V2,anchorMin:V2,anchorMax:V2,pivot:V2,rect:'Rect',offsetMin:V2,offsetMax:V2,localEulerAngles:V3,parent:T,root:T,childCount:I},
  Canvas:{...common,sortingOrder:I},CanvasGroup:{...common,alpha:F,interactable:B,blocksRaycasts:B},
  Text:{...common,text:S,color:'Color',fontSize:I},TMP_Text:{...common,text:S,color:'Color',fontSize:F},TextMeshProUGUI:{...common,text:S,color:'Color',fontSize:F},
  Image:{...common,color:'Color',fillAmount:F,raycastTarget:B},RawImage:{...common,color:'Color'},
- Button:{...common,interactable:B,onClick:'UnityEvent'},
- Toggle:{...common,isOn:B,interactable:B,onValueChanged:'UnityEvent'},
- Slider:{...common,value:F,minValue:F,maxValue:F,wholeNumbers:B,normalizedValue:F,interactable:B,onValueChanged:'UnityEvent'},
- Scrollbar:{...common,value:F,size:F,interactable:B,onValueChanged:'UnityEvent'},
- Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},TMP_Dropdown:{...common,value:I,interactable:B,onValueChanged:'UnityEvent'},
- InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},TMP_InputField:{...common,text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},
+ Button:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',interactable:B,onClick:'UnityEvent'},
+ Toggle:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',isOn:B,interactable:B,onValueChanged:'UnityEvent'},
+ Slider:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:F,minValue:F,maxValue:F,wholeNumbers:B,normalizedValue:F,interactable:B,onValueChanged:'UnityEvent'},
+ Scrollbar:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:F,size:F,interactable:B,onValueChanged:'UnityEvent'},
+ Dropdown:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:I,interactable:B,onValueChanged:'UnityEvent'},TMP_Dropdown:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',value:I,interactable:B,onValueChanged:'UnityEvent'},
+ InputField:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},TMP_InputField:{...common,onPointerEnter:'UnityEvent',onPointerExit:'UnityEvent',text:S,interactable:B,characterLimit:I,onValueChanged:'UnityEvent',onEndEdit:'UnityEvent'},
  ScrollRect:{...common,horizontal:B,vertical:B},
  Rect:{x:F,y:F,width:F,height:F,xMin:F,yMin:F,xMax:F,yMax:F,center:V2,size:V2},UnityEvent:{}
 });
@@ -129,7 +132,7 @@ export const UNITY_METHODS=Object.freeze({
  AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
- Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{},
+ Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{GetRootGameObjects:'GameObject[]',IsValid:B},
  RectTransform:{...comp,GetChild:T,Find:T,SetParent:'void',SetAsFirstSibling:'void',SetAsLastSibling:'void',SetSizeWithCurrentAnchors:'void'},
  Canvas:{...comp},CanvasGroup:{...comp},Text:{...comp},TMP_Text:{...comp,SetText:'void'},TextMeshProUGUI:{...comp,SetText:'void'},Image:{...comp},RawImage:{...comp},
  Button:{...comp,Select:'void'},Toggle:{...comp,SetIsOnWithoutNotify:'void',Select:'void'},Slider:{...comp,SetValueWithoutNotify:'void',Select:'void'},Scrollbar:{...comp,SetValueWithoutNotify:'void'},
@@ -145,6 +148,7 @@ export const UNITY_STATICS=Object.freeze({
  Mathf:{props:{PI:F,Infinity:F,NegativeInfinity:F,Epsilon:F,Deg2Rad:F,Rad2Deg:F},methods:{Sin:F,Cos:F,Tan:F,Asin:F,Acos:F,Atan:F,Atan2:F,Sqrt:F,Pow:F,Exp:F,Log:F,Log10:F,Abs:F,Min:F,Max:F,Clamp:F,Clamp01:F,Lerp:F,LerpUnclamped:F,InverseLerp:F,MoveTowards:F,MoveTowardsAngle:F,LerpAngle:F,DeltaAngle:F,Round:F,Floor:F,Ceil:F,RoundToInt:I,FloorToInt:I,CeilToInt:I,Sign:F,Repeat:F,PingPong:F,SmoothDamp:F,SmoothDampAngle:F,Approximately:B,SmoothStep:F,PerlinNoise:F}},
  Random:{props:{value:F,insideUnitCircle:V2,insideUnitSphere:V3,onUnitSphere:V3,rotation:Q},methods:{Range:'*',InitState:'void'}},
  Time:{props:{deltaTime:F,fixedDeltaTime:F,time:F,timeSinceLevelLoad:F,unscaledDeltaTime:F,unscaledTime:F,timeScale:F,frameCount:I,realtimeSinceStartup:F,fixedTime:F,fixedUnscaledTime:F},methods:{}},
+ Cursor:{props:{visible:B},methods:{SetCursor:'void'}},
  Input:{props:{mousePosition:V3,mouseScrollDelta:V2,anyKey:B,anyKeyDown:B},methods:{GetKey:B,GetKeyDown:B,GetKeyUp:B,GetAction:B,GetActionDown:B,GetActionUp:B,GetAxis:F,GetAxisRaw:F,GetButton:B,GetButtonDown:B,GetButtonUp:B,GetMouseButton:B,GetMouseButtonDown:B,GetMouseButtonUp:B,GetMouseButtonDownPosition:V3}},
  Physics:{props:{gravity:V3},methods:{Raycast:B,RaycastAll:'RaycastHit[]',SphereCast:B,SphereCastAll:'RaycastHit[]',CapsuleCast:B,CapsuleCastAll:'RaycastHit[]',BoxCast:B,OverlapCapsule:'Collider[]',CheckCapsule:B,OverlapSphere:'Collider[]',OverlapBox:'Collider[]',Linecast:B,CheckSphere:B,CheckBox:B,HasLineOfSight:B,IsInViewCone:B}},
  // WarLike: isometric grids (ISO.06, ISO.07, ISO.12). World positions in the script's own axes.
@@ -161,9 +165,9 @@ export const UNITY_STATICS=Object.freeze({
  Animator:{props:{},methods:{StringToHash:I}},
  Debug:{props:{},methods:{Log:'void',LogWarning:'void',LogError:'void',DrawLine:'void',DrawRay:'void',Break:'void'}},
  GameObject:{props:{},methods:{Find:GO,FindWithTag:GO,FindGameObjectWithTag:GO,FindGameObjectsWithTag:'GameObject[]',CreatePrimitive:GO}},
- SceneManager:{props:{sceneCount:I},methods:{LoadScene:'void',GetActiveScene:'Scene'}},
+ SceneManager:{props:{sceneCount:I,loadedSceneCount:I,sceneCountInBuildSettings:I},methods:{LoadScene:'void',GetActiveScene:'Scene',GetSceneByName:'Scene',GetSceneByBuildIndex:'Scene',GetSceneAt:'Scene',SetActiveScene:B,UnloadSceneAsync:'void',MoveGameObjectToScene:'void'}},
  PlayerPrefs:{props:{},methods:{SetInt:'void',GetInt:I,SetFloat:'void',GetFloat:F,SetString:'void',GetString:S,HasKey:B,DeleteKey:'void',DeleteAll:'void',Save:'void'}},
- Application:{props:{isPlaying:B,platform:S,targetFrameRate:I,productName:S},methods:{Quit:'void',OpenURL:'void'}},
+ Application:{props:{isPlaying:B,platform:S,targetFrameRate:I,productName:S,builtInPause:B},methods:{Quit:'void',OpenURL:'void'}},
  Screen:{props:{width:I,height:I},methods:{}},
  Camera:{props:{main:'Camera'},methods:{}},
  Object:{props:{},methods:{Instantiate:'*',Destroy:'void',FindObjectOfType:'*',FindObjectsOfType:'*',DontDestroyOnLoad:'void'}}
@@ -182,7 +186,7 @@ function animatorCall(o,name,args){
  const method=ANIMATOR_CS[name]||name,r=animatorApi.callAnimator(o,method,args);
  return r===NOT_HANDLED?r:animatorApi.animatorScriptValue(method,r);
 }
-export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Random.state']));
+export const UNITY_STATIC_WRITES=Object.freeze(new Set(['Cursor.visible','Time.timeScale','Physics.gravity','Physics2D.gravity','Application.targetFrameRate','Application.builtInPause','Random.state']));
 /** Functions MonoBehaviour gives a script without a receiver. */
 export const UNITY_SELF_CALLS=Object.freeze({GetComponent:'*',TryGetComponent:B,GetComponentInChildren:'*',GetComponentInParent:'*',GetComponents:'*',GetComponentsInChildren:'*',GetComponentsInParent:'*',AddComponent:'*',CompareTag:B,SendMessage:'void',BroadcastMessage:'void',
  Instantiate:'*',Destroy:'void',DestroyImmediate:'void',DontDestroyOnLoad:'void',FindObjectOfType:'*',FindObjectsOfType:'*',print:'void'});
@@ -309,7 +313,7 @@ const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|
 });
 const uiKind=(/** @type {any} */o,/** @type {string[]} */kinds)=>!!o.uiElement&&kinds.includes(o.uiElement.kind||'panel')&&!['uiToggle','uiSlider','uiScrollbar','uiDropdown','uiInputField','uiScrollRect'].some(k=>o[k]);
 const RECT_MEMBERS=new Set(['anchoredPosition','sizeDelta','anchorMin','anchorMax','pivot','rect','offsetMin','offsetMax']);
-const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueChanged:'valueChanged',onEndEdit:'endEdit'});
+const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueChanged:'valueChanged',onEndEdit:'endEdit',onPointerEnter:'pointerEnter',onPointerExit:'pointerExit'});
 export const unityComponentKnown=(/** @type {string} */t)=>Object.hasOwn(componentKeys,t);
 /** Engine data added by AddComponent<T>(). */
 const addable=/** @type {Record<string,(o:any)=>void>} */({
@@ -384,12 +388,28 @@ export function createUnityApi(env){
  const box3=(/** @type {any} */o)=>{const x=n(o.x)/64,y=n(o.elevation3d),z=n(o.y)/64;return {min:v3(x,y,z),max:v3(x+n(o.w,32)/64,y+n(o.h,32)/64,z+n(o.depth3d??o.h,32)/64)}};
  const box2=(/** @type {any} */o)=>{const s={x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.h,32)};if(unity())return {min:v3(s.x/64,-(s.y+s.h)/64,0),max:v3((s.x+s.w)/64,-s.y/64,0)};return {min:v3(s.x/64,s.y/64,0),max:v3((s.x+s.w)/64,(s.y+s.h)/64,0)}};
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
- const isTrigger=(/** @type {any} */o)=>[...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].isTrigger===true)&&![...COLLIDERS_3D,...COLLIDERS_2D].some(k=>o[k]&&o[k].enabled!==false&&o[k].isTrigger!==true);
+ // QueryTriggerInteraction is explicit and opt-in. UseGlobal retains the historical
+ // WarLike default (ignore triggers); no persistent project setting is introduced.
+ const queryTriggers=(/** @type {any} */policy,/** @type {boolean} */two)=>{
+  if(policy===undefined||two)return false;
+  if(!isEnum(policy)||policy.$enum!=='QueryTriggerInteraction'||!['UseGlobal','Ignore','Collide'].includes(policy.value))throw Error('QueryTriggerInteraction attendu.');
+  return policy.value==='Collide';
+ };
+ const queryColliderAllowed=(/** @type {any} */o,/** @type {boolean} */two,/** @type {boolean} */triggers)=>{
+  if(!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o)))return false;
+  const keys=two?COLLIDERS_2D:COLLIDERS_3D;
+  // Never let colliders from the other dimension decide whether a hit is a trigger.
+  const declared=keys.filter(k=>o[k]&&typeof o[k]==='object');
+  const enabled=declared.filter(k=>o[k].enabled!==false);
+  if(declared.length&&!enabled.length)return false;
+  if(!enabled.length)return true; // legacy implicit solid
+  return triggers||enabled.some(k=>o[k].isTrigger!==true);
+ };
  /** Ray against boxes: nearest hit {o, distance, normal}. @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=/** @type {any[]|null} */(null)}={}){
+ function rayBoxes(origin,dir,max,two,mask,{inflate=0,all=/** @type {any[]|null} */(null),triggers=false}={}){
   const d=normalize(dir);if(len(d)<1e-9)return null;let best=null;
   for(const o of entities()){
-   if(o===self()&&!includeSelf||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+   if(o===self()&&!includeSelf||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
    // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
    // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
    const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
@@ -407,9 +427,9 @@ export function createUnityApi(env){
  const layerOf=(/** @type {any} */o)=>Number.isInteger(o.layer)?o.layer:typeof o.layer==='string'&&o.layer.trim()?Math.max(0,nameToLayer(o.layer.trim())):0;
  const layerAllowed=(/** @type {any} */o,/** @type {number} */mask)=>{if(mask===undefined||mask===-1||mask>>>0===4294967295)return true;return ((mask>>>0)&(1<<layerOf(o)))!==0};
  /** @param {Vec} origin @param {Vec} dir @param {number} max @param {boolean} two @param {number} mask */
- function raycast(origin,dir,max,two,mask){
+ function raycast(origin,dir,max,two,mask,triggers=false){
   // The ray starts inside the caster: like Unity's default, the caster's own collider is skipped.
-  const hit=rayBoxes(origin,dir,max,two,mask);return hit;
+  const hit=rayBoxes(origin,dir,max,two,mask,{triggers});return hit;
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
  const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
@@ -432,10 +452,22 @@ export function createUnityApi(env){
  const buttons=/** @type {Record<string,any[]>} */({Jump:[' ','space'],Fire1:['control',{mouse:0}],Fire2:['alt',{mouse:1}],Fire3:['shift',{mouse:2}],Submit:['enter',' '],Cancel:['escape']});
  const button=(/** @type {string} */name,/** @type {'held'|'down'|'up'} */how)=>{const list=buttons[name];if(!list)throw Error('Bouton inconnu : '+name+' (Jump, Fire1, Fire2, Fire3, Submit, Cancel).');
   return list.some(k=>typeof k==='object'?(how==='held'?keyHeld({$enum:'KeyCode',value:'Mouse'+k.mouse}):how==='down'?keyDown({$enum:'KeyCode',value:'Mouse'+k.mouse}):keyUp({$enum:'KeyCode',value:'Mouse'+k.mouse})):how==='held'?has(env.ctx?.keys,[k]):how==='down'?keyDown(k):keyUp(k))};
- const axis=(/** @type {string} */name)=>{if(name==='Mouse X'||name==='Mouse Y')return n(pointerState()[name==='Mouse X'?'dx':'dy']);const a=axes[name];if(!a)throw Error('Axe inconnu : '+name+' (Horizontal, Vertical, Mouse X, Mouse Y).');return (has(env.ctx?.keys,a[1])?1:0)-(has(env.ctx?.keys,a[0])?1:0)};
+ // Analog sticks of the first pad that moves one (browser Gamepad API, after the dead zone). Y is up, as in Unity.
+ const stick=(/** @type {number} */index,/** @type {number} */sign)=>{for(const pad of Object.values(scriptHost.gamepadAxes)){const v=pad?.[index]||0;if(v)return v*sign}return 0};
+ const padAxes=/** @type {Record<string,[number,number]>} */({'Gamepad Left X':[0,1],'Gamepad Left Y':[1,-1],'Gamepad Right X':[2,1],'Gamepad Right Y':[3,-1]});
+ const axis=(/** @type {string} */name)=>{if(name==='Mouse X'||name==='Mouse Y')return n(pointerState()[name==='Mouse X'?'dx':'dy']);
+  if(padAxes[name])return stick(...padAxes[name]);
+  const a=axes[name];if(!a)throw Error('Axe inconnu : '+name+' (Horizontal, Vertical, Mouse X, Mouse Y, Gamepad Left X / Y, Gamepad Right X / Y).');
+  const keyboard=(has(env.ctx?.keys,a[1])?1:0)-(has(env.ctx?.keys,a[0])?1:0);
+  // Horizontal and Vertical follow the keyboard, else the left stick (Unity's default Input Manager does both).
+  return keyboard||(name==='Horizontal'?stick(0,1):name==='Vertical'?stick(1,-1):0)};
  // ---- Logs and misc
  const log=(/** @type {any} */v,level='info')=>{env.ctx?.log?.(unityText(v)??(v===null?'Null':String(v)),level,self());return null};
- const sceneOf=()=>{const p=env.ctx?.project,id=p?.activeSceneId,index=Math.max(0,(p?.scenes||[]).findIndex((/** @type {any} */s)=>s.id===id));return {$native:'Scene',name:String(p?.scenes?.[index]?.name||id||'Scene'),buildIndex:index,id}};
+ // Scenes loaded in this Play (SCENE.ADD): one instance per loaded copy; a context without a session reports the project's active scene.
+ const loadedScenes=()=>/** @type {{key:string,sceneId:string,active:boolean,loadOrder:number}[]} */(env.ctx?.scenes?.()||[]).slice().sort((a,b)=>a.loadOrder-b.loadOrder);
+ const sceneValue=(/** @type {{key:string,sceneId:string,loadOrder:number}} */inst)=>{const p=env.ctx?.project,scenes=p?.scenes||[],index=scenes.findIndex((/** @type {any} */s)=>s.id===inst.sceneId);return {$native:'Scene',name:String(scenes[index]?.name||inst.sceneId||'Scene'),buildIndex:index,id:inst.sceneId,key:inst.key,handle:inst.loadOrder}};
+ const noScene=()=>({$native:'Scene',name:'',buildIndex:-1,id:'',key:'',handle:-1});
+ const sceneOf=()=>{const active=loadedScenes().find(i=>i.active);if(active)return sceneValue(active);const p=env.ctx?.project,id=p?.activeSceneId,index=Math.max(0,(p?.scenes||[]).findIndex((/** @type {any} */s)=>s.id===id));return {$native:'Scene',name:String(p?.scenes?.[index]?.name||id||'Scene'),buildIndex:index,id}};
  const prefs=(/** @type {string} */name,/** @type {any[]} */args)=>{if(!env.ctx?.prefs)throw Error('PlayerPrefs indisponible ici.');return env.ctx.prefs(name,args)};
 
  // ---- Unity UI --------------------------------------------------------------------------------------------
@@ -581,7 +613,13 @@ export function createUnityApi(env){
   if(t==='AnimatorStateInfo'){if(['normalizedTime','length','loop','speed','speedMultiplier','shortNameHash','fullPathHash','nameHash','tagHash'].includes(name))return r[name]??0;throw Error('AnimatorStateInfo n’a pas de membre '+name+'.')}
   if(t==='Rect'){if(['x','y','width','height'].includes(name))return r[name];if(name==='xMin')return r.x;if(name==='yMin')return r.y;if(name==='xMax')return r.x+r.width;if(name==='yMax')return r.y+r.height;if(name==='center')return v2(r.x+r.width/2,r.y+r.height/2);if(name==='size')return v2(r.width,r.height);throw Error('Rect n’a pas de membre '+name+'.')}
   if(t==='Collision'||t==='Collision2D'||t==='RaycastHit'||t==='RaycastHit2D'||t==='ContactPoint'||t==='ContactPoint2D'||t==='Scene'){
+   if(t==='Scene'&&r.key!==undefined){
+    // Computed at each read: an instance can be unloaded after the script took the value.
+    if(name==='isLoaded')return loadedScenes().some(i=>i.key===r.key);
+    if(name==='rootCount'){const list=env.ctx?.entities||[],active=loadedScenes().find(i=>i.active)?.key;return list.filter((/** @type {any} */o)=>o.parentId==null&&(o._sceneKey===r.key||!o._sceneKey&&r.key===active)).length}
+   }
    if(Object.hasOwn(r,name))return structuredClone(r[name]);
+   if((t==='RaycastHit'||t==='RaycastHit2D')&&!r.otherId&&['gameObject','transform','collider','rigidbody'].includes(name))return null;
    if(name==='gameObject'&&r.otherId){const o=byId(r.otherId);return ref('GameObject',o)}
    if(name==='transform'&&r.otherId)return ref('Transform',byId(r.otherId));
    if(name==='collider'&&r.otherId){const o=byId(r.otherId);return o?component(o,t.endsWith('2D')?'Collider2D':'Collider')||ref(t.endsWith('2D')?'Collider2D':'Collider',o):null}
@@ -638,7 +676,7 @@ export function createUnityApi(env){
   if(t==='Animator'&&name==='parameterCount')return animatorApi.animatorParameterCount(o);
   if(t==='Animator'&&name==='parameters')return animatorApi.animatorScriptValue('GetParameters',animatorApi.animatorParameterInfos(o));
   if(t==='Animator'&&(name==='isInitialized'||name==='hasBoundPlayables'))return !!o._animatorFrame;
-  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return o.audioSpatial===false?0:1}
+  if(t==='AudioSource'){if(name==='volume')return n(o.audioGain,1);if(name==='pitch')return n(o.audioPitch,1);if(name==='isPlaying')return o.audioEnabled===true;if(name==='mute')return o.audioMuted===true;if(name==='loop')return o.audioLoop!==false;if(name==='spatialBlend')return audioSpatialBlend(o)}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent,st=agentState(o);
    if(name==='destination')return st.destination?fromAgentPx(o,st.destination):worldOf(o);if(name==='remainingDistance')return remainingDistance(o,agentMode());
    if(name==='isStopped')return st.stopped;if(name==='hasPath')return st.path.length>0;if(name==='pathPending')return false;if(name==='isOnNavMesh')return true;if(name==='nextPosition')return worldOf(o);
@@ -694,7 +732,7 @@ export function createUnityApi(env){
   if(t==='Animator'&&name==='updateMode'){animatorApi.callAnimator(o,'SetUpdateMode',[value]);return}
   if(t==='Animator'&&name==='cullingMode'){animatorApi.callAnimator(o,'SetCullingMode',[value]);return}
   if(t==='Animator'&&name==='keepAnimatorStateOnDisable'){animatorApi.callAnimator(o,'SetKeepStateOnDisable',[value]);return}
-  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatial=num(value)>.5;return}}
+  if(t==='AudioSource'){if(name==='volume'){o.audioGain=clamp(num(value),0,1);return}if(name==='pitch'){o.audioPitch=clamp(num(value),-3,3);return}if(name==='mute'){o.audioMuted=value===true;return}if(name==='loop'){o.audioLoop=value===true;return}if(name==='spatialBlend'){o.audioSpatialBlend=clamp(num(value),0,1);o.audioSpatial=o.audioSpatialBlend>0;return}}
   if(t==='NavMeshAgent'){const c=o.navMeshAgent;
    if(name==='destination'){setAgentDestination(entities(),o,toAgentPx(o,vec(value)),agentMode());return}if(name==='isStopped'){agentState(o).stopped=value===true;return}
    if(['speed','angularSpeed','acceleration','stoppingDistance','radius','height','baseOffset'].includes(name)){c[name]=Math.max(0,num(value));return}
@@ -717,6 +755,10 @@ export function createUnityApi(env){
   if(t==='AnimatorStateInfo'){if(name==='IsName')return typeof args[0]==='string'&&args[0]!==''&&animatorApi.stateInfoIsName(r,args[0]);if(name==='IsTag')return animatorApi.stateInfoIsTag(r,args[0]);throw Error('AnimatorStateInfo n’a pas de méthode '+name+'.')}
   if(t==='Rect'){if(name==='Contains'){const p=vec(args[0]);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height}throw Error('Rect n’a pas de méthode '+name+'.')}
   if(t==='UnityEvent')return uiEvent(r,name,args);
+  if(t==='Scene'){
+   if(name==='IsValid')return r.key!==undefined&&r.key!==''&&loadedScenes().some(i=>i.key===r.key);
+   if(name==='GetRootGameObjects'){const active=loadedScenes().find(i=>i.active)?.key;return {$array:'GameObject',items:entities().filter((/** @type {any} */o)=>o.parentId==null&&!o._sequenceDestroyed&&(o._sceneKey===r.key||!o._sceneKey&&r.key===active)).map((/** @type {any} */o)=>ref('GameObject',o))}}
+   throw Error('Scene n’a pas de méthode '+name+'.')}
   if(t==='Collision'||t==='Collision2D'){if(name==='GetContact')return {$native:t==='Collision'?'ContactPoint':'ContactPoint2D',point:r.point,normal:r.normal,separation:0};throw Error(t+' n’a pas de méthode '+name+'.')}
   const o=live(r);
   // Shared by components and GameObject.
@@ -838,14 +880,15 @@ export function createUnityApi(env){
    case 'Color':{const c=/** @type {Record<string,any>} */({white:color(1,1,1),black:color(0,0,0),red:color(1,0,0),green:color(0,1,0),blue:color(0,0,1),yellow:color(1,.92,.016),cyan:color(0,1,1),magenta:color(1,0,1),gray:color(.5,.5,.5),grey:color(.5,.5,.5),clear:color(0,0,0,0)})[member];if(c)return c;break}
    case 'Mathf':{const c=/** @type {Record<string,number>} */({PI:Math.PI,Infinity:Number.MAX_VALUE,NegativeInfinity:-Number.MAX_VALUE,Epsilon:1.401298e-45,Deg2Rad:deg,Rad2Deg:1/deg})[member];if(c!==undefined)return c;break}
    case 'Random':{if(member==='value')return Math.random();if(member==='insideUnitCircle'){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());return v2(Math.cos(a)*r,Math.sin(a)*r)}if(member==='onUnitSphere'||member==='insideUnitSphere'){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u),r=member==='onUnitSphere'?1:Math.cbrt(Math.random());return v3(s*Math.cos(a)*r,s*Math.sin(a)*r,u*r)}if(member==='rotation')return qnorm({x:Math.random()-.5,y:Math.random()-.5,z:Math.random()-.5,w:Math.random()-.5});break}
-   case 'Time':{const scale=n(env.ctx?.time?.scale,1);if(member==='deltaTime')return env.clock.delta;if(member==='fixedDeltaTime')return fixedDt;if(member==='time'||member==='timeSinceLevelLoad')return env.clock.elapsed;if(member==='unscaledDeltaTime')return scale>0?env.clock.delta/scale:env.clock.delta;if(member==='unscaledTime')return env.clock.elapsed;if(member==='timeScale')return scale;if(member==='realtimeSinceStartup')return (globalThis.performance?.now?.()??Date.now())/1000;if(member==='fixedTime'||member==='fixedUnscaledTime')return env.clock.elapsed;if(member==='frameCount')return n(env.ctx?.time?.frame);break}
+   case 'Time':{const scale=n(env.ctx?.time?.scale,1);if(member==='deltaTime')return env.clock.delta;if(member==='fixedDeltaTime')return fixedDt;if(member==='time'||member==='timeSinceLevelLoad')return env.clock.elapsed;if(member==='unscaledDeltaTime')return Number.isFinite(env.ctx?.time?.unscaledDelta)?env.ctx.time.unscaledDelta:scale>0?env.clock.delta/scale:0;if(member==='unscaledTime')return Number.isFinite(env.ctx?.time?.unscaledTime)?env.ctx.time.unscaledTime:env.clock.elapsed;if(member==='timeScale')return scale;if(member==='realtimeSinceStartup')return (globalThis.performance?.now?.()??Date.now())/1000;if(member==='fixedTime'||member==='fixedUnscaledTime')return env.clock.elapsed;if(member==='frameCount')return n(env.ctx?.time?.frame);break}
+   case 'Cursor':if(member==='visible')return gameCursor.visible;break;
    case 'Input':{if(member==='mouseScrollDelta')return v2(0,n(pointerState().scroll));if(member==='mousePosition'){const p=pointerState();return v3(n(p.screenX),n(p.screenHeight)-n(p.screenY),0)}if(member==='anyKey')return (env.ctx?.keys?.size||0)>0||pointerState().down===true;if(member==='anyKeyDown')return (env.ctx?.pressedKeys?.size||0)>0;break}
    case 'Physics':if(member==='gravity')return v3(0,-n(env.ctx?.physics?.gravity3d,9.81),0);break;
    case 'Physics2D':if(member==='gravity')return v2(0,(unity()?-1:1)*n(env.ctx?.physics?.gravity2d,980)/64);break;
-   case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');break}
+   case 'Application':{if(member==='isPlaying')return true;if(member==='platform')return 'WebGLPlayer';if(member==='targetFrameRate')return n(env.ctx?.time?.targetFrameRate,-1);if(member==='productName')return String(env.ctx?.project?.title||'');if(member==='builtInPause')return scriptHost.builtInPause;break}
    case 'Screen':{const c=env.ctx?.camera2d;if(member==='width')return Math.round(n(c?.width,globalThis.innerWidth||1280));if(member==='height')return Math.round(n(c?.height,globalThis.innerHeight||720));break}
    case 'Camera':if(member==='main'){const cam=(three()&&env.ctx?.activeCamera3dId!==undefined?byId(env.ctx.activeCamera3dId):entities().find(o=>three()?o.sceneCamera3d:o.camera2d))||null;return cam?{$native:'Camera',id:cam.id,name:String(cam.name||'')}:null}break;
-   case 'SceneManager':if(member==='sceneCount')return 1;break;
+   case 'SceneManager':if(member==='sceneCount'||member==='loadedSceneCount')return loadedScenes().length||1;if(member==='sceneCountInBuildSettings')return (env.ctx?.project?.scenes||[]).length;break;
   }
   return fail(name);
  }
@@ -854,7 +897,9 @@ export function createUnityApi(env){
  function write(name,value){
   if(name==='name'){self().name=String(value).slice(0,120);return}
   if(name==='tag'){set(ref('GameObject',self()),'tag',value);return}
+  if(name==='Cursor.visible'){if(typeof value!=='boolean')throw Error('Cursor.visible : booléen attendu.');gameCursor.visible=value;return}
   if(name==='Time.timeScale'){if(!env.ctx?.time)throw Error('Time.timeScale indisponible ici.');env.ctx.time.scale=clamp(num(value),0,100);return}
+  if(name==='Application.builtInPause'){if(typeof value!=='boolean')throw Error('Application.builtInPause : booléen attendu.');scriptHost.builtInPause=value;return}
   if(name==='Application.targetFrameRate'){if(env.ctx?.time)env.ctx.time.targetFrameRate=Math.trunc(num(value));return}
   if(name==='Physics.gravity'||name==='Physics2D.gravity')throw Error(name+' se règle dans les réglages du projet (Rigidbody : Gravity).');
   throw Error(name+' n’est pas modifiable.');
@@ -886,6 +931,7 @@ export function createUnityApi(env){
   switch(cls){
    case 'Object':return call(m,args,generic,outs);
    case 'Mathf':return mathf(m,a);
+   case 'Cursor':if(m==='SetCursor'){if(a.length!==2||!isVector(a[1]))throw Error('Cursor.SetCursor attend un ID asset et un Vector2.');setGameCursor(a[0],{x:num(a[1].x),y:num(a[1].y)});return null}break;
    case 'Sky':case 'Weather':{
     // Names are the parameters of environment-controls.js (« rayIntensity », « hazeDensity », « windStrength »…).
     const list=entities(),opts={playing:true};
@@ -1064,23 +1110,39 @@ export function createUnityApi(env){
      if(distance>range||len(forward)<1e-9)return false;
      return distance<1e-9||dot(normalize(forward),normalize(direction))>=Math.cos(angle*deg/2)-1e-9;
     }
-    if(m==='Raycast'||m==='Linecast'){
-     let origin,dir,max,mask,outIndex=-1;
-     if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;outIndex=a[1]?.$out?1:-1;max=num(a[outIndex<0?1:2]??Infinity);mask=a[outIndex<0?2:3]}
-     else{origin=vec(a[0]);dir=m==='Linecast'?sub(vec(a[1]),origin):vec(a[1]);let i=2;if(a[i]?.$out){outIndex=i;i++}max=m==='Linecast'?len(dir):a[i]===undefined?Infinity:num(a[i]);mask=a[i+1]}
-     const hit=raycast(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,typeof mask==="number"?mask:-1);
-     if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
-     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
-     return !!hit}
-    if(m==='RaycastAll'){const origin=vec(a[0]),dir=vec(a[1]),max=a[2]===undefined?Infinity:num(a[2]),mask=typeof a[3]==='number'?a[3]:-1,all=/** @type {any[]} */([]);
-     rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{all});
-     return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(h=>two?{$native:'RaycastHit2D',hit:true,point:v2(h.point.x,h.point.y),normal:v2(h.normal.x,h.normal.y),distance:h.distance,fraction:Number.isFinite(max)?h.distance/max:0,otherId:h.o.id}:{$native:'RaycastHit',point:h.point,normal:h.normal,distance:h.distance,otherId:h.o.id})}}
+    // Unified Raycast overload parsing (Ray or origin/direction, optional out hit).
+    if(m==='Raycast'||m==='Linecast'||m==='RaycastAll'){
+     let origin,dir,max,mask,policy,outIndex=-1,i;
+     if(isNative(a[0])&&a[0].$native==='Ray'){
+      if(two||m==='Linecast')throw Error('Ray : surcharge 3D Raycast ou RaycastAll attendue.');
+      origin=vec(a[0].origin);dir=vec(a[0].direction);i=1;
+     }else{origin=vec(a[0]);dir=m==='Linecast'?sub(vec(a[1]),origin):vec(a[1]);i=2}
+     if(m!=='RaycastAll'&&a[i]?.$out){outIndex=i;i++}
+     if(two){origin=v3(origin.x,origin.y,0);dir=v3(dir.x,dir.y,0)}
+     if(m==='Linecast'){
+      max=len(dir);
+      // Unity: the mask immediately follows the endpoints and optional out hit.
+      // Keep the historical extra-distance slot when both numbers are supplied.
+      const legacy=typeof a[i+1]==='number';mask=legacy?a[i+1]:a[i];policy=a[i+(legacy?2:1)];
+     }else{max=a[i]===undefined||a[i]===Infinity?Infinity:num(a[i]);mask=a[i+1];policy=a[i+2]}
+     const limit=Math.min(max,1e6),layerMask=typeof mask==='number'?mask:-1,triggers=queryTriggers(policy,two);
+     const native=(/** @type {any} */hit)=>two?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x,hit.point.y),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)&&max>0?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit',point:hit.point,normal:hit.normal,distance:hit.distance,otherId:hit.o.id};
+     if(m==='RaycastAll'){
+      const all=/** @type {any[]} */([]);
+      rayBoxes(origin,dir,limit,two,layerMask,{all,triggers});
+      return {$array:two?'RaycastHit2D':'RaycastHit',items:all.map(native)};
+     }
+     const hit=raycast(origin,dir,limit,two,layerMask,triggers);
+     const result=hit?native(hit):two?{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0,otherId:0}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
+     if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=result;
+     return two?result:!!hit;
+    }
     // SphereCast / CircleCast: the ray against the colliders grown by the radius (box approximation).
     if(m==='SphereCast'||m==='CircleCast'){
      let origin,radius,dir,outIndex=-1,i;
      if(isNative(a[0])&&a[0].$native==='Ray'){origin=a[0].origin;dir=a[0].direction;radius=num(a[1]);i=2}else{origin=vec(a[0]);radius=num(a[1]);dir=vec(a[2]);i=3}
      if(a[i]?.$out){outIndex=i;i++}const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1;
-     const hit=rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{inflate:Math.max(0,radius)});
+     const hit=rayBoxes(two?v3(origin.x,origin.y,0):origin,two?v3(dir.x,dir.y,0):dir,Math.min(max,1e6),two,mask,{inflate:Math.max(0,radius),triggers:queryTriggers(a[i+2],two)});
      if(two){const r=hit?{$native:'RaycastHit2D',hit:true,point:v2(hit.point.x-hit.normal.x*radius,hit.point.y-hit.normal.y*radius),normal:v2(hit.normal.x,hit.normal.y),distance:hit.distance,fraction:Number.isFinite(max)?hit.distance/max:0,otherId:hit.o.id}:{$native:'RaycastHit2D',hit:false,point:v2(),normal:v2(),distance:0,fraction:0};if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=r;return r}
      if(outIndex>=0&&outs?.[outIndex])outs[outIndex].value=hit?{$native:'RaycastHit',point:sub(hit.point,scale(hit.normal,radius)),normal:hit.normal,distance:hit.distance,otherId:hit.o.id}:{$native:'RaycastHit',point:v3(),normal:v3(),distance:0,otherId:0};
      return !!hit}
@@ -1104,9 +1166,9 @@ export function createUnityApi(env){
      else{centres=capsuleSpheres(vec(a[0]),vec(a[1]),Math.max(1e-3,num(a[2])));radius=Math.max(0,num(a[2]));dir=vec(a[3]);i=4}
      if(m==='CapsuleCast'&&!two&&a[i]?.$out){outIndex=i;i++}
      const max=a[i]===undefined?Infinity:num(a[i]),mask=typeof a[i+1]==='number'?a[i+1]:-1,d=normalize(two?v3(dir.x,dir.y,0):dir);
-     const hits=[];
+     const hits=[],triggers=queryTriggers(a[i+2],two);
      for(const o of entities()){
-      if(o===self()||!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o))||isTrigger(o)||!layerAllowed(o,mask))continue;
+      if(o===self()||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
       const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
       const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
       if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
@@ -1148,13 +1210,39 @@ export function createUnityApi(env){
     break}
    case 'SceneManager':{
     if(m==='GetActiveScene')return sceneOf();
-    if(m==='LoadScene'){const p=env.ctx?.project,arg=a[0],scenes=p?.scenes||[],target=typeof arg==='number'?scenes[Math.trunc(arg)]:scenes.find((/** @type {any} */s)=>s.name===arg||s.id===arg);if(!target)throw Error('Scène introuvable : '+arg);if(!env.ctx?.requestScene)throw Error('Changement de scène indisponible ici.');env.ctx.requestScene(target.id);return null}
+    if(m==='LoadScene'){
+     if(a.length<1||a.length>2)throw Error('SceneManager.LoadScene(scène, mode) : 1 ou 2 arguments.');
+     const p=env.ctx?.project,arg=a[0],scenes=p?.scenes||[],target=typeof arg==='number'?scenes[Math.trunc(arg)]:scenes.find((/** @type {any} */s)=>s.name===arg||s.id===arg);if(!target)throw Error('Scène introuvable : '+arg);
+     // LoadSceneMode.Single (default) replaces everything; Additive adds the scene to the ones already loaded.
+     if(a.length===2&&!(isEnum(a[1])&&a[1].$enum==='LoadSceneMode'))throw Error('LoadSceneMode attendu (Single ou Additive).');
+     const additive=a.length===2&&a[1].value==='Additive';
+     if(!env.ctx?.requestScene)throw Error('Changement de scène indisponible ici.');env.ctx.requestScene(target.id,additive?{mode:'additive'}:undefined);return null}
+    if(m==='GetSceneByName'){const name=String(a[0]),hit=loadedScenes().find(i=>{const sc=sceneValue(i);return sc.name===name||i.sceneId===name});return hit?sceneValue(hit):noScene()}
+    if(m==='GetSceneByBuildIndex'){const hit=loadedScenes().find(i=>sceneValue(i).buildIndex===Math.trunc(n(a[0])));return hit?sceneValue(hit):noScene()}
+    if(m==='GetSceneAt'){const list=loadedScenes(),i=Math.trunc(n(a[0]));if(!list.length&&i===0)return sceneOf();if(i<0||i>=list.length)throw Error('SceneManager.GetSceneAt : index hors limites (0 à '+Math.max(0,list.length-1)+').');return sceneValue(list[i])}
+    if(m==='UnloadSceneAsync'){
+     // By Scene, name or build index; effective at the next frame boundary, like LoadScene. The last scene cannot be unloaded.
+     const arg=a[0];let hit;
+     if(arg&&arg.$native==='Scene')hit=loadedScenes().find(i=>i.key===arg.key);
+     else if(typeof arg==='number')hit=loadedScenes().find(i=>sceneValue(i).buildIndex===Math.trunc(arg));
+     else hit=loadedScenes().slice().reverse().find(i=>sceneValue(i).name===String(arg)||i.sceneId===String(arg));
+     if(!hit)throw Error('SceneManager.UnloadSceneAsync : scène non chargée.');
+     if(!env.ctx?.unloadScene)throw Error('Déchargement de scène indisponible ici.');env.ctx.unloadScene(hit.key);return null}
+    if(m==='MoveGameObjectToScene'){
+     const go=a[0],sc=a[1];if(!go||go.$native!=='GameObject')throw Error('GameObject attendu.');if(!sc||sc.$native!=='Scene')throw Error('Scene attendue.');
+     const dest=loadedScenes().find(i=>i.key===sc.key);if(!dest)throw Error('MoveGameObjectToScene : la scène de destination n’est pas chargée.');
+     const list=entities(),root=list.find((/** @type {any} */o)=>o.id===go.id);if(!root)throw Error('GameObject introuvable.');
+     // The whole hierarchy moves with its root; a child cannot leave its parent's scene.
+     if(root.parentId!=null)throw Error('MoveGameObjectToScene : seul un objet racine peut changer de scène.');
+     const ids=new Set([root.id]);for(let grew=true;grew;){grew=false;for(const o of list)if(o.parentId!=null&&ids.has(o.parentId)&&!ids.has(o.id)){ids.add(o.id);grew=true}}
+     for(const o of list)if(ids.has(o.id))o._sceneKey=dest.key;return null}
+    if(m==='SetActiveScene'){const sc=a[0];if(!sc||sc.$native!=='Scene')throw Error('Scene attendue.');const hit=loadedScenes().find(i=>i.key===sc.key);if(!hit)return false;if(hit.active)return true;if(!env.ctx?.setActiveScene)throw Error('Changement de scène active indisponible ici.');return env.ctx.setActiveScene(hit.key)===true}
     break}
    case 'PlayerPrefs':{
     const map=/** @type {Record<string,string>} */({SetInt:'Save.SetInt',GetInt:'Save.GetInt',SetFloat:'Save.SetFloat',GetFloat:'Save.GetFloat',SetString:'Save.SetString',GetString:'Save.GetString',HasKey:'Save.HasKey',DeleteKey:'Save.DeleteKey',DeleteAll:'Save.DeleteAll'});
     if(m==='Save')return null;if(map[m]){const value=prefs(map[m],m.startsWith('Get')&&a.length===1?[a[0],m==='GetString'?'':0]:a);return m==='GetInt'?Math.trunc(n(value)):value}
     break}
-   case 'Application':if(m==='Quit'){env.ctx?.quit?.();return null}if(m==='OpenURL')throw Error('Application.OpenURL : utilise une offre de lien (composant Link Offer).');break;
+   case 'Application':if(m==='Quit'){(env.ctx?.quit||scriptHost.quit)?.();return null}if(m==='OpenURL')throw Error('Application.OpenURL : utilise une offre de lien (composant Link Offer).');break;
   }
   throw Error(name+' n’existe pas.');
  }

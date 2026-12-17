@@ -45,3 +45,16 @@ test('a part without skin weights follows its node, and reused buffers are retur
  const rigid=structuredClone({center:g.normalizationCenter,scale:g.normalizationScale}),copy={...g,parts:g.parts.map((p,i)=>i===index?{...p,motion:{...p.motion,weights:null,joints:null}}:p)};
  assert.deepEqual(deformGlbParts(copy,pose)[index],reference(copy,pose)[index]);assert.ok(rigid.scale>0);
 });
+
+test('material primitives share a skeleton without sharing mutable output or stale normals',async()=>{
+ const original=await load('assets/free/quaternius/ultimatedanimatedcharacter/soldier-male.glb');
+ const part=original.parts.find(p=>p.motion?.weights&&p.motion.skinIndex!==undefined);
+ assert.ok(part);
+ const g={...original,parts:[part,{...part},{...part,motion:{...part.motion,weights:null,joints:null}}]};
+ const buffers=[];
+ for(const time of [0,.21,.73]){
+  const pose=sampleRigPose(g.rig,g.rig.animations[0],time),expected=reference(g,pose),actual=deformGlbParts(g,pose,{buffers});
+  assert.notEqual(actual[0],actual[1]);
+  assert.deepEqual(actual,expected);
+ }
+});

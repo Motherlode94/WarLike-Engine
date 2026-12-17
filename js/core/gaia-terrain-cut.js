@@ -6,18 +6,24 @@ import {applyRoadGradePlan} from './gaia-road-grading.js';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=t=>t*t*(3-2*t);
-function distanceToSegment(x,z,a,b){
+function projectToSegment(x,z,a,b){
  const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz;
  const u=l>0?clamp(((x-a.x)*dx+(z-a.z)*dz)/l,0,1):0;
- return Math.hypot(x-a.x-u*dx,z-a.z-u*dz);
+ return {distance:Math.hypot(x-a.x-u*dx,z-a.z-u*dz),u};
 }
-export function previewTerrainCut(entity,{points,width,depth,falloff=1,segmentsPerSpan=12}={}){
+export function previewTerrainCut(entity,{points,width,depth,falloff=1,segmentsPerSpan=12,pathMode='smooth',startRamp=0,endRamp=0,wallProfile='smooth'}={}){
  const t=entity?.terrainHeightfield;
  if(!validTerrainHeightfield(t)||entity.enabled===false||!Number.isSafeInteger(entity.id))throw Error('Editable Gaia terrain required');
  if(!finite(width)||width<=0||width>60||!finite(depth)||depth<=0||depth>t.height||!finite(falloff)||falloff<0||falloff>32)throw Error('Invalid terrain cut dimensions');
  if(!Array.isArray(points)||points.length<2||points.length>64)throw Error('Invalid terrain cut points');
  const curve=createRoadSpline(points,{width:Math.max(1,width),elevationOffset:0});
- const samples=sampleRoadSpline(curve,{segmentsPerSpan});
+ if(!['smooth','linear'].includes(pathMode)||!['smooth','linear'].includes(wallProfile))throw Error('Invalid terrain cut profile');
+ if(!finite(startRamp)||startRamp<0||!finite(endRamp)||endRamp<0)throw Error('Invalid terrain cut ramp');
+ const samples=pathMode==='linear'?curve.points.filter((p,i,a)=>i===0||Math.hypot(p.x-a[i-1].x,p.z-a[i-1].z)>1e-6):sampleRoadSpline(curve,{segmentsPerSpan});
+ const lengths=[0];for(let i=1;i<samples.length;i++)lengths.push(lengths[i-1]+Math.hypot(samples[i].x-samples[i-1].x,samples[i].z-samples[i-1].z));
+ const total=lengths.at(-1);
+ if(startRamp+endRamp>total+1e-9)throw Error('Terrain cut ramps overlap');
+ const rampAt=s=>Math.min(startRamp>0?clamp(s/startRamp,0,1):1,endRamp>0?clamp((total-s)/endRamp,0,1):1);
  const n=t.resolution,spacing=t.size/(n-1),half=width/2,limit=half+falloff;
  if(spacing>width/2)throw Error('Terrain resolution insufficient for requested cut');
  const minX=t.offsetX-t.size/2,minZ=t.offsetZ-t.size/2;
@@ -30,9 +36,15 @@ export function previewTerrainCut(entity,{points,width,depth,falloff=1,segmentsP
  const changes=[];
  for(let iz=iz0;iz<=iz1;iz++)for(let ix=ix0;ix<=ix1;ix++){
   const x=minX+ix*spacing,z=minZ+iz*spacing;
-  let d=Infinity;for(let i=1;i<samples.length;i++)d=Math.min(d,distanceToSegment(x,z,samples[i-1],samples[i]));
-  if(d>limit)continue;
-  const weight=d<=half?1:falloff>0?1-smooth(clamp((d-half)/falloff,0,1)):0;
+  let weight=0;
+  for(let i=1;i<samples.length;i++){
+   const hit=projectToSegment(x,z,samples[i-1],samples[i]);
+   if(hit.distance>limit)continue;
+   const q=falloff>0?clamp((hit.distance-half)/falloff,0,1):0;
+   const lateral=hit.distance<=half?1:falloff>0?1-(wallProfile==='smooth'?smooth(q):q):0;
+   const along=lengths[i-1]+hit.u*(lengths[i]-lengths[i-1]);
+   weight=Math.max(weight,lateral*rampAt(along));
+  }
   if(weight<=0)continue;
   const index=iz*n+ix,before=t.heights[index],after=before-depth*weight/t.height;
   if(after< -1e-9)throw Error('Cut exceeds Gaia heightfield minimum; no changes made');

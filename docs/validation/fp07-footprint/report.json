@@ -1,0 +1,9 @@
+{
+ "test": "placement-footprint-browser",
+ "result": "PASS",
+ "checks": [
+  "perspective camera, exported 3D game, C# script, real mouse and keyboard: at the same point the square tower (no footprint) is red, the round tower (circle footprint) green with its circle outlined, and is built exactly there",
+  "isometric camera, exported 3D game, C# script, real mouse and keyboard: at the same point the square tower (no footprint) is red, the round tower (circle footprint) green with its circle outlined, and is built exactly there"
+ ],
+ "errors": []
+}

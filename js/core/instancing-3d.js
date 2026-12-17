@@ -23,3 +23,26 @@ export function createInstanceBatches3d(){
   list:()=>order
  };
 }
+
+// Lossless indexing of expanded animated GLB corners. Source vertex identity
+// guarantees the same deformation; attributes preserve UV seams and materials.
+export function indexedAnimatedCorners3d(part){
+ const ids=part.motion?.indices,count=part.vertices.length/6;
+ if(!ids||ids.length!==count||count<3)return null;
+ const streams=[[part.vertices,6],[part.vertexColors,4],[part.texcoords,2],...Object.values(part.materialMaps||{}).map(m=>[m?.texcoords,2])].filter(([a])=>a);
+ const seen=new Map(),corners=[],indices=new Uint32Array(count);
+ for(let i=0;i<count;i++){
+  const key=[ids[i]];
+  for(const [a,n] of streams)for(let k=0;k<n;k++)key.push(a[i*n+k]);
+  const signature=key.join('|');let index=seen.get(signature);
+  if(index===undefined){index=corners.length;seen.set(signature,index);corners.push(i)}
+  indices[i]=index;
+ }
+ // WebGL1 core supports unsigned short indices without an extension.
+ if(corners.length>=count||corners.length>65536)return null;
+ return {corners,indices:new Uint16Array(indices)};
+}
+export function compactAnimatedStream3d(source,corners,stride,target=new Float32Array(corners.length*stride)){
+ for(let i=0;i<corners.length;i++)for(let k=0;k<stride;k++)target[i*stride+k]=source[corners[i]*stride+k];
+ return target;
+}

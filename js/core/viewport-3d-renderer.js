@@ -1528,7 +1528,20 @@ view3d.lastViewport={width:w,height:h};
   // Point / Spot light shadows: each shadow view renders the casters in its reach into its atlas tile.
   if(localShadowAtlas&&localTiles.some(t=>t>=0)&&opaqueDraws.length){
    const views=lamps.flatMap((l,i)=>localShadowViews3d(l,localTiles[i]??-1));
-   const casters=opaqueDraws.filter(entry=>entry.object?.castShadows!==false&&!entry.object?.lightType).map(entry=>{let sphere=null;if(entry.object&&entry.object.id!==undefined){try{const b=objectBounds3d(entry.object);sphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2}}catch{}}return {entry,sphere}});
+   // All material primitives of an object share the same bounds in this pass.
+   // Preserve the original per-object visibility test, including unbounded entries.
+   const shadowBounds=new Map();
+   const casters=opaqueDraws.filter(entry=>entry.object?.castShadows!==false&&!entry.object?.lightType).map(entry=>{
+    const object=entry.object;let sphere=null;
+    if(object&&object.id!==undefined){
+     if(!shadowBounds.has(object)){
+      try{const b=objectBounds3d(object);sphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2}}catch{}
+      shadowBounds.set(object,sphere);
+     }
+     sphere=shadowBounds.get(object);
+    }
+    return {entry,sphere};
+   });
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,localShadowAtlas.framebuffer);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,localShadowAtlas.width,localShadowAtlas.height);

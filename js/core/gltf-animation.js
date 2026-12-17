@@ -164,9 +164,14 @@ export function sampleRigPose(rig,clip,time,{loop=true,previous=null,blend=1,sam
 const vertexScratch=new WeakMap();
 export function deformGlbParts(geometry,pose,{buffers=[]}={}){
  const center=geometry.normalizationCenter,scale=geometry.normalizationScale;
+ // A pose is immutable during this synchronous deformation. Share inverse-transpose
+ // matrices across material primitives, but never across separate pose evaluations.
+ const skinNormals=new Map(),nodeNormals=new Map();
+ const normalsForNode=index=>{let normal=nodeNormals.get(index);if(!normal){normal=normalMatrix3(pose.world[index]);nodeNormals.set(index,normal)}return normal};
+ const normalsForSkin=(index,matrices)=>{let normals=skinNormals.get(index);if(!normals){normals=matrices.map(normalMatrix3);skinNormals.set(index,normals)}return normals};
  return geometry.parts.map((part,partIndex)=>{
   const source=part.motion;if(!source)return part.vertices;
-  const out=buffers[partIndex]||new Float32Array(part.vertices.length);buffers[partIndex]=out;let unique=vertexScratch.get(source);if(!unique){unique=new Float32Array(source.positions.length*2);vertexScratch.set(source,unique)}const matrices=source.skinIndex===undefined?null:pose.joints[source.skinIndex];const normals=(matrices||[pose.world[source.nodeIndex]]).map(normalMatrix3);
+  const out=buffers[partIndex]||new Float32Array(part.vertices.length);buffers[partIndex]=out;let unique=vertexScratch.get(source);if(!unique){unique=new Float32Array(source.positions.length*2);vertexScratch.set(source,unique)}const matrices=source.skinIndex===undefined?null:pose.joints[source.skinIndex];const normals=matrices?normalsForSkin(source.skinIndex,matrices):null;
   // Hot loop (every animated character, every frame): no closure, no temporary
   // array. The arithmetic and its order are those of the reference formula, so
   // the result is bit-identical.
@@ -186,7 +191,7 @@ export function deformGlbParts(geometry,pose,{buffers=[]}={}){
     }
    }
    if(total<1e-8){
-    rootMatrix??=pose.world[source.nodeIndex];rootNormal??=normalMatrix3(rootMatrix);const m=rootMatrix,n=rootNormal;
+    rootMatrix??=pose.world[source.nodeIndex];rootNormal??=normalsForNode(source.nodeIndex);const m=rootMatrix,n=rootNormal;
     px+=(m[0]*x+m[4]*y+m[8]*z+m[12])*1;py+=(m[1]*x+m[5]*y+m[9]*z+m[13])*1;pz+=(m[2]*x+m[6]*y+m[10]*z+m[14])*1;
     ax+=(n[0]*nx+n[1]*ny+n[2]*nz)*1;ay+=(n[3]*nx+n[4]*ny+n[5]*nz)*1;az+=(n[6]*nx+n[7]*ny+n[8]*nz)*1;total+=1;
    }

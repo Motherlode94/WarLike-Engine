@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -718,7 +718,7 @@ export function createRenderer3d(vp){
    return mesh.buffer;
   };
  };
- const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
+ const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Free each shared texture exactly once, including assets removed mid-stream.
  const disposeModel=entry=>{
@@ -1367,10 +1367,26 @@ view3d.lastViewport={width:w,height:h};
      if(ghost){}else if(posed){animatedHitVertices.set(o,posed);vp.meshSnapCache.delete(o)}else animatedHitVertices.delete(o);
      const {position,scale}=glbVisualPlacement3d(b,Number(o.elevation3d)||0,cached.normalizedSize||[1,1,1]);
      const exportMetalAsPlastic=graphicsProfile3d().exportMetalAsPlastic;
-     for(const [partIndex,part] of cached.parts.entries()){
-      const vertices=posed?.[partIndex]||(rig?cached.geometry.parts[partIndex].vertices:null);
+     // Explicit artist-authored lower meshes only. Master pose, hit geometry,
+     // sockets and animation state stay authoritative. Missing/incompatible LODs
+     // fall back to the full mesh, never to an unrelated proxy.
+     let renderModel=cached,renderPose=posed;
+     if(state.playing&&rig&&posed&&socketPose&&!ghost&&cullActive&&Array.isArray(o.lodGroup?.animatedLevels)&&o.lodGroup.enabled!==false){
+      const choice=chooseAnimatedLod3d(o.lodGroup.animatedLevels,skinPixels,animatedLodChoices.get(o));
+      animatedLodChoices.set(o,choice);
+      if(choice&&choice!==id){
+       ensureModel(choice);const lower=realGlbBuffers.get(choice);
+       if(lower?.status==='ready'&&lower.textureStatus==='complete'&&compatibleAnimatedLod3d(cached.geometry,lower.geometry)){
+        let track=animatedLodBuffers.get(o);
+        if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
+        renderModel=lower;renderPose=deformGlbParts(lower.geometry,socketPose,{buffers:track.buffers});
+       }
+      }
+     }else animatedLodChoices.delete(o);
+     for(const [partIndex,part] of renderModel.parts.entries()){
+      const vertices=renderPose?.[partIndex]||(rig?renderModel.geometry.parts[partIndex].vertices:null);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
-      const material=materialColorOverride(o,cached.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
+      const material=materialColorOverride(o,renderModel.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
       drawShape(part.mesh,position,scale,material,{
        roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices
       });

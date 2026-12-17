@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import {writeFile,mkdir,rm} from 'node:fs/promises';
 import {createProductionValidationScene} from '../js/core/production-validation-scene.js';
 import {ENGINE_VERSION} from '../js/core/engine-version.js';
-import {exportScene,serve,launch,play,until} from './ws-export-browser.mjs';
-const budgets=[20,50,100,250,500,1000],out='.validation-tools/perf-rts';
+import {exportScene,serve,launch,play,until,inspectBenchmarkGpu} from './ws-export-browser.mjs';
+const budgets=[20,50,100,250,500,1000],out=process.env.WARLIKE_PERF_GPU==='hardware'?'.validation-tools/perf-rts-hardware':'.validation-tools/perf-rts';
+const hardware=process.env.WARLIKE_PERF_GPU==='hardware';
 await mkdir(out,{recursive:true});
 const template=createProductionValidationScene().entities.find(o=>o.model3dId==='quaternius-ual1-mannequin');
 assert.ok(template);
-const report={schema:'warlike.perf-rts.animation.v1',version:ENGINE_VERSION,renderer:'Chromium SwiftShader',cases:[],limitations:['Shared GLB asset; no navigation or dynamic bodies.','Exported player only; editor Play comparison is separate.','Software GPU; heap is not VRAM.','Frame visibility includes shadow passes. No LOD or transition performance certification.']};
-const browser=await launch();
+const report={schema:'warlike.perf-rts.animation.v1',version:ENGINE_VERSION,renderer:hardware?'Chromium hardware requested':'Chromium SwiftShader',hardwareRequested:hardware,cases:[],limitations:['Shared GLB asset; no navigation or dynamic bodies.','Exported player only; editor Play comparison is separate.','GPU identity recorded per case; JS heap is not VRAM.','Frame visibility includes shadow passes. No LOD or transition performance certification.']};
+const browser=await launch({hardware});
+report.browserVersion=browser.version();
 try{
  for(const count of budgets){
   let folder,server,context,page,profiling=false,stage='setup',orderEvidence=null;const errors=[];
@@ -20,6 +22,9 @@ try{
    const served=await serve(folder);server=served.server;
    context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1});
    stage='boot';page=await play(context,served.origin,{errors});
+   stage='gpu-verification';
+   const gpu=await inspectBenchmarkGpu(page);report.gpuChecks??=[];report.gpuChecks.push({count,...gpu});
+   if(hardware)assert.ok(gpu.verified,'Physical GPU not identified: '+JSON.stringify(gpu));
    await page.evaluate(async()=>{const {view3d}=await globalThis.__WARLIKE_IMPORT__('js/core/viewport-3d-shared.js');view3d.dynamicResolution=false;view3d.renderScale=1;});
    const inspect=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {animationGeometry}=await globalThis.__WARLIKE_IMPORT__('js/core/skeletal-animation.js');const {renderedRecently}=await globalThis.__WARLIKE_IMPORT__('js/core/render-visibility.js');const units=state.entities.filter(o=>o.model3dId==='quaternius-ual1-mannequin');return {count:units.length,loaded:units.filter(o=>!!animationGeometry(o)).length,animated:units.filter(o=>Number.isFinite(o._animatorFrame?.normalizedTime)).length,visible:units.filter(renderedRecently).length,time:units.map(o=>o._animatorFrame?.normalizedTime??null)}};
    stage='asset-readiness';

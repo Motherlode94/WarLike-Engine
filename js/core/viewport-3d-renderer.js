@@ -725,7 +725,7 @@ export function createRenderer3d(vp){
   if(!entry)return;
   const textures=new Set(entry.uploadedTextures||[]);
   for(const {mesh} of entry.parts||[]){
-   for(const b of [mesh.buffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
+   for(const b of [mesh.buffer,mesh.indexBuffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
    for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)textures.add(t);
   }
   for(const texture of textures)gl.deleteTexture(texture);
@@ -743,21 +743,26 @@ export function createRenderer3d(vp){
    if(!gl.getExtension('OES_standard_derivatives')&&data.parts.some(part=>part.materialMaps?.normal))textureWarnings.push('Normal maps indisponibles : extension WebGL OES_standard_derivatives absente.');
    const jobs=[];
    for(const part of data.parts){
-    const mesh=makeBuffer(part.vertices,!!data.rig);
+    const indexed=indexedAnimatedCorners3d(part),compact=(values,stride)=>indexed?compactAnimatedStream3d(values,indexed.corners,stride):values;
+    const mesh=makeBuffer(compact(part.vertices,6),!!data.rig);
+    if(indexed){
+     mesh.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indexed.indices,gl.STATIC_DRAW);
+     mesh.indexCount=indexed.indices.length;mesh.indexCorners=indexed.corners;
+    }
     mesh.materialMaps={};
     entry.parts.push({mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true});
     const maps={base:part.texture?{texture:part.texture,texcoords:part.texcoords}:null,...part.materialMaps};
-    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,maps.base.texcoords,gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
+    if(maps.base){const uvBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuffer);gl.bufferData(gl.ARRAY_BUFFER,compact(maps.base.texcoords,2),gl.STATIC_DRAW);mesh.uvBuffer=uvBuffer}
     mesh.materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>{
      if(!keys.some(key=>maps[key]))return null;
-     const values=new Float32Array(mesh.count*4);
-     for(let i=0;i<mesh.count;i++)for(let j=0;j<2;j++){
+     const values=new Float32Array(part.vertices.length/6*4);
+     for(let i=0;i<part.vertices.length/6;i++)for(let j=0;j<2;j++){
       const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
      }
-     const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);return buffer;
+     const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,compact(values,4),gl.STATIC_DRAW);return buffer;
     });
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
-    if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,part.vertexColors,gl.STATIC_DRAW);}
+    if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,compact(part.vertexColors,4),gl.STATIC_DRAW);}
     Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
     for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
    }
@@ -947,7 +952,13 @@ view3d.lastViewport={width:w,height:h};
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
-  const poseBufferFor=beginPoseUploads();
+  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap();
+  const poseBufferFor=(mesh,vertices)=>{
+   if(!vertices||!mesh.indexCorners)return uploadPose(mesh,vertices);
+   let compact=compactPoses.get(vertices);
+   if(!compact){compact=compactAnimatedStream3d(vertices,mesh.indexCorners,6);compactPoses.set(vertices,compact)}
+   return uploadPose(mesh,compact);
+  };
   /** @type {any[]} */
   const transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
@@ -1226,7 +1237,7 @@ view3d.lastViewport={width:w,height:h};
     // captured pose at draw time, including in the delayed transparency pass.
     // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
     const unshadowed=!receivesShadows(o),fade=o._ghost?Math.max(.001,o._ghost.opacity):o._survivalPreview?.5:occlusionFade?.get(o.id)||0;if(o._ghost)shade=ghostShade(o,shade);
-    if(instancingActive&&!vertices&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
+    if(instancingActive&&!vertices&&!mesh.indexBuffer&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
      let free=false;try{free=!helper&&!affineCorrection3d(o)}catch{}
      if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
     }
@@ -1237,13 +1248,13 @@ view3d.lastViewport={width:w,height:h};
      bind(mesh,vertexBuffer);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
-     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
      if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!fade,o)}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
-     bind(mesh,vertexBuffer);model(p,scale,shade,angle,o);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     bind(mesh,vertexBuffer);model(p,scale,shade,angle,o);if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
@@ -1739,4 +1750,27 @@ view3d.lastViewport={width:w,height:h};
   if(captureFrame){const resolve=captureFrame;captureFrame=null;try{resolve(canvas.toDataURL('image/png'))}catch{resolve(null)}}
  }
  return true;
+}
+
+// Lossless indexing of expanded animated GLB corners. Source vertex identity
+// guarantees the same deformation; attributes preserve UV seams and materials.
+export function indexedAnimatedCorners3d(part){
+ const ids=part.motion?.indices,count=part.vertices.length/6;
+ if(!ids||ids.length!==count||count<3)return null;
+ const streams=[[part.vertices,6],[part.vertexColors,4],[part.texcoords,2],...Object.values(part.materialMaps||{}).map(m=>[m?.texcoords,2])].filter(([a])=>a);
+ const seen=new Map(),corners=[],indices=new Uint32Array(count);
+ for(let i=0;i<count;i++){
+  const key=[ids[i]];
+  for(const [a,n] of streams)for(let k=0;k<n;k++)key.push(a[i*n+k]);
+  const signature=key.join('|');let index=seen.get(signature);
+  if(index===undefined){index=corners.length;seen.set(signature,index);corners.push(i)}
+  indices[i]=index;
+ }
+ // WebGL1 core supports unsigned short indices without an extension.
+ if(corners.length>=count||corners.length>65536)return null;
+ return {corners,indices:new Uint16Array(indices)};
+}
+export function compactAnimatedStream3d(source,corners,stride,target=new Float32Array(corners.length*stride)){
+ for(let i=0;i<corners.length;i++)for(let k=0;k<stride;k++)target[i*stride+k]=source[corners[i]*stride+k];
+ return target;
 }

@@ -46,3 +46,25 @@ export function compactAnimatedStream3d(source,corners,stride,target=new Float32
  for(let i=0;i<corners.length;i++)for(let k=0;k<stride;k++)target[i*stride+k]=source[corners[i]*stride+k];
  return target;
 }
+
+// Authored LODs are opt-in. Hysteresis avoids repeatedly switching near a threshold.
+export function chooseAnimatedLod3d(levels,pixels,previous=null){
+ if(!Array.isArray(levels)||!Number.isFinite(pixels)||pixels<0)return null;
+ const valid=levels.filter(l=>l&&typeof l.modelId==='string'&&l.modelId.trim()&&Number.isFinite(l.maxRadiusPixels)&&l.maxRadiusPixels>0).sort((a,b)=>a.maxRadiusPixels-b.maxRadiusPixels);
+ const old=valid.find(l=>l.modelId===previous);
+ const next=valid.find(l=>pixels<=l.maxRadiusPixels)||null;
+ if(old&&pixels<=old.maxRadiusPixels*1.1&&(!next||next.maxRadiusPixels>=old.maxRadiusPixels||pixels>next.maxRadiusPixels*.9))return old.modelId;
+ if(!old&&next&&pixels>next.maxRadiusPixels*.9)return null;
+ return next?.modelId??null;
+}
+// LOD uses the master's evaluated pose, so joint/node indexes must agree.
+export function compatibleAnimatedLod3d(master,lod){
+ const a=master?.rig,b=lod?.rig;
+ if(!a||!b||!Array.isArray(a.nodes)||!Array.isArray(b.nodes)||a.nodes.length!==b.nodes.length)return false;
+ if(!Array.isArray(a.parents)||!Array.isArray(b.parents)||a.parents.length!==b.parents.length)return false;
+ // Exact normalized model space and rest skeleton, including inverse bind data.
+ const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+ if(!same(master.normalizationCenter,lod.normalizationCenter)||master.normalizationScale!==lod.normalizationScale||!same(master.normalizedSize,lod.normalizedSize))return false;
+ if(!same(a.parents,b.parents)||!same(a.nodes,b.nodes)||!same(a.skins,b.skins))return false;
+ return Number(lod.triangleCount)>0&&Number(lod.triangleCount)<Number(master.triangleCount);
+}

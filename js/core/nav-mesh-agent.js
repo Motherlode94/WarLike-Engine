@@ -247,24 +247,34 @@ export function navScatterObstacles(entities){
  }
  return rects;
 }
+/** Snapshot for a synchronous batch of orders only. No scene mutations may
+ * occur between queries. Terrain weights, water, links and scatter are shared.
+ * @param {any[]} entities @param {string} mode
+ */
+function createOrderSnapshot(entities,mode){
+ const terrains=mode==='3d'?navTerrains(entities):[];
+ const water=mode==='3d'?createWaterQuery(entities):null;
+ return {terrains,water,scatterSnapshot:mode==='3d'?navScatterObstacles(entities):null,
+  weighted:terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0])),links:navLinks(entities)};
+}
 /**
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null}} [options] */
-export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null}={}){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null,snapshot?:ReturnType<typeof createOrderSnapshot>|null,blockers?:ReturnType<typeof navObstacles>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null,snapshot=null,blockers=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
- const obstacles=[...navObstacles(entities,o,mode,scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
- const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
- const water=mode==='3d'?createWaterQuery(entities):null;
+ const obstacles=blockers??[...navObstacles(entities,o,mode,snapshot?.scatterSnapshot??scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const terrains=snapshot?.terrains??(mode==='3d'?navTerrains(entities):[]),slope=n(o.characterController?.slopeLimit,45);
+ const water=snapshot?snapshot.water:mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
   const path=findEnginePath(a,b,obstacles,options);if(!terrains.length&&!water?.count&&(mode!=='3d'||navTravelMode(c)==='land'))return path;
   const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>mode!=='3d'||navMediumSegment(water,terrains,from,to,radius,slope,c);
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
   // Keep the native fast path for uniform flat travel. Weighted terrain needs JS A*.
-  const weighted=terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
+  const weighted=snapshot?.weighted??terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
   if(valid&&!weighted)return path;
   // A terrain-aware A* explores alternative edges instead of rejecting the planar route.
   // Native pathfinding currently accepts rectangles only, so use the shared JS search for this fallback.
@@ -274,7 +284,7 @@ export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSn
   return total(alternative)<total(path)?alternative:path;
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
- if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
+ if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=snapshot?.links??navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
  const points=path||[];let length=0,previous=start;
  for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
  return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
@@ -283,6 +293,19 @@ export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSn
 export function setAgentDestination(entities,o,target,mode,options={}){
  const result=calculateAgentPath(entities,o,target,mode,options),s=agentState(o);
  s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;return result.success;
+}
+/** Multiple independent destinations, in input order. No group exemption:
+ * each agent still sees every other obstacle. The batch writes only order
+ * state, not transforms or terrain; a later batch always takes a new snapshot.
+ * @param {any[]} entities @param {{agent:any,target:{x:number,y:number}}[]} orders @param {string} mode
+ */
+export function setAgentDestinations(entities,orders,mode){
+ const snapshot=createOrderSnapshot(entities,mode);
+ return orders.map(({agent,target})=>{
+  const result=calculateAgentPath(entities,agent,target,mode,{snapshot}),s=agentState(agent);
+  s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;
+  return result.success;
+ });
 }
 /** Remaining distance along the path, in metres. */
 /** @param {any} o @param {string} mode */
@@ -379,7 +402,7 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  return slots;
 }
 /** The ground, water and terrains a group check reads (built once per plan or confirmation). @param {any[]} entities @param {string} mode */
-function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null,scatterSnapshot:three?navScatterObstacles(entities):null}}
+function placeEnvironment(entities,mode){const three=mode==='3d',snapshot=createOrderSnapshot(entities,mode);return {three,...snapshot,snapshot,environment:three?createEnvironmentQuery(entities):null}}
 /** Where an agent would stand at a point (metres): ground, water it swims on or ice it walks on, + Base Offset.
  * null on flat scenes without a heightfield: navigation keeps the agent's own height there.
  * @param {ReturnType<typeof placeEnvironment>} env @param {any} o @param {{x:number,y:number}} q */
@@ -408,7 +431,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
   if(!navMediumSegment(env.water,env.terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope))return {ok:false,reason:'surface'};
  }
  // A path that really ends at the place (finite, last point on it).
- const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,scatterSnapshot:env.scatterSnapshot}),last=r.points.at(-1)??p;
+ const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,snapshot:env.snapshot,blockers}),last=r.points.at(-1)??p;
  if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
  return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
 }

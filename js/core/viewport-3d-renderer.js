@@ -680,6 +680,44 @@ export function createRenderer3d(vp){
  const cubes=makeBuffer(cubeVerts()),sphere=makeBuffer(curvedVerts('sphere')),cylinder=makeBuffer(curvedVerts('cylinder')),cone=makeBuffer(curvedVerts('cone')),capsule=makeBuffer(capsuleVerts()),quad=makeBuffer(quadVerts()),grid=makeBuffer(gridVerts()),outline=makeBuffer(boundsLines());
  const waterMesh=makeBuffer(new Float32Array(0),true);
  const terrainMeshes=new Map();
+ // Bounded renderer-local pose buffers: one upload per distinct vertex array per
+ // render frame, shared by shadow, colour and camera preview passes. The old
+ // shared GLB upload path remains available when the pool is full.
+ const POSE_UPLOAD_BUDGET=32*1024*1024;
+ const poseUploadPool=new Map();let poseUploadBytes=0,poseUploadFrame=0;
+ const beginPoseUploads=()=>{
+  poseUploadFrame++;
+  for(const [size,slots] of poseUploadPool){
+   for(let i=slots.length-1;i>=0;i--)if(poseUploadFrame-slots[i].frame>120){
+    gl.deleteBuffer(slots[i].buffer);slots.splice(i,1);poseUploadBytes-=size;
+   }
+   if(!slots.length)poseUploadPool.delete(size);
+  }
+  const uploaded=new WeakMap();
+  return (mesh,vertices)=>{
+   if(!vertices)return mesh.buffer;
+   let buffer=uploaded.get(vertices);
+   if(buffer)return buffer;
+   const size=vertices.byteLength;
+   let slots=poseUploadPool.get(size),slot=slots?.find(s=>s.frame!==poseUploadFrame);
+   if(!slot&&size>0&&poseUploadBytes+size<=POSE_UPLOAD_BUDGET){
+    buffer=gl.createBuffer();
+    if(buffer){
+     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,size,gl.DYNAMIC_DRAW);
+     slot={buffer,frame:0};if(!slots){slots=[];poseUploadPool.set(size,slots)}slots.push(slot);poseUploadBytes+=size;
+    }
+   }
+   if(slot){
+    slot.frame=poseUploadFrame;buffer=slot.buffer;
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+    uploaded.set(vertices,buffer);return buffer;
+   }
+   // Overflow: the shared buffer can contain another object's pose, so always
+   // restore the captured vertices immediately before drawing.
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+   return mesh.buffer;
+  };
+ };
  const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Free each shared texture exactly once, including assets removed mid-stream.
@@ -769,7 +807,7 @@ export function createRenderer3d(vp){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  // glTF models may include material surfaces wound in either orientation. Keep them visible in the editor.
  gl.disable(gl.CULL_FACE);
- const bind=mesh=>{gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
+ const bind=(mesh,vertexBuffer=mesh.buffer)=>{gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);
   gl.uniform1i(unlitUniform,mesh.unlit?1:0);gl.uniform1i(rawColorUniform,mesh.rawColor?1:0);gl.uniform3fv(emissiveUniform,mesh.emissive||[0,0,0]);
   if(mesh.colorBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.vertexAttribPointer(aVertexColor,4,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aVertexColor)}else{gl.disableVertexAttribArray(aVertexColor);gl.vertexAttrib4f(aVertexColor,1,1,1,1)}
   gl.uniform1f(normalScaleUniform,mesh.normalScale??1);gl.uniform1f(occlusionStrengthUniform,mesh.occlusionStrength??1);
@@ -909,6 +947,7 @@ view3d.lastViewport={width:w,height:h};
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
+  const poseBufferFor=beginPoseUploads();
   /** @type {any[]} */
   const transparentDraws=[];
   // Gaia scatter (vegetation and rocks): instances rebuilt only when the terrain, the
@@ -1193,9 +1232,9 @@ view3d.lastViewport={width:w,height:h};
     }
     drawSingle();
     function drawSingle(){submit(p,()=>{
-     if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
+     const vertexBuffer=poseBufferFor(mesh,vertices);
      gl.uniform1f(u.roughness,clamp(Number(roughness),.04,1));gl.uniform1f(u.metallic,clamp(Number(metallic),0,1));
-     bind(mesh);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
+     bind(mesh,vertexBuffer);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
      model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.count,'triangles');gl.drawArrays(gl.TRIANGLES,0,mesh.count);
@@ -1203,8 +1242,8 @@ view3d.lastViewport={width:w,height:h};
     },mesh.alphaMode==='BLEND'||!!fade,o)}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
-     if(vertices){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices)}
-     bind(mesh);model(p,scale,shade,angle,o);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     const vertexBuffer=poseBufferFor(mesh,vertices);
+     bind(mesh,vertexBuffer);model(p,scale,shade,angle,o);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.

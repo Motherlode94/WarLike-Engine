@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -983,7 +983,7 @@ view3d.lastViewport={width:w,height:h};
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
-  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap();
+  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
   const poseBufferFor=(mesh,vertices)=>{
    if(!vertices||!mesh.indexCorners)return uploadPose(mesh,vertices);
    let compact=compactPoses.get(vertices);
@@ -1326,7 +1326,19 @@ view3d.lastViewport={width:w,height:h};
        if(track.clip!==clip){track.previous={clip:track.clip,time:track.time};track.clip=clip;track.time=0;track.transition=0;track.oneShot=o.animationAuto!==false&&['attack','hurt'].includes(desired)}else if(track.oneShot&&track.time>=clip.duration&&desired==='attack'){track.time=0}
        const step=state.playing&&!gameIsRunning()?0:dt*Math.max(.05,Math.min(4,Number(o.animationSpeed)||1));track.time+=step;track.transition=Math.min(1,track.transition+step/.18);
        const loop=!track.oneShot&&o.animationLoop!==false&&!/death|die|jump_start|jump_land/i.test(clip.name);
-       if(!skinStale(track)){posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition},state.entities),{buffers:track.buffers});skinKeep(track)}
+       if(!skinStale(track)){
+        const options={samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition};
+        // Only plain built-in clips: no rig config, previews, script frame or
+        // graph-driven pose. The sampled result is independent of the owner.
+        if(state.playing&&!o.animationRig&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)&&!skeletalFrame(o)?.clip){
+         const shared=exactPoses.get(cached.geometry,clip,track.time,loop,track.previous,track.transition,()=>{
+          const pose=sampleRigPose(rig,null,0,options);
+          return {pose,vertices:deformGlbParts(cached.geometry,pose)};
+         });
+         posed=shared.vertices;socketPose=shared.pose;
+        }else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});
+        skinKeep(track)
+       }
       }
       }
      }
@@ -1547,7 +1559,7 @@ view3d.lastViewport={width:w,height:h};
     stats.batches++;stats.instances+=batch.count;const data=batch.data();
     opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic);if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
    }
-   view3d.lastInstanceStats={active:instancingActive,...stats}}
+   view3d.lastInstanceStats={active:instancingActive,...stats};view3d.lastExactPoseStats=exactPoses.stats()}
   // Render all opaque geometry from the sun before drawing its lit version.
   // Reusing the exact draw commands ensures GLB animation, scale and affine
   // transforms cast in the same places that their meshes appear.

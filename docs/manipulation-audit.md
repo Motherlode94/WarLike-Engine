@@ -10,7 +10,7 @@ Dans Chromium, en local, le 18 décembre 2026, après `npm run build:runtime` :
 
 | Scénario | Workflow | Résultat |
 | --- | --- | --- |
-| `scripts/test-gizmo-drag-browser.mjs` (nouveau) | `gizmo-drag-browser.yml` | PASS, 20 contrôles |
+| `scripts/test-gizmo-drag-browser.mjs` (nouveau) | `gizmo-drag-browser.yml` | PASS, 19 contrôles |
 | `scripts/test-gizmos-transform-browser.mjs` | `gizmos-transform-browser.yml` | PASS |
 | `scripts/test-selection-manipulation-browser.mjs` | `selection-manipulation-browser.yml` | PASS, 24 contrôles |
 | `scripts/test-scene-view-navigation-browser.mjs` | `scene-view-navigation-browser.yml` | PASS, 6 contrôles |

@@ -25,7 +25,9 @@ export function rotationQuaternion3d(o){
 }
 export function quaternionEuler3d(q){
  const m13=2*(q.x*q.z+q.w*q.y),m23=2*(q.y*q.z-q.w*q.x),m33=1-2*(q.x*q.x+q.y*q.y),m21=2*(q.x*q.y+q.w*q.z),m22=1-2*(q.x*q.x+q.z*q.z);
- return {rotationX3d:Math.asin(-Math.max(-1,Math.min(1,m23)))*180/Math.PI,rotation:-Math.atan2(m13,m33)*180/Math.PI,rotationZ3d:Math.atan2(m21,m22)*180/Math.PI};
+ // `+0` turns -0 into 0 and changes nothing else: a turn about X alone gave `rotation: -0`, which JSON
+ // saves as 0 — the live scene then differed from its own history step, saved project and Play snapshot.
+ return {rotationX3d:Math.asin(-Math.max(-1,Math.min(1,m23)))*180/Math.PI+0,rotation:-Math.atan2(m13,m33)*180/Math.PI+0,rotationZ3d:Math.atan2(m21,m22)*180/Math.PI+0};
 }
 export const colliderPosition3d=(o,g=colliderGeometry3d(o))=>({x:n(o.x)/64+n(o.w,32)/128,y:n(o.elevation3d)+n(o.h,32)/128,z:n(o.y)/64+n(o.depth3d,o.h||32)/128});
 

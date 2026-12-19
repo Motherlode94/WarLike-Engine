@@ -1,0 +1,103 @@
+# Audit — manipulation 2D et 3D dans l'éditeur
+
+Relevé du 18 décembre 2026, base `d07e7fdf`. Il répond à la demande de consolider le système de manipulation (transformations, gizmos, physique et géométrie, caméras, architecture, certification) en partant de ce qui existe. Règle suivie : une ligne n'est dite **prouvée** que si un test a été exécuté ; le nom du test et la date sont donnés. Tout le reste est **à prouver** ou **non vérifié**.
+
+Ce document ne remplace pas `docs/engine-certification-roadmap.md` (lots CERT.02 à CERT.20) : il détaille les lots 04 (Gizmos et Transform) et 05 (Sélection et manipulation) et les prolonge.
+
+## Ce qui a été exécuté pour ce relevé
+
+Dans Chromium, en local, le 18 décembre 2026, après `npm run build:runtime` :
+
+| Scénario | Workflow | Résultat |
+| --- | --- | --- |
+| `scripts/test-gizmo-drag-browser.mjs` (nouveau) | `gizmo-drag-browser.yml` | PASS, 19 contrôles |
+| `scripts/test-gizmos-transform-browser.mjs` | `gizmos-transform-browser.yml` | PASS |
+| `scripts/test-selection-manipulation-browser.mjs` | `selection-manipulation-browser.yml` | PASS, 24 contrôles |
+| `scripts/test-scene-view-navigation-browser.mjs` | `scene-view-navigation-browser.yml` | PASS, 6 contrôles |
+
+## Défaut trouvé et corrigé
+
+Après une rotation autour de X seul avec le gizmo 3D, l'objet gardait `rotation: -0`. JSON enregistre `-0` comme `0` : la scène vivante différait alors de son propre pas d'historique (Ctrl+Y ne rendait pas exactement la scène modifiée), de sa sauvegarde et de l'instantané de Play. `quaternionEuler3d` (`js/core/collider-3d.js`) ne rend plus de zéro négatif ; `tests/quaternion-euler-negative-zero.test.mjs` échoue sans la correction. Le même soin existait déjà pour les matrices de la hiérarchie (`tests/hierarchy-signed-zero.test.mjs`).
+
+Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements ont d'abord ressemblé à des défauts et n'en sont pas :
+
+- Après Ctrl+Z, la sélection redevient celle du pas d'historique restauré. Un glisser lancé ensuite agit sur cette sélection, pas sur l'objet sélectionné avant l'annulation.
+- En 3D, mettre un parent à l'échelle ne change pas `w`, `h`, `depth3d` de ses enfants : leur échelle est portée par `worldMatrix3d` par rapport à `matrixReference3d`. Mesurés sur ce qui est dessiné, les enfants sont bien mis à l'échelle et écartés du même facteur. Un parent tourné mis à l'échelle sur un seul axe cisaille un enfant non aligné, comme dans toute hiérarchie affine.
+
+## 1. Transformations
+
+| Sujet | État | Preuve ou manque |
+| --- | --- | --- |
+| Position, rotation, échelle sur X, Y, Z | Prouvé en 3D ; en 2D : position X/Y, rotation Z, échelle uniforme | `test-gizmo-drag-browser`, `test-gizmos-transform-browser` |
+| Repères Local et World | Prouvé en 3D pour le déplacement (parent tourné) et la sélection multiple | idem ; rotations locales composées : à prouver |
+| Hiérarchie sur trois niveaux | Prouvé en 2D et en 3D | les deux scénarios gizmos ; oracle matriciel indépendant dans `test-gizmos-transform-browser` |
+| Échelle non uniforme | Prouvé en 3D (un axe à la fois, enfants mesurés) | `test-gizmo-drag-browser` |
+| Échelle négative | **Non vérifié** | `setHierarchySize3d` refuse un rapport ≤ 0 ; aucun essai de miroir |
+| Reparentage en conservant la transformation mondiale | **À prouver en navigateur** | `tests/editor-hierarchy-commands.test.mjs`, `tests/transform-hierarchy-unity.test.mjs` existent ; non relus ici |
+| Pivot, centre géométrique | Pivot prouvé ; poignée Center : à prouver | limite déjà écrite dans `docs/selection-manipulation-certification.md` |
+| Pas de double transformation | Prouvé : parent et descendants sélectionnés bougent une seule fois | `test-selection-manipulation-browser`, `tests/transform-selection-roots.test.mjs` |
+
+## 2. Gizmos et manipulation
+
+| Sujet | État | Preuve ou manque |
+| --- | --- | --- |
+| Translation, rotation, redimensionnement | Prouvé en 2D et en 3D | `test-gizmo-drag-browser` |
+| La poignée suit le pointeur | Prouvé : 1 px en 2D à zoom 2, 2 px en 3D | idem |
+| Sélection simple et multiple | Prouvé | `test-selection-manipulation-browser`, `test-gizmos-transform-browser` |
+| Caméra inclinée, tournée, zoomée | Prouvé : 2D zoomée et décalée ; 3D inclinée, deux azimuts opposés | les deux scénarios gizmos |
+| Aimantation grille | Prouvé en 3D (0,5 m) | `test-gizmos-transform-browser` |
+| Aimantation angles et surfaces | **À prouver en navigateur** | `tests/advanced-snapping-bone-sockets.test.mjs`, `tests/scene-raycast-placement-3d.test.mjs` existent |
+| Synchronisation avec l'Inspector | Prouvé pour Position X (2D, 3D) et Rotation Z (2D) | `test-gizmo-drag-browser` ; autres champs : à prouver |
+| Annulation en cours de glisser | Prouvé en 2D et en 3D | `test-selection-manipulation-browser` |
+
+## 3. Physique et géométrie
+
+| Sujet | État | Preuve ou manque |
+| --- | --- | --- |
+| Collider après déplacement, rotation, échelle | Prouvé sur des primitives, en 2D et en 3D : le Collider automatique a la position et la taille de la géométrie | `test-gizmo-drag-browser` |
+| Collision réelle après redimensionnement (en Play) | **À prouver** | le scénario compare des géométries, il ne joue pas la physique |
+| Bounds locaux et mondiaux | Prouvé pour les primitives | idem ; `tests/fix3d02-ground-and-bounds.test.mjs` |
+| Raycast et sélection des modèles importés | **Non vérifié ici** | `tests/pick-index-3d.test.mjs`, `scripts/test-real-project-imported-glb-browser.mjs` existent ; aucun glisser de gizmo sur un GLB importé |
+| Véhicules, personnages articulés | **Non vérifié** | lots CERT.10 et CERT.11 de la feuille de route, « à faire » |
+
+## 4. Caméras et navigation
+
+| Sujet | État | Preuve ou manque |
+| --- | --- | --- |
+| Orbit, Pan, zoom vers le pointeur | Prouvé en 3D | `test-scene-view-navigation-browser` (ED.SC.01 à 03) |
+| Focus, Fly Mode | **À prouver en navigateur** | code dans `viewport-3d-editor-camera.js` et `viewport-3d-game-flow.js` |
+| Orthographique et perspective | **À prouver en navigateur** | `tests/camera-3d-orthographic.test.mjs` existe |
+| Navigation indépendante de la taille de la scène | **Non vérifié** | `tests/scene-zoom-3d.test.mjs` borne la distance |
+| Isolation Scene View / Game View | Prouvé | `scripts/test-scene-view-in-play-browser.mjs` (priorité structurelle 2) |
+
+## 5. Architecture
+
+Constats, sans changement dans ce lot :
+
+- La manipulation 3D est concentrée dans `js/core/gizmos-3d.js` (632 lignes) : dessin SVG, placement, routes Gaia, peinture de terrain et glisser des poignées dans la même fonction `initSceneGizmo3d`. Le glisser lui-même (début, mouvement, fin) est le candidat naturel à un module à part.
+- Le calcul d'un glisser 3D (axe, quantité, aimantation → nouvelles valeurs) est écrit dans le gestionnaire de souris. L'Inspector, les scripts et une future API Agent ne peuvent pas l'appeler. `setHierarchySize3d` et `setLocalInspectorPose` (`local-transform-editor.js`) sont déjà partagés entre gizmo, Inspector et scripts : c'est le modèle à suivre pour déplacer et tourner.
+- La 2D a la même forme en plus petit : `js/core/input.js` (203 lignes) mêle sélection, rectangle, collider, sockets et gizmo.
+- Rien ici ne touche au Godot Bridge ni au format des projets.
+
+## 6. Certification
+
+| Sujet | État |
+| --- | --- |
+| Tests unitaires, navigateur réel | 612 fichiers de tests ; 137 scénarios navigateur dont 4 exécutés pour ce relevé |
+| Undo / Redo | Prouvé après chaque glisser (comparaison exacte de la scène) |
+| Duplication, suppression | Prouvé (`test-selection-manipulation-browser`) |
+| Sauvegarde, réouverture | Prouvé (scène comparée exactement) |
+| Export | Prouvé en 3D (`test-gizmos-transform-browser` lance le lecteur exporté) ; 2D : définition d'export seulement |
+| Modèles GLB réels sous gizmo | **À faire** |
+| Comparaison visuelle avant/après | **À faire** : les scénarios mesurent des données, pas des pixels |
+| Anciens projets | Prouvé par `scripts/test-authoring-integrity-browser.mjs` et `legacy-project-validation.yml` ; non réexécutés ici |
+
+## Suite proposée, dans l'ordre
+
+1. **MAN.01 — ce lot** : matrice 2D des poignées, Collider et Inspector, correction du zéro négatif.
+2. **MAN.02** : poignée Center et rotations locales composées, en 2D et en 3D ; champs Rotation et Échelle de l'Inspector.
+3. **MAN.03** : gizmos sur un GLB importé (bounds, sélection au clic, Collider ajusté), avec un modèle réel du dépôt.
+4. **MAN.04** : reparentage en conservant la transformation mondiale, échelles négatives (décider d'abord si le miroir est accepté).
+5. **MAN.05** : aimantation aux angles et aux surfaces ; collision vérifiée en Play après redimensionnement.
+6. **MAN.06** : Focus, Fly Mode, vue orthographique, très grandes et très petites scènes.
+7. **MAN.07** : sortir le glisser 3D de `gizmos-3d.js` vers un module d'opérations appelable par l'Inspector, les scripts et l'API Agent — après MAN.02 à MAN.05, pour que les scénarios protègent le déplacement de code.

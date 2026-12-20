@@ -21,3 +21,17 @@ test('the editor guards its presentation steps and loads the startup guard befor
   assert.match(css,/\n\.scene-view-options:not\(\[open\]\)>\.scene-view-options-menu\{display:none\}/,'Affichage stays a drop-down without the reference layout');
   const g=read('js/ui/startup-guard.js');assert.doesNotMatch(g,/localStorage|indexedDB|setItem/,'presentation only (WL-COMPAT-001)');
 });
+test('the guard warns only on a real error, not on a slow start',async()=>{
+  const listeners={};
+  globalThis.addEventListener=(t,f)=>{(listeners[t]??=[]).push(f)};
+  const body={classList:{has:false,contains(){return this.has}}};
+  globalThis.document={readyState:'loading',body,addEventListener(){},getElementById(){return null}};
+  globalThis.__WARLIKE_INIT_FAILURES__=[];
+  const g=await import('../js/ui/startup-guard.js?slow');
+  assert.equal(g.shouldWarn(),false,'not ready yet and no error: no banner');
+  listeners.error[0]({message:"The requested module does not provide an export named 'x'",filename:'editor.js',lineno:1});
+  assert.equal(g.shouldWarn(),true,'an error and no layout: banner');
+  body.classList.has=true;assert.equal(g.shouldWarn(),false,'an error once the layout is ready: no banner');
+  globalThis.__WARLIKE_INIT_FAILURES__.push({name:'initDocking',error:Error('boom')});
+  assert.equal(g.shouldWarn(),true,'a failed start-up step: banner');
+});

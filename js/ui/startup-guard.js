@@ -4,8 +4,8 @@
 // writes no storage.
 //  - Records the first errors raised while the editor starts.
 //  - Keeps one top menu open at a time, even when the Unity menu bar module did not start.
-//  - If the editor has not finished its layout after a while, shows a banner with the error so the
-//    cause can be reported, instead of leaving a half-built interface without explanation.
+//  - If a start-up step failed, or an error was raised and the layout never finished, shows a banner
+//    with the error so the cause can be reported, instead of a half-built interface without explanation.
 const errors=[];
 const note=(message,source)=>{if(errors.length<8)errors.push({message:String(message||'Erreur inconnue').slice(0,400),source:String(source||'').slice(0,200)});};
 addEventListener('error',event=>note(event.message||event.error?.message,event.filename?event.filename+':'+event.lineno:''));
@@ -40,12 +40,13 @@ function banner(){
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fermer');close.addEventListener('click',()=>box.remove());
  box.append(title,detail,reload,close);document.body.append(box);
 }
+// Only a real error is reported: an editor that is merely slow to finish its layout (a busy machine,
+// a large project, a CI runner) is not a failure and gets no banner and no console error.
+export function shouldWarn(){return !globalThis.__WARLIKE_BUILD__&&(failures.length>0||errors.length>0&&!startupComplete());}
 const check=()=>{
- if(globalThis.__WARLIKE_BUILD__)return;
- if(!startupComplete()||failures.length){
-  console.error('[WarLike] Démarrage incomplet',{failures,errors});
-  banner();
- }
+ if(!shouldWarn())return;
+ console.error('[WarLike] Démarrage incomplet',{failures,errors});
+ banner();
 };
 const DELAY=12000;
 if(document.readyState==='complete')setTimeout(check,DELAY);else addEventListener('load',()=>setTimeout(check,DELAY),{once:true});

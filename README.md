@@ -2,7 +2,18 @@
 
 **One Engine. Unlimited Worlds.**
 
-> Version Engine et Editor : `3.0.0-beta.10` · 15 décembre 2026 · préversion de développement.
+> Version Engine et Editor : `3.0.0-beta.11` · 20 décembre 2026 · préversion de développement.
+
+## État de la version 3.0.0-beta.11
+
+Correctif de démarrage de l'éditeur :
+
+- Les étapes de présentation du démarrage (à partir de l'ancrage des panneaux) sont isolées : une étape qui échoue (par exemple un module resté en cache après une mise à jour) n'empêche plus les suivantes, dont l'espace de travail de référence.
+- Une garde de démarrage affiche un bandeau explicite si l'espace de travail n'est pas prêt après 12 s ou si une étape a échoué, avec le conseil de recharger sans cache (Ctrl+F5).
+- Les menus Fichier, Édition, etc. sont exclusifs (un seul ouvert à la fois) et se ferment au clic à l'extérieur.
+- Le menu « Affichage » de la vue Scène garde un rendu de liste déroulante même sans le style de l'espace de travail, au lieu de chevaucher la barre d'outils.
+
+Aucune clé de projet ou de sauvegarde n'est modifiée.
 
 ## État de la version 3.0.0-beta.10
 

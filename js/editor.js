@@ -1,4 +1,5 @@
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
+import {safeInit} from './core/safe-init.js';
 import {syncFootprintGizmos} from './core/footprint-gizmo.js';
 import {playView,setPlayView,setGamePreview} from './core/play-view.js';
 import {strategySettings3d,strategySettings2d} from './core/strategy-camera.js';
@@ -367,9 +368,9 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')for(const other of transientMenus())other.open=false;
 });
-initDocking();
-initToolHandlePosition();
-initEditorShortcuts();
+safeInit('initDocking',()=>{initDocking();});
+safeInit('initToolHandlePosition',()=>{initToolHandlePosition();});
+safeInit('initEditorShortcuts',()=>{initEditorShortcuts();});
 // The primary toolbar favors creation over an extra visibility toggle.
 document.body.classList.add('warlike-compact-editor');
 const quickCreate=document.getElementById('studioQuickCreate');
@@ -399,8 +400,8 @@ quickCreate?.addEventListener('click',event=>{
  else if(!created&&['camera-2d','sprite-2d','platform-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
  if(created)quickCreate.open=false;
 });
-mountProjectCreateBrowser();
-installAnimatorControllerSceneDrop();
+safeInit('mountProjectCreateBrowser',()=>{mountProjectCreateBrowser();});
+safeInit('installAnimatorControllerSceneDrop',()=>{installAnimatorControllerSceneDrop();});
 document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCreate.contains(event.target))quickCreate.open=false});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
 document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
@@ -416,11 +417,11 @@ document.getElementById('menuAddComponent')?.addEventListener('click',()=>{
  openComponentBrowser();
  document.getElementById('menuAddComponent')?.closest('details')?.removeAttribute('open');
 });
-initStudioMenus();
-initPluginComponents();initCommunityManager();
-initEditorAppearance();
-initEditorPalette();
-initCursorSettings();
+safeInit('initStudioMenus',()=>{initStudioMenus();});
+safeInit('initPluginComponents+initCommunityManager',()=>{initPluginComponents();initCommunityManager();});
+safeInit('initEditorAppearance',()=>{initEditorAppearance();});
+safeInit('initEditorPalette',()=>{initEditorPalette();});
+safeInit('initCursorSettings',()=>{initCursorSettings();});
 
 // Focus layout: frequent actions live on the first row, advanced toolbar opens on demand.
 const primaryActions=document.getElementById('studioPrimaryActions');
@@ -447,33 +448,33 @@ if(primaryActions&&secondaryToolbar&&toolbarToggle){
  toolbarToggle.addEventListener('click',()=>setExpanded(!document.body.classList.contains('warlike-toolbar-expanded')));
 }
 
-initCSharpBridge();
-initScriptStudio();
+safeInit('initCSharpBridge',()=>{initCSharpBridge();});
+safeInit('initScriptStudio',()=>{initScriptStudio();});
 
-initExternalAssetLibrary();
+safeInit('initExternalAssetLibrary',()=>{initExternalAssetLibrary();});
 
 
 
-initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));
-initStudioPolish();
+safeInit('initGameFlowUi+initCinematicUi+initLinkOfferUi+initWeatherOverlay+initTimelineWindow',()=>{initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));});
+safeInit('initStudioPolish',()=>{initStudioPolish();});
 // Bundled demo gallery retired: start in an editable clean scene.
-initAnnotationEditor();
-initResponsiveEditor();
+safeInit('initAnnotationEditor',()=>{initAnnotationEditor();});
+safeInit('initResponsiveEditor',()=>{initResponsiveEditor();});
 for(const event of ['warlike:annotation-open','warlike:annotation-close'])document.addEventListener(event,()=>{state.keys.clear();state.keyPresses?.clear()});
 
 
-initSimpleHub();
-initClipboardControls();
+safeInit('initSimpleHub',()=>{initSimpleHub();});
+safeInit('initClipboardControls',()=>{initClipboardControls();});
 
-initDesktopInteractions();
-
-
+safeInit('initDesktopInteractions',()=>{initDesktopInteractions();});
 
 
-initCreativeStudios();initSkeletalStudio();
+
+
+safeInit('initCreativeStudios+initSkeletalStudio',()=>{initCreativeStudios();initSkeletalStudio();});
 
 document.addEventListener('warlike:script-log',event=>log(event.detail.message,event.detail.level));
 
-initReferenceWorkspace();initSceneViewToolbar();initPlacementTool();
+safeInit('initReferenceWorkspace+initSceneViewToolbar+initPlacementTool',()=>{initReferenceWorkspace();initSceneViewToolbar();initPlacementTool();});
 
-initRuntimeProfilerUi();
+safeInit('initRuntimeProfilerUi',()=>{initRuntimeProfilerUi();});

@@ -967,8 +967,8 @@ view3d.lastViewport={width:w,height:h};
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
-  // Scene view: inactive GameObjects (and their children) are not drawn, unless selected.
-  const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities,state.selected);
+  // Scene view: inactive GameObjects (and their children) remain hidden even when selected.
+  const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities);
   const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
@@ -1647,7 +1647,7 @@ view3d.lastViewport={width:w,height:h};
   if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'3d');
   fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
   effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
-  if((editorViewActive()||gameViewGizmos())&&!globalThis.__WARLIKE_BUILD__){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
+  if((editorViewActive()||gameViewGizmos())&&!globalThis.__WARLIKE_BUILD__){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id)&&hasObjectMesh3d(o))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   // Additional Unity cameras (independent), drawn in Depth order over the live
   // camera. Lower-Depth cameras only show where the live camera does not draw.
   if(cameraStack.length>1){

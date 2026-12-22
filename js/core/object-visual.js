@@ -6,6 +6,8 @@ export function hasObjectMesh3d(object){
  // A real model or primitive can also carry effects and other components.
  if(object.model3dId||object.assetId)return true;
  if(object.type!=='object')return true;
+ // Hidden, non-colliding transforms have no fallback mesh or picking volume.
+ if(object.visible===false&&object.collision3d===false&&!object.terrainHeightfield)return false;
  // Bare coloured boxes are a historical representation used by saved projects.
  return !standaloneComponents.some(key=>Boolean(object[key]));
 }

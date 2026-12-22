@@ -1,0 +1,333 @@
+{
+  "base": "ec48ae85841602c08d29f6b91a116ed655862eb0",
+  "runs": [
+    {
+      "node": "v24.24.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "rapier": "0.21.0",
+      "dt": 0.016666666666666666,
+      "warmup": 10,
+      "samples": 41,
+      "cases": [
+        {
+          "count": 20,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 0.9826,
+            "p95": 1.8602
+          },
+          "syncMs": {
+            "median": 0.249,
+            "p95": 0.8118
+          },
+          "worldStepMs": {
+            "median": 0.1232,
+            "p95": 0.5689
+          },
+          "supportReplayMs": {
+            "median": 0.0673,
+            "p95": 0.1234
+          }
+        },
+        {
+          "count": 20,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 0.8868,
+            "p95": 1.6156
+          }
+        },
+        {
+          "count": 50,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 1.5128,
+            "p95": 2.1658
+          },
+          "syncMs": {
+            "median": 0.4393,
+            "p95": 0.7836
+          },
+          "worldStepMs": {
+            "median": 0.1474,
+            "p95": 0.3718
+          },
+          "supportReplayMs": {
+            "median": 0.4732,
+            "p95": 0.9471
+          }
+        },
+        {
+          "count": 50,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 3.4588,
+            "p95": 9.1768
+          }
+        },
+        {
+          "count": 100,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 3.3856,
+            "p95": 6.3266
+          },
+          "syncMs": {
+            "median": 0.7025,
+            "p95": 1.2444
+          },
+          "worldStepMs": {
+            "median": 0.2109,
+            "p95": 0.4583
+          },
+          "supportReplayMs": {
+            "median": 2.3823,
+            "p95": 3.85
+          }
+        },
+        {
+          "count": 100,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 15.1038,
+            "p95": 28.6435
+          }
+        },
+        {
+          "count": 200,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 11.6458,
+            "p95": 19.945
+          },
+          "syncMs": {
+            "median": 1.2348,
+            "p95": 2.3567
+          },
+          "worldStepMs": {
+            "median": 0.3009,
+            "p95": 0.7558
+          },
+          "supportReplayMs": {
+            "median": 9.8805,
+            "p95": 15.001
+          }
+        },
+        {
+          "count": 200,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 53.4594,
+            "p95": 66.8663
+          }
+        }
+      ],
+      "landings": [
+        {
+          "switchAt": null,
+          "firstGrounded": 31,
+          "minHeight": 0,
+          "finalHeight": 0,
+          "grounded": true
+        },
+        {
+          "switchAt": 0,
+          "firstGrounded": 33,
+          "minHeight": -0.018229156732559204,
+          "finalHeight": -0.000025838613510131836,
+          "grounded": true
+        },
+        {
+          "switchAt": 15,
+          "firstGrounded": 34,
+          "minHeight": -0.026041775941848755,
+          "finalHeight": -0.00002625584602355957,
+          "grounded": true
+        },
+        {
+          "switchAt": 60,
+          "firstGrounded": 31,
+          "minHeight": -0.00002574920654296875,
+          "finalHeight": -0.00002574920654296875,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "node": "v24.24.0",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "rapier": "0.21.0",
+      "dt": 0.016666666666666666,
+      "warmup": 10,
+      "samples": 41,
+      "cases": [
+        {
+          "count": 20,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 0.7405,
+            "p95": 1.687
+          },
+          "syncMs": {
+            "median": 0.3098,
+            "p95": 0.7737
+          },
+          "worldStepMs": {
+            "median": 0.1136,
+            "p95": 0.4416
+          },
+          "supportReplayMs": {
+            "median": 0.1438,
+            "p95": 0.3393
+          }
+        },
+        {
+          "count": 20,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 1.3721,
+            "p95": 2.2997
+          }
+        },
+        {
+          "count": 50,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 1.6826,
+            "p95": 2.4268
+          },
+          "syncMs": {
+            "median": 0.4645,
+            "p95": 1.1077
+          },
+          "worldStepMs": {
+            "median": 0.1694,
+            "p95": 0.5103
+          },
+          "supportReplayMs": {
+            "median": 0.8606,
+            "p95": 1.3703
+          }
+        },
+        {
+          "count": 50,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 5.7866,
+            "p95": 10.257
+          }
+        },
+        {
+          "count": 100,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 3.5548,
+            "p95": 4.8792
+          },
+          "syncMs": {
+            "median": 0.777,
+            "p95": 1.1741
+          },
+          "worldStepMs": {
+            "median": 0.2068,
+            "p95": 0.5586
+          },
+          "supportReplayMs": {
+            "median": 2.7211,
+            "p95": 5.6572
+          }
+        },
+        {
+          "count": 100,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 15.3903,
+            "p95": 27.5754
+          }
+        },
+        {
+          "count": 200,
+          "backend": "rapier",
+          "totalMs": {
+            "median": 11.6793,
+            "p95": 16.4385
+          },
+          "syncMs": {
+            "median": 1.1061,
+            "p95": 2.1086
+          },
+          "worldStepMs": {
+            "median": 0.3276,
+            "p95": 0.6651
+          },
+          "supportReplayMs": {
+            "median": 10.3593,
+            "p95": 15.3506
+          }
+        },
+        {
+          "count": 200,
+          "backend": "builtin",
+          "totalMs": {
+            "median": 64.6709,
+            "p95": 99.2999
+          }
+        }
+      ],
+      "landings": [
+        {
+          "switchAt": null,
+          "firstGrounded": 31,
+          "minHeight": 0,
+          "finalHeight": 0,
+          "grounded": true
+        },
+        {
+          "switchAt": 0,
+          "firstGrounded": 33,
+          "minHeight": -0.018229156732559204,
+          "finalHeight": -0.000025838613510131836,
+          "grounded": true
+        },
+        {
+          "switchAt": 15,
+          "firstGrounded": 34,
+          "minHeight": -0.026041775941848755,
+          "finalHeight": -0.00002625584602355957,
+          "grounded": true
+        },
+        {
+          "switchAt": 60,
+          "firstGrounded": 31,
+          "minHeight": -0.00002574920654296875,
+          "finalHeight": -0.00002574920654296875,
+          "grounded": true
+        }
+      ]
+    }
+  ],
+  "support": [
+    {
+      "elevation3d": 6,
+      "allMs": {
+        "median": 6.692643000000032,
+        "p95": 11.628516999999988
+      },
+      "indexedMs": {
+        "median": 0.9638320000000249,
+        "p95": 2.9947690000000193
+      }
+    },
+    {
+      "elevation3d": 0,
+      "allMs": {
+        "median": 5.122976999999992,
+        "p95": 10.35612500000002
+      },
+      "indexedMs": {
+        "median": 0.3785400000000436,
+        "p95": 0.8183989999999994
+      }
+    }
+  ]
+}

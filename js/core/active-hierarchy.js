@@ -53,12 +53,11 @@ export function setActiveSelf(entity,value){
  else{entity.enabled=false;delete entity._inactiveByParent}
 }
 
-// Editor Scene view (not Play): Unity does not draw inactive GameObjects. The
-// selected ones stay visible so they can still be placed and edited.
+// Selection keeps the Inspector available but never changes activation.
 const NONE=new Set();
-export function editorHiddenInactiveIds(entities,selected=[]){
+export function editorHiddenInactiveIds(entities){
  if(!Array.isArray(entities)||quiet(entities))return NONE;
- const inherited=inheritedInactiveIds(entities),chosen=new Set(selected),hidden=new Set();
- for(const o of entities)if(o&&(o.enabled===false||inherited.has(o.id))&&!chosen.has(o.id))hidden.add(o.id);
+ const hidden=inheritedInactiveIds(entities);
+ for(const o of entities)if(o?.enabled===false)hidden.add(o.id);
  return hidden;
 }

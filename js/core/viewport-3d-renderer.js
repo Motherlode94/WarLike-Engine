@@ -1770,7 +1770,7 @@ view3d.lastViewport={width:w,height:h};
       gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
       // The draw closures contain GLB geometry, texture bindings, PBR settings
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
-      const hidden=editorHiddenInactiveIds(state.entities,[]);
+      const hidden=editorHiddenInactiveIds(state.entities);
        const gameGeometry=entry=>!entry.shadowOnly&&!entry.ghostShadow&&(!entry.object||!hidden.has(entry.object.id)&&!entry.object._ghost&&entry.object!==view3d.assetPlacementPreview&&!((entry.object.lightType||entry.object.audioEnabled)&&!entry.object.assetId&&!entry.object.model3dId));
        for(const entry of opaqueDraws)if(gameGeometry(entry))entry.draw();
        gl.depthMask(true);gl.disable(gl.BLEND);

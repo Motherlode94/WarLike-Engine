@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {activeSelf,activeInHierarchy,inheritedInactiveIds,syncActiveHierarchy,setActiveSelf} from '../js/core/active-hierarchy.js';
+import {editorHiddenInactiveIds,activeSelf,activeInHierarchy,inheritedInactiveIds,syncActiveHierarchy,setActiveSelf} from '../js/core/active-hierarchy.js';
 import {defaultCollider2d,defaultRigidbody2d,stepPhysics2d} from '../js/core/physics-2d.js';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const tree=()=>[{id:1,name:'Root'},{id:2,name:'Child',parentId:1},{id:3,name:'Grandchild',parentId:2},{id:4,name:'Sibling',parentId:1,enabled:false},{id:5,name:'Other'}];
@@ -66,3 +66,15 @@ test('Play, scripts and the Hierarchy are wired to the module',()=>{
 });
 
 test('inactive branch reparented to an active root restores descendants but not explicitly inactive children',()=>{const scene=tree();setActiveSelf(scene[0],false);syncActiveHierarchy(scene);scene[1].parentId=5;syncActiveHierarchy(scene);assert.equal(activeSelf(scene[1]),true);assert.equal(activeInHierarchy(scene[2],scene),true);assert.equal(scene[2].enabled!==false,true);assert.equal(scene[3].enabled,false);assert.equal(syncActiveHierarchy(scene),0)});
+
+test('selection cannot reveal disabled parents or descendants, and reactivation preserves child switches',()=>{
+ const scene=tree(),selected=[1,2,3,4];
+ setActiveSelf(scene[0],false);
+ const before=JSON.stringify(scene);
+ assert.deepEqual([...editorHiddenInactiveIds(scene,selected)].sort(),[1,2,3,4]);
+ assert.equal(JSON.stringify(scene),before);
+ setActiveSelf(scene[0],true);
+ assert.deepEqual([...editorHiddenInactiveIds(scene,selected)],[4]);
+ setActiveSelf(scene[3],true);
+ assert.equal(editorHiddenInactiveIds(scene,selected).size,0);
+});

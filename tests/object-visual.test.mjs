@@ -28,3 +28,11 @@ test('standalone 2D effects get no base rectangle; explicit sprites and old colo
  assert.equal(hasObjectSprite2d(base()),true);
  const defaults={...base(),audioEnabled:false,lightType:null,halo:null};assert.equal(hasObjectMesh3d(defaults),true);assert.equal(hasObjectSprite2d(defaults),true);
 });
+
+test('empty transforms stay meshless after renaming or reloading, without hiding explicit models',()=>{
+ const empty={...base(),visible:false,collision3d:false,solid2d:false,solid3d:false,name:'Squad',scripts:['manager']};
+ assert.equal(hasObjectMesh3d(JSON.parse(JSON.stringify(empty))),false);
+ assert.equal(hasObjectSprite2d(empty),false);
+ assert.equal(hasObjectMesh3d({...empty,assetId:'primitive-cube'}),true);
+ assert.equal(hasObjectMesh3d({...empty,visible:true}),true);
+});

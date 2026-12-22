@@ -1,3 +1,4 @@
+import {activeSelf,setActiveSelf,syncActiveHierarchy} from '../core/active-hierarchy.js';
 import {hasObjectMesh3d,hasObjectSprite2d} from '../core/object-visual.js';
 import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {renderModelCalibration} from './model-calibration-inspector.js';
@@ -761,10 +762,10 @@ persistField.append(persistToggle,document.createTextNode('Persistant'));
 // Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
 const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
 const activeToggle=document.createElement('input');activeToggle.type='checkbox';
-activeToggle.checked=o.enabled!==false;
+activeToggle.checked=activeSelf(o);
 activeToggle.setAttribute('aria-label','GameObject actif');
 activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
-activeToggle.onchange=()=>{if(activeToggle.checked)delete o.enabled;else o.enabled=false;record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
+activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
 activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
 header.append(identity,labels,meta);root.append(header);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{

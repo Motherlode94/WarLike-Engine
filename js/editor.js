@@ -75,6 +75,10 @@ import {zoomAt,resetCamera} from './core/camera.js';
 import {record,undo,redo,renderHistory} from './core/history.js';
 import {addEntity,addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
 import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js';
+import {setNoCameraAction} from './core/game-camera-source.js';
+// ONBOARD.01: a first Play on a scene without a camera is a black screen. The Game view then offers to add one — after
+// stopping, because what is created during Play is undone by Stop.
+setNoCameraAction({hint:'Le jeu n’affiche une image que si la scène contient une caméra.',label:()=>state.playing?'■ Arrêter et ajouter une caméra':'＋ Ajouter une caméra',run(){if(state.playing)togglePlay();if(!state.playing)createSceneItem(workspace.mode==='3d'?'main-camera':'camera-2d')}});
 import {initTilemapEditor2d} from './ui/tilemap-editor-2d.js';
 import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
 import {installAnimatorControllerSceneDrop} from './ui/project-animator-assets.js';

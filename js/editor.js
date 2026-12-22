@@ -73,7 +73,7 @@ import {gaiaWorldPreviewMesh,drawGaiaWorldPreview} from './core/gaia-world-previ
 import {autoSave,recoverLocal,hasLocalSave,backupLocalSave,beginAutoSave,connectCloud} from './core/storage.js';
 import {zoomAt,resetCamera} from './core/camera.js';
 import {record,undo,redo,renderHistory} from './core/history.js';
-import {addEntity,addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
+import {addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
 import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js';
 import {initTilemapEditor2d} from './ui/tilemap-editor-2d.js';
 import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
@@ -404,7 +404,7 @@ safeInit('mountProjectCreateBrowser',()=>{mountProjectCreateBrowser();});
 safeInit('installAnimatorControllerSceneDrop',()=>{installAnimatorControllerSceneDrop();});
 document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCreate.contains(event.target))quickCreate.open=false});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
-document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
+document.getElementById('quickCreateObject')?.addEventListener('click',()=>createSceneItem('empty'));
 window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
 
 document.getElementById('menuOpenBlueprint')?.addEventListener('click',()=>{

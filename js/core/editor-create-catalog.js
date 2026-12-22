@@ -57,8 +57,8 @@ function uiParentFor(){
 }
 export function setCreationPivot(provider){creationPivot=typeof provider==='function'?provider:null}
 const pivotKinds=new Set(['box-volume','text-mesh','plane','empty','cube','sphere','capsule','quad','cylinder','point-light','spot-light','directional-light','audio-source','sprite-2d','platform-2d','physics-2d','canvas','camera']);
-export function placeAtCreationPivot(o){
- let p=null;try{p=creationPivot?.()}catch{p=null}
+export function placeAtCreationPivot(o,point=null){
+ let p=point;try{p??=creationPivot?.()}catch{p=null}
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!o)return false;
  const depth=workspace.mode==='3d'?(o.depth3d||o.h||0):(o.h||0);
  o.x=Math.round(p.x-(o.w||0)/2);o.y=Math.round(p.y-depth/2);return true;
@@ -66,7 +66,7 @@ export function placeAtCreationPivot(o){
 const skyFromScene=()=>{const running=lighting.dayNight===true&&lighting.speed>0;return {...defaultSky(),clouds:true,hour:Math.round((((Number(lighting.hour)||0)%24+24)%24)*100)/100,cycle:running,dayMinutes:running?Math.max(.1,Math.round(144000/lighting.speed)/100):24}};
 // Every kind this function creates. An unknown kind (an old menu entry, a removed kit) creates nothing.
 const createKinds=new Set([...sceneCreateItems.flatMap(group=>group.items.map(([kind])=>kind)),'event-system','ui-raw-image',...Object.keys(uiControls)]);
-export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
+export function createSceneItem(kind,{openBlueprint=()=>{},point=null}={}){
  if(kind==='blueprint'){openBlueprint();return true;}
  if(!createKinds.has(kind))return false;
  if(state.playing)return false;
@@ -132,7 +132,7 @@ export function createSceneItem(kind,{openBlueprint=()=>{}}={}){
    Object.assign(o,{name:displayNames[kind]+' '+id,parentId:parent.id,uiRect:rect,uiElement:{...defaultUiElement(),text:''},[key]:defaults(),visible:false,collision3d:false});
   }
  }
- if(pivotKinds.has(kind))placeAtCreationPivot(o);
+ if(pivotKinds.has(kind))placeAtCreationPivot(o,point);
  // Unity: the plane primitive is 10 m wide at Scale 1.
  if(kind==='plane'){o.scaleBase={w:o.w,h:o.h,depth3d:o.depth3d};o.elevation3d=-o.h/64;} // Walkable surface at Y=0, thickness below it.
  // Unity names new objects without an index ("Cube"), then "Cube (1)", "Cube (2)"…

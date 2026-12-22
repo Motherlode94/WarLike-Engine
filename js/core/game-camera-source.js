@@ -59,6 +59,18 @@ export function paintNoCamera(target){
  return true;
 }
 
+/**
+ * ONBOARD.01 — a way out of the black screen, offered by the editor only. The game itself still creates nothing: the
+ * editor registers what its button does (add a camera to the scene), an exported game registers nothing and keeps the
+ * bare message.
+ * @typedef {{label:()=>string,hint:string,run:()=>void}} NoCameraAction
+ */
+/** @type {NoCameraAction|null} */
+let coverAction=null;
+/** @param {NoCameraAction|null} action */
+export function setNoCameraAction(action){coverAction=action&&typeof action.run==='function'&&typeof action.label==='function'?action:null}
+export const noCameraAction=()=>/** @type {any} */(globalThis).__WARLIKE_BUILD__===true?null:coverAction;
+
 /** @type {WeakMap<HTMLElement,HTMLElement>} */
 const overlays=new WeakMap();
 /**
@@ -73,11 +85,24 @@ export function syncNoCameraCover(canvas){
  let cover=overlays.get(canvas);
  if(!show){if(cover)cover.style.display='none';return}
  if(!cover){
-  cover=document.createElement('div');cover.className='game-no-camera';cover.setAttribute('role','status');cover.textContent=NO_CAMERA_MESSAGE;
-  Object.assign(cover.style,{position:'absolute',inset:'0',alignItems:'center',justifyContent:'center',background:'#000',color:'#9aa4ad',font:'600 15px system-ui,sans-serif',pointerEvents:'none',zIndex:'3'});
+  cover=document.createElement('div');cover.className='game-no-camera';cover.setAttribute('role','status');
+  const title=document.createElement('span');title.textContent=NO_CAMERA_MESSAGE;cover.append(title);
+  Object.assign(cover.style,{position:'absolute',inset:'0',flexDirection:'column',gap:'12px',alignItems:'center',justifyContent:'center',padding:'16px',textAlign:'center',background:'#000',color:'#9aa4ad',font:'600 15px system-ui,sans-serif',pointerEvents:'none',zIndex:'3'});
   if(getComputedStyle(host).position==='static')host.style.position='relative';
   host.append(cover);overlays.set(canvas,cover);
  }
+ // The editor's way out: one sentence and one button. Added when an action exists, removed when it no longer does.
+ const action=noCameraAction();let help=/** @type {HTMLElement|null} */(cover.querySelector('.game-no-camera-help'));
+ if(action&&!help){
+  help=document.createElement('div');help.className='game-no-camera-help';
+  Object.assign(help.style,{display:'flex',flexDirection:'column',gap:'12px',alignItems:'center',maxWidth:'420px',font:'400 13px/1.45 system-ui,sans-serif'});
+  const hint=document.createElement('span');hint.textContent=action.hint;
+  const button=document.createElement('button');button.type='button';
+  Object.assign(button.style,{pointerEvents:'auto',padding:'8px 16px',borderRadius:'8px',border:'1px solid #4a90e2',background:'#2f6fc0',color:'#fff',font:'600 13px system-ui,sans-serif',cursor:'pointer'});
+  button.addEventListener('click',()=>noCameraAction()?.run());
+  help.append(hint,button);cover.append(help);
+ }else if(!action&&help){help.remove();help=null}
+ if(action&&help){const button=help.querySelector('button'),label=action.label();if(button&&button.textContent!==label)button.textContent=label}
  cover.style.display='flex';
 }
 gameViewHooks.noCamera=noGameCamera;gameViewHooks.paintNoCamera=paintNoCamera;

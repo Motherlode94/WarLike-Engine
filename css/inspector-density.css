@@ -1,0 +1,38 @@
+/* INSPECTOR.DENSITY.01 — Inspector legibility. Presentation only: no markup, data or behaviour changes.
+   `html body` and a few !important: older sheets style the same elements with both (hence the doubled id), this one must have the last word.
+   Loaded last. Two rules of thumb: fields breathe (26 px high, 8 px apart) and a component is a plain
+   rectangle with a square 1 px outline — no rounded « bubble », no shadow, no space spent on decoration. */
+html body #properties#properties{--insp-line:color-mix(in srgb,currentColor 20%,transparent);--insp-row:26px}
+html body #properties#properties .inspector-component,html body #properties#properties .inspector-add-component,html body #properties#properties .inspector-add-component>summary,html body #properties#properties .issue-warning,html body #properties#properties .notice,
+html body #properties#properties input,html body #properties#properties select,html body #properties#properties textarea,html body #properties#properties button{border-radius:0!important}
+/* Component = rectangle: header strip, then content. */
+html body #properties#properties .inspector-component{margin:0 0 8px!important;border:1px solid var(--insp-line)!important;box-shadow:none!important;overflow:visible}
+html body #properties#properties .inspector-component>summary{min-height:28px!important;height:auto;padding:2px 4px 2px 8px!important}
+html body #properties#properties .inspector-component[open]>summary{border-bottom:1px solid var(--insp-line)}
+html body #properties#properties .inspector-component>summary .component-menu-toggle{height:24px!important;min-height:24px!important;border-color:transparent!important;background:transparent!important}
+html body #properties#properties .inspector-component>summary .component-menu-toggle:hover,html body #properties#properties .inspector-component>summary .component-menu-toggle:focus-visible{border-color:var(--insp-line)!important}
+html body #properties#properties .component-content{padding:10px 10px 12px;gap:8px}
+/* Fields: one height, one rhythm. */
+html body #properties#properties input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),html body #properties#properties select{min-height:var(--insp-row);padding-block:3px}
+html body #properties#properties .inspector-vector-row{min-height:var(--insp-row);margin:0}
+html body #properties#properties .inspector-vector-row+.inspector-vector-row{margin-top:8px}
+html body #properties#properties .inspector-vector-fields{gap:6px}
+html body #properties#properties .property-row{min-height:var(--insp-row);margin-bottom:8px}
+html body #properties#properties .component-content>.property-row:last-child{margin-bottom:0}
+/* Object header: name, tag, layer and flags. */
+html body #properties#properties .inspector-object{padding:10px;gap:8px}
+html body #properties#properties .unity-object-labels{gap:8px 10px}
+html body #properties#properties .inspector-details-tools{padding-top:10px;gap:8px}
+html body #properties#properties .inspector-details-tabs{gap:8px}
+html body #properties#properties .inspector-object-issues{margin-top:10px}
+/* « Add Component » and delete: full-width rectangles aligned with the components. */
+html body #properties#properties .inspector-add-component{margin:10px 0;border:1px solid var(--insp-line)}
+html body #properties#properties .delete-object{margin-inline:0}
+/* Object header text: Tag and Layer side by side, Groupe on its own line with the same label column,
+   then the three switches on one line — instead of « Actif » stranded beside « Groupe ». */
+html body #properties#properties .unity-object-labels{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body #properties#properties .unity-object-labels>.unity-object-metadata-field{grid-column:span 3;display:flex;align-items:center;min-width:0}
+html body #properties#properties .unity-object-labels>.unity-object-metadata-field>span{flex:0 0 46px}
+html body #properties#properties .unity-object-labels>.unity-object-metadata-field>input,html body #properties#properties .unity-object-labels>.unity-object-metadata-field>select{flex:1;min-width:0;width:auto}
+html body #properties#properties .unity-object-labels>.unity-object-metadata-field:nth-of-type(3){grid-column:1/-1}
+html body #properties#properties .unity-object-labels>.unity-object-static-field{grid-column:span 2;display:flex;align-items:center;min-width:0;white-space:nowrap}

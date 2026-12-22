@@ -2,7 +2,14 @@
 
 **One Engine. Unlimited Worlds.**
 
-> Version Engine et Editor : `3.0.0-beta.11` · 20 décembre 2026 · préversion de développement.
+> Version Engine et Editor : `3.0.0-beta.12` · 23 décembre 2026 · préversion de développement.
+
+## État de la version 3.0.0-beta.12
+
+- **Scène** — Créer un GameObject vide depuis la hiérarchie ou par clic droit ne génère plus de cube. La commande Cube reste disponible pour ajouter une primitive.
+- **Activation** — Un objet désactivé et ses descendants restent masqués dans la scène, même quand ils sont sélectionnés. Réactiver le parent conserve les enfants désactivés individuellement.
+- **Ressources** — La vue compacte masque les catégories automatiques vides et conserve les dossiers personnels. « Tous les dossiers » rétablit l’arborescence complète sans déplacer de fichiers.
+- **Tests de session** — [CERT.06](docs/engine-cert-06.md) documente 25 cycles Play, Pause et Stop en 2D et 25 en 3D, avec réouverture et récupération des projets.
 
 ## État de la version 3.0.0-beta.11
 

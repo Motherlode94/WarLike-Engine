@@ -106,6 +106,10 @@ export function saveProject(){
  const data={version:5,...workspacePayload(),entities:state.entities,camera:state.camera,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre};
  return saveProjectSafely(durableStorage,PREFIX+hub.projectId,data,()=>saveMeta({id:hub.projectId,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre,updated:Date.now(),editorVersion:ENGINE_VERSION}));
 }
+// PROJECT.OPENED.01 — nine editor listeners wait for `warlike:project-opened` (Project panel lists, the create dialog,
+// the behaviour drop status) and nothing ever sent it: after a switch of project they kept showing the previous one
+// until some other change redrew them. Sent once the project is fully loaded, for a new project and an opened one.
+function announceProjectOpened(projectId){if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('warlike:project-opened',{detail:{projectId}}))}
 export function createProject(name,type,assetPack='starter',genre='sandbox'){
  requireIdentity();
  if(state.playing)throw Error('Arrête Play avant de créer un projet.');
@@ -116,7 +120,7 @@ export function createProject(name,type,assetPack='starter',genre='sandbox'){
  const data={workspaceMode:type,workspaces:slots};
  if(!restoreWorkspaces(data))throw Error('Impossible de créer le projet.');
  gameProject.id=id;gameProject.title=name;
- Object.assign(hub,{projectId:id,projectName:name,type,accent:hub.accent||DEFAULT_ACCENT,assetPack:sanitizeAssetPack(assetPack),genre:chosenGenre});setHubAccent(hub.accent,{persist:false});state.demoGuide=slots[type].guide||'';resetHistory();record('Créer le projet '+name);saveProject();notify();(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')&&window.dispatchEvent(new CustomEvent('warlike:hdri-project',{detail:{projectId:id}}));return id;
+ Object.assign(hub,{projectId:id,projectName:name,type,accent:hub.accent||DEFAULT_ACCENT,assetPack:sanitizeAssetPack(assetPack),genre:chosenGenre});setHubAccent(hub.accent,{persist:false});state.demoGuide=slots[type].guide||'';resetHistory();record('Créer le projet '+name);saveProject();notify();(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')&&window.dispatchEvent(new CustomEvent('warlike:hdri-project',{detail:{projectId:id}}));announceProjectOpened(id);return id;
 }
 export function openProject(id){
  requireOwned(id);
@@ -129,7 +133,7 @@ export function openProject(id){
  const {data,source}=restored;
  if(source!=='principal')console.warn('[WarLike Hub] Projet récupéré depuis sa sauvegarde de secours sans écraser l’original :',id);
  gameProject.id=id;if(!data.workspaces?.[workspace.mode]?.game?.title)gameProject.title=meta.name;
- Object.assign(hub,{projectId:id,projectName:meta.name,type:workspace.mode,accent:normalizeHubAccent(data.accent)||normalizeHubAccent(meta.accent)||DEFAULT_ACCENT,assetPack:sanitizeAssetPack(data.assetPack||meta.assetPack),genre:genreForMode(resolveGameGenre(data.workspaces?.[workspace.mode]?.game?.genre??data.genre??meta.genre,state.entities),workspace.mode)});setHubAccent(hub.accent,{persist:false});state.keys.clear();state.demoGuide=source==='principal'?'':'Projet récupéré depuis une sauvegarde de secours. Vérifie son contenu et enregistre une copie.';resetHistory();record('Ouvrir le projet '+meta.name+(source==='principal'?'':' · secours'));notify();(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')&&window.dispatchEvent(new CustomEvent('warlike:hdri-project',{detail:{projectId:id}}));return true;
+ Object.assign(hub,{projectId:id,projectName:meta.name,type:workspace.mode,accent:normalizeHubAccent(data.accent)||normalizeHubAccent(meta.accent)||DEFAULT_ACCENT,assetPack:sanitizeAssetPack(data.assetPack||meta.assetPack),genre:genreForMode(resolveGameGenre(data.workspaces?.[workspace.mode]?.game?.genre??data.genre??meta.genre,state.entities),workspace.mode)});setHubAccent(hub.accent,{persist:false});state.keys.clear();state.demoGuide=source==='principal'?'':'Projet récupéré depuis une sauvegarde de secours. Vérifie son contenu et enregistre une copie.';resetHistory();record('Ouvrir le projet '+meta.name+(source==='principal'?'':' · secours'));notify();(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')&&window.dispatchEvent(new CustomEvent('warlike:hdri-project',{detail:{projectId:id}}));announceProjectOpened(id);return true;
 }
 export function chooseProjectGenre(id,genre){
  if(state.playing)throw Error('Arrête Play avant de changer le type de jeu.');

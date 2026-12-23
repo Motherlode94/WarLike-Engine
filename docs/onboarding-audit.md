@@ -13,6 +13,12 @@ Parcours d'un nouvel utilisateur dans Chromium (1440 × 900), sur `main` à `07b
 | 5 | Inspector : libellés en deux langues (« Add Component », « Untagged », « Layer », « Normal » à côté de « Actif », « Statique », « Supprimer objet 3D »). | Faible | À faire |
 | 6 | Échap n'arrête pas Play. Peut être voulu (la touche appartient au jeu) : à confirmer avant tout changement. | À décider | — |
 
+## Suite du relevé (23 décembre 2026)
+
+Corrigés depuis : 1 (#877), 2 (#875), 3 (#879, vue Scène à l'ouverture), 4 (#883, barre du dock), sections socket permanentes (#880), signal `warlike:project-opened` jamais envoyé (#882), lisibilité de l'Inspector (#878). Reste le point 5 (deux langues) et le point 6 (Échap).
+
+Le parcours 2D à la souris, l'import d'une image et l'export par l'interface ont été joués : résultats et nouveaux constats dans [parity-edit-play-export.md](parity-edit-play-export.md) (tableau « Écarts et défauts relevés »).
+
 ## Pas encore parcouru
 
 Enregistrer et son retour visuel, recharger puis rouvrir le projet, supprimer et annuler, menu Aide, parcours 2D complet à la souris, import d'un asset, glisser depuis la bibliothèque, export. Play / Pause / Stop et la récupération des projets sont couverts par la PR ouverte #874 (ENGINE.CERT.06).

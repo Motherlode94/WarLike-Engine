@@ -132,3 +132,6 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 #warlikeVisualPacks .asset-user-folder-file{display:block;margin-top:4px;font-size:10px;color:#9fb2c4}
 #warlikeVisualPacks .asset-user-folder-file select{display:block;width:100%;margin-top:2px;font-size:11px}
 #warlikeVisualPacks #visualPackFolders .project-folder.drop-target{outline:1px dashed #a3ebd6;outline-offset:-1px;background:#2c5964!important}
+/* IMPORT.REACH.01 — « Importer » opens #projectAdvancedFiles, 700 px of content in a panel that shows 170 and did not
+   scroll: the import controls could not be reached. While it is open, the panel scrolls. */
+html body #projectPanel #projectContent:has(>#projectAdvancedFiles[open]){overflow-y:auto!important;scrollbar-width:thin}

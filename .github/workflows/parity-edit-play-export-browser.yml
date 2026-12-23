@@ -1,0 +1,30 @@
+name: Parity Edit · Play · Export (browser)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  parity-edit-play-export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Same scene in the editor, in Play and in the exported game: positions, physics, script, image
+        run: node scripts/parity-edit-play-export-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-edit-play-export-browser
+          path: .validation-tools/parity-edit-play-export/
+          if-no-files-found: warn

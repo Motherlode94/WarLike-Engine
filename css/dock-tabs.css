@@ -17,3 +17,5 @@ html body.reference-engine:not(.hub-open) #projectPanel#projectPanel>.bottom-tab
 html body #projectPanel#projectPanel>.bottom-tabs>.dock-toggle,html body #projectPanel#projectPanel>.bottom-tabs>.window-size-button{position:sticky;z-index:2;background-color:var(--wl-theme-panel,#2c2c2c);box-shadow:8px 0 0 var(--wl-theme-panel,#2c2c2c),-8px 0 8px -2px var(--wl-theme-panel,#2c2c2c)}
 html body #projectPanel#projectPanel>.bottom-tabs>.dock-toggle{right:0}
 html body #projectPanel#projectPanel>.bottom-tabs>.window-size-button{right:33px}
+/* No gap between and beside them through which the scrolled labels would show. */
+html body #projectPanel#projectPanel>.bottom-tabs>.window-size-button{box-shadow:7px 0 0 var(--wl-theme-panel,#2c2c2c),-8px 0 8px -2px var(--wl-theme-panel,#2c2c2c)}

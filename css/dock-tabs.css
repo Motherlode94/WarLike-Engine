@@ -1,0 +1,19 @@
+/* DOCK.TABS.01 — bottom dock title row. Presentation only.
+   The row is one 29 px line and its content (tabs, « Créer un asset », the clip shortcuts, Fonts, Audio Mixer, Game
+   Cursor) is about 350 px wider than the dock at 1440 px: the three menus were squeezed to 36 px, their labels broken
+   over three lines and cut. A second line was tried and rejected: it takes the room of the asset grid in the default
+   180 px Project panel (scripts/test-reference-editor-browser.mjs guards that). So the row stays one line, every item
+   keeps its label and natural width, and what does not fit is reached by scrolling the row sideways. While one of the
+   three menus is open the row grows to show its content, as it could not before. */
+html body #projectPanel#projectPanel>.bottom-tabs.dock-title{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-block:0!important}
+html body #projectPanel#projectPanel>.bottom-tabs>*{flex:0 0 auto;white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>details>summary{white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>button{white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>.warlike-project-animator-assets{margin:0!important;padding:0!important;border:0!important;background:none!important;min-height:0!important}
+/* The three menus read as buttons, like their neighbours. */
+html body #projectPanel#projectPanel>.bottom-tabs>details:not(.warlike-project-create)>summary{padding:2px 8px;min-height:23px;box-sizing:border-box;border:1px solid var(--wl-theme-border,#4c5a65);font-size:11px;line-height:17px;cursor:pointer}
+html body.reference-engine:not(.hub-open) #projectPanel#projectPanel>.bottom-tabs.dock-title:has(>details[open]){height:auto!important;max-height:none!important;flex-wrap:wrap!important;overflow:visible;row-gap:3px;padding-block:2px!important}
+/* The two window buttons stay at the right edge while the row scrolls under them. */
+html body #projectPanel#projectPanel>.bottom-tabs>.dock-toggle,html body #projectPanel#projectPanel>.bottom-tabs>.window-size-button{position:sticky;z-index:2;background-color:var(--wl-theme-panel,#2c2c2c);box-shadow:8px 0 0 var(--wl-theme-panel,#2c2c2c),-8px 0 8px -2px var(--wl-theme-panel,#2c2c2c)}
+html body #projectPanel#projectPanel>.bottom-tabs>.dock-toggle{right:0}
+html body #projectPanel#projectPanel>.bottom-tabs>.window-size-button{right:33px}

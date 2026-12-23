@@ -1,0 +1,12 @@
+/* DOCK.TABS.01 — bottom dock title row. Presentation only.
+   The row was locked to one 29 px line while its content (tabs, « Créer un asset », the clip shortcut, Fonts, Audio
+   Mixer, Game Cursor, two window buttons) is wider than the dock at 1440 px and below: the three menus were squeezed
+   to 36 px, their labels broken over three lines and cut. Every item now keeps its label on one line and its natural
+   width, and the row takes a second line when one is not enough. The menus still open below (nothing is clipped). */
+html body.reference-engine:not(.hub-open) #projectPanel#projectPanel>.bottom-tabs.dock-title{height:auto!important;max-height:none!important;flex-wrap:wrap!important;row-gap:3px;align-items:center}
+html body #projectPanel#projectPanel>.bottom-tabs>*{flex:0 0 auto;white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>details>summary{white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>button{white-space:nowrap}
+html body #projectPanel#projectPanel>.bottom-tabs>.warlike-project-animator-assets{margin:0!important;padding:0!important;border:0!important;background:none!important;min-height:0!important}
+/* The three menus read as buttons, like their neighbours. */
+html body #projectPanel#projectPanel>.bottom-tabs>details:not(.warlike-project-create)>summary{padding:2px 8px;min-height:23px;box-sizing:border-box;border:1px solid var(--wl-theme-border,#4c5a65);font-size:11px;line-height:17px;cursor:pointer}

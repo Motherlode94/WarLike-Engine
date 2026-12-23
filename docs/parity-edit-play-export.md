@@ -32,16 +32,18 @@ Une caméra 2D en mode de fond par défaut (`legacy`) ne dessine rien : on voit 
 
 Correction (`css/style.css`, une règle) : pendant Play, le canvas a la couleur du jeu, quel que soit le thème de l'éditeur. Les jeux exportés ne changent pas ; en édition l'éditeur garde son fond.
 
-## Écarts et défauts relevés, non corrigés ici
+## Écarts et défauts relevés
 
-| # | Constat | Où |
+Deux constats de la première version de ce relevé étaient faux ; ils sont rectifiés ci-dessous après vérification à l'écran.
+
+| # | Constat | État |
 |---|---|---|
-| 1 | Le jeu 3D exporté affiche en bas à gauche l'étiquette de mise au point « 3D PLAY · Physique : Rapier », comme l'éditeur. | Export |
-| 2 | Un jeu 2D d'une caisse et d'une caméra s'exporte en **2 829 fichiers, 43,7 Mo** : 26,5 Mo de `assets/free` (toute la bibliothèque gratuite, inutilisée), 3,5 Mo d'`assets/procedural`, et les deux moteurs physiques (Rapier 2D 3,4 Mo et 3D 4,4 Mo) quel que soit le mode. | Export |
-| 3 | Quand Play est refusé (« Scène invalide : vérifie les identifiants et les dimensions »), le bouton Tester ne fait rien de visible : le message n'est écrit que dans l'onglet Console. Rencontré avec deux objets de même identifiant. | Éditeur |
-| 4 | « Build · Exporter le jeu Web » (Fichier, Ctrl+B) ouvre Blueprint Studio ; le bouton « ↓ Exporter le jeu Web » y est sous la ligne de flottaison d'une fenêtre de 900 px (y = 1045). L'export lui-même fonctionne : ZIP en 15 s, `index.html` présent. | Éditeur |
-| 5 | Le bouton « Importer » du panneau Project ouvre un navigateur de ressources dont les champs de fichier sont hors de la zone visible du panneau (706 px de contenu dans un panneau de 205 px). Importer un PNG ajoute directement un objet dans la scène, sans message, et son nom n'apparaît pas dans Project. | Éditeur |
-| 6 | Le menu GameObject propose les primitives 3D (Cube, Sphère…) dans un projet 2D ; d'après le code elles répondent par une fenêtre `alert` « Active la vue 3D… ». Non rejoué à la souris. | Éditeur |
+| 1 | Le jeu 3D exporté affichait l'étiquette de mise au point « 3D PLAY · Physique : Rapier ». | **Corrigé** (EXPORT.STATUS.01) : dans un jeu exporté, seule une éventuelle phrase affichée par le jeu lui-même reste, sans préfixe. L'éditeur garde son étiquette. |
+| 2 | Un jeu 2D d'une caisse et d'une caméra s'exporte en **2 829 fichiers, 43,7 Mo**. Le filtre d'export écarte déjà les GLB, textures et aperçus non utilisés ; ce qui reste, ce sont les sprites et métadonnées de toutes les collections WarLike (`assets/free/warlike/*`, 26,5 Mo), `assets/procedural` (3,5 Mo) et les deux moteurs physiques (Rapier 2D 3,4 Mo, 3D 4,4 Mo) quel que soit le mode. | **Non corrigé** : n'embarquer que les sprites référencés (comme `gameRuntimeSprites2d` le fait déjà pour les sprites intégrés) touche au contenu des jeux exportés et demande son propre lot, avec un test d'export d'un jeu qui instancie un sprite de collection par script. |
+| 3 | ~~Quand Play est refusé, le bouton Tester ne fait rien de visible.~~ **Faux** : l'onglet Console s'ouvre et affiche le refus. Le vrai défaut était le message, « Scène invalide : vérifie les identifiants et les dimensions », qui ne disait ni quel objet ni pourquoi. | **Corrigé** (PLAY.REFUSAL.01) : « « A » et « B » ont le même identifiant (1)… », « « Plat » a une taille nulle ou négative (10 × 0) », etc., avec le lien vers l'objet dans la Console. |
+| 4 | « Build · Exporter le jeu Web » (Fichier, Ctrl+B) ouvre Blueprint Studio ; le bouton « ↓ Exporter le jeu Web » y était sous la ligne de flottaison d'une fenêtre de 900 px (y = 1045). | **Corrigé** (EXPORT.REACH.01) : à l'ouverture par Build, le bouton est amené dans la vue (y = 759) et reçoit le focus. L'export fonctionne : ZIP en 15 s, `index.html` présent. |
+| 5 | Le bouton « Importer » du panneau Project ouvrait 700 px de contenu dans un panneau qui en montre 170 **et ne défilait pas** : en 2D, le champ « Importer mes sprites PNG » (y = 1366) était inatteignable sans agrandir le dock. ~~Importer un PNG n'affiche aucun message~~ : **faux**, le message « 1 sprite(s) ajouté(s) et intégré(s) au projet » existe, il était hors de vue avec le champ. | **Corrigé** (IMPORT.REACH.01) : le panneau défile tant que l'import est ouvert, et « Importer » amène dans la vue le premier champ utile du mode (modèle GLB en 3D, sprites PNG en 2D). |
+| 6 | ~~Le menu GameObject propose les primitives 3D dans un projet 2D et répond par une fenêtre `alert`.~~ **Faux** : dans le menu, Cube, Sphère, etc. sont grisés avec la mention « Projet 3D » et ne se cliquent pas. Les `alert` du code ne concernent que d'autres chemins de création. | Rien à corriger |
 
 Parcours 2D joué à la souris sans défaut : créer un sprite par le menu, le sélectionner au clic, le déplacer (120 px à l'écran = 120 unités), annuler, Tester sans caméra puis ajouter la caméra par le bouton, Tester, Arrêter.
 

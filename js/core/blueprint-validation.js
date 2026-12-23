@@ -4,11 +4,11 @@ import {removedBlueprintNode,removedBlueprintMessage} from './removed-blueprint-
 import {inspectGraph,compileGraph} from './blueprint-graph.js';
 const requiredKey=new Set(['setVariable','addVariable','setLocal','addLocal','startTimer','stopTimer']);
 import {getAsset} from '../assets/catalog.js';
-import {gameProject,validEntities,safeKey} from './game-project.js';
+import {gameProject,validEntities,entityProblems,safeKey} from './game-project.js';
 import {hasTag} from './object-tags.js';
 export function inspectBlueprintGame(entities,{project=gameProject,requirePlayer=true}={}){
  const issues=[],add=(severity,message,entityId=null)=>issues.push({severity,message,entityId});
- if(!validEntities(entities))return [{severity:'error',message:'Scène invalide : vérifie les identifiants et les dimensions.'}];
+ if(!validEntities(entities)){const problems=entityProblems(entities);return problems.length?problems.map(p=>({severity:'error',message:'Scène invalide : '+p.message,entityId:p.entityId})):[{severity:'error',message:'Scène invalide : vérifie les identifiants et les dimensions.'}]}
  for(const message of validateFunctionDefinitions(project.functions||[]))add('error',message);
  const names=new Set();for(const v of project.variables||[]){if(!safeKey(v.name)||names.has(v.name))add('error','Nom de variable globale invalide ou dupliqué : '+String(v.name));names.add(v.name)}
  const ids=new Set(entities.map(o=>o.id)),knownScenes=new Set([project.activeSceneId,...project.scenes.map(s=>s.id)]);

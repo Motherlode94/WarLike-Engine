@@ -102,6 +102,7 @@ try{
   await game.locator('#scriptTrustAllow').click({timeout:5000}).catch(()=>{});
   const X=await settle(game,'Export');
   await game.screenshot({path:path.join(output,mode+'-export.png')});
+  const exportLabel=await game.evaluate(()=>{const e=document.querySelector('#view3dStatus');return e&&e.getClientRects().length?e.textContent.trim():''});
   // ── comparisons ──
   const tol=0.05;
   R.differences.editVsStop=compare('edit',E,'stop',S,0);note('Stop rend exactement la scène d’édition',R.differences.editVsStop.length===0,R.differences.editVsStop.slice(0,6));
@@ -109,6 +110,7 @@ try{
   note('le script a tourné dans Play',P.t>=3,'t='+P.t);note('le script a tourné dans l’export',X.t>=3,'t='+X.t);
   const moved=(snap)=>({mobile:snap.objects.Mobile&&E.objects.Mobile?{dx:+(snap.objects.Mobile.x-E.objects.Mobile.x).toFixed(3),dy:+(snap.objects.Mobile.y-E.objects.Mobile.y).toFixed(3)}:null,caisse:snap.objects.Caisse&&E.objects.Caisse?{dy:+(snap.objects.Caisse.y-E.objects.Caisse.y).toFixed(3),dElevation:snap.objects.Caisse.elevation3d===undefined?null:+(snap.objects.Caisse.elevation3d-E.objects.Caisse.elevation3d).toFixed(3)}:null});
   R.motion={play:moved(P),export:moved(X)};note('le mobile a avancé et la caisse est tombée, dans les deux',JSON.stringify(R.motion.play)!==JSON.stringify({mobile:{dx:0,dy:0},caisse:{dy:0,dElevation:0}})&&!!R.motion.export.mobile,R.motion);
+  note('aucune étiquette de mise au point dans le jeu exporté',exportLabel==='',exportLabel);
   note('aucune erreur de script',P.scriptErrors.length+X.scriptErrors.length===0,{play:P.scriptErrors,export:X.scriptErrors});
   note('aucune erreur JavaScript dans l’éditeur',errors.length===0,errors.slice(0,4));note('aucune erreur JavaScript dans l’export',gameErrors.length===0,gameErrors.slice(0,4));
   note('l’export ne demande rien à l’extérieur',external.length===0,external.slice(0,4));note('aucun fichier manquant dans l’export',missing.length===0,missing.slice(0,6));

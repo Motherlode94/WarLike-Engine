@@ -18,6 +18,29 @@ export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1'};
 export const implicitPlayerBehaviors=()=>gameProject.behaviorPolicy!=='neutral-v1';
 const clone=value=>structuredClone(value);
 export const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','prototype','constructor'].includes(key);
+/**
+ * PLAY.REFUSAL.01 — why a scene is refused, in words an author can act on: which object, and what is wrong with it.
+ * Same rules as `validEntities` below (it stays the single yes/no); at most `limit` problems are listed.
+ * @param {any} entities @param {number} [limit]
+ * @returns {{message:string,entityId:number|null}[]}
+ */
+export function entityProblems(entities,limit=5){
+ if(!Array.isArray(entities))return [{message:'La scène n’a pas de liste d’objets.',entityId:null}];
+ if(entities.length>10000)return [{message:'La scène contient '+entities.length+' objets ; le maximum est 10 000.',entityId:null}];
+ const out=[],seen=new Map(),label=o=>'« '+(typeof o?.name==='string'&&o.name?o.name:'sans nom')+' »';
+ for(const o of entities){
+  if(out.length>=limit)break;
+  if(!o||typeof o!=='object'){out.push({message:'Une entrée de la scène n’est pas un objet.',entityId:null});continue}
+  if(!Number.isSafeInteger(o.id)||o.id<=0){out.push({message:label(o)+' n’a pas d’identifiant valide ('+String(o.id)+').',entityId:null});continue}
+  if(seen.has(o.id)){out.push({message:label(seen.get(o.id))+' et '+label(o)+' ont le même identifiant ('+o.id+') : supprime ou duplique de nouveau l’un des deux.',entityId:o.id});continue}
+  seen.set(o.id,o);
+  if((o.type==='road'&&validRoadSpline(o.roadSpline))||(o.type==='terrain3d'&&validTerrainHeightfield(o.terrainHeightfield)))continue;
+  const bad=['x','y','w','h'].filter(k=>!Number.isFinite(o[k]));
+  if(bad.length)out.push({message:label(o)+' a une valeur illisible pour '+bad.join(', ')+'.',entityId:o.id});
+  else if(!(o.w>0&&o.h>0))out.push({message:label(o)+' a une taille nulle ou négative ('+o.w+' × '+o.h+').',entityId:o.id});
+ }
+ return out;
+}
 export function validEntities(entities){
  if(!Array.isArray(entities)||entities.length>10000)return false;
  const ids=new Set();

@@ -356,6 +356,8 @@ export function renderHierarchy(){renderSceneHierarchy()}
 // object's sprite sheet. The point moves with the frame that is drawn, in Scene and in Play.
 function renderSpriteSocketInspector(root,object){
  if(workspace.mode!=='2d')return;
+ // SOCKET.CATALOG.01: no section on an object that has no socket; it is added from Add Component (Animation).
+ if(!object.socket2d)return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket2d);
  const heading=document.createElement('summary');heading.textContent='Sprite Socket 2D · Attachement animé';details.append(heading);
  const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet. Pour une Light 2D, mettez Rotation offset à 90 : la lumière éclaire le long de son axe haut.';details.append(help);
@@ -398,6 +400,8 @@ function renderSpriteSocketInspector(root,object){
 }
 function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
+ // SOCKET.CATALOG.01: no section on an object that has no socket; it is added from Add Component (Animation).
+ if(!object.socket3d)return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
  const heading=document.createElement('summary');heading.textContent='Bone Socket · Attachement animé';details.append(heading);
  const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un os ou à un socket Modeliser d’un personnage GLB riggé. Les positions sont actualisées depuis l’Animator pendant la lecture.';details.append(help);

@@ -39,6 +39,7 @@ function customInputEditor(body,config){
  for(const [name,binding] of Object.entries(actions||{}))row(name,binding);row('','',true);body.append(section);
 }
 const dedicated=new Set([
+ 'socket3d','socket2d',
  'webScripts','warScripts','sequence','animatorGraph',
  'collider2d','rigidbody2d','joint2d','effector2d','controller2d','collider3d','rigidbody3d','joint3d',
  'controller3d','cameraRig','sceneCamera3d','uiCanvas','uiRect','uiElement','stats','inventory','ai',

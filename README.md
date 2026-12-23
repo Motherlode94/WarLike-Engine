@@ -2,7 +2,17 @@
 
 **One Engine. Unlimited Worlds.**
 
-> Version Engine et Editor : `3.0.0-beta.11` · 20 décembre 2026 · préversion de développement.
+> Version Engine et Editor : `3.0.0-beta.12` · 23 décembre 2026 · préversion de développement.
+
+## État de la version 3.0.0-beta.12
+
+- **Scène** — Créer un GameObject vide depuis la hiérarchie ou par clic droit ne génère plus de cube. La commande Cube reste disponible pour ajouter une primitive.
+- **Activation** — Un objet désactivé et ses descendants restent masqués dans la scène, même quand ils sont sélectionnés. Réactiver le parent conserve les enfants désactivés individuellement.
+- **Ressources** — La vue compacte masque les catégories automatiques vides et conserve les dossiers personnels. « Tous les dossiers » rétablit l’arborescence complète sans déplacer de fichiers.
+- **Vue Jeu** — Sans caméra dans la scène, la vue Jeu explique pourquoi l’écran est noir et propose d’ajouter une caméra (en Play : arrêter puis l’ajouter). Un jeu exporté garde le message seul ; voir [le relevé de prise en main](docs/onboarding-audit.md).
+- **Vue Scène** — À l’ouverture d’un projet 3D, la vue Scène montre la scène : l’origine à 10 m si elle est vide, son contenu cadré sinon. Voir [la vue d’accueil](docs/scene-home-view.md).
+- **Inspector** — Champs aérés, composants en rectangles à contour droit, en-tête de l’objet réorganisé, ligne de couleur et barre « Normal / Verrouiller » repositionnées. Présentation seule ; voir [la lisibilité de l’Inspector](docs/inspector-density.md).
+- **Tests de session** — [CERT.06](docs/engine-cert-06.md) documente 25 cycles Play, Pause et Stop en 2D et 25 en 3D, avec réouverture et récupération des projets.
 
 ## État de la version 3.0.0-beta.11
 

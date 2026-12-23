@@ -56,11 +56,31 @@ export function createViewport3dContext(canvas,host,buttons){
   updateGizmos:()=>{},renderSceneCameraMarkers:()=>{},
   focusScene:()=>focusScene3d(),sync:()=>{},change:()=>false};
 }
+/**
+ * SCENE.HOME.01 — where the Scene view looks when there is nothing to frame: the world origin, close enough for a
+ * 1 m object created there to be plainly visible (as a new Godot scene does).
+ */
+export const EDITOR_HOME_3D=Object.freeze({target:Object.freeze([0,0,0]),radius:10});
+/** The farthest the view goes by itself when a project opens: a whole terrain is not a useful first image. */
+export const EDITOR_HOME_MAX_RADIUS_3D=60;
+/**
+ * Pure: the Scene view for a scene that has just been opened — its content framed whatever the selection, or the home
+ * view when it has nothing to show. Cameras and directional lights do not count: they are not what the author looks at.
+ * @param {any[]} entities @param {(o:any)=>{x:number,y:number,z:number,w:number,h:number,d:number}} bounds
+ * @returns {{target:number[],radius:number}}
+ */
+export function homeView3d(entities,bounds=objectBounds3d){
+ const visual=(Array.isArray(entities)?entities:[]).filter(o=>o&&o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
+ let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
+ for(const o of visual){const b=bounds(o);if(![b.x,b.y,b.z,b.w,b.h,b.d].every(Number.isFinite))continue;minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
+ if(!Number.isFinite(minx))return {target:[...EDITOR_HOME_3D.target],radius:EDITOR_HOME_3D.radius};
+ return {target:[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2],radius:clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,3,EDITOR_HOME_MAX_RADIUS_3D)};
+}
 /** Frames the selection (or the whole scene) in view3d. */
 export function focusScene3d(){
  const visualEntities=state.entities.filter(o=>o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
  const arr=state.selected.length?state.entities.filter(o=>state.selected.includes(o.id)):(visualEntities.length?visualEntities:state.entities);
- if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
+ if(!arr.length){view3d.target=[...EDITOR_HOME_3D.target];view3d.radius=EDITOR_HOME_3D.radius;return}
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
  for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
  view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);

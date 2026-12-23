@@ -98,7 +98,19 @@ export function initVisualAssetPacks(){
  const oldContent=[...parent.children],advanced=element('details','unity-project-advanced'),advancedTitle=element('summary','','Importer des fichiers et gérer mes prefabs');advanced.id='projectAdvancedFiles';advanced.append(advancedTitle,...oldContent);parent.append(root,advanced);advanced.addEventListener('toggle',()=>{root.hidden=advanced.open;if(!advanced.open)render()});
  let browserPrefs={};try{const saved=JSON.parse(localStorage.getItem('warlike.project-browser.v1')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))browserPrefs=saved}catch{}
  const folderFolds=browserPrefs.folds&&typeof browserPrefs.folds==='object'?browserPrefs.folds:{};
- const savePreferences=()=>{try{localStorage.setItem('warlike.project-browser.v1',JSON.stringify({folds:folderFolds,listView}))}catch{}};
+ let compact=browserPrefs.compact!==false;
+ const layout=element('button','');
+ layout.id='visualPackFolderLayout';
+ layout.style.cssText='display:block;width:calc(100% - 12px);margin:0 6px 5px;font-size:11px;min-height:24px';
+ layout.type='button';
+ layout.onclick=()=>{
+  compact=!compact;
+  savePreferences();
+  render();
+  folders.scrollTop=0;
+  layout.focus({preventScroll:true});
+ };
+ const savePreferences=()=>{try{localStorage.setItem('warlike.project-browser.v1',JSON.stringify({folds:folderFolds,listView,compact}))}catch{}};
  listView=browserPrefs.listView===true;grid.classList.toggle('free-asset-list',listView);viewToggle.setAttribute('aria-pressed',String(listView));viewToggle.textContent=listView?'▦ Grille':'☷ Liste';
  const stateSelection=new Map();
  const userFolders=createAssetUserFolders({choose:id=>{if(![...select.options].some(o=>o.value===id)){const o=element('option','',id);o.value=id;select.append(o)}select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1},currentPackId:()=>select.value,rerender:()=>{render();grid.scrollTop=0}});
@@ -129,14 +141,53 @@ export function initVisualAssetPacks(){
   info.textContent=result.start+'–'+result.end+' affichés · '+result.total+' résultats / '+packAssets.length+' '+noun+' dans '+pack.name;
   Object.assign(info.dataset,{visible:String(result.visible),total:String(packAssets.length),filtered:String(result.total),start:String(result.start),end:String(result.end)});actions.replaceChildren();
   const folderScroll=folders.scrollTop,focusedFolder=folders.contains(document.activeElement)?document.activeElement.dataset.folderId:null;
-  folders.replaceChildren(userFolders.tools,userFolders.notes);
+  layout.textContent=compact?'Tous les dossiers':'Vue compacte';
+  layout.title=compact?'Afficher les collections et les dossiers vides':'Garder les catégories utiles et mes dossiers';
+  folders.replaceChildren(layout,userFolders.tools,userFolders.notes);
   const folderButton=(id,label,action,active=false,count=null)=>{const button=element('button','project-folder');button.type='button';button.dataset.folderId=id;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'location':'false');button.title=label;button.append(element('span','project-folder-name',label));if(count!==null)button.append(element('small','project-folder-count',String(count)));button.onclick=action;return button};
   const choose=id=>{select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1;render();grid.scrollTop=0};
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
-  const project=section('project','Assets',true);
-  for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack)project.append(folderButton(id,label,()=>choose(id),pack.id===id,uniqueAssets(filePack.assets()).length))}
+  const project=compact?document.createDocumentFragment():section('project','Assets',true);
+  for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack){
+   const count=uniqueAssets(filePack.assets()).length;
+   if(!compact||count||pack.id===id)project.append(folderButton(id,label,()=>choose(id),pack.id===id,count));
+  }}
   {const folderCounts=userFolders.counts();
    for(const {folder,depth} of userFolders.rows()){const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id);project.append(row)}}
+  const appendCategories=parent=>{
+    const included=visibleAssetRecords(includedModels);
+    for(const [value,label] of Object.entries(categoryNames)){
+     const count=filterAssetRecords(included,{category:value}).length;
+     const active=pack.id==='included-all-3d'&&category.value===value;
+     if(compact&&!count&&!active)continue;
+     parent.append(folderButton('category-'+value,label,()=>{
+      select.value='included-all-3d';category.value=value;author.value='';
+      search.value='';animatedInput.checked=false;page=1;render();grid.scrollTop=0;
+     },active,count));
+    }
+  };
+  if(compact){
+   // Virtual shortcuts only. The full tree retains all packs and its own fold state.
+   folders.append(project);
+   const shortcuts=new Set();
+   const shortcut=(p,label)=>{
+    if(!p||shortcuts.has(p.id))return;
+    const count=visiblePack(p).length;
+    if(!count&&p.id!==pack.id)return;
+    shortcuts.add(p.id);
+    folders.append(folderButton(p.id,label,()=>choose(p.id),pack.id===p.id&&
+     (p.id!=='included-all-3d'||!category.value),count));
+   };
+   shortcut(overview,'WarLike');
+   if(workspace.mode==='3d'){
+    shortcut(packs.find(p=>p.id==='included-all-3d'),'Tous les modèles');
+    appendCategories(folders);
+   }else{
+    for(const p of packs)if(p.type==='2d'&&p.id.startsWith('kenney-'))shortcut(p,p.name.replace(/^Kenney · /,''));
+   }
+   for(const p of packs)if(['audio','ui','animation'].includes(p.type))shortcut(p,p.name);
+   if(!pack.id.startsWith('project-')&&!pack.userFolderId)shortcut(pack,pack.name);
+  }else{
   if(overview){
    const group=section('warlike','WarLike',true);
    const appendPack=(parent,p,label)=>parent.append(folderButton(p.id,label,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));
@@ -162,14 +213,15 @@ export function initVisualAssetPacks(){
   if(workspace.mode==='3d'){
    const models=section('models','Modèles 3D',true);
    models.append(folderButton('included-all-3d','Tous les modèles',()=>choose('included-all-3d'),pack.id==='included-all-3d'&&!category.value,visibleAssetRecords(includedModels).length));
-   for(const [value,label] of Object.entries(categoryNames))models.append(folderButton('category-'+value,label,()=>{select.value='included-all-3d';category.value=value;author.value='';search.value='';animatedInput.checked=false;page=1;render();grid.scrollTop=0},pack.id==='included-all-3d'&&category.value===value,filterAssetRecords(visibleAssetRecords(includedModels),{category:value}).length));
+   appendCategories(models);
    library.append(models);
   }
   for(const authorName of ['Kenney','Quaternius','KayKit']){const choices=packs.filter(p=>!p.id.startsWith('project-')&&p.name.startsWith(authorName)&&!['kenney-included-3d','quaternius-monsters-3d'].includes(p.id));if(!choices.length)continue;const group=section(authorName,authorName,choices.some(p=>p.id===pack.id));for(const p of choices)group.append(folderButton(p.id,p.name.replace(authorName+' · ',''),()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(group)}
   const other=packs.filter(p=>['legacy-2d','external-3d','prototype-3d'].includes(p.id));
   const tools=section('other','Prototypage et sources',false);for(const p of other)tools.append(folderButton(p.id,p.name,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(tools);folders.append(library);
+  }
   // The breadcrumb reflects the actual selected pack and filters, never a second asset list.
-  breadcrumb.textContent=(pack.id.startsWith('project-')||pack.id.startsWith('warlike-')?'Assets / ':'Bibliothèque / ')+pack.name.replace('Projet · ','')+(category.value?' / '+categoryNames[category.value]:'');
+  breadcrumb.textContent=(pack.id.startsWith('project-')||pack.userFolderId||pack.id.startsWith('warlike-')?'Assets / ':'Bibliothèque / ')+pack.name.replace('Projet · ','')+(category.value?' / '+categoryNames[category.value]:'');
   breadcrumb.title=breadcrumb.textContent;resultCount.textContent=result.total+' '+noun;
   folders.scrollTop=folderScroll;userFolders.refresh();
   if(focusedFolder){const target=[...folders.querySelectorAll('[data-folder-id]')].find(node=>node.dataset.folderId===focusedFolder);target?.focus({preventScroll:true})}

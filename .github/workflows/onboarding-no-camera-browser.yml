@@ -1,0 +1,30 @@
+name: First Play without a camera (browser)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  onboarding-no-camera:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Play without a camera offers to add one, in 2D and 3D; never in an exported game
+        run: node scripts/test-onboarding-no-camera-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: onboarding-no-camera-browser
+          path: .validation-tools/onboarding-no-camera/
+          if-no-files-found: warn

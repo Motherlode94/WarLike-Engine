@@ -1,8 +1,8 @@
 import {state,notify} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
-import {record} from '../core/history.js';
-import {addEntity,deleteSelected,duplicateSelected} from '../core/scene.js';
-import {prefab3d,get3dAsset} from '../assets/catalog-3d.js';
+import {createSceneItem} from '../core/editor-create-catalog.js';
+import {deleteSelected,duplicateSelected} from '../core/scene.js';
+import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
@@ -24,10 +24,6 @@ export function initDesktopInteractions(){
  let anchor=null,right=null,lastRight=null,pan=null;
  const close=()=>{menu.hidden=true;menu.replaceChildren();document.body.classList.remove('desktop-menu-open')};
  const action=(label,run,disabled=false,key='')=>({label,run,disabled,key});
- const create=(kind,point)=>{
-  if(workspace.mode==='3d'){const o=prefab3d(kind==='character'?'free-mini-characters-character-male-a':'primitive-cube',state.nextId++);if(!o)return;o.x=point.x-o.w/2;o.y=point.y-(o.depth3d||o.h)/2;state.entities.push(o);state.selected=[o.id];record('Créer '+o.name);notify()}
-  else{addEntity(kind);const o=state.entities.find(o=>state.selected.includes(o.id));if(o){o.x=point.x-o.w/2;o.y=point.y-o.h/2;record('Placer '+o.name);notify()}}
- };
  function open(event){
   const target=event.target;anchor=target;let items=[];const inHub=document.body.classList.contains('hub-open');
   if(inHub){const row=target.closest('.hub-project-card');if(row){items=[...row.querySelectorAll('.hub-project-commands button,.hub-project-favorite')].map(b=>action(b.classList.contains('hub-project-favorite')?'Épingler / détacher':b.textContent,()=>b.click(),b.disabled))}else items=[action('Nouveau projet',()=>document.getElementById('hubNewProject').click()),action('Apparence',()=>document.querySelector('[data-hub-tab="appearance"]').click())]}
@@ -38,8 +34,8 @@ export function initDesktopInteractions(){
    const row=target.closest('[data-object-id]');if(row&&!state.selected.includes(Number(row.dataset.objectId))){state.selected=[Number(row.dataset.objectId)];notify()}
    if(!row&&workspace.mode==='3d'&&target.closest('#viewport')){const picked=view3d.pickAt?.(event.clientX,event.clientY);if(picked&&!state.selected.includes(picked.id)){state.selected=[picked.id];notify()}}
    const has=state.selected.length>0,canvas=document.getElementById(workspace.mode==='3d'?'canvas3d':'canvas'),r=canvas.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
-   let point={x:160,y:120};if(target.closest('#viewport')){if(workspace.mode==='3d'){const hit=groundHit3d(event.clientX-r.left,event.clientY-r.top,sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius),r.width,r.height);if(hit)point={x:hit[0]*64,y:hit[2]*64}}else point={x:((event.clientX-r.left)/zoom-state.camera.x)/state.camera.zoom,y:((event.clientY-r.top)/zoom-state.camera.y)/state.camera.zoom}}
-   items=[action('Créer un GameObject',()=>create('object',point)),null,action('Cadrer la sélection',frameEditorSelection,!has,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),null,action('Ajouter un composant…',openComponentBrowser,!has),action('Ouvrir Blueprint',()=>document.getElementById('openBlueprint').click(),!has),action('Supprimer',deleteSelected,!has,'Suppr')];
+   let point=null;if(target.closest('#viewport')){if(workspace.mode==='3d'){const hit=groundHit3d(event.clientX-r.left,event.clientY-r.top,sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius),r.width,r.height);if(hit)point={x:hit[0]*64,y:hit[2]*64}}else point={x:((event.clientX-r.left)/zoom-state.camera.x)/state.camera.zoom,y:((event.clientY-r.top)/zoom-state.camera.y)/state.camera.zoom}}
+   items=[action('Créer un GameObject',()=>createSceneItem('empty',{point})),null,action('Cadrer la sélection',frameEditorSelection,!has,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),null,action('Ajouter un composant…',openComponentBrowser,!has),action('Ouvrir Blueprint',()=>document.getElementById('openBlueprint').click(),!has),action('Supprimer',deleteSelected,!has,'Suppr')];
   }
   if(!items.length){close();return}close();for(const item of items){if(!item){menu.append(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.disabled=item.disabled;b.append(document.createTextNode(item.label));if(item.key){const k=document.createElement('kbd');k.textContent=item.key;b.append(k)}b.onclick=()=>{close();item.run()};menu.append(b)}
   const scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;menu.style.zoom=String(1/scale);menu.hidden=false;menu.style.left=event.clientX+'px';menu.style.top=event.clientY+'px';const bounds=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-bounds.width-5))+'px';menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-bounds.height-5))+'px';document.body.classList.add('desktop-menu-open');menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});

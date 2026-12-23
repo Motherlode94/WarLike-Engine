@@ -36,3 +36,21 @@ html body #properties#properties .unity-object-labels>.unity-object-metadata-fie
 html body #properties#properties .unity-object-labels>.unity-object-metadata-field>input,html body #properties#properties .unity-object-labels>.unity-object-metadata-field>select{flex:1;min-width:0;width:auto}
 html body #properties#properties .unity-object-labels>.unity-object-metadata-field:nth-of-type(3){grid-column:1/-1}
 html body #properties#properties .unity-object-labels>.unity-object-static-field{grid-column:span 2;display:flex;align-items:center;min-width:0;white-space:nowrap}
+/* Positioning and overlaps found by measuring the real panel (1440 px wide, Inspector 324 px):
+   - the colour swatch input took the whole row and pushed the hex field out of the panel;
+   - the sticky « Normal / Verrouiller » bar stuck 8 px below the top, scrolled content showed above it;
+   - the « fix it » button of a warning sat inside the last line of its text;
+   - palette swatches inherited the 15 px top margin of ordinary buttons. */
+html body #properties#properties .warlike-color-controls{display:grid!important;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}
+html body #properties#properties .warlike-color-controls>input[type=color]{width:44px!important;min-width:0!important;height:var(--insp-row);padding:1px!important;flex:none}
+html body #properties#properties .warlike-color-controls>input[type=text]{width:100%!important;min-width:0!important}
+html body #properties#properties .warlike-color-swatches{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}
+html body #properties#properties .warlike-color-swatch{margin:0!important;width:100%;min-width:0}
+html body #properties#properties .warlike-color-editor{padding:0!important;gap:8px!important}
+html body #properties#properties .inspector-window-toolbar{top:-8px!important;z-index:4}
+html body #properties#properties .issue-warning .issue-fix{display:block;margin:8px 0 0!important}
+html body #properties#properties .warlike-color-editor{margin-bottom:10px}
+/* Content placed straight under a component title (no .component-content wrapper) gets the same inner margin. */
+html body #properties#properties .inspector-component>:not(summary):not(.component-content){margin-inline:10px}
+html body #properties#properties .inspector-component>:not(summary):not(.component-content):last-child{margin-bottom:12px}
+html body #properties#properties .inspector-add-component,html body #properties#properties .delete-object{margin:10px 0!important;width:100%;box-sizing:border-box}

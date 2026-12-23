@@ -20,3 +20,7 @@ La caméra d'édition 3D n'appartient à aucun projet : à l'ouverture, elle res
 - `tests/scene-home-view-3d.test.mjs` : scène vide, contenu, limite de recul, bornes non mesurables.
 - Navigateur réel, en local : `scripts/test-gizmo-drag-browser.mjs` et `scripts/test-scene-history-play-browser.mjs` passent sans changement ; capture d'un projet vierge avec un objet créé, bien visible.
 - Non vérifié : les autres scripts navigateur qui ne règlent pas eux-mêmes `view3d` ; la CI de la PR doit le dire.
+
+## Après la première CI (23 décembre 2026)
+- Rouvrir le projet déjà ouvert (rechargement depuis le stockage, restauration) ne déplace plus la vue : elle n'est placée que lorsqu'on change de projet.
+- `scripts/test-placement-tool-browser.mjs` mesure ses tracés en pixels et supposait l'ancienne vue de départ : il fixe maintenant lui-même sa caméra d'édition (`[9, 0, 6]`, 25 m). C'était le seul test navigateur en échec.

@@ -78,7 +78,9 @@ import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js'
 import {view3d as sceneView3d,homeView3d} from './core/viewport-3d-shared.js';
 // SCENE.HOME.01: a project that opens shows its scene — framed, or the origin seen from close when it is empty — instead
 // of the place the previous project left the Scene view. Only the editor's own camera moves: nothing of the project changes.
-if(typeof window!=='undefined')window.addEventListener('warlike:hdri-project',()=>{if(state.playing)return;const home=homeView3d(state.entities);sceneView3d.target=home.target;sceneView3d.radius=home.radius});
+// Reopening the project that is already open (reload from storage, restore) leaves the view where the author put it.
+let homedProjectId=null;
+if(typeof window!=='undefined')window.addEventListener('warlike:hdri-project',event=>{const id=/** @type {CustomEvent} */(event).detail?.projectId??null;if(state.playing||(id!==null&&id===homedProjectId))return;homedProjectId=id;const home=homeView3d(state.entities);sceneView3d.target=home.target;sceneView3d.radius=home.radius});
 import {setNoCameraAction} from './core/game-camera-source.js';
 // ONBOARD.01: a first Play on a scene without a camera is a black screen. The Game view then offers to add one — after
 // stopping, because what is created during Play is undone by Stop.

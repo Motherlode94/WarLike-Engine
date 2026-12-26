@@ -33,7 +33,9 @@ export function buildEnvironmentFace3d(face,size,options={}){
  }
  return pixels;
 }
-export function createEnvironmentIbl3d(gl,{sharpSize=32,diffuseSize=16}={}){
+// initial:false leaves both cubemaps empty until the first update() or updateHdri(): the renderer prefilters the
+// real sun on its first frame, so a default prefilter at creation would be computed (about 0.3 s) and thrown away.
+export function createEnvironmentIbl3d(gl,{sharpSize=32,diffuseSize=16,initial=true}={}){
  const valid=size=>Number.isInteger(size)&&size>=2&&size<=128&&(size&(size-1))===0;
  if(!gl||!valid(sharpSize)||!valid(diffuseSize))throw Error('Invalid IBL context or cubemap size');
  const sharp=gl.createTexture(),diffuse=gl.createTexture();
@@ -76,6 +78,11 @@ export function createEnvironmentIbl3d(gl,{sharpSize=32,diffuseSize=16}={}){
    for(let face=0;face<6;face++)gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+face,0,gl.RGBA,diffuseSize,diffuseSize,0,gl.RGBA,gl.UNSIGNED_BYTE,prefilter(hdr,face,diffuseSize,{diffuse:true,samples:48}));
   }finally{gl.bindTexture(gl.TEXTURE_CUBE_MAP,previous)}
  };
- try{update()}catch(error){gl.deleteTexture(sharp);gl.deleteTexture(diffuse);throw error}
+ // Sampling state does not depend on the pixels: set it now, so a cubemap first filled by updateHdri() is
+ // filtered exactly like one filled by update().
+ {const previous=gl.getParameter(gl.TEXTURE_BINDING_CUBE_MAP);
+  try{for(const [texture,min] of [[sharp,gl.LINEAR_MIPMAP_LINEAR],[diffuse,gl.LINEAR]]){gl.bindTexture(gl.TEXTURE_CUBE_MAP,texture);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}}
+  finally{gl.bindTexture(gl.TEXTURE_CUBE_MAP,previous)}}
+ if(initial)try{update()}catch(error){gl.deleteTexture(sharp);gl.deleteTexture(diffuse);throw error}
  return {sharp,diffuse,maxLod,update,updateHdri,destroy(){gl.deleteTexture(sharp);gl.deleteTexture(diffuse)}};
 }

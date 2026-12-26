@@ -22,7 +22,40 @@ WarLike est la source de vérité ; Godot exécute sa représentation technique 
 
 1. **Pas d'éditeur Godot dans le navigateur, donc pas de scènes `.tscn` par projet.** Le runtime Web ne contient pas l'importeur de l'éditeur. La scène doit être construite à l'exécution, à partir du document WarLike, par un hôte GDScript générique : un seul paquet Godot pour tous les projets et tous les jeux exportés. Le prototype le fait déjà en petit (nœuds créés en code).
 2. **Un contrat de pont existe déjà.** `js/core/scene-contract.js` produit `canonicalScene()` (`warlike.scene.v2` : identifiants stables, `parentId`, `active`, Transform local, composants) et `bridgeScene()` (version 6), utilisé par le pont C# local. C'est le point de départ du bridge Godot, pas un format à réinventer.
-3. **Les références se chevauchent.** `ARCHITECTURE.md` numérote GODOT.00 à GODOT.11 avec d'autres contenus (GODOT.02 y est le bridge, GODOT.03 la Scene View) ; `docs/godot-scene-lifecycle.md` et des branches fusionnées utilisent « GODOT03 » et « godot02 » pour l'ordre des rappels GDScript et son analyseur. La nouvelle liste doit remplacer le tableau d'`ARCHITECTURE.md` dans une PR dédiée, sinon deux lots porteront le même nom.
+3. **Les références se chevauchaient.** L'ancien tableau d'`ARCHITECTURE.md` numérotait GODOT.00 à GODOT.11 avec d'autres contenus. Il est remplacé par la feuille de route du 26 décembre 2026, avec une table de correspondance.
+
+## Existant, partiel, manquant
+
+Côté WarLike, ce que chaque lot trouve déjà en place. « Existant » : code et scénario navigateur. « Partiel » : code présent, couverture incomplète ou à adapter. « Manquant » : rien trouvé.
+
+| Fonction | État | Où |
+| --- | --- | --- |
+| Document de scène canonique, identifiants stables, hiérarchie, Transform local | Existant | `scene-contract.js`, `scene-graph-v2.js` |
+| Contrat de pont versionné | Partiel | `bridgeScene()` version 6, écrit pour le pont C# |
+| Hierarchy, Inspector, sélection, historique | Existant | `js/ui/`, `test-scene-history-play-browser` |
+| Désactivation d'un parent étendue aux descendants | Existant | `active-hierarchy.js` |
+| Gizmos, transformations locales et globales, sélection multiple | Existant | `gizmos-3d.js`, trois scénarios |
+| Aimantation à la grille | Existant | scénarios de gizmos (0,5 m) |
+| Placement sur les surfaces | Partiel | `placement-tool.js` ; aimantation aux surfaces et aux angles listée comme non prouvée dans `manipulation-audit.md` |
+| Vues orthographiques 3D | Partiel | code présent ; non prouvé avec les gizmos |
+| TileMap | Existant | `tilemap-2d.js`, `test-tilemap-mouse-browser` |
+| Éditeur de TileSet | Partiel | six modules le mentionnent, un seul test |
+| Pivots de sprites | Existant | `sprite-pivot-2d.js` |
+| Calques et ordre de rendu 2D | Partiel | `post-2d-layers.js` ; à relever en détail avant GODOT.05 |
+| Édition visuelle des collisions 2D | Partiel | `collider-editor-2d.js`, formes prédéfinies |
+| Édition de polygones libres | Manquant | — |
+| Guides et règles 2D | Manquant | — |
+| Play et Stop avec restauration exacte | Existant | `play-session.js` |
+| Pause et pas à pas | Existant | `#editorPause`, `#editorStep` |
+| Vue Jeu détachée, Scene View pendant Play | Existant | deux scénarios |
+| Lancer la scène courante | Partiel | une occurrence ; à relever avant GODOT.07 |
+| Inspection des objets pendant Play | Partiel | Scene View en Play prouvée ; édition des valeurs en Play à relever |
+| Chargement de GLB | Existant | `glb-package.js` ; Draco refusé |
+| Export Web d'un jeu | Existant | `game-build.js` |
+| Diagnostics de ce qui n'est pas pris en charge | Existant | `runtime-capabilities.js` |
+| Coop locale | Manquant | fenêtre de salon retirée du code |
+| Runtime Godot embarqué | Partiel | prototype isolé GODOT.01 |
+| Hôte Godot générique, table identifiant → Node, mapping des composants | Manquant | — |
 
 ## Écarts, ligne par ligne
 
@@ -42,17 +75,19 @@ WarLike est la source de vérité ; Godot exécute sa représentation technique 
 | **GODOT.12** Guides et règles 2D | Rien trouvé (aucune occurrence de guides ni de règles) | Rien à l'exécution : c'est un outil d'éditeur | À écrire dans l'éditeur WarLike, par-dessus le viewport | Scénario navigateur |
 | **GODOT.13** Édition visuelle des polygones | `collider-editor-2d.js`, `collider-shapes-2d.js` (formes de collision) | `Polygon2D`, `CollisionPolygon2D` à l'exécution | Étendre l'éditeur de formes existant aux polygones libres | Scénario navigateur |
 
-## Ordre proposé : lever les inconnues avant de construire
+## Les cinq inconnues techniques
 
-1. Hébergement sans surcoût : prouver ou écarter le fichier précompressé sous 25 Mio (une demi-journée).
-2. GLB chargé à l'exécution depuis une adresse, avec textures et animation (GODOT.06).
-3. Coût de la frontière JavaScript / WebAssembly pour les scripts (GODOT.09).
-4. Deux viewports Godot (Scene et Game) dans la même page : mémoire et contextes WebGL 2.
-5. Firefox, Safari et un GPU réel sur le prototype existant.
+À lever avant de construire GODOT.03 à GODOT.08 : chacune peut changer l'architecture.
 
-Si l'un de ces points échoue, il change l'architecture ; les lots GODOT.03 à GODOT.08 ne devraient pas commencer avant.
+| # | Question | Pourquoi elle compte | Preuve | Si elle échoue |
+| --- | --- | --- | --- | --- |
+| 1 | Le runtime peut-il être servi par Cloudflare Pages sans surcoût ? | `index.wasm` pèse 39,5 Mo ; Pages refuse les fichiers de plus de 25 Mio | GODOT.02 : fichier précompressé, vérifié puis décompressé par un chargeur WarLike, sur un déploiement réel | R2 en repli (coût à autoriser) ou modèle d'export recompilé |
+| 2 | Un GLB se charge-t-il à l'exécution depuis une adresse, avec textures et animation ? | Les 10 078 GLB ne peuvent pas être importés à l'avance dans un paquet Godot | Un GLB animé du catalogue chargé par `GLTFDocument` dans le runtime Web | Conversion préalable des assets, donc un second pipeline |
+| 3 | Que coûte la frontière JavaScript / WebAssembly pour les scripts ? | WarScript lit et écrit les Transform et interroge la physique de façon synchrone, objet par objet | Un script qui lit et écrit 1 000 positions par image, temps par image mesuré | Transferts groupés par image, ou exécution des scripts côté Godot |
+| 4 | Deux viewports Godot (Scene et Game) tiennent-ils dans la même page ? | Scene et Game sont des instances isolées ; chacune coûte un contexte WebGL 2 et sa mémoire | Deux instances côte à côte, mémoire et nombre de contextes mesurés | Une instance et deux `SubViewport`, ou la vue Jeu dans une fenêtre séparée |
+| 5 | Le prototype tourne-t-il sur Firefox, Safari et un GPU réel ? | Seul Chrome en rendu logiciel est prouvé | Le test de GODOT.01 sur ces navigateurs et sur une machine avec GPU | Liste des navigateurs pris en charge à restreindre et à annoncer |
 
 ## Hors de ce relevé, mais ouverts
 
 - **Coop locale** : la fenêtre de salon n'est plus dans le code ; la PR #885 n'ajoute qu'un avis. Réparation à planifier.
-- **Branches** : 788 branches fusionnées dans `main` et vérifiées ; 27 autres fusionnées dans une branche intermédiaire, à contrôler avant toute suppression.
+- **Branches** : rien n'est supprimé. 788 branches fusionnées dans `main` et vérifiées ; 27 autres fusionnées dans une branche intermédiaire, à contrôler.

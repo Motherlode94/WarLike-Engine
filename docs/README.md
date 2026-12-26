@@ -127,6 +127,7 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [library-transfer.md](library-transfer.md) — transfert depuis WarLike Library
 - [unity-asset-compatibility.md](unity-asset-compatibility.md) — assets compatibles Unity
 - [godot-import.md](godot-import.md), [godot-scene-lifecycle.md](godot-scene-lifecycle.md), [gdscript-compatibility.md](gdscript-compatibility.md), [gdscript-node-api.md](gdscript-node-api.md), [gdscript-parser.md](gdscript-parser.md) — interopérabilité Godot
+- [godot-gap-audit.md](godot-gap-audit.md) — relevé d'écarts WarLike + Godot embarqué : existant, partiel, manquant, et les cinq inconnues à lever
 
 ## Scènes de certification
 

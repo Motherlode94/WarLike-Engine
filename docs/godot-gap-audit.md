@@ -1,93 +1,102 @@
-# Relevé d'écarts — WarLike + Godot embarqué (lots GODOT.02 à GODOT.13)
+# Audit de l'éditeur WarLike et écarts avec l'éditeur Godot
 
-Relevé du 26 décembre 2026, base `ba89e99f`. Il précède toute implémentation, comme demandé par le propriétaire.
+Relevé du 26 décembre 2026, base `ba89e99f`. **Godot est ici une référence d'ergonomie, pas une dépendance** (WL-GODOT-001 révisée) : ce document dit ce que WarLike fait déjà, puis ce que l'éditeur Godot fait de mieux, pour améliorer l'existant sans le remplacer.
 
-**Méthode et limites.** Lecture des modules cités et recherche dans le code, les tests et les scénarios navigateur. Rien n'a été exécuté pour ce relevé, sauf le prototype GODOT.01 (`godot/prototype-01`, PR #887). Une ligne « existe » veut dire « le code et un test existent », pas « certifié ».
+## Méthode et limites
 
-## Décision du propriétaire (26 décembre 2026)
+- **Ce qui existe** vient de trois sources : `docs/manipulation-audit.md` (relevé exécuté le 18 décembre), les scénarios navigateur du dépôt, et une lecture du code. « Prouvé » veut dire qu'un scénario navigateur le vérifie et tourne en CI. « Présent » veut dire que le code existe sans scénario qui le prouve. « À relever » veut dire que la recherche n'a pas suffi à conclure.
+- **Exécuté le 26 décembre** sur `main`, dans Chrome en rendu logiciel : 16 scénarios passent (`legacy-scene-reopen`, `authoring-integrity`, `asset-user-folders`, `editor-drag-drop`, `model-thumbnails`, `placement-tool`, `imported-materials`, `animated-sprites`, `tilemap-mouse`, `real-project-2d`, `export-catalogs`, `exported-game`, `material-colors-3d`, `project-animator-assets`, `prefab-reference-drop`, `removed-components`). `real-project-imported-glb` et `real-project-3d` échouent ici sur un état d'Animator pendant une chute et passent en CI ; `runtime-acceptance` demande .NET, absent de cette machine.
+- **La référence Godot** est décrite de mémoire de l'éditeur Godot 4, sans essai comparatif. À confirmer fonction par fonction avant de s'en servir comme cahier des charges.
 
-WL-GODOT-001 reste en vigueur : Godot est le moteur réel de rendu et de simulation, en 2D et en 3D, pour la Scene View et le Play.
+## 1. Navigation dans les viewports
 
-| Système | Technologie |
-| --- | --- |
-| Interface, docking, Hierarchy, Inspector | WarLike |
-| GameObjects et composants, assets, sérialisation des projets | WarLike |
-| WarScript et WarNode | WarLike |
-| Viewport Scene 2D et 3D, rendu, physique 2D et 3D, exécution | Godot embarqué |
-| Synchronisation éditeur / runtime | Bridge WarLike–Godot |
+| Fonction de référence | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Orbite, déplacement, zoom vers le pointeur | `viewport-3d-editor-camera.js` | Prouvé (`test-scene-view-navigation-browser`) | — |
+| Regard libre au clic droit, déplacement au clavier | Clic droit + WASD, Q/E, Maj | Présent | À prouver (MAN.06) |
+| Cadrer la sélection (F) | `desktop-interactions.js` | Présent | À prouver (MAN.06) |
+| Vues haut, face, côté ; bascule perspective / orthographique | Gizmo d'orientation de la Scene View, caméra orthographique | Présent | À prouver, y compris avec les gizmos (MAN.06) |
+| Plusieurs vues côte à côte (2, 3 ou 4) | Rien trouvé | Manquant | Nouvel outil d'éditeur |
+| Navigation indépendante de la taille de la scène | Distance bornée | Non vérifié | Très grandes et très petites scènes |
+| 2D : zoom vers le pointeur, niveaux de zoom fixes | Molette | Présent | Niveaux fixes : rien trouvé |
 
-WarLike est la source de vérité ; Godot exécute sa représentation technique ; l'utilisateur ne manipule ni les Nodes ni l'Inspector de Godot. Conditions : pas d'abandon du moteur actuel avant certification, pas de perte de compatibilité, pas d'investissement majeur dans WebGL 1 hors maintenance, pas de surcoût Cloudflare sans autorisation, GPU réel avant certification.
+## 2. Transformation et aimantation
 
-## Trois conséquences à connaître avant de commencer
+| Fonction de référence | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Déplacer, tourner, mettre à l'échelle, en 2D et en 3D | `gizmos-3d.js`, outils Q W E R T Y | Prouvé (`test-gizmo-drag-browser`, `test-gizmos-transform-browser`) | — |
+| Repères local et global | Bascule présente | Prouvé pour le déplacement | Rotations locales composées (MAN.02) |
+| Pivot et centre | Bouton Pivot | Pivot prouvé | Poignée Center (MAN.02) |
+| Aimantation à la grille, pas réglable | Case Snap, 0,5 m en 3D | Prouvé en 3D | Pas réglable par l'utilisateur : à relever |
+| Aimantation de la rotation et de l'échelle | Rotation : rien trouvé ; échelle : un module, sans test | Manquant / présent | Réglages d'aimantation séparés |
+| 2D : aimantation au pixel, aux autres objets, aux guides | Pixel : deux modules ; aux objets : un module | Présent, non prouvé | Aimantation « intelligente » complète |
+| Règles et guides 2D | Rien trouvé | Manquant | Nouvel outil d'éditeur |
+| Poser un objet sur la surface sous lui | Raycast de placement (tests unitaires) | Présent | À prouver (MAN.05) |
+| Verrouiller un objet, grouper une sélection | À relever | À relever | — |
+| Échelle négative, reparentage en gardant la position | Refusée ; tests unitaires | Non vérifié | MAN.04 |
+| Synchronisation avec l'Inspector | Position X et Rotation Z prouvées | Partiel | Autres champs (MAN.02) |
 
-1. **Pas d'éditeur Godot dans le navigateur, donc pas de scènes `.tscn` par projet.** Le runtime Web ne contient pas l'importeur de l'éditeur. La scène doit être construite à l'exécution, à partir du document WarLike, par un hôte GDScript générique : un seul paquet Godot pour tous les projets et tous les jeux exportés. Le prototype le fait déjà en petit (nœuds créés en code).
-2. **Un contrat de pont existe déjà.** `js/core/scene-contract.js` produit `canonicalScene()` (`warlike.scene.v2` : identifiants stables, `parentId`, `active`, Transform local, composants) et `bridgeScene()` (version 6), utilisé par le pont C# local. C'est le point de départ du bridge Godot, pas un format à réinventer.
-3. **Les références se chevauchaient.** L'ancien tableau d'`ARCHITECTURE.md` numérotait GODOT.00 à GODOT.11 avec d'autres contenus. Il est remplacé par la feuille de route du 26 décembre 2026, avec une table de correspondance.
+## 3. Placement
 
-## Existant, partiel, manquant
+| Fonction de référence | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Glisser un asset dans la scène | Glisser-déposer depuis Project | Prouvé (`test-editor-drag-drop-browser`, `test-prefab-reference-drop-browser`) | — |
+| Placer et peindre des copies sur une grille | `placement-tool.js` : clic, trait, grille, losanges isométriques, rotation et taille aléatoires, sans chevauchement | Prouvé (trois scénarios) | — |
+| Aperçu avant de poser | Aperçu de placement | Prouvé (`test-placement-preview-browser`) | — |
+| Construction modulaire 3D sur grille (pièces qui s'emboîtent) | Grille de l'outil de placement | Partiel | Aimantation aux faces et aux angles (MAN.05) |
 
-Côté WarLike, ce que chaque lot trouve déjà en place. « Existant » : code et scénario navigateur. « Partiel » : code présent, couverture incomplète ou à adapter. « Manquant » : rien trouvé.
+## 4. Collisions et TileMaps
 
-| Fonction | État | Où |
-| --- | --- | --- |
-| Document de scène canonique, identifiants stables, hiérarchie, Transform local | Existant | `scene-contract.js`, `scene-graph-v2.js` |
-| Contrat de pont versionné | Partiel | `bridgeScene()` version 6, écrit pour le pont C# |
-| Hierarchy, Inspector, sélection, historique | Existant | `js/ui/`, `test-scene-history-play-browser` |
-| Désactivation d'un parent étendue aux descendants | Existant | `active-hierarchy.js` |
-| Gizmos, transformations locales et globales, sélection multiple | Existant | `gizmos-3d.js`, trois scénarios |
-| Aimantation à la grille | Existant | scénarios de gizmos (0,5 m) |
-| Placement sur les surfaces | Partiel | `placement-tool.js` ; aimantation aux surfaces et aux angles listée comme non prouvée dans `manipulation-audit.md` |
-| Vues orthographiques 3D | Partiel | code présent ; non prouvé avec les gizmos |
-| TileMap | Existant | `tilemap-2d.js`, `test-tilemap-mouse-browser` |
-| Éditeur de TileSet | Partiel | six modules le mentionnent, un seul test |
-| Pivots de sprites | Existant | `sprite-pivot-2d.js` |
-| Calques et ordre de rendu 2D | Partiel | `post-2d-layers.js` ; à relever en détail avant GODOT.05 |
-| Édition visuelle des collisions 2D | Partiel | `collider-editor-2d.js`, formes prédéfinies |
-| Édition de polygones libres | Manquant | — |
-| Guides et règles 2D | Manquant | — |
-| Play et Stop avec restauration exacte | Existant | `play-session.js` |
-| Pause et pas à pas | Existant | `#editorPause`, `#editorStep` |
-| Vue Jeu détachée, Scene View pendant Play | Existant | deux scénarios |
-| Lancer la scène courante | Partiel | une occurrence ; à relever avant GODOT.07 |
-| Inspection des objets pendant Play | Partiel | Scene View en Play prouvée ; édition des valeurs en Play à relever |
-| Chargement de GLB | Existant | `glb-package.js` ; Draco refusé |
-| Export Web d'un jeu | Existant | `game-build.js` |
-| Diagnostics de ce qui n'est pas pris en charge | Existant | `runtime-capabilities.js` |
-| Coop locale | Manquant | fenêtre de salon retirée du code |
-| Runtime Godot embarqué | Partiel | prototype isolé GODOT.01 |
-| Hôte Godot générique, table identifiant → Node, mapping des composants | Manquant | — |
+| Fonction de référence | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Poignées sur les formes de collision 2D | `collider-editor-2d.js` : boîte, capsule, cercle | Présent | À prouver en navigateur |
+| Polygones de collision édités point par point | Rien trouvé | Manquant | Étendre l'éditeur de formes |
+| Poignées sur les formes de collision 3D | Rien trouvé | Manquant / à relever | Collider ajusté à la géométrie : prouvé sur des primitives seulement |
+| Afficher les formes de collision | `physics-overlay-2d.js` | Présent en 2D | 3D et pendant Play : à relever |
+| Peindre des tuiles : pinceau, ligne, rectangle, remplissage, pipette | `tilemap-editor-2d.js` | Prouvé (`test-tilemap-mouse-browser`) | — |
+| Terrains qui se raccordent, motifs à tamponner, calques | `connectTerrain2d`, `terrainBrush2d`, `captureTilePattern2d`, `tilemapLayers2d` | Présent | À prouver un par un |
+| Cartes isométriques et hauteurs | `isometric-2d.js`, `iso-heights-2d.js` | Prouvé (`test-iso-2d-browser`, `test-iso-heights-browser`) | — |
+| Éditeur de TileSet : découpe, collision et données par tuile | `tile-atlas-2d.js` | Partiel | Collision par tuile : à relever |
+| Collision réelle après redimensionnement, en Play | — | À prouver | MAN.05 |
 
-## Écarts, ligne par ligne
+## 5. Play Mode
 
-| Lot | Existe dans WarLike, à réutiliser | Apporté par Godot | À construire | Preuve attendue |
-| --- | --- | --- | --- | --- |
-| **GODOT.02** Hébergement du runtime | Plan R2 (`docs/assets-r2-migration-plan.md`, PR #888) ; `_headers` | `index.wasm` 39,5 Mo (10,2 Mo gzip), `index.js` 0,28 Mo | Servir un fichier au-dessus de la limite Pages de 25 Mio. Trois voies à comparer : R2 (coût à autoriser) ; fichier précompressé sous 25 Mio, décompressé par la page (aucun coût, à prouver) ; modèle d'export recompilé sans les modules inutiles | Démarrage depuis l'hébergement réel, cache, type MIME `application/wasm`, Chrome, Firefox, Safari |
-| **GODOT.03** Bridge GameObject ↔ Node | `canonicalScene`, `runtimeEntities`, `runtimeFrame` (`scene-contract.js`) ; `scene-graph-v2.js` (matrices locales et mondiales, reparentage) ; `sceneWrites()` (révision de scène) | Scene tree, `JavaScriptBridge` (prouvé dans GODOT.01 pour une commande) | Hôte GDScript générique : créer, supprimer, reparenter, activer, renommer ; table identifiant WarLike → Node ; conversion d'unités (64 unités = 1 m) et d'axes (WarLike `x, elevation3d, y` → Godot `x, y, z`) ; erreurs explicites ; version du protocole | Aller-retour document → Godot → lecture, 2D et 3D, parent / enfant / petit-enfant, pivots, rotations, échelles |
-| **GODOT.04** Synchronisation Hierarchy et Inspector | Hierarchy, Inspector, sélection, historique : inchangés. `scene-commands.js`, `active-hierarchy.js` (désactivation d'un parent) | — | Envoyer au bridge les écritures de scène par différence (pas la scène entière à chaque frappe) ; sélection et picking renvoyés par Godot vers la sélection WarLike | Une valeur saisie dans l'Inspector se voit dans le viewport Godot en une image ; Ctrl+Z et Ctrl+Y exacts ; un GameObject vide ne crée aucun nœud visible |
-| **GODOT.05** Construction 2D | `tilemap-2d.js` et `scripts/test-tilemap-mouse-browser.mjs` ; `sprite-pivot-2d.js` ; `collider-editor-2d.js`, `collider-shapes-2d.js` ; `scene-camera-2d.js` ; aimantation ; `post-2d-layers.js` | Rendu 2D, `TileMapLayer`, ordre de dessin (`z_index`, calques), `Camera2D` | Projeter sprites, tilemaps, calques et ordre de rendu ; les outils d'édition restent ceux de WarLike et dessinent leurs poignées au-dessus du viewport | Même image qu'aujourd'hui sur un projet 2D réel (`test-real-project-2d-browser`) |
-| **GODOT.06** Construction 3D | `gizmos-3d.js` et ses trois scénarios navigateur ; `placement-tool.js` (trois scénarios) ; `viewport-3d-picking.js` ; vues orthographiques ; `glb-package.js` et 10 078 GLB | Rendu 3D, lumières, ombres, `GLTFDocument` au chargement | Charger un GLB à l'exécution depuis l'adresse WarLike ; picking par rayon côté Godot ; gizmos WarLike alignés sur la caméra Godot | GLB texturé et animé identique ; glisser de gizmo sans saut (`test-gizmo-drag-browser`) |
-| **GODOT.07** Play, Pause, Step, Stop | `play-session.js` (clone à Play, restauration à Stop) ; pause et pas à pas (`#editorPause`, `#editorStep`) ; vue Jeu détachée (`test-game-view-detached-browser`) ; `test-scene-view-in-play-browser` | Boucle de simulation, `SceneTree.paused`, pas fixe | Un seul propriétaire du tick : en Play Godot avance, WarLike n'intègre plus ; Stop détruit l'arbre de Play et rend l'arbre d'édition | Stop rend exactement la scène et l'historique (`test-scene-history-play-browser`), en 2D et en 3D |
-| **GODOT.08** Mapping des composants | 124 définitions (`component-definitions.js`) ; 37 clés de composants dans `scene-contract.js` ; `runtime-capabilities.js` pour dire ce qui n'est pas pris en charge | Corps, colliders, joints, navigation, caméras, lumières, audio, particules, animation | Table composant WarLike → nœuds Godot, composant par composant ; tout composant sans équivalent reste dans le document et produit un diagnostic (WL-COMPAT-001, invariant 5) | Tableau de couverture généré par un test : aucun composant « silencieux » |
-| **GODOT.09** WarScript et WarNode | Interpréteur WarScript, `script-api-unity.js` (152 Ko d'API), `script-api-physics-3d.js`, `physics-queries.js` ; ordre des rappels GDScript déjà spécifié (`godot-scene-lifecycle.md`) | Requêtes physiques, signaux de collision | Faire lire et écrire les Transform et la physique par le bridge, de façon synchrone. Risque principal : chaque appel traverse la frontière JavaScript / WebAssembly ; à mesurer sur un script qui lit 1 000 positions par image | Scripts d'un projet réel inchangés ; coût par image mesuré |
-| **GODOT.10** Sauvegarde et restauration | `project-format-v2.js`, `durable-storage.js`, `project-storage-guard.js` : inchangés, WarLike reste la source de vérité | — | Rien dans le format. Vérifier que rien d'issu de Godot n'entre dans une sauvegarde | Sauvegarde ancienne et récente rouvertes, comparaison des identifiants, Transform et composants |
-| **GODOT.11** Export des jeux | `game-build.js` (archive, `game.json`), `player.bundle.js` | Runtime Web et paquet hôte | Archive = runtime Godot + paquet hôte + `game.json` + assets utilisés. Poids minimal d'un jeu : environ 10 Mo compressés au lieu de 1 | Jeu exporté joué hors du site, sans requête externe (`test-runtime-acceptance-browser`) |
-| **GODOT.CERT.01** Certification | 144 scénarios navigateur, 78 workflows | — | Rejouer les scénarios des priorités 1, 2, 4 et 6 avec le backend Godot activé ; GPU réel ; Firefox et Safari | Tableau des scénarios, backend par backend |
-| **GODOT.12** Guides et règles 2D | Rien trouvé (aucune occurrence de guides ni de règles) | Rien à l'exécution : c'est un outil d'éditeur | À écrire dans l'éditeur WarLike, par-dessus le viewport | Scénario navigateur |
-| **GODOT.13** Édition visuelle des polygones | `collider-editor-2d.js`, `collider-shapes-2d.js` (formes de collision) | `Polygon2D`, `CollisionPolygon2D` à l'exécution | Étendre l'éditeur de formes existant aux polygones libres | Scénario navigateur |
+| Fonction de référence | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Lancer la scène affichée | Play démarre dans la scène affichée | Présent | — |
+| Stop rend exactement la scène d'édition | `play-session.js` | Prouvé (`test-scene-history-play-browser`, `parity-edit-play-export-browser`) | — |
+| Pause et image par image | Boutons Pause et Avancer d'une image | Présent | À prouver en navigateur |
+| Jeu intégré ou dans une fenêtre séparée | Vue Jeu détachable | Prouvé (`test-game-view-detached-browser`) | — |
+| Voir et modifier la scène pendant le jeu | Scene View en Play, sélection et gizmos actifs ; modifications gardées sur demande | Prouvé (`test-scene-view-in-play-browser`) | — |
+| Inspecter les valeurs des objets pendant le jeu | Inspector pendant Play | Partiel | Rafraîchissement et édition des valeurs : à relever |
+| Afficher collisions et navigation pendant le jeu | Rien trouvé pour la navigation | Manquant / à relever | Options d'affichage de débogage |
+| Recharger un script sans arrêter le jeu | Rien trouvé | Manquant | — |
+| Profiler | Profiler du runtime | Présent | Lots 18 à 20 de la feuille de route de certification |
+| Même résultat en Play et dans le jeu exporté | Premier relevé `PARITY.01` | Partiel | Lot 06 de la certification |
 
-## Les cinq inconnues techniques
+## 6. Synchronisation entre l'éditeur et la simulation
 
-À lever avant de construire GODOT.03 à GODOT.08 : chacune peut changer l'architecture.
+| Sujet | WarLike aujourd'hui | État | Écart |
+| --- | --- | --- | --- |
+| Une seule scène, un seul historique | `state.js`, `scene-commands.js`, `history.js` | Prouvé | — |
+| La désactivation d'un parent atteint ses descendants, en édition et en Play | `active-hierarchy.js` | Présent | À prouver dans les deux modes |
+| Un GameObject vide reste vide | Création vide depuis le 22 décembre (`451161b4`) | Présent | À prouver |
+| La scène vivante et sa forme canonique | `scene-contract.js` convertit vers `warlike.scene.v2` | Partiel | La scène vivante reste au format historique |
 
-| # | Question | Pourquoi elle compte | Preuve | Si elle échoue |
-| --- | --- | --- | --- | --- |
-| 1 | Le runtime peut-il être servi par Cloudflare Pages sans surcoût ? | `index.wasm` pèse 39,5 Mo ; Pages refuse les fichiers de plus de 25 Mio | GODOT.02 : fichier précompressé, vérifié puis décompressé par un chargeur WarLike, sur un déploiement réel | R2 en repli (coût à autoriser) ou modèle d'export recompilé |
-| 2 | Un GLB se charge-t-il à l'exécution depuis une adresse, avec textures et animation ? | Les 10 078 GLB ne peuvent pas être importés à l'avance dans un paquet Godot | Un GLB animé du catalogue chargé par `GLTFDocument` dans le runtime Web | Conversion préalable des assets, donc un second pipeline |
-| 3 | Que coûte la frontière JavaScript / WebAssembly pour les scripts ? | WarScript lit et écrit les Transform et interroge la physique de façon synchrone, objet par objet | Un script qui lit et écrit 1 000 positions par image, temps par image mesuré | Transferts groupés par image, ou exécution des scripts côté Godot |
-| 4 | Deux viewports Godot (Scene et Game) tiennent-ils dans la même page ? | Scene et Game sont des instances isolées ; chacune coûte un contexte WebGL 2 et sa mémoire | Deux instances côte à côte, mémoire et nombre de contextes mesurés | Une instance et deux `SubViewport`, ou la vue Jeu dans une fenêtre séparée |
-| 5 | Le prototype tourne-t-il sur Firefox, Safari et un GPU réel ? | Seul Chrome en rendu logiciel est prouvé | Le test de GODOT.01 sur ces navigateurs et sur une machine avec GPU | Liste des navigateurs pris en charge à restreindre et à annoncer |
+## Suite proposée
 
-## Hors de ce relevé, mais ouverts
+Rien de ce qui suit n'est commencé. Les lots MAN existent déjà dans `docs/manipulation-audit.md` et gardent leur numéro.
 
-- **Coop locale** : la fenêtre de salon n'est plus dans le code ; la PR #885 n'ajoute qu'un avis. Réparation à planifier.
-- **Branches** : rien n'est supprimé. 788 branches fusionnées dans `main` et vérifiées ; 27 autres fusionnées dans une branche intermédiaire, à contrôler.
+| Ordre | Lot | Contenu | Nature |
+| --- | --- | --- | --- |
+| 1 | MAN.02 | Poignée Center, rotations locales composées, champs Rotation et Échelle de l'Inspector | Prouver et corriger l'existant |
+| 2 | MAN.05 | Aimantation aux angles et aux surfaces ; collision vérifiée en Play | Prouver et corriger l'existant |
+| 3 | MAN.06 | Cadrage, regard libre, vues orthographiques, grandes et petites scènes | Prouver et corriger l'existant |
+| 4 | PLAY.A | Pause, image par image, Inspector pendant Play | Prouver et corriger l'existant |
+| 5 | SNAP.A | Aimantation de la rotation et de l'échelle, pas réglables | Compléter |
+| 6 | COL.A | Polygones de collision 2D édités point par point ; poignées de collision 3D | Compléter |
+| 7 | ED2D.A | Règles et guides 2D, aimantation aux guides | Nouveau |
+| 8 | PLAY.B | Affichage de débogage des collisions et de la navigation pendant Play | Nouveau |
+| 9 | VIEW.A | Plusieurs vues 3D côte à côte | Nouveau |
+
+Les lignes « à relever » de ce document sont à trancher avant leur lot, par un essai dans l'éditeur.

@@ -4,57 +4,17 @@
 
 Pour l'état actuel du code, module par module : [guide du moteur](docs/engine-guide.md) et [guide de l'éditeur](docs/editor-guide.md). Tous les documents sont classés dans l'[index](docs/README.md).
 
-## Architecture cible : WarLike + Godot
+## Architecture : un moteur indépendant, Godot comme référence d'ergonomie
 
-WarLike conserve le document canonique versionné et l'interface d'authoring. Un bridge transforme ce document en scene tree Godot ; le runtime Godot embarqué fournit le rendu et la simulation. Scene et Game disposent de contextes distincts ; Play clone l'état d'édition et Stop ne réécrit pas le document. Toute modification d'authoring passe par les commandes WarLike et leur historique.
+Décision du propriétaire, 26 décembre 2026. WarLike Engine garde son moteur graphique, sa physique, son runtime, ses GameObjects, ses composants, sa Hierarchy, son Inspector, son gestionnaire d'assets, sa sérialisation, WarScript et WarNode. **Aucun runtime Godot n'est embarqué et aucune dépendance à Godot n'est introduite** (WL-GODOT-001 révisée).
 
-Le bridge doit conserver les identifiants, les références d'assets, les transformations locales et mondiales, les unités et conventions d'axes historiques. Les conversions doivent être explicites et testées, en particulier parent/enfant, pivots, échelles et rotations. Les événements runtime sont transmis aux scripts via un contrat versionné ; aucun double tick ou double propriétaire du Transform.
+Godot sert de référence pour améliorer l'existant dans six domaines : construction et manipulation des scènes 2D et 3D ; navigation dans les viewports ; placement et transformation ; édition des collisions et des TileMaps ; fluidité et fiabilité du Play Mode ; synchronisation entre l'éditeur et la simulation. Le relevé de ce qui existe et des écarts est dans [docs/godot-gap-audit.md](docs/godot-gap-audit.md) ; il prolonge [docs/manipulation-audit.md](docs/manipulation-audit.md) et [docs/engine-certification-roadmap.md](docs/engine-certification-roadmap.md).
 
-Le prototype Web doit établir la viabilité du moteur Godot embarqué, pas supposer que l'éditeur natif est intégrable tel quel. Vérifier WebAssembly, WebGL, exigences d'isolation éventuelles, communication JS/Godot, hébergement, import GLB et export. WarScript et WarNode restent des API WarLike ; leurs anciens scripts ne sont pas assimilés à du C# Godot natif.
+### Lots abandonnés (traçabilité)
 
-### Feuille de route Godot (26 décembre 2026, lots non certifiés)
+Entre le 13 et le 26 décembre 2026, ce document décrivait une délégation de Scene et de Game à un runtime Godot embarqué, en lots GODOT.00 à GODOT.11 (règles, prototype Web, bridge, Scene View, Game View, hiérarchie, GLB, physique, Animator, scripts, migration, certification). **Aucun de ces lots n'a été intégré au moteur.** Seul un prototype isolé a existé, hors de `js/` : PR #887 (`godot/prototype-01`) et branche `godot/02-hosting-proof`, suspendus, non fusionnés.
 
-Décision du propriétaire : WarLike garde l'interface, le docking, la Hierarchy, l'Inspector, les GameObjects et composants, les assets, la sérialisation, WarScript et WarNode. Godot embarqué fournit le viewport Scene 2D et 3D, le rendu, la physique et l'exécution. Un seul hôte Godot générique construit les scènes à l'exécution depuis les documents WarLike : aucun fichier de scène Godot propre à un projet. Godot 4.7.2 est la version épinglée pour cette phase. Détail des écarts : [docs/godot-gap-audit.md](docs/godot-gap-audit.md).
-
-| Lot | Objectif | Priorité |
-| --- | --- | --- |
-| GODOT.00 | Architecture et contrat d'intégration | P0 |
-| GODOT.01 | Prototype du runtime embarqué | P0 |
-| GODOT.02 | Hébergement et chargement du runtime | P0 |
-| GODOT.03 | Bridge basé sur `scene-contract.js` | P0 |
-| GODOT.04 | Synchronisation Hierarchy et Inspector | P0 |
-| GODOT.05 | Construction des scènes 2D | P0 |
-| GODOT.06 | Construction des scènes 3D | P0 |
-| GODOT.07 | Play, Pause, Step et Stop | P0 |
-| GODOT.08 | Mapping des composants WarLike | P0 |
-| GODOT.09 | WarScript et WarNode | P0 |
-| GODOT.10 | Sauvegarde et restauration | P0 |
-| GODOT.11 | Export des jeux | P0 |
-| GODOT.CERT.01 | Certification complète 2D et 3D | P0 |
-| GODOT.12 | Guides et règles 2D | P1 |
-| GODOT.13 | Édition visuelle des polygones | P1 |
-
-#### Correspondance avec les références du 13 décembre 2026
-
-L'ancien tableau numérotait les mêmes numéros autrement. Les documents, branches et PR antérieurs au 26 décembre 2026 emploient les anciennes références.
-
-| Ancienne référence | Ancien contenu | Référence actuelle |
-| --- | --- | --- |
-| GODOT.00 | Règles et architecture | GODOT.00 |
-| GODOT.01 | Prototype Godot Web isolé | GODOT.01 |
-| GODOT.02 | Bridge versionné | GODOT.03 |
-| GODOT.03 | Scene View : sélection, picking, gizmos, caméra, Undo | GODOT.04, GODOT.05, GODOT.06 |
-| GODOT.04 | Game View : Play / Stop, input, export Web | GODOT.07, GODOT.11 |
-| GODOT.05 | Hiérarchie et Transform | GODOT.03, GODOT.04 |
-| GODOT.06 | GLB, textures, matériaux, budgets mémoire | GODOT.06 |
-| GODOT.07 | Navigation, physique, collisions | GODOT.08 |
-| GODOT.08 | Animator, squelettes, Bone Socket | GODOT.08 |
-| GODOT.09 | Adaptateurs WarScript / WarNode | GODOT.09 |
-| GODOT.10 | Migration réversible, compatibilité des projets | GODOT.10 |
-| GODOT.11 | Certification | GODOT.CERT.01 |
-| « GODOT03 », « godot02 », « gd03 » (`docs/godot-scene-lifecycle.md`, `docs/gdscript-parser.md`, branches `godot/…` et `gdscript/…`) | Ordre des rappels et analyseur GDScript dans WarScript | Hors feuille de route : travail WarScript déjà fusionné, à réutiliser dans GODOT.09 |
-
-Le passage de chaque lot nécessite des preuves reproductibles. Ne pas supprimer le backend historique ni basculer les projets par défaut avant certification et décision du propriétaire. La limite des PR et les corrections P0 restent en vigueur. Les priorités structurelles ci-dessous décrivent les preuves du backend historique ; leur état ne constitue pas une certification du backend Godot.
+Les priorités structurelles ci-dessous décrivent le moteur WarLike, qui est le seul backend.
 
 ## Frontière entre les modules
 

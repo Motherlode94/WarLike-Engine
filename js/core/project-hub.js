@@ -34,16 +34,26 @@ const defaults2d=()=>[];
 const defaults3d=()=>[];
 const entry=entities=>({entities,selected:entities.length===3&&entities[0]?.name==='Main Camera'?[]:entities.length?[entities[0].id]:[],nextId:Math.max(1,...entities.map(e=>e.id+1)),camera:entities.some(e=>e.camera2d)?{x:440,y:280,zoom:1}:{x:0,y:0,zoom:1}});
 const safeRead=(key,fallback)=>{try{return JSON.parse(durableStorage.getItem(key))??fallback}catch{return fallback}};
-// Application-level isolation of hosted projects (not encryption of browser storage).
+// Local projects never need an account: they are created, listed, opened and saved in this browser whether or
+// not a WarLike session exists, online or offline. A session expiring or being closed hides nothing.
+// The account only scopes what it owns: once signed in, the projects of ANOTHER account are not listed
+// (application-level isolation, not encryption of browser storage). Cloud saves, the cloud list and the
+// synchronisation stay behind a verified session (js/ui/private-workspace.js).
 export function requiresHubIdentity(origin=globalThis.location?.origin){
  try{const host=new URL(origin).hostname;return host==='warlike-engine.pages.dev'||host.endsWith('.warlike-engine.pages.dev')}catch{return false}
 }
 let hubAccount=null;
+/** True when a WarLike account is attached (or the origin has no accounts). Gates cloud features only. */
 export const hasHubIdentity=()=>!requiresHubIdentity()||hubAccount!==null;
+// A project is listed for `account` unless another account owns it. Signed out (null), every local project is.
+const visibleTo=(p,account=hubAccount)=>!requiresHubIdentity()||account===null||!Object.hasOwn(p,'ownerId')||p.ownerId===account;
 export function setHubIdentity(id){
  const next=typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(id)?id:null;
  if(next===hubAccount)return true;
- const discard=requiresHubIdentity()&&hub.projectId!=null;
+ // The open project is only dropped when the new account may not see it (it belongs to another account). Signing
+ // in on one's own or an unassigned project, signing out and an expired session all keep the work in place.
+ const open=hub.projectId!=null?allIndexed().find(p=>p.id===hub.projectId):null;
+ const discard=requiresHubIdentity()&&!!open&&!visibleTo(open,next);
  hubAccount=discard?null:next;
  if(typeof document!=='undefined'){
   document.dispatchEvent(new Event('warlike:hub-auth'));
@@ -53,13 +63,14 @@ export function setHubIdentity(id){
  if(discard){globalThis.location?.reload?.();return false}
  return true;
 }
-const requireIdentity=()=>{if(!hasHubIdentity())throw Error('Connecte-toi à ton compte WarLike.');};
-const allIndexed=()=>safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string');
-const indexed=()=>requiresHubIdentity()?hubAccount===null?[]:allIndexed().filter(p=>p.ownerId===hubAccount):allIndexed();
-const requireOwned=id=>{requireIdentity();if(!indexed().some(p=>p.id===id))throw Error('Projet introuvable dans ce compte.');};
+// Only for what attaches data to an account. Local work never calls it.
+const requireAccount=()=>{if(!hasHubIdentity())throw Error('Connecte-toi à ton compte WarLike.');};
+function allIndexed(){return safeRead(INDEX,[]).filter(p=>p&&typeof p.id==='string')}
+const indexed=()=>allIndexed().filter(p=>visibleTo(p));
+const requireOwned=id=>{if(!indexed().some(p=>p.id===id))throw Error('Projet introuvable dans ce compte.');};
 export function unownedProjectCount(){return requiresHubIdentity()&&hubAccount?allIndexed().filter(p=>!Object.hasOwn(p,'ownerId')).length:0}
 export function recoverUnownedProjects(){
- requireIdentity();
+ requireAccount();
  if(!requiresHubIdentity()||!hubAccount)return 0;
  const all=allIndexed(),count=all.filter(p=>!Object.hasOwn(p,'ownerId')).length;
  if(!count)return 0;
@@ -97,10 +108,12 @@ export function duplicateProject(id,name){
  try{durableStorage.setItem(PREFIX+next,JSON.stringify(copy));saveMeta({...meta,id:next,name:title,updated:Date.now()})}catch(error){durableStorage.removeItem(PREFIX+next);throw error}return next;
 }
 const assertName=name=>{const n=String(name||'').trim().slice(0,64);if(!n)throw Error('Choisis un nom de projet.');return n};
-function saveMeta(meta){requireIdentity();const rows=allIndexed(),old=rows.find(p=>p.id===meta.id);if(requiresHubIdentity()&&old&&old.ownerId!==hubAccount)throw Error('Projet hors du compte.');const all=rows.filter(p=>p.id!==meta.id);all.unshift({...old,...meta,...(requiresHubIdentity()?{ownerId:hubAccount}:{})});durableStorage.setItem(INDEX,JSON.stringify(all))}
+// Ownership is set when a project is created under an account, or by the explicit recovery. Saving never changes
+// it: a project saved while signed out keeps its owner, an unassigned project stays unassigned.
+function saveMeta(meta){const rows=allIndexed(),old=rows.find(p=>p.id===meta.id);if(old&&!visibleTo(old))throw Error('Projet hors du compte.');const all=rows.filter(p=>p.id!==meta.id);all.unshift({...old,...meta,...(!old&&requiresHubIdentity()&&hubAccount?{ownerId:hubAccount}:{})});durableStorage.setItem(INDEX,JSON.stringify(all))}
 export function saveProject(){
- if(!hub.projectId||state.playing||!hasHubIdentity())return false;
- const old=allIndexed().find(p=>p.id===hub.projectId);if(requiresHubIdentity()&&old&&old.ownerId!==hubAccount)return false;
+ if(!hub.projectId||state.playing)return false;
+ const old=allIndexed().find(p=>p.id===hub.projectId);if(old&&!visibleTo(old))return false;
  stopAnimationEditorPreviews();
  hub.type=workspace.mode;gameProject.genre=genreForMode(gameProject.genre,workspace.mode);
  const data={version:5,...workspacePayload(),entities:state.entities,camera:state.camera,name:hub.projectName,type:hub.type,accent:hub.accent,assetPack:hub.assetPack,genre:hub.genre};
@@ -111,7 +124,6 @@ export function saveProject(){
 // until some other change redrew them. Sent once the project is fully loaded, for a new project and an opened one.
 function announceProjectOpened(projectId){if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('warlike:project-opened',{detail:{projectId}}))}
 export function createProject(name,type,assetPack='starter',genre='sandbox'){
- requireIdentity();
  if(state.playing)throw Error('Arrête Play avant de créer un projet.');
  if(hub.projectId)saveProject();
  name=assertName(name);if(!['2d','3d'].includes(type))throw Error('Type de projet invalide.');
@@ -156,8 +168,7 @@ export function renameProject(id,name){
  return true;
 }
 export function importLegacyProject(){
- requireIdentity();
- if(requiresHubIdentity()&&!confirm('Confirme que cette ancienne sauvegarde locale t’appartient avant de la récupérer dans ton compte.'))return false;
+ if(requiresHubIdentity()&&hubAccount&&!confirm('Confirme que cette ancienne sauvegarde locale t’appartient avant de la récupérer dans ton compte.'))return false;
  if(state.playing)throw Error('Arrête Play avant la récupération.');
  const legacy=safeRead('warlike.scene.v1',null);
  if(!legacy?.entities)return false;
@@ -201,7 +212,7 @@ export function initHub(){
  const updateTitle=()=>{title.textContent=hub.projectName+(hub.projectId?' · '+workspace.mode.toUpperCase():'');title.title=title.textContent};
  const hide=()=>{if(!hasHubIdentity())return;document.dispatchEvent(new CustomEvent('warlike:asset-pack-change',{detail:{projectId:hub.projectId,assetPack:hub.assetPack}}));modal.hidden=true;document.body.classList.remove('hub-open');document.dispatchEvent(new Event('warlike:project'));updateTitle()};
  const show=()=>{if(state.playing)return;saveProject();picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});modal.hidden=false;document.body.classList.add('hub-open');render();message.textContent='';document.dispatchEvent(new Event('warlike:hub-opened'))};
- const run=cb=>{try{requireIdentity();if(cb()===false)return;picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});hide()}catch(e){message.textContent=e.message}};
+ const run=cb=>{try{if(cb()===false)return;picker.value=hex.value=hub.accent;setHubAccent(hub.accent,{persist:false});hide()}catch(e){message.textContent=e.message}};
  function render(){
   cards.replaceChildren();
   const allProjects=listProjects();
@@ -291,14 +302,14 @@ export function initHub(){
  const backupAll=modal.querySelector('#hubBackupAll');
  backupAll.addEventListener('click',async()=>{
   try{
-   requireIdentity();const exportAccount=hubAccount;
+   const exportAccount=hubAccount;
    if(hub.projectId&&!state.playing&&!saveProject())throw Error('Sauvegarde du projet actif impossible.');
    const projects=listProjects();
    if(!projects.length){message.textContent='Aucun projet à sauvegarder.';return}
    const archive={format:'warlike.hub.backup.v1',exportedAt:new Date().toISOString(),projects:projects.map(meta=>({meta,scene:safeRead(PREFIX+meta.id,null)}))};
    if(archive.projects.some(entry=>!entry.scene))throw Error('Un projet est introuvable : archive interrompue.');
    archive.importedModels=await portableModelArchive(archive.projects);
-   requireIdentity();if(exportAccount!==hubAccount)throw Error('Compte modifié pendant l’export.');
+   if(exportAccount!==hubAccount)throw Error('Compte modifié pendant l’export.');
    const blob=new Blob([JSON.stringify(archive,null,2)],{type:'application/json'});
    const url=URL.createObjectURL(blob);const link=document.createElement('a');
    link.href=url;link.download='warlike-projets-'+new Date().toISOString().slice(0,10)+'.json';

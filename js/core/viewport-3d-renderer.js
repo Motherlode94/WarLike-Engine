@@ -533,7 +533,7 @@ export function createRenderer3d(vp){
  });
  Promise.resolve().then(async()=>{if(!await loadBundledHdr())await restoreHdr()})
   .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
- if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)>=8)try{environmentIbl=createEnvironmentIbl3d(gl)}
+ if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)>=8)try{environmentIbl=createEnvironmentIbl3d(gl,{initial:false})}
  catch(/** @type {any} */error){console.warn('[WarLike IBL]',error)}
  let shadowMap=null;
  // Shadow resolution follows the 3D graphics level (fallback to 1024 if the GPU refuses).

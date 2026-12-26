@@ -7,3 +7,6 @@
 /play.html
   Content-Security-Policy: frame-ancestors 'self' https://warlike-one.pages.dev https://*.warlike-one.pages.dev
   Permissions-Policy: fullscreen=(self "https://warlike-one.pages.dev"), gamepad=(self "https://warlike-one.pages.dev")
+# GODOT.02 (preuve) : fichiers du runtime Godot nommés par leur empreinte, donc immuables.
+/godot/hosting-proof/runtime/immutable/*
+  Cache-Control: public, max-age=31536000, immutable

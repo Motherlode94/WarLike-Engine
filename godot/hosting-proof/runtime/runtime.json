@@ -1,0 +1,48 @@
+{
+ "schema": "warlike.godot-runtime.v1",
+ "godot": "4.7.2-stable",
+ "threads": false,
+ "executable": "index",
+ "config": {
+  "args": [],
+  "canvasResizePolicy": 2,
+  "emscriptenPoolSize": 8,
+  "godotPoolSize": 4,
+  "focusCanvas": true,
+  "experimentalVK": false,
+  "gdextensionLibs": []
+ },
+ "files": {
+  "wasm": {
+   "path": "immutable/index.40bf0caf5579.wasm.gz",
+   "bytes": 10153810,
+   "sha256": "40bf0caf55796cf82c9e68b92c8286b5e6495ebb31d4bd09b1f6b07dc99cfc95",
+   "encoding": "gzip",
+   "rawBytes": 39514754,
+   "rawSha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+  },
+  "pack": {
+   "path": "immutable/index.486234e6b194.pck",
+   "bytes": 6952,
+   "sha256": "486234e6b1949b98918f3315557915cbc37121b0430f5d62572d41c227e6b75e"
+  },
+  "engine": {
+   "path": "immutable/godot.33c94cb3175f.js",
+   "bytes": 279815,
+   "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
+   "integrity": "sha256-M8lMsxdfMzO4Lio75ejob3eYbwqiBCsWMfY2ek5btro="
+  },
+  "worklets": [
+   {
+    "path": "index.audio.position.worklet.js",
+    "bytes": 2973,
+    "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+   },
+   {
+    "path": "index.audio.worklet.js",
+    "bytes": 7298,
+    "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+   }
+  ]
+ }
+}

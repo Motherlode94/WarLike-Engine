@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarLike · GODOT.02 · preuve d’hébergement</title>
+<style>
+html,body{margin:0;height:100%;background:#10161d;color:#dfe7ee;font:14px/1.5 system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+#boot{position:fixed;left:12px;bottom:12px;max-width:min(560px,calc(100vw - 24px));padding:10px 12px;border-radius:6px;background:#0c1117e6;border:1px solid #2c3a48}
+#boot.error{border-color:#c0563f}#boot strong{display:block}#boot pre{margin:6px 0 0;white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;color:#a9bac9}
+#boot button{margin-top:8px;padding:6px 12px;border:1px solid #4a6078;border-radius:4px;background:#1c2733;color:inherit;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="boot" role="status" aria-live="polite"><strong id="bootTitle">Chargement du moteur…</strong><pre id="bootDetail"></pre><button id="bootRetry" type="button" hidden>Réessayer</button></div>
+<script type="module" src="./boot.js"></script>
+</body>
+</html>

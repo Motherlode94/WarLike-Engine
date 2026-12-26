@@ -35,12 +35,15 @@ async function run(page,mode){
  assert.equal(await folderButtons(page).first().getAttribute('aria-current'),'location');
  checks.push(mode+': dossier créé, ouvert et vide');
  const layout=page.locator('#visualPackFolderLayout'),entries=page.locator('#visualPackFolders [data-folder-id]');
- const compact=await entries.count(),selectedFolder=await page.locator('#visualPackSelect').inputValue();
+ // The library opens with every folder; the compact view is a choice, kept across reloads, and reversible.
+ assert.equal(await layout.textContent(),'Vue compacte','all folders are shown by default');
+ const full=await entries.count(),selectedFolder=await page.locator('#visualPackSelect').inputValue();
  await layout.click();
- assert.ok(await entries.count()>compact);
+ assert.equal(await layout.textContent(),'Tous les dossiers');assert.ok(await entries.count()<full,'the compact view hides empty folders and collections');
  assert.equal(await page.locator('#visualPackSelect').inputValue(),selectedFolder);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('warlike.project-browser.v1')).compact),true,'the choice is saved');
  await layout.click();
- assert.equal(await entries.count(),compact);
+ assert.equal(await entries.count(),full);
  assert.deepEqual(await names(page),['Mes armes']);
  // 2. duplicate and empty names are refused
  await page.locator('#assetFolderNew').click();await page.locator('#assetFolderName').fill('mes armes');await page.locator('#assetFolderName').press('Enter');

@@ -98,7 +98,9 @@ export function initVisualAssetPacks(){
  const oldContent=[...parent.children],advanced=element('details','unity-project-advanced'),advancedTitle=element('summary','','Importer des fichiers et gérer mes prefabs');advanced.id='projectAdvancedFiles';advanced.append(advancedTitle,...oldContent);parent.append(root,advanced);advanced.addEventListener('toggle',()=>{root.hidden=advanced.open;if(!advanced.open)render()});
  let browserPrefs={};try{const saved=JSON.parse(localStorage.getItem('warlike.project-browser.v1')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))browserPrefs=saved}catch{}
  const folderFolds=browserPrefs.folds&&typeof browserPrefs.folds==='object'?browserPrefs.folds:{};
- let compact=browserPrefs.compact!==false;
+ // Every folder and collection is shown unless the user chose the compact view: an asset library that opens
+ // with most of its folders hidden reads as assets gone missing. A saved choice (true or false) is kept as it is.
+ let compact=browserPrefs.compact===true;
  const layout=element('button','');
  layout.id='visualPackFolderLayout';
  layout.style.cssText='display:block;width:calc(100% - 12px);margin:0 6px 5px;font-size:11px;min-height:24px';

@@ -40,7 +40,7 @@ export async function loadGodotRuntime({base,canvas,args=[],onStatus=()=>{}}){
  metrics.manifestMs=Math.round(now()-started);
  // 2. Compressed binary: downloaded whole, then size and SHA-256 checked before any use.
  const wasm=manifest.files.wasm,wasmUrl=new URL(wasm.path,root);onStatus('download',{bytes:wasm.bytes});
- let t=now();let {data:compressed,attempts}=await download(wasmUrl,{},'Moteur Godot',response=>response.arrayBuffer());
+ let t=now();let {data:compressed,attempts}=await download(wasmUrl,{},'Moteur Godot',response=>{metrics.served={cacheControl:response.headers.get('cache-control'),contentType:response.headers.get('content-type'),contentEncoding:response.headers.get('content-encoding'),cfCacheStatus:response.headers.get('cf-cache-status')};return response.arrayBuffer()});
  metrics.downloadMs=Math.round(now()-t);metrics.downloadAttempts=attempts;metrics.compressedBytes=compressed.byteLength;
  const timing=performance.getEntriesByName(wasmUrl.href).at(-1);metrics.transferBytes=timing?timing.transferSize:null;metrics.fromCache=timing?timing.transferSize===0&&timing.decodedBodySize>0:null;
  if(compressed.byteLength!==wasm.bytes)throw new GodotLoadError('SIZE','Moteur Godot incomplet : '+compressed.byteLength+' octets reçus, '+wasm.bytes+' attendus.');

@@ -7,7 +7,7 @@ import {state,notify,replaceEntities} from './state.js';
 import {gameProject,registerPlayedScene} from './game-project.js';
 import {workspace} from './workspaces.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
-import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
+import {inspectRuntimeCompatibility,inspectLocalOnlyScripts} from './runtime-capabilities.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {applyGraph} from './blueprint-graph.js';
 import {sequenceEntries,resetSequences} from './logic-sequences.js';
@@ -15,6 +15,7 @@ import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {resetGame} from './play-2d.js';
 import {editorServices} from './editor-services.js';
+import {nativeFallbackIssue} from './native-3d.js';
 import {editorCamera2dAtStop,resetPlayView,applyKeptPlayChanges,clearKeptPlayChanges,startKeepingPlayChanges} from './play-view.js';
 const renderHistory=()=>editorServices.renderHistory();
 // Keep editor state independent from mutable Play objects. All authoring data
@@ -75,7 +76,7 @@ export function togglePlay(){
  // Errors stop Play; warnings (a removed component kept in an old project) only inform.
  const compatibilityErrors=compatibility.filter(issue=>issue.severity!=='warning');
  if(compatibilityErrors.length)throw playBlocked(compatibilityErrors);
- const warnings=compatibility.filter(issue=>issue.severity==='warning');
+ const warnings=[...compatibility.filter(issue=>issue.severity==='warning'),...(gameProject.runtimeBackend==='native'?[]:inspectLocalOnlyScripts(gameProject,state.entities)),...(nativeFallbackIssue()?[nativeFallbackIssue()]:[])];
  for(const issue of warnings.slice(0,20))console.warn('[WarLike Play]',issue.message);
  const blueprintErrors=inspectBlueprintGame(state.entities,{requirePlayer:false}).filter(issue=>issue.severity==='error');
  if(blueprintErrors.length)throw playBlocked(blueprintErrors);

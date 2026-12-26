@@ -47,6 +47,24 @@ export function inspectRuntimeCompatibility(entities,{target='web',backend='web'
  }
  return [...issues,...inspectRemovedComponents(entities),...inspectWarScripts(entities,project),...inspectWebScripts(entities,project)];
 }
+// Languages a project can hold in Script Studio but that only run on the author's PC (local run service).
+const LOCAL_ONLY_LANGUAGES={python:'Python',cpp:'C++',c:'C'};
+/**
+ * Priority 5: Python tools and C / C++ sources never run in Play Web nor in an exported Web game. They do not
+ * block anything (they are tools, kept in the project as they are): one warning per script, linked to the
+ * objects that list it. Call once per project, with the entities of every scene to look at.
+ */
+export function inspectLocalOnlyScripts(project,entities=[]){
+ const issues=[];
+ for(const script of project?.scripts||[]){
+  const label=LOCAL_ONLY_LANGUAGES[script?.language];if(!label)continue;
+  const name=String(script.name||script.id||'script'),owners=(entities||[]).filter(e=>Array.isArray(e?.scripts)&&e.scripts.includes(script.id));
+  const message=name+' : '+label+' s’exécute seulement sur ce PC (Script Studio › Exécuter en local). Ni Play Web ni le jeu exporté ne le lancent : écris ce comportement en WarScript ou en JavaScript.';
+  if(owners.length)for(const e of owners)issues.push({severity:'warning',code:'SCRIPT_LOCAL_ONLY',message:(e.name||'#'+e.id)+' · '+message,entityId:e.id,target:'web'});
+  else issues.push({severity:'warning',code:'SCRIPT_LOCAL_ONLY',message,entityId:null,target:'web'});
+ }
+ return issues;
+}
 /** The C# source Play and export would use: the project's saved script first, as the Web copy does. */
 export const csharpScriptSource=(component,project)=>{const saved=project?.scripts?.find(s=>s.id===component?.scriptId&&s.language==='csharp');return String(saved?.source??component?.source??'')};
 /**

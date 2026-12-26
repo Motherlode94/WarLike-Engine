@@ -5,7 +5,7 @@ import {portableModelBytes,portableModelDescriptor} from './portable-assets.js';
 import {loadProjectHdri} from './project-hdri-assets.js';
 import {portableRemoteModelBytes,portableRemoteModelDescriptor} from './portable-remote-models.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
-import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
+import {inspectRuntimeCompatibility,inspectLocalOnlyScripts} from './runtime-capabilities.js';
 import {canonicalScene} from './scene-contract.js';
 import {resolveGameGenre,genreCompatible} from './game-genres.js';
 import {gameProject,validEntities} from './game-project.js';
@@ -49,7 +49,7 @@ export function prepareGameDefinition({entities,camera,mode='2d',project=gamePro
    throw Error('Scène de démarrage « '+definition.startupSceneId+' » absente. Choisis explicitement la scène à lancer parmi '+definition.scenes.map(s=>s.id).join(', ')+'.');
   }
  }
- const issues=[...exportWarnings,...definition.scenes.flatMap(s=>[...inspectBlueprintGame(s.entities,{project:definition,requirePlayer:false}),...inspectRuntimeCompatibility(s.entities,{target:'web',backend:definition.runtimeBackend,project:definition})].map(i=>({...i,message:s.name+' : '+i.message})))];
+ const issues=[...exportWarnings,...inspectLocalOnlyScripts(definition,definition.scenes.flatMap(s=>s.entities)),...definition.scenes.flatMap(s=>[...inspectBlueprintGame(s.entities,{project:definition,requirePlayer:false}),...inspectRuntimeCompatibility(s.entities,{target:'web',backend:definition.runtimeBackend,project:definition})].map(i=>({...i,message:s.name+' : '+i.message})))];
  for(const s of definition.scenes)for(const o of s.entities)if(mode==='3d'&&(o.model3dId||o.assetId)){
   const id=o.model3dId||o.assetId,asset=get3dAsset(id);
   if(!asset)issues.push({severity:'error',message:'Modèle introuvable : '+id});

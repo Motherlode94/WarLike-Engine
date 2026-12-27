@@ -235,7 +235,7 @@ def launcher(o):
 def blade(o):
     b=Part('Body');L=o['l'];h=o['h'];b.side('Rubber',[(-.055,-.012),(.052,-.013),(.052,.013),(-.06,.014)],.024,b=.006);[b.box('BlackPolymer',(0,0,-.04+k*.018),(.0256,.02,.006),.002) for k in range(5)];b.box('GunMetal',(0,0,.057),(.02,.052,.008),.002);b.side('Steel',[(.06,-h*.45),(L*.72,-h*.5),(L*.92,-h*.1),(L,h*.38),(L*.6,h*.5),(.06,h*.5)],.0048,b=.0019)
     if o.get('saw'):[b.side('Steel',[(.085+k*.012,h*.48),(.097+k*.012,h*.48),(.088+k*.012,h*.5+.004)],.004,b=.0005) for k in range(6)]
-    return [b],dict(Muzzle=(0,0,L),LeftHand=(0,0,-.03)),{}
+    return [b],{},{}
 def grenade(o):
     b=Part('Body');k=o['kind'];col=o['m']
     if k=='frag':

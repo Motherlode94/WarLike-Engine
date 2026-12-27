@@ -13939,6 +13939,7 @@
     "js/core/cinematics.js",
     "js/core/clean-starter-scene.js",
     "js/core/cloth-3d.js",
+    "js/core/cognitive-core.js",
     "js/core/collider-3d.js",
     "js/core/collider-editor-2d.js",
     "js/core/collider-shapes-2d.js",

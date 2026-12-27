@@ -6,6 +6,36 @@ export const defaultCollider3d=()=>({enabled:true,shape:'box',width:0,height:0,d
 export const defaultJoint3d=()=>({enabled:true,kind:'hinge',targetId:0,anchorX:0,anchorY:0,anchorZ:0,targetAnchorX:0,targetAnchorY:0,targetAnchorZ:0,axisX:0,axisY:1,axisZ:0,limitsEnabled:false,minAngle:-90,maxAngle:90});
 // A Unity Character Controller makes the object a kinematic capsule. Older scenes keep their markers.
 export const characterBody3d=o=>!!(o?.characterController&&o.characterController.enabled!==false||o?.playable3d||o?.controller3d||o?.type==='player'||o?.type==='character');
+// The Inspector's legacy Box Collider can be implicit on a mesh (collision3d:true).
+// Resolve it without rewriting project data or requiring a second component.
+export const COLLIDER_KEYS_3D=Object.freeze(['boxCollider','sphereCollider','capsuleCollider','meshCollider','collider3d','characterController']);
+const declaredCollider3d=(o,k)=>!!o?.[k]&&typeof o[k]==='object';
+export function implicitCollider3d(o){
+ return !!o&&o.collision3d!==false&&!o.lightType&&!o.audioEnabled&&!o.sceneCamera3d&&
+  !(o.cloth?.enabled!==false&&o.cloth)&&!COLLIDER_KEYS_3D.some(k=>declaredCollider3d(o,k))&&
+  (o.collision3d===true||o.type==='mesh3d'||o.solid3d===true||!!o.terrainHeightfield);
+}
+export function colliderComponentKey3d(o,type='Collider'){
+ if(!o)return false;
+ const native={BoxCollider:'boxCollider',SphereCollider:'sphereCollider',CapsuleCollider:'capsuleCollider',MeshCollider:'meshCollider'}[type];
+ if(type==='Collider')return COLLIDER_KEYS_3D.find(k=>declaredCollider3d(o,k))||(implicitCollider3d(o)?'collider3d':false);
+ if(native&&declaredCollider3d(o,native))return native;
+ if((declaredCollider3d(o,'collider3d')||implicitCollider3d(o))&&
+  {box:'BoxCollider',sphere:'SphereCollider',capsule:'CapsuleCollider'}[colliderGeometry3d(o).shape]===type)return 'collider3d';
+ return false;
+}
+// Master switch, activation, enabled shapes and trigger policy are common to
+// WarScript Physics queries and native mouse picking.
+export function queryCollider3d(o,triggers=false){
+ if(!o||o.enabled===false||o.sequenceEnabled===false||o._sequenceDestroyed||o._hiddenInVehicle||o._hiddenInHouse||o._modeEliminated||o.collision3d===false||o.collider3d?.enabled===false||o.lightType||o.audioEnabled||o.sceneCamera3d)return false;
+ const keys=COLLIDER_KEYS_3D.filter(k=>declaredCollider3d(o,k));
+ if(!keys.length)return implicitCollider3d(o);
+ // Rapier's CharacterController takes precedence, then enabled Unity shapes.
+ if(o.characterController&&o.characterController.enabled!==false)return true;
+ const unity=keys.filter(k=>k!=='collider3d'&&k!=='characterController'&&o[k].enabled!==false);
+ if(unity.length)return triggers||unity.some(k=>o[k].isTrigger!==true);
+ return declaredCollider3d(o,'collider3d')&&(triggers||o.collider3d.isTrigger!==true);
+}
 export function colliderGeometry3d(o){
  const cc=o.characterController;
  if(cc&&cc.enabled!==false){

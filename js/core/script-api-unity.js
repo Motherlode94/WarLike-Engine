@@ -14,7 +14,8 @@ import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
-import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
+import {castRoundedBox,distanceToRoundedBox,queryRoundedBoxes3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
+import {COLLIDER_KEYS_3D,colliderComponentKey3d,implicitCollider3d,queryCollider3d,defaultCollider3d,colliderGeometry3d} from './collider-3d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
@@ -294,12 +295,12 @@ export function unityText(v){
 }
 
 // ---- Scene objects --------------------------------------------------------------------------------
-const COLLIDERS_3D=['boxCollider','sphereCollider','capsuleCollider','meshCollider','collider3d','characterController'];
+const COLLIDERS_3D=COLLIDER_KEYS_3D;
 const COLLIDERS_2D=['boxCollider2d','circleCollider2d','capsuleCollider2d','polygonCollider2d','edgeCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','collider2d'];
 /** Which data a component type reads on an object (null: the type is always there). */
 const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|false>} */({
  Transform:()=>null,GameObject:()=>null,Rigidbody:o=>o.rigidbody3d?'rigidbody3d':false,Rigidbody2D:o=>o.rigidbody2d?'rigidbody2d':false,CharacterController:o=>o.characterController?'characterController':false,
- Collider:o=>COLLIDERS_3D.find(k=>o[k])||false,BoxCollider:o=>o.boxCollider?'boxCollider':false,SphereCollider:o=>o.sphereCollider?'sphereCollider':false,CapsuleCollider:o=>o.capsuleCollider?'capsuleCollider':false,MeshCollider:o=>o.meshCollider?'meshCollider':false,
+ Collider:o=>colliderComponentKey3d(o),BoxCollider:o=>colliderComponentKey3d(o,'BoxCollider'),SphereCollider:o=>colliderComponentKey3d(o,'SphereCollider'),CapsuleCollider:o=>colliderComponentKey3d(o,'CapsuleCollider'),MeshCollider:o=>colliderComponentKey3d(o,'MeshCollider'),
  Collider2D:o=>COLLIDERS_2D.find(k=>o[k])||false,BoxCollider2D:o=>o.boxCollider2d?'boxCollider2d':o.collider2d&&(o.collider2d.shape||'box')==='box'?'collider2d':false,CircleCollider2D:o=>o.circleCollider2d?'circleCollider2d':o.collider2d?.shape==='circle'?'collider2d':false,
  CapsuleCollider2D:o=>o.capsuleCollider2d?'capsuleCollider2d':o.collider2d?.shape==='capsule'?'collider2d':false,PolygonCollider2D:o=>o.polygonCollider2d?'polygonCollider2d':false,EdgeCollider2D:o=>o.edgeCollider2d?'edgeCollider2d':false,
  Animator:o=>o.animatorGraph?'animatorGraph':false,NavMeshAgent:o=>o.navMeshAgent?'navMeshAgent':false,AudioSource:o=>Object.hasOwn(o,'audioEnabled')?'audioEnabled':false,Light:o=>o.lightType&&o.lightType!=='none'?'lightType':false,
@@ -317,10 +318,10 @@ const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueCha
 export const unityComponentKnown=(/** @type {string} */t)=>Object.hasOwn(componentKeys,t);
 /** Engine data added by AddComponent<T>(). */
 const addable=/** @type {Record<string,(o:any)=>void>} */({
- Rigidbody:o=>{o.rigidbody3d??={enabled:true,kinematic:false,lockRotations:false,ccd:true,mass:1,gravity:9.81,restitution:0,friction:.6,vx:0,vy:0,vz:0};if(!COLLIDERS_3D.some(k=>o[k]))o.boxCollider={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
+ Rigidbody:o=>{o.rigidbody3d??={enabled:true,kinematic:false,lockRotations:false,ccd:true,mass:1,gravity:9.81,restitution:0,friction:.6,vx:0,vy:0,vz:0};if(!colliderComponentKey3d(o))o.boxCollider={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
  Rigidbody2D:o=>{o.rigidbody2d??={enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0,linearDamping:0,angularDamping:.05,angularVelocity:0}},
- BoxCollider:o=>{o.boxCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
- SphereCollider:o=>{o.sphereCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,radius:0,friction:.6,bounciness:0};o.collision3d=true},
+ BoxCollider:o=>{if(!colliderComponentKey3d(o,'BoxCollider'))o.boxCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
+ SphereCollider:o=>{if(!colliderComponentKey3d(o,'SphereCollider'))o.sphereCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,radius:0,friction:.6,bounciness:0};o.collision3d=true},
  BoxCollider2D:o=>{o.boxCollider2d??={enabled:true,isTrigger:false,usedByEffector:false,usedByComposite:false,offsetX:0,offsetY:0,sizeX:0,sizeY:0,edgeRadius:0,layer:0,mask:4294967295};o.collision2d=true},
  CircleCollider2D:o=>{o.circleCollider2d??={enabled:true,isTrigger:false,usedByEffector:false,usedByComposite:false,offsetX:0,offsetY:0,radius:0,layer:0,mask:4294967295};o.collision2d=true}
 });
@@ -384,7 +385,6 @@ export function createUnityApi(env){
  const getComponent=(/** @type {any} */o,/** @type {string} */type)=>{if(!type)throw Error('GetComponent<T>() : précise le type entre < >.');return component(o,type)};
  const ownerOf=(/** @type {any} */target)=>{if(target===null||target===undefined)throw Error('NullReferenceException : la référence est null.');if(!isNative(target))throw Error('Objet Unity attendu.');return live(target)};
  // ---- Physics queries
- const solid3d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision3d!==false&&(COLLIDERS_3D.some(k=>o[k]&&o[k].enabled!==false)||o.type==='mesh3d'||o.solid3d===true);
  const box3=(/** @type {any} */o)=>{const x=n(o.x)/64,y=n(o.elevation3d),z=n(o.y)/64;return {min:v3(x,y,z),max:v3(x+n(o.w,32)/64,y+n(o.h,32)/64,z+n(o.depth3d??o.h,32)/64)}};
  const box2=(/** @type {any} */o)=>{const s={x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.h,32)};if(unity())return {min:v3(s.x/64,-(s.y+s.h)/64,0),max:v3((s.x+s.w)/64,-s.y/64,0)};return {min:v3(s.x/64,s.y/64,0),max:v3((s.x+s.w)/64,(s.y+s.h)/64,0)}};
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
@@ -396,8 +396,10 @@ export function createUnityApi(env){
   return policy.value==='Collide';
  };
  const queryColliderAllowed=(/** @type {any} */o,/** @type {boolean} */two,/** @type {boolean} */triggers)=>{
-  if(!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o)))return false;
-  const keys=two?COLLIDERS_2D:COLLIDERS_3D;
+  if(!activeInHierarchy(o))return false;
+  if(!two)return queryCollider3d(o,triggers);
+  if(!solid2d(o))return false;
+  const keys=COLLIDERS_2D;
   // Never let colliders from the other dimension decide whether a hit is a trigger.
   const declared=keys.filter(k=>o[k]&&typeof o[k]==='object');
   const enabled=declared.filter(k=>o[k].enabled!==false);
@@ -412,8 +414,8 @@ export function createUnityApi(env){
    if(o===self()&&!includeSelf||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
    // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
    // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
-   const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
-   const cast=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);
+   const shapes=two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,triggers);
+   const cast=shapes.reduce((best,shape)=>{const hit=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);return hit&&(!best||hit.distance<best.distance)?hit:best},/** @type {ReturnType<typeof castRoundedBox>} */(null));
    if(cast){const hit={o,distance:cast.distance,normal:two?v3(cast.normal.x,cast.normal.y,0):v3(cast.normal.x,cast.normal.y,cast.normal.z)};if(all)all.push({...hit,point:add(origin,scale(d,cast.distance))});if(!best||cast.distance<best.distance)best=hit}
   }
   if(all)all.sort((p,q)=>p.distance-q.distance);
@@ -432,8 +434,8 @@ export function createUnityApi(env){
   const hit=rayBoxes(origin,dir,max,two,mask,{triggers});return hit;
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
- const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),two?roundedBox2d(o,unity()):roundedBox3d(o))<=r+1e-9);
+ const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):queryCollider3d(o,true));
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,true)).some(shape=>distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),shape)<=r+1e-9));
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -652,7 +654,7 @@ export function createUnityApi(env){
    if(name==='root'){let p=o;while(p.parentId!=null&&byId(p.parentId))p=byId(p.parentId);return ref('Transform',p)}
    if(name==='childCount')return entities().filter(e=>e.parentId===o.id&&!e._sequenceDestroyed).length;
   }
-  if(name==='enabled'){const k=componentKeys[t]?.(o,three());if(t==='Script')return true;if(k==='audioEnabled')return o.audioEnabled!==false;if(k==='lightType')return o.lightEnabled!==false;return k?o[k]?.enabled!==false:true}
+  if(name==='enabled'){const k=r.key||componentKeys[t]?.(o,three());if(t.includes('Collider')&&!t.endsWith('2D')&&o.collision3d===false)return false;if(t==='Script')return true;if(k==='audioEnabled')return o.audioEnabled!==false;if(k==='lightType')return o.lightEnabled!==false;return k?o[k]?.enabled!==false:true}
   if(t==='Rigidbody'){const rb=rb3(o);
    if(name==='velocity'||name==='linearVelocity')return vel3(o);if(name==='mass')return n(rb.mass,1);if(name==='useGravity')return n(rb.gravity,9.81)!==0;if(name==='isKinematic')return rb.kinematic===true;
    if(name==='drag'||name==='linearDamping')return n(rb.linearDamping);if(name==='angularDrag'||name==='angularDamping')return n(rb.angularDamping,.05);if(name==='position')return worldOf(o);if(name==='rotation')return rotationOf(o);
@@ -713,7 +715,7 @@ export function createUnityApi(env){
    if(name==='right'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(v.y,v.x)/deg));return}
    if(name==='up'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(-v.x,v.y)/deg));return}
   }
-  if(name==='enabled'){if(typeof value!=='boolean')throw Error('enabled : booléen attendu.');const k=r.key||componentKeys[t]?.(o,three());if(k==='audioEnabled'){o.audioEnabled=value;return}if(k==='lightType'){o.lightEnabled=value;return}if(k&&o[k]&&typeof o[k]==='object'){o[k].enabled=value;return}throw Error(t+'.enabled n’est pas modifiable.')}
+  if(name==='enabled'){if(typeof value!=='boolean')throw Error('enabled : booléen attendu.');const k=r.key||componentKeys[t]?.(o,three());if(k==='audioEnabled'){o.audioEnabled=value;return}if(k==='lightType'){o.lightEnabled=value;return}if(k==='collider3d'&&!o[k]&&implicitCollider3d(o))o[k]={...defaultCollider3d(),shape:colliderGeometry3d(o).shape};if(k&&o[k]&&typeof o[k]==='object'){o[k].enabled=value;if(value&&COLLIDERS_3D.includes(k))o.collision3d=true;return}throw Error(t+'.enabled n’est pas modifiable.')}
   if(t==='Rigidbody'){const rb=rb3(o);
    if(name==='velocity'||name==='linearVelocity'){setVel3(o,vec(value));return}if(name==='mass'){rb.mass=Math.max(.0001,num(value));return}if(name==='useGravity'){rb.gravity=value===true?(rb._gravity??9.81):(rb._gravity=n(rb.gravity,9.81),0);return}
    if(name==='isKinematic'){rb.kinematic=value===true;return}if(name==='drag'||name==='linearDamping'){rb.linearDamping=Math.max(0,num(value));return}if(name==='angularDrag'||name==='angularDamping'){rb.angularDamping=Math.max(0,num(value));return}
@@ -726,7 +728,7 @@ export function createUnityApi(env){
    if(name==='freezeRotation'){rb.freezeRotation=value===true;return}if(name==='drag'||name==='linearDamping'){rb.linearDamping=Math.max(0,num(value));return}if(name==='angularDrag'||name==='angularDamping'){rb.angularDamping=Math.max(0,num(value));return}
    if(name==='position'){const v=vec(value,'Vector2');setWorld(o,v3(v.x,v.y,0));return}if(name==='rotation'){setEuler(o,v3(0,0,num(value)));return}}
   if(t==='CharacterController'){const c=o.characterController;if(!c)throw Error('CharacterController absent.');if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name)){c[name]=Math.max(0,num(value));return}if(name==='center'){const v=vec(value);c.centerX=v.x;c.centerY=v.y;c.centerZ=n(v.z);return}}
-  if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
+  if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(key==='collider3d'&&!o[key]&&implicitCollider3d(o))o[key]={...defaultCollider3d(),shape:colliderGeometry3d(o).shape};if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
   if(t==='Animator'&&name==='speed'){o.animatorGraph.speed=clamp(num(value),0,10);return}
   if(t==='Animator'&&name==='applyRootMotion'){animatorApi.callAnimator(o,'SetApplyRootMotion',[value]);return}
   if(t==='Animator'&&name==='updateMode'){animatorApi.callAnimator(o,'SetUpdateMode',[value]);return}
@@ -1169,8 +1171,8 @@ export function createUnityApi(env){
      const hits=[],triggers=queryTriggers(a[i+2],two);
      for(const o of entities()){
       if(o===self()||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
-      const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
-      const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
+      const targets=two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,triggers),limit=Math.min(max,1e6);
+      const hit=targets.reduce((best,target)=>{const candidate=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);return candidate&&(!best||candidate.distance<best.distance)?candidate:best},/** @type {ReturnType<typeof castRoundedBox>} */(null));
       if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
      }
      hits.sort((p,q)=>p.distance-q.distance);
@@ -1182,7 +1184,7 @@ export function createUnityApi(env){
      return !!first}
     if(m==='OverlapCapsule'||m==='CheckCapsule'){
      const p1=vec(a[0]),p2=vec(a[1]),r=Math.max(0,num(a[2])),mask=typeof a[3]==='number'?a[3]:undefined,samples=capsuleSpheres(p1,p2,Math.max(1e-3,r));
-     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&samples.some(c=>distanceToRoundedBox(c,roundedBox3d(o))<=r+1e-9))
+     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&queryRoundedBoxes3d(o,true).some(shape=>samples.some(c=>distanceToRoundedBox(c,shape)<=r+1e-9)))
       .map(o=>component(o,'Collider')||{$native:'Collider',id:o.id,name:String(o.name||'')});
      if(m==='CheckCapsule')return found.length>0;return {$array:'Collider',items:found}}
     // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
@@ -1328,7 +1330,7 @@ export function createUnityApi(env){
   if(target.$native==='Script'){env.scripts?.destroyScript?.(o,target.script);return null}
   const key=target.key||componentKeys[target.$native]?.(o,three());
   if(target.$native==='Transform')throw Error('Un Transform ne se détruit pas : détruis son gameObject.');
-  if(key&&key!=='audioEnabled'&&key!=='lightType')delete o[key];else if(key==='audioEnabled')delete o.audioEnabled;else if(key==='lightType')o.lightType='none';
+  if(key&&COLLIDERS_3D.includes(key)){delete o[key];if(!COLLIDERS_3D.some(k=>o[k]))o.collision3d=false;}else if(key&&key!=='audioEnabled'&&key!=='lightType')delete o[key];else if(key==='audioEnabled')delete o.audioEnabled;else if(key==='lightType')o.lightType='none';
   return null;
  }
  return {read,write,get,set,invoke,call,construct,

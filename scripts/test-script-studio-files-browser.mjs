@@ -238,7 +238,9 @@ try{
   await sp.reload({waitUntil:'load'});await file('RTSInfantry').waitFor();assert.match(await sp.locator('#breadcrumb').textContent(),/Units\/Infantry/);
   const scope='warlike.script-studio.v1.standalone:files';
   // Seed many real editor documents with long names, retaining all older documents.
-  await sp.evaluate(key=>{const data=JSON.parse(localStorage.getItem(key));for(let i=0;i<24;i++){const id='stress-'+i,name='RTSCommandWithAVeryLongScriptName_'+i+'.wls',source='void Update(){}';data.docs.push({id,name,source,revision:1,text:source,baseText:source});data.tabs.push(id)}data.activeId='stress-23';localStorage.setItem(key,JSON.stringify(data))},scope);
+  // The current document saves its in-memory drafts in beforeunload. Inject the
+  // fixture in the next document, before app.js reads storage, not before reload.
+  await sp.addInitScript(key=>{const marker=key+'.test-stress-seeded';if(sessionStorage.getItem(marker))return;const data=JSON.parse(localStorage.getItem(key));if(!data)return;for(let i=0;i<24;i++){const id='stress-'+i,name='RTSCommandWithAVeryLongScriptName_'+i+'.wls',source='void Update(){}';data.docs.push({id,name,source,revision:1,text:source,baseText:source});data.tabs.push(id)}data.activeId='stress-23';localStorage.setItem(key,JSON.stringify(data));sessionStorage.setItem(marker,'1')},scope);
   await sp.setViewportSize({width:980,height:650});await sp.reload({waitUntil:'load'});await tab('ScriptName_23').waitFor();assert.ok(await sp.locator('#tabs').evaluate(el=>el.scrollWidth>el.clientWidth));
   assert.equal(await sp.locator('#tabPicker option').count(),await sp.locator('#tabs .tab').count());
   await sp.locator('#tabPicker').selectOption('stress-0');assert.equal(await sp.locator('#tabs .tab.active').getAttribute('data-id'),'stress-0');

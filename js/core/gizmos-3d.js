@@ -519,6 +519,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
    scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
    objects:selected.filter(o=>!selected.some(parent=>parent.id!==o.id&&descendants(state.entities,parent.id).has(o.id))).map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+  // Lowest base of the selection along the dragged axis (Center scale upwards).
+  if(drag.scaleSnapshot&&drag.axis==='y'){let lowest=Infinity;
+   for(const start of drag.objects)if(start.centre){const point=start.centre.map((c,i)=>c-direction[i]*start.h/128),height=point.reduce((sum,c,i)=>sum+c*direction[i],0);if(height<lowest){lowest=height;drag.scaleBase=point}}}
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{
@@ -567,6 +570,14 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     else if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
     else if(drag.axis==='y'){setHierarchySize3d(state.entities,o,{h:scaled(start.h)});o.elevation3d=start.elevation3d}
     else{setHierarchySize3d(state.entities,o,{depth3d:scaled(start.depth3d)});o.y=start.y+(start.depth3d-o.depth3d)/2}
+    // Center: the objects also move away from the handle by the factor they grow by, as in 2D (Unity). Upwards the
+    // reference is the lowest base of the selection: what stands on the ground stays on it.
+    if(drag.handlePosition==='center'&&drag.objects.length>1&&start.centre&&drag.rustPivot){
+     const key=drag.axis==='x'?'w':drag.axis==='y'?'h':'depth3d',ratio=start[key]>0?o[key]/start[key]:1,axis=drag.rustAxis;
+     const from=drag.axis==='y'?start.centre.map((c,i)=>c-drag.scaleBase[i]-axis[i]*start.h/128):start.centre.map((c,i)=>c-drag.rustPivot[i]);
+     const away=from.reduce((sum,c,i)=>sum+c*axis[i],0)*(ratio-1);
+     o.x+=axis[0]*away*64;o.elevation3d=(Number(o.elevation3d)||0)+axis[1]*away;o.y+=axis[2]*away*64;
+    }
    }else{
     const direction=drag.rustAxis;
     if(surfaceHit){

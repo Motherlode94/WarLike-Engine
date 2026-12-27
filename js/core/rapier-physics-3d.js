@@ -8,7 +8,7 @@ import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {validRoadSpline,roadSurfaceBuffers3d} from './gaia-road-spline.js';
 import {roadStreetscapeBuffers3d} from './gaia-road-streetscape.js';
 import {validRoadJunction,roadJunctionBuffers3d,roadJunctionPlateaus3d} from './gaia-road-junctions.js';
-import {updateAffineEditorPose3d,affineCorrection3d,legacyReferenceMatrix3d,hasAffinePose} from './scene-graph-v2.js';
+import {updateAffineEditorPose3d,affineCorrection3d,hasAffinePose,syncAffineReference3d} from './scene-graph-v2.js';
 import {characterBody3d,colliderGeometry3d,colliderPosition3d,rotationQuaternion3d,quaternionEuler3d,affineBoxHull3d,affineHullSignature3d} from './collider-3d.js';
 import {installCollisionBackend3d,releaseCollisionBackend3d} from './collision-backend-3d.js';
 import {unityColliderShapes3d,hasUnityCollider3d,meshColliderTriangles3d,meshColliderOffset3d,wheelRapierSettings,wheelState,articulationLinks} from './unity-physics-3d.js';
@@ -50,11 +50,7 @@ const skippedColliderSignature=o=>bodyConfig(o)+'|'+JSON.stringify(affineCorrect
 const affineColliderData=(o,g,pos,rotation)=>{
  // Gameplay scripts may teleport/rotate actors before the viewport redraw.
  // Keep the visual reference and collider transformation in sync immediately.
- if(hasAffinePose(o)){
-  const reference=legacyReferenceMatrix3d(o);
-  if(reference.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8))
-   updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
- }
+ syncAffineReference3d(o);
  const correction=affineCorrection3d(o);
  if(!correction)return null;
  if(g.shape!=='box')throw Error('Collider sous shear : seuls les BoxColliders disposent pour le moment d’une forme exacte. Convertis ce collider en boîte ou crée un compound adapté.');

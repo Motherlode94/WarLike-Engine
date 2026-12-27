@@ -6,7 +6,7 @@ const clone=value=>structuredClone(value);
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const vector=(input,defaultValue)=>Array.isArray(input)&&input.length===3&&input.every(finite)?[...input]:[...defaultValue];
 export function createScene(name='Untitled'){
- return {schema:'warlike.scene.v2',id:'scene-'+crypto.randomUUID(),name,objects:[]};
+ return {schema:'warlike.scene.v2',rotationOrder:ROTATION_ORDER_3D,id:'scene-'+crypto.randomUUID(),name,objects:[]};
 }
 export function createGameObject(name='GameObject',id=crypto.randomUUID()){
  return {id,name,parentId:null,active:true,components:[
@@ -23,7 +23,7 @@ export function addComponent(object,component){
  if(component.type==='Transform'&&object.components.some(c=>c.type==='Transform'))throw Error('Transform unique par GameObject');
  const entry=clone(component);object.components.push(entry);return entry;
 }
-// Column-major affine Matrix4 (metres, XYZ Euler degrees) for the canonical
+// Column-major affine Matrix4 (metres, Euler degrees composed Y · X · Z) for the canonical
 // scene graph. Matrix overrides preserve affine shear after Keep World reparent.
 export const identityMatrix4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 export function multiplyMatrix4(a,b){
@@ -32,10 +32,15 @@ export function multiplyMatrix4(a,b){
 export function invertMatrix4(input){
  try{return invertMatrix4Math(input)}catch{throw Error('Transform parent non inversible (échelle nulle ou matrice singulière)')}
 }
-export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[1,1,1]){
+// Rotation order of the three angles: Y · X · Z, the order of the renderer, the physics, the cameras and the scripts
+// (rotationQuaternion3d, Unity). Until MAN.02 the hierarchy alone composed X · Y · Z: the children of a parent turned
+// about two axes were drawn away from it. 'XYZ' only reads what was saved before (syncAffineReference3d, scenes
+// without `rotationOrder`).
+export const ROTATION_ORDER_3D='YXZ';
+export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[1,1,1],order=ROTATION_ORDER_3D){
  if(![position,rotation,scale].every(v=>Array.isArray(v)&&v.length===3&&v.every(finite)))throw Error('Transform TRS invalide');
  const [x,y,z]=rotation.map(v=>v*Math.PI/360),cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
- const qx=sx*cy*cz+cx*sy*sz,qy=cx*sy*cz-sx*cy*sz,qz=cx*cy*sz+sx*sy*cz,qw=cx*cy*cz-sx*sy*sz;
+ const s=order==='XYZ'?1:-1,qx=sx*cy*cz+cx*sy*sz,qy=cx*sy*cz-sx*cy*sz,qz=cx*cy*sz+s*sx*sy*cz,qw=cx*cy*cz-s*sx*sy*sz;
  const x2=qx*2,y2=qy*2,z2=qz*2,xx=qx*x2,xy=qx*y2,xz=qx*z2,yy=qy*y2,yz=qy*z2,zz=qz*z2,wx=qw*x2,wy=qw*y2,wz=qw*z2;
  return [
   (1-yy-zz)*scale[0],(xy+wz)*scale[0],(xz-wy)*scale[0],0,
@@ -44,36 +49,45 @@ export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[
   ...position,1
  ];
 }
-export function decomposeTransformMatrix(m){
+export function decomposeTransformMatrix(m,order=ROTATION_ORDER_3D){
  if(!Array.isArray(m)||m.length!==16||!m.every(finite))throw Error('Matrice de transformation invalide');
  const position=[m[12],m[13],m[14]],scale=[Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])];
  if(scale.some(v=>v<1e-10))return null;
  const determinant=m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5]);
  if(determinant<0)scale[0]=-scale[0];
  const a=m.map((v,i)=>i<12?v/scale[Math.floor(i/4)]:v);
- const clamp=(v)=>Math.max(-1,Math.min(1,v));const y=Math.asin(clamp(a[8]));
- const x=Math.abs(a[8])<.9999999?Math.atan2(-a[9],a[10]):Math.atan2(a[6],a[5]);
- const z=Math.abs(a[8])<.9999999?Math.atan2(-a[4],a[0]):0;
- const rotation=[x,y,z].map(v=>v*180/Math.PI),reconstructed=composeTransformMatrix(position,rotation,scale);
+ let x,y,z;
+ if(order==='XYZ'){
+  const free=Math.abs(a[8])<.9999999;y=Math.asin(Math.max(-1,Math.min(1,a[8])));
+  x=free?Math.atan2(-a[9],a[10]):Math.atan2(a[6],a[5]);z=free?Math.atan2(-a[4],a[0]):0;
+ }else{
+  // Looking straight up or down (X = ±90°), Y and Z turn about the same axis: Z is given as 0.
+  const flat=Math.hypot(a[1],a[5]),free=flat>1e-7;x=Math.atan2(-a[9],flat);
+  y=free?Math.atan2(a[8],a[10]):Math.atan2(-a[2],a[0]);z=free?Math.atan2(a[1],a[5]):0;
+ }
+ // Rounded at 1e-11°: a quarter turn is given back as 90, not 89.99999999999999.
+ const rotation=[x,y,z].map(v=>Math.round(v*180/Math.PI*1e11)/1e11),reconstructed=composeTransformMatrix(position,rotation,scale,order);
  if(reconstructed.some((v,i)=>Math.abs(v-m[i])>1e-7*Math.max(1,Math.abs(m[i]))))return null;
  return {position,rotation,scale};
 }
-export const localTransformMatrix=object=>{
+/** Rotation order of a canonical scene; a scene saved before MAN.02 has no `rotationOrder`. */
+export const sceneRotationOrder3d=scene=>scene?.rotationOrder===ROTATION_ORDER_3D?ROTATION_ORDER_3D:'XYZ';
+export const localTransformMatrix=(object,order=ROTATION_ORDER_3D)=>{
  const t=object?.components?.find(c=>c.type==='Transform');
  if(!t)throw Error('Transform requis');
  if(t.matrix!==undefined){
   if(!Array.isArray(t.matrix)||t.matrix.length!==16||!t.matrix.every(finite))throw Error('Matrice affine invalide');
   return [...t.matrix];
  }
- return composeTransformMatrix(t.position,t.rotation,t.scale);
+ return composeTransformMatrix(t.position,t.rotation,t.scale,order);
 };
 export function worldTransformMatrices(scene){
  const errors=validateScene(scene);if(errors.length)throw Error(errors.join('; '));
- const byId=new Map(scene.objects.map(o=>[o.id,o])),cache=new Map();
+ const byId=new Map(scene.objects.map(o=>[o.id,o])),cache=new Map(),order=sceneRotationOrder3d(scene);
  const compute=id=>{
   if(cache.has(id))return cache.get(id);
   const o=byId.get(id);if(!o)throw Error('GameObject absent');
-  const local=localTransformMatrix(o),parent=o.parentId===null||o.parentId===undefined?null:compute(o.parentId);
+  const local=localTransformMatrix(o,order),parent=o.parentId===null||o.parentId===undefined?null:compute(o.parentId);
   const world=parent?multiplyMatrix4(parent,local):local;
   cache.set(id,world);return world;
  };
@@ -84,7 +98,7 @@ export function setLocalTransform(scene,id,{position,rotation,scale}){
  const object=scene.objects.find(o=>o.id===id);if(!object)throw Error('GameObject introuvable');
  const t=object.components.find(c=>c.type==='Transform');
  const next={position:position??t.position,rotation:rotation??t.rotation,scale:scale??t.scale};
- const m=composeTransformMatrix(next.position,next.rotation,next.scale);
+ const m=composeTransformMatrix(next.position,next.rotation,next.scale,sceneRotationOrder3d(scene));
  if(next.scale.some(v=>Math.abs(v)<1e-10))throw Error('Échelle nulle interdite');
  Object.assign(t,next);delete t.matrix;delete t.matrixMode;
  return m;
@@ -99,7 +113,7 @@ export function reparent(scene,id,parentId,{keepWorld=true}={}){
  if(keepWorld){
   const worlds=worldTransformMatrices(scene);
   local=parentId===null?[...worlds.get(id)]:multiplyMatrix4(invertMatrix4(worlds.get(parentId)),worlds.get(id));
-  const decomposition=decomposeTransformMatrix(local);
+  const decomposition=decomposeTransformMatrix(local,sceneRotationOrder3d(scene));
   const t=object.components.find(c=>c.type==='Transform');
   if(decomposition){Object.assign(t,decomposition);delete t.matrix;delete t.matrixMode}
   else{t.matrix=local;t.matrixMode='affine';t.position=[local[12],local[13],local[14]]}
@@ -238,10 +252,10 @@ export function normalMatrix3d(m){
  // Column-major inverse-transpose of linear 3x3.
  return [inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
 }
-export function legacyReferenceMatrix3d(o){
+export function legacyReferenceMatrix3d(o,order=ROTATION_ORDER_3D){
  return positiveZeros(composeTransformMatrix([
   (Number(o.x)||0)/64,Number(o.elevation3d)||0,(Number(o.y)||0)/64
- ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1]));
+ ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1],order));
 }
 // Moving the editor gizmo must not discard authored affine shear.
 // This updates the world matrix with an exact delta in the editor's world frame.
@@ -268,6 +282,22 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  return true;
 }
 
+/**
+ * Bring the matrices of an object up to its x / y / elevation / rotation fields, written directly by the Inspector,
+ * scripts, physics or animation. Returns true when they were behind.
+ * Matrices saved before MAN.02 have their reference in the X · Y · Z order: they are converted once so that the object
+ * stays exactly where it was drawn (its correction, world · reference⁻¹, is the same before and after).
+ */
+export function syncAffineReference3d(o){
+ if(!hasAffinePose(o))return false;
+ const reference=legacyReferenceMatrix3d(o),behind=m=>m.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
+ if(!behind(reference))return false;
+ if(!behind(legacyReferenceMatrix3d(o,'XYZ'))){
+  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;return true;
+ }
+ return updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+}
+
 // ---- Pivot frames (Unity's transform) --------------------------------------------------------------------------------
 // An object's world matrix is built at x/elevation/y with its rotation (legacyReferenceMatrix3d), while the renderer draws
 // it around its centre: x + w/2, elevation + h/2, y + depth/2, turning about that centre. Unity's transform is that pivot.
@@ -289,6 +319,7 @@ export function worldFromPivotFrame3d(f,o){const s=pivotShift3d(f,o),m=[...f];m[
 // Sync the legacy editor's world-space coordinates with canonical parent/child
 // matrices. A child's localMatrix3d is authoritative after its first attach.
 // Physics-driven dynamic children remain world-authoritative during Play.
+const LOCAL_SPACE_3D='pivot-yxz';
 export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=false,worldOverrideIds=null}={}){
  if(!Array.isArray(entities))throw Error('Entités invalides');
  const byId=new Map(entities.map(o=>[o.id,o])),cache=new Map(),visiting=new Set();
@@ -302,8 +333,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const reference=legacyReferenceMatrix3d(o);
   // Inspector, scripts and legacy controllers may mutate x/y/rotation directly.
   // Convert those world-space edits into an affine delta before propagating.
-  const externalEdit=hasAffinePose(o)&&reference.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
-  if(externalEdit)updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+  const externalEdit=syncAffineReference3d(o);
   // Articulation Body links are simulated bodies too (the immovable root excepted).
   const articulated=!!o.articulationBody&&o.articulationBody.enabled!==false&&o.articulationBody.immovable!==true
    // A Wheel Collider object is placed by its vehicle (suspension, steering, spin).
@@ -311,12 +341,12 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const worldDriven=externalEdit||(physicsOwnsDynamics&&(o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated))||worldOverrideIds?.has(o.id);
   let world;
   if(parentWorld){
-   // Local matrix between the parent's and the child's pivot frames (localSpace3d: 'pivot'). A local matrix saved before
-   // (between corners, no marker) is computed again from the saved world pose: nothing moves, once (idempotent).
+   // Local matrix between the parent's and the child's pivot frames (LOCAL_SPACE_3D). A local matrix saved before
+   // (between corners, no marker; or 'pivot', parent turned in the X · Y · Z order) is computed again from the saved world pose: nothing moves, once (idempotent).
    const parentFrame=pivotFrame3d(parentWorld,parent);
-   if(worldDriven||!Array.isArray(o.localMatrix3d)||o.localSpace3d!=='pivot'){
+   if(worldDriven||!Array.isArray(o.localMatrix3d)||o.localSpace3d!==LOCAL_SPACE_3D){
     const absolute=hasAffinePose(o)?o.worldMatrix3d:reference;
-    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentFrame),pivotFrame3d(absolute,o)));o.localSpace3d='pivot';
+    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentFrame),pivotFrame3d(absolute,o)));o.localSpace3d=LOCAL_SPACE_3D;
     world=positiveZeros([...absolute]);
    }else{
     if(o.localMatrix3d.length!==16||!o.localMatrix3d.every(finite))throw Error('Transformation locale de '+o.name+' invalide');

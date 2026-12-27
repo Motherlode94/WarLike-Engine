@@ -697,6 +697,13 @@ export function createRenderer3d(vp){
  // shared GLB upload path remains available when the pool is full.
  const POSE_UPLOAD_BUDGET=32*1024*1024;
  const poseUploadPool=new Map();let poseUploadBytes=0,poseUploadFrame=0;
+ // Resting poses of the Scene view, kept between images (one per model and clip); dropped with the model.
+ const restPoses=new WeakMap(),restCompactPoses=new WeakMap();
+ const restingPose=(geometry,sample,build)=>{
+  let clips=restPoses.get(geometry);if(!clips)restPoses.set(geometry,clips=new Map());
+  const kept=clips.get(sample.clip);if(kept&&kept.time===sample.time&&kept.loop===sample.loop)return kept.shared;
+  const shared=build();if(clips.size>=16)clips.clear();clips.set(sample.clip,{time:sample.time,loop:sample.loop,shared});return shared;
+ };
  const beginPoseUploads=()=>{
   poseUploadFrame++;
   for(const [size,slots] of poseUploadPool){
@@ -999,15 +1006,14 @@ view3d.lastViewport={width:w,height:h};
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
-  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
+  const uploadPose=beginPoseUploads(),compactPoses=state.playing?new WeakMap():restCompactPoses,exactPoses=createExactPoseCache3d();
   const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
   const sharedSimplePose=(owner,geometry,options)=>{
    if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip)return null;
    const sample=simpleSharedPoseSample3d(owner,options);if(!sample)return null;
-   const shared=exactPoses.get(geometry,sample.clip,sample.time,sample.loop,null,1,()=>{
-    const pose=sampleRigPose(geometry.rig,null,0,options);
-    return {pose,vertices:deformGlbParts(geometry,pose)};
-   });
+   const build=()=>{const pose=sampleRigPose(geometry.rig,null,0,options);return {pose,vertices:deformGlbParts(geometry,pose)}};
+   // Outside Play a character stands still: its pose is computed once, not for every image of the Scene view.
+   const shared=state.playing?exactPoses.get(geometry,sample.clip,sample.time,sample.loop,null,1,build):restingPose(geometry,sample,build);
    markSharedPose(shared.vertices);return shared;
   };
   const poseBufferFor=(mesh,vertices)=>{

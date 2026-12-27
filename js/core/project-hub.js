@@ -330,7 +330,17 @@ export function initHub(){
  document.querySelector('#hubClose').onclick=hide;
  document.querySelector('#hubSave').onclick=()=>{saveProject();updateTitle()};
  document.addEventListener('warlike:change',()=>{if(hub.projectId)updateTitle()});
- setInterval(()=>{if(!state.playing&&hub.projectId&&!hasAnimationEditorPreviews())saveProject()},2600);
+ // The autosave writes the whole project: only after a change or something the author did (mouse, keyboard), never in
+ // the middle of a drag, and once in a while anyway. An idle editor used to serialize the project every 2.6 seconds.
+ let unsaved=true,held=false,lastAutosave=0;
+ const mark=()=>{unsaved=true};
+ for(const type of ['warlike:change','warlike:project-opened','input','change','keyup','drop'])document.addEventListener(type,mark,true);
+ window.addEventListener('pointerdown',()=>{held=true;unsaved=true},true);
+ for(const type of ['pointerup','pointercancel','blur','wheel'])window.addEventListener(type,()=>{held=type==='wheel'&&held;unsaved=true},{capture:true,passive:true});
+ setInterval(()=>{
+  if(state.playing||!hub.projectId||held||hasAnimationEditorPreviews()||!unsaved&&performance.now()-lastAutosave<30000)return;
+  if(saveProject()){unsaved=false;lastAutosave=performance.now()}
+ },2600);
  window.addEventListener('pagehide',()=>saveProject());
  modal.hidden=false;document.body.classList.add('hub-open');render();
 }

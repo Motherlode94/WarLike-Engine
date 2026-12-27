@@ -13961,6 +13961,7 @@
     "js/core/effect-renderers.js",
     "js/core/engine-diagnostics.js",
     "js/core/engine-version.js",
+    "js/core/entity-lookup.js",
     "js/core/entity-selection.js",
     "js/core/environment-controls.js",
     "js/core/environment-ibl-3d.js",

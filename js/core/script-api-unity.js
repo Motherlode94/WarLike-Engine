@@ -3,7 +3,8 @@ import {gameCursor,setGameCursor} from './pointer-state.js';
 import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
-import {syncTransformHierarchy3d} from './transform-hierarchy.js';
+import {transformBefore3d,transformAfter3d,touchHierarchy3d,flushTouchedTransforms3d} from './transform-hierarchy.js';
+import {entityById} from './entity-lookup.js';
 import {setActiveSelf} from './active-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
@@ -267,7 +268,7 @@ export function unityBinary(op,a,b){
 const sameObject=(/** @type {any} */a,/** @type {any} */b)=>a===b||!!a&&!!b&&a.$native===b.$native&&a.id===b.id&&a.script===b.script&&a.key===b.key;
 /** Unity's implicit bool: a destroyed object, a RaycastHit2D that hit nothing, null are false. @param {any} v @param {any[]} [entities] */
 export function unityTruthy(v,entities){
- if(isNative(v)){if(v.$native==='RaycastHit2D')return v.hit===true;if(typeof v.id==='number'&&entities){const e=entities.find(o=>o.id===v.id);return !!e&&!e._sequenceDestroyed}return true}
+ if(isNative(v)){if(v.$native==='RaycastHit2D')return v.hit===true;if(typeof v.id==='number'&&entities){const e=entityById(entities,v.id);return !!e&&!e._sequenceDestroyed}return true}
  return !!v;
 }
 /** Copies of value types (structs are copied on assignment). @param {string} type @param {any} value */
@@ -335,7 +336,7 @@ const addable=/** @type {Record<string,(o:any)=>void>} */({
 export function createUnityApi(env){
  const three=()=>env.ctx?.mode==='3d',unity=()=>env.component?.unityAxes===true;
  const entities=()=>/** @type {any[]} */(env.ctx?.entities||[]);
- const byId=(/** @type {number} */id)=>entities().find(o=>o.id===id);
+ const byId=(/** @type {number} */id)=>entityById(entities(),id);
  const live=(/** @type {any} */ref)=>{if(ref===null||ref===undefined)throw Error('NullReferenceException : la référence est null.');const o=byId(ref.id);if(!o||o._sequenceDestroyed)throw Error('MissingReferenceException : l’objet '+(ref.name||'#'+ref.id)+' a été détruit.');return o};
  const ref=(/** @type {string} */type,/** @type {any} */o)=>o?{$native:type,id:o.id,name:String(o.name||'')}:null;
  const self=()=>env.entity;
@@ -566,9 +567,14 @@ export function createUnityApi(env){
  // ---- Members of values and objects
  // 3D hierarchy, as in Unity: a transform write marks it, the next read (or method) brings the children onto their
  // parents first — immediate for the script, one pass for many writes (transform-hierarchy.js).
- let hierarchyDirty=false;
- const inHierarchy=(/** @type {any} */o)=>!!o&&(o.parentId!==null&&o.parentId!==undefined||entities().some(e=>e.parentId===o.id));
- const flushHierarchy=()=>{if(hierarchyDirty&&three()){hierarchyDirty=false;syncTransformHierarchy3d(entities(),{playing:true})}};
+ // Reading or finding a component moves nothing: it is not noted.
+ const readOnlyCall=/^(?:(?:Try)?GetComponent|CompareTag$|GetInstanceID$|ToString$|Equals$|GetChild$|Find$)/;
+ /** Runs one write or call of a script, and notes the object it acted on when it moved. @template T @param {any} obj @param {()=>T} run @returns {T} */
+ const acting=(obj,run)=>{
+  if(!three()||!obj||typeof obj!=='object'||!obj.$native||obj.id===undefined)return run();
+  const list=entities(),before=transformBefore3d(list,obj.id);try{return run()}finally{transformAfter3d(list,before)}
+ };
+ const flushHierarchy=()=>{if(three())flushTouchedTransforms3d(entities())};
  // Unity's local space: rotation and scale of the parent (lossyScale), both ways.
  /** @returns {Vec} */
  const lossyOf=(/** @type {any} */o)=>get(ref('Transform',o),'lossyScale');
@@ -591,7 +597,7 @@ export function createUnityApi(env){
  /** Re-parents keeping the world pose (Unity's default): the 3D local matrix is computed again from the world. */
  const reparent=(/** @type {any} */o,/** @type {any} */p)=>{
   const old=o.parentId??null;if(p===o||p&&descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');
-  flushHierarchy();o.parentId=p?p.id:null;delete o.localMatrix3d;hierarchyDirty=true;
+  flushHierarchy();o.parentId=p?p.id:null;delete o.localMatrix3d;touchHierarchy3d(entities());
   if((p?.id??null)!==old){
    for(const e of [o,...descendants(o)])env.scripts?.send?.(e.id,'OnTransformParentChanged',[]);
    for(const id of [old,p?.id??null])if(id!==null)env.scripts?.send?.(id,'OnTransformChildrenChanged',[]);
@@ -600,7 +606,7 @@ export function createUnityApi(env){
  /** @param {any} obj @param {string} name @returns {any} */
  function get(obj,name){
   if(obj===null||obj===undefined)throw Error('NullReferenceException : '+name+' sur une référence null.');
-  if(hierarchyDirty)flushHierarchy();
+  flushHierarchy();
   if(isQuaternion(obj)){if(name==='eulerAngles')return toEuler(obj);if(name==='normalized')return qnorm(obj);if('xyzw'.includes(name)&&name.length===1)return obj[name]}
   else if(isColor(obj)){if('rgba'.includes(name)&&name.length===1)return n(obj[name],1)}
   else if(isVector(obj)){if(name==='magnitude')return len(obj);if(name==='sqrMagnitude')return dot(obj,obj);if(name==='normalized')return same2(obj,normalize(obj));if(name==='x'||name==='y')return obj[name];if(name==='z'&&'z' in obj)return obj.z}
@@ -694,8 +700,9 @@ export function createUnityApi(env){
  }
  const activeInHierarchy=(/** @type {any} */o)=>{let p=o;while(p){if(p.enabled===false)return false;p=p.parentId!=null?byId(p.parentId):null}return true};
  /** @param {any} obj @param {string} name @param {any} value */
- function set(obj,name,value){
-  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
+ function set(obj,name,value){return acting(obj,()=>writeMember(obj,name,value))}
+ /** @param {any} obj @param {string} name @param {any} value */
+ function writeMember(obj,name,value){
   if(isVector(obj)||isQuaternion(obj)||isColor(obj)){if(typeof value!=='number')throw Error(name+' : nombre attendu.');if(!(name in obj)&&!(name==='a'&&isColor(obj)))throw Error('Pas de membre '+name+'.');obj[name]=value;return}
   if(!isNative(obj))throw Error('Pas de membre '+name+' sur cette valeur.');
   const r=obj,t=r.$native,o=live(r);
@@ -710,7 +717,7 @@ export function createUnityApi(env){
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?toWorld(p,vec(value)):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
    if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
-   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);hierarchyDirty=true;flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
+   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);touchHierarchy3d(entities());flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
    if(name==='parent'){reparent(o,value===null?null:live(value));return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}
    if(name==='right'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(v.y,v.x)/deg));return}
@@ -745,10 +752,13 @@ export function createUnityApi(env){
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.spriteRenderer2d??={enabled:true};if(o.spriteDataUrl||o.assetId||o.type==='character')o.spriteRenderer2d.tint=toHex(value);else{o.color=toHex(value);o.spriteRenderer2d.tint='#ffffff'}o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
   throw Error(t+'.'+name+' n’est pas modifiable.');
  }
- /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] */
+ /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] @returns {any} */
  function invoke(obj,name,args,generic,outs){
-  if(hierarchyDirty)flushHierarchy();
-  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
+  flushHierarchy();
+  return readOnlyCall.test(name)?callMember(obj,name,args,generic,outs):acting(obj,()=>callMember(obj,name,args,generic,outs));
+ }
+ /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] @returns {any} */
+ function callMember(obj,name,args,generic,outs){
   if(isVector(obj)){if(name==='ToString')return unityText(obj);if(name==='Normalize'){const r=normalize(obj);obj.x=r.x;obj.y=r.y;if('z' in obj)obj.z=r.z;return null}if(name==='Set'){obj.x=num(args[0]);obj.y=num(args[1]);if('z' in obj)obj.z=n(args[2]);return null}if(name==='Equals')return unityBinary('==',obj,args[0])}
   if(isQuaternion(obj)||isColor(obj)){if(name==='ToString')return unityText(obj)}
   if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}

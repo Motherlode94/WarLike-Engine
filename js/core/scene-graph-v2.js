@@ -242,15 +242,29 @@ export const hasAffinePose=o=>finiteMatrix(o?.worldMatrix3d)&&finiteMatrix(o?.ma
 // compare both). Everything the hierarchy writes back is therefore normalised:
 // `v+0` turns -0 into 0 and changes nothing else.
 const positiveZeros=matrix=>{for(let i=0;i<matrix.length;i++)matrix[i]+=0;return matrix};
+// The renderer asks for these several times per object and per pass, and most objects do not move between two images:
+// the last result is kept with the numbers it came from (compared, not assumed), and shared frozen.
+/** @type {WeakMap<object,{world:number[],reference:number[],value:number[]}>} */
+const corrections=new WeakMap();
+const sameMatrix=(a,b)=>{for(let i=0;i<16;i++)if(a[i]!==b[i])return false;return true};
 export function affineCorrection3d(o){
+ const world=o?.worldMatrix3d,reference=o?.matrixReference3d;
+ const kept=o&&typeof o==='object'?corrections.get(o):null;
+ if(kept&&Array.isArray(world)&&Array.isArray(reference)&&world.length===16&&reference.length===16&&sameMatrix(world,kept.world)&&sameMatrix(reference,kept.reference))return kept.value;
  if(!hasAffinePose(o))return null;
- return multiplyMatrix4(o.worldMatrix3d,invertMatrix4(o.matrixReference3d));
+ const value=Object.freeze(multiplyMatrix4(world,invertMatrix4(reference)));
+ corrections.set(o,{world:[...world],reference:[...reference],value});return value;
 }
+/** @type {WeakMap<object,number[]>} */
+const normals=new WeakMap();
 export function normalMatrix3d(m){
+ const kept=m&&typeof m==='object'?normals.get(m):null;if(kept)return kept;
  if(!finiteMatrix(m))throw Error('Matrice affine invalide');
  const inv=invertMatrix4(m);
  // Column-major inverse-transpose of linear 3x3.
- return [inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ const normal=[inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ if(Object.isFrozen(m))normals.set(m,Object.freeze(normal));
+ return normal;
 }
 export function legacyReferenceMatrix3d(o,order=ROTATION_ORDER_3D){
  return positiveZeros(composeTransformMatrix([

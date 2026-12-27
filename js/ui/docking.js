@@ -838,7 +838,8 @@ export function initDocking(){
  const bindWindows=()=>document.querySelectorAll('.blueprint-window,.warlike-animation-studio,.csharp-runtime-panel,.render-quality-panel').forEach(panel=>makeWindowResizable(panel,{enabled:()=>!panel.closest('#animationDockContent')&&(panel.id!=='blueprintDialog'||!document.body.classList.contains('reference-engine')),minWidth:panel.classList.contains('blueprint-window')?480:300,minHeight:240,storageKey:panel.id?'warlike.window.bounds.'+panel.id:undefined}));
  bindWindows();
  adoptToolWindows();
- new MutationObserver(()=>{bindWindows();adoptToolWindows()}).observe(document.body,{childList:true,subtree:true});
+ // Only new HTML elements can be windows: the gizmo and overlay drawings (SVG) redrawn at every image are ignored.
+ new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n instanceof HTMLElement))){bindWindows();adoptToolWindows()}}).observe(document.body,{childList:true,subtree:true});
  // Unity: each area's title ends with the « ⋮ » tab menu; the old « ⋮⋮ » grip would repeat it.
  if(!document.getElementById('warlikeDockToolStyle')){const st=document.createElement('style');st.id='warlikeDockToolStyle';
   st.textContent='.dock-tool-window.dock-panel{margin:0!important;box-sizing:border-box;transform:none!important;translate:none!important}'+

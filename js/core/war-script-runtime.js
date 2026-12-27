@@ -27,6 +27,7 @@ import {callSaveScript,readPersistedField,writePersistedFields} from './script-a
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
 import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
 import {takeMouseEvents} from './mouse-events.js';
+import {entityById} from './entity-lookup.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -67,7 +68,20 @@ export const warScriptSource=(component,project)=>project?.scripts?.find(s=>s.id
  * @param {ScriptProject|null|undefined} project
  * @returns {any}
  */
-export const compileAttachedScript=(component,project)=>{const record=project?.scripts?.find(s=>s.id===component.scriptId);const gd=record?record.language==='gdscript':/\.gd$/i.test(component.name||'');return (gd?compileGDScript:compileWarScript)(warScriptSource(component,project));};
+export const compileAttachedScript=(component,project)=>{const record=project?.scripts?.find(s=>s.id===component.scriptId);const gd=record?record.language==='gdscript':/\.gd$/i.test(component.name||'');return compiled(warScriptSource(component,project),gd)};
+// A script is compiled once per version of its text: the Inspector asks for every script of the scene at each selection,
+// and the same script stands on many objects. Each caller gets its own program object (static values live on it).
+/** @type {Map<string,any>[]} */
+const programs=[new Map(),new Map()];
+const COMPILED_LIMIT=256;
+/** @param {any} source @param {boolean} gd @returns {any} */
+function compiled(source,gd){
+ const compile=gd?compileGDScript:compileWarScript;if(typeof source!=='string')return compile(/** @type {any} */(source));
+ const cache=programs[gd?1:0];let program=cache.get(source);
+ if(program){cache.delete(source);cache.set(source,program)}
+ else{program=compile(source);cache.set(source,program);if(cache.size>COMPILED_LIMIT)cache.delete(/** @type {string} */(cache.keys().next().value))}
+ return {...program,...(program.$statics?{$statics:{}}:{}),...(program.diagnostics?{diagnostics:[...program.diagnostics]}:{})};
+}
 /** C# namespaces a WarScript can name but that do not exist in the Web game. */
 export const DOTNET_ROOTS=new Set(['System','Microsoft','UnityEditor','Mono','Windows']);
 /**
@@ -367,6 +381,15 @@ function orderGdEntries(entries,ids){
  const rank=new Map(ids.map((id,i)=>[id,i])),gd=entries.filter(e=>e.gd).sort((a,b)=>(rank.get(a.entity.id)??Infinity)-(rank.get(b.entity.id)??Infinity));let i=0;
  return entries.map(e=>e.gd?gd[i++]:e);
 }
+/**
+ * The public state of a script (Inspector, saves, Blueprints) follows its fields. It is copied when somebody reads it,
+ * once per change, not after every call of every script.
+ * @param {any} entry
+ */
+const publishFields=entry=>{
+ const {runtime}=entry.component,fields=entry.instance.fields;let copy=/** @type {any} */(null);
+ Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,get:()=>copy??=snapshotWarScriptFields(fields),set:value=>{Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,writable:true,value})}});
+};
 export class WarScriptRuntime {
  constructor(){
   /** @type {Map<WarScriptComponent,ScriptEntry>} */this.instances=new Map();this.elapsed=0;this.fixed=0;
@@ -381,7 +404,9 @@ export class WarScriptRuntime {
  /** @param {ScriptEntry|null} [owner] the script that uses the API (UI listeners belong to it) */
  scriptsApi(owner=null){
   const runtime=this,entries=()=>[...this.instances.values()].filter(e=>!e.failed&&e.instance&&e.attached());
-  const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entries().find(e=>e.entity.id===id&&e.program?.className===script)||null;
+  // The running scripts of one object, read from the object itself (not by walking every script of the scene).
+  const entriesOn=(/** @type {number} */id)=>{const entity=entityById(runtime.context?.entities||[],id),out=/** @type {ScriptEntry[]} */([]);if(!entity||entity._sequenceDestroyed)return out;for(const component of entity.warScripts||[]){const e=runtime.instances.get(component);if(e&&!e.failed&&e.instance&&e.entity===entity)out.push(e)}return out};
+  const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entriesOn(id).find(e=>e.program?.className===script)||null;
   const need=(/** @type {number} */id,/** @type {string} */script)=>{const e=entryOf(id,script);if(!e)throw Error('MissingReferenceException : le script '+script+' n’est plus sur l’objet.');return e};
   const cross=(/** @type {()=>any} */fn)=>{if(++runtime.crossDepth>8){runtime.crossDepth--;throw Error('Appels entre scripts trop imbriqués (8).')}try{return fn()}finally{runtime.crossDepth--}};
   const publicField=(/** @type {any} */e,/** @type {string} */name)=>{const f=e.program.fields.find((/** @type {any} */f)=>f.name===name);if(!f)throw Error(e.program.className+' n’a pas de champ '+name+'.');if(!f.public&&!f.property&&!f.static)throw Error(e.program.className+'.'+name+' est privé : ajoute public.');return f};
@@ -389,8 +414,8 @@ export class WarScriptRuntime {
    find:(/** @type {number} */id,/** @type {string} */script)=>!!entryOf(id,script),
    getField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name){const e=need(id,script),f=publicField(e,name);return f.static?runtime.staticsOf(script)?.[name]:e.instance.fields[name]},
    setField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any} */value){const e=need(id,script),f=publicField(e,name);if(f.readonlyOutside||f.readonly||f.constant)throw Error(script+'.'+name+' est en lecture seule.');const v=warScriptValue(f.type,value,e.program.classes);if(f.static)/** @type {any} */(runtime.staticsOf(script))[name]=v;else e.instance.fields[name]=v},
-   call(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any[]} */args){const e=need(id,script);if(!Object.hasOwn(e.program.methods,name))throw Error(script+' n’a pas de méthode '+name+'.');return cross(()=>{const r=e.instance.run(name,args);e.component.runtime.fields=snapshotWarScriptFields(e.instance.fields);return r})},
-   send(/** @type {number} */id,/** @type {string} */method,/** @type {any[]} */args){for(const e of entries())if(e.entity.id===id&&Object.hasOwn(e.program.methods,method)){const n=e.program.methodSignatures[method].parameters.length;cross(()=>runtime.invoke(e,method,false,args.slice(0,n)))}},
+   call(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any[]} */args){const e=need(id,script);if(!Object.hasOwn(e.program.methods,name))throw Error(script+' n’a pas de méthode '+name+'.');return cross(()=>{const r=e.instance.run(name,args);publishFields(e);return r})},
+   send(/** @type {number} */id,/** @type {string} */method,/** @type {any[]} */args){for(const e of entriesOn(id))if(Object.hasOwn(e.program.methods,method)){const n=e.program.methodSignatures[method].parameters.length;cross(()=>runtime.invoke(e,method,false,args.slice(0,n)))}},
    characterMove(/** @type {any} */o,/** @type {string} */name,/** @type {any} */v){
     const ctx=runtime.context,dt=Math.max(1e-4,Number(runtime.frameDelta)||1/60);
     if(ctx?.mode!=='3d'){moveBody2d(o,v.x*64*(name==='SimpleMove'?dt:1),-(v.y)*64*(name==='SimpleMove'?dt:1),/** @type {any} */(ctx?.entities||[]));return name==='SimpleMove'?true:{$enum:'CollisionFlags',value:'None'}}
@@ -421,7 +446,7 @@ export class WarScriptRuntime {
   const entry=this.instances.get(component),program=/** @type {any} */(entry?.program),field=program?.fields?.find((/** @type {any} */f)=>f.name===name&&f.public&&!f.static);
   if(!entry?.instance||entry.failed||!field)return false;
   entry.instance.fields[name]=Object.hasOwn(program.enums||{},field.type)?value:warScriptValue(field.type,value);
-  entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields);return true;
+  publishFields(entry);return true;
  }
  /**
   * @param {ScriptEntry} entry
@@ -434,7 +459,7 @@ export class WarScriptRuntime {
   * @param {boolean} [cleanup]
   * @param {any[]} [args]
   */
- invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
+ invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);publishFields(entry)}catch(error){this.report(entry,error)}}
  /**
   * @param {ScriptEntry} entry
   * @param {string} [method]
@@ -510,7 +535,7 @@ export class WarScriptRuntime {
   // Coroutines and Invoke run after Update, like Unity; an inactive GameObject stops them.
   for(const entry of enter){if(!entry.instance?.tick||entry.failed)continue;
    if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
-   try{entry.clock.delta=delta;entry.instance.tick(delta,Number.isFinite(ctx.time?.unscaledDelta)?Math.max(0,ctx.time.unscaledDelta):delta);entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields)}catch(error){this.report(entry,error)}}
+   try{entry.clock.delta=delta;entry.instance.tick(delta,Number.isFinite(ctx.time?.unscaledDelta)?Math.max(0,ctx.time.unscaledDelta):delta);publishFields(entry)}catch(error){this.report(entry,error)}}
   this.deliverEvents(enter);
   this.markAnimatorMovers();
   this.flushPersisted(ctx);
@@ -518,7 +543,7 @@ export class WarScriptRuntime {
  /** Unity's OnMouse… messages (mouse-events.js) to the scripts of the object, before Update. */
  dispatchMouseEvents(){
   const events=takeMouseEvents();if(!events.length)return;
-  for(const [id,method] of events)for(const e of this.instances.values()){if(e.entity.id!==id||e.failed||!e.instance||!Object.hasOwn(e.program?.methods||{},method))continue;if(e.entity.enabled===false||e.component?.enabled===false)continue;try{this.invoke(e,method,false,[]);e.component.runtime.fields=snapshotWarScriptFields(e.instance.fields)}catch(error){this.report(e,error)}}
+  for(const [id,method] of events)for(const e of this.instances.values()){if(e.entity.id!==id||e.failed||!e.instance||!Object.hasOwn(e.program?.methods||{},method))continue;if(e.entity.enabled===false||e.component?.enabled===false)continue;try{this.invoke(e,method,false,[]);publishFields(e)}catch(error){this.report(e,error)}}
  }
  /**
   * Unity EventSystem: what the player did on the UI (clicks, new values) runs the Button's « On Click () »
@@ -539,7 +564,7 @@ export class WarScriptRuntime {
   if(ev.type==='click')for(const call of Array.isArray(target.uiElement?.onClick)?target.uiElement.onClick.slice(0,16):[])this.persistentCall(call);
   for(const l of this.uiListeners.slice()){
    if(l.id!==ev.id||l.event!==ev.type||l.owner.failed||!this.uiListeners.includes(l))continue;
-   try{l.owner.instance.callLambda(l.fn,['click','pointerEnter','pointerExit'].includes(ev.type)?[]:[ev.value]);l.owner.component.runtime.fields=snapshotWarScriptFields(l.owner.instance.fields)}catch(error){this.report(l.owner,error)}
+   try{l.owner.instance.callLambda(l.fn,['click','pointerEnter','pointerExit'].includes(ev.type)?[]:[ev.value]);publishFields(l.owner)}catch(error){this.report(l.owner,error)}
   }
  }
  /**

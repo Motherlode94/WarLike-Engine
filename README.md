@@ -4,6 +4,39 @@
 
 > Version Engine et Editor : `3.0.0-beta.12` · 23 décembre 2026 · préversion de développement.
 
+## Intégré à `main` depuis la beta.12 (27 décembre 2026)
+
+Ces changements sont dans `main` ; le numéro de version reste `3.0.0-beta.12` jusqu'à la prochaine préparation de version.
+
+**WarAI — première brique ([#920](https://github.com/Motherlode94/WarLike-Engine/pull/920))**
+
+- `js/core/cognitive-core.js` est un planificateur générique d'agents : fréquence, priorité, budget de temps, pause, isolation des erreurs. Il ne contient aucune règle de jeu.
+- **État réel : cette brique est seule pour l'instant.** Ni Play, ni l'Inspector, ni WarScript, ni WarNode ne l'utilisent encore. Aucun personnage ne devient « intelligent » en l'installant. Voir [WarAI](docs/warai-cognitive-core.md).
+
+**Éditeur**
+
+- **Écrans étroits** — La Scène est de nouveau visible sous 1100 px de large ; elle faisait 0 px de haut ([#918](https://github.com/Motherlode94/WarLike-Engine/pull/918)).
+- **Gaia** — Les outils de terrain sont dans l'Inspector (Terrain, Sculpture, Textures, Végétation, Eau, Routes) et ne couvrent plus la Scène ([#897](https://github.com/Motherlode94/WarLike-Engine/pull/897)).
+- **Script Studio** — Explorateur redimensionnable, sous-dossiers conservés ([#896](https://github.com/Motherlode94/WarLike-Engine/pull/896)). Enregistrer un script ne l'attache plus à l'objet depuis lequel l'éditeur a été ouvert ([#895](https://github.com/Motherlode94/WarLike-Engine/pull/895)).
+- **Manipulation** — Sélection multiple d'assets et de dossiers, aimantation aux sommets, arêtes et surfaces, vue orthographique, Inspector modifiable pendant Play ([#895](https://github.com/Motherlode94/WarLike-Engine/pull/895)).
+- **Projets et ressources** — Les projets locaux s'ouvrent sans compte ([#891](https://github.com/Motherlode94/WarLike-Engine/pull/891)). Project affiche tous les dossiers par défaut ; la vue compacte reste disponible ([#890](https://github.com/Motherlode94/WarLike-Engine/pull/890)).
+
+**Moteur et performances**
+
+- Sur une scène de test d'une cinquantaine d'unités, sélectionner un objet passe de 2 600 à 80 ms, et les scripts d'environ 660 à 30 ms par image ([#898](https://github.com/Motherlode94/WarLike-Engine/pull/898)). La hiérarchie ne recalcule que les branches déplacées ([#921](https://github.com/Motherlode94/WarLike-Engine/pull/921)). Mesuré sans carte graphique : **60 images/s n'est pas certifié**.
+- Les modèles GLB identiques sont regroupés à l'affichage pour les scènes denses ([#893](https://github.com/Motherlode94/WarLike-Engine/pull/893)).
+- Les clics et les scripts reconnaissent le Box Collider 3D des anciennes scènes ([#892](https://github.com/Motherlode94/WarLike-Engine/pull/892)).
+
+**Modèles WarLike Originals**
+
+- **Soldats** — Dans chacune des 7 armées, les 16 rôles portent 16 armes différentes ; 20 armes sont aussi disponibles seules ([#899](https://github.com/Motherlode94/WarLike-Engine/pull/899), [documentation](docs/warlike-military.md)).
+- **Véhicules armés** — *GameObject → Séparer la tourelle et le canon* donne à chaque pièce son propre Transform, sur 45 modèles ([#919](https://github.com/Motherlode94/WarLike-Engine/pull/919), [documentation et exemple de visée](docs/warlike-turret-separation.md)).
+
+**Limites connues**
+
+- En 3D, `transform.forward` et `Quaternion.LookRotation` visent en miroir gauche/droite par rapport au rendu. [Détail et contournement](docs/warlike-turret-separation.md#limite-connue-du-moteur-rapport-reproductible).
+- La coop locale n'est pas utilisable : la fenêtre de salon n'est plus dans le code ([#885](https://github.com/Motherlode94/WarLike-Engine/pull/885)).
+
 ## État de la version 3.0.0-beta.12
 
 - **Scène** — Créer un GameObject vide depuis la hiérarchie ou par clic droit ne génère plus de cube. La commande Cube reste disponible pour ajouter une primitive.
@@ -35,7 +68,9 @@ Cette version regroupe les améliorations intégrées à main avant sa préparat
 - [FIX Canvas (#822)](https://github.com/Motherlode94/WarLike-Engine/pull/822) : visibilité de travail des Canvas et descendants, distincte de leur activation en jeu.
 - [CAM.04 (#829)](https://github.com/Motherlode94/WarLike-Engine/pull/829) : navigation RTS optionnelle par clic et glissement sur la minimap.
 
-La migration vers Godot comme backend Scene/Game est expérimentale. Le runtime historique reste actif jusqu'à certification et migration réversible. WarLike conserve son éditeur, son document de scène, WarScript et WarNode. Voir [ARCHITECTURE.md](ARCHITECTURE.md).
+> **Révisé le 26 décembre 2026.** La migration vers Godot annoncée avec cette version est abandonnée : WarLike garde son propre moteur, et Godot n'est qu'une référence d'ergonomie.
+
+WarLike conserve son éditeur, son document de scène, WarScript et WarNode. Voir [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Les lots ED.SC, ED.UI, GODOT.01 et OPT.02 restent des chantiers distincts ; leur présence sur une branche ou dans une PR ne constitue pas une livraison dans cette version. Les performances GPU réelles et la validation complète d'IRON DEFIANCE restent à mesurer.
 
@@ -61,7 +96,7 @@ L'ambition dépasse un moteur isolé. WarLike Engine appartient à l'écosystèm
 
 **WarLike Engine est encore en développement.** Cette histoire présente une intention et un parcours, pas une certification de parité avec Unity ni une promesse que toutes les fonctionnalités prévues sont terminées.
 
-Pour découvrir la vision et les étapes du projet, lire [l'histoire et la feuille de route du créateur](docs/founder-vision.md) et le [contrat de certification Unity Feeling](docs/unity-feeling-acceptance.md).
+Pour découvrir la vision et les étapes du projet, lire le [contrat de certification Unity Feeling](docs/unity-feeling-acceptance.md).
 
 ---
 
@@ -167,7 +202,7 @@ La touche **E** change la valeur `opened` et émet un **signal** nommé `door:to
 WarLike Engine et WarLike Editor restent des applications Web TypeScript/JavaScript. Des outils **optionnels**, non utilisés automatiquement par le runtime, sont disponibles : [Rust (noyau géométrique), Python (audit GLB) et WGSL (shader WebGPU pilote)](docs/engine-toolchain-rust-python-wgsl.md). L'objectif est de valider leur valeur avant intégration, sans imposer de dépendance au navigateur ni modifier le build actuel.
 
 
-**Références de conception : ergonomie Unity pour l'édition ; Godot comme backend cible de Scene/Game, selon l'architecture de transition.** Le dépôt `Motherlode94/WarLike-Engine` contient deux modules logiques : **WarLike Engine**, runtime qui doit faire fonctionner les jeux dans le navigateur et leurs exports, et **WarLike Editor**, application Web de création de scènes, scripts, assets et builds. L'Editor dépend de l'Engine ; **le jeu exporté ne dépend pas de l'Editor**. Il ne s'agit ni d'un second dépôt ni d'une compatibilité binaire avec Unity.
+**Références de conception : ergonomie Unity pour l'édition ; Godot comme référence d'ergonomie pour les viewports et la manipulation des scènes, jamais comme dépendance (WL-GODOT-001, révisée le 26 décembre 2026).** Le dépôt `Motherlode94/WarLike-Engine` contient deux modules logiques : **WarLike Engine**, runtime qui doit faire fonctionner les jeux dans le navigateur et leurs exports, et **WarLike Editor**, application Web de création de scènes, scripts, assets et builds. L'Editor dépend de l'Engine ; **le jeu exporté ne dépend pas de l'Editor**. Il ne s'agit ni d'un second dépôt ni d'une compatibilité binaire avec Unity.
 
 **Documentation centrale :** [Architecture Web Unity 6000.6 et différence Engine / Editor](docs/unity-6000-6-web-architecture.md) · [Architecture du dépôt](ARCHITECTURE.md) · [Scripts et leurs limites](docs/script-languages.md) · [Tests Play et export](docs/runtime-acceptance.md).
 
@@ -404,7 +439,7 @@ Le site est statique, déployable sur Cloudflare Pages depuis `main` avec le dé
 
 ## Limites actuelles
 
-WarLike reste un moteur expérimental. L’IA utilise A* sur grille avec lissage des trajets, sans NavMesh. Le rendu principal prend en charge une partie de glTF, avec animations squelettiques et textures, mais pas tous ses matériaux et extensions. L’Animator inclut un studio de poses, des courbes, le mélange 2D, l’IK de chaînes/regard, un transfert par correspondance d’os et le root motion de translation ; les avatars humanoïdes automatiques et l’IK de corps entier restent hors périmètre. La coop LAN est limitée à quatre joueurs et 256 objets, avec simulation dans le navigateur hôte ; elle n’est pas un serveur dédié ni un multijoueur Internet. La physique et les interactions demandent des tests dans le jeu construit. Les imports GLB temporaires doivent être rendus durables avant l’export ; les modèles externes non intégrés nécessitent Internet. C# s’exécute dans le processus .NET, indépendamment du Play Web.
+WarLike reste un moteur expérimental. Les déplacements automatiques passent par le composant Nav Mesh Agent, dont les trajets sont calculés par A* sur une grille, sans maillage de navigation précalculé. WarAI n’en est qu’à son planificateur, pas encore relié au moteur. Le rendu principal prend en charge une partie de glTF, avec animations squelettiques et textures, mais pas tous ses matériaux et extensions. L’Animator inclut un studio de poses, des courbes, le mélange 2D, l’IK de chaînes/regard, un transfert par correspondance d’os et le root motion de translation ; les avatars humanoïdes automatiques et l’IK de corps entier restent hors périmètre. La coop LAN est limitée à quatre joueurs et 256 objets, avec simulation dans le navigateur hôte ; elle n’est pas un serveur dédié ni un multijoueur Internet. La physique et les interactions demandent des tests dans le jeu construit. Les imports GLB temporaires doivent être rendus durables avant l’export ; les modèles externes non intégrés nécessitent Internet. C# s’exécute dans le processus .NET, indépendamment du Play Web.
 
 Les références Unity, Game Creator, Emerald AI ou Opsive décrivent des inspirations d’ergonomie et de fonctionnalités. Leurs plugins commerciaux ne sont pas inclus dans WarLike.
 

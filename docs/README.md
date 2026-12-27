@@ -112,11 +112,15 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 
 ## Combat et IA
 
+- [warai-cognitive-core.md](warai-cognitive-core.md) — WarAI : planificateur d'agents (première brique, pas encore reliée au moteur)
 - [scene-atmosphere.md](scene-atmosphere.md) — Volume, Fog, Sky, Weather en 2D et en 3D
 - [browser-diagnostic.md](browser-diagnostic.md) — page `diagnostic.html` : ce que fait un navigateur et sa carte graphique
 
 ## Véhicules
 
+- [warlike-turret-separation.md](warlike-turret-separation.md) — séparer la tourelle et le canon, script de visée
+- [warlike-military-vehicles.md](warlike-military-vehicles.md) — chars, blindés et véhicules terrestres
+- [warlike-military.md](warlike-military.md) — soldats, rôles et armes par spécialité
 
 ## Ressources, import et export
 

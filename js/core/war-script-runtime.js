@@ -27,6 +27,8 @@ import {callSaveScript,readPersistedField,writePersistedFields} from './script-a
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
 import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
 import {takeMouseEvents} from './mouse-events.js';
+import {referenceFieldsOf} from './script-references.js';
+import {setScriptReferenceFields,currentReferenceProject} from './scene-instance.js';
 import {entityById} from './entity-lookup.js';
 import {touchHierarchy3d} from './transform-hierarchy.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
@@ -83,6 +85,13 @@ function compiled(source,gd){
  else{program=compile(source);cache.set(source,program);if(cache.size>COMPILED_LIMIT)cache.delete(/** @type {string} */(cache.keys().next().value))}
  return {...program,...(program.$statics?{$statics:{}}:{}),...(program.diagnostics?{diagnostics:[...program.diagnostics]}:{})};
 }
+/** Fields of an attached script that hold a scene object: every copy of objects asks for them (scene-instance.js).
+ * @param {any} component @param {any} [project] @returns {Set<string>} */
+export function scriptReferenceFields(component,project=currentReferenceProject()){
+ if(!component?.values||typeof component.values!=='object')return new Set();
+ try{return referenceFieldsOf(compileAttachedScript(component,project))}catch{return new Set()}
+}
+setScriptReferenceFields(scriptReferenceFields);
 /** C# namespaces a WarScript can name but that do not exist in the Web game. */
 export const DOTNET_ROOTS=new Set(['System','Microsoft','UnityEditor','Mono','Windows']);
 /**

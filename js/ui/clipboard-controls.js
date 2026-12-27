@@ -2,11 +2,11 @@ import {copyEntitiesPayload,readEntitiesPayload,pasteEntitiesPayload,isTypingTar
 import {state,notify,replaceEntities} from '../core/state.js';
 import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
-import {descendants,deleteEntitySubtrees} from '../core/scene-graph-v2.js';
+import {copiedObjects,deleteEntitySubtrees} from '../core/scene-graph-v2.js';
 let localCopy='',pasteSerial=0,timer;
 const announce=message=>{let toast=document.querySelector('.studio-toast');if(!toast){toast=document.createElement('div');toast.className='studio-toast';toast.setAttribute('role','status');document.body.append(toast)}toast.textContent=message;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2100)};
 const sceneScope=event=>!state.playing&&!document.body.classList.contains('hub-open')&&!document.querySelector('#blueprintDialog:not([hidden])')&&!isTypingTarget(event?.target)&&!isTypingTarget(document.activeElement);
-const capture=()=>{const all=new Set();for(const id of state.selected)for(const child of descendants(state.entities,id))all.add(child);localCopy=copyEntitiesPayload(state.entities,[...all],workspace.mode);pasteSerial=0;return localCopy};
+const capture=()=>{const {all}=copiedObjects(state.entities,state.selected);localCopy=copyEntitiesPayload(state.entities,[...all],workspace.mode);pasteSerial=0;return localCopy};
 const apply=text=>{if(!readEntitiesPayload(text))return false;if(state.entities.length+readEntitiesPayload(text).entities.length>10000)throw Error('La scène est limitée à 10 000 objets.');record('Avant collage');Object.assign(state,pasteEntitiesPayload(text,{entities:state.entities,mode:workspace.mode,nextId:state.nextId,offset:24*(++pasteSerial)}));record('Coller '+state.selected.length+' objet(s)');notify();announce(state.selected.length+' objet(s) collé(s)');return true};
 export async function copySelectedObjects(){try{const text=capture();try{await navigator.clipboard?.writeText(text)}catch{}announce(state.selected.length+' objet(s) copié(s)')}catch(error){announce(error.message)}}
 export async function pasteObjectsFromClipboard(){try{let text=localCopy;try{text=await navigator.clipboard.readText()}catch{}if(!apply(text))announce('Copie d’abord des objets dans l’éditeur.')}catch(error){announce(error.message)}}

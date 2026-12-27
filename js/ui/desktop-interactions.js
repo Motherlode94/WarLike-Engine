@@ -7,13 +7,18 @@ import {getAsset} from '../assets/catalog.js';
 import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-controls.js';
 import {isTypingTarget} from '../core/editor-clipboard.js';
+import {zoomAt} from '../core/camera.js';
 import {openComponentBrowser} from './component-browser.js';
 import {spriteBounds2d} from '../core/sprite-pivot-2d.js';
 export function frameEditorSelection(){
  if(state.playing)return;
  if(workspace.mode==='3d'){document.getElementById('view3dFocus')?.click();return}
- const objects=state.entities.filter(o=>state.selected.includes(o.id)).map(spriteBounds2d);if(!objects.length)return;
+ // As in 3D: the selection, or the whole scene when nothing is selected.
+ const chosen=state.entities.filter(o=>state.selected.includes(o.id)),objects=(chosen.length?chosen:state.entities.filter(o=>o.enabled!==false)).map(spriteBounds2d);if(!objects.length)return;
  const minX=Math.min(...objects.map(o=>o.x)),minY=Math.min(...objects.map(o=>o.y)),maxX=Math.max(...objects.map(o=>o.x+o.w)),maxY=Math.max(...objects.map(o=>o.y+o.h)),host=document.getElementById('viewport');
+ // What does not fit in the view is zoomed out to four fifths of it; the zoom stays otherwise.
+ const fit=Math.min(host.clientWidth*.8/Math.max(1,maxX-minX),host.clientHeight*.8/Math.max(1,maxY-minY));
+ if(fit<state.camera.zoom)zoomAt(fit/state.camera.zoom,{x:0,y:0});
  state.camera.x=host.clientWidth/2-(minX+maxX)/2*state.camera.zoom;state.camera.y=host.clientHeight/2-(minY+maxY)/2*state.camera.zoom;
 }
 export function initDesktopInteractions(){

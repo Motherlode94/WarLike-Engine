@@ -1,5 +1,5 @@
 import {hierarchyClickSelection} from '../core/hierarchy-selection.js';
-import {inheritedInactiveIds} from '../core/active-hierarchy.js';
+import {inheritedInactiveIds,eyeHiddenIds} from '../core/active-hierarchy.js';
 import {state,notify,replaceEntities} from '../core/state.js';
 import {gameProject} from '../core/game-project.js';
 import {gameSession} from '../core/game-session.js';
@@ -60,7 +60,7 @@ export function renderSceneHierarchy(){
  scene.append(el('span','unity-scene-icon','◇'),title,toolbar);root.append(scene);
  const byId=new Map(state.entities.map(o=>[o.id,o]));
  // Unity greys out the whole branch below an inactive GameObject.
- const inactiveByParent=inheritedInactiveIds(state.entities);
+ const inactiveByParent=inheritedInactiveIds(state.entities),hiddenByEye=eyeHiddenIds(state.entities);
  const children=new Map(),top=[];
  for(const object of state.entities){
   if(object.parentId!==null&&object.parentId!==undefined&&object.parentId!==object.id&&byId.has(object.parentId)){
@@ -126,10 +126,10 @@ export function renderSceneHierarchy(){
   const row=el('div','unity-hierarchy-row');row.dataset.objectId=String(object.id);
   row.style.paddingLeft=Math.min(depth,20)*14+'px';row.setAttribute('role','treeitem');row.setAttribute('aria-level',String(depth+1));
   row.setAttribute('aria-selected',String(state.selected.includes(object.id)));
-  row.classList.toggle('selected',state.selected.includes(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true);row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
+  row.classList.toggle('selected',state.selected.includes(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true||hiddenByEye.has(object.id));row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
   row.classList.toggle('hierarchy-static',object.isStatic===true||object.static===true);
   const eye=el('button','hierarchy-eye');eye.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0-7 9-14 0z"/><circle cx="8" cy="8" r="2"/></svg>';
-  eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue de travail';
+  eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue de travail, avec ses enfants'+(!object.editorHidden&&hiddenByEye.has(object.id)?' · déjà masqué par un parent':'');
   eye.setAttribute('aria-label',eye.title+' : '+object.name);eye.setAttribute('aria-pressed',String(object.editorHidden===true));eye.disabled=state.playing;
   eye.onclick=()=>{object.editorHidden=!object.editorHidden;record('Visibilité de travail : '+object.name);notify()};
   const button=el('button','hierarchy-object-label');

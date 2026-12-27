@@ -53,11 +53,38 @@ export function setActiveSelf(entity,value){
  else{entity.enabled=false;delete entity._inactiveByParent}
 }
 
+// One object: does an inactive ancestor switch it off? For the few owners of a scene-wide effect (lights, sky,
+// weather, cameras, canvases), without walking the whole scene.
+export function underInactiveParent(entity,entities){
+ if(entity?.parentId==null||!Array.isArray(entities))return false;
+ const seen=new Set([entity.id]);let id=entity.parentId;
+ while(id!=null&&!seen.has(id)){
+  seen.add(id);const parent=entities.find(o=>o?.id===id);if(!parent)return false;
+  if(!activeSelf(parent))return true;id=parent.parentId;
+ }
+ return false;
+}
+
 // Selection keeps the Inspector available but never changes activation.
 const NONE=new Set();
 export function editorHiddenInactiveIds(entities){
  if(!Array.isArray(entities)||quiet(entities))return NONE;
  const hidden=inheritedInactiveIds(entities);
  for(const o of entities)if(o?.enabled===false)hidden.add(o.id);
+ return hidden;
+}
+// Editor views: inactive objects, plus those hidden with the eye of the Hierarchy. Hiding a parent hides everything
+// below it (Unity's scene visibility); the game and the camera previews ignore the eye.
+export function editorHiddenIds(entities){
+ const inactive=editorHiddenInactiveIds(entities),eye=eyeHiddenIds(entities);
+ if(!eye.size)return inactive;if(!inactive.size)return eye;
+ return new Set([...inactive,...eye]);
+}
+export function eyeHiddenIds(entities){
+ if(!Array.isArray(entities)||!entities.some(o=>o?.editorHidden===true))return NONE;
+ const hidden=new Set(),children=new Map();
+ for(const o of entities)if(o?.parentId!=null){const list=children.get(o.parentId);if(list)list.push(o.id);else children.set(o.parentId,[o.id])}
+ const stack=entities.filter(o=>o?.editorHidden===true).map(o=>o.id),seen=new Set();
+ while(stack.length){const id=stack.pop();if(seen.has(id))continue;seen.add(id);hidden.add(id);stack.push(...children.get(id)||[])}
  return hidden;
 }

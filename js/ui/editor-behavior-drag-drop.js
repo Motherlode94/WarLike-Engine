@@ -35,6 +35,8 @@ export function mountEditorBehaviorAssets(toolbar){
  },true);
  document.addEventListener('drop',event=>{
   if(!Array.from(event.dataTransfer?.types||[]).includes(behaviorDragType))return;
+  // Filed in a folder of Project: the folder takes it (asset-user-folders.js).
+  if(event.target.closest?.('#projectPanel :is([data-user-folder-id],[data-folder-card],[data-folder-id])')){clear();return}
   event.preventDefault();event.stopPropagation();clear();if(state.playing)return;
   try{
    const payload=JSON.parse(event.dataTransfer.getData(behaviorDragType));

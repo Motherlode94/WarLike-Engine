@@ -1,4 +1,4 @@
-import {validateScene,reparent,worldTransformMatrices,decomposeTransformMatrix,legacyReferenceMatrix3d} from './scene-graph-v2.js';
+import {validateScene,reparent,worldTransformMatrices,decomposeTransformMatrix,legacyReferenceMatrix3d,sceneRotationOrder3d,ROTATION_ORDER_3D} from './scene-graph-v2.js';
 
 export const SCENE_SCHEMA='warlike.scene.v2';
 export const UNITS_PER_METRE=64;
@@ -31,7 +31,7 @@ export function canonicalScene(entities,{id='main',name='Scène'}={}){
   for(const [index,c] of (e.csharpComponents||[]).entries())components.push({type:'NativeBehaviour',index,data:clone(c)});
   return {id:keys.get(e.id),sourceEntityId:e.id,name:e.name||'GameObject',parentId:keys.get(e.parentId)??null,active:e.enabled!==false,components};
  });
- const scene={schema:SCENE_SCHEMA,id,name,objects};const errors=validateScene(scene);if(errors.length)throw Error(errors.join('; '));
+ const scene={schema:SCENE_SCHEMA,rotationOrder:ROTATION_ORDER_3D,id,name,objects};const errors=validateScene(scene);if(errors.length)throw Error(errors.join('; '));
  // Legacy entity coordinates are WORLD space. Convert each authored parent
  // link to LOCAL space without visually moving any object. Exact affine
  // matrices retain shear induced by rotated/non-uniformly scaled parents.
@@ -43,7 +43,8 @@ export function canonicalScene(entities,{id='main',name='Scène'}={}){
 export function runtimeEntities(scene){
  if(scene?.schema!==SCENE_SCHEMA){if(Array.isArray(scene?.entities))return clone(scene.entities);throw Error('Schéma de scène inconnu.')}
  const errors=validateScene(scene);if(errors.length)throw Error(errors.join('; '));
- const worlds=worldTransformMatrices(scene);
+ // A scene saved before MAN.02 is read in its own rotation order; the hierarchy then converts its matrices once.
+ const worlds=worldTransformMatrices(scene),order=sceneRotationOrder3d(scene);
  const used=new Set(),ids=new Map();let next=1;
  for(const o of scene.objects){const legacy=o.components.find(c=>c.type==='LegacyEntity')?.data,preferred=o.sourceEntityId??legacy?.id;
   if(preferred!==undefined){if(!validId(preferred)||used.has(preferred))throw Error('ID runtime invalide ou dupliqué.');used.add(preferred);ids.set(o.id,preferred)}}
@@ -54,17 +55,17 @@ export function runtimeEntities(scene){
   e.id=ids.get(o.id);e.name=o.name;e.enabled=o.active!==false;
   if(!legacy)e.sceneObjectId=o.id;
   if(o.parentId!==null)e.parentId=ids.get(o.parentId);else delete e.parentId;
-  const world=worlds.get(o.id),pose=decomposeTransformMatrix(world);
+  const world=worlds.get(o.id),pose=decomposeTransformMatrix(world,order);
   // The legacy renderer now consumes exact affine correction matrices where TRS cannot represent shear.
   const position=pose?.position||[world[12],world[13],world[14]],rotation=pose?.rotation||t.rotation,scale=pose?.scale||[1,1,1];
   Object.assign(e,{x:position[0]*64,y:position[2]*64,elevation3d:position[1],rotation:legacy&&Array.isArray(legacy.worldMatrix3d)?-rotation[1]:rotation[1],rotationX3d:rotation[0],rotationZ3d:rotation[2],
    w:Math.max(.001,finite(e.w,64)*Math.abs(scale[0])),h:Math.max(.001,finite(e.h,64)*Math.abs(scale[1])),depth3d:Math.max(.001,finite(e.depth3d,64)*Math.abs(scale[2]))});
   if(legacy&&Array.isArray(legacy.worldMatrix3d)&&legacy.worldMatrix3d.length===16){
    Object.assign(e,{w:legacy.w,h:legacy.h,depth3d:legacy.depth3d,rotation:legacy.rotation,rotationX3d:legacy.rotationX3d,rotationZ3d:legacy.rotationZ3d});
-   e.worldMatrix3d=[...world];e.matrixReference3d=legacyReferenceMatrix3d(e);
+   e.worldMatrix3d=[...world];e.matrixReference3d=legacyReferenceMatrix3d(e,order);
   }else if(!pose){
    e.worldMatrix3d=[...world];
-   e.matrixReference3d=legacyReferenceMatrix3d(e);
+   e.matrixReference3d=legacyReferenceMatrix3d(e,order);
   }else{delete e.worldMatrix3d;delete e.matrixReference3d;}
   if(mesh)Object.assign(e,{assetId:'primitive-'+({box:'cube',sphere:'sphere',cylinder:'cylinder'}[mesh.shape]||'cube'),meshShape:mesh.shape==='box'?'cube':mesh.shape,color:mesh.color,visible:mesh.visible!==false,materialRoughness:mesh.roughness,materialMetallic:mesh.metalness});
   const box=o.components.find(c=>c.type==='BoxCollider');if(box)e.collider3d={enabled:true,shape:'box',size:clone(box.size),isTrigger:box.isTrigger===true};

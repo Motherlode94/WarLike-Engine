@@ -5,7 +5,7 @@ import {workspace} from '../core/workspaces.js';
 import {state,notify} from '../core/state.js';
 import {toolsState} from '../core/view-options.js';
 
-const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1';
+const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1',PREF_ORTHO='warlike.sceneView.orthographic.v1';
 const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
 const writePref=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const ns='http://www.w3.org/2000/svg';
@@ -22,7 +22,7 @@ export function orbitBasis(yaw,pitch){
 export const AXIS_VIEWS={
  '+x':{yaw:Math.PI/2,pitch:0},'-x':{yaw:-Math.PI/2,pitch:0},
  '+z':{yaw:0,pitch:0},'-z':{yaw:Math.PI,pitch:0},
- '+y':{yaw:0,pitch:1.48},'-y':{yaw:0,pitch:-1.48}
+ '+y':{yaw:0,pitch:Math.PI/2},'-y':{yaw:0,pitch:-Math.PI/2}
 };
 const AXES=[['x',[1,0,0],'#e8615a'],['y',[0,1,0],'#7fd36b'],['z',[0,0,1],'#5a9cf0']];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -58,6 +58,10 @@ export function initSceneViewToolbar(){
   group.append(title,line,head,text);group.addEventListener('click',()=>{const v=AXIS_VIEWS[id];view3d.followPlayer=false;view3d.yaw=v.yaw;view3d.pitch=v.pitch});
   parts.push({vector:vector.map(n=>n*sign),line,head,text,group});layer.append(group);
  }
+ // Perspective / orthographic (Unity: the text under the scene gizmo). A display preference, like the grid.
+ const projection=document.createElement('button');projection.type='button';projection.id='sceneProjectionToggle';projection.className='scene-projection-toggle';projection.title='Vue Scène en perspective ou orthographique (les distances ne raccourcissent pas) · seulement dans l’éditeur';
+ const showProjection=on=>{view3d.orthographic=on;projection.textContent=on?'Ortho':'Persp';projection.setAttribute('aria-pressed',String(on));projection.setAttribute('aria-label','Projection de la vue Scène : '+(on?'orthographique':'perspective'))};
+ projection.addEventListener('click',()=>{showProjection(!view3d.orthographic);writePref(PREF_ORTHO,view3d.orthographic);notify()});showProjection(readPref(PREF_ORTHO,false));host.append(projection);
  viewport.append(host);
  let last='';
  const frame=()=>{

@@ -1,3 +1,4 @@
+import {underInactiveParent} from './active-hierarchy.js';
 import {applyAspectRatioFitter,applyContentSizeFitter,groupContentSize,layoutChildren,layoutGroupOf,layoutParticipant,preferredSize,inheritGroup,intersectRect,maskRectFor,scrollOffsetFor,uiControlKinds} from './ui-layout-components.js';
 // WarLike UI v0.1 — deterministic, dependency-free layout model inspired by
 // Unity uGUI RectTransform + Canvas Scaler. No arbitrary HTML or script execution.
@@ -80,7 +81,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   }
   return false;
  };
- const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas&&active(e)&&!hidden(e));
+ const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas&&active(e)&&!underInactiveParent(e,entities)&&!hidden(e));
  if(!canvasNodes.length)return result;
  // Build a parent index once per layout pass, retaining original sibling order.
  // No persistent cache: in-place script changes remain visible on the next pass.

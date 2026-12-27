@@ -58,3 +58,12 @@ test('restoreGameProject keeps folders and defaults old projects to none',async(
  assert.deepEqual(kept,{folders:[{id:'a',name:'Mes props',parent:null}],items:{rock:'a'}});
  restoreGameProject({id:'x'});
 });
+
+test('a folder can be created inside a project folder (Scripts, Prefabs…) and nested below it',()=>{
+ const a=createFolder(emptyAssetFolders(),'Unités','project-scripts');assert.ok(a.ok);const b=createFolder(a.model,'Infanterie',a.id);assert.ok(b.ok);
+ assert.equal(folderPath(b.model,b.id),'Scripts / Unités / Infanterie');
+ assert.deepEqual(folderTree(b.model).map(x=>[x.folder.name,x.depth,x.system]),[['Unités',1,'project-scripts'],['Infanterie',2,'project-scripts']]);
+ assert.deepEqual(sanitizeAssetFolders(JSON.parse(JSON.stringify(b.model))),b.model,'kept by save and reload');
+ assert.equal(createFolder(a.model,'unités','project-scripts').ok,false,'no duplicate');assert.ok(createFolder(a.model,'Unités').ok,'same name at the root');
+ assert.equal(createFolder(emptyAssetFolders(),'X','project-inconnu').ok,false);
+});

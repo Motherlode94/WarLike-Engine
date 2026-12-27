@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {editorHiddenInactiveIds,activeSelf,activeInHierarchy,inheritedInactiveIds,syncActiveHierarchy,setActiveSelf} from '../js/core/active-hierarchy.js';
+import {editorHiddenInactiveIds,activeSelf,activeInHierarchy,inheritedInactiveIds,syncActiveHierarchy,setActiveSelf,editorHiddenIds,eyeHiddenIds,underInactiveParent} from '../js/core/active-hierarchy.js';
 import {defaultCollider2d,defaultRigidbody2d,stepPhysics2d} from '../js/core/physics-2d.js';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const tree=()=>[{id:1,name:'Root'},{id:2,name:'Child',parentId:1},{id:3,name:'Grandchild',parentId:2},{id:4,name:'Sibling',parentId:1,enabled:false},{id:5,name:'Other'}];
@@ -77,4 +77,15 @@ test('selection cannot reveal disabled parents or descendants, and reactivation 
  assert.deepEqual([...editorHiddenInactiveIds(scene,selected)],[4]);
  setActiveSelf(scene[3],true);
  assert.equal(editorHiddenInactiveIds(scene,selected).size,0);
+});
+
+test('the eye of the Hierarchy hides an object and everything below it, in the editor only',()=>{
+ const scene=[{id:1},{id:2,parentId:1,editorHidden:true},{id:3,parentId:2},{id:4,parentId:3},{id:5,parentId:1},{id:6,enabled:false},{id:7,parentId:6}];
+ assert.deepEqual([...eyeHiddenIds(scene)].sort(),[2,3,4]);assert.deepEqual([...editorHiddenIds(scene)].sort(),[2,3,4,6,7]);
+ assert.equal(editorHiddenIds([{id:1},{id:2,parentId:1,editorHidden:false}]).size,0);
+ assert.deepEqual([...eyeHiddenIds([{id:1,parentId:2,editorHidden:true},{id:2,parentId:1}])].sort(),[1,2],'a corrupt parent cycle ends');
+});
+test('underInactiveParent: any inactive ancestor, never the object itself',()=>{
+ const scene=[{id:1,enabled:false},{id:2,parentId:1},{id:3,parentId:2},{id:4,enabled:false},{id:5,parentId:99}];
+ assert.deepEqual(scene.map(o=>underInactiveParent(o,scene)),[false,true,true,false,false]);assert.equal(underInactiveParent({id:8,parentId:9},[{id:8,parentId:9},{id:9,parentId:8}]),false);
 });

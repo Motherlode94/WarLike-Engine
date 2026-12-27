@@ -1,5 +1,6 @@
 // @ts-check
 import {gameCursor,setGameCursor} from './pointer-state.js';
+import {frontOffset,scriptFacingMirrored} from './facing.js';
 import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
@@ -215,10 +216,15 @@ const cross=(/** @type {Vec} */a,/** @type {Vec} */b)=>v3(a.y*n(b.z)-n(a.z)*b.y,
 const normalize=(/** @type {Vec} */a)=>{const l=len(a);return l>1e-5?scale(a,1/l):v3()};
 const same2=(/** @type {any} */a,/** @type {Vec} */r)=>('z' in a)?r:v2(r.x,r.y);
 const deg=Math.PI/180;
-// Quaternions in Unity's frame (left-handed, y up). Euler order Z, X, Y as Unity.
+// Quaternions. Euler order Z, X, Y as Unity; +Y turns right as Unity and the Inspector, which is −Y in the scene's
+// right-handed frame (ORIENT.01, facing.js): transform.rotation is the rotation the object is drawn with, so
+// transform.forward, LookRotation and LookAt mean what the screen shows. axisAngle is the plain mathematical turn.
 const qmul=(/** @type {any} */a,/** @type {any} */b)=>({x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w,w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z});
 const axisAngle=(/** @type {Vec} */axis,/** @type {number} */degrees)=>{const u=normalize(axis),h=degrees*deg/2,s=Math.sin(h);return {x:u.x*s,y:u.y*s,z:n(u.z)*s,w:Math.cos(h)}};
-export const euler=(/** @type {number} */x,/** @type {number} */y,/** @type {number} */z)=>qmul(qmul(axisAngle(v3(0,1,0),y),axisAngle(v3(1,0,0),x)),axisAngle(v3(0,0,1),z));
+const ySign=()=>scriptFacingMirrored()?1:-1;
+/** Quaternion.AngleAxis: about Y it turns the same way as Euler(0, angle, 0). @param {Vec} axis @param {number} degrees */
+const angleAxis=(axis,degrees)=>axisAngle(axis,Math.abs(axis.y)>=Math.max(Math.abs(axis.x),Math.abs(n(axis.z)))?ySign()*degrees:degrees);
+export const euler=(/** @type {number} */x,/** @type {number} */y,/** @type {number} */z)=>qmul(qmul(axisAngle(v3(0,1,0),ySign()*y),axisAngle(v3(1,0,0),x)),axisAngle(v3(0,0,1),z));
 const qnorm=(/** @type {any} */q)=>{const l=Math.hypot(q.x,q.y,q.z,q.w)||1;return {x:q.x/l,y:q.y/l,z:q.z/l,w:q.w/l}};
 export const rotateVec=(/** @type {any} */q,/** @type {Vec} */v)=>{const z=n(v.z),t=v3(2*(q.y*z-q.z*v.y),2*(q.z*v.x-q.x*z),2*(q.x*v.y-q.y*v.x));return v3(v.x+q.w*t.x+q.y*t.z-q.z*t.y,v.y+q.w*t.y+q.z*t.x-q.x*t.z,z+q.w*t.z+q.x*t.y-q.y*t.x)};
 const wrap360=(/** @type {number} */a)=>((a%360)+360)%360;
@@ -227,11 +233,11 @@ export function toEuler(/** @type {any} */q){
  let y,z;
  if(Math.abs(sinX)<.9999){y=Math.atan2(2*(m.w*m.y+m.x*m.z),1-2*(m.x*m.x+m.y*m.y));z=Math.atan2(2*(m.w*m.z+m.x*m.y),1-2*(m.x*m.x+m.z*m.z))}
  else{y=Math.atan2(-2*(m.x*m.z-m.w*m.y),1-2*(m.y*m.y+m.z*m.z));z=0}
- return v3(wrap360(x/deg),wrap360(y/deg),wrap360(z/deg));
+ return v3(wrap360(x/deg),wrap360(ySign()*y/deg),wrap360(z/deg));
 }
 const lookRotation=(/** @type {Vec} */forward,/** @type {Vec} */upward=v3(0,1,0))=>{
  const f=normalize(forward);if(len(f)<1e-6)return {x:0,y:0,z:0,w:1};
- const yaw=Math.atan2(f.x,n(f.z))/deg,pitch=-Math.asin(clamp(f.y,-1,1))/deg;
+ const yaw=ySign()*Math.atan2(f.x,n(f.z))/deg,pitch=-Math.asin(clamp(f.y,-1,1))/deg;
  let q=euler(pitch,yaw,0);
  // Roll so that up stays as close as possible to the requested up.
  const up=rotateVec(q,v3(0,1,0)),want=normalize(sub(upward,scale(f,dot(upward,f))));
@@ -362,9 +368,12 @@ export function createUnityApi(env){
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}
  };
- const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
- const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
- const rotationOf=(/** @type {any} */o)=>{const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
+ // Transform angles are those the model is drawn with; with a Locomotion front offset, scripts see the logical front.
+ const drawnEuler=(/** @type {any} */o)=>v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)),drawnRotation=/** @type {(o:any)=>any} */(o)=>{const e=three()?drawnEuler(o):eulerOf(o);return euler(e.x,e.y,n(e.z))};
+ const eulerOf=/** @type {(o:any)=>{x:number,y:number,z:number}} */(o)=>three()?frontOffset(o)?toEuler(rotationOf(o)):v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
+ const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){if(frontOffset(o))e=toEuler(qmul(euler(e.x,e.y,n(e.z)),euler(0,frontOffset(o),0)));o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
+ const setDrawnRotation=(/** @type {any} */o,/** @type {any} */q)=>setEuler(o,toEuler(three()&&frontOffset(o)?qmul(q,euler(0,-frontOffset(o),0)):q));
+ const rotationOf=/** @type {(o:any)=>any} */(o)=>{if(three()&&frontOffset(o))return qmul(drawnRotation(o),euler(0,-frontOffset(o),0));const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
  const dirOf=(/** @type {any} */o,/** @type {Vec} */local)=>{if(three())return rotateVec(rotationOf(o),local);const a=n(eulerOf(o).z)*deg,c=Math.cos(a),s=Math.sin(a);return v3(local.x*c-local.y*s,local.x*s+local.y*c,0)};
  // ---- Velocities (m/s)
  const rb3=(/** @type {any} */o)=>{const rb=o.rigidbody3d;if(!rb)throw Error('MissingComponentException : '+(o.name||'objet')+' n’a pas de Rigidbody.');return rb};
@@ -582,9 +591,9 @@ export function createUnityApi(env){
  const scaleBy=(/** @type {Vec} */v,/** @type {Vec} */k,divide=false)=>v3(divide?v.x/(k.x||1):v.x*k.x,divide?v.y/(k.y||1):v.y*k.y,divide?n(v.z)/(n(k.z,1)||1):n(v.z)*n(k.z,1));
  /** Point/vector of the local space of `o` to world (vector: no translation), and back. */
  /** @returns {Vec} */
- const toWorld=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const scaled=scaleBy(v,lossyOf(o)),d=three()?rotateVec(rotationOf(o),scaled):dirOf(o,scaled);return point?add(worldOf(o),d):d};
+ const toWorld=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const scaled=scaleBy(v,lossyOf(o)),d=three()?rotateVec(drawnRotation(o),scaled):dirOf(o,scaled);return point?add(worldOf(o),d):d};
  /** @returns {Vec} */
- const toLocal=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const d=point?sub(v,worldOf(o)):v;const r=three()?rotateVec(invRot(rotationOf(o)),d):(()=>{const a=-n(eulerOf(o).z)*deg;return v3(d.x*Math.cos(a)-d.y*Math.sin(a),d.x*Math.sin(a)+d.y*Math.cos(a),0)})();return scaleBy(r,lossyOf(o),true)};
+ const toLocal=(/** @type {any} */o,/** @type {Vec} */v,point=true)=>{const d=point?sub(v,worldOf(o)):v;const r=three()?rotateVec(invRot(drawnRotation(o)),d):(()=>{const a=-n(eulerOf(o).z)*deg;return v3(d.x*Math.cos(a)-d.y*Math.sin(a),d.x*Math.sin(a)+d.y*Math.cos(a),0)})();return scaleBy(r,lossyOf(o),true)};
  /** Siblings in Hierarchy order (the scene's order): the parent's children, or the roots. */
  const siblingsOf=(/** @type {any} */o)=>entities().filter(e=>(e.parentId??null)===(o.parentId??null)&&!e._sequenceDestroyed);
  /** Moves `o` to `index` among its siblings, in the scene's order (Hierarchy, GetChild). */
@@ -653,8 +662,8 @@ export function createUnityApi(env){
   if(t==='Transform'){
    if(name==='position')return worldOf(o);if(name==='eulerAngles')return eulerOf(o);if(name==='rotation')return rotationOf(o);
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;return p?toLocal(p,worldOf(o)):worldOf(o)}
-   if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
-   if(name==='localRotation'){const p=o.parentId!=null?byId(o.parentId):null;if(!p)return rotationOf(o);const q=rotationOf(p);return qmul({x:-q.x,y:-q.y,z:-q.z,w:q.w},rotationOf(o))}
+   if(name==='localEulerAngles'){const p=o.parentId!=null?byId(o.parentId):null;return p?three()?sub(drawnEuler(o),drawnEuler(p)):sub(eulerOf(o),eulerOf(p)):eulerOf(o)}
+   if(name==='localRotation'){const p=o.parentId!=null?byId(o.parentId):null;if(!p)return rotationOf(o);const q=drawnRotation(p);return qmul({x:-q.x,y:-q.y,z:-q.z,w:q.w},drawnRotation(o))}
    if(name==='localScale'||name==='lossyScale'){if(!unity())return v3(n(o.scaleX,1),n(o.scaleY,1),n(o.scaleZ,1));const mode=three()?'3d':'2d';const base=scaleBase(o,mode);const local=three()||name==='lossyScale'?{w:sizeOf(o,'w')/base.w,h:sizeOf(o,'h')/base.h,depth3d:three()?sizeOf(o,'depth3d')/base.depth3d:1}:inspectorLocalScale(entities(),o,mode);const m=o.worldMatrix3d;const k=three()&&name==='lossyScale'&&Array.isArray(m)?[Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])]:[1,1,1];return v3(local.w*k[0],local.h*k[1],(three()?local.depth3d:1)*k[2]);}
    if(name==='forward')return dirOf(o,three()?v3(0,0,1):v3(0,0,1));if(name==='right')return dirOf(o,v3(1,0,0));if(name==='up')return dirOf(o,v3(0,1,0));
    if(name==='parent')return o.parentId!=null?ref('Transform',byId(o.parentId)):null;
@@ -715,8 +724,8 @@ export function createUnityApi(env){
   if(t==='Transform'){
    if(name==='position'){setWorld(o,vec(value));return}
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?toWorld(p,vec(value)):vec(value));return}
-   if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
-   if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
+   if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;if(p&&three()){const e=add(drawnEuler(p),vec(value));o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
+   if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;if(p)setDrawnRotation(o,qmul(drawnRotation(p),value));else setEuler(o,toEuler(value));return}
    if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);touchHierarchy3d(entities());flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
    if(name==='parent'){reparent(o,value===null?null:live(value));return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}
@@ -799,11 +808,11 @@ export function createUnityApi(env){
     // Space.Self (default) moves along the object's own axes, like Unity.
     const d=space&&space.value==='World'?v:three()?rotateVec(rotationOf(o),v):dirOf(o,v);setWorld(o,add(worldOf(o),d));return null}
    if(name==='Rotate'){
-    if(args.length>=2&&isVector(args[0])&&typeof args[1]==='number'){const q=axisAngle(vec(args[0]),args[1]);setEuler(o,toEuler(qmul(q,rotationOf(o))));return null}
+    if(args.length>=2&&isVector(args[0])&&typeof args[1]==='number'){const q=angleAxis(vec(args[0]),args[1]);setEuler(o,toEuler(qmul(q,rotationOf(o))));return null}
     const space=args.find(isEnum),e=args.length>=3&&typeof args[0]==='number'?v3(num(args[0]),num(args[1]),num(args[2])):vec(args[0]);
     if(!three()){setEuler(o,v3(0,0,n(eulerOf(o).z)+n(e.z)));return null}
     const q=euler(e.x,e.y,n(e.z));setEuler(o,toEuler(space&&space.value==='World'?qmul(q,rotationOf(o)):qmul(rotationOf(o),q)));return null}
-   if(name==='RotateAround'){const p=vec(args[0]),ax=vec(args[1]),a=num(args[2]),q=three()?axisAngle(ax,a):axisAngle(v3(0,0,1),a);setWorld(o,add(p,rotateVec(q,sub(worldOf(o),p))));if(three())setEuler(o,toEuler(qmul(q,rotationOf(o))));else setEuler(o,v3(0,0,n(eulerOf(o).z)+a));return null}
+   if(name==='RotateAround'){const p=vec(args[0]),ax=vec(args[1]),a=num(args[2]),q=three()?angleAxis(ax,a):axisAngle(v3(0,0,1),a);setWorld(o,add(p,rotateVec(q,sub(worldOf(o),p))));if(three())setEuler(o,toEuler(qmul(q,rotationOf(o))));else setEuler(o,v3(0,0,n(eulerOf(o).z)+a));return null}
    if(name==='LookAt'){const target=isNative(args[0])?worldOf(live(args[0])):vec(args[0]),d=sub(target,worldOf(o));if(three())setEuler(o,toEuler(lookRotation(d,args[1]?vec(args[1]):v3(0,1,0))));else setEuler(o,v3(0,0,Math.atan2(d.y,d.x)/deg));return null}
    if(name==='TransformPoint')return toWorld(o,vec(args[0]));
    if(name==='TransformVector')return toWorld(o,vec(args[0]),false);
@@ -1082,7 +1091,7 @@ export function createUnityApi(env){
    case 'Vector3':case 'Vector2':return vectorStatic(cls,m,a);
    case 'Quaternion':{
     if(m==='Euler')return a.length===1?(({x,y,z})=>euler(x,y,n(z)))(vec(a[0])):euler(num(a[0]),num(a[1]),num(a[2]));
-    if(m==='AngleAxis')return axisAngle(vec(a[1]),num(a[0]));if(m==='LookRotation')return lookRotation(vec(a[0]),a[1]?vec(a[1]):v3(0,1,0));
+    if(m==='AngleAxis')return angleAxis(vec(a[1]),num(a[0]));if(m==='LookRotation')return lookRotation(vec(a[0]),a[1]?vec(a[1]):v3(0,1,0));
     if(m==='Slerp'||m==='Lerp')return slerp(a[0],a[1],clamp(num(a[2]),0,1));if(m==='Angle')return qangle(a[0],a[1]);if(m==='Inverse')return {x:-a[0].x,y:-a[0].y,z:-a[0].z,w:a[0].w};if(m==='Dot')return a[0].x*a[1].x+a[0].y*a[1].y+a[0].z*a[1].z+a[0].w*a[1].w;
     if(m==='FromToRotation'){const f=normalize(vec(a[0])),t=normalize(vec(a[1])),c=cross(f,t),d=dot(f,t);if(d<-.99999){const axis=Math.abs(f.x)<.9?cross(v3(1,0,0),f):cross(v3(0,1,0),f);return axisAngle(axis,180)}return qnorm({x:c.x,y:c.y,z:n(c.z),w:1+d})}
     if(m==='RotateTowards'){const ang=qangle(a[0],a[1]);return ang<1e-6?a[1]:slerp(a[0],a[1],Math.min(1,num(a[2])/ang))}

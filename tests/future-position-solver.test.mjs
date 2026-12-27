@@ -11,7 +11,7 @@ test('FP.01 read-only plan preserves authored and live navigation state',()=>{
  const opts={shape:'line',spacing:10,forward:{x:1,y:0}};
  const plan=planFuturePositions(scene,[a,a,b,c],{x:192,y:640},'3d',opts);
  assert.deepEqual(scene,authored);assert.deepEqual(agentState(a),prior);
- assert.equal(plan.results.length,2);assert.deepEqual(plan.excluded,[3]);assert.equal(plan.spacing,80);assert.equal(plan.headingDegrees,90);
+ assert.equal(plan.results.length,2);assert.deepEqual(plan.excluded,[3]);assert.equal(plan.spacing,80);assert.equal(plan.headingDegrees,-90);
  assert.ok(plan.results.every(r=>r.accepted&&r.path.length&&r.elevation===null));
  assert.notDeepEqual(plan.results[0].destination,plan.results[1].destination);
  assert.deepEqual(planFuturePositions(scene,[a,b,c],{x:192,y:640},'3d',opts),plan);

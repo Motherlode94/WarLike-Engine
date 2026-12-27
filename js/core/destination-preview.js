@@ -10,6 +10,7 @@
 // objects are in the group and what a move means. Scripts reach it through Navigation.PreviewGroupDestination,
 // ConfirmGroupDestination and CancelGroupDestination.
 
+import {rotationForHeading} from './facing.js';
 import {planGroupDestination,applyGroupPlan} from './nav-mesh-agent.js';
 import {showGhosts,clearGhosts} from './ghost-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
@@ -34,7 +35,7 @@ export function previewGroupDestination(key,entities,members,center,mode,options
   const slot=/** @type {{x:number,y:number}} */(m.slot),source=byId.get(m.id),spec=/** @type {any} */({source,x:slot.x,y:slot.y,state:m.accepted?'valid':'invalid',pose:options.pose||'rest',clip:options.clip,time:options.time});
   // On the relief of the destination (ground, water, ice — FP.01 elevation); on flat scenes, navigation keeps the
   // unit's height, so that is where it will stand.
-  if(three){spec.rotation=plan.facing;spec.elevation3d=standing(m)}
+  if(three){spec.rotation=rotationForHeading(source,plan.facing);spec.elevation3d=standing(m)}
   if(Number.isFinite(options.opacity))spec.opacity=options.opacity;
   return spec;
  }));

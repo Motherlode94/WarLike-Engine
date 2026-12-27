@@ -37,7 +37,7 @@ public class RTSDirectControl : MonoBehaviour {
    forward.y = 0f;
    if(forward.magnitude > 0.001f){
     forward = forward.normalized;
-    direction = new Vector3(forward.z,0f,-forward.x)*direction.x + forward*direction.z;
+    direction = new Vector3(-forward.z,0f,forward.x)*direction.x + forward*direction.z;
    }
   }
   if(direction.magnitude > 1f) direction = direction.normalized;

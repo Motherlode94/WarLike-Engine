@@ -68,7 +68,7 @@ test('JavaScript (isolated Worker): select with a rectangle, preview, drag to or
   await frame(d.x,d.y,{down:[1]});
   assert.equal(ghostObjects(entities,'3d').length,4,'ghosts as soon as the button is held');assert.ok(units.every(u=>agentState(u).destination==null),'no order');
   await frame((d.x+e.x)/2,d.y);await frame(e.x,e.y);
-  const plan=destinationPreview('nav-preview:30');assert.ok(Math.abs(plan.facing-90)<1e-6,'facing east: '+plan.facing);
+  const plan=destinationPreview('nav-preview:30');assert.ok(Math.abs(plan.facing+90)<1e-6,'facing east: '+plan.facing);
   assert.ok(plan.members.every(m=>m.accepted));assert.ok(Math.abs(plan.center.x-12*64)<1e-6,'anchored at the press point');
   for(const g of ghostObjects(entities,'3d')){const m=plan.members.find(q=>q.id===g._ghost.sourceId);assert.equal(g.x+g.w/2,m.slot.x);assert.equal(g._ghost.state,'valid')}
   await frame(e.x,e.y,{up:[1]});

@@ -46,7 +46,8 @@ test('SetIKRotation orients the hand like an object with that transform.rotation
  const rest=world(o,'L_Hand');api.callAnimator(o,'SetIKPosition',['LeftHand',{x:rest[0],y:rest[1],z:rest[2]}]);api.callAnimator(o,'SetIKPositionWeight',['LeftHand',1]);
  // A Unity rotation of 90° about Y: the hand must end up with the engine rotation an object gets from the same value.
  const q={x:0,y:Math.SQRT1_2,z:0,w:Math.SQRT1_2},e=toEuler(q),expected=rotationQuaternion3d({rotationX3d:e.x,rotation:e.y,rotationZ3d:e.z});
- assert.deepEqual(api.scriptQuaternionToEngine(q).map(v=>+v.toFixed(9)),[expected.x,expected.y,expected.z,expected.w].map(v=>+v.toFixed(9)),'same conversion as the script API');
+ // q and −q are the same rotation.
+ const got=api.scriptQuaternionToEngine(q),same=got[0]*expected.x+got[1]*expected.y+got[2]*expected.z+got[3]*expected.w;assert.ok(Math.abs(same)>1-1e-9,'same conversion as the script API '+same);
  api.callAnimator(o,'SetIKRotation',['LeftHand',q]);api.callAnimator(o,'SetIKRotationWeight',['LeftHand',1]);
  const pose=sampleEntityRigPose(o,geometry,{},[o]),r=pose.rotations[5],d=Math.abs(r[0]*expected.x+r[1]*expected.y+r[2]*expected.z+r[3]*expected.w);
  assert.ok(d>1-1e-6,'hand rotation = target ('+d+')');

@@ -1,3 +1,4 @@
+import {rotationTowards,declaresFront,frontOffset} from './facing.js';
 import {applySpringJoints3d,resetUnityMisc} from './unity-misc-components.js';
 import {updateCinematics,resetCinematics,parseCameraTrack} from './cinematics.js';
 import {parseKeyTrack,applyDirectorKeys,inspectDirectorTracks} from './director-tracks.js';
@@ -89,6 +90,8 @@ function scaleConstraint(o,c,source,mode){
  if(mode==='3d'&&c.affectDepth!==false&&o.depth3d!=null)o.depth3d=Math.max(1,lerp(s.rest.d,s.rest.d*ratio('d'),w));
  placeCenter(o,mode,center);
 }
+// The Locomotion component says which side of the model is its front; without it, objects face −Z here (as saved).
+const facingTo=(o,dx,dy,mode)=>mode==='3d'?rotationTowards(o,dx,dy):Math.atan2(dx,-dy)/RAD;
 function lookAtConstraint(o,c,source,mode,dt){
  const s=stateOf(o,'lookAtConstraint'),from=centerOf(o,mode),to=centerOf(source,mode),dx=to.x-from.x,dy=to.y-from.y;
  if(Math.hypot(dx,dy)<1e-6)return;
@@ -104,7 +107,7 @@ function lookAtConstraint(o,c,source,mode,dt){
   o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
   return;
  }
- o.rotation=step(n(o.rotation),lerpAngle(s.rest,Math.atan2(dx,-dy)/RAD+n(c.rotationOffset),weight));
+ o.rotation=step(n(o.rotation),lerpAngle(s.rest,facingTo(o,dx,dy,mode)+n(c.rotationOffset),weight));
 }
 // Stateless Look At pose (Timeline preview in Edit mode): rest = current pose.
 export function lookAtPose(o,c,source,{mode='3d'}={}){
@@ -115,7 +118,7 @@ export function lookAtPose(o,c,source,{mode='3d'}={}){
   const yaw=Math.atan2(-dx,dy)/RAD+n(c?.rotationOffset),pitch=Math.atan2(-(to.z-from.z)*64,Math.hypot(dx,dy))/RAD;
   return {rotation:lerpAngle(n(o.rotation),yaw,weight),rotationX3d:lerpAngle(n(o.rotationX3d),pitch,weight)};
  }
- return {rotation:lerpAngle(n(o.rotation),Math.atan2(dx,-dy)/RAD+n(c?.rotationOffset),weight)};
+ return {rotation:lerpAngle(n(o.rotation),facingTo(o,dx,dy,mode)+n(c?.rotationOffset),weight)};
 }
 const AIM_YAW={forward:0,right:-90,back:180,left:90};
 // Aim Constraint: unlike Look At, any horizontal local axis can be aimed, yaw
@@ -129,12 +132,12 @@ function aimConstraint(o,c,source,mode,dt){
  const step=(current,goal)=>{const delta=wrapAngle(goal-current);return limit>0?current+Math.sign(delta)*Math.min(Math.abs(delta),limit*dt):goal};
  const axis=Object.hasOwn(AIM_YAW,c.aimAxis)?c.aimAxis:'forward';
  if(c.affectYaw!==false&&flat>=1e-6){
-  const facing=mode==='3d'&&o.sceneCamera3d?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
+  const facing=mode==='3d'&&o.sceneCamera3d?Math.atan2(-dx,dy)/RAD:facingTo(o,dx,dy,mode);
   o.rotation=step(n(o.rotation),lerpAngle(s.rest,facing+AIM_YAW[axis]+n(c.rotationOffset),weight));
  }
  if(mode==='3d'&&c.affectPitch!==false&&(axis==='forward'||axis==='back')){
   const dz=(to.z-from.z)*64;if(flat<1e-6&&Math.abs(dz)<1e-6)return;
-  const pitch=Math.atan2(dz,flat)/RAD*(axis==='back'?-1:1)*(o.sceneCamera3d?-1:1);
+  const pitch=Math.atan2(dz,flat)/RAD*(axis==='back'?-1:1)*(o.sceneCamera3d?-1:mode==='3d'&&declaresFront(o)?-Math.cos(frontOffset(o)*RAD):1);
   o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
  }
 }

@@ -1,3 +1,4 @@
+import {headingOf} from './facing.js';
 import {inspectTransformMask} from './animation-mask.js';
 import {humanoidMasks} from './humanoid-avatar.js';
 import {blendSamples2d,machineAncestors,resolveMachineState,inspectMachines,transitionOrigins} from './animator-advanced.js';
@@ -108,7 +109,7 @@ function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEv
  const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1);let track=tracks.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};tracks.set(owner,track)}
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
  const declared=Object.fromEntries((graph.parameters||[]).map(p=>[p.name,p.default]));
- const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
+ const localYaw=(mode==='2d'?n(owner.rotation):headingOf(owner))*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;
  const touching=mode==='2d'?owner.controller2d?.mode==='topDown'||owner.grounded2d!==false:owner.grounded3d!==false;
  // A body that was falling and now moves up bounced off something below, even when physics reports the
  // contact a frame late (it bounced off within one step): for the Animator, it landed.

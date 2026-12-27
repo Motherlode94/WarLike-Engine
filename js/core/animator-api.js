@@ -10,6 +10,7 @@
 //   « Base Layer.Locomotion.Ground.Run ». Every read by layer goes through animatorLayerMachine() — the one place that
 //   AN.03 (a state machine per layer) extends.
 // Generic engine tool: no gameplay here (WL-ENGINE-001).
+import {scriptFacingMirrored} from './facing.js';
 import {playAnimatorState,setAnimatorParameter,getAnimatorParameter,setAnimatorTrigger,resetAnimatorTrigger,animatorBlendSamples,setAnimatorSpeed,stepAnimator} from './animator-graph.js';
 import {machineAncestors} from './animator-advanced.js';
 import {gameTime} from './game-time.js';
@@ -300,7 +301,7 @@ export const animatorMoveHandled=owner=>!!owner?._animatorMoveBy&&Object.values(
 /** This frame's root motion: world movement (Unity units: x, height, depth) and yaw in degrees; zero without one. */
 export function animatorRootMotion(owner){
  const m=owner?._animatorRootMotion,p=m?.position||[0,0,0],yaw=n(m?.yaw),dt=n(m?.dt),r=yaw*Math.PI/360;
- return {deltaPosition:{x:n(p[0]),y:n(p[1]),z:n(p[2])},deltaRotation:{x:0,y:Math.sin(r),z:0,w:Math.cos(r)},yaw,dt,
+ return {deltaPosition:{x:n(p[0]),y:n(p[1]),z:n(p[2])},deltaRotation:{x:0,y:Math.sin(scriptFacingMirrored()?r:-r)+0,z:0,w:Math.cos(r)},yaw,dt,
   velocity:dt>0?{x:n(p[0])/dt,y:n(p[1])/dt,z:n(p[2])/dt}:{x:0,y:0,z:0},angularVelocity:{x:0,y:dt>0?yaw*Math.PI/180/dt:0,z:0}};
 }
 /** Animator.ApplyBuiltinRootMotion: applies this frame's root motion as the engine would have (collisions included). */
@@ -540,7 +541,8 @@ export const animatorIkLayers=owner=>owner?.animatorGraph?[0,...(owner.animatorG
  * @param {{x:number,y:number,z:number,w:number}} q
  */
 export function scriptQuaternionToEngine(q){
- const l=Math.hypot(q.x,q.y,q.z,q.w)||1,m={x:q.x/l,y:q.y/l,z:q.z/l,w:q.w/l},deg=180/Math.PI;
+ const l=Math.hypot(q.x,q.y,q.z,q.w)||1,m={x:q.x/l,y:q.y/l,z:q.z/l,w:q.w/l};
+ if(!scriptFacingMirrored())return [m.x,m.y,m.z,m.w]; // the script quaternion is the drawn one (ORIENT.01)
  const sinX=clamp(2*(m.w*m.x-m.y*m.z),-1,1),ex=Math.asin(sinX);let ey,ez;
  if(Math.abs(sinX)<.9999){ey=Math.atan2(2*(m.w*m.y+m.x*m.z),1-2*(m.x*m.x+m.y*m.y));ez=Math.atan2(2*(m.w*m.z+m.x*m.y),1-2*(m.x*m.x+m.z*m.z))}
  else{ey=Math.atan2(-2*(m.x*m.z-m.w*m.y),1-2*(m.y*m.y+m.z*m.z));ez=0}

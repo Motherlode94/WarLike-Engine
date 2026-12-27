@@ -18,7 +18,7 @@ test('NAV.08 frozen water cannot be navigated by aquatic agents',()=>{
  assert.equal(navMediumSegment(q,[t],a,a,16,45,{travelMode:'aquatic'}),false);
 });
 test('NAV.08 aquatic agent follows water surface at configured draft',()=>{
- const t=terrain(),l=lake(),o={id:3,x:-16,y:-16,w:32,h:64,depth3d:32,elevation3d:.7,navMeshAgent:{...defaultNavMeshAgent(),travelMode:'aquatic',waterDraft:.3}};
+ const t=terrain(),l=lake(),o={id:3,x:-16,y:-16,w:32,h:64,depth3d:32,elevation3d:.7,rotation:-90,navMeshAgent:{...defaultNavMeshAgent(),travelMode:'aquatic',waterDraft:.3}};
  const entities=[t,l,o];assert.equal(setAgentDestination(entities,o,{x:128,y:0},'3d'),true);
  updateNavMeshAgents(entities,.1,'3d');assert.ok(o.x>-16);assert.ok(Math.abs(o.elevation3d-.7)<1e-6);
 });

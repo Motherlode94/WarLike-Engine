@@ -140,7 +140,7 @@ test('PM.09 RTS unit selection gates orders and allows selected units to stop',a
  const {readFile}=await import('node:fs/promises');
  const source=await readFile(new URL('../examples/gameplay/3d/rts/RTSUnitOrders.wls',import.meta.url),'utf8');
  const compiled=compileWarScript(source);assert.equal(compiled.ok,true,JSON.stringify(compiled.diagnostics));
- const hero={id:1,name:'Unit',type:'object',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0,navMeshAgent:defaultNavMeshAgent(),warScripts:[attach('RTSUnitOrders'),attach('CommandProbe')]};
+ const hero={id:1,name:'Unit',type:'object',x:-32,y:-32,w:64,h:128,depth3d:64,elevation3d:0,rotation:-90,navMeshAgent:defaultNavMeshAgent(),warScripts:[attach('RTSUnitOrders'),attach('CommandProbe')]};
  const s=scene([hero],{scripts:{RTSUnitOrders:source,CommandProbe:`using UnityEngine;
 public class CommandProbe : MonoBehaviour {
  public bool rejected; public bool accepted;

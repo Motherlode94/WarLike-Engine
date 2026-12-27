@@ -110,7 +110,7 @@ try{
  const dragged=await look();
  await page.screenshot({path:path.join(output,label+'-1-preview-drag.png')});
  assert.equal(dragged.ghosts.length,6);assert.ok(dragged.ghosts.every(g=>g.state==='valid'),'reachable places are green');
- assert.ok(Math.abs(dragged.plan.facing-90)<12,'the drag towards +X faces the formation east: '+dragged.plan.facing);
+ assert.ok(Math.abs(dragged.plan.facing+90)<12,'the drag towards +X faces the formation east: '+dragged.plan.facing);
  for(const g of dragged.ghosts){const m=dragged.plan.members.find(q=>q.id===g.source);assert.ok(Math.hypot(g.x-m.slot.x,g.y-m.slot.y)<.5,'ghost at its computed place');assert.ok(Math.abs(((g.rotation-dragged.plan.facing)%360+540)%360-180)<.5,'ghost faces the formation')}
  assert.ok(dragged.units.every(u=>u.destination==null),'still no order while dragging');
  assert.notDeepEqual(pressed.plan.members.map(m=>m.slot),dragged.plan.members.map(m=>m.slot),'the drag re-oriented the formation');
@@ -122,7 +122,7 @@ try{
  assert.equal(f.sent,6,'six orders on release');assert.equal(released.ghosts.length,0,'ghosts removed');assert.ok(!released.markers.some(k=>k.startsWith('nav-preview')),'preview markers removed');
  for(const u of released.units){const m=dragged.plan.members.find(q=>q.id===u.id);assert.deepEqual(u.destination,m.slot,'ordered exactly to its ghost place')}
  const arrived=await until(page,async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {agentState}=await globalThis.__WARLIKE_IMPORT__('js/core/nav-mesh-agent.js');
-  const list=state.entities.filter(o=>o.tags?.includes('Unit'));return list.every(o=>{const s=agentState(o);return !s.path.length&&Math.hypot(s.vx,s.vy)<.5&&Math.abs(((o.rotation-90)%360+540)%360-180)<3})?true:null},null,{timeout:60000}).then(()=>look());
+  const list=state.entities.filter(o=>o.tags?.includes('Unit'));return list.every(o=>{const s=agentState(o);return !s.path.length&&Math.hypot(s.vx,s.vy)<.5&&Math.abs(((o.rotation+90)%360+540)%360-180)<3})?true:null},null,{timeout:60000}).then(()=>look());
  for(const u of arrived.units){const m=dragged.plan.members.find(q=>q.id===u.id);const off=Math.hypot(u.x-m.slot.x,u.y-m.slot.y);assert.ok(off<=1,'unit '+u.id+' stands exactly at its ghost place (off '+off.toFixed(1)+' px)')}
  await page.screenshot({path:path.join(output,label+'-2-arrived.png')});
  const worst=Math.max(...arrived.units.map(u=>{const m=dragged.plan.members.find(q=>q.id===u.id);return Math.hypot(u.x-m.slot.x,u.y-m.slot.y)}));

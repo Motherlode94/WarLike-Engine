@@ -20,7 +20,7 @@ public class PlayerMovement3D : MonoBehaviour {
    forward.y = 0f;
    if(forward.magnitude > 0.001f){
     forward = forward.normalized;
-    Vector3 right = new Vector3(forward.z,0f,-forward.x);
+    Vector3 right = new Vector3(-forward.z,0f,forward.x);
     direction = right*x + forward*z;
    }
   }

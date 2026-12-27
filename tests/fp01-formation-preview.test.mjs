@@ -56,7 +56,7 @@ test('FP.01 (#733) left-out members, repeatable plan, explicit 2D direction',()=
  const a=agent(1,0,0),b=agent(2,192,0),c=agent(3,384,0);c.navMeshAgent.enabled=false;const scene=[a,b,c];
  const opts={shape:'line',spacing:10,forward:{x:1,y:0}};
  const plan=planGroupDestination(scene,[a,a,b,c,{id:77}],{x:192,y:640},'3d',opts);
- assert.deepEqual(plan.excluded,[3,77]);assert.equal(plan.members.length,2);assert.equal(plan.spacing,80);assert.equal(plan.facing,90);
+ assert.deepEqual(plan.excluded,[3,77]);assert.equal(plan.members.length,2);assert.equal(plan.spacing,80);assert.equal(plan.facing,-90);
  assert.ok(plan.members.every(m=>m.accepted&&m.path.length&&m.elevation===null&&m.reason===null&&Number.isInteger(m.slotIndex)),'flat scene: no invented elevation');
  assert.deepEqual(planGroupDestination(scene,[a,b,c],{x:192,y:640},'3d',opts).members,plan.members,'deterministic');
  // 2D, explicit facing; a zero forward means "from the group" (Vector3.zero in Navigation.PreviewGroupDestination).

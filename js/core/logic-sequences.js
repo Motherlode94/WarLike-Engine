@@ -1,3 +1,4 @@
+import {rotationTowards,forwardOf,declaresFront} from './facing.js';
 import {pointerState} from './pointer-state.js';
 import {pointerSnapshot,screenPositionOf,callPreviewFromJs,scriptPointerContext} from './script-pointer-snapshot.js';
 import {callSocket2dScript,socketPose2d} from './script-api-sockets-2d.js';
@@ -334,9 +335,9 @@ function execute(job,ctx,actionsLeft){
   callPreviewFromJs(entity,live,'Navigation.PreviewGroupDestination',[group,{center:anchor,shape:String(a.shape||'line'),spacing:Number(a.spacing??1.4),forward}]);break;
  }
  case 'socketRead':{const prefix=String(a.resultKey||'socket').trim();if(!safeKey(prefix))throw Error('Nom de résultat invalide.');const pose=socketPose2d(ctx.entities,number(a.otherId)>0?number(a.otherId):targetObject.id,String(val??''));const locals=job.frames?.at(-1)?.locals||(entity.sequenceLocal??={});locals[prefix+'_exists']=!!pose;locals[prefix+'_x']=pose?pose.x/64:0;locals[prefix+'_y']=pose?pose.y/64:0;locals[prefix+'_rotation']=pose?pose.angle:0;break}
- case 'lookAtObject':{const other=a.otherRole==='player'||!(number(a.otherId)>0)?ctx.player:ctx.entities.find(o=>o.id===number(a.otherId));if(!other||other===targetObject)throw Error('Cible du regard introuvable');const dx=(number(other.x)+number(other.w)/2)-(number(targetObject.x)+number(targetObject.w)/2),dy=(number(other.y)+number(other.h)/2)-(number(targetObject.y)+number(targetObject.h)/2);if(Math.hypot(dx,dy)>1e-6)targetObject.rotation=Math.atan2(dx,-dy)*180/Math.PI+number(val);break}
+ case 'lookAtObject':{const other=a.otherRole==='player'||!(number(a.otherId)>0)?ctx.player:ctx.entities.find(o=>o.id===number(a.otherId));if(!other||other===targetObject)throw Error('Cible du regard introuvable');const dx=(number(other.x)+number(other.w)/2)-(number(targetObject.x)+number(targetObject.w)/2),side=(/** @type {any} */o)=>number(o.y)+number(declaresFront(targetObject)?o.depth3d??o.h:o.h)/2,dy=side(other)-side(targetObject);if(Math.hypot(dx,dy)>1e-6)targetObject.rotation=rotationTowards(targetObject,dx,dy)+number(val);break}
  case 'rotateBy':targetObject.rotation=number(targetObject.rotation)+number(val,90);break;
- case 'translateBy':{const r=number(targetObject.rotation)*Math.PI/180,forward=number(a.y),right=number(a.x);targetObject.x=number(targetObject.x)+Math.sin(r)*forward+Math.cos(r)*right;targetObject.y=number(targetObject.y)-Math.cos(r)*forward+Math.sin(r)*right;break}
+ case 'translateBy':{const go=forwardOf(targetObject),forward=number(a.y),right=number(a.x);targetObject.x=number(targetObject.x)+go.x*forward-go.z*right;targetObject.y=number(targetObject.y)+go.z*forward+go.x*right;break}
  case 'toggleVisibility':targetObject.visible=targetObject.visible===false;break;
  case 'toggleActive':targetObject.sequenceEnabled=targetObject.sequenceEnabled===false;break;
  case 'addForce':case 'setVelocity':{

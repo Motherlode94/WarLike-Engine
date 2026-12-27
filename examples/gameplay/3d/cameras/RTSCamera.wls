@@ -11,7 +11,7 @@ public class RTSCamera : MonoBehaviour {
   Vector3 forward = transform.forward;
   forward.y = 0f;
   forward = forward.normalized;
-  Vector3 right = new Vector3(forward.z,0f,-forward.x);
+  Vector3 right = new Vector3(-forward.z,0f,forward.x);
   Vector3 move = forward*Input.GetAxis("Vertical") + right*Input.GetAxis("Horizontal");
   if(move.magnitude > 1f) move = move.normalized;
   Vector3 position = transform.position;

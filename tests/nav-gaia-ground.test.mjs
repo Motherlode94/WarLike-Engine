@@ -11,7 +11,7 @@ test('NAV.02 heightfield segments accept gentle slopes and reject cliffs',()=>{
 });
 test('NAV.02 agent follows gentle terrain elevation during motion',()=>{
  const t=terrain([0,.1,.2,0,.1,.2,0,.1,.2]);
- const o={id:2,x:-80,y:-16,w:32,h:64,depth3d:32,elevation3d:.2,navMeshAgent:defaultNavMeshAgent()};
+ const o={id:2,x:-80,y:-16,w:32,h:64,depth3d:32,elevation3d:.2,rotation:-90,navMeshAgent:defaultNavMeshAgent()};
  const entities=[t,o];assert.equal(setAgentDestination(entities,o,{x:64,y:0},'3d'),true);
  for(let i=0;i<20;i++)updateNavMeshAgents(entities,.016,'3d');
  assert.ok(o.x>-80);assert.ok(o.elevation3d>.2);

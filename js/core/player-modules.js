@@ -125,6 +125,7 @@ export const playerModules=[
   "js/core/environment-controls.js",
   "js/core/environment-ibl-3d.js",
   "js/core/environment-probes-3d.js",
+  "js/core/facing.js",
   "js/core/frame-pacing.js",
   "js/core/frustum-culling-3d.js",
   "js/core/fx-renderer-3d.js",

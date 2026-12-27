@@ -14,6 +14,8 @@ import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js
 import {scatterInstances,scatterColliders} from './gaia-scatter.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 
+import {headingTowards,headingDirection,headingOf,rotationForHeading,turnTowards,wrapDegrees,alignment,locomotionOf} from './facing.js';
+
 const PX=64;
 const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const clamp=(/** @type {number} */v,/** @type {number} */a,/** @type {number} */b)=>Math.min(b,Math.max(a,v));
@@ -313,6 +315,8 @@ export function remainingDistance(o,mode){
  const s=agentState(o);if(!s.path.length)return 0;let p=agentPoint(o,mode),d=0;
  for(const q of s.path){d+=Math.hypot(q.x-p.x,q.y-p.y);p=q}return d/PX;
 }
+/** @type {WeakMap<object,{path:any,rects:any[]}>} */
+const routeWalls=new WeakMap();
 /** Moves every agent along its path for this frame. */
 /** @param {any[]} entities @param {number} dt @param {string} mode */
 export function updateNavMeshAgents(entities,dt,mode){
@@ -321,6 +325,15 @@ export function updateNavMeshAgents(entities,dt,mode){
  // Terrain membership is unchanged by the synchronous agent movement loop.
  const surfaces=mode==='3d'?navTerrains(entities):[];
  const index=createNavDynamicIndex(entities,mode);
+ /** @type {ReturnType<typeof navScatterObstacles>|null} */let scatter=null;
+ // Fixed obstacles near a route, looked up once per route: an agent that curves leaves the planned line.
+ const walls=(/** @type {any} */o,/** @type {AgentState} */s,/** @type {{x:number,y:number}} */p)=>{
+  const known=routeWalls.get(o);if(known&&known.path===s.path)return known.rects;
+  scatter??=navScatterObstacles(entities);const xs=[p.x,...s.path.map(q=>q.x)],ys=[p.y,...s.path.map(q=>q.y)],m=PX*8;
+  const x0=Math.min(...xs)-m,x1=Math.max(...xs)+m,y0=Math.min(...ys)-m,y1=Math.max(...ys)+m;
+  const rects=navObstacles(entities,o,mode,scatter).filter(r=>r.x<x1&&r.x+r.w>x0&&r.y<y1&&r.y+r.h>y0);
+  routeWalls.set(o,{path:s.path,rects});return rects;
+ };
  for(const o of entities){
   if(!on(o))continue;const s=states.get(o);if(!s)continue;const c=o.navMeshAgent;
   try{
@@ -342,20 +355,54 @@ export function updateNavMeshAgents(entities,dt,mode){
   }
   const remaining=remainingDistance(o,mode)*PX;
   let tx=0,ty=0;
+  // ORIENT.01: the front leads. Unless sideways or backward moves are asked for, an agent moves the way it faces.
+  const profile=mode==='3d'&&c.updateRotation!==false?locomotionOf(o,Math.max(0,n(c.angularSpeed,120))):null;
+  const loco=profile&&profile.turnSpeed>0?profile:null; // it cannot turn: nothing to line up with
+  let backing=false,ahead=loco?headingOf(o):0;
   if(!s.stopped&&s.path.length&&remaining>stop+.5){
    const next=s.path[0],dx=next.x-p.x,dy=next.y-p.y,l=Math.hypot(dx,dy)||1;
    // Auto Braking: slow down in time to stop at the destination.
    const brake=c.autoBraking!==false?Math.sqrt(2*accel*Math.max(0,remaining-stop)):speed;
-   const want=Math.min(speed,brake);tx=dx/l*want;ty=dy/l*want;
+   let want=Math.min(speed,brake);tx=dx/l*want;ty=dy/l*want;
+   if(loco){
+    let way=headingTowards(dx,dy),angle=wrapDegrees(way-ahead);
+    if(loco.reverse&&Math.abs(angle)>120&&remaining<=loco.reverseDistance*PX){backing=true;way+=180;angle=wrapDegrees(way-ahead)}
+    const pace=Math.hypot(s.vx,s.vy),step=(loco.wheeled?Math.min(loco.turnSpeed,pace/PX/loco.turnRadius*180/Math.PI):loco.turnSpeed)*frame;
+    let arc=loco.arc&&!backing&&!loco.strafe,facing=headingDirection(turnTowards(ahead,way,step));
+    if(arc){
+     // On a curve: slow enough for the turn to end on the corner, never around it.
+     const off=Math.abs(angle)/180*Math.PI,rate=loco.turnSpeed*Math.PI/180;
+     if(off>.05&&off<Math.PI/2)want=Math.min(want,Math.max(PX*.3,rate*l/(2*Math.sin(off))));
+     if(!loco.wheeled)want*=Math.max(.15,alignment(angle,loco));
+     const reach=Math.max(8,want*frame*2),radius=Math.max(0,n(c.radius,.5))*PX*.8,probe={x:p.x+facing.x*reach,y:p.y+facing.z*reach};
+     // No room for the curve (wall, water, corner inside the turning circle): it turns on the spot.
+     if(loco.wheeled&&off>.1&&l<2*loco.turnRadius*PX*Math.sin(Math.min(off,Math.PI/2))+8||!navDynamicClear(p,probe,index.obstacles(o,p,probe,radius),radius)||!navMediumSegment(water,surfaces,p,probe,radius,n(o.characterController?.slopeLimit,45),c)||!navDynamicClear(p,probe,walls(o,s,p),radius))arc=false;
+    }
+    if(arc){ahead=turnTowards(ahead,way,step);tx=facing.x*want;ty=facing.z*want}
+    else{ahead=turnTowards(ahead,way,loco.turnSpeed*frame);const share=loco.strafe?1:alignment(wrapDegrees(way-ahead),loco.arc?{full:10,stop:30}:loco);tx*=share;ty*=share}
+    o.rotation=rotationForHeading(o,ahead);
+   }
   }else if(s.path.length&&remaining<=stop+.5){s.path=[]}
   // Acceleration towards the wanted velocity.
   const ddx=tx-s.vx,ddy=ty-s.vy,dl=Math.hypot(ddx,ddy),maxStep=accel*frame;
   if(dl<=maxStep){s.vx=tx;s.vy=ty}else{s.vx+=ddx/dl*maxStep;s.vy+=ddy/dl*maxStep}
+  if(loco&&!loco.strafe){
+   // What is left of the previous direction does not carry a turning agent sideways.
+   const v=Math.hypot(s.vx,s.vy);if(v>1e-6){const front=headingDirection(ahead),side=backing?-1:1,along=Math.max(0,(s.vx*front.x+s.vy*front.z)*side),limit=loco.arc?0:loco.stop,slip=Math.acos(clamp(along/v,-1,1))*180/Math.PI;if(slip>limit){s.vx=front.x*along*side;s.vy=front.z*along*side}}
+  }
+  // At a low frame rate, a step never goes past the destination (it would come back to it, moving backwards).
+  if(loco&&s.path.length===1){const v=Math.hypot(s.vx,s.vy),most=Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)/frame;if(v>most){s.vx*=most/v;s.vy*=most/v}}
   if(Math.hypot(s.vx,s.vy)<.01){s.vx=0;s.vy=0;
    // Arrival facing (applyGroupPlan {face:true}): once stopped at the destination, turn to it at Angular Speed.
    // It stays the order's facing until the next order: an agent nudged after it turned turns back.
-   if(s.facing!=null&&!s.path.length&&mode==='3d'&&c.updateRotation!==false){const current=n(o.rotation),d=((s.facing-current)%360+540)%360-180,turn=Math.max(0,n(c.angularSpeed,120))*frame;o.rotation=Math.abs(d)<=turn?s.facing:current+Math.sign(d)*turn}
+   if(loco&&s.facing!=null&&!s.path.length)o.rotation=rotationForHeading(o,turnTowards(headingOf(o),s.facing,loco.turnSpeed*frame));
    continue}
+  // Brushing the clearance of a neighbour: along its edge rather than stopped against it for good, close to the way it faces.
+  if(loco){
+   const pad=Math.max(0,n(c.radius,.5))*PX*.8,clear=(/** @type {number} */vx,/** @type {number} */vy)=>{const q={x:p.x+vx*frame,y:p.y+vy*frame};return navDynamicClear(p,q,index.obstacles(o,p,q,pad),pad)};
+   if(!clear(s.vx,s.vy)){const alongX=Math.abs(s.vx)>=Math.abs(s.vy),vx=alongX?s.vx:0,vy=alongX?0:s.vy,front=headingDirection(ahead),side=backing?-1:1;
+    if(((vx*front.x+vy*front.z)*side>=Math.hypot(vx,vy)*.7||loco.strafe)&&clear(vx,vy)&&navDynamicClear(p,{x:p.x+vx*frame,y:p.y+vy*frame},walls(o,s,p),pad)){s.vx=vx;s.vy=vy}}
+  }
   // Same clearance as the path planner (padding .8 × radius, calculateAgentPath): a stricter check here stopped an
   // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
   if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},index.obstacles(o,p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){
@@ -372,11 +419,6 @@ export function updateNavMeshAgents(entities,dt,mode){
    if(height!==null)o.elevation3d=height+n(c.baseOffset);
   }
   moveAgent(o,s.vx*frame,s.vy*frame);
-  if(c.updateRotation!==false&&mode==='3d'){
-   // Turn towards the walking direction at Angular Speed (Unity: forward = +Z, yaw = eulerAngles.y).
-   const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
-   o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
-  }
   }finally{index.refresh(o)}
  }
 }
@@ -482,7 +524,7 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  }
  // Refused members are shown where they would have stood: the slots nobody could take, in order, on their ground.
  const left=[...free];for(const m of planned)if(!m.slot){const q=left.shift();if(q){m.slot={x:q.x,y:q.y};m.slotIndex=slots.indexOf(q);m.elevation=surfaceAt(env,group.find(o=>o.id===m.id),q)}}
- return {center:{x:center.x,y:center.y},forward,facing:Math.atan2(forward.x,forward.y)*180/Math.PI,shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+ return {center:{x:center.x,y:center.y},forward,facing:headingTowards(forward.x,forward.y),shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
 }
 /** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
  * All agents retain their individual travel profile, obstacle handling and terrain costs.

@@ -5,6 +5,7 @@
 //  · Timeline camera shots (Cinemachine Track) — `_timelineShot` overrides the live camera
 // Authoring data is plain JSON on the entity. Runtime state lives in WeakMaps or
 // underscore fields that Play/Stop restores, so saved projects are unchanged.
+import {rotationTowards,forwardOf} from './facing.js';
 import {parseShakeTrack,shakeAt,parseSubtitleTrack,subtitleAt} from './director-tracks.js';
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
@@ -180,7 +181,7 @@ function place(o,c,s,dt,previous=s.distance){
  const dx=(ahead[0]-behind[0])*(s.direction||1),dz=(ahead[2]-behind[2])*(s.direction||1),dy=(ahead[1]-behind[1])*(s.direction||1);
  // Vertical segments (take-off, landing): keep the heading and fly level.
  if(Math.hypot(dx,dz)<Math.max(1e-6,Math.abs(dy)*.5)){if(!isCamera(o))o.rotationX3d=0;return}
- const heading=headingFromDirection(dx,dz,{camera:isCamera(o)}),pitch=clamp(Math.atan2(dy,Math.hypot(dx,dz))*DEG*PITCH_SIGN,-15,15);
+ const heading=isCamera(o)?headingFromDirection(dx,dz,{camera:true}):rotationTowards(o,dx,dz),pitch=clamp(Math.atan2(dy,Math.hypot(dx,dz))*DEG*PITCH_SIGN,-15,15);
  s.heading=heading;o.rotation=heading;
  if(!isCamera(o))o.rotationX3d=pitch;
  // Bank into turns: compare the heading here with the heading ~0.8 s ahead
@@ -189,7 +190,7 @@ function place(o,c,s,dt,previous=s.distance){
  if(bank>0){
   const lead=Math.max(4,n(c.speed,8)*.8)*(s.direction||1),d2=Math.min(s.path.total,Math.max(0,s.distance+lead));
   const p2=pointAt(s.path,d2),p3=pointAt(s.path,Math.min(s.path.total,Math.max(0,d2+.75*(s.direction||1))));
-  const future=headingFromDirection((p3[0]-p2[0])*(s.direction||1),(p3[2]-p2[2])*(s.direction||1));
+  const future=rotationTowards(o,(p3[0]-p2[0])*(s.direction||1),(p3[2]-p2[2])*(s.direction||1));
   const turn=Math.hypot(p3[0]-p2[0],p3[2]-p2[2])<1e-6?0:((future-heading+540)%360-180);
   const target=clamp(-turn*1.2,-bank,bank);s.bank=n(s.bank)+(target-n(s.bank))*Math.min(1,(dt||0)*2.5);
   o.rotationZ3d=s.bank;
@@ -234,7 +235,7 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
   if(dist>1e-3){
    dx/=dist;dz/=dist;
    if(c.avoidObstacles!==false&&n(c.altitude)<=0){
-    const look=6+st.speed*.6,fx=Math.sin(n(o.rotation)*Math.PI/180),fz=-Math.cos(n(o.rotation)*Math.PI/180);
+    const look=6+st.speed*.6,{x:fx,z:fz}=forwardOf(o);
     for(const e of ctx.entities||[]){
      if(e===o||e===target||e===ctx.player||!solidObstacle(e))continue;
      const r=Math.max(n(e.w),n(e.depth3d,n(e.h)))/128;if(r<=0||r>14)continue;
@@ -245,7 +246,7 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
      dx+=fz*sign*push*-1;dz+=-fx*sign*push*-1;
     }
    }
-   desired=headingFromDirection(dx,dz);
+   desired=rotationTowards(o,dx,dz);
   }
   const follow=Math.max(0,n(c.followDistance,6));
   // Arrive at the follow distance: the fastest speed that can still brake in time.
@@ -260,8 +261,8 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
  const accel=Math.max(.1,n(c.acceleration,9))*(goalSpeed<st.speed?2:1)*dt;
  st.speed+=clamp(goalSpeed-st.speed,-accel,accel);
  if(st.speed<=1e-3){st.speed=0;return}
- const r=n(o.rotation)*Math.PI/180;
- setEntityPivot3d(o,[self[0]+Math.sin(r)*st.speed*dt,n(o.elevation3d),self[2]-Math.cos(r)*st.speed*dt]);
+ const go=forwardOf(o);
+ setEntityPivot3d(o,[self[0]+go.x*st.speed*dt,n(o.elevation3d),self[2]+go.z*st.speed*dt]);
  if(n(c.altitude)>0){o.rotationZ3d=clamp(-delta*.5,-25,25);o.rotationX3d=clamp(-st.speed*.4,-12,0)}
 }
 

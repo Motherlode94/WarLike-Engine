@@ -33,8 +33,7 @@ public class ViseeTourelle : MonoBehaviour {
         GameObject but = GameObject.Find(cible);
         if (but == null) { return; }
         Vector3 d = but.transform.position - transform.position;
-        // X est inversé : voir « Limite connue du moteur ».
-        Vector3 direction = new Vector3(0f - d.x, 0f, d.z);
+        Vector3 direction = new Vector3(d.x, 0f, d.z);
         if (direction.magnitude < 0.1f) { return; }
         transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), vitesse * Time.deltaTime);
     }
@@ -43,9 +42,9 @@ public class ViseeTourelle : MonoBehaviour {
 
 `tests/warlike-turret-parts.test.mjs` exécute ce script tel quel et vérifie que le canon dessiné pointe la cible, châssis tourné ou en marche.
 
-## Limite connue du moteur (rapport reproductible)
+## Sens de rotation
 
-En 3D, l'API de script et le rendu n'ont pas le même sens de rotation sur Y. Un objet avec `rotation = 90` est dessiné tourné vers −X, alors que `transform.forward` renvoie +X. `LookRotation` et `transform.forward` visent donc en miroir gauche/droite. Cela concerne tout objet 3D, pas seulement les tourelles. Ce n'est pas corrigé ici : le faire changerait le comportement des projets existants (WL-COMPAT-001). Origine : `eulerOf` / `setEuler` dans `js/core/script-api-unity.js`, face à `rotationQuaternion3d` dans `js/core/collider-3d.js`.
+`LookRotation`, `LookAt` et `transform.forward` visent ce qui est affiché (ORIENT.01, `docs/locomotion-orientation.md`). La première version de cet exemple inversait X pour compenser un miroir du moteur, aujourd'hui corrigé : retire cette inversion, ou choisis « Orientation des scripts 3D : Ancienne » dans les réglages du projet.
 
 ## Modèles concernés
 

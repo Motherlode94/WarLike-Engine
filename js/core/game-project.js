@@ -1,3 +1,4 @@
+import {setScriptFacing} from './facing.js';
 import {normalizeGameCursor} from './pointer-state.js';
 import {normalizeAudioMixerGroups} from './audio.js';
 import {sanitizeRenderSettings} from './render-settings.js';
@@ -11,7 +12,7 @@ import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
 import {emptyAssetFolders,sanitizeAssetFolders} from './asset-user-folders.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,assetFolders:emptyAssetFolders()});
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',scriptFacing3d:'render',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,assetFolders:emptyAssetFolders()});
 // Compatibility policy v1: only the historical project format may use implicit player
 // camera and sprite facing. New Hub projects explicitly select neutral v1.
 export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1'};
@@ -69,6 +70,8 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   if(Array.isArray(value.functions))next.functions=clone(value.functions.filter(f=>f&&typeof f==='object'&&Array.isArray(f.parameters)));
   if(['web','native'].includes(value.runtimeBackend))next.runtimeBackend=value.runtimeBackend;
   if(['rapier','builtin'].includes(value.physics3d))next.physics3d=value.physics3d;
+  // ORIENT.01: only a project that asks for it keeps the mirrored Y of its 3D script quaternions.
+  if(value.scriptFacing3d==='legacy')next.scriptFacing3d='legacy';
   // 2D physics: Rapier 2D for projects created since December 2026; older projects, saved without this
   // setting, keep the built-in WarLike solver they were made with until switched in the settings.
   next.physics2d=['rapier','builtin'].includes(value.physics2d)?value.physics2d:'builtin';
@@ -77,7 +80,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   if(Array.isArray(value.variables))next.variables=value.variables.filter(v=>v&&safeKey(v.name)&&variableTypes.includes(v.type)).map(clone);
  }
  next.genre=resolveGameGenre(value?.genre??genre,entities||next.scenes.find(s=>s.id===next.activeSceneId)?.entities||[]);
- Object.assign(gameProject,next);return gameProject;
+ Object.assign(gameProject,next);setScriptFacing(gameProject.scriptFacing3d);return gameProject;
 }
 export function captureGameScene(entities,camera,{id=gameProject.activeSceneId,name=id}={}){
  if(!safeKey(id)||!validEntities(entities))throw Error('La scène ou son identifiant est invalide.');

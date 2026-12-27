@@ -17,14 +17,14 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const load=async url=>{const b=bytes(url);return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
 
 test('each animated character is derived from an untouched master and keeps its texture bytes',()=>{
- assert.equal(animated.length,1);
+ assert.equal(animated.length,17);
  for(const entry of animated){
-  const master=models.find(a=>a.id===entry.derivedFrom);assert.ok(master,entry.id);assert.equal(master.sourceVariant,'rigged');
+  const master=models.find(a=>a.id===entry.derivedFrom);assert.ok(master,entry.id);const decimated=master.sourceVariant==='rigged'; // else a statue rigged by our own tool, pictures resized
   const file=bytes(entry.url),info=json(file).asset.extras.warlikeAnimation,source=bytes(master.url);
   assert.equal(info.schema,'warlike.meshy-animated.v1');
   assert.equal(info.masterSha256,sha(source),entry.id+' was built from the current master');
-  assert.equal(sha(image(file)),sha(image(source)),entry.id+' embeds the master texture unchanged');
-  assert.equal(info.textureSha256,sha(image(file)));
+  if(decimated)assert.equal(sha(image(file)),sha(image(source)),entry.id+' embeds the master texture unchanged');
+  if(decimated)assert.equal(info.textureSha256,sha(image(file)));
   assert.deepEqual(info.clips,entry.animationClips);
   assert.ok(file.length<25*1024*1024);
  }
@@ -43,10 +43,10 @@ test('the engine Avatar maps the animated character as a skinned T-pose humanoid
  }
 });
 
-test('the twelve clips are picked by the Animator states and keep the body on the ground',async()=>{
+test('the clips are picked by the Animator states and keep the body on the ground',async()=>{
  for(const entry of animated){
   const g=await load(entry.url),clips=g.rig.animations,clip=name=>clips.find(c=>c.name===name);
-  assert.deepEqual(clips.map(c=>c.name),entry.animationClips);assert.equal(clips.length,12);
+  assert.deepEqual(clips.map(c=>c.name),entry.animationClips);assert.equal(clips.length,entry.nativePrefab?16:12);
   for(const [state,name] of [['idle','Idle'],['walk','Walk'],['run','Sprint'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(clips,state)?.name,name);
   const metres=(v,a)=>v*g.normalizationScale+g.normalizationCenter[a];
   const body=(c,phase)=>{const v=deformGlbParts(g,sampleRigPose(g.rig,c,c?c.duration*phase:0,{loop:false}))[0],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];

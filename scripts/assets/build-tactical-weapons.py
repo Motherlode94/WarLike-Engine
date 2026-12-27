@@ -361,7 +361,9 @@ def main():
     (OUT/'previews').mkdir(parents=True,exist_ok=True)
     OUT.mkdir(parents=True,exist_ok=True);tex=textures();records=[]
     for file,label,role,make,opt in CATALOGUE:
-        parts,sockets,motion=make(opt);b,lo,hi,tri,clips=glb(file,parts,sockets,motion,tex);(OUT/(file+'.glb')).write_bytes(b);picture(parts,tex).save(OUT/'previews'/(file+'.webp'),'WEBP',lossless=True);size=hi-lo;ident='warlike-tactical-weapon-'+file;place=(size*64).round(3).tolist();centre=((lo+hi)/2)
+        parts,sockets,motion=make(opt);b,lo,hi,tri,clips=glb(file,parts,sockets,motion,tex)
+        if '--catalogue' not in sys.argv:(OUT/(file+'.glb')).write_bytes(b);picture(parts,tex).save(OUT/'previews'/(file+'.webp'),'WEBP',lossless=True)
+        size=hi-lo;ident='warlike-tactical-weapon-'+file;place=(size*64).round(3).tolist();centre=((lo+hi)/2)
         held=role!='accessory' and file not in more.FIXED;two=role not in('sidearm','melee','grenade','explosive')
         states=[dict(id='state-'+c,name=c,clip=c,duration={'Idle':1,'Fire':.3 if 'spin' in motion else .25 if 'shot' in motion else .12,'Reload':2. if 'spin' in motion else 2.2,'PullPin':.7}[c],loop=c=='Idle',speed=1,x=60+260*i,y=60,events=[]) for i,c in enumerate(clips)]
         graph=None
@@ -369,7 +371,7 @@ def main():
             go=lambda a,b_,p:dict({'from':'state-'+a},to='state-'+b_,conditions=[dict(parameter=p,operator='trigger')] if p else [],blend=.02,**({} if p else dict(hasExitTime=True,exitTime=1)));graph=dict(enabled=True,entry='state-Idle',states=states,transitions=[go('Idle','Fire','fire'),go('Fire','Idle',None)]+([go('Idle','Reload','reload'),go('Reload','Idle',None)] if 'Reload' in clips else []),layers=[],parameters=[dict(name=n,type='trigger',default=False) for n in(('fire','reload') if 'Reload' in clips else ('fire',))])
         comp=dict(type='mesh3d',assetId=ident,model3dId=ident,meshShape='glb',x=0,y=0,w=place[0],h=place[1],depth3d=place[2],elevation3d=0,rotation=0,color='#ffffff',animationAuto=False,animationPreview=False,collision3d=False)
         if graph:comp['animatorGraph']=graph
-        if held:comp['socket3d']=dict(enabled=True,targetId=None,bone='Socket_Weapon',offset=centre.round(4).tolist(),rotationOffset=[0,0,0],followRotation=True)
+        if held:comp['socket3d']=dict(enabled=True,targetId=None,bone='Socket_Weapon',offset=centre.round(4).tolist(),rotationOffset=[0,0,0],followRotation=True,**({'secondHand':dict(enabled=True,position=(np.array(sockets['LeftHand'])-centre).round(4).tolist())} if 'LeftHand' in sockets and role not in('grenade','melee','explosive') else {}))
         records.append(dict(id=ident,name=label,category='Props',shape='glb',url='./assets/free/warlike/tactical-weapons/%s.glb'%file,license='CC0-1.0',author='WarLike',collection='WarLike Originals',pack='warlike-tactical-weapons',packName='WarLike Originals · Armes tactiques',theme='military',sourceUrl='https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets',normalizedSize=(size/size.max()).tolist(),placeSize=place,triangles=tri,thumbnailUrl='./assets/free/warlike/tactical-weapons/previews/%s.webp'%file,animationClips=clips,textureFiles=[],
             **({'attach':dict(socket='Socket_Weapon',grip=(-centre).round(4).tolist(),hands=2 if two else 1)} if held else {}),sockets=['Socket_'+s for s in sockets],taxonomy=dict(universe='modern-military',family='accessory' if role=='accessory' else 'weapon',role=role,variant=file,lod=0,**({'nation':SOLDIER[file]} if file in SOLDIER else {})),nativePrefab=dict(id=ident+'-prefab',name=label,mode='3d',version=1,components=comp)))
         print(file,tri,len(b)//1024,'Ko',size.round(2).tolist())

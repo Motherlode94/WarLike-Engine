@@ -197,7 +197,35 @@ export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored
  for(const [mid,tip] of feet){nodes[tip].rotation=slerpQuaternion(nodes[tip].rotation,qnorm(quaternionMultiply(inverse(solved.rotations[mid]),before.rotations[tip])),clamp(weight,0,1));delete nodes[tip].matrix}
  return {...poseFromNodes(rig,nodes),diagnostics:solved.diagnostics};
 }
+// ---- Second hand on a carried object: Bone Socket › Second hand ------------------------------------------------------
+// An object held by a Bone Socket can say where the other hand goes (`socket3d.secondHand`: metres from the middle of
+// the object, along its own axes). The arm follows whatever object is attached: change the object, the hand moves.
+/** The renderer builds this map once per image; without it, the scene is searched. @type {Map<any,any[]>|null} */
+let heldObjects=null;
+export const setHeldObjects=map=>{heldObjects=map};
+export const secondHandOf=o=>{const s=o?.socket3d,p=s?.secondHand;return o&&o.enabled!==false&&s?.enabled!==false&&s?.targetId!=null&&p&&p.enabled!==false&&vector(p.position)?p:null};
+const turned=degrees=>{const [x,y,z]=vector(degrees)?degrees:[0,0,0],q=rotationQuaternion3d({rotationX3d:x,rotation:y,rotationZ3d:z});return [q.x,q.y,q.z,q.w]}; // as the renderer turns the object
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function applySecondHand(owner,rig,pose,entities){
+ const object=(heldObjects?heldObjects.get(owner.id)||[]:entities.filter(o=>o.socket3d?.targetId===owner.id)).find(secondHandOf);if(!object)return pose;
+ const socket=object.socket3d,anchor=rig.nodes.findIndex(n=>n.name===socket.bone);if(anchor<0||!pose.world?.[anchor])return pose;
+ const avatar=avatarOf(owner,rig);let side='left';for(let i=anchor;i>=0;i=rig.parents[i])if(rig.nodes[i].name===avatar.bones.leftHand){side='right';break}
+ const names=['UpperArm','LowerArm','Hand'].map(slot=>avatar.bones[side+slot]);if(!names.every(name=>typeof name==='string'&&name))return pose;
+ const [root,mid,tip]=names.map(name=>rig.nodes.findIndex(n=>n.name===name));if([root,mid,tip].some(i=>i<0)||rig.parents[mid]!==root||rig.parents[tip]!==mid)return pose;
+ const local=add(vector(socket.offset)?socket.offset:[0,0,0],rotate(turned(socket.rotationOffset),secondHandOf(object).position)),m=pose.world[anchor];
+ const point=[0,1,2].map(k=>m[k]*local[0]+m[4+k]*local[1]+m[8+k]*local[2]+m[12+k]);if(!point.every(Number.isFinite))return pose;
+ const arm=p=>[position(p,root),position(p,mid),position(p,tip)],[shoulder,elbow,wrist]=arm(pose),lower=Math.hypot(...sub(wrist,elbow)),reach=Math.hypot(...sub(elbow,shoulder))+lower,palm=lower*.36;
+ // The clip has the last word: a hand it keeps far from the object (arm down, reloading) is left alone, without a jump.
+ const weight=(1-smooth((Math.hypot(...sub(point,add(wrist,mul(unit(sub(wrist,elbow)),palm))))/reach-.42)/.3))*clamp(secondHandOf(object).weight??1,0,1);if(!(weight>.001))return pose;
+ let result=pose,aim=unit(sub(wrist,elbow));
+ for(let pass=0;pass<8;pass++){result=constrainRigPose(rig,pose,[{type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:1,target:sub(point,mul(aim,palm)),pole:elbow}]);const [,e,w]=arm(result),next=unit(sub(w,e)),still=Math.hypot(...sub(next,aim))<.01;aim=next;if(still)break}
+ if(weight<1){const nodes=result.nodes.map((n,i)=>i===root||i===mid||i===tip?{...n,rotation:slerpQuaternion(pose.nodes[i].rotation,n.rotation,weight)}:n);result=poseFromNodes(rig,nodes)}
+ return {...result,diagnostics:pose.diagnostics||[]};
+}
 export function sampleEntityRigPose(owner,g,options={},entities=[]){
+ return applySecondHand(owner,g.rig,sampleOwnRigPose(owner,g,options,entities),entities);
+}
+function sampleOwnRigPose(owner,g,options={},entities=[]){
  if(mirrored(options))options={...options,mirrorPairs:mirrorPairsOf(avatarOf(owner,g.rig))};
  const footIk=pose=>applyAnimatorFootIk(owner,g,g.rig,pose,Number(options.footIK)||0,entities,owner.animationRig?.enabled!==false?owner.animationRig?.ik:null);
  options={...options,layers:(options.layers||[]).map(layer=>{if(!layer.avatarMask)return layer;const bones=humanoidMaskRoots(owner.animationRig?.avatar,layer.avatarMask);return bones?{...layer,bones}:{...layer,enabled:false}})};

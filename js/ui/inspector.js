@@ -462,6 +462,18 @@ function renderBoneSocketInspector(root,object){
   rotation.append(input);
  }
  details.append(rotation);
+ const second=socket.secondHand,secondLabel=document.createElement('label'),secondOn=document.createElement('input');secondLabel.className='property-row';secondOn.type='checkbox';secondOn.checked=!!second&&second.enabled!==false;secondOn.setAttribute('aria-label','Seconde main sur l’objet');
+ secondOn.onchange=()=>{socket.secondHand={position:[0,0,0],...socket.secondHand,enabled:secondOn.checked};record('Bone Socket : seconde main');notify()};
+ secondLabel.append(secondOn,document.createTextNode(' Seconde main sur l’objet'));details.append(secondLabel);
+ if(second&&second.enabled!==false){
+  const place=document.createElement('div');place.className='property-row';place.textContent='Seconde main (m, depuis le centre)';
+  for(const [i,axis] of ['X','Y','Z'].entries()){
+   const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(second.position?.[i]??0);input.style.width='30%';input.setAttribute('aria-label','Seconde main '+axis);
+   input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;second.position=[0,1,2].map(k=>k===i?value:Number(second.position?.[k])||0);record('Bone Socket : seconde main '+axis);notify()};
+   place.append(input);
+  }
+  details.append(place);
+ }
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Bone Socket';remove.disabled=state.playing;
  remove.onclick=()=>{delete object.socket3d;record('Retirer Bone Socket');notify()};details.append(remove);root.append(details);
  void load();

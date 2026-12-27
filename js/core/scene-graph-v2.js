@@ -224,6 +224,8 @@ export function duplicateEntitySubtrees(entities,ids,nextId,{offset=24}={}){
   // Roots get Unity's numbered name; children keep their names, like Unity.
   if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken);taken.add(clone.name)}
   clone.parentId=idMap.get(o.parentId)??(o.parentId??null);
+  // An object held by a character that is copied with it is held by the copy, not by the original.
+  for(const socket of [clone.socket3d,clone.socket2d])if(socket&&idMap.has(socket.targetId))socket.targetId=idMap.get(socket.targetId);
   if(roots.includes(o.id)){if(Number.isFinite(clone.x))clone.x+=offset;if(Number.isFinite(clone.y))clone.y+=offset;}
   return clone;
  });

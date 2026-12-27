@@ -14,7 +14,7 @@ import {animatorPoseOptions} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
 import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
-import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,skeletalClips,skeletalFrame} from './skeletal-animation.js';
+import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,secondHandOf,setHeldObjects,skeletalClips,skeletalFrame} from './skeletal-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
@@ -1144,6 +1144,8 @@ view3d.lastViewport={width:w,height:h};
    const socket=child.socket3d;if(!socket||socket.enabled===false||socket.targetId==null)continue;
    let children=socketChildren.get(socket.targetId);if(!children){children=[];socketChildren.set(socket.targetId,children)}children.push(child);
   }
+  setHeldObjects(socketChildren);
+  const holds=o=>!!socketChildren.get(o.id)?.some(secondHandOf); // its arm depends on what it carries: no shared pose
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.terrainHeightfield)continue;
@@ -1349,7 +1351,7 @@ view3d.lastViewport={width:w,height:h};
      const skinKeep=track=>{if(track){track.lastPosed=posed;track.lastSocket=socketPose}};
      const ghost=o._ghost;
      if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
-      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});const shared=sharedSimplePose(o,cached.geometry,options);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
+      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});const shared=holds(o)?null:sharedSimplePose(o,cached.geometry,options);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
       const clip=animationClipForState(rig.animations,desired,o.animationMap||{},animationStates.get(o),{automatic:o.animationAuto!==false});
@@ -1362,7 +1364,7 @@ view3d.lastViewport={width:w,height:h};
         const options={samples:[{clip,time:track.time,weight:1,loop}],previous:track.previous,blend:track.transition};
         // Only plain built-in clips: no rig config, previews, script frame or
         // graph-driven pose. The sampled result is independent of the owner.
-        if(state.playing&&!o.animationRig&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)&&!skeletalFrame(o)?.clip){
+        if(state.playing&&!holds(o)&&!o.animationRig&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)&&!skeletalFrame(o)?.clip){
          const shared=exactPoses.get(cached.geometry,clip,track.time,loop,track.previous,track.transition,()=>{
           const pose=sampleRigPose(rig,null,0,options);
           return {pose,vertices:deformGlbParts(cached.geometry,pose)};
@@ -1379,7 +1381,7 @@ view3d.lastViewport={width:w,height:h};
      // as it does on the first frame of the game, so a weapon on a hand socket sits where it will in Play.
      if(!ghost&&!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
       const rest=editorRestPoseOptions(o,rig);
-      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}const shared=sharedSimplePose(o,cached.geometry,rest);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
+      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}const shared=holds(o)?null:sharedSimplePose(o,cached.geometry,rest);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
      }else if(animationStates.get(o)?.rest)animationStates.delete(o);
      if(!ghost&&rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
      // A ghost shows its source's pose of this frame ('current') or the model's bind pose ('rest').

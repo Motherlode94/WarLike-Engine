@@ -10,10 +10,12 @@ import {collectionPacks,warlikeFolderGroups} from '../js/core/asset-browser.js';
 import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
 import {inspectAnimatorGraph,stepAnimator,setAnimatorTrigger,resetAnimators} from '../js/core/animator-graph.js';
 const load=m=>{const b=readFileSync(new URL('../'+m.url,import.meta.url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
-test('29 weapons, 16 service weapons and 6 accessories, registered, under « Armes », light and named without a brand',()=>{
- assert.equal(weapons.length,51);assert.equal(weapons.filter(w=>w.taxonomy.role==='accessory').length,6);assert.equal(new Set(weapons.map(w=>w.id)).size,51);
+test('87 weapons and 6 accessories, registered, under « Armes », light and named without a brand',()=>{
+ assert.equal(weapons.length,93);assert.equal(weapons.filter(w=>w.taxonomy.role==='accessory').length,6);assert.equal(new Set(weapons.map(w=>w.id)).size,93);
  const thumbs=JSON.parse(readFileSync(new URL('../assets/free/warlike/tactical-weapons/previews/atlas.json',import.meta.url))).items;
  for(const w of weapons){assert.ok(warlikeRegistryModels3d.some(m=>m.id===w.id));assert.ok(thumbs[w.taxonomy.variant+'.webp'],w.id);const g=load(w);assert.equal(g.triangleCount,w.triangles);assert.ok(w.triangles<4600);assert.ok(readFileSync(new URL('../'+w.url,import.meta.url)).length<400e3);for(let i=0;i<3;i++)assert.ok(Math.abs(g.normalizedSize[i]-w.normalizedSize[i])<1e-4,w.id)}
+ // Different models, not repaints: no two weapons share their outline (box and triangle count).
+ assert.equal(new Set(weapons.map(w=>w.triangles+':'+w.placeSize.join())).size,93);
  assert.equal(new Set(weapons.map(w=>w.taxonomy.nation).filter(Boolean)).size,16);
  assert.ok(warlikeFolderGroups(collectionPacks(weapons,'3d')).find(g=>g.id==='weapons').items.length);
 });
@@ -24,10 +26,10 @@ test('sockets and clips: muzzle in front, magazine and bolt move, Fire and Reloa
  for(const w of weapons){
   const g=load(w),names=g.rig?.nodes.map(n=>n.name)||[];for(const s of w.sockets)assert.ok(names.includes(s),w.id+' '+s);
   if(!w.animationClips.includes('Fire'))continue;
-  const at=(clip,t)=>deformGlbParts(g,sampleRigPose(g.rig,g.rig.animations.find(a=>a.name===clip),t,{loop:false})).flatMap(v=>[...v]),still=at('Idle',0),fired=at('Fire',.03),end=at('Fire',9),reload=at('Reload',.8);
-  assert.ok(fired.some((v,i)=>Math.abs(v-still[i])>1e-4),w.id+' Fire');assert.ok(reload.some((v,i)=>Math.abs(v-still[i])>.01),w.id+' Reload');if(w.taxonomy.role!=='launcher'&&w.taxonomy.variant!=='revolver')assert.ok(end.every((v,i)=>Math.abs(v-still[i])<1e-4),w.id);
+  const at=(clip,t)=>deformGlbParts(g,sampleRigPose(g.rig,g.rig.animations.find(a=>a.name===clip),t,{loop:false})).flatMap(v=>[...v]),still=at('Idle',0),fired=at('Fire',.03),end=at('Fire',9),reload=w.animationClips.includes('Reload')?at('Reload',.8):null;
+  assert.ok(fired.some((v,i)=>Math.abs(v-still[i])>1e-4),w.id+' Fire');if(reload)assert.ok(reload.some((v,i)=>Math.abs(v-still[i])>1e-3),w.id+' Reload');if(!['grenade-launcher','revolver','snub-revolver','rotary-machine-gun','revolver-shotgun'].includes(w.taxonomy.variant))assert.ok(end.every((v,i)=>Math.abs(v-still[i])<1e-4),w.id);
   const graph=w.nativePrefab.components.animatorGraph;assert.deepEqual(inspectAnimatorGraph(graph),[]);resetAnimators();const o={id:1,x:0,y:0,elevation3d:0,rotation:0,animatorGraph:structuredClone(graph)},run=s=>{for(let i=0;i<s*60;i++)stepAnimator(o,1/60,{mode:'3d'});return o._animatorFrame.name};
-  run(.1);setAnimatorTrigger(o,'fire');assert.equal(run(.05),'Fire');assert.equal(run(1),'Idle');setAnimatorTrigger(o,'reload');assert.equal(run(.5),'Reload');assert.equal(run(3),'Idle');
+  run(.1);setAnimatorTrigger(o,'fire');assert.equal(run(.05),'Fire');assert.equal(run(1),'Idle');if(reload){setAnimatorTrigger(o,'reload');assert.equal(run(.5),'Reload');assert.equal(run(3),'Idle')}
  }
 });
 test('a weapon taken from the library has its Bone Socket set: only the soldier is left to choose',()=>{

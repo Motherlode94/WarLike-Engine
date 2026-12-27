@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WarLike Tactical Weapons: 24 fictional weapons and 6 accessories in the style of the realistic soldiers.
+"""WarLike Tactical Weapons: 87 fictional weapons and 6 accessories in the style of the realistic soldiers.
 
   python3 scripts/assets/build-tactical-weapons.py        (needs numpy and pillow)
 
@@ -7,11 +7,12 @@ Metres; +Z is the barrel, +Y the top. The origin of the file is the pistol grip:
 (magazine, bolt, trigger, pump…) are nodes of their own, with the clips Fire and Reload; Socket_* nodes mark the muzzle,
 the left hand, the sight rail and the magazine. Everything is drawn here: no outside model, texture or trademark.
 """
-import io,json,struct,hashlib
+import io,json,struct,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageFilter
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'assets/free/warlike/tactical-weapons'
 SIZE=256;TILE=.16 # one texture tile, in metres
 
@@ -250,6 +251,10 @@ def grenade(o):
     if k=='frag':
         b.tube(col,[(-.045,.014),(-.04,.024),(-.02,.031),(.004,.032),(.024,.027),(.036,.016)],(0,0),16,'y')
         for q in range(4):b.tube(col,[(-.03+q*.0155,.0325-abs(q-1.6)*.0022),(-.024+q*.0155,.0325-abs(q-1.6)*.0022)],(0,0),16,'y')
+    elif k=='stun': # six-sided cage around a bright core
+        b.tube('Steel',[(-.055,.018),(.046,.018)],(0,0),14,'y');b.tube(col,[(-.066,.029),(-.052,.031),(-.05,.026)],(0,0),6,'y');b.tube(col,[(.04,.026),(.042,.031),(.056,.028)],(0,0),6,'y')
+        for a in np.arange(6)*np.pi/3:b.box(col,(np.cos(a)*.026,-.004,np.sin(a)*.026),(.009,.094,.009),.0015)
+        b.tube(col,[(-.008,.0275),(.002,.0275)],(0,0),6,'y')
     else:b.tube(col,[(-.062,.026),(-.059,.029),(.05,.029),(.053,.026)],(0,0),18,'y');b.tube(o['band'],[(-.0,.0294),(.014,.0294)],(0,0),18,'y');[b.tube('Rubber',[(-.045+q*.018,.0292),(-.041+q*.018,.0292)],(0,0),18,'y') for q in range(2)]
     t=.034 if k=='frag' else .052;b.tube('Steel',[(t,.012),(t+.018,.0115),(t+.022,.008)],(0,0),12,'y');l=Part('Trigger',(0,t+.018,.0));l.side('Steel',[(-.006,t+.02),(.026,t+.018),(.038,t-.004),(.036,t-.07),(.0325,t-.07),(.034,t-.006),(.024,t+.013),(-.006,t+.014)],.011,b=.001);p=Part('Pin',(0,t+.012,0));p.tube('Steel',[(-.02,.0014),(.024,.0014)],(0,t+.012),6,'x')
     for a in np.linspace(0,2*np.pi,14,endpoint=False):p.box('Steel',(.024+.011+np.cos(a)*.011,t+.012+np.sin(a)*.011,0),(.0048,.0048,.002),.0005)
@@ -266,26 +271,10 @@ def accessory(o):
     return [b],{},{}
 
 T=('TanPolymer','OliveDrab','Camo','Wood')
-# One service weapon per soldier of the realistic collection: recognisable outline and finish, invented names, no real model.
-NATIONS=[ # soldier, French name, options (and builder when it is not a rifle)
- ('japan-jsdf','Japon',dict(ribs=True,stock='fixed',hand=.2,barrel=.17,mag='straight',magl=.058,magh=.15,bipod='folded',front=None)),
- ('usa-army','États-Unis · Armée',dict(m=T[0],lower='BlackPolymer',hand=.25,barrel=.09,front='angled',side=True,magm='BlackPolymer')),
- ('usa','États-Unis',dict(hand=.17,barrel=.12,front='vertical',carry=True,rail=False,ribs=True)),
- ('france','France',dict(m='BlackPolymer',body='TanPolymer',hand=.24,barrel=.1,mag='straight',magl=.062,magh=.17,front='vertical',side=True)),
- ('germany','Allemagne',dict(m='OliveDrab',lower='OliveDrab',hand=.21,barrel=.14,stock='adjustable',sight='scope',scope=.16,magm='BlackPolymer',gripm='BlackPolymer')),
- ('israel','Israël',dict(m='OliveDrab',bull=True,receiver=.2,hand=.11,barrel=.09,gripm='OliveDrab')),
- ('china-pla','Chine',dict(m='Camo',bull=True,receiver=.23,hand=.16,barrel=.16,sight='iron',rail=False,carry=True,magm='BlackPolymer')),
- ('russia','Russie',dict(gas=True,stock='adjustable',hand=.18,barrel=.19,magh=.19,rail=True)),
- ('ukraine','Ukraine',dict(m='OliveDrab',gas=True,stock='adjustable',hand=.18,barrel=.13,magh=.18,muzzle='suppressor',front='vertical',magm='BlackPolymer')),
- ('iraq','Irak',dict(m=T[3],gas=True,stock='fixed',sight='iron',rail=False,hand=.17,barrel=.19,magh=.19,magm='Steel')),
- ('iran','Iran',dict(m='BlackPolymer',body='OliveDrab',gas=True,stock='wire',sight='iron',rail=False,hand=.18,barrel=.18,magh=.18)),
- ('drc','RD Congo',dict(m=T[3],gas=True,stock='wire',sight='iron',rail=False,hand=.16,barrel=.18,magh=.19,gripm='Wood')),
- ('hostile-commando','Commando hostile',dict(hand=.13,barrel=.05,stock='wire',muzzle='suppressor',front='angled',magh=.15)),
- ('pmc-mercenary','Mercenaire',dict(m=T[0],body='TanPolymer',hand=.27,barrel=.06,front='angled',side=True,sight='scope',scope=.17)),
- ('rebel-insurgent','Insurgé',dict(m=T[3],gas=True,stock='none',sight='iron',rail=False,hand=.17,barrel=.12,mag='drum',magm='GunMetal')),
- ('vehicle-crew','Équipage',dict(receiver=.17,hand=.08,barrel=.04,stock='wire',mag='straight',magl=.04,magh=.15,hh=.044))]
+# The weapon suggested for each soldier of the realistic collection: a different shape for every side, invented names, no real model.
+SOLDIER={'roller-rifle':'japan-jsdf','monolithic-rifle':'usa-army','assault-rifle':'usa','handle-bullpup':'france','skeleton-rifle':'germany','compact-bullpup':'israel','bullpup-rifle':'china-pla','stamped-rifle':'russia','battle-rifle':'ukraine','traditional-rifle':'iraq','support-rifle':'iran','wood-rifle':'drc','integral-carbine':'hostile-commando','sculpted-bullpup':'pmc-mercenary','drum-smg':'rebel-insurgent','top-magazine-smg':'vehicle-crew'}
 CATALOGUE=[ # file, French name, role, builder, options, socket
- ('assault-rifle-tan','Fusil d’assaut T1 (sable)','assault-rifle',long_gun,dict(m=T[0],front='angled')),('assault-rifle-camo','Fusil d’assaut T1 (camouflé)','assault-rifle',long_gun,dict(m=T[2],front='vertical',muzzle='suppressor')),
+ ('assault-rifle','Fusil d’assaut T1','assault-rifle',long_gun,dict(m=T[0],front='angled')),
  ('carbine','Carabine T2','carbine',long_gun,dict(hand=.17,barrel=.07,front='vertical')),('carbine-suppressed','Carabine T2 silencieuse','carbine',long_gun,dict(m=T[0],hand=.18,barrel=.06,muzzle='suppressor',front='angled')),
  ('bullpup-rifle','Fusil bullpup T3','assault-rifle',long_gun,dict(m=T[1],bull=True,receiver=.22,hand=.15,barrel=.14)),('wood-rifle','Fusil d’assaut K7 (bois)','assault-rifle',long_gun,dict(m=T[3],stock='fixed',sight='iron',rail=False,hand=.19,barrel=.2,magh=.19)),
  ('battle-rifle','Fusil de combat T4','battle-rifle',long_gun,dict(m=T[1],mag='straight',magl=.075,magh=.13,hand=.28,barrel=.17,r=.0105,sight='scope',scope=.2)),('marksman-rifle','Fusil de précision semi-automatique T5','marksman',long_gun,dict(m=T[0],mag='straight',magl=.075,magh=.12,hand=.33,barrel=.2,r=.011,stock='precision',sight='scope',bipod='folded')),
@@ -293,12 +282,13 @@ CATALOGUE=[ # file, French name, role, builder, options, socket
  ('light-machine-gun','Mitrailleuse légère T8','machine-gun',long_gun,dict(receiver=.27,mag='box',magl=.075,magh=.13,hand=.22,barrel=.26,r=.0125,stock='fixed',bipod='down',hh=.056)),('support-rifle','Fusil-mitrailleur T9 (tambour)','machine-gun',long_gun,dict(m=T[0],mag='drum',hand=.27,barrel=.2,r=.012,bipod='folded',front='vertical')),
  ('heavy-machine-gun','Mitrailleuse lourde T10 sur trépied','machine-gun',heavy,{}),('submachine-gun','Pistolet-mitrailleur T11','smg',long_gun,dict(receiver=.19,mag='straight',magl=.04,magh=.17,hand=.11,barrel=.04,stock='wire',hh=.046)),
  ('submachine-gun-suppressed','Pistolet-mitrailleur T11 silencieux','smg',long_gun,dict(receiver=.19,mag='straight',magl=.04,magh=.17,hand=.1,barrel=.03,stock='wire',hh=.046,muzzle='suppressor')),('service-pistol','Pistolet T12','sidearm',pistol,dict(light=True)),
- ('service-pistol-suppressed','Pistolet T12 silencieux','sidearm',pistol,dict(m=T[0],muzzle=True)),('revolver','Revolver R6','sidearm',revolver,{}),('pump-shotgun','Fusil à pompe T13','shotgun',shotgun,dict(shells=True)),('hunting-shotgun','Fusil à pompe T13 (bois)','shotgun',shotgun,dict(m=T[3])),
+ ('service-pistol-suppressed','Pistolet T12 silencieux','sidearm',pistol,dict(m=T[0],muzzle=True)),('revolver','Revolver R6','sidearm',revolver,{}),('pump-shotgun','Fusil à pompe T13','shotgun',shotgun,dict(shells=True)),
  ('grenade-launcher','Lance-grenades rotatif T14','launcher',launcher,dict(kind='rotary')),('rocket-launcher','Lance-roquettes T15','launcher',launcher,dict(kind='rocket')),('anti-tank-launcher','Lance-missiles antichar T16','launcher',launcher,dict(kind='missile')),('anti-air-launcher','Lance-missiles antiaérien T17','launcher',launcher,dict(kind='antiair')),
- ('combat-knife','Couteau de combat','melee',blade,dict(l=.235,h=.032,saw=True)),('machete','Machette','melee',blade,dict(l=.5,h=.048)),('frag-grenade','Grenade à fragmentation','grenade',grenade,dict(kind='frag',m='OliveDrab')),('smoke-grenade','Grenade fumigène','grenade',grenade,dict(kind='can',m='OliveDrab',band='YellowPaint')),('stun-grenade','Grenade assourdissante','grenade',grenade,dict(kind='can',m='GunMetal',band='Steel')),
+ ('combat-knife','Couteau de combat','melee',blade,dict(l=.235,h=.032,saw=True)),('machete','Machette','melee',blade,dict(l=.5,h=.048)),('frag-grenade','Grenade à fragmentation','grenade',grenade,dict(kind='frag',m='OliveDrab')),('smoke-grenade','Grenade fumigène','grenade',grenade,dict(kind='can',m='OliveDrab',band='YellowPaint')),('stun-grenade','Grenade assourdissante','grenade',grenade,dict(kind='stun',m='GunMetal')),
  ('accessory-suppressor','Silencieux','accessory',accessory,dict(kind='suppressor')),('accessory-red-dot','Viseur point rouge','accessory',accessory,dict(kind='dot')),('accessory-scope','Lunette de visée','accessory',accessory,dict(kind='scope')),('accessory-magazine','Chargeur','accessory',accessory,dict(kind='magazine')),('accessory-foregrip','Poignée avant','accessory',accessory,dict(kind='foregrip')),('accessory-bipod','Bipied','accessory',accessory,dict(kind='bipod'))]
-CATALOGUE+=[('service-'+k,'Arme de service · '+n,'smg' if k=='vehicle-crew' else 'assault-rifle',long_gun,o) for k,n,o in NATIONS]
-SOLDIER={'service-'+k:k for k,_,_ in NATIONS}
+
+import tactical_weapon_models as more
+more.use(globals());CATALOGUE+=[(f,n,r,lambda o,make=make:make(),{}) for f,n,r,make in more.MODELS]
 
 def glb(name,parts,sockets,motion,tex):
     data=bytearray();views=[];acc=[];mats=[];images=[];textures=[];index={}
@@ -311,7 +301,7 @@ def glb(name,parts,sockets,motion,tex):
         acc.append(k);return len(acc)-1
     def material(m):
         if m in index:return index[m]
-        im,rough,metal=tex[m];b=io.BytesIO();Image.fromarray(im).save(b,'JPEG',quality=86);images.append(dict(bufferView=put(b.getvalue()),mimeType='image/jpeg'));textures.append(dict(source=len(images)-1,sampler=0))
+        im,rough,metal=tex[m];b=io.BytesIO();Image.fromarray(im).save(b,'JPEG',quality=70);images.append(dict(bufferView=put(b.getvalue()),mimeType='image/jpeg'));textures.append(dict(source=len(images)-1,sampler=0))
         mats.append(dict(name=m,pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(textures)-1),metallicFactor=metal,roughnessFactor=rough)));index[m]=len(mats)-1;return index[m]
     nodes=[dict(name=name,children=[])];meshes=[];tri=0;allp=[]
     for p in parts:
@@ -372,11 +362,11 @@ def main():
     OUT.mkdir(parents=True,exist_ok=True);tex=textures();records=[]
     for file,label,role,make,opt in CATALOGUE:
         parts,sockets,motion=make(opt);b,lo,hi,tri,clips=glb(file,parts,sockets,motion,tex);(OUT/(file+'.glb')).write_bytes(b);picture(parts,tex).save(OUT/'previews'/(file+'.webp'),'WEBP',lossless=True);size=hi-lo;ident='warlike-tactical-weapon-'+file;place=(size*64).round(3).tolist();centre=((lo+hi)/2)
-        held=role!='accessory' and file!='heavy-machine-gun';two=role not in('sidearm','melee','grenade')
+        held=role!='accessory' and file not in more.FIXED;two=role not in('sidearm','melee','grenade','explosive')
         states=[dict(id='state-'+c,name=c,clip=c,duration={'Idle':1,'Fire':.3 if 'spin' in motion else .25 if 'shot' in motion else .12,'Reload':2. if 'spin' in motion else 2.2,'PullPin':.7}[c],loop=c=='Idle',speed=1,x=60+260*i,y=60,events=[]) for i,c in enumerate(clips)]
         graph=None
         if 'Fire' in clips:
-            go=lambda a,b_,p:dict({'from':'state-'+a},to='state-'+b_,conditions=[dict(parameter=p,operator='trigger')] if p else [],blend=.02,**({} if p else dict(hasExitTime=True,exitTime=1)));graph=dict(enabled=True,entry='state-Idle',states=states,transitions=[go('Idle','Fire','fire'),go('Fire','Idle',None),go('Idle','Reload','reload'),go('Reload','Idle',None)],layers=[],parameters=[dict(name=n,type='trigger',default=False) for n in('fire','reload')])
+            go=lambda a,b_,p:dict({'from':'state-'+a},to='state-'+b_,conditions=[dict(parameter=p,operator='trigger')] if p else [],blend=.02,**({} if p else dict(hasExitTime=True,exitTime=1)));graph=dict(enabled=True,entry='state-Idle',states=states,transitions=[go('Idle','Fire','fire'),go('Fire','Idle',None)]+([go('Idle','Reload','reload'),go('Reload','Idle',None)] if 'Reload' in clips else []),layers=[],parameters=[dict(name=n,type='trigger',default=False) for n in(('fire','reload') if 'Reload' in clips else ('fire',))])
         comp=dict(type='mesh3d',assetId=ident,model3dId=ident,meshShape='glb',x=0,y=0,w=place[0],h=place[1],depth3d=place[2],elevation3d=0,rotation=0,color='#ffffff',animationAuto=False,animationPreview=False,collision3d=False)
         if graph:comp['animatorGraph']=graph
         if held:comp['socket3d']=dict(enabled=True,targetId=None,bone='Socket_Weapon',offset=centre.round(4).tolist(),rotationOffset=[0,0,0],followRotation=True)

@@ -37,11 +37,31 @@ try{
   assert.equal(await tools.locator('[data-gaia-page]:not([hidden])').count(),1);
  }
  assert.equal(await snapshot(),initial,'opening and navigating Gaia never changes project data');
+ // Below 1100 px the editor deliberately shows one dock at a time.
+ // Follow the same navigation as a user instead of clicking a hidden dock.
  await page.setViewportSize({width:980,height:600});
+ await page.locator('body.compact-workspace').waitFor({state:'attached'});
+ const compactInspector=page.locator('#compactPanelNav button[data-compact-panel="inspector"]');
+ const compactScene=page.locator('#compactPanelNav button[data-compact-panel="scene"]');
+ await compactInspector.click();
+ await tools.waitFor({state:'visible'});
  await tools.getByRole('button',{name:'Sculpture',exact:true}).click();
- await tools.getByRole('button',{name:'Préparer le terrain plat'}).scrollIntoViewIfNeeded();
- assert.ok(await tools.getByRole('button',{name:'Préparer le terrain plat'}).isVisible());
+ const prepare=tools.getByRole('button',{name:'Préparer le terrain plat'});
+ await prepare.scrollIntoViewIfNeeded();
+ assert.ok(await prepare.isVisible(),'Gaia preparation is reachable in the compact Inspector');
+ const brush=tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'});
+ await brush.selectOption('raise');
+ await compactScene.click();
+ await tools.waitFor({state:'hidden'});
+ await page.locator('#canvas3d').waitFor({state:'visible'});
+ await compactInspector.click();
+ await tools.waitFor({state:'visible'});
+ assert.equal(await brush.inputValue(),'raise','switching compact docks preserves the active terrain tool');
+ assert.equal(await snapshot(),initial,'compact navigation neither modifies nor resets scene data');
+ await brush.selectOption('off');
  await page.setViewportSize({width:1440,height:960});
+ await page.locator('body.compact-workspace').waitFor({state:'detached'});
+ await tools.waitFor({state:'visible'});
 
  await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).selectOption('raise');
  const canvas=page.locator('#canvas3d'),rect=await canvas.boundingBox();

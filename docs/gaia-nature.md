@@ -5,7 +5,8 @@ Lot 1 de « monde 3D détaillé » (après lui : eau, ciel et météo, placement
 ## Utilisation
 
 1. Scène 3D : sélectionner le **Terrain** dans Hierarchy. Gaia s’affiche dans l’**Inspector**. Aucun panneau
-   de paramètres ne masque la scène.
+   de paramètres ne masque la scène. Sur écran compact (1100 px ou moins), ouvrir l’onglet
+   **Inspecteur** dans la barre du bas ; pour utiliser le pinceau choisi, revenir à **Scène**.
 2. **Terrain** : biome, Collines, Montagnes, Falaises en strates, Vallée (lit de rivière), Plateaux, Île ;
    taille, hauteur max, graine, détail, érosion, strates. « Garder les objets sur le sol » conserve leur
    hauteur relative. Générer remplace le relief ; Annuler revient au relief précédent.

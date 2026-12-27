@@ -26,7 +26,7 @@ export const handDir=(fk,side,local)=>rotate(fk[side+'Hand'].q,local);
 // Joint limits: no hyperextended elbow, no arm twisted past 120°.
 const limits=p=>Object.entries(p).reduce((s,[k,v])=>s+(/elbow$/.test(k)?Math.max(0,-v)/15:0)+(/(armRoll|foreRoll)$/.test(k)?Math.max(0,Math.abs(v)-110)/20:0),0);
 // Coordinate descent with shrinking steps from a few starts.
-function solve(base,keys,rawCost,starts){let best=null;const cost=p=>rawCost(p)+limits(p);
+export function solve(base,keys,rawCost,starts){let best=null;const cost=p=>rawCost(p)+limits(p);
  for(const start of starts){let cur={...base,...start},c=cost(cur);
   for(let step=24;step>.2;step/=2)for(let it=0;it<40;it++){let improved=false;
    for(const k of keys)for(const d of [step,-step]){const t={...cur,[k]:(cur[k]||0)+d},ct=cost(t);if(ct<c){cur=t;c=ct;improved=true}}

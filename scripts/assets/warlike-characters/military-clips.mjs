@@ -1,12 +1,13 @@
 // Clips of WarLike Originals · Forces armées: the twelve shared clips, plus Climb, and for armed soldiers
 // Sling and Unsling. The weapon rides on its own bone (Prop_Weapon, resting on the right hand):
-//  - in the hand for Idle, Walk, Run, Sprint, Jump, Crouch, Sit, Aim, Attack (two-handed holds);
-//  - slung on the back for Interact, Carry and Climb, so the hands are free;
+//  - in the hand for Idle, Walk, Run, Sprint, Jump, Crouch, Sit, Aim, Attack (holds of weapon-holds.mjs);
+//  - slung on the back (a pistol: in the thigh holster) for Interact, Carry and Climb, so the hands are free;
 //  - released in Death: it falls and stays on the ground next to the body.
 // Still only bone motion: a game decides when to play which clip, and may hide the Weapon mesh node
 // and spawn the matching weapon prop (weapons/*.glb) when it wants a real pickup.
-import {CLIPS,pose,qmul,holdRifle,track,BASE_POSE as base} from './animations.mjs';
+import {CLIPS,pose,qmul,track,BASE_POSE as base} from './animations.mjs';
 import {forward} from './rifle-grip.mjs';
+import {holdWeapon} from './weapon-holds.mjs';
 import {skeleton} from './skeleton.mjs';
 const cyc=(p,shift=0)=>Math.sin((p+shift)*Math.PI*2),smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const conj=q=>[-q[0],-q[1],-q[2],q[3]],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -36,32 +37,37 @@ export const CLIMB={name:'Climb',duration:1.2,loop:true,frames:24,at:p=>{const s
   Lleg:18+52*up(-s),Lknee:28+72*up(-s),Lfoot:-12*up(-s),Rleg:18+52*up(s),Rknee:28+72*up(s),Rfoot:-12*up(s)}}};
 const side=(o,k)=>o[k]??o[k.replace(/^[LR](?=[a-z])/,'')]??0;
 const mixParams=(a,b,t)=>{const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))out[k]=side(a,k)+(side(b,k)-side(a,k))*t;return out};
-const READY=p=>holdRifle('Idle',{...base},p),PORT=p=>holdRifle('Run',{...base},p);
 // Sling: from low ready, lift the rifle across the chest, pass it over the shoulder, let it hang on the back.
-const SLING={name:'Sling',duration:1.1,loop:false,frames:22,at:p=>{const k=[[0,READY(0)],[.3,PORT(0)],[.55,{...base,RarmDown:8,Rswing:38,Relbow:128,RforeRoll:40,grip:50,LarmDown:60,Lswing:20,Lelbow:60,twist:-8,nod:4}],[.8,{...base,RarmDown:40,Rswing:10,Relbow:60,LarmDown:70,grip:25}],[1,{...base}]];
- let i=1;while(i<k.length-1&&k[i][0]<p)i++;return mixParams(k[i-1][1],k[i][1],smooth((p-k[i-1][0])/(k[i][0]-k[i-1][0])))}};
+const between=(k,p)=>{let i=1;while(i<k.length-1&&k[i][0]<p)i++;return mixParams(k[i-1][1],k[i][1],smooth((p-k[i-1][0])/(k[i][0]-k[i-1][0])))};
+const slingClip=(hold,ready)=>({name:'Sling',duration:1.1,loop:false,frames:22,at:p=>between([[0,ready(0)],...(hold==='shoulder'?[]:[[.3,holdWeapon(hold,'Run',{...base},0)]]),[.55,{...base,RarmDown:8,Rswing:38,Relbow:128,RforeRoll:40,grip:50,LarmDown:60,Lswing:20,Lelbow:60,twist:-8,nod:4}],[.8,{...base,RarmDown:40,Rswing:10,Relbow:60,LarmDown:70,grip:25}],[1,{...base}]],p)});
+// A pistol goes to the thigh holster instead: the left hand lets go, the right hand lowers it along the hip.
+const holsterClip=ready=>({name:'Sling',duration:.8,loop:false,frames:18,at:p=>between([[0,ready(0)],[.45,{...base,RarmDown:66,Rswing:-24,Relbow:62,Rgrip:60,look:-8,nod:8}],[.7,{...base,RarmDown:72,Rswing:-10,Relbow:26,Rgrip:50,nod:5}],[1,{...base}]],p)});
 
 // Weapon on the back: butt up over the right shoulder, muzzle down to the left, flat against the pack.
-function backFrame(sk,depth){const s2=sk.pos('Spine2'),ex=norm([-.38,.92,0]),ey=[0,0,-1],ez=cross(ex,ey),q=fromBasis(ex,ey,ez);
- const centre=[-.13,-.035,.08],target=[0,s2[1]-.06,s2[2]-.1-depth];return {q,p:sub(target,rot(q,centre))}}
+// A launcher hangs lower, so that the tube clears the helmet.
+function backFrame(sk,depth,hold){const s2=sk.pos('Spine2'),ex=norm([-.38,.92,0]),ey=[0,0,-1],ez=cross(ex,ey),q=fromBasis(ex,ey,ez);
+ const centre=[-.13,-.035,.08],target=[hold==='shoulder'?.03:0,s2[1]-(hold==='shoulder'?.2:.06),s2[2]-.1-depth];return {q,p:sub(target,rot(q,centre))}}
+// Pistol in the holster of the right thigh: muzzle down, grip to the rear.
+function holsterFrame(sk){const f=sk.base==='female',ex=[0,1,0],ez=[0,0,1],q=fromBasis(ex,cross(ez,ex),ez);return {q,p:sub(f?[-.182,.7,-.002]:[-.2,.757,-.002],rot(q,[-.13,-.035,.07]))}}
 // Weapon on the ground after a death: lying on its side, in front and to the right of where the soldier stood.
-const GROUND=(()=>{const ex=norm([.45,0,-.9]),ey=[0,1,0],ez=cross(ex,ey),q=fromBasis(ex,ey,ez),centre=[-.13,-.035,.08];return {q,p:sub([-.42,.03,.42],rot(q,centre))}})();
+const groundFrame=hold=>{const ex=norm([.45,0,-.9]),ey=[0,1,0],ez=cross(ex,ey),q=fromBasis(ex,ey,ez),centre=[-.13,-.035,.08];return {q,p:sub([-.42,hold==='shoulder'?.075:.03,.42],rot(q,centre))}};
 
-export function sampleMilitaryClips({base:body='male',armed=false,depth=.06}={}){
- const sk=skeleton(body,{weapon:armed}),s2Rest=sk.pos('Spine2'),back=backFrame(sk,depth);
+export function sampleMilitaryClips({base:body='male',armed=false,depth=.06,hold='rifle',carry='back'}={}){
+ const sk=skeleton(body,{weapon:armed}),bone=carry==='holster'?'RightUpLeg':'Spine2',boneRest=sk.pos(bone),stow=carry==='holster'?holsterFrame(sk):backFrame(sk,depth,hold),ground=groundFrame(hold);
+ const READY=p=>holdWeapon(hold,'Idle',{...base},p),SLING=carry==='holster'?holsterClip(READY):slingClip(hold,READY);
  const defs=CLIPS.map(c=>c.name==='Interact'?INTERACT:c).concat([CLIMB],armed?[SLING,{...SLING,name:'Unsling',reverse:true}]:[]);
  return defs.map(c=>{const kind=c.reverse?'Sling':c.name,n=c.frames,times=[],tracks={},hips=[],weaponP=[];let last=null;
   const params=ph=>{let o=c.at(ph);if(!armed)return o;
    if(kind==='Death')return mixParams(READY(0),o,smooth(ph/.3));
-   return ['Interact','Carry','Climb','Sling'].includes(kind)?o:holdRifle(kind,o,ph)};
+   return ['Interact','Carry','Climb','Sling'].includes(kind)?o:holdWeapon(hold,kind,o,ph)};
   const mode=!armed?null:kind==='Death'?'drop':kind==='Sling'?'sling':['Interact','Carry','Climb'].includes(kind)?'back':'hand';
   const release=mode==='drop'?forward(params(.16),sk).RightHand:mode==='sling'?forward(params(.42),sk).RightHand:null;
   for(let i=0;i<=n;i++){const p=i/n;times.push(+(p*c.duration).toFixed(5));const ph=c.reverse?1-p:c.loop?p%1:p,o=params(ph),{rotations,offset}=pose(o);
    for(const [b,q] of Object.entries(rotations))(tracks[b]??=[]).push(q);hips.push(offset);
    if(!armed)continue;
    let q=[0,0,0,1],t=[0,0,0];
-   if(mode!=='hand'){const fk=forward(o,sk),hand=fk.RightHand,s2=fk.Spine2,slung={q:qmul(s2.q,back.q),p:add(s2.p,rot(s2.q,sub(back.p,s2Rest)))};let world=slung;
-    if(mode==='drop'){const s=Math.min(1,Math.max(0,(ph-.16)/.34));world=ph<=.16?{q:hand.q,p:hand.p}:{q:slerp(release.q,GROUND.q,smooth(s)),p:[release.p[0]+(GROUND.p[0]-release.p[0])*s,release.p[1]+(GROUND.p[1]-release.p[1])*s*s,release.p[2]+(GROUND.p[2]-release.p[2])*s]}}
+   if(mode!=='hand'){const fk=forward(o,sk),hand=fk.RightHand,on=fk[bone],slung={q:qmul(on.q,stow.q),p:add(on.p,rot(on.q,sub(stow.p,boneRest)))};let world=slung;
+    if(mode==='drop'){const s=Math.min(1,Math.max(0,(ph-.16)/.34));world=ph<=.16?{q:hand.q,p:hand.p}:{q:slerp(release.q,ground.q,smooth(s)),p:[release.p[0]+(ground.p[0]-release.p[0])*s,release.p[1]+(ground.p[1]-release.p[1])*s*s,release.p[2]+(ground.p[2]-release.p[2])*s]}}
     if(mode==='sling'){const s=smooth((ph-.42)/.4);world=ph<=.42?{q:hand.q,p:hand.p}:{q:slerp(release.q,slung.q,s),p:lerp(release.p,slung.p,s)}}
     q=qmul(conj(hand.q),world.q);t=rot(conj(hand.q),sub(world.p,hand.p))}
    if(last&&q[0]*last[0]+q[1]*last[1]+q[2]*last[2]+q[3]*last[3]<0)q=q.map(v=>-v);last=q;

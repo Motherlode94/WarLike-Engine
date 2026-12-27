@@ -16,12 +16,12 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),DIR='assets/f
 // Polygon budget: these are RTS and FPS/TPS infantry, several dozen on screen (see docs/warlike-military.md).
 export const TRIANGLE_BUDGET=9000;
 export function buildAll(specs=MILITARY){
- const cache=new Map(),clipsFor=spec=>{const key=spec.base+'|'+spec.weaponBone+'|'+spec.slingDepth;if(!cache.has(key))cache.set(key,[...withFace(sampleMilitaryClips({base:spec.base,armed:spec.weaponBone,depth:spec.slingDepth})),...faceClips()]);return cache.get(key)};
+ const cache=new Map(),clipsFor=spec=>{const key=spec.base+'|'+[spec.weaponBone,spec.slingDepth,spec.hold,spec.carry].join('|');if(!cache.has(key))cache.set(key,[...withFace(sampleMilitaryClips({base:spec.base,armed:spec.weaponBone,depth:spec.slingDepth,hold:spec.hold,carry:spec.carry})),...faceClips()]);return cache.get(key)};
  return specs.map(spec=>{const clips=clipsFor(spec),CLIP_NAMES=[...MILITARY_CLIP_NAMES(spec.weaponBone),...FACE_CLIP_NAMES];const {sk,mesh}=buildCharacter(spec);const garments=[...new Set([...mesh.groups.values()].filter(g=>g.indices.length).map(g=>g.garment))];
   const extras={warlikeCharacter:{schema:'warlike.character.v1',id:spec.id,name:spec.name,base:spec.base,theme:spec.theme,height:sk.height,
    rig:'humanoid',boneNaming:'mixamo',restPose:'t-pose',facing:'+Z',units:'metres',bones:sk.bones.length,sockets:sk.sockets.map(s=>s.name),
    garments,materials:[...mesh.materials.keys()],clips:CLIP_NAMES,face:{bones:sk.bones.filter(b=>b.name.startsWith('Face_')).map(b=>b.name),expressions:FACE_CLIP_NAMES,layer:'override'},military:spec.military,
-   ...(spec.weaponBone?{weapon:{prop:'warlike-military-weapon-'+WEAPONS.find(w=>w.style===spec.weapon.replace('-suppressed','')&&!!w.suppressed===spec.weapon.endsWith('-suppressed')).id,bone:'Prop_Weapon',mesh:'Weapon',socket:'Socket_Weapon',slingSocket:'Socket_Sling',clips:WEAPON_CLIPS}}:{}),recipe:'scripts/assets/warlike-characters/military.mjs',license:'CC0-1.0',author:'WarLike Originals'}};
+   ...(spec.weaponBone?{weapon:{prop:'warlike-military-weapon-'+spec.weapon,name:WEAPONS.find(w=>w.id===spec.weapon).name,kind:WEAPONS.find(w=>w.id===spec.weapon).kind,hold:spec.hold,carry:spec.carry,bone:'Prop_Weapon',mesh:'Weapon',socket:'Socket_Weapon',slingSocket:'Socket_Sling',clips:WEAPON_CLIPS}}:{}),recipe:'scripts/assets/warlike-characters/military.mjs',license:'CC0-1.0',author:'WarLike Originals'}};
   const {triangles}=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});extras.warlikeCharacter.triangles=triangles;
   const again=writeCharacterGlb({name:spec.id,mesh,sk,clips,extras});
   return {spec,glb:again.glb,triangles,json:again.json,primitives:again.json.meshes.reduce((n,m)=>n+m.primitives.length,0)}});
@@ -43,9 +43,9 @@ function catalogEntry({spec,triangles,json,primitives}){
 }
 // Standalone weapon props, built by the same gun() as the soldiers' weapons.
 export function buildWeapons(){
- return WEAPONS.map(wp=>{const mesh=new SkinnedMesh(),W=()=>({}),c={mesh,W,sk:{pos:()=>[0,0,0],byShort:{}},box:(...a)=>mesh.bevelBox(...a),tube:(...a)=>mesh.tube(...a)};
-  mesh.material('Gun','#2c2e31',{roughness:.55,metallic:.35});mesh.material('GunFurniture',wp.furniture);mesh.material('Lens','#2f6f8f',{roughness:.2,metallic:.3});
-  gun(c,wp.style,{suppressed:wp.suppressed});
+ return WEAPONS.map(wp=>{const mesh=new SkinnedMesh(),W=()=>({}),c={mesh,W,sk:{pos:()=>[0,0,0],byShort:{}}};
+  mesh.material('Gun','#2c2e31',{roughness:.55,metallic:.35});mesh.material('GunMetal','#4b5056',{roughness:.45,metallic:.5});mesh.material('GunFurniture',wp.prop);mesh.material('Lens','#2f6f8f',{roughness:.2,metallic:.3});
+  gun(c,wp.id);
   const extras={warlikeProp:{schema:'warlike.prop.v1',id:wp.id,name:wp.name,kind:'weapon',fictional:true,units:'metres',attach:{socket:'Socket_RightHand',alsoFits:['Socket_Weapon','Socket_Sling','Socket_Back']},axes:{barrel:'-X',top:'+Z'},recipe:'scripts/assets/warlike-characters/military.mjs',license:'CC0-1.0',author:'WarLike Originals'}};
   const {glb,triangles,json}=writeStaticGlb({name:wp.id,mesh,origin:[-.075,-.03,.02],extras});return {wp,glb,triangles,json}});
 }
@@ -55,7 +55,7 @@ function weaponEntry({wp,triangles,json}){
  return {id:'warlike-military-weapon-'+wp.id,name:wp.name,category:'Props',shape:'glb',url:'./'+DIR+'/weapons/'+wp.id+'.glb',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-military-weapons',packName:'WarLike Originals · Armes fictives',theme:'military',
   sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets/warlike-characters',normalizedSize:size.map(v=>+(v/longest).toFixed(4)),placeSize:size.map(v=>Math.round(v*64)),triangles,
   ...(has?{thumbnailUrl:'./'+DIR+'/previews/weapon-'+wp.id+'.webp'}:{}),animationClips:[],textureFiles:[],attach:json.asset.extras.warlikeProp.attach,
-  taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'weapon',variant:wp.style,lod:0}};
+  taxonomy:{games:['iron-defiance','broken-front'],universe:'modern-military',family:'weapon',role:wp.kind,variant:wp.id,lod:0}};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  mkdirSync(out,{recursive:true});const stale=[],specs=only?MILITARY.filter(s=>s.id.startsWith(only)):MILITARY,built=buildAll(specs);

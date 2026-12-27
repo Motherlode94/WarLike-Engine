@@ -9,8 +9,8 @@ export const LOW_RESOLUTIONS_3D=Object.freeze([.5,.67,.75,1]);
 export const GRAPHICS_LEVELS_3D=Object.freeze({
  // « Bas » (low): for modest computers. No dynamic 3D shadows (sun and lamps), no post-processing, the image
  // drawn at a reduced resolution (setting lowResolution3d) then scaled to the view. Textures, materials, fog,
- // lights and colours are kept, and nothing of the game changes (physics, collisions, scripts).
- low:{label:'Bas',toneMapping:1,sceneBackdrop:true,exportMetalAsPlastic:true,softShadows:false,shadowSize:1024,shadows:false,post:{enabled:false}},
+ // lights and colours are kept, plants are drawn to 60 % of their distance, and nothing of the game changes (physics, collisions, scripts).
+ low:{label:'Bas',toneMapping:1,sceneBackdrop:true,exportMetalAsPlastic:true,softShadows:false,shadowSize:1024,shadows:false,plantDistance:.6,post:{enabled:false}},
  legacy:{label:'Classique (ancien rendu)',toneMapping:0,softShadows:false,shadowSize:1024,post:{enabled:false}},
  // ambientNeutral / ambientBoost: neutral, slightly stronger sky light on shaded faces (absent = historical).
  // exportMetalAsPlastic: GLB materials left fully metallic and fully rough by their exporter are drawn as non-metal.

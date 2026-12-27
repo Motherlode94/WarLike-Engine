@@ -1076,7 +1076,7 @@ view3d.lastViewport={width:w,height:h};
     }
     cached={signature,chunks,total:instances.total,limited:instances.limited};scatterCache.set(o.id,cached);
    }
-   const reach=Math.max(.1,Number(view3d.vegetationDistance)||1),time=now/1000;let drawn=0;
+   const reach=Math.max(.1,Number(view3d.vegetationDistance)||graphicsProfile3d().plantDistance||1),time=now/1000;let drawn=0;
    for(const chunk of cached.chunks){
     const kind=scatterKinds[chunk.kind],distance=Math.hypot(chunk.center[0]-cam.eye[0],chunk.center[1]-cam.eye[2])-chunk.radius;
     if(distance>kind.draw*reach)continue;
@@ -1153,7 +1153,7 @@ view3d.lastViewport={width:w,height:h};
    // Gaia spawners: the models of the Library planted by their rules (js/core/gaia-planting-view.js).
    const spawners=gaiaSpawners(state.entities).filter(o=>state.playing||!inactiveHidden?.has(o.id)&&!o.editorHidden);
    if(spawners.length||view3d.lastPlanting){
-    const planted=plantingView.render({entities:state.entities,spawners,camera:cam,aspect:cullAspect,pixelHeight:mainRect.height,cull:cullActive,shadowFrame:cullShadowFrame,shadows:view3d.frustumCulling===false||!!cullShadowFrame,lamps:localShadowSpheres,reach:Math.max(.1,Number(view3d.vegetationDistance)||1),time:now/1000,playing:state.playing,paused:!!view3d.plantingPaused,push:entry=>opaqueDraws.push(entry)});
+    const planted=plantingView.render({entities:state.entities,spawners,camera:cam,aspect:cullAspect,pixelHeight:mainRect.height,cull:cullActive,shadowFrame:cullShadowFrame,shadows:view3d.frustumCulling===false||!!cullShadowFrame,lamps:localShadowSpheres,reach:Math.max(.1,Number(view3d.vegetationDistance)||graphicsProfile3d().plantDistance||1),time:now/1000,playing:state.playing,paused:!!view3d.plantingPaused,push:entry=>opaqueDraws.push(entry)});
     view3d.lastPlanting=spawners.length?planted:null;view3d.lastSpawnerStats=planted.spawners;
    }
   }

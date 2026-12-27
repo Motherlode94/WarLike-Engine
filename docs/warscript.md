@@ -36,7 +36,7 @@ Update() {
 
 Types : `float`, `int`, `bool`, `string`, `Vector3`, `var`. Les champs déclarés en tête de script sont publics par défaut ; `private` les masque dans l’Inspector. Les variables locales appartiennent à leur méthode ou leur bloc. Les valeurs publiques enregistrées sont propres à chaque GameObject, même lorsque plusieurs objets partagent le même fichier.
 
-Les conditions `if` / `else`, `return`, affectations `=`, `+=`, `-=`, `*=`, `/=`, `++`, `--`, calculs, comparaisons et opérateurs `&&`, `||`, `!` sont disponibles. Les méthodes personnelles peuvent déclarer un type de retour (`float`, `int`, `bool`, `string`, `Vector3` ou `void`) et jusqu’à huit paramètres typés. Les formes anciennes sans paramètres sont conservées. `for`, `while`, `break` et `continue` partagent le budget de 4096 opérations du callback ; les appels sont limités à huit niveaux. Un `Vector3` se crée avec `Vector3(x,y,z)` ou `new Vector3(x,y,z)` ; l’addition, la soustraction et la multiplication/division par un nombre sont prises en charge.
+Les conditions `if` / `else`, `return`, affectations `=`, `+=`, `-=`, `*=`, `/=`, `++`, `--`, calculs, comparaisons et opérateurs `&&`, `||`, `!` sont disponibles. Les méthodes personnelles peuvent déclarer un type de retour (`float`, `int`, `bool`, `string`, `Vector3` ou `void`) et jusqu’à huit paramètres typés. Les formes anciennes sans paramètres sont conservées. `for`, `while`, `break` et `continue` partagent le budget de 65 536 opérations du callback ; les appels sont limités à huit niveaux. Un `Vector3` se crée avec `Vector3(x,y,z)` ou `new Vector3(x,y,z)` ; l’addition, la soustraction et la multiplication/division par un nombre sont prises en charge.
 
 | Méthode | Appel par le moteur |
 | --- | --- |
@@ -106,7 +106,7 @@ Le moteur conserve 64 unités de scène par mètre. WarScript agit sur les même
 
 WarScript v2 n’est pas un compilateur C#. Il prend en charge les **boucles `while` bornées** par le budget d'exécution ainsi que la forme `class ... : MonoBehaviour`, mais n’implémente pas les imports, bibliothèques .NET, boucles `for` / `foreach`, tableaux, héritages personnalisés, paramètres de méthodes ni coroutines. Les messages de collision sont sans paramètre (voir WS.27). Une boucle sans terminaison échoue avec un diagnostic de ligne/colonne plutôt que de bloquer l’éditeur. La conversion C# génère un compteur de sécurité pour les boucles `while`. Pour du C# complet, choisir `.cs` et `MonoBehaviour` dans le runtime .NET.
 
-Chaque script WarScript est limité à 64 Ko et 12 000 symboles ; les champs et méthodes n’ont pas de plafond de nombre distinct. Chaque appel de cycle de vie conserve son budget de 4096 opérations et sa profondeur de 8 appels. Le nombre de scripts attachés par objet et actifs par scène n’a plus de plafond fixe. Une erreur arrête le composant concerné et s’affiche dans Console ; les autres composants continuent. Corriger puis relancer Play.
+Chaque script WarScript est limité à 64 Ko et 12 000 symboles ; les champs et méthodes n’ont pas de plafond de nombre distinct. Chaque appel de cycle de vie conserve son budget de 65 536 opérations et sa profondeur de 8 appels. Le nombre de scripts attachés par objet et actifs par scène n’a plus de plafond fixe. Une erreur arrête le composant concerné et s’affiche dans Console ; les autres composants continuent. Corriger puis relancer Play.
 
 Voir aussi : [Animation Studio et API Animator](animation-studio.md).
 

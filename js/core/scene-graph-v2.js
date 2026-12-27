@@ -242,15 +242,29 @@ export const hasAffinePose=o=>finiteMatrix(o?.worldMatrix3d)&&finiteMatrix(o?.ma
 // compare both). Everything the hierarchy writes back is therefore normalised:
 // `v+0` turns -0 into 0 and changes nothing else.
 const positiveZeros=matrix=>{for(let i=0;i<matrix.length;i++)matrix[i]+=0;return matrix};
+// The renderer asks for these several times per object and per pass, and most objects do not move between two images:
+// the last result is kept with the numbers it came from (compared, not assumed), and shared frozen.
+/** @type {WeakMap<object,{world:number[],reference:number[],value:number[]}>} */
+const corrections=new WeakMap();
+const sameMatrix=(a,b)=>{for(let i=0;i<16;i++)if(a[i]!==b[i])return false;return true};
 export function affineCorrection3d(o){
+ const world=o?.worldMatrix3d,reference=o?.matrixReference3d;
+ const kept=o&&typeof o==='object'?corrections.get(o):null;
+ if(kept&&Array.isArray(world)&&Array.isArray(reference)&&world.length===16&&reference.length===16&&sameMatrix(world,kept.world)&&sameMatrix(reference,kept.reference))return kept.value;
  if(!hasAffinePose(o))return null;
- return multiplyMatrix4(o.worldMatrix3d,invertMatrix4(o.matrixReference3d));
+ const value=Object.freeze(multiplyMatrix4(world,invertMatrix4(reference)));
+ corrections.set(o,{world:[...world],reference:[...reference],value});return value;
 }
+/** @type {WeakMap<object,number[]>} */
+const normals=new WeakMap();
 export function normalMatrix3d(m){
+ const kept=m&&typeof m==='object'?normals.get(m):null;if(kept)return kept;
  if(!finiteMatrix(m))throw Error('Matrice affine invalide');
  const inv=invertMatrix4(m);
  // Column-major inverse-transpose of linear 3x3.
- return [inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ const normal=[inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ if(Object.isFrozen(m))normals.set(m,Object.freeze(normal));
+ return normal;
 }
 export function legacyReferenceMatrix3d(o,order=ROTATION_ORDER_3D){
  return positiveZeros(composeTransformMatrix([
@@ -287,15 +301,20 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  * scripts, physics or animation. Returns true when they were behind.
  * Matrices saved before MAN.02 have their reference in the X · Y · Z order: they are converted once so that the object
  * stays exactly where it was drawn (its correction, world · reference⁻¹, is the same before and after).
+ * The physics calls it before the hierarchy of the same frame: the move is kept in worldMoved3d until the hierarchy has
+ * turned it into a local matrix. Without it a child (a NavMeshAgent under a group) was put back in place every frame.
  */
+const worldMoved3d=new WeakSet();
 export function syncAffineReference3d(o){
  if(!hasAffinePose(o))return false;
  const reference=legacyReferenceMatrix3d(o),behind=m=>m.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
  if(!behind(reference))return false;
  if(!behind(legacyReferenceMatrix3d(o,'XYZ'))){
-  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;return true;
+  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;worldMoved3d.add(o);return true;
  }
- return updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+ const moved=updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+ if(moved)worldMoved3d.add(o);
+ return moved;
 }
 
 // ---- Pivot frames (Unity's transform) --------------------------------------------------------------------------------
@@ -333,7 +352,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const reference=legacyReferenceMatrix3d(o);
   // Inspector, scripts and legacy controllers may mutate x/y/rotation directly.
   // Convert those world-space edits into an affine delta before propagating.
-  const externalEdit=syncAffineReference3d(o);
+  syncAffineReference3d(o);const externalEdit=worldMoved3d.delete(o);
   // Articulation Body links are simulated bodies too (the immovable root excepted).
   const articulated=!!o.articulationBody&&o.articulationBody.enabled!==false&&o.articulationBody.immovable!==true
    // A Wheel Collider object is placed by its vehicle (suspension, steering, spin).

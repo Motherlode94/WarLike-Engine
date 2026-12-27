@@ -826,10 +826,12 @@ const exceptionMatches=(wanted,actual)=>wanted==='Exception'||wanted===actual||w
 const integer=value=>{if(!Number.isInteger(value))throw Error('Entier attendu pour & | ^ ~ << >>.');return value};
 const text=value=>value&&typeof value==='object'&&value.$exception?value.$exception+': '+value.Message:unityText(value)??(isScriptObject(value)?value.$class:isCollectionValue(value)?collectionTypeOf(value)+'('+(Array.isArray(value.items)?value.items.length:Object.keys(value.items).length)+')':value===null?'null':String(value));
 const number=value=>{if(typeof value!=='number'||!Number.isFinite(value))throw Error('Nombre fini attendu.');return value};
+// Operations one call (Update, a button, a coroutine step) may run: it stops an endless loop, not a scene with many units.
+const BUDGET=65536;
 /** @param {any} program @param {any} api @param {{values?:Record<string,any>,saved?:any,statics?:Record<string,any>|null,staticsOf?:((name:string)=>Record<string,any>|null)|null}} [options] */
 export function createWarScriptInstance(program,api,{values={},saved=null,statics=null,staticsOf=null}={}){
  if(!program.ok)throw Error(program.diagnostics[0]?.message||'Script invalide.');
- const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=4096,callDepth=0,created=0;
+ const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=BUDGET,callDepth=0,created=0;
  const genericNames=new Set(program.genericParams||[]);
  const generic=type=>genericNames.size>0&&typeof type==='string'&&type.split(/[^A-Za-z0-9_]+/).some(w=>genericNames.has(w));
  const typed=(type,value)=>{if(type==='Delegate'){if(value===null||value===undefined||delegate(value))return value??null;throw Error('Un délégué reçoit une lambda ou une méthode.')}if(classes[type]?.struct&&Object.hasOwn(classes,type)){if(value===null||value===undefined)return construct(type,[],null,true);if(isScriptObject(value)&&value.$class===type)return copyStruct(value)}if(Object.hasOwn(enumDefs,type)){const def=enumDefs[type];if(value===null||value===undefined)return userEnumValue(type,def,def.values.includes(0)?0:def.values[0]);if(isEnum(value)&&value.$enum===type){const i=def.members.indexOf(value.value);return i>=0?{$enum:type,value:value.value,index:def.values[i]}:value}if(typeof value==='string'&&def.members.includes(value))return userEnumValue(type,def,def.values[def.members.indexOf(value)]);throw Error(type+' attendu.')}if(generic(type)){clean(value);if(isCollectionType(type)&&value!==null&&!isCollectionValue(value))throw Error('Valeur incompatible avec '+type+'.');return value}return warScriptValue(type,value,classes)};
@@ -869,7 +871,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  }
  // ---- WS.26 collections
  const literal=(type,items,locals)=>{spend(items[0]?.token);budget-=items.length;return createCollection(type,items.map(item=>item.pair?item.items.map(i=>evaluate(i,locals)):evaluate(item,locals)),typed)};
- const charge=n=>{budget-=n;if(budget<0)throw Error('Budget d’exécution dépassé (4096 opérations).')};
+ const charge=n=>{budget-=n;if(budget<0)throw Error('Budget d’exécution dépassé ('+BUDGET+' opérations).')};
  function getMember(obj,node){
   // int? : HasValue / Value
   if(node.name==='HasValue'&&(obj===null||obj===undefined||typeof obj==='number'||typeof obj==='boolean'||isEnum(obj)||isVector(obj)))return obj!==null&&obj!==undefined;
@@ -918,7 +920,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
    if(ctor)execute(ctor.body,locals);
   }finally{callDepth--}
  }
- const spend=token=>{if(--budget<0)throw failure(token,'Budget d’exécution dépassé (4096 opérations).')};
+ const spend=token=>{if(--budget<0)throw failure(token,'Budget d’exécution dépassé ('+BUDGET+' opérations).')};
  function evaluate(node,locals){spend(node.token);try{
   if(node.nullSafe&&node.object){const o=evaluate(node.object,locals);if(o===null||o===undefined)return null;return evaluate({...node,nullSafe:false,object:{kind:'value',value:o,token:node.token}},locals)}
   if(node.kind==='value')return node.value;
@@ -1023,11 +1025,11 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(isNative(v)&&v.$native==='IEnumerator'){const child=startCoroutine(v);return {kind:'child',id:child.id}}
   if(isNative(v)&&v.$native==='Coroutine')return {kind:'child',id:v.id};
   throw Error('yield return : null, new WaitForSeconds(…), new WaitUntil(…), une coroutine ou StartCoroutine(…) attendu.')}
- function resume(co){budget=4096;created=0;let r;try{r=co.it.gen.next()}catch(error){co.done=true;throw error}if(r.done){co.done=true;return}co.wait=waitOf(r.value);co.wait.since=tickCount}
+ function resume(co){budget=BUDGET;created=0;let r;try{r=co.it.gen.next()}catch(error){co.done=true;throw error}if(r.done){co.done=true;return}co.wait=waitOf(r.value);co.wait.since=tickCount}
  // A wait starts counting on the next frame, as in Unity.
  function ready(co,dt,real){const w=co.wait;if(!w)return true;if(w.since===tickCount)return false;if(w.kind==='frame')return true;
   if(w.kind==='seconds'){w.left-=w.real?real:dt;return w.left<=1e-9}
-  if(w.kind==='WaitUntil'){budget=4096;return w.fn()}if(w.kind==='WaitWhile'){budget=4096;return !w.fn()}
+  if(w.kind==='WaitUntil'){budget=BUDGET;return w.fn()}if(w.kind==='WaitWhile'){budget=BUDGET;return !w.fn()}
   if(w.kind==='child')return !coroutines.some(c=>c.id===w.id&&!c.done);return true}
  function stopCoroutine(value){
   if(typeof value==='string'){for(const c of coroutines)if(c.it.name===value)c.done=true;return null}
@@ -1044,7 +1046,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(name==='CancelInvoke'){for(let i=invokes.length-1;i>=0;i--)if(!args.length||invokes[i].name===args[0])invokes.splice(i,1);return null}
   if(name==='IsInvoking')return invokes.some(v=>!args.length||v.name===args[0]);
   throw Error(name+' inconnu.')}
- function run(name,args=[]){budget=4096;created=0;const result=invoke(name,args);countReachable(fields);if(result&&result.$native==='IEnumerator'&&!result.started)return startCoroutine(result);return result}
+ function run(name,args=[]){budget=BUDGET;created=0;const result=invoke(name,args);countReachable(fields);if(result&&result.$native==='IEnumerator'&&!result.started)return startCoroutine(result);return result}
  return {fields,program,run,
   /** Advances Invoke timers and coroutines by dt seconds (scaled time); `real` is the unscaled time. */
   tick(dt,real=dt){
@@ -1055,7 +1057,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
    countReachable(fields)},
   stopCoroutines(){for(const c of coroutines)c.done=true;coroutines.length=0;invokes.length=0},
   /** Runs a lambda or method this script gave to AddListener, with a fresh budget. */
-  callLambda(fn,args=[]){budget=4096;created=0;const r=fn.call(args.slice(0,fn.params??args.length));countReachable(fields);return r},
+  callLambda(fn,args=[]){budget=BUDGET;created=0;const r=fn.call(args.slice(0,fn.params??args.length));countReachable(fields);return r},
   get pending(){return coroutines.filter(c=>!c.done).length+invokes.length}};
 }
 /** A new script is a Unity MonoBehaviour (same shape as in Unity; the class name is the file name). @param {string} [name] */

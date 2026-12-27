@@ -10,7 +10,7 @@ import {V,clamp,objectBounds3d,playableActor,sceneCamera3d,view3d} from './viewp
 import {cameraOutput3d,activeSceneCamera,isFullViewport3d,renderingCameras3d,sceneCameraView,subtractRect,viewportPixels3d,cameraRenderTextureSettings3d,cameraRenderTextureSource3d,publishCameraRenderTexture3d,clearCameraRenderTexture3d} from './scene-camera-3d.js';
 import {affineCorrection3d,boneSocketTransform3d,normalMatrix3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d,createHierarchySyncGuard3d} from './scene-graph-v2.js';
 import {animationClipForState,deformGlbParts,sampleRigPose} from './gltf-animation.js';
-import {animatorPoseOptions} from './animator-graph.js';
+import {animatorPoseOptions,restingAnimatorState} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
 import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
@@ -79,7 +79,7 @@ import {workspace} from './workspaces.js';
 function editorRestPoseOptions(o,rig){
  const graph=o.animatorGraph;
  if(graph&&graph.enabled!==false&&Array.isArray(graph.states)){
-  const entry=graph.states.find(st=>st.id===graph.entry)||graph.states[0];if(!entry)return null;
+  const entry=restingAnimatorState(graph);if(!entry)return null;
   const clip=Array.isArray(entry.blend)&&entry.blend.length?[...entry.blend].sort((a,b)=>(Number(a.threshold)||0)-(Number(b.threshold)||0))[0].clip:entry.clip;
   if(!clip)return null;
   const options=animatorPoseOptions({samples:[{clip,weight:1}],time:0,loop:true,layers:[]},skeletalClips(o,rig),o.animationMap||{});

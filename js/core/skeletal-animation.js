@@ -214,11 +214,15 @@ function applySecondHand(owner,rig,pose,entities){
  const [root,mid,tip]=names.map(name=>rig.nodes.findIndex(n=>n.name===name));if([root,mid,tip].some(i=>i<0)||rig.parents[mid]!==root||rig.parents[tip]!==mid)return pose;
  const local=add(vector(socket.offset)?socket.offset:[0,0,0],rotate(turned(socket.rotationOffset),secondHandOf(object).position)),m=pose.world[anchor];
  const point=[0,1,2].map(k=>m[k]*local[0]+m[4+k]*local[1]+m[8+k]*local[2]+m[12+k]);if(!point.every(Number.isFinite))return pose;
- const arm=p=>[position(p,root),position(p,mid),position(p,tip)],[shoulder,elbow,wrist]=arm(pose),lower=Math.hypot(...sub(wrist,elbow)),reach=Math.hypot(...sub(elbow,shoulder))+lower,palm=lower*.36;
+ const shoulder=position(pose,root),elbow=position(pose,mid),wrist=position(pose,tip),upper=Math.hypot(...sub(elbow,shoulder)),lower=Math.hypot(...sub(wrist,elbow)),palm=lower*.36,fore=lower+palm,reach=(upper+fore)*.995;if(!(upper>1e-6&&lower>1e-6))return pose;
  // The clip has the last word: a hand it keeps far from the object (arm down, reloading) is left alone, without a jump.
- const weight=(1-smooth((Math.hypot(...sub(point,add(wrist,mul(unit(sub(wrist,elbow)),palm))))/reach-.42)/.3))*clamp(secondHandOf(object).weight??1,0,1);if(!(weight>.001))return pose;
- let result=pose,aim=unit(sub(wrist,elbow));
- for(let pass=0;pass<8;pass++){result=constrainRigPose(rig,pose,[{type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:1,target:sub(point,mul(aim,palm)),pole:elbow}]);const [,e,w]=arm(result),next=unit(sub(w,e)),still=Math.hypot(...sub(next,aim))<.01;aim=next;if(still)break}
+ const weight=(1-smooth((Math.hypot(...sub(point,add(wrist,mul(unit(sub(wrist,elbow)),palm))))/(upper+lower)-.6)/.25))*clamp(secondHandOf(object).weight??1,0,1);if(!(weight>.001))return pose;
+ // Too far for the arm: the hand holds the object nearer, on the line that goes back to the holding hand.
+ let hold=point;const holder=m.slice(12,15);if(Math.hypot(...sub(point,shoulder))>reach&&Math.hypot(...sub(holder,shoulder))<reach){let near=0,far=1;for(let k=0;k<14;k++){const t=(near+far)/2;if(Math.hypot(...sub(add(holder,mul(sub(point,holder),t)),shoulder))<reach)near=t;else far=t}hold=add(holder,mul(sub(point,holder),near))}
+ // Exact elbow for the palm (not the wrist) on that point; it bends as in the clip, and hangs when the arm is straight.
+ const span=sub(hold,shoulder),length=clamp(Math.hypot(...span),Math.abs(upper-fore)+1e-4,reach),axis=unit(span),along=(upper*upper+length*length-fore*fore)/(2*length),height=Math.sqrt(Math.max(0,upper*upper-along*along));
+ const bent=add(sub(elbow,shoulder),[0,-.12*upper,0]),side3=sub(bent,mul(axis,bent.reduce((sum,v,i)=>sum+v*axis[i],0))),joint=add(shoulder,add(mul(axis,along),mul(unit(side3),height))),end=add(shoulder,mul(axis,length));
+ let result=constrainRigPose(rig,pose,[{type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:1,target:add(joint,mul(unit(sub(end,joint)),lower)),pole:joint}]);
  if(weight<1){const nodes=result.nodes.map((n,i)=>i===root||i===mid||i===tip?{...n,rotation:slerpQuaternion(pose.nodes[i].rotation,n.rotation,weight)}:n);result=poseFromNodes(rig,nodes)}
  return {...result,diagnostics:pose.diagnostics||[]};
 }

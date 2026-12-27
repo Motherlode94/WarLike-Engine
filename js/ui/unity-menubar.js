@@ -12,6 +12,8 @@ import {view3d,sceneCamera3d} from '../core/viewport-3d.js';
 import {cameraBasis3d} from '../core/scene-camera-3d.js';
 import {updateEditorEntityHierarchy3d,updateAffineEditorPose3d} from '../core/scene-graph-v2.js';
 import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
+import {canSeparateParts,separateModelParts} from '../core/model-articulation.js';
+import {realModels3d} from '../assets/real-models-3d.js';
 import {componentMenuPath} from './component-menu-tree.js';
 import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
 import {frameEditorSelection} from './desktop-interactions.js';
@@ -71,6 +73,16 @@ function createEmptyChild(){
  if(!createSceneItem('empty'))return;
  const child=state.entities.at(-1);
  if(parent&&child){try{centerOn(child,parent);reparentSelected(child.id,parent.id);state.selected=[child.id];notify()}catch(error){notice(error.message)}}
+}
+// Tanks, howitzers, armed boats…: the turret and the gun become children with their own Transform.
+const separable=()=>workspace.mode==='3d'&&!state.playing?selection().filter(o=>canSeparateParts(o,realModels3d)):[];
+function separateParts(){
+ const objects=separable();if(!objects.length)return;
+ const created=[];
+ try{for(const o of objects){const result=separateModelParts(o,state.entities,state.nextId,realModels3d);state.nextId=result.nextId;created.push(...result.created)}}
+ catch(error){notice(error.message)}
+ if(!created.length)return;
+ state.selected=created.filter(o=>objects.some(p=>p.id===o.parentId)).map(o=>o.id);record('Séparer les pièces mobiles');notify();
 }
 function makeParent(){
  const [parent,...children]=selection();
@@ -323,6 +335,7 @@ function menuSpec(){
    {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
    action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
    action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
+   action('Séparer la tourelle et le canon',separateParts,()=>separable().length>0,{title:'Châssis, tourelle et canon deviennent des objets parent / enfant · modèles armés WarLike Originals'}),
    sep,
    sub('3D Object',[
     createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Capsule','capsule','3d'),createItem('Cylindre','cylinder','3d'),
@@ -372,7 +385,8 @@ function menuSpec(){
     createItem('Rig de caméra (joueur)','camera')
    ]),
    sep,
-   action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
+   action('Séparer la tourelle et le canon',separateParts,()=>separable().length>0,{title:'Châssis, tourelle et canon deviennent des objets parent / enfant · modèles armés WarLike Originals'}),
+  action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
    action('Retirer le parent',clearParent,canClearParent),
    sep,
    action('Activer / désactiver',toggleActiveState,hasSelection,{key:'Alt+Shift+A',checked:()=>hasSelection()&&selection().every(o=>o.enabled!==false),title:'Toggle Active State · même drapeau que gameObject.SetActive dans les scripts'}),

@@ -12,3 +12,7 @@
 #viewport .warlike-canvas-open{position:absolute;left:10px;top:10px;z-index:21}
 /* What belongs to the 3D or 2D scene steps aside while the interface is open. */
 .warlike-canvas-view-open #viewport .scene-orientation-gizmo,.warlike-canvas-view-open #viewport .scene-placement-options,.warlike-canvas-view-open #viewport .scene-axis{display:none!important}
+/* Inspector of an interface element: X and Y on one line, technical values folded. */
+html body #properties#properties .property-row.warlike-pair{display:grid;grid-template-columns:minmax(72px,.9fr) minmax(0,1fr) minmax(0,1fr)!important}
+#properties .warlike-rect-more{margin:8px 0}#properties .warlike-rect-more>summary{cursor:pointer;font-size:12px;opacity:.8;margin-bottom:8px}
+#viewport .warlike-text-edit{position:absolute;z-index:22;box-sizing:border-box;padding:0;border:2px solid #4aa8ff;outline:0;resize:none;background:#10151bf2;color:#fff;overflow:hidden}

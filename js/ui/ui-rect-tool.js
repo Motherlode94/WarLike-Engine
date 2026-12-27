@@ -56,8 +56,8 @@ export function createUiRectTool(host,api){
   el('polygon',{points:polygon(corners.map(([a,b])=>toScreen(sel,at(sel,a,b)))),fill:'none',stroke:'#4aa8ff','stroke-width':1.5,'data-ui-selected':sel.id});
   if(u&&sel.parentLocal){
    const p=sel.parentLocal,ax=[p.x+p.width*u.anchorMin[0],p.x+p.width*u.anchorMax[0]],ay=[p.y+p.height*(1-u.anchorMax[1]),p.y+p.height*(1-u.anchorMin[1])];
-   for(const [x,y,dx,dy] of [[ax[0],ay[0],-1,-1],[ax[1],ay[0],1,-1],[ax[0],ay[1],-1,1],[ax[1],ay[1],1,1]]){const s=toScreen(sel,{x,y});el('path',{d:`M${s.x} ${s.y} l${dx*9} ${dy*3} l${-dx*6} ${dy*6} z`,fill:'#ffffff',stroke:'#1b2530','stroke-width':1,'data-ui-anchor':'1'})}
-   const pv=toScreen(sel,at(sel,u.pivot[0],1-u.pivot[1]));el('circle',{cx:pv.x,cy:pv.y,r:5,fill:'none',stroke:'#4aa8ff','stroke-width':2,'data-ui-pivot':'1'});
+   for(const [x,y,dx,dy] of [[ax[0],ay[0],-1,-1],[ax[1],ay[0],1,-1],[ax[0],ay[1],-1,1],[ax[1],ay[1],1,1]]){const s=toScreen(sel,{x,y});el('path',{d:`M${s.x} ${s.y} m${dx*5} ${dy*5} l${dx*7} ${dy*2} l${-dx*5} ${dy*5} z`,fill:'#ffffff','fill-opacity':.55,stroke:'#1b2530','stroke-opacity':.5,'stroke-width':1,'data-ui-anchor':'1'})}
+   const pv=toScreen(sel,at(sel,u.pivot[0],1-u.pivot[1]));el('circle',{cx:pv.x,cy:pv.y,r:3.5,fill:'none',stroke:'#4aa8ff','stroke-opacity':.7,'stroke-width':1.5,'data-ui-pivot':'1'});
   }
   if(!sel.driven&&rectMode)for(const [name,a,b] of HANDLES){const s=toScreen(sel,at(sel,a,b));el('rect',{x:s.x-4,y:s.y-4,width:8,height:8,fill:'#ffffff',stroke:'#4aa8ff','stroke-width':1.5,'data-ui-handle':name})}
   if(!sel.driven&&(rectMode||tool==='rotate')){const s=spin(sel);el('line',{x1:s.from.x,y1:s.from.y,x2:s.x,y2:s.y,stroke:'#4aa8ff','stroke-width':1.5});el('circle',{cx:s.x,cy:s.y,r:5,fill:'#ffffff',stroke:'#4aa8ff','stroke-width':1.5,'data-ui-rotate':'1'})}
@@ -103,7 +103,7 @@ export function createUiRectTool(host,api){
  const magnets=i=>{const x=/** @type {number[][]} */([]),y=/** @type {number[][]} */([]);if(i.rotation)return {x,y};
   for(const r of [i.parentLocal,...items.filter(o=>o.parentId===i.parentId&&o.id!==i.id&&!o.rotation&&!api.selected().includes(o.id)).map(o=>o.local)])if(r){x.push([r.x,r.x+r.width/2,r.x+r.width]);y.push([r.y,r.y+r.height/2,r.y+r.height])}return {x,y}};
  host.addEventListener('pointerdown',event=>{
-  if(event.button!==0||layer.hidden||!api.editing()||/** @type {any} */(event.target)?.closest?.('.warlike-canvas-bar,.warlike-canvas-open'))return;
+  if(event.button!==0||layer.hidden||!api.editing()||/** @type {any} */(event.target)?.closest?.('.warlike-canvas-bar,.warlike-canvas-open,.warlike-text-edit'))return;
   const tool=api.tool();if(tool==='hand')return;
   const p=local(event),sel=selectedItem();let target=null,handle='move';
   {const hit=handleAt(sel,p);if(hit){target=sel;handle=hit}}

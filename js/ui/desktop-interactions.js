@@ -9,7 +9,8 @@ import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-control
 import {isTypingTarget} from '../core/editor-clipboard.js';
 import {zoomAt} from '../core/camera.js';
 import {openComponentBrowser} from './component-browser.js';
-import {frameCanvasView,canvasViewOpen} from './ui-canvas-view.js';
+import {frameCanvasView,canvasViewOpen,writeInCanvasView,stackUi} from './ui-canvas-view.js';
+import {record} from '../core/history.js';
 import {spriteBounds2d} from '../core/sprite-pivot-2d.js';
 export function frameEditorSelection(){
  if(state.playing||frameCanvasView())return;
@@ -42,6 +43,9 @@ export function initDesktopInteractions(){
    const has=state.selected.length>0,canvas=document.getElementById(workspace.mode==='3d'?'canvas3d':'canvas'),r=canvas.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
    let point=null;if(target.closest('#viewport')){if(workspace.mode==='3d'){const hit=groundHit3d(event.clientX-r.left,event.clientY-r.top,sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius),r.width,r.height);if(hit)point={x:hit[0]*64,y:hit[2]*64}}else point={x:((event.clientX-r.left)/zoom-state.camera.x)/state.camera.zoom,y:((event.clientY-r.top)/zoom-state.camera.y)/state.camera.zoom}}
    items=[action('Créer un GameObject',()=>createSceneItem('empty',{point})),null,action('Cadrer la sélection',frameEditorSelection,!has,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),null,action('Ajouter un composant…',openComponentBrowser,!has),action('Ouvrir Blueprint',()=>document.getElementById('openBlueprint').click(),!has),action('Supprimer',deleteSelected,!has,'Suppr')];
+   // On the interface: what one does with an element of the interface.
+   if(canvasViewOpen()&&target.closest('#viewport')){const o=state.entities.find(e=>e.id===state.selected.at(-1)),element=!!o?.uiRect&&!o.uiCanvas,stack=front=>{if(stackUi(state.entities,o,front)){record((front?'Mettre devant ':'Mettre derrière ')+o.name);notify()}};
+    items=[...[['Bouton','ui-button'],['Texte','ui-text'],['Image','ui-image'],['Panneau','ui-panel']].map(([label,kind])=>action('Ajouter · '+label,()=>createSceneItem(kind))),null,action('Écrire le texte',()=>writeInCanvasView(o.id),!element||!['text','button'].includes(o.uiElement?.kind),'double-clic'),action('Mettre devant',()=>stack(true),!element),action('Mettre derrière',()=>stack(false),!element),null,action('Cadrer',frameEditorSelection,false,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),action('Supprimer',deleteSelected,!has,'Suppr')]}
   }
   if(!items.length){close();return}close();for(const item of items){if(!item){menu.append(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.disabled=item.disabled;b.append(document.createTextNode(item.label));if(item.key){const k=document.createElement('kbd');k.textContent=item.key;b.append(k)}b.onclick=()=>{close();item.run()};menu.append(b)}
   const scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;menu.style.zoom=String(1/scale);menu.hidden=false;menu.style.left=event.clientX+'px';menu.style.top=event.clientY+'px';const bounds=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-bounds.width-5))+'px';menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-bounds.height-5))+'px';document.body.classList.add('desktop-menu-open');menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});

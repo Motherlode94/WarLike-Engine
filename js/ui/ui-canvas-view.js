@@ -17,6 +17,13 @@ export const canvasViewOpen=()=>!!current?.open;
 /** F: frames the selected element, or the whole Canvas. False when the flat view is closed. */
 export const frameCanvasView=()=>{if(!current?.open)return false;current.frameSelection();return true};
 
+/** Writes in an element of the open flat view. @param {number} id */
+export const writeInCanvasView=id=>current?.open?current.write(id):false;
+/** Draws an element after (in front of) or before (behind) the others of its parent. @param {any[]} entities @param {any} o @param {boolean} front */
+export function stackUi(entities,o,front){
+ const around=entities.filter(e=>e!==o&&e.parentId===o.parentId&&e.uiRect&&!e.uiCanvas);if(!around.length)return false;const from=entities.indexOf(o),edge=entities.indexOf(front?around.at(-1):around[0]);if(front?from>edge:from<edge)return false;
+ entities.splice(from,1);entities.splice(entities.indexOf(front?around.at(-1):around[0])+(front?1:0),0,o);return true;
+}
 /** The Canvas an object belongs to (itself included). @param {any} o @param {Map<number,any>} byId */
 export function canvasOf(o,byId){for(let e=o,i=0;e&&i<64;e=e.parentId!=null?byId.get(e.parentId):null,i++)if(e.uiCanvas)return e;return null}
 /** Is this object laid out by a RectTransform (its scene position means nothing)? @param {any} o */
@@ -71,7 +78,7 @@ export function createCanvasView(host,api){
   Object.assign(frame.style,{left:x+'px',top:y+'px',width:W*zoom+'px',height:H*zoom+'px'});
  }
  // ---- pointer: pan and zoom, before anything of the scene hears about it
- const local=e=>{const b=host.getBoundingClientRect();return {x:(e.clientX-b.left)*host.clientWidth/b.width,y:(e.clientY-b.top)*host.clientHeight/b.height}},ours=e=>shown&&!bar.contains(e.target)&&e.target!==openButton;
+ const local=e=>{const b=host.getBoundingClientRect();return {x:(e.clientX-b.left)*host.clientWidth/b.width,y:(e.clientY-b.top)*host.clientHeight/b.height}},ours=e=>shown&&!e.target.closest?.('.warlike-text-edit')&&!bar.contains(e.target)&&e.target!==openButton;
  host.addEventListener('pointerdown',e=>{if(!ours(e)||!(e.button===1||e.button===2||e.button===0&&api.tool()==='hand'))return;e.preventDefault();e.stopImmediatePropagation();pan={id:e.pointerId,...local(e),ox:x,oy:y,moved:false};layer.setPointerCapture?.(e.pointerId);layer.classList.add('panning')},true);
  addEventListener('pointermove',e=>{if(!pan||e.pointerId!==pan.id)return;const p=local(e);if(Math.hypot(p.x-pan.x,p.y-pan.y)>3)pan.moved=true;if(pan.moved){x=pan.ox+p.x-pan.x;y=pan.oy+p.y-pan.y;fitted=false}},true);
  for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{if(pan&&e.pointerId===pan.id){layer.classList.remove('panning');const moved=pan.moved;pan=moved?{done:true}:null;if(moved)setTimeout(()=>{pan=null},0)}},true);
@@ -80,6 +87,17 @@ export function createCanvasView(host,api){
  // An empty place of the frame selects the Canvas; the scene behind is never touched.
  layer.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.button!==0)return;const p=local(e),[W,H]=canvasSize(),inside=p.x>=x&&p.y>=y&&p.x<=x+W*zoom&&p.y<=y+H*zoom;const c=world!=null?api.entities().find(o=>o.id===world):screens()[0];api.select(inside&&c?[c.id]:[])});
  for(const type of ['pointermove','pointerup','click','dblclick'])layer.addEventListener(type,e=>e.stopPropagation());
+ // Right click: the element under the pointer first, so the menu speaks about it.
+ host.addEventListener('contextmenu',e=>{if(!ours(e)||pan?.moved)return;const i=under(local(e));if(i&&!api.selected().includes(i.id))api.select([i.id])},true);
+ // Double click: write in place. Enter or a click elsewhere keeps the text, Escape gives the old one back.
+ host.addEventListener('dblclick',e=>{if(!ours(e)||e.button!==0)return;const i=under(local(e)),field=textOf(i);if(!field)return;e.preventDefault();e.stopImmediatePropagation();write(i,field)},true);
+ const textOf=i=>{const el0=i?.entity?.uiElement;return el0&&['text','button'].includes(el0.kind)?[el0,'text']:i?.entity?.uiToggle?[i.entity.uiToggle,'label']:i?.entity?.uiInputField?[i.entity.uiInputField,'placeholder']:null};
+ function write(i,[owner,key]){
+  host.querySelector('.warlike-text-edit')?.remove();const a=i.map(i.local.x,i.local.y),b=i.map(i.local.x+i.local.width,i.local.y+i.local.height),box=/** @type {HTMLTextAreaElement} */(el('textarea','warlike-text-edit')),source=host.querySelector('[data-game-ui-id="'+i.id+'"]'),size=source?parseFloat(getComputedStyle(source).fontSize)*zoom:14,height=Math.max(26,b.y-a.y),list=api.entities();
+  Object.assign(box.style,{left:a.x-2+'px',top:a.y-2+'px',width:Math.max(90,b.x-a.x)+4+'px',height:height+4+'px',font:'600 '+Math.max(11,size)+'px system-ui,sans-serif',textAlign:'center',paddingTop:Math.max(0,(height-Math.max(11,size)*1.25)/2)+'px'});box.value=String(owner[key]||'');box.setAttribute('aria-label','Écrire dans '+i.entity.name);host.append(box);box.focus();box.select();
+  let closed=false;const end=keepIt=>{if(closed)return;closed=true;const value=box.value.slice(0,256);box.remove();if(keepIt&&api.editing()&&api.entities()===list&&value!==String(owner[key]||'')){owner[key]=value;api.changed('Écrire dans '+i.entity.name)}};
+  box.onblur=()=>end(true);box.onkeydown=k=>{k.stopPropagation();if(k.key==='Escape')end(false);else if(k.key==='Enter'&&!k.shiftKey){k.preventDefault();end(true)}};for(const type of ['pointerdown','dblclick','wheel'])box.addEventListener(type,k=>k.stopPropagation());
+ }
  // Arrow keys: one pixel of the Canvas, ten with Shift.
  document.addEventListener('keydown',e=>{
   const d=/** @type {Record<string,number[]>} */({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]})[e.key];if(!d||!shown||e.ctrlKey||e.metaKey||e.altKey||document.activeElement?.closest?.('input,textarea,select,[contenteditable],[role=menu],[role=tree],#objects'))return;
@@ -101,7 +119,7 @@ export function createCanvasView(host,api){
   }catch(error){api.say?.(String(/** @type {any} */(error)?.message||error))}
  },true);
  const items0=()=>view.items?.()?.[0]||null;
- const view=current={layer,update,size:canvasSize,frameSelection,close,show,pick:api.select,get open(){return shown},get frame(){return shown?{x,y,zoom}:null},entities,hover:/** @type {number|null} */(null),items:/** @type {null|(()=>any[])} */(null),hit:/** @type {null|((i:any,p:any)=>boolean)} */(null)};
+ const view=current={layer,update,size:canvasSize,frameSelection,close,show,pick:api.select,write:id=>{const i=(view.items?.()||[]).find(i=>i.id===id),field=textOf(i);if(!field)return false;setTimeout(()=>write(i,field),0);return true},get open(){return shown},get frame(){return shown?{x,y,zoom}:null},entities,hover:/** @type {number|null} */(null),items:/** @type {null|(()=>any[])} */(null),hit:/** @type {null|((i:any,p:any)=>boolean)} */(null)};
  return view;
 }
 

@@ -1,0 +1,8 @@
+/* Right-click menu of the editor (js/ui/desktop-interactions.js): beside the pointer, above every panel. */
+.desktop-context-menu{position:fixed;z-index:100000;min-width:230px;max-height:calc(100vh - 12px);overflow:auto;padding:5px;box-sizing:border-box;background:#23272d;border:1px solid #4a525d;border-radius:7px;box-shadow:0 12px 36px #000a;font:13px system-ui,sans-serif}
+.desktop-context-menu[hidden]{display:none!important}
+.desktop-context-menu button{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;min-height:28px;padding:4px 10px;border:0;border-radius:4px;background:transparent;color:#e8eef4;text-align:left;font:inherit;cursor:pointer}
+.desktop-context-menu button:hover:not(:disabled),.desktop-context-menu button:focus-visible{background:#2c5d87;outline:0}
+.desktop-context-menu button:disabled{opacity:.4;cursor:default}
+.desktop-context-menu kbd{font:11px system-ui,sans-serif;opacity:.65;background:none;border:0}
+.desktop-context-menu hr{margin:5px 4px;border:0;border-top:1px solid #3c4450}

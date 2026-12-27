@@ -4,6 +4,7 @@
 // so a drag over a static scene costs one projection per entity and no bounds computation.
 // Result and order are identical to the former `entities.filter(...)` over objectBounds3d.
 
+import {editorHiddenIds} from './active-hierarchy.js';
 /**
  * @param {{refresh:(e:any[])=>any,records:any[]}} index  pick index for this entity list
  * @param {any[]} entities
@@ -14,10 +15,10 @@
 export function marqueeIds3d(index,entities,rect,project,out=[]){
  index.refresh(entities);
  const records=index.records,point=[0,0,0];
- out.length=0;
+ out.length=0;const hidden=editorHiddenIds(entities);
  for(let i=0;i<records.length;i++){
   const o=records[i].o;
-  if(o.editorHidden)continue;
+  if(hidden.has(o.id))continue;
   const b=records[i].b;point[0]=b.x;point[1]=b.y;point[2]=b.z;
   const s=project(point);
   if(s&&s.x>=rect.left&&s.x<=rect.right&&s.y>=rect.top&&s.y<=rect.bottom)out.push(o.id);

@@ -2,7 +2,7 @@
 // The handler used to read the canvas rectangle and build the camera pose on every
 // pointermove, including plain hovering, although these three gestures only need the
 // pointer delta since pointerdown. Angles are absolute from the drag start (no drift).
-export const ORBIT_RATE=.009,PITCH_LIMIT=1.48,DOLLY_RATE=.01,MOVED_PIXELS=4,PAN_GAIN=1.9,PAN_MIN_HEIGHT=180;
+export const ORBIT_RATE=.009,PITCH_LIMIT=Math.PI/2,DOLLY_RATE=.01,MOVED_PIXELS=4,PAN_GAIN=1.9,PAN_MIN_HEIGHT=180;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 /** Yaw and pitch after a pointer delta of (dx, dy) pixels from the drag start. */

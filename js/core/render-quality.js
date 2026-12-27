@@ -1,3 +1,4 @@
+import {underInactiveParent} from './active-hierarchy.js';
 // WarLike rendering controls shared by the existing 2D/3D workspaces.
 const KEY='warlike.render.quality.v1';
 const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'auto',lowResolution3d:.75};
@@ -65,7 +66,7 @@ export function drawLighting2d(ctx,entities,camera,width,height){
  ctx.fillStyle='rgba(7,12,23,'+((1-renderQuality.ambient2d)*.76).toFixed(3)+')';ctx.fillRect(0,0,width,height);
  ctx.globalCompositeOperation='screen';
  for(const o of entities){
-  if(!o||o.enabled===false||o.lightEnabled===false||!['point','spot'].includes(o.lightType))continue;
+  if(!o||o.enabled===false||underInactiveParent(o,entities)||o.lightEnabled===false||!['point','spot'].includes(o.lightType))continue;
   const intensity=clamp(o.lightIntensity,0,10,1),radius=clamp(o.lightRange,1,120,10)*renderQuality.lightRadius2d/10;
   const x=(Number(o.x||0)+Number(o.w||0)/2)*camera.zoom+camera.x;
   const y=(Number(o.y||0)+Number(o.h||0)/2)*camera.zoom+camera.y;

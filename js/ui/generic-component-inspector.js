@@ -42,7 +42,7 @@ const dedicated=new Set([
  'socket3d','socket2d',
  'webScripts','warScripts','sequence','animatorGraph',
  'collider2d','rigidbody2d','joint2d','effector2d','controller2d','collider3d','rigidbody3d','joint3d',
- 'controller3d','cameraRig','sceneCamera3d','uiCanvas','uiRect','uiElement','stats','inventory','ai',
+ 'controller3d','cameraRig','sceneCamera3d','uiCanvas','uiRect','uiElement','uiTextPro','stats','inventory','ai',
  'adventure','adventureInteractable','survival','survivalNode','survivalWorld',
  'superhero','rpgProgression','simulationNode','tacticalUnit'
 ]);

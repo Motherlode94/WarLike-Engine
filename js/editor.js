@@ -94,6 +94,7 @@ import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
 import {createUiRectTool,sceneUiVisible,setSceneUiVisible} from './ui/ui-rect-tool.js';
 import {createCanvasView} from './ui/ui-canvas-view.js';
+import {createTextBar} from './ui/ui-text-tools.js';
 import {toolsState as uiToolsState} from './core/view-options.js';
 import {workspace as uiWorkspace} from './core/workspaces.js';
 import {view3d as uiView3d} from './core/viewport-3d-shared.js';
@@ -110,6 +111,8 @@ const uiEditing=()=>!state.playing&&sceneUiVisible()&&!playView.preview;
 // The Canvas flat in the Scene view, in 2D and 3D: frame, zoom, pan, F, dropped pictures (js/ui/ui-canvas-view.js).
 const canvasView=createCanvasView(host,{entities:()=>state.entities,selected:()=>state.selected,select:selectUi,changed:label=>{if(label)record(label);notify()},editing:uiEditing,tool:()=>uiToolsState.tool,mode:()=>uiWorkspace.mode,nextId:()=>state.nextId++,say:text=>log(text,'warn')});
 const uiRectTool=createUiRectTool(host,{canvasView,entities:()=>state.entities,selected:()=>state.selected,select:id=>selectUi([id]),changed:label=>{if(label)record(label);notify()},editing:()=>!state.playing&&!playView.preview,tool:()=>uiToolsState.tool,view:()=>({mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera})});
+// The bar that shapes the selected text, above it.
+const textBar=createTextBar(host,{where:()=>{if(!canvasView.open||uiRectTool.dragging)return null;const i=canvasView.items?.().find(i=>i.id===state.selected.at(-1));if(!i)return null;const p=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>i.map(i.local.x+i.local.width*u,i.local.y+i.local.height*v)),x=Math.min(...p.map(q=>q.x)),y=Math.min(...p.map(q=>q.y));return {x,y,width:Math.max(...p.map(q=>q.x))-x,height:Math.max(...p.map(q=>q.y))-y}}});
 {const box=document.getElementById('sceneUiVisible');if(box){box.checked=sceneUiVisible();box.onchange=()=>setSceneUiVisible(box.checked)}}
 // Unity Video Player, Event Trigger and Physics Raycaster (Play only).
 const unityMedia=createUnityMediaRuntime(host,{emit:(signal,actorId)=>emitSequenceSignal(signal,actorId)});
@@ -182,7 +185,7 @@ function audioFrame(timestamp){
  updateAudioSources(timestamp/1000);
  canvasView.update();const flat=canvasView.open?canvasView.size():null;
  gameUiOverlay.update(flat?canvasView.entities():state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:flat?flat[0]:host.clientWidth,height:flat?flat[1]:host.clientHeight,frame:canvasView.frame,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera,rasterized:true}});
- uiRectTool.update();
+ uiRectTool.update();textBar.update();
  unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
 }

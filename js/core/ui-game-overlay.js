@@ -13,6 +13,7 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey,gameProject} from './game-project.js';
 import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers,uiMinimapClickPoint,uiMinimapBounds} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
+import {uiTextProPicture} from './ui-text-pro.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -50,6 +51,15 @@ function syncSlicedGraphic(entry,url,e,r,scale){
  return true;
 }
 
+/** WarTextMesh: the text is a picture inside the element; the words stay readable by assistive tools. */
+function syncTextPro(entry,item,content,sharpness){
+ const el=entry.element,picture=uiTextProPicture(item,content,gameProject,sharpness);let s=entry.textPro;
+ if(!s){el.textContent='';const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;pointer-events:none;max-width:none';s=entry.textPro={canvas,source:null}}
+ if(el.getAttribute('aria-label')!==content)el.setAttribute('aria-label',content);
+ if(!picture){s.canvas.remove();s.source=null;return}
+ if(s.source!==picture.canvas){s.canvas.width=picture.canvas.width;s.canvas.height=picture.canvas.height;s.canvas.getContext('2d')?.drawImage(picture.canvas,0,0);s.source=picture.canvas}
+ Object.assign(s.canvas.style,{left:picture.x+'px',top:picture.y+'px',width:picture.width+'px',height:picture.height+'px'});if(s.canvas.parentNode!==el)el.append(s.canvas);
+}
 function syncRawCameraGraphic(entry,frame){
  if(!frame){entry.cameraGraphic?.canvas.remove();entry.cameraGraphic=null;return}
  let s=entry.cameraGraphic;if(!s){const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s=entry.cameraGraphic={canvas,version:-1}}
@@ -275,11 +285,12 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.left=rect.x+'px';element.style.top=rect.y+'px';
    element.style.width=rect.width+'px';element.style.height=rect.height+'px';
    element.style.transform=rect.rotation?'rotate('+rect.rotation+'deg)':'';
-   paint(element,'background',item.element.kind==='text'?'transparent':color(e.color,'#283e50'));
+   paint(element,'background',item.element.kind==='text'?color(e.backColor,'transparent'):color(e.color,'#283e50'));
    paint(element,'color',color(e.textColor,'#ffffff'));
    const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
    if(e.kind==='progress'){const own=!bound&&Number.isFinite(Number(e.fillAmount??NaN));element.max=bound?.max||1;element.value=bound?.value??(own?Math.max(0,Math.min(1,Number(e.fillAmount))):0);element.toggleAttribute('data-bar',e.fillAmount!==undefined);element.style.setProperty('--bar',color(e.color,'#48cba9'));element.style.setProperty('--bar-back',color(e.backColor,'#1e2630'));element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
-   if(e.kind!=='minimap'&&!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
+   if(item.textPro)syncTextPro(entry,item,content,(globalThis.devicePixelRatio||1)*(frame?.zoom||1));
+   else{if(entry.textPro){entry.textPro.canvas.remove();entry.textPro=null}if(e.kind!=='minimap'&&!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content}
    if(item.element.kind==='button'){
     element.disabled=e.interactable===false;
     element.style.opacity=e.interactable===false?'.55':'1';

@@ -31,6 +31,7 @@ import {renderGaiaRoadInspector} from './gaia-road-inspector.js';
 import {mountGaiaInspector} from '../core/gaia-nature-panel.js';
 import {renderUiComponentsInspector} from './ui-components-inspector.js';
 import {isUiObject} from './ui-canvas-view.js';
+import {renderWarTextMeshInspector} from './ui-text-tools.js';
 import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {assetCredits} from './asset-credits.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank,validateEditorProperty} from '../core/component-definitions.js';
@@ -337,7 +338,7 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
  const b=document.createElement('button');b.type='button';b.className='inspector-animator-open';b.textContent='Ouvrir Animator';
  b.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:o.id}}));body.append(b);
-});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
+});renderUiComponentsInspector(root,o);renderWarTextMeshInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
 function renderObjectBehaviors(root,owner){
  const entries=[...(owner.sequence?[{index:-1,sequence:owner.sequence}]:[]),...(owner.sequences||[]).map((sequence,index)=>({index,sequence}))];
  for(const entry of entries){

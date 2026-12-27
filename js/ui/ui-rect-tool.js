@@ -103,7 +103,7 @@ export function createUiRectTool(host,api){
  const magnets=i=>{const x=/** @type {number[][]} */([]),y=/** @type {number[][]} */([]);if(i.rotation)return {x,y};
   for(const r of [i.parentLocal,...items.filter(o=>o.parentId===i.parentId&&o.id!==i.id&&!o.rotation&&!api.selected().includes(o.id)).map(o=>o.local)])if(r){x.push([r.x,r.x+r.width/2,r.x+r.width]);y.push([r.y,r.y+r.height/2,r.y+r.height])}return {x,y}};
  host.addEventListener('pointerdown',event=>{
-  if(event.button!==0||layer.hidden||!api.editing()||/** @type {any} */(event.target)?.closest?.('.warlike-canvas-bar,.warlike-canvas-open,.warlike-text-edit'))return;
+  if(event.button!==0||layer.hidden||!api.editing()||/** @type {any} */(event.target)?.closest?.('.warlike-canvas-bar,.warlike-canvas-open,.warlike-text-edit,.warlike-text-bar'))return;
   const tool=api.tool();if(tool==='hand')return;
   const p=local(event),sel=selectedItem();let target=null,handle='move';
   {const hit=handleAt(sel,p);if(hit){target=sel;handle=hit}}

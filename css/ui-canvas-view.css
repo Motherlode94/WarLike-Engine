@@ -16,3 +16,9 @@
 html body #properties#properties .property-row.warlike-pair{display:grid;grid-template-columns:minmax(72px,.9fr) minmax(0,1fr) minmax(0,1fr)!important}
 #properties .warlike-rect-more{margin:8px 0}#properties .warlike-rect-more>summary{cursor:pointer;font-size:12px;opacity:.8;margin-bottom:8px}
 #viewport .warlike-text-edit{position:absolute;z-index:22;box-sizing:border-box;padding:0;border:2px solid #4aa8ff;outline:0;resize:none;background:#10151bf2;color:#fff;overflow:hidden}
+#viewport .warlike-text-bar{position:absolute;z-index:23;display:flex;align-items:center;gap:3px;padding:4px;background:#1f2328;border:1px solid #4a525d;border-radius:7px;box-shadow:0 8px 24px #0009;font:13px system-ui,sans-serif;color:#e8eef4}
+#viewport .warlike-text-bar[hidden],#viewport .warlike-text-bar [hidden]{display:none!important}
+#viewport .warlike-text-bar :is(button,select,input){height:28px;min-width:28px;margin:0;padding:0 6px;box-sizing:border-box;background:#2f343b;color:inherit;border:1px solid transparent;border-radius:4px;font-size:13px;cursor:pointer}
+#viewport .warlike-text-bar input[type=number]{width:48px;text-align:center;appearance:textfield;cursor:text}
+#viewport .warlike-text-bar label{display:flex;align-items:center;gap:3px;padding:0 3px}
+#viewport .warlike-text-bar input[type=color]{width:28px;padding:2px}

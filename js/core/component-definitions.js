@@ -19,6 +19,7 @@ import {defaultNavMeshAgent,navMeshAgentLabels} from './nav-mesh-agent.js';
 import {defaultInputActions} from './input-actions.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
 import * as uiKit from './ui-layout-components.js';
+import {defaultUiTextPro} from './ui-text-pro.js';
 import * as spriteKit from './sprite-2d-unity.js';
 import * as phys2d from './physics-2d-unity.js';
 import * as uphys2d from './unity-physics-2d.js';
@@ -52,6 +53,7 @@ export const webComponentDefinitions=[
  {id:'effector2d',name:'Zone de forces 2D',category:'Physique',description:'Ancienne zone de forces WarLike. Utilise Area Effector 2D.',modes:['2d'],legacy:true,create:defaultEffector2d},
  {id:'uiCanvas',name:'UI Canvas · Overlay',category:'Interface du jeu',description:'Racine de l’interface de jeu, échelle responsive. Panels, textes, boutons et barres de progression sont rendus en Play et dans l’export Web.',create:defaultUiCanvas},
  {id:'uiRect',name:'UI RectTransform',category:'Interface du jeu',description:'Ancres, pivot, taille et position d’un objet UI rattaché au Canvas.',create:defaultUiRect},
+ {id:'uiTextPro',name:'WarTextMesh · texte de l’interface',category:'Interface du jeu',description:'Texte net à toutes les tailles : dégradé, contour, ombre, lueur, souligné, espacement et texte riche. S’ajoute à un Text ou à un Button.',create:defaultUiTextPro},
  {id:'uiElement',name:'UI Element · Panel / Text / Button',category:'Interface du jeu',description:'Contrôle UI natif : texte, progression et signaux de bouton en Play et à l’export Web.',create:defaultUiElement},
  {id:'sceneCamera3d',name:'Camera · Scene (Main Camera)',category:'Caméra',description:'Caméra native de scène, priorités, projection perspective et modes fixe/suivi. Active en Game/Play et export.',modes:['3d'],create:defaultSceneCamera},
  {id:'camera2d',name:'Camera 2D · Scène',category:'Caméra',description:'Caméra orthographique 2D (comme Unity) : Size = demi-hauteur visible en unités du monde, identique quelle que soit la fenêtre ; suivi, décalage, zone morte, anticipation et limites du monde (comme Cinemachine).',modes:['2d'],

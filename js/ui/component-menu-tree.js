@@ -33,7 +33,7 @@ const overrides={
  light:['Rendering','Lighting'],environmentProbe3d:['Rendering','Lighting'],meshShadows:['Rendering','Lighting'],
  volume:['Rendering','Environment'],sky:['Rendering','Environment'],weather:['Rendering','Environment'],lodGroup:['Rendering','Optimization'],billboard:['Miscellaneous'],
  spriteRenderer2d:['Rendering','Sprites'],tilemap2d:['Tilemap','Tilemaps'],
- uiCanvas:['Layout','Canvas'],uiRect:['Layout','Rect Transform'],uiElement:['Layout','Elements'],
+ uiCanvas:['Layout','Canvas'],uiRect:['Layout','Rect Transform'],uiElement:['Layout','Elements'],uiTextPro:['Layout','WarTextMesh'],
  webScripts:['Scripts','Web'],warScripts:['Scripts','WarScript'],
  navMeshSurface:['Navigation','NavMesh'],navMeshObstacle:['Navigation','NavMesh'],navMeshLink:['Navigation','NavMesh']
 };

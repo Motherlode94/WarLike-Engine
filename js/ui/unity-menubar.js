@@ -373,6 +373,7 @@ function menuSpec(){
     sep,
     {...createItem('Panel','ui-panel'),enabled:()=>editing(),hint:''},
     {...createItem('Text','ui-text'),enabled:()=>editing()},
+    {...createItem('WarTextMesh','ui-text-pro'),enabled:()=>editing(),hint:'Texte avec dégradé, contour, ombre'},
     {...createItem('Image','ui-image'),enabled:()=>editing()},
     {...createItem('Button','ui-button'),enabled:()=>editing()},
     ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image'],['Progress Bar','ui-progress'],['Mini-map','ui-minimap']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),

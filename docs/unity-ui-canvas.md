@@ -16,6 +16,14 @@ Créer ou sélectionner un élément UI ouvre le Canvas **à plat dans la vue Sc
 - Un nouvel élément se place à côté des autres, sous le Canvas ou le Panel sélectionné. Un Text, un Button ou un Slider n’est pas un conteneur : l’élément créé devient son voisin.
 - Un Canvas **World Space** se modifie dans la scène, ou à plat avec « ▭ Canvas 2D ».
 
+## WarTextMesh
+
+**GameObject > UI > WarTextMesh**, ou « ✨ Activer WarTextMesh » sur un Text ou un Button existant : le texte est dessiné par TextMesh Pro by WarLike, net à toutes les tailles.
+
+- **Barre au-dessus du texte sélectionné** (Text, Button ou WarTextMesh) : police, taille, gras, italique, souligné, barré, alignement, couleur, fond. Police, souligné et barré activent WarTextMesh.
+- **Inspector** : majuscules, taille automatique, dégradé, contour, ombre, lueur, espacement, texte riche (`<b>`, `<i>`, `<u>`, `<color=#ffcc00>`, `<size=150%>`…).
+- Le texte, la taille, la couleur, le style et l’alignement restent dans `uiElement` : les scripts (`TMP_Text`, `Text`) ne changent pas. `uiTextPro` ne contient que les effets ; désactivé, le texte simple revient.
+
 ## La voir et la modifier dans la vue Scène
 
 - L’interface est affichée pendant l’édition, en 2D et en 3D (case **UI** de la barre d’outils de la scène pour la masquer). Elle est inerte : aucun clic, aucun signal hors Play.

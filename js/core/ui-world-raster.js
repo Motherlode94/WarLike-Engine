@@ -9,6 +9,7 @@ import {gameProject} from './game-project.js';
 import {uiPointerState} from './ui-events.js';
 import {gameUiBinding,uiOpacity} from './ui-game-overlay.js';
 import {urlFor} from '../assets/catalog.js';
+import {uiTextProPicture} from './ui-text-pro.js';
 
 const hex=(/** @type {any} */v,/** @type {string} */fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -102,7 +103,7 @@ export function drawUiItems(ctx,items,entities){
    if(kind==='dropdown'){const options=parseDropdownOptions(c.options),label=options[Math.trunc(n(c.value))]??'';drawText(ctx,{...e,kind:'text',alignment:'middleLeft'},{x:r.x+10,y:r.y,width:r.width-34,height:r.height},String(label),textColor);ctx.fillStyle=textColor;ctx.beginPath();const ax=r.x+r.width-18,ay=r.y+r.height/2;ctx.moveTo(ax-5,ay-3);ctx.lineTo(ax+5,ay-3);ctx.lineTo(ax,ay+3);ctx.fill()}
    if(kind==='inputField'){const text=String(c.text??''),shown=c.contentType==='password'?'•'.repeat(text.length):text;drawText(ctx,{...e,kind:'text',alignment:'middleLeft',overflow:'truncate'},{x:r.x+8,y:r.y,width:r.width-16,height:r.height},shown||String(c.placeholder??''),shown?textColor:'#9aa4ae')}
   }
-  if(!hidden&&textKinds.has(kind)){const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text):String(e.text||'');drawText(ctx,e,r,content.slice(0,1024),textColor)}
+  if(!hidden&&textKinds.has(kind)){const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text):String(e.text||'');if(kind==='text'&&hex(e.backColor,'')){ctx.fillStyle=e.backColor;ctx.fillRect(r.x,r.y,r.width,r.height)}const picture=item.textPro?uiTextProPicture(item,content.slice(0,1024),gameProject,2):null;if(picture)ctx.drawImage(picture.canvas,r.x+picture.x,r.y+picture.y,picture.width,picture.height);else drawText(ctx,e,r,content.slice(0,1024),textColor)}
   ctx.restore();
  }
 }
@@ -119,7 +120,7 @@ export function rasterizeUiCanvas(id,items,size,entities,{maxSide=2048}={}){
  if(!globalThis.document)return null;
  const [w,h]=size;if(!(w>0&&h>0))return null;
  const k=Math.min(2,maxSide/Math.max(w,h)),pw=Math.max(1,Math.round(w*k)),ph=Math.max(1,Math.round(h*k));
- const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.kind==='minimap'?uiMinimapMarkers(i.element,entities):null,i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
+ const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.textPro,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.kind==='minimap'?uiMinimapMarkers(i.element,entities):null,i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
  let entry=rasters.get(id);
  if(entry&&entry.signature===signature)return {canvas:entry.canvas,version:entry.version,width:w,height:h};
  const canvas=entry?.canvas||document.createElement('canvas');canvas.width=pw;canvas.height=ph;

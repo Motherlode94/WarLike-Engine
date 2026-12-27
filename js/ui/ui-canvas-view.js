@@ -78,7 +78,7 @@ export function createCanvasView(host,api){
   Object.assign(frame.style,{left:x+'px',top:y+'px',width:W*zoom+'px',height:H*zoom+'px'});
  }
  // ---- pointer: pan and zoom, before anything of the scene hears about it
- const local=e=>{const b=host.getBoundingClientRect();return {x:(e.clientX-b.left)*host.clientWidth/b.width,y:(e.clientY-b.top)*host.clientHeight/b.height}},ours=e=>shown&&!e.target.closest?.('.warlike-text-edit')&&!bar.contains(e.target)&&e.target!==openButton;
+ const local=e=>{const b=host.getBoundingClientRect();return {x:(e.clientX-b.left)*host.clientWidth/b.width,y:(e.clientY-b.top)*host.clientHeight/b.height}},ours=e=>shown&&!e.target.closest?.('.warlike-text-edit,.warlike-text-bar')&&!bar.contains(e.target)&&e.target!==openButton;
  host.addEventListener('pointerdown',e=>{if(!ours(e)||!(e.button===1||e.button===2||e.button===0&&api.tool()==='hand'))return;e.preventDefault();e.stopImmediatePropagation();pan={id:e.pointerId,...local(e),ox:x,oy:y,moved:false};layer.setPointerCapture?.(e.pointerId);layer.classList.add('panning')},true);
  addEventListener('pointermove',e=>{if(!pan||e.pointerId!==pan.id)return;const p=local(e);if(Math.hypot(p.x-pan.x,p.y-pan.y)>3)pan.moved=true;if(pan.moved){x=pan.ox+p.x-pan.x;y=pan.oy+p.y-pan.y;fitted=false}},true);
  for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{if(pan&&e.pointerId===pan.id){layer.classList.remove('panning');const moved=pan.moved;pan=moved?{done:true}:null;if(moved)setTimeout(()=>{pan=null},0)}},true);

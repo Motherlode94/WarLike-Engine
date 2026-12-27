@@ -45,7 +45,7 @@ export const visibleAssetRecords=records=>assetStateGroups(records).map(group=>g
 // Collection identity takes precedence over heterogeneous asset categories.
 const warlikeCollectionFamilies=new Map([
  ...["warlike-civilian-vehicles","warlike-racing-vehicles","warlike-motorcycles","warlike-logistics-vehicles","warlike-construction-vehicles","warlike-agricultural-vehicles","warlike-emergency-vehicles","warlike-civil-aircraft","warlike-civil-ships","warlike-rail-expansion","warlike-military-expansion","warlike-scifi-vehicles","warlike-rail","warlike-airport","warlike-military-armor","warlike-turret-parts","warlike-military-land","warlike-military-aircraft","warlike-military-ships","warlike-military-drones","warlike-military-artillery"].map(key=>[key,'vehicles']),
- ['warlike-military-weapons','weapons'],['warlike-creatures-props','weapons'],
+ ['warlike-military-weapons','weapons'],['warlike-tactical-weapons','weapons'],['warlike-creatures-props','weapons'],
  ['warlike-military-structures','environment']
 ]);
 export function warlikeFolderGroups(packs){

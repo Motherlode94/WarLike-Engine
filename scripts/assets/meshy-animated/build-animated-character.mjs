@@ -17,8 +17,11 @@ const root=path.resolve(import.meta.dirname,'../../..');
 const {parseGlb}=await import(path.join(root,'js/assets/real-models-3d.js'));
 const {createHumanoidAvatar,inspectHumanoidRestPose,retargetHumanoidClip}=await import(path.join(root,'js/core/humanoid-avatar.js'));
 const {sampleRigPose,deformGlbParts}=await import(path.join(root,'js/core/gltf-animation.js'));
-const [masterFile,dir,sourceFile,outFile]=process.argv.slice(2);
-if(!outFile)throw Error('usage: build-animated-character.mjs <master_rigged.glb> <decimated_dir> <clip_source.glb> <output.glb>');
+const [masterFile,dir,sourceFile,outFile,rifleFile]=process.argv.slice(2);
+if(!outFile)throw Error('usage: build-animated-character.mjs <master_rigged.glb> <decimated_dir> <clip_source.glb> <output.glb> [rifle_clip_source.glb]');
+// With a rifle source: its Aim and Attack (shooting) replace the bare-handed ones, four more clips hold the weapon and
+// Socket_Weapon is placed in the right hand so that a weapon (grip at its origin, barrel +Z, top +Y) aims straight ahead.
+const RIFLE=[['Aim','Aim'],['Attack','Attack'],['Idle','Idle_Rifle'],['Walk','Walk_Rifle'],['Run','Run_Rifle'],['Crouch','Crouch_Rifle']];
 export const CLIPS=['Idle','Walk','Run','Sprint','Jump','Crouch','Sit','Attack','Aim','Carry','Interact','Death'];
 const SOCKETS=[['Socket_RightHand','RightHand'],['Socket_LeftHand','LeftHand'],['Socket_Back','Spine2'],['Socket_Head','Head'],['Socket_RightHip','RightUpLeg'],['Socket_LeftHip','LeftUpLeg']];
 const AIRBORNE=['Run','Sprint','Jump'];
@@ -26,7 +29,7 @@ const FPS=30;
 const readGlb=file=>{const b=readFileSync(file);if(b.toString('ascii',0,4)!=='glTF')throw Error('not a GLB: '+file);const n=b.readUInt32LE(12);return {json:JSON.parse(b.toString('utf8',20,20+n)),bin:b.subarray(20+n+8,20+n+8+b.readUInt32LE(20+n)),bytes:b}};
 const arrayBuffer=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const master=readGlb(masterFile),doc=master.json,meta=JSON.parse(readFileSync(path.join(dir,'meta.json'),'utf8'));
-if(doc.skins?.length!==1||doc.materials?.length!==1||doc.images?.length!==1)throw Error('expected one skin, one material and one image');
+if(doc.skins?.length!==1||doc.materials?.length!==1||!doc.images?.length)throw Error('expected one skin, one material and its images');
 const skin=doc.skins[0],skinned=doc.nodes.findIndex(n=>n.skin===0);
 // ---- 4x4 helpers (column-major) -------------------------------------------------------------
 const mul=(a,b)=>{const o=new Float64Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -77,14 +80,14 @@ const positions=file('positions.bin',Float32Array),normals=file('normals.bin',Fl
 if(positions.length/3!==meta.vertices||indices32.length/3!==meta.triangles)throw Error('decimated arrays do not match meta.json');
 if(Math.max(...joints16)>=skin.joints.length)throw Error('joint index out of range');
 const joints8=Uint8Array.from(joints16),indices=meta.vertices<65536?Uint16Array.from(indices32):indices32;
-const imageView=doc.bufferViews[doc.images[0].bufferView],imageBytes=master.bin.subarray(imageView.byteOffset||0,(imageView.byteOffset||0)+imageView.byteLength);
+const imageBytes=doc.images.map(image=>{const v=doc.bufferViews[image.bufferView];return master.bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength)});
 const A={ibm:accessor(ibm,'MAT4',5126),position:accessor(positions,'VEC3',5126,minmax(positions,3),34962),normal:accessor(normals,'VEC3',5126,{},34962),uv:accessor(uvs,'VEC2',5126,{},34962),
  joints:accessor(joints8,'VEC4',5121,{},34962),weights:accessor(weights,'VEC4',5126,{},34962),indices:accessor(indices,'SCALAR',indices===indices32?5125:5123,{},34963)};
-const imageViewIndex=view(imageBytes);
+const imageViews=imageBytes.map(b=>view(b));
 const assemble=animations=>{
  const json={asset:{version:'2.0',generator:'WarLike scripts/assets/meshy-animated/build-animated-character.mjs',extras:{warlikeAnimation:info}},scene:0,scenes:doc.scenes,nodes,
   meshes:[{name:doc.meshes[0].name,primitives:[{attributes:{POSITION:A.position,NORMAL:A.normal,TEXCOORD_0:A.uv,JOINTS_0:A.joints,WEIGHTS_0:A.weights},indices:A.indices,material:0}]}],
-  skins:[{...skin,inverseBindMatrices:A.ibm}],materials:doc.materials,textures:doc.textures,samplers:doc.samplers,images:[{...doc.images[0],bufferView:imageViewIndex}],
+  skins:[{...skin,inverseBindMatrices:A.ibm}],materials:doc.materials,textures:doc.textures,samplers:doc.samplers,images:doc.images.map((image,i)=>({...image,bufferView:imageViews[i]})),
   accessors,bufferViews:views,buffers:[{byteLength:length}],...(animations.length?{animations}:{})};
  let text=Buffer.from(JSON.stringify(json));text=Buffer.concat([text,Buffer.alloc((4-text.length%4)%4,0x20)]);
  const bin=Buffer.concat([...chunks,Buffer.alloc((4-length%4)%4)]),total=12+8+text.length+8+bin.length,head=Buffer.alloc(12),h1=Buffer.alloc(8),h2=Buffer.alloc(8);
@@ -93,9 +96,9 @@ const assemble=animations=>{
 };
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const source=readGlb(sourceFile);
-const info={schema:'warlike.meshy-animated.v1',master:path.basename(masterFile),masterSha256:sha(master.bytes),clipSource:path.posix.join(...path.relative(root,path.resolve(sourceFile)).split(path.sep)),clipSourceSha256:sha(source.bytes),
- clips:CLIPS,fps:FPS,retarget:'js/core/humanoid-avatar.js retargetHumanoidClip',restPose:'bind pose (T-pose) from the inverse bind matrices',texture:'master bytes, verbatim',textureSha256:sha(imageBytes),
- mesh:{trianglesBefore:meta.trianglesBefore,triangles:meta.triangles,vertices:meta.vertices,influences:4,weightDroppedMean:+meta.weightDroppedMean.toFixed(5),weightDroppedMax:+meta.weightDroppedMax.toFixed(5),tool:'Blender '+meta.blender+' Decimate (collapse)'},
+const info={schema:'warlike.meshy-animated.v1',master:meta.source||path.basename(masterFile),masterSha256:meta.sourceSha256||sha(master.bytes),clipSource:path.posix.join(...path.relative(root,path.resolve(sourceFile)).split(path.sep)),clipSourceSha256:sha(source.bytes),
+ clips:CLIPS,fps:FPS,retarget:'js/core/humanoid-avatar.js retargetHumanoidClip',restPose:'bind pose (T-pose) from the inverse bind matrices',texture:meta.sourceSha256?'master pictures, resized':'master bytes, verbatim',textureSha256:sha(Buffer.concat(imageBytes)),
+ mesh:{trianglesBefore:meta.trianglesBefore,triangles:meta.triangles,vertices:meta.vertices,influences:4,weightDroppedMean:+meta.weightDroppedMean.toFixed(5),weightDroppedMax:+meta.weightDroppedMax.toFixed(5),tool:meta.tool||'Blender '+meta.blender+' Decimate (collapse)'},
  sockets:SOCKETS.map(([name])=>name),hierarchy:reparented,groundContact:{grounded:CLIPS.filter(c=>!AIRBORNE.includes(c)),airborne:AIRBORNE,rule:'hips height corrected per key from the skinned mesh'},tool:'scripts/assets/meshy-animated/build-animated-character.mjs'};
 // ---- retarget with the engine -----------------------------------------------------------------
 const target=await parseGlb(arrayBuffer(assemble([]))),from=await parseGlb(arrayBuffer(source.bytes));
@@ -108,17 +111,21 @@ if(rest.errors.length||rest.pose!=='t-pose')throw Error('target rest pose is not
 // height of the source character's lowest vertex.
 const lowest=(geometry,clip,time)=>{let min=Infinity;for(const v of deformGlbParts(geometry,sampleRigPose(geometry.rig,clip,time,{loop:false})))for(let i=1;i<v.length;i+=6)if(v[i]<min)min=v[i];return min*geometry.normalizationScale+geometry.normalizationCenter[1]};
 const hipHeight=(geometry,avatar)=>{const pose=sampleRigPose(geometry.rig,null,0),i=geometry.rig.nodes.findIndex(n=>n.name===avatar.bones.hips);return pose.world[i][13]-lowest(geometry,null,0)};
-const targetGround=lowest(target,null,0),sourceGround=lowest(from,null,0),heightRatio=hipHeight(target,targetAvatar)/hipHeight(from,sourceAvatar);
+const targetGround=lowest(target,null,0),grounds=s=>({...s,ground:lowest(s.from,null,0),ratio:hipHeight(target,targetAvatar)/hipHeight(s.from,s.avatar)}),main=grounds({from,avatar:sourceAvatar}),heightRatio=main.ratio;
+const rifleRig=rifleFile?await parseGlb(arrayBuffer(readGlb(rifleFile).bytes)):null,rifle=rifleRig?grounds({from:rifleRig,avatar:createHumanoidAvatar(rifleRig.rig)}):null;
+const jobs=[...CLIPS.filter(name=>!rifle||!RIFLE.some(([,out])=>out===name)).map(name=>({name,out:name,...main})),...(rifle?RIFLE.map(([name,out])=>({name,out,...rifle})):[])];
 const engineClip=out=>({name:out.name,duration:out.duration,channels:out.channels.map(c=>{const size=c.path==='rotation'?4:3,values=new Float32Array(c.keys.length*size);c.keys.forEach((k,i)=>values.set(k.value,i*size));
  return {node:target.rig.nodes.findIndex(n=>n.name===c.bone),path:c.path,times:Float32Array.from(c.keys.map(k=>k.time)),values,components:size,interpolation:'LINEAR'}})});
+const kept=new Map(),engineClipOf=name=>kept.get(name);
 const grounding={};
 const animations=[];
-for(const name of CLIPS){
+for(const {name,out:outName,from,avatar:clipAvatar,ground:sourceGround,ratio:heightRatio} of jobs){
  const clip=from.rig.animations.find(c=>c.name===name);if(!clip)throw Error('clip missing in source: '+name);
- const out=retargetHumanoidClip(from.rig,target.rig,clip,sourceAvatar,targetAvatar,{name,fps:FPS,translateHips:true});
+ const out=retargetHumanoidClip(from.rig,target.rig,clip,clipAvatar,targetAvatar,{name:outName,fps:FPS,translateHips:true});
  {const hips=out.channels.find(c=>c.path==='translation'),before=engineClip(out);let worst=0;
   hips.keys.forEach((key,i)=>{const wanted=AIRBORNE.includes(name)?Math.max(0,lowest(from,clip,key.time)-sourceGround)*heightRatio:0,correction=(lowest(target,before,key.time)-targetGround)-wanted;key.value=[key.value[0],key.value[1]-correction,key.value[2]];worst=Math.max(worst,Math.abs(correction))});
-  grounding[name]=+worst.toFixed(4)}
+  grounding[outName]=+worst.toFixed(4)}
+ kept.set(outName,engineClip(out));
  const samplers=[],channels=[];let input=-1;
  for(const channel of out.channels){
   const node=nodes.findIndex(n=>n.name===channel.bone);if(node<0)throw Error('unknown bone '+channel.bone);
@@ -129,7 +136,12 @@ for(const name of CLIPS){
   channel.keys.forEach((k,i)=>{let v=k.value;if(size===4){const l=Math.hypot(...v);v=v.map(x=>x/l);if(previous&&previous.reduce((s,x,j)=>s+x*v[j],0)<0)v=v.map(x=>-x);previous=v}values.set(v,i*size)});
   samplers.push({input,output:accessor(values,size===4?'VEC4':'VEC3',5126),interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node,path:channel.path}});
  }
- animations.push({name,samplers,channels});
+ animations.push({name:outName,samplers,channels});
+}
+if(rifle){
+ const pose=sampleRigPose(target.rig,engineClipOf('Aim'),.5),hand=target.rig.nodes.findIndex(n=>n.name===targetAvatar.bones.rightHand),w=pose.world[hand],q=decompose(Float64Array.from(w)).rotation,local=[-q[0],-q[1],-q[2],q[3]];
+ const parent=nodes.findIndex(n=>n.name===targetAvatar.bones.rightHand);nodes[parent].children.push(nodes.length);nodes.push({name:'Socket_Weapon',translation:[-.095,-.035,.012],rotation:local,extras:{warlikeSocket:true}});info.sockets=[...info.sockets,'Socket_Weapon'];
+ info.clips=animations.map(a=>a.name);info.rifleClipSource=path.posix.join(...path.relative(root,path.resolve(rifleFile)).split(path.sep));info.groundContact.grounded=info.clips.filter(c=>!AIRBORNE.includes(c.replace('_Rifle','')));
 }
 const glb=assemble(animations);writeFileSync(outFile,glb);
 console.log(JSON.stringify({output:outFile,bytes:glb.length,sha256:sha(glb),triangles:meta.triangles,vertices:meta.vertices,clips:animations.map(a=>a.name),avatarBones:Object.values(targetAvatar.bones).filter(Boolean).length,restPose:rest.pose,restWarnings:rest.warnings,scaleError,reparented,heightRatio:+heightRatio.toFixed(4),groundingMaxCorrection:grounding}));

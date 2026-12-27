@@ -1,6 +1,6 @@
 // Inspector of a terrain's biomes (js/core/gaia-biome-map.js) and the brush that paints them in the Scene view.
 // A stroke is one Undo step. The ground is recoloured under the brush only; the plants follow when the button is released.
-import {state,notify} from '../core/state.js';
+import {state,notify,keepEntities} from '../core/state.js';
 import {record} from '../core/history.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {view3d} from '../core/viewport-3d-shared.js';
@@ -76,7 +76,7 @@ export function renderGaiaBiomeInspector(parent,terrain){
   kind('Sol principal','base');kind('Taches de','patch');rule('Quantité de taches (0 à 1)','patches',0,1,.05);rule('Roche au-delà de (°)','rockSlope',5,90,1);rule('Neige au-dessus de (m)','snowHeight',-1000,9000,1);rule('Sable au-dessous de (m)','sandHeight',-1000,9000,1);
   const planted=spawnersOf(b.id);for(const s of planted)box.append(button('🌱 '+s.name+' ›',()=>{state.selected=[s.id];notify()},{title:'Régler ce semeur'}));
   box.append(button('＋ Ajouter un semeur',()=>commit('semeur de '+b.name,()=>{const id=state.nextId++,group=planted[0]?.parentId??null;state.entities.push(spawnerEntity(id,'Semeur · '+b.name,{...defaultGaiaSpawner(id*13),biome:b.id},[0,0],group));state.selected=[id]})),button('Étendre à tout le terrain',()=>commit('étendre '+b.name,()=>{fillBiome(terrain,b.id);paintBiomeGround(terrain)})),
-   button('Supprimer ce biome',()=>commit('supprimer '+b.name,()=>{const ids=new Set(planted.map(s=>s.id)),groups=new Set(planted.map(s=>s.parentId));removeBiome(terrain,b.id);state.entities=state.entities.filter(o=>!ids.has(o.id));state.entities=state.entities.filter(o=>!(groups.has(o.id)&&/^Biome · /.test(o.name)&&!state.entities.some(c=>c.parentId===o.id)))})));fields.append(box);
+   button('Supprimer ce biome',()=>commit('supprimer '+b.name,()=>{const ids=new Set(planted.map(s=>s.id)),groups=new Set(planted.map(s=>s.parentId));removeBiome(terrain,b.id);keepEntities(o=>!ids.has(o.id));const parents=new Set(state.entities.map(o=>o.parentId));keepEntities(o=>!(groups.has(o.id)&&/^Biome · /.test(o.name)&&!parents.has(o.id)))})));fields.append(box);
  }
  const tools=element('div','gaia-spawner-actions');if(map?.biomes.length)tools.append(button('Effacer',toggle('erase'),{pressed:tool('erase'),title:'Rend la zone au terrain de base'}),button('🎲 Autre tirage ici',toggle('redraw'),{pressed:tool('redraw'),title:'Replante la zone peinte autrement, sans toucher au reste'}));fields.append(tools);
  if(map?.biomes.length){number('Rayon du pinceau (m)',radius,1,500,1,v=>{radius=v});number('Transition (m)',map.transition,0,80,1,v=>commit('transition',()=>{setBiomeTransition(terrain,v);paintBiomeGround(terrain)}))}

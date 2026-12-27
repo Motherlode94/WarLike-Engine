@@ -63,3 +63,11 @@ Le service se limite à `127.0.0.1:8891`, contrôle les origines Web et exige la
 
 Tests : `node --test tests/script-studio-files.test.mjs` et `node scripts/test-script-studio-files-browser.mjs` (Chromium).
 
+
+## Organiser un grand projet
+
+- Fais glisser le séparateur vertical à droite de l’explorateur (ou utilise ses flèches clavier) pour ajuster sa largeur. Double-clic ou Home : taille par défaut.
+- Les sections **Fichier lié** et **Raccourcis** sont repliables ; le séparateur au-dessus règle la place disponible pour ces informations. Le bouton de réinitialisation de la disposition conserve les dossiers et les scripts.
+- **＋ Dossier** crée un dossier vide, y compris un chemin imbriqué comme `Units/Infantry`. Les dossiers parents s’affichent automatiquement. Clic droit : créer un script dedans, renommer, déplacer les scripts vers la racine, ou supprimer un dossier vide. Un fichier ou une sélection peut être glissé vers un dossier. Les conflits de noms sont refusés avant le déplacement.
+- Les dossiers contenant des scripts utilisent le champ `folder` déjà enregistré dans les sources du projet. Les dossiers vides, la largeur et les préférences d’affichage sont conservés dans le navigateur, par projet et mode : ils ne modifient pas les scènes ni les références des composants. Les dossiers vides ne sont pas inclus dans un export de projet et ne sont pas synchronisés entre appareils.
+- Les onglets longs ne se superposent plus : utilise les flèches latérales, la liste des onglets ouverts, ou Ctrl+P pour choisir un script même au-delà de la zone visible.

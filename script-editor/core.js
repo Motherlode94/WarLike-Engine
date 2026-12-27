@@ -216,3 +216,42 @@ export function quickOpenMatches(docs,query,limit=50){
  }
  return ranked.sort((a,b)=>a.rank-b.rank||a.full.localeCompare(b.full)).slice(0,limit).map(r=>r.item);
 }
+
+// Explorer-only metadata: legacy scripts keep the existing folder field and IDs.
+// Explicit empty folders and layout preferences are independent of project data.
+export function scriptExplorerFolders(docs,explicit=[]){
+ const folders=new Set(['']);
+ for(const path of [...explicit,...docs.map(d=>d.folder||'')]){
+  let valid;try{valid=scriptFolder(path)}catch{continue}
+  while(valid){folders.add(valid);const at=valid.lastIndexOf('/');valid=at<0?'':valid.slice(0,at)}
+ }
+ return [...folders].sort((a,b)=>a.localeCompare(b));
+}
+export function scriptExplorerRows(docs,explicit=[],collapsed=new Set()){
+ const folders=scriptExplorerFolders(docs,explicit),items=new Map(folders.map(f=>[f,[]])),children=new Map(folders.map(f=>[f,[]]));
+ for(const f of folders)if(f){const at=f.lastIndexOf('/');children.get(at<0?'':f.slice(0,at)).push(f)}
+ for(const d of docs)items.get(d.folder||'')?.push(d);
+ const rows=[];
+ function visit(folder,depth){
+  const count=docs.filter(d=>(d.folder||'')===folder||!folder||(d.folder||'').startsWith(folder+'/')).length;
+  rows.push({kind:'folder',folder,depth,count});
+  if(collapsed.has(folder))return;
+  for(const d of items.get(folder).sort((a,b)=>a.name.localeCompare(b.name)))rows.push({kind:'file',folder,depth:depth+1,doc:d});
+  for(const child of children.get(folder))visit(child,depth+1);
+ }
+ visit('',0);return rows;
+}
+export function scriptExplorerPreferences(value){
+ const v=value?.version===1?value:{};
+ const folders=Array.isArray(v.folders)?[...new Set(v.folders.flatMap(path=>{try{const f=scriptFolder(path);return f?[f]:[]}catch{return []}}))].slice(0,1000):[];
+ const bounded=(n,fallback,min,max)=>typeof n==='number'&&Number.isFinite(n)?Math.round(Math.max(min,Math.min(max,n))):fallback;
+ return {version:1,folders,width:bounded(v.width,230,140,600),detailsHeight:bounded(v.detailsHeight,260,64,600),linkedOpen:v.linkedOpen===true,keysOpen:v.keysOpen===true,hidden:v.hidden===true};
+}
+export function validateExplorerMoves(docs,moves){
+ const destinations=new Map(moves.map(({doc,folder})=>[doc.id,scriptFolder(folder)])),seen=new Map();
+ for(const d of docs){const folder=destinations.get(d.id)??d.folder??'',key=folder+'\0'+d.name.toLowerCase();
+  if(seen.has(key)&&(destinations.has(d.id)||destinations.has(seen.get(key))))throw Error('Un script porte déjà ce nom dans le dossier « '+(folder||'Scripts')+' ».');
+  seen.set(key,d.id);
+ }
+ return destinations;
+}

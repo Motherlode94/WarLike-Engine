@@ -66,7 +66,7 @@ Le même texte se lit dans Unity ; il s’exécute dans Play Web et dans le jeu 
 **Application** : `Application.Quit()` termine le Play dans l’éditeur (retour au menu dans le jeu exporté) ; `Application.builtInPause = false` retire la pause intégrée sur Échap, pour qu’un script gère lui-même Échap (remis à `true` à chaque Play/Stop). `PlayerPrefs.SetInt/GetInt/SetFloat/GetFloat/SetString/GetString/HasKey/DeleteKey/DeleteAll/Save` sont des alias de `Save.*`.
 
 
-**Scripts entre eux** : `GetComponent<PlayerHealth>().TakeDamage(10)`, lecture/écriture des champs `public`, `SendMessage("Méthode")`, champs `static` partagés (`GameManager.score`). Un champ `public PlayerHealth target;` ou `public GameObject prefab;` se règle dans l’Inspector avec la liste des objets de la scène.
+**Scripts entre eux** : `autreScript.enabled = false` met un autre script en veille et `= true` le réveille (OnDisable / OnEnable suivent), `GetComponent<PlayerHealth>().TakeDamage(10)`, lecture/écriture des champs `public`, `SendMessage("Méthode")`, champs `static` partagés (`GameManager.score`). Un champ `public PlayerHealth target;` ou `public GameObject prefab;` se règle dans l’Inspector avec la liste des objets de la scène.
 
 ## Repère Unity
 

@@ -47,7 +47,7 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 
 ## MAN.06 — relevé du 27 décembre 2026
 
-`scripts/test-scene-camera-browser.mjs` (`scene-camera-browser.yml`) : 49 contrôles, de 5 cm à 2 km, en 2D et en 3D. Le regard libre (clic droit, W A S D Q E) fonctionnait déjà : œil fixe, bonnes directions, ni menu ni changement d'outil. Ajouté ou corrigé :
+`scripts/test-scene-camera-browser.mjs` (`scene-camera-browser.yml`) : 50 contrôles, de 5 cm à 2 km, en 2D et en 3D. Le regard libre (clic droit, W A S D Q E) fonctionnait déjà : œil fixe, bonnes directions, ni menu ni changement d'outil. Ajouté ou corrigé :
 
 1. **Vue Scène orthographique.** Elle n'existait pas : seules les caméras de jeu l'avaient, contrairement à ce qu'écrivait `docs/godot-gap-audit.md`. Le bouton « Persp / Ortho » est sous le gizmo d'orientation. C'est une préférence d'affichage (`warlike.sceneView.orthographic.v1`), jamais enregistrée dans le projet ; Play et l'export gardent leurs caméras. Zoom vers le pointeur, sélection, poignées et aimantation suivent.
 2. **Vues de dessus et de dessous** exactement dans l'axe (elles étaient à 85°). L'orbite va maintenant jusqu'à 90°.

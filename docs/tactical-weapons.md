@@ -1,6 +1,6 @@
 # Armes tactiques
 
-29 armes fictives et 6 accessoires dans le style des soldats réalistes : bibliothèque → Armes → « Armes tactiques ». Licence CC0, aucun modèle ni marque externe. 116 à 3 912 triangles, moins de 0,4 Mo chacune.
+29 armes fictives, 16 armes de service (une par soldat des nations et factions) et 6 accessoires dans le style des soldats réalistes : bibliothèque → Armes → « Armes tactiques ». Licence CC0, aucun modèle ni marque externe. 116 à 4 168 triangles, moins de 0,4 Mo chacune.
 
 ## Mettre une arme dans la main d'un soldat
 
@@ -9,6 +9,10 @@
 3. Ajuste au besoin avec Offset et Rotation offset.
 
 Sur l'Animator du soldat, active `armed`, puis `aim`.
+
+## Armes de service
+
+Une par soldat : Japon, États-Unis (deux), France, Allemagne, Israël, Chine, Russie, Ukraine, Irak, Iran, RD Congo, commando, mercenaire, insurgé, équipage. Silhouette et finition changent d'une nation à l'autre ; elles restent inventées et ne copient aucun modèle réel.
 
 ## Contenu
 

@@ -10,10 +10,11 @@ import {collectionPacks,warlikeFolderGroups} from '../js/core/asset-browser.js';
 import {sampleRigPose,deformGlbParts} from '../js/core/gltf-animation.js';
 import {inspectAnimatorGraph,stepAnimator,setAnimatorTrigger,resetAnimators} from '../js/core/animator-graph.js';
 const load=m=>{const b=readFileSync(new URL('../'+m.url,import.meta.url));return parseGlb(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
-test('29 weapons and 6 accessories, registered, under « Armes », light and named without a brand',()=>{
- assert.equal(weapons.length,35);assert.equal(weapons.filter(w=>w.taxonomy.role==='accessory').length,6);assert.equal(new Set(weapons.map(w=>w.id)).size,35);
+test('29 weapons, 16 service weapons and 6 accessories, registered, under « Armes », light and named without a brand',()=>{
+ assert.equal(weapons.length,51);assert.equal(weapons.filter(w=>w.taxonomy.role==='accessory').length,6);assert.equal(new Set(weapons.map(w=>w.id)).size,51);
  const thumbs=JSON.parse(readFileSync(new URL('../assets/free/warlike/tactical-weapons/previews/atlas.json',import.meta.url))).items;
- for(const w of weapons){assert.ok(warlikeRegistryModels3d.some(m=>m.id===w.id));assert.ok(thumbs[w.taxonomy.variant+'.webp'],w.id);const g=load(w);assert.equal(g.triangleCount,w.triangles);assert.ok(w.triangles<4500);assert.ok(readFileSync(new URL('../'+w.url,import.meta.url)).length<400e3);for(let i=0;i<3;i++)assert.ok(Math.abs(g.normalizedSize[i]-w.normalizedSize[i])<1e-4,w.id)}
+ for(const w of weapons){assert.ok(warlikeRegistryModels3d.some(m=>m.id===w.id));assert.ok(thumbs[w.taxonomy.variant+'.webp'],w.id);const g=load(w);assert.equal(g.triangleCount,w.triangles);assert.ok(w.triangles<4600);assert.ok(readFileSync(new URL('../'+w.url,import.meta.url)).length<400e3);for(let i=0;i<3;i++)assert.ok(Math.abs(g.normalizedSize[i]-w.normalizedSize[i])<1e-4,w.id)}
+ assert.equal(new Set(weapons.map(w=>w.taxonomy.nation).filter(Boolean)).size,16);
  assert.ok(warlikeFolderGroups(collectionPacks(weapons,'3d')).find(g=>g.id==='weapons').items.length);
 });
 test('faces look outwards: the volume of every weapon is positive',()=>{

@@ -167,9 +167,10 @@ def stock(p,kind,z,y,m):
 
 def long_gun(o):
     """Rifles, carbines, light machine guns: one family, driven by its options."""
-    g=dict(m='BlackPolymer',receiver=.2,hand=.24,barrel=.13,mag='curved',magl=.062,magh=.17,stock='adjustable',sight='dot',muzzle='brake',bull=False,bipod=False,r=.0095,front=None,rail=True,body='GunMetal',hh=.05,scope=.3);g.update(o);b=Part('Body');ps=[b];y=.052;back=-.055 if not g['bull'] else -.27;front=back+g['receiver']+(0 if not g['bull'] else .215);m=g['m']
-    b.side(g['body'],[(back,y-.022),(front,y-.022),(front,y+.026),(back+.012,y+.026),(back,y+.014)],.044,b=.004);b.side(g['body'],[(-.03,.014),(.05,.014),(.052,y-.02),(-.034,y-.02)],.034,b=.003);grip(b,m if m in('TanPolymer','OliveDrab') else 'BlackPolymer');trigger(ps)
-    mz=-.17 if g['bull'] else .1+(g['magl']-.062)/2;b.side(g['body'],[(mz-g['magl']/2-.008,y-.018),(mz+g['magl']/2+.01,y-.018),(mz+g['magl']/2+.008,.0),(mz-g['magl']/2-.004,.0)],.036,b=.003);magazine(ps,mz,.008,g['mag'],'GunMetal' if g['mag']=='curved' and m=='Wood' else 'BlackPolymer' if m!='TanPolymer' else 'TanPolymer',g['magl'],g['magh'])
+    g=dict(m='BlackPolymer',receiver=.2,hand=.24,barrel=.13,mag='curved',magl=.062,magh=.17,stock='adjustable',sight='dot',muzzle='brake',bull=False,bipod=False,r=.0095,front=None,rail=True,body='GunMetal',hh=.05,scope=.3,gas=False,carry=False,ribs=False,side=False,lower=None,magm=None,gripm=None,magang=0);g.update(o);b=Part('Body');ps=[b];y=.052;back=-.055 if not g['bull'] else -.27;front=back+g['receiver']+(0 if not g['bull'] else .215);m=g['m']
+    b.side(g['body'],[(back,y-.022),(front,y-.022),(front,y+.026),(back+.012,y+.026),(back,y+.014)],.044,b=.004);b.side(g['body'],[(-.03,.014),(.05,.014),(.052,y-.02),(-.034,y-.02)],.034,b=.003);grip(b,g['gripm'] or (m if m in('TanPolymer','OliveDrab') else 'BlackPolymer'));trigger(ps)
+    if g['lower']:b.side(g['lower'],[(back+.006,y-.034),(front-.03,y-.034),(front-.03,y-.012),(back+.006,y-.012)],.0452,b=.002)
+    mz=-.17 if g['bull'] else .1+(g['magl']-.062)/2;b.side(g['body'],[(mz-g['magl']/2-.008,y-.018),(mz+g['magl']/2+.01,y-.018),(mz+g['magl']/2+.008,.0),(mz-g['magl']/2-.004,.0)],.036,b=.003);magazine(ps,mz,.008,g['mag'],g['magm'] or ('GunMetal' if g['mag']=='curved' and m=='Wood' else 'BlackPolymer' if m!='TanPolymer' else 'TanPolymer'),g['magl'],g['magh'])
     bolt=Part('Bolt',(0,y+.006,front-.09));bolt.box('Steel',(.0205,y+.006,front-.095),(.006,.016,.06),.0012);bolt.tube('GunMetal',[(.02,.0045),(.042,.0055)],(front-.075,y+.008),8,'x');ps.append(bolt);b.box('Rubber',(-.0215,y-.004,back+.06),(.003,.012,.016),.001);b.tube('Steel',[(-.0245,.0045),(-.021,.0045)],(.02,.028),8,'x');b.tube('Steel',[(.0165,.0035),(.0185,.0035)],(-.018,.024),8,'x')
     hz=front+g['hand'];h=g['hh'];b.side(m,[(front-.004,y-h/2),(hz-.012,y-h/2+.004),(hz,y-h/2+.012),(hz,y+h/2-.012),(hz-.006,y+h/2-.004),(front-.004,y+h/2-.004)],h*.88,b=h*.17)
     for k in range(int(g['hand']/.032)):
@@ -177,13 +178,21 @@ def long_gun(o):
     if g['rail']:rail(b,back+.02,hz-.01,y+.026)
     end=barrel(b,hz-.01,hz+g['barrel'],y+.002,g['r'],g['muzzle']);tail=stock(b,g['stock'],back,y,m) if not g['bull'] else back
     if g['bull']:b.side(m,[(back+.004,y+.028),(back+.17,y+.03),(back+.17,y-.03),(back+.004,y-.09)],.046,b=.007);b.box('Rubber',(0,y-.03,back-.006),(.044,.125,.018),.005)
+    if g['gas']: # gas tube above the barrel, tall front post
+        b.tube('GunMetal',[(front+.01,.0095),(hz+g['barrel']*.45,.0095)],(0,y+h/2+.004),12);b.side('GunMetal',[(hz+g['barrel']*.4,y-.012),(hz+g['barrel']*.4+.02,y-.012),(hz+g['barrel']*.4+.03,y+h/2+.016),(hz+g['barrel']*.4,y+h/2+.016)],.02,b=.002);b.side('GunMetal',[(hz+g['barrel']-.045,y-.01),(hz+g['barrel']-.02,y-.01),(hz+g['barrel']-.026,y+.048),(hz+g['barrel']-.034,y+.048)],.012,b=.001);b.side(m,[(front+.012,y+h/2-.002),(hz-.02,y+h/2-.002),(hz-.03,y+h/2+.016),(front+.02,y+h/2+.016)],.03,b=.005)
+    if g['carry']:b.side('GunMetal',[(back+.05,y+.024),(back+.066,y+.024),(back+.07,y+.06),(front-.02,y+.06),(front-.012,y+.024),(front+.004,y+.024),(front-.004,y+.074),(back+.058,y+.074)],.016,b=.002)
+    if g['ribs']:
+        for k in range(int(g['hand']/.02)):b.box(m,(0,y,front+.016+k*.02),(h*.94,h*1.03,.008),.003)
+    if g['side']:rail(b,front+.03,hz-.03,y,x=h*.44+.004,side=True)
     top=y+.031 if g['rail'] else y+.024;sz=back+.09 if not g['bull'] else -.02
-    if g['sight']=='dot':red_dot(b,sz,top);irons(b,back+.03,hz-.03,top) if not g['bull'] else None
+    if g['carry']:pass
+    elif g['sight']=='dot':red_dot(b,sz,top);irons(b,back+.03,hz-.03,top) if not g['bull'] else None
     elif g['sight']=='scope':scope(b,sz+.02,top,g['scope'])
     else:irons(b,back+.04,hz-.02,top)
     if g['front']=='vertical':b.side('BlackPolymer',[(hz-.1,y-h/2+.004),(hz-.066,y-h/2+.004),(hz-.07,y-h/2-.075),(hz-.098,y-h/2-.075)],.028,b=.006)
     if g['front']=='angled':b.side('BlackPolymer',[(hz-.13,y-h/2+.004),(hz-.04,y-h/2+.004),(hz-.05,y-h/2-.012),(hz-.115,y-h/2-.04)],.026,b=.005)
     if g['bipod']:bipod(b,hz-.03,y-h/2,g['bipod']=='down')
+    if g['carry']:top=y+.074
     return ps,dict(Muzzle=(0,y+.002,end),LeftHand=(0,y-h/2-.005,front+g['hand']*.45),Sight=(0,top,sz),Magazine=(0,.008,mz)),dict(bolt=-.05)
 def pistol(o):
     g=dict(l=.185,m='BlackPolymer',light=False,muzzle=None,h=.112,slide='GunMetal');g.update(o);b=Part('Body');ps=[b];y=.034;z0=-.045;z1=z0+g['l'];grip(b,g['m'],0,.006,g['h'],.029);b.side(g['m'],[(z0+.012,y-.028),(z1-.012,y-.022),(z1-.006,y-.006),(z0,y-.006)],.027,b=.003);trigger(ps,.03,.012,g['m'])
@@ -257,6 +266,24 @@ def accessory(o):
     return [b],{},{}
 
 T=('TanPolymer','OliveDrab','Camo','Wood')
+# One service weapon per soldier of the realistic collection: recognisable outline and finish, invented names, no real model.
+NATIONS=[ # soldier, French name, options (and builder when it is not a rifle)
+ ('japan-jsdf','Japon',dict(ribs=True,stock='fixed',hand=.2,barrel=.17,mag='straight',magl=.058,magh=.15,bipod='folded',front=None)),
+ ('usa-army','États-Unis · Armée',dict(m=T[0],lower='BlackPolymer',hand=.25,barrel=.09,front='angled',side=True,magm='BlackPolymer')),
+ ('usa','États-Unis',dict(hand=.17,barrel=.12,front='vertical',carry=True,rail=False,ribs=True)),
+ ('france','France',dict(m='BlackPolymer',body='TanPolymer',hand=.24,barrel=.1,mag='straight',magl=.062,magh=.17,front='vertical',side=True)),
+ ('germany','Allemagne',dict(m='OliveDrab',lower='OliveDrab',hand=.21,barrel=.14,stock='adjustable',sight='scope',scope=.16,magm='BlackPolymer',gripm='BlackPolymer')),
+ ('israel','Israël',dict(m='OliveDrab',bull=True,receiver=.2,hand=.11,barrel=.09,gripm='OliveDrab')),
+ ('china-pla','Chine',dict(m='Camo',bull=True,receiver=.23,hand=.16,barrel=.16,sight='iron',rail=False,carry=True,magm='BlackPolymer')),
+ ('russia','Russie',dict(gas=True,stock='adjustable',hand=.18,barrel=.19,magh=.19,rail=True)),
+ ('ukraine','Ukraine',dict(m='OliveDrab',gas=True,stock='adjustable',hand=.18,barrel=.13,magh=.18,muzzle='suppressor',front='vertical',magm='BlackPolymer')),
+ ('iraq','Irak',dict(m=T[3],gas=True,stock='fixed',sight='iron',rail=False,hand=.17,barrel=.19,magh=.19,magm='Steel')),
+ ('iran','Iran',dict(m='BlackPolymer',body='OliveDrab',gas=True,stock='wire',sight='iron',rail=False,hand=.18,barrel=.18,magh=.18)),
+ ('drc','RD Congo',dict(m=T[3],gas=True,stock='wire',sight='iron',rail=False,hand=.16,barrel=.18,magh=.19,gripm='Wood')),
+ ('hostile-commando','Commando hostile',dict(hand=.13,barrel=.05,stock='wire',muzzle='suppressor',front='angled',magh=.15)),
+ ('pmc-mercenary','Mercenaire',dict(m=T[0],body='TanPolymer',hand=.27,barrel=.06,front='angled',side=True,sight='scope',scope=.17)),
+ ('rebel-insurgent','Insurgé',dict(m=T[3],gas=True,stock='none',sight='iron',rail=False,hand=.17,barrel=.12,mag='drum',magm='GunMetal')),
+ ('vehicle-crew','Équipage',dict(receiver=.17,hand=.08,barrel=.04,stock='wire',mag='straight',magl=.04,magh=.15,hh=.044))]
 CATALOGUE=[ # file, French name, role, builder, options, socket
  ('assault-rifle-tan','Fusil d’assaut T1 (sable)','assault-rifle',long_gun,dict(m=T[0],front='angled')),('assault-rifle-camo','Fusil d’assaut T1 (camouflé)','assault-rifle',long_gun,dict(m=T[2],front='vertical',muzzle='suppressor')),
  ('carbine','Carabine T2','carbine',long_gun,dict(hand=.17,barrel=.07,front='vertical')),('carbine-suppressed','Carabine T2 silencieuse','carbine',long_gun,dict(m=T[0],hand=.18,barrel=.06,muzzle='suppressor',front='angled')),
@@ -270,6 +297,8 @@ CATALOGUE=[ # file, French name, role, builder, options, socket
  ('grenade-launcher','Lance-grenades rotatif T14','launcher',launcher,dict(kind='rotary')),('rocket-launcher','Lance-roquettes T15','launcher',launcher,dict(kind='rocket')),('anti-tank-launcher','Lance-missiles antichar T16','launcher',launcher,dict(kind='missile')),('anti-air-launcher','Lance-missiles antiaérien T17','launcher',launcher,dict(kind='antiair')),
  ('combat-knife','Couteau de combat','melee',blade,dict(l=.235,h=.032,saw=True)),('machete','Machette','melee',blade,dict(l=.5,h=.048)),('frag-grenade','Grenade à fragmentation','grenade',grenade,dict(kind='frag',m='OliveDrab')),('smoke-grenade','Grenade fumigène','grenade',grenade,dict(kind='can',m='OliveDrab',band='YellowPaint')),('stun-grenade','Grenade assourdissante','grenade',grenade,dict(kind='can',m='GunMetal',band='Steel')),
  ('accessory-suppressor','Silencieux','accessory',accessory,dict(kind='suppressor')),('accessory-red-dot','Viseur point rouge','accessory',accessory,dict(kind='dot')),('accessory-scope','Lunette de visée','accessory',accessory,dict(kind='scope')),('accessory-magazine','Chargeur','accessory',accessory,dict(kind='magazine')),('accessory-foregrip','Poignée avant','accessory',accessory,dict(kind='foregrip')),('accessory-bipod','Bipied','accessory',accessory,dict(kind='bipod'))]
+CATALOGUE+=[('service-'+k,'Arme de service · '+n,'smg' if k=='vehicle-crew' else 'assault-rifle',long_gun,o) for k,n,o in NATIONS]
+SOLDIER={'service-'+k:k for k,_,_ in NATIONS}
 
 def glb(name,parts,sockets,motion,tex):
     data=bytearray();views=[];acc=[];mats=[];images=[];textures=[];index={}
@@ -352,7 +381,7 @@ def main():
         if graph:comp['animatorGraph']=graph
         if held:comp['socket3d']=dict(enabled=True,targetId=None,bone='Socket_Weapon',offset=centre.round(4).tolist(),rotationOffset=[0,0,0],followRotation=True)
         records.append(dict(id=ident,name=label,category='Props',shape='glb',url='./assets/free/warlike/tactical-weapons/%s.glb'%file,license='CC0-1.0',author='WarLike',collection='WarLike Originals',pack='warlike-tactical-weapons',packName='WarLike Originals · Armes tactiques',theme='military',sourceUrl='https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets',normalizedSize=(size/size.max()).tolist(),placeSize=place,triangles=tri,thumbnailUrl='./assets/free/warlike/tactical-weapons/previews/%s.webp'%file,animationClips=clips,textureFiles=[],
-            **({'attach':dict(socket='Socket_Weapon',grip=(-centre).round(4).tolist(),hands=2 if two else 1)} if held else {}),sockets=['Socket_'+s for s in sockets],taxonomy=dict(universe='modern-military',family='accessory' if role=='accessory' else 'weapon',role=role,variant=file,lod=0),nativePrefab=dict(id=ident+'-prefab',name=label,mode='3d',version=1,components=comp)))
+            **({'attach':dict(socket='Socket_Weapon',grip=(-centre).round(4).tolist(),hands=2 if two else 1)} if held else {}),sockets=['Socket_'+s for s in sockets],taxonomy=dict(universe='modern-military',family='accessory' if role=='accessory' else 'weapon',role=role,variant=file,lod=0,**({'nation':SOLDIER[file]} if file in SOLDIER else {})),nativePrefab=dict(id=ident+'-prefab',name=label,mode='3d',version=1,components=comp)))
         print(file,tri,len(b)//1024,'Ko',size.round(2).tolist())
     js=ROOT/'js/assets/warlike-tactical-weapons.js';js.write_text('// Generated by scripts/assets/build-tactical-weapons.py: do not edit by hand.\n// WarLike Originals · Armes tactiques: fictional weapons with moving parts and sockets, made to be held by Socket_Weapon.\nexport const warlikeTacticalWeaponModels3d=[\n'+',\n'.join(json.dumps(r,ensure_ascii=False,separators=(',',':')) for r in records)+'\n];\n')
 if __name__=='__main__':main()

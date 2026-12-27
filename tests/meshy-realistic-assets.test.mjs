@@ -43,7 +43,9 @@ test('all registered Meshy paths have real GLB v2 files and are included in the 
 
 test('Meshy placement preserves source proportions for every model',()=>{
  for(const a of models){
-  const bounds=glbBounds(fileURLToPath(new URL(a.url,root)));
+  // The sizes are measured on the source; its lighter copy stands within 1 % of them.
+  const bounds=glbBounds(fileURLToPath(new URL(a.sourceUrl||a.url,root)));
+  if(a.sourceUrl){const light=glbBounds(fileURLToPath(new URL(a.url,root)));for(let i=0;i<3;i++)assert.ok(Math.abs(light[i]-bounds[i])<=Math.max(...bounds)*.01,a.id+' lighter copy, axis '+i+': '+light[i]+' / '+bounds[i])}
   assert.ok(bounds.every(v=>Number.isFinite(v)&&v>0),a.id);
   const ratio=bounds.map(v=>v/Math.max(...bounds));
   assert.equal(a.normalizedSize.length,3,a.id);

@@ -287,15 +287,20 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  * scripts, physics or animation. Returns true when they were behind.
  * Matrices saved before MAN.02 have their reference in the X · Y · Z order: they are converted once so that the object
  * stays exactly where it was drawn (its correction, world · reference⁻¹, is the same before and after).
+ * The physics calls it before the hierarchy of the same frame: the move is kept in worldMoved3d until the hierarchy has
+ * turned it into a local matrix. Without it a child (a NavMeshAgent under a group) was put back in place every frame.
  */
+const worldMoved3d=new WeakSet();
 export function syncAffineReference3d(o){
  if(!hasAffinePose(o))return false;
  const reference=legacyReferenceMatrix3d(o),behind=m=>m.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
  if(!behind(reference))return false;
  if(!behind(legacyReferenceMatrix3d(o,'XYZ'))){
-  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;return true;
+  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;worldMoved3d.add(o);return true;
  }
- return updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+ const moved=updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+ if(moved)worldMoved3d.add(o);
+ return moved;
 }
 
 // ---- Pivot frames (Unity's transform) --------------------------------------------------------------------------------
@@ -333,7 +338,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const reference=legacyReferenceMatrix3d(o);
   // Inspector, scripts and legacy controllers may mutate x/y/rotation directly.
   // Convert those world-space edits into an affine delta before propagating.
-  const externalEdit=syncAffineReference3d(o);
+  syncAffineReference3d(o);const externalEdit=worldMoved3d.delete(o);
   // Articulation Body links are simulated bodies too (the immovable root excepted).
   const articulated=!!o.articulationBody&&o.articulationBody.enabled!==false&&o.articulationBody.immovable!==true
    // A Wheel Collider object is placed by its vehicle (suspension, steering, spin).

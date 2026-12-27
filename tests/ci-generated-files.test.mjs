@@ -28,3 +28,11 @@ test('WL-CI-001: a pull request that commits the bundle is stopped with the fix 
  assert.match(text,/fetch-depth: 0/);
  const attributes=await readFile(new URL('../.gitattributes',import.meta.url),'utf8');assert.match(attributes,/^js\/runtime\/player\.bundle\.js .*linguist-generated=true/m);
 });
+
+// An unquoted value that contains ": " is invalid YAML: GitHub rejects the whole file and the job never starts.
+test('workflows: a value on one line that contains ": " is quoted', async () => {
+ for(const [file,text] of await workflows())text.split(/\r?\n/).forEach((line,i)=>{
+  const value=line.match(/^\s*(?:- )?(?:name|run|if|uses|group|path):\s+(.*)$/)?.[1];
+  if(value&&!/^['"|>#]/.test(value))assert.doesNotMatch(value.replace(/\s#.*$/,''),/:\s/,file+':'+(i+1)+' needs quotes around: '+value);
+ });
+});

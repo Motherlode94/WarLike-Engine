@@ -21,12 +21,16 @@ const animator=duration=>{
    go('motion','crouch',[is('crouch',true)]),go('crouch','motion',[is('crouch',false)]),go('armed','crouchArmed',[is('crouch',true)]),go('crouchArmed','armed',[is('crouch',false)])],
   layers:[],parameters:[...['armed','aim','crouch'].map(name=>({name,type:'bool',default:false})),{name:'shoot',type:'trigger',default:false}]};
 };
+// The name shown in the library, the Hierarchy and the squads: what the unit is, and its nation.
+const NAMES={'china-pla-soldier':'Soldat · Chine','drc-soldier':'Soldat · RD Congo','france-soldier':'Soldat · France','germany-soldier':'Soldat · Allemagne','iran-soldier':'Soldat · Iran','iraq-soldier':'Soldat · Irak','israel-soldier':'Soldat · Israël','japan-jsdf-soldier':'Soldat · Japon','russia-rifleman':'Soldat · Russie','ukraine-soldier':'Soldat · Ukraine','usa-army-soldier':'Soldat · États-Unis (Army)','usa-soldier':'Soldat · États-Unis',
+ 'hostile-commando':'Commando · Forces hostiles','pmc-mercenary':'Mercenaire · Société militaire privée','rebel-insurgent':'Insurgé · Rébellion','vehicle-crew':'Équipage · Véhicules'};
 const lines=[];let controller=null;
 for(const file of soldiers){
+ const named=NAMES[path.basename(file)];if(!named)throw Error('Name missing: '+file);
  const url='./'+file+'.glb',base=warlikeRealisticModels3d.find(a=>a.url===url),raw=readFileSync(path.join(root,file+'_animated.glb')),g=await parseGlb(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)),clips=g.rig.animations.map(a=>a.name),n=glbBounds(path.join(root,file+'_animated.glb')).map((v,i,a)=>v/Math.max(...a)),id=base.id+'-animated',size=n.map(v=>v/n[1]*115.2);
- lines.push(JSON.stringify({...base,id,name:base.name+' · Animated',url:'./'+file+'_animated.glb',thumbnailUrl:`./${free}/realistic-assets/previews/${id}.png`,sourceFormat:'glb',sourceVariant:'animated',normalizedSize:n,placeSize:size,triangles:g.triangleCount,animationClips:clips,
+ lines.push(JSON.stringify({...base,id,name:named,url:'./'+file+'_animated.glb',thumbnailUrl:`./${free}/realistic-assets/previews/${id}.png`,sourceFormat:'glb',sourceVariant:'animated',normalizedSize:n,placeSize:size,triangles:g.triangleCount,animationClips:clips,
   rig:{humanoid:true,boneNaming:'mixamo-unprefixed',restPose:'t-pose',bones:22,sockets:g.rig.nodes.filter(x=>/^Socket_/.test(x.name)).map(x=>x.name)},derivedFrom:base.id,
-  nativePrefab:{id:id+'-prefab',name:base.name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:size[0],h:size[1],depth3d:size[2],elevation3d:0,rotation:0,color:'#ffffff',animationAuto:false,animationPreview:false,collision3d:false,animatorGraph:null}}}).replace(',"animatorGraph":null','').replace('"derivedFrom"','"animatorController":"warlike-soldier-controller","derivedFrom"'));
+  nativePrefab:{id:id+'-prefab',name:named,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:size[0],h:size[1],depth3d:size[2],elevation3d:0,rotation:0,color:'#ffffff',animationAuto:false,animationPreview:false,collision3d:false,animatorGraph:null}}}).replace(',"animatorGraph":null','').replace('"derivedFrom"','"animatorController":"warlike-soldier-controller","derivedFrom"'));
  controller??={id:'warlike-soldier-controller',name:'Animator · Soldat à pied',revision:1,rootMotion:false,graph:animator(name=>+g.rig.animations.find(a=>a.name===name).duration.toFixed(4))};
  if(JSON.stringify(controller.graph)!==JSON.stringify(animator(name=>+g.rig.animations.find(a=>a.name===name).duration.toFixed(4))))throw Error('The soldiers must share one controller: '+file);
 }

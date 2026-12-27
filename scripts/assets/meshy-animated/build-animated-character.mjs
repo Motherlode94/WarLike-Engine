@@ -96,8 +96,8 @@ const assemble=animations=>{
 };
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const source=readGlb(sourceFile);
-const info={schema:'warlike.meshy-animated.v1',master:path.basename(masterFile),masterSha256:sha(master.bytes),clipSource:path.posix.join(...path.relative(root,path.resolve(sourceFile)).split(path.sep)),clipSourceSha256:sha(source.bytes),
- clips:CLIPS,fps:FPS,retarget:'js/core/humanoid-avatar.js retargetHumanoidClip',restPose:'bind pose (T-pose) from the inverse bind matrices',texture:'master bytes, verbatim',textureSha256:sha(Buffer.concat(imageBytes)),
+const info={schema:'warlike.meshy-animated.v1',master:meta.source||path.basename(masterFile),masterSha256:meta.sourceSha256||sha(master.bytes),clipSource:path.posix.join(...path.relative(root,path.resolve(sourceFile)).split(path.sep)),clipSourceSha256:sha(source.bytes),
+ clips:CLIPS,fps:FPS,retarget:'js/core/humanoid-avatar.js retargetHumanoidClip',restPose:'bind pose (T-pose) from the inverse bind matrices',texture:meta.sourceSha256?'master pictures, resized':'master bytes, verbatim',textureSha256:sha(Buffer.concat(imageBytes)),
  mesh:{trianglesBefore:meta.trianglesBefore,triangles:meta.triangles,vertices:meta.vertices,influences:4,weightDroppedMean:+meta.weightDroppedMean.toFixed(5),weightDroppedMax:+meta.weightDroppedMax.toFixed(5),tool:meta.tool||'Blender '+meta.blender+' Decimate (collapse)'},
  sockets:SOCKETS.map(([name])=>name),hierarchy:reparented,groundContact:{grounded:CLIPS.filter(c=>!AIRBORNE.includes(c)),airborne:AIRBORNE,rule:'hips height corrected per key from the skinned mesh'},tool:'scripts/assets/meshy-animated/build-animated-character.mjs'};
 // ---- retarget with the engine -----------------------------------------------------------------

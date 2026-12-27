@@ -7,7 +7,7 @@ Writes <work_dir>/rigged.glb (skeleton named like the other Meshy characters, ma
 read by build-animated-character.mjs, which adds the WarLike clips. The original GLB is not modified.
 Joints are measured on slices of the body; soldiers standing with their arms lowered are first put in T-pose.
 """
-import io,json,struct,sys
+import hashlib,io,json,struct,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -111,7 +111,7 @@ def main(path,out):
             P[q,0]=h[0]+k*start+dx*np.cos(a)-dy*np.sin(a);P[q,1]=cy+dx*np.sin(a)+dy*np.cos(a);nx,ny=N[q][:,0].copy(),N[q][:,1].copy();N[q,0]=nx*np.cos(a)-ny*np.sin(a);N[q,1]=nx*np.sin(a)+ny*np.cos(a)
     N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;top=np.argsort(-W,1)[:,:4];w4=np.take_along_axis(W,top,1);lost=1-w4.sum(1);w4/=w4.sum(1,keepdims=True);top[w4==0]=0
     for n,v,t in (('positions',P,'<f4'),('normals',N,'<f4'),('uvs',uv,'<f4'),('joints',top,'<u2'),('weights',w4,'<f4'),('indices',I.ravel(),'<u4')):v.astype(t).tofile(out/(n+'.bin'))
-    (out/'meta.json').write_text(json.dumps(dict(vertices=len(P),triangles=len(I),trianglesBefore=tri,weightDroppedMean=float(lost.mean()),weightDroppedMax=float(lost.max()),tool='scripts/assets/meshy-animated/rig-tpose-character.py (new skeleton, original triangles)')))
+    (out/'meta.json').write_text(json.dumps(dict(source=Path(path).name,sourceSha256=hashlib.sha256(Path(path).read_bytes()).hexdigest(),vertices=len(P),triangles=len(I),trianglesBefore=tri,weightDroppedMean=float(lost.mean()),weightDroppedMax=float(lost.max()),tool='scripts/assets/meshy-animated/rig-tpose-character.py (new skeleton, original triangles)')))
     # skeleton + material
     data=bytearray();views=[];images=[];textures=[]
     def put(b):

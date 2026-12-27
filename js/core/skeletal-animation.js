@@ -1,3 +1,4 @@
+import {withAnimationSet} from './animation-sets.js';
 import {animatorDrivesPose,animatorMoveHandled,animatorRuntimeHooks,animatorScriptIk,scriptQuaternionToEngine} from './animator-api.js';
 import {glbUniformScale3d,glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {inspectTransformMask} from './animation-mask.js';
@@ -90,7 +91,9 @@ let geometries=new Map(),frames=new WeakMap(),compiled=new WeakMap(),previews=ne
 export function cacheAnimationGeometry(id,geometry){geometries.set(id,geometry)}
 export function animationGeometry(owner){return geometries.get(owner.model3dId||owner.assetId)}
 export async function prepareSkeletalAssets(entities){const {getModelGeometry}=await import('../assets/real-models-3d.js');await Promise.all(entities.filter(o=>o.animationRig?.enabled!==false&&o.animationRig||(o.animatorGraph?.enabled!==false&&(o.animatorGraph?.layers||[]).some(l=>l.enabled!==false&&(l.transformMask||l.maskId||l.referenceClip)))).map(async owner=>{const id=owner.model3dId||owner.assetId;if(!id)throw Error('Le rig demande un modèle GLB.');const geometry=geometries.get(id)||await getModelGeometry(id);if(!geometry.rig)throw Error('Le modèle ne contient pas de squelette.');cacheAnimationGeometry(id,geometry);for(const layer of owner.animatorGraph?.layers||[]){if(layer.enabled===false)continue;const mask=layer.maskId?owner.animatorGraph.masks?.find(m=>m.id===layer.maskId)?.mask:layer.transformMask;if(mask){const errors=inspectTransformMask(mask,geometry.rig);if(errors.length)throw Error(owner.name+' · '+errors.join('; '))}if(layer.referenceClip&&!resolveAnimationClip([...geometry.rig.animations,...(owner.animationRig?.clips||[])],layer.referenceClip,owner.animationMap||{}))throw Error('Clip de référence additif absent : '+layer.referenceClip)}const config=owner.animationRig||defaultAnimationRig();if(config.avatar&&config.avatar.enabled!==false){const errors=inspectHumanoidAvatar(config.avatar,geometry.rig);if(errors.length)throw Error(owner.name+' · '+errors.join('; '))}for(const clip of config.clips)compileSkeletalClip(geometry.rig,clip);for(const ik of config.ik||[])if(ik.enabled!==false&&![ik.bone,...(ik.type==='twoBone'?[ik.mid,ik.tip]:[])].every(name=>geometry.rig.nodes.some(n=>n.name===name)))throw Error('Os IK absent sur '+owner.name);if(config.rootMotion?.enabled&&!geometry.rig.nodes.some(n=>n.name===config.rootMotion.bone))throw Error('Os de root motion absent sur '+owner.name);}));}
-export function skeletalClips(owner,rig){const config=owner.animationRig;if(!config||config.enabled===false)return rig.animations;const signature=config.revision||0,cached=compiled.get(owner);if(cached?.config===config&&cached.signature===signature&&cached.rig===rig)return cached.clips;const clips=[...rig.animations];for(const clip of config.clips){const result=compileSkeletalClip(rig,clip),index=clips.findIndex(c=>c.name===clip.name);if(index>=0)clips[index]=result;else clips.push(result)}compiled.set(owner,{config,signature,rig,clips});return clips;}
+/** The clips of a character: its own, those of its rig configuration, then those of its animation set (animation-sets.js). */
+export function skeletalClips(owner,rig){const own=ownSkeletalClips(owner,rig);return owner.animationSet?withAnimationSet(owner,rig,own,avatarOf(owner,rig),compileSkeletalClip):own}
+function ownSkeletalClips(owner,rig){const config=owner.animationRig;if(!config||config.enabled===false)return rig.animations;const signature=config.revision||0,cached=compiled.get(owner);if(cached?.config===config&&cached.signature===signature&&cached.rig===rig)return cached.clips;const clips=[...rig.animations];for(const clip of config.clips){const result=compileSkeletalClip(rig,clip),index=clips.findIndex(c=>c.name===clip.name);if(index>=0)clips[index]=result;else clips.push(result)}compiled.set(owner,{config,signature,rig,clips});return clips;}
 export function setSkeletalPreview(owner,clip,time,overrides=null){previews.set(owner,{clip,time,overrides})}
 export const hasSkeletalPreview=owner=>previews.has(owner);
 export function clearSkeletalPreview(owner){if(owner)previews.delete(owner);else previews=new WeakMap()}
@@ -197,7 +200,59 @@ export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored
  for(const [mid,tip] of feet){nodes[tip].rotation=slerpQuaternion(nodes[tip].rotation,qnorm(quaternionMultiply(inverse(solved.rotations[mid]),before.rotations[tip])),clamp(weight,0,1));delete nodes[tip].matrix}
  return {...poseFromNodes(rig,nodes),diagnostics:solved.diagnostics};
 }
+// ---- Second hand on a carried object: Bone Socket › Second hand ------------------------------------------------------
+// An object held by a Bone Socket can say where the other hand goes (`socket3d.secondHand`: metres from the middle of
+// the object, along its own axes). The arm follows whatever object is attached: change the object, the hand moves.
+/** The renderer builds this map once per image; without it, the scene is searched. @type {Map<any,any[]>|null} */
+let heldObjects=null;
+export const setHeldObjects=map=>{heldObjects=map};
+export const secondHandOf=o=>{const s=o?.socket3d,p=s?.secondHand;return o&&o.enabled!==false&&s?.enabled!==false&&s?.targetId!=null&&p&&p.enabled!==false&&vector(p.position)?p:null};
+const turned=degrees=>{const [x,y,z]=vector(degrees)?degrees:[0,0,0],q=rotationQuaternion3d({rotationX3d:x,rotation:y,rotationZ3d:z});return [q.x,q.y,q.z,q.w]}; // as the renderer turns the object
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+/** Carried on the body (`socket3d.carry`: a launcher on the shoulder): the object rests on a joint of the humanoid, points
+ * where the character points, and both hands go to it. `offset`: metres from the joint to the middle of the object, along
+ * the character's own axes. @param {any} o */
+export const carryOf=o=>{const c=o?.socket3d?.carry;return o&&o.enabled!==false&&o.socket3d.enabled!==false&&o.socket3d.targetId!=null&&c&&c.enabled!==false&&typeof c.joint==='string'&&vector(c.offset)?c:null};
+/** Does this object move the arms of the character that holds it? */
+export const guidesArms=o=>!!(secondHandOf(o)||carryOf(o));
+/** Where a held object is on a sampled pose: the matrix it is attached to and its offset, or null when the point is missing.
+ * @returns {{matrix:any,offset:number[]}|null} */
+export function heldAnchor(owner,rig,pose,object){
+ const carry=carryOf(object),socket=object.socket3d;
+ if(carry){const name=avatarOf(owner,rig).bones[carry.joint],m=name&&pose.world?.[rig.nodes.findIndex(n=>n.name===name)];if(m){const k=Math.hypot(m[0],m[1],m[2])||1;return {matrix:[k,0,0,0,0,k,0,0,0,0,k,0,m[12],m[13],m[14],1],offset:carry.offset}}}
+ const matrix=pose.world?.[rig.nodes.findIndex(n=>n.name===socket.bone)];return matrix?{matrix,offset:vector(socket.offset)?socket.offset:[0,0,0]}:null;
+}
+function applyHeldHands(owner,rig,pose,entities){
+ const object=(heldObjects?heldObjects.get(owner.id)||[]:entities.filter(o=>o.socket3d?.targetId===owner.id)).find(guidesArms);if(!object)return pose;
+ const socket=object.socket3d,anchor=heldAnchor(owner,rig,pose,object);if(!anchor)return pose;
+ const avatar=avatarOf(owner,rig),carried=!!carryOf(object),m=anchor.matrix,turn=turned(socket.rotationOffset),place=v=>{const l=add(anchor.offset,rotate(turn,v));return [0,1,2].map(k=>m[k]*l[0]+m[4+k]*l[1]+m[8+k]*l[2]+m[12+k])};
+ let side='left';for(let i=rig.nodes.findIndex(n=>n.name===socket.bone);i>=0;i=rig.parents[i])if(rig.nodes[i].name===avatar.bones.leftHand){side='right';break}
+ const grip=place(vector(socket.offset)?rotate([-turn[0],-turn[1],-turn[2],turn[3]],mul(socket.offset,-1)):[0,0,0]),second=secondHandOf(object);let result=pose;
+ // On the body, the holding hand comes to the grip: the point that is in the hand when the object is not carried.
+ if(carried)result=reachObject(avatar,rig,result,side==='left'?'right':'left',grip,null,1,0);
+ if(second)result=reachObject(avatar,rig,result,side,place(second.position),grip,clamp(second.weight??1,0,1),carried?.85:owner.animationSet?.72:.6);
+ return result===pose?pose:{...result,diagnostics:pose.diagnostics||[]};
+}
+function reachObject(avatar,rig,pose,side,point,holder,strength,trust){
+ if(!point.every(Number.isFinite))return pose;
+ const names=['UpperArm','LowerArm','Hand'].map(slot=>avatar.bones[side+slot]);if(!names.every(name=>typeof name==='string'&&name))return pose;
+ const [root,mid,tip]=names.map(name=>rig.nodes.findIndex(n=>n.name===name));if([root,mid,tip].some(i=>i<0)||rig.parents[mid]!==root||rig.parents[tip]!==mid)return pose;
+ const shoulder=position(pose,root),elbow=position(pose,mid),wrist=position(pose,tip),upper=Math.hypot(...sub(elbow,shoulder)),lower=Math.hypot(...sub(wrist,elbow)),palm=lower*.36,fore=lower+palm,reach=(upper+fore)*.995;if(!(upper>1e-6&&lower>1e-6))return pose;
+ // The clip has the last word: a hand it keeps far from the object (arm down, reloading) is left alone, without a jump.
+ const weight=(!holder?1:1-smooth((Math.hypot(...sub(point,add(wrist,mul(unit(sub(wrist,elbow)),palm))))/(upper+lower)-trust)/.25))*strength;if(!(weight>.001))return pose;
+ // Too far for the arm: the hand holds the object nearer, on the line that goes back to the holding hand.
+ let hold=point;if(holder&&Math.hypot(...sub(point,shoulder))>reach&&Math.hypot(...sub(holder,shoulder))<reach){let near=0,far=1;for(let k=0;k<14;k++){const t=(near+far)/2;if(Math.hypot(...sub(add(holder,mul(sub(point,holder),t)),shoulder))<reach)near=t;else far=t}hold=add(holder,mul(sub(point,holder),near))}
+ // Exact elbow for the palm (not the wrist) on that point; it bends as in the clip, and hangs when the arm is straight.
+ const span=sub(hold,shoulder),length=clamp(Math.hypot(...span),Math.abs(upper-fore)+1e-4,reach),axis=unit(span),along=(upper*upper+length*length-fore*fore)/(2*length),height=Math.sqrt(Math.max(0,upper*upper-along*along));
+ const bent=add(sub(elbow,shoulder),[0,-.12*upper,0]),side3=sub(bent,mul(axis,bent.reduce((sum,v,i)=>sum+v*axis[i],0))),joint=add(shoulder,add(mul(axis,along),mul(unit(side3),height))),end=add(shoulder,mul(axis,length));
+ let result=constrainRigPose(rig,pose,[{type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:1,target:add(joint,mul(unit(sub(end,joint)),lower)),pole:joint}]);
+ if(weight<1){const nodes=result.nodes.map((n,i)=>i===root||i===mid||i===tip?{...n,rotation:slerpQuaternion(pose.nodes[i].rotation,n.rotation,weight)}:n);result=poseFromNodes(rig,nodes)}
+ return result;
+}
 export function sampleEntityRigPose(owner,g,options={},entities=[]){
+ return applyHeldHands(owner,g.rig,sampleOwnRigPose(owner,g,options,entities),entities);
+}
+function sampleOwnRigPose(owner,g,options={},entities=[]){
  if(mirrored(options))options={...options,mirrorPairs:mirrorPairsOf(avatarOf(owner,g.rig))};
  const footIk=pose=>applyAnimatorFootIk(owner,g,g.rig,pose,Number(options.footIK)||0,entities,owner.animationRig?.enabled!==false?owner.animationRig?.ik:null);
  options={...options,layers:(options.layers||[]).map(layer=>{if(!layer.avatarMask)return layer;const bones=humanoidMaskRoots(owner.animationRig?.avatar,layer.avatarMask);return bones?{...layer,bones}:{...layer,enabled:false}})};

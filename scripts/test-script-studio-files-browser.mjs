@@ -84,6 +84,27 @@ try{
  assert.ok(await page.evaluate(async()=>{const {gameProject}=await import('/js/core/game-project.js');return gameProject.scripts.find(s=>s.id==='b')?.source.includes('// suite')}),'edited text actually saved to project');
  check('Annuler : les scripts supprimés reviennent dans le projet et dans l’éditeur, et s’enregistrent de nouveau');
 
+ // ---- editing from a GameObject never attaches another script to it ----
+ {const before=(await project()).attached;
+  const edit=async name=>{await row(name).click();await frame.locator('#source').click();await page.keyboard.press('Control+End');await page.keyboard.type('// '+name)};
+  const sources=()=>page.evaluate(async()=>{const {gameProject}=await import('/js/core/game-project.js'),{state}=await import('/js/core/state.js');return {files:Object.fromEntries(gameProject.scripts.map(x=>[x.name,x.source])),objects:state.entities.flatMap(e=>(e.warScripts||[]).map(c=>[e.name,c.name,c.source]))}});
+  // Delta and Epsilon are on no object; the editor was opened from Caisse.
+  for(const name of ['Delta','Epsilon','Beta'])await edit(name);
+  await page.keyboard.press('Control+Alt+s');await settle('Enregistré et actualisé dans le moteur');await page.waitForTimeout(500);
+  assert.deepEqual((await project()).attached,before,'« Tout enregistrer » attaches nothing');
+  const now=await sources();for(const name of ['Delta','Epsilon','Beta'])assert.ok(now.files[name+'.wls'].endsWith('// '+name),name+' is saved in the project');
+  assert.deepEqual(now.objects.filter(([,n])=>n==='Beta.wls').map(([o,,source])=>[o,source===now.files['Beta.wls']]),[['Caisse',true],['Mur',true]],'every object that uses the file has the new source');
+  await close();
+  // From the Inspector button of another object, then from the Scripts folder with that object selected.
+  await page.evaluate(async()=>{const {state,notify}=await import('/js/core/state.js');state.selected=[3];notify()});
+  await page.locator('#properties button',{hasText:'Modifier le WarScript'}).evaluate(b=>b.click());await row('Alpha').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
+  await edit('Alpha');await page.keyboard.press('Control+s');await settle('Enregistré et actualisé dans le moteur');await page.waitForTimeout(300);assert.deepEqual((await project()).attached,before,'Inspector button');await close();
+  await page.locator('#visualPackFolders [data-folder-id="project-scripts"]').click();await page.locator('#visualPackItems [data-asset-id="d"]').dblclick();await row('Delta').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor();
+  assert.ok((await list()).some(x=>x.startsWith('Delta.wls*')),'the file opens');await edit('Delta');await page.keyboard.press('Control+s');await settle('Enregistré et actualisé dans le moteur');await page.waitForTimeout(300);
+  assert.deepEqual((await project()).attached,before,'Scripts folder');assert.deepEqual(await page.evaluate(async()=>(await import('/js/core/state.js')).state.selected),[3],'the selection does not change');dialogs.splice(0);
+  check('Modifier un script depuis un objet ou depuis le dossier : aucun autre script ne s’y attache, les objets qui l’utilisent sont à jour');
+  await close();await open({scriptId:'d',entityId:2});await row('Alpha').waitFor();await frame.locator('#connectionState',{hasText:'Moteur connecté'}).waitFor()}
+
  // ---- rename, duplicate, Delete key ----
  await row('Delta').click();answers.push('Omega');await page.keyboard.press('F2');await settle('Enregistré et actualisé dans le moteur');
  assert.ok((await project()).scripts.includes('Omega.wls')&&!(await project()).scripts.includes('Delta.wls'),'renamed in the project, extension kept');dialogs.splice(0);

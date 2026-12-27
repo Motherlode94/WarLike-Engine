@@ -21,7 +21,7 @@ jobs:
       - run: npm run build:runtime
       - if: github.event_name == 'workflow_dispatch'
         run: node --test tests/local-only-diagnostics.test.mjs
-      - name: Python, C++ / WASM and LAN: warnings in the Console and the export panel, WASM fallback, LAN notice in the exported game
+      - name: 'Python, C++ / WASM and LAN: warnings in the Console and the export panel, WASM fallback, LAN notice in the exported game'
         run: node scripts/test-local-only-diagnostics-browser.mjs
       - name: Upload screenshots and report
         if: always()

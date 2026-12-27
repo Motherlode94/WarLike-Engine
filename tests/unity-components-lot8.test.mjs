@@ -10,6 +10,7 @@ import {sceneCreateItems} from '../js/core/editor-create-catalog.js';
 import {defaultParticleSystem,particleSystemSettings,particleSystemEmission,particleSystemActive,spawnParticle,ageParticle,parseParticleBursts,playParticleSystem,stopParticleSystem,emitParticles} from '../js/core/particle-system.js';
 import {fxRuntime,resetFxRuntime,tickFxRuntime} from '../js/core/fx-runtime.js';
 import {defaultMeshShadows,shadowCasting,receivesShadows} from '../js/core/unity-misc-components.js';
+import {createInstanceBatches3d} from '../js/core/instancing-3d.js';
 import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -227,7 +228,15 @@ test('Mesh Renderer shadows: Cast Shadows and Receive Shadows, with the older fl
  const view=viewport3dSource();
  assert.match(view,/const casting=shadowCasting\(o\);if\(casting==='off'\)inShadow=false;else if\(casting==='shadowsOnly'\)shadowOnly=true;/);
  assert.match(view,/const lit=unshadowed&&shadowsLive;if\(lit\)gl\.uniform1i\(u\.shadowEnabled,0\);/);assert.match(view,/if\(lit\)gl\.uniform1i\(u\.shadowEnabled,1\);/);
- assert.match(view,/\(\)=>drawSingle\(\),unshadowed\);return\}/,'unshadowed meshes are batched apart from shadowed ones');assert.match(view,/const lit=batch\.unshadowed&&shadowsLive;/);
+ assert.match(view,/\(\)=>drawSingle\(\),unshadowed,vertices\);return\}/,'the renderer passes both shadow reception and exact pose to the batch');
+ const batches=createInstanceBatches3d(),mesh={},pose=new Float32Array(6);
+ const add=(unshadowed,vertices)=>batches.add(mesh,.5,0,true,false,[0,0,0],[1,1,1],[0,0,0,1],[1,1,1,1],()=>{},unshadowed,vertices);
+ const lit=add(false,pose),unlit=add(true,pose);
+ assert.notEqual(lit,unlit,'unshadowed meshes are batched apart from shadowed ones');
+ assert.equal(add(false,pose),lit,'matching shadow settings and exact poses share a batch');
+ assert.notEqual(add(false,new Float32Array(6)),lit,'independent pose buffers remain separate');
+ assert.deepEqual(batches.list().map(batch=>[batch.unshadowed,batch.count]),[[false,2],[true,1],[false,1]]);
+ assert.match(view,/const lit=batch\.unshadowed&&shadowsLive;/);
  assert.match(read('js/ui/unity-menubar.js'),/componentObject\('Particle System','particleSystem','Particle System'\)/);
  assert.match(view,/o\.fxEmitter\?\.preview\|\|o\.particleSystem\?\.preview/);assert.match(read('js/core/renderer.js'),/o\.fxEmitter\?\.preview\|\|o\.particleSystem\?\.preview/);
 });

@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -574,16 +574,17 @@ export function createRenderer3d(vp){
  const useAffineUniform=loc('uUseAffine'),affineMatrixUniform=loc('uAffineMatrix'),affineNormalUniform=loc('uAffineNormal');
  const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal'),aTexcoord=gl.getAttribLocation(program,'aTexcoord');
  // GPU instancing (ANGLE_instanced_arrays): identical static meshes are drawn in one call.
+ const uint32Indices=!!gl.getExtension('OES_element_index_uint');
  const instancedArrays=gl.getExtension('ANGLE_instanced_arrays'),instancedUniform=loc('uInstanced'),instanceBuffer=gl.createBuffer();
  const instanceAttributes=/** @type {[string,number,number][]} */([['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]]).map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
  const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
  let shadowDrawing=false;
- const drawInstances=(mesh,data,count,roughness,metallic)=>{
-  if(!shadowDrawing){gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic)}bind(mesh,mesh.buffer,shadowDrawing);
+ const drawInstances=(mesh,data,count,roughness,metallic,vertexBuffer=mesh.buffer)=>{
+  if(!shadowDrawing){gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic)}bind(mesh,vertexBuffer,shadowDrawing);
   gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
   gl.bindBuffer(gl.ARRAY_BUFFER,instanceBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
   for(const a of instanceAttributes){gl.enableVertexAttribArray(a.location);gl.vertexAttribPointer(a.location,a.size,gl.FLOAT,false,instanceStride3d*4,a.offset);instancedArrays.vertexAttribDivisorANGLE(a.location,1)}
-  profileDraw(mesh.count*count,'triangles');instancedArrays.drawArraysInstancedANGLE(gl.TRIANGLES,0,mesh.count,count);
+  profileDraw((mesh.indexCount??mesh.count)*count,'triangles');drawMeshTriangles3d(gl,mesh,instancedArrays,count);
   for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
   gl.uniform1i(instancedUniform,0);
  };
@@ -594,7 +595,7 @@ export function createRenderer3d(vp){
   if(u.wind)gl.uniform3fv(u.wind,[time,view3d.windStrength??1,sway]);if(u.foliage)gl.uniform1i(u.foliage,foliage?1:0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const a of instanceAttributes){gl.enableVertexAttribArray(a.location);gl.vertexAttribPointer(a.location,a.size,gl.FLOAT,false,instanceStride3d*4,a.offset);instancedArrays.vertexAttribDivisorANGLE(a.location,1)}
-  profileDraw(mesh.count*count,'triangles');instancedArrays.drawArraysInstancedANGLE(gl.TRIANGLES,0,mesh.count,count);
+  profileDraw((mesh.indexCount??mesh.count)*count,'triangles');drawMeshTriangles3d(gl,mesh,instancedArrays,count);
   for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
   gl.uniform1i(instancedUniform,0);if(u.wind)gl.uniform3fv(u.wind,[0,0,0]);if(u.foliage)gl.uniform1i(u.foliage,0);
  };
@@ -729,8 +730,13 @@ export function createRenderer3d(vp){
    return mesh.buffer;
   };
  };
- const realGlbBuffers=vp.realGlbBuffers=new Map();const animationStates=new WeakMap();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();
+ const realGlbBuffers=vp.realGlbBuffers=new Map();let modelBuffersReclaimed=0;const animationStates=new WeakMap(),sharedPoseParts=new WeakSet();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
+ // Model allocations are driver-independent requested bytes, not a VRAM reading.
+ view3d.modelGpuStats=()=>{let geometryBytes=0,textureBytes=0,staticBytesSaved=0,indexedParts=0,ready=0;
+  for(const value of realGlbBuffers.values()){geometryBytes+=value.geometryBytes||0;textureBytes+=value.textureBytes||0;staticBytesSaved+=value.staticBytesSaved||0;indexedParts+=value.indexedParts||0;if(value.status==='ready')ready++}
+  return {models:realGlbBuffers.size,ready,geometryBytes,textureBytes,staticBytesSaved,indexedParts,reclaimed:modelBuffersReclaimed,poseUploadBytes};
+ };
  // Free each shared texture exactly once, including assets removed mid-stream.
  const disposeModel=entry=>{
   if(!entry)return;
@@ -744,8 +750,8 @@ export function createRenderer3d(vp){
  };
  onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry)});
  const ensureModel=vp.ensureModel=id=>{
-  if(realGlbBuffers.has(id))return;
-  const entry={status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set()};
+  const existing=realGlbBuffers.get(id);if(existing){existing.lastUsedFrame=nativeFrame;return}
+  const entry={lastUsedFrame:nativeFrame,geometryBytes:0,textureBytes:0,staticBytesSaved:0,indexedParts:0,status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set()};
   realGlbBuffers.set(id,entry);
   const alive=()=>realGlbBuffers.get(id)===entry&&!gl.isContextLost();
   getModelGeometry(id).then(async data=>{
@@ -754,11 +760,13 @@ export function createRenderer3d(vp){
    if(!gl.getExtension('OES_standard_derivatives')&&data.parts.some(part=>part.materialMaps?.normal))textureWarnings.push('Normal maps indisponibles : extension WebGL OES_standard_derivatives absente.');
    const jobs=[];
    for(const part of data.parts){
-    const indexed=indexedAnimatedCorners3d(part),compact=(values,stride)=>indexed?compactAnimatedStream3d(values,indexed.corners,stride):values;
+    const indexed=data.rig?indexedAnimatedCorners3d(part):view3d.staticIndexing!==false?indexedStaticCorners3d(part,{uint32:uint32Indices}):null;
+    const compact=(values,stride)=>{const stream=indexed?compactAnimatedStream3d(values,indexed.corners,stride):values;entry.geometryBytes+=stream.byteLength;return stream};
     const mesh=makeBuffer(compact(part.vertices,6),!!data.rig);
+    if(indexed&&!data.rig)entry.staticBytesSaved+=indexed.expandedBytes-indexed.indexedBytes;
     if(indexed){
      mesh.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indexed.indices,gl.STATIC_DRAW);
-     mesh.indexCount=indexed.indices.length;mesh.indexCorners=indexed.corners;
+     mesh.indexCount=indexed.indices.length;mesh.indexType=indexed.indices instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;if(data.rig)mesh.indexCorners=indexed.corners;entry.geometryBytes+=indexed.indices.byteLength;entry.indexedParts++;
     }
     mesh.materialMaps={};
     entry.parts.push({mesh,color:part.color,roughness:part.roughness,metallic:part.metallic,exportDefaultMetal:part.exportDefaultMetal===true});
@@ -789,7 +797,7 @@ export function createRenderer3d(vp){
      // Yield to the renderer before expensive texImage2D work.
      await new Promise(resolve=>setTimeout(resolve,0));
      if(!alive())return null;
-     const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);return texture;
+     const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);entry.textureBytes+=image.width*image.height*4;return texture;
     }));
     return shared.get(descriptor);
    };
@@ -813,7 +821,7 @@ export function createRenderer3d(vp){
    if(!alive())return;
    disposeModel(entry);
    const message=String(error.message||error);
-   realGlbBuffers.set(id,{status:'error',message});
+   realGlbBuffers.set(id,{status:'error',message,lastUsedFrame:nativeFrame});
    console.warn('[WarLike GLB]',id,error);
    const status=/** @type {HTMLElement|null} */(document.querySelector('#view3dStatus'));
    if(status&&workspace.mode==='3d'){status.textContent='GLB indisponible : '+id+' — '+message;status.title=message}
@@ -878,6 +886,11 @@ export function createRenderer3d(vp){
  function renderFrame3d({now,dt,finishProfile}){
   beginVisibilityFrame(now);
   nativeFrame++;
+  // Reclaim stale resources after project changes/removals; keep everything
+  // referenced by the active scene (even off-screen or disabled) and previews.
+  if(nativeFrame%120===0)for(const id of unusedModelBuffers3d(realGlbBuffers,state.entities,nativeFrame)){
+   const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry);modelBuffersReclaimed++;
+  }
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
   if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(implicitPlayerBehaviors()&&playableActor(state.entities)&&!activeSceneCamera(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
   if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
@@ -987,6 +1000,16 @@ view3d.lastViewport={width:w,height:h};
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
   const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
+  const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
+  const sharedSimplePose=(owner,geometry,options)=>{
+   if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip)return null;
+   const sample=simpleSharedPoseSample3d(owner,options);if(!sample)return null;
+   const shared=exactPoses.get(geometry,sample.clip,sample.time,sample.loop,null,1,()=>{
+    const pose=sampleRigPose(geometry.rig,null,0,options);
+    return {pose,vertices:deformGlbParts(geometry,pose)};
+   });
+   markSharedPose(shared.vertices);return shared;
+  };
   const poseBufferFor=(mesh,vertices)=>{
    if(!vertices||!mesh.indexCorners)return uploadPose(mesh,vertices);
    let compact=compactPoses.get(vertices);
@@ -1269,11 +1292,11 @@ view3d.lastViewport={width:w,height:h};
    const drawShape=(mesh,p,scale,shade,{roughness=o.materialRoughness??.7,metallic=o.materialMetallic??0,vertices=null}={})=>{
     // Shared GLB buffers may belong to differently posed instances. Upload the
     // captured pose at draw time, including in the delayed transparency pass.
-    // Static, opaque, unparented meshes are grouped: one draw call per mesh and material.
+    // Static, opaque meshes with an ordinary world pose are grouped, including grouping parents.
     const unshadowed=!receivesShadows(o),fade=o._ghost?Math.max(.001,o._ghost.opacity):o._survivalPreview?.5:occlusionFade?.get(o.id)||0;if(o._ghost)shade=ghostShade(o,shade);
-    if(instancingActive&&!vertices&&!mesh.indexBuffer&&mesh.alphaMode!=='BLEND'&&!fade&&o.parentId==null&&!Array.isArray(o.worldMatrix3d)){
-     let free=false;try{free=!helper&&!affineCorrection3d(o)}catch{}
-     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed);return}
+    if(instancingActive&&(!vertices||sharedPoseParts.has(vertices))&&mesh.alphaMode!=='BLEND'&&!fade){
+     let free=false;try{const correction=affineCorrection3d(o);free=!helper&&(!Array.isArray(o.worldMatrix3d)||correction!=null)&&identityAffineForInstancing3d(correction)}catch{}
+     if(free){const q=rotationQuaternion3d(o);instanceBatches.add(mesh,clamp(Number(roughness),.04,1),clamp(Number(metallic),0,1),o.castShadows!==false&&inShadow,shadowOnly,p,scale,[q.x,q.y,q.z,q.w],shade,()=>drawSingle(),unshadowed,vertices);return}
     }
     drawSingle();
     function drawSingle(){submit(p,()=>{
@@ -1282,13 +1305,13 @@ view3d.lastViewport={width:w,height:h};
      bind(mesh,vertexBuffer,shadowDrawing&&!fade);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
-     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');drawMeshTriangles3d(gl,mesh);
      if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!fade,o)}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
-     bind(mesh,vertexBuffer,shadowDrawing);model(p,scale,shade,angle,o);if(mesh.indexBuffer){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);gl.drawElements(gl.TRIANGLES,mesh.indexCount,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+     bind(mesh,vertexBuffer,shadowDrawing);model(p,scale,shade,angle,o);drawMeshTriangles3d(gl,mesh);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
@@ -1320,7 +1343,7 @@ view3d.lastViewport={width:w,height:h};
      const skinKeep=track=>{if(track){track.lastPosed=posed;track.lastSocket=socketPose}};
      const ghost=o._ghost;
      if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
-      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
+      if(animatorDrivesPose(o)){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}track.graph=true;if(!skinStale(track)){const options=animatorPoseOptions(o._animatorFrame,skeletalClips(o,rig),o.animationMap||{});const shared=sharedSimplePose(o,cached.geometry,options);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});skinKeep(track)}}else{
       if(animationStates.get(o)?.graph)animationStates.delete(o);
       const desired=o.animationAuto===false?o.animation3dClip||'idle':(o.animation==='dead'?'death':o.animation||'idle');
       const clip=animationClipForState(rig.animations,desired,o.animationMap||{},animationStates.get(o),{automatic:o.animationAuto!==false});
@@ -1338,7 +1361,7 @@ view3d.lastViewport={width:w,height:h};
           const pose=sampleRigPose(rig,null,0,options);
           return {pose,vertices:deformGlbParts(cached.geometry,pose)};
          });
-         posed=shared.vertices;socketPose=shared.pose;
+         posed=shared.vertices;socketPose=shared.pose;markSharedPose(posed);
         }else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});
         skinKeep(track)
        }
@@ -1350,7 +1373,7 @@ view3d.lastViewport={width:w,height:h};
      // as it does on the first frame of the game, so a weapon on a hand socket sits where it will in Play.
      if(!ghost&&!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
       const rest=editorRestPoseOptions(o,rig);
-      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
+      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}const shared=sharedSimplePose(o,cached.geometry,rest);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
      }else if(animationStates.get(o)?.rest)animationStates.delete(o);
      if(!ghost&&rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
      // A ghost shows its source's pose of this frame ('current') or the model's bind pose ('rest').
@@ -1430,7 +1453,7 @@ view3d.lastViewport={width:w,height:h};
       }
      }else animatedLodChoices.delete(o);
      for(const [partIndex,part] of renderModel.parts.entries()){
-      const vertices=renderPose?.[partIndex]||(rig?renderModel.geometry.parts[partIndex].vertices:null);
+      const vertices=renderPose?.[partIndex]||(rig?renderModel.geometry.parts[partIndex].vertices:null);if(vertices&&!renderPose?.[partIndex])sharedPoseParts.add(vertices);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.
       const material=materialColorOverride(o,renderModel.geometry.parts[partIndex])||(o.colorCustomized?color:part.color);
       drawShape(part.mesh,position,scale,material,{
@@ -1556,11 +1579,11 @@ view3d.lastViewport={width:w,height:h};
    }
   }
   // A mesh used once keeps the ordinary path; repeated meshes become one instanced draw.
-  {const stats={batches:0,instances:0,singles:0};
+  {const stats={batches:0,instances:0,posedInstances:0,singles:0};
    for(const batch of instanceBatches.list()){
     if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly,wasInShadow=inShadow;shadowOnly=batch.shadowOnly;inShadow=batch.castShadows;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;inShadow=wasInShadow;continue}
-    stats.batches++;stats.instances+=batch.count;const data=batch.data();
-    opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic);if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
+    stats.batches++;stats.instances+=batch.count;if(batch.vertices)stats.posedInstances+=batch.count;const data=batch.data();
+    opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic,poseBufferFor(batch.mesh,batch.vertices));if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
    }
    view3d.lastInstanceStats={active:instancingActive,...stats};view3d.lastExactPoseStats=exactPoses.stats()}
   // Render all opaque geometry from the sun before drawing its lit version.

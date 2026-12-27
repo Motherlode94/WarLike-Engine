@@ -20,7 +20,7 @@ test('each animated character is derived from an untouched master and keeps its 
  assert.equal(animated.length,17);
  for(const entry of animated){
   const master=models.find(a=>a.id===entry.derivedFrom);assert.ok(master,entry.id);const decimated=master.sourceVariant==='rigged'; // else a statue rigged by our own tool, pictures resized
-  const file=bytes(entry.url),info=json(file).asset.extras.warlikeAnimation,source=bytes(master.url);
+  const file=bytes(entry.url),info=json(file).asset.extras.warlikeAnimation,source=bytes(master.sourceUrl||master.url);
   assert.equal(info.schema,'warlike.meshy-animated.v1');
   assert.equal(info.masterSha256,sha(source),entry.id+' was built from the current master');
   if(decimated)assert.equal(sha(image(file)),sha(image(source)),entry.id+' embeds the master texture unchanged');

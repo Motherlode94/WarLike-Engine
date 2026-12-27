@@ -9,9 +9,10 @@ import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-control
 import {isTypingTarget} from '../core/editor-clipboard.js';
 import {zoomAt} from '../core/camera.js';
 import {openComponentBrowser} from './component-browser.js';
+import {frameCanvasView,canvasViewOpen} from './ui-canvas-view.js';
 import {spriteBounds2d} from '../core/sprite-pivot-2d.js';
 export function frameEditorSelection(){
- if(state.playing)return;
+ if(state.playing||frameCanvasView())return;
  if(workspace.mode==='3d'){document.getElementById('view3dFocus')?.click();return}
  // As in 3D: the selection, or the whole scene when nothing is selected.
  const chosen=state.entities.filter(o=>state.selected.includes(o.id)),objects=(chosen.length?chosen:state.entities.filter(o=>o.enabled!==false)).map(spriteBounds2d);if(!objects.length)return;
@@ -37,7 +38,7 @@ export function initDesktopInteractions(){
   else if(target.closest('.inspector-component>summary')){const card=target.closest('.inspector-component');items=[...card.querySelectorAll('.unity-component-menu button')].map(b=>action(b.textContent,()=>b.click(),b.disabled));}
   else if(target.closest('#objects,#viewport,#properties,#projectContent')){
    const row=target.closest('[data-object-id]');if(row&&!state.selected.includes(Number(row.dataset.objectId))){state.selected=[Number(row.dataset.objectId)];notify()}
-   if(!row&&workspace.mode==='3d'&&target.closest('#viewport')){const picked=view3d.pickAt?.(event.clientX,event.clientY);if(picked&&!state.selected.includes(picked.id)){state.selected=[picked.id];notify()}}
+   if(!row&&workspace.mode==='3d'&&!canvasViewOpen()&&target.closest('#viewport')){const picked=view3d.pickAt?.(event.clientX,event.clientY);if(picked&&!state.selected.includes(picked.id)){state.selected=[picked.id];notify()}}
    const has=state.selected.length>0,canvas=document.getElementById(workspace.mode==='3d'?'canvas3d':'canvas'),r=canvas.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
    let point=null;if(target.closest('#viewport')){if(workspace.mode==='3d'){const hit=groundHit3d(event.clientX-r.left,event.clientY-r.top,sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius),r.width,r.height);if(hit)point={x:hit[0]*64,y:hit[2]*64}}else point={x:((event.clientX-r.left)/zoom-state.camera.x)/state.camera.zoom,y:((event.clientY-r.top)/zoom-state.camera.y)/state.camera.zoom}}
    items=[action('Créer un GameObject',()=>createSceneItem('empty',{point})),null,action('Cadrer la sélection',frameEditorSelection,!has,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),null,action('Ajouter un composant…',openComponentBrowser,!has),action('Ouvrir Blueprint',()=>document.getElementById('openBlueprint').click(),!has),action('Supprimer',deleteSelected,!has,'Suppr')];

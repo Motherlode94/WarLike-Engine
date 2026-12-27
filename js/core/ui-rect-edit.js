@@ -68,10 +68,11 @@ export function setUiRectOffset(rect,side,value){
  * One Rect Tool drag step in canvas units. `handle`: 'move', or a side/corner made of n, s, e, w ('ne', 'w'…).
  * `dx`/`dy` are screen-frame deltas (y down). The opposite side stays put, like Unity; with `symmetric`
  * (Alt) both sides move around the centre.
- * @param {any} rect @param {Box} parent @param {Box} start @param {string} handle @param {number} dx @param {number} dy @param {{symmetric?:boolean}} [options]
+ * @param {any} rect @param {Box} parent @param {Box} start @param {string} handle @param {number} dx @param {number} dy @param {{symmetric?:boolean,ratio?:boolean}} [options] ratio (Shift): a corner keeps the proportions
  */
-export function dragUiRect(rect,parent,start,handle,dx,dy,{symmetric=false}={}){
+export function dragUiRect(rect,parent,start,handle,dx,dy,{symmetric=false,ratio=false}={}){
  if(handle==='move')return uiRectPlacing(rect,parent,{...start,x:start.x+dx,y:start.y+dy});
+ if(ratio&&handle.length===2&&start.width>0&&start.height>0){const sx=handle.includes('e')?1:-1,sy=handle.includes('s')?1:-1,k=Math.max((start.width+dx*sx)/start.width,(start.height+dy*sy)/start.height,.01);dx=(k-1)*start.width*sx;dy=(k-1)*start.height*sy}
  let {x,y,width,height}=start;
  if(handle.includes('e')){width+=dx;if(symmetric){x-=dx;width+=dx}}
  if(handle.includes('w')){x+=dx;width-=dx;if(symmetric)width-=dx}

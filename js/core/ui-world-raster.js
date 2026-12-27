@@ -7,7 +7,7 @@ import {uiLayoutTree} from './ui-canvas-layout.js';
 import {uiTextStyle,uiFontFamily,uiFontVersion,uiFontElement,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
 import {gameProject} from './game-project.js';
 import {uiPointerState} from './ui-events.js';
-import {gameUiBinding} from './ui-game-overlay.js';
+import {gameUiBinding,uiOpacity} from './ui-game-overlay.js';
 import {urlFor} from '../assets/catalog.js';
 
 const hex=(/** @type {any} */v,/** @type {string} */fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
@@ -63,7 +63,7 @@ function fillClip(ctx,e,r){
 export function drawUiItems(ctx,items,entities){
  for(const item of items){
   const e=item.element||{},r=item.rect,kind=e.kind;if(!r||r.width<=0&&r.height<=0)continue;
-  ctx.save();ctx.globalAlpha*=clamp(n(item.alpha,1),0,1);
+  ctx.save();ctx.globalAlpha*=clamp(n(item.alpha,1),0,1)*uiOpacity(e);
   if(item.clip){ctx.beginPath();ctx.rect(item.clip.x,item.clip.y,item.clip.width,item.clip.height);ctx.clip()}
   if(r.rotation){const cx=r.x+r.width/2,cy=r.y+r.height/2;ctx.translate(cx,cy);ctx.rotate(r.rotation*Math.PI/180);ctx.translate(-cx,-cy)}
   const hidden=item.hiddenGraphic===true,c=e.control||{},disabled=item.interactable===false||c.interactable===false||e.interactable===false;
@@ -82,7 +82,7 @@ export function drawUiItems(ctx,items,entities){
     const img=e.sprite?image(urlFor(String(e.sprite))):null;if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height);
     drawUiMinimapMarkers(ctx,e,r,uiMinimapMarkers(e,entities));
    }else if(kind==='rawImage'){const img=image(rawImageUrl(e.texture));if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height)}
-   else if(kind==='progress'){const bound=gameUiBinding(e,entities),max=n(bound?.max,1)||1,v=clamp(n(bound?.value)/max,0,1);ctx.fillStyle='#1e2630';ctx.fillRect(r.x,r.y,r.width,r.height);ctx.fillStyle=hex(e.color,'#48cba9');ctx.fillRect(r.x,r.y,r.width*v,r.height)}
+   else if(kind==='progress'){const bound=gameUiBinding(e,entities),max=n(bound?.max,1)||1,v=clamp(bound?n(bound.value)/max:n(e.fillAmount),0,1);ctx.fillStyle=hex(e.backColor,'#1e2630');ctx.fillRect(r.x,r.y,r.width,r.height);ctx.fillStyle=hex(e.color,'#48cba9');ctx.fillRect(r.x,r.y,r.width*v,r.height)}
    else if(kind!=='text'&&kind!=='scrollRect'){ctx.fillStyle=hex(e.color,'#283e50');ctx.fillRect(r.x,r.y,r.width,r.height)}
    // Controls (Toggle, Slider, Scrollbar, Dropdown, Input Field), drawn like their overlay widgets.
    ctx.globalAlpha*=disabled&&['toggle','slider','scrollbar','dropdown','inputField'].includes(kind)?.55:1;

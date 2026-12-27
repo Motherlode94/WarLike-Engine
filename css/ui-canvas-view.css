@@ -1,0 +1,14 @@
+/* The Canvas seen flat in the Scene view (js/ui/ui-canvas-view.js). */
+#viewport .warlike-canvas-view{position:absolute;inset:0;z-index:17;overflow:hidden;background-color:#24272c;background-image:radial-gradient(#ffffff14 1px,transparent 1.2px);background-size:24px 24px;touch-action:none}
+#viewport .warlike-canvas-view.through{background:#0d11174d}
+#viewport .warlike-canvas-view.panning{cursor:grabbing}
+#viewport .warlike-canvas-frame{position:absolute;outline:2px solid #e8eef4;background:#5b6675;box-shadow:0 10px 40px #0009}
+#viewport .through .warlike-canvas-frame{background:#ffffff0a}
+#viewport .warlike-canvas-label{position:absolute;left:0;bottom:100%;padding:0 0 6px;font:600 12px system-ui,sans-serif;color:#e8eef4;white-space:nowrap}
+#viewport .warlike-canvas-bar{position:absolute;left:10px;top:10px;z-index:21;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 20px)}
+#viewport .warlike-canvas-bar[hidden],#viewport .warlike-canvas-open[hidden],#viewport .warlike-canvas-view[hidden]{display:none!important}
+#viewport .warlike-canvas-bar button,#viewport .warlike-canvas-bar select,#viewport .warlike-canvas-open{height:28px;padding:0 10px;font:12px system-ui,sans-serif;color:#e8eef4;background:#2f343b;border:1px solid #4a525d;border-radius:5px;cursor:pointer}
+#viewport .warlike-canvas-bar button.active{background:#2c5d87;border-color:#5fb0ff}
+#viewport .warlike-canvas-open{position:absolute;left:10px;top:10px;z-index:21}
+/* What belongs to the 3D or 2D scene steps aside while the interface is open. */
+.warlike-canvas-view-open #viewport .scene-orientation-gizmo,.warlike-canvas-view-open #viewport .scene-placement-options,.warlike-canvas-view-open #viewport .scene-axis{display:none!important}

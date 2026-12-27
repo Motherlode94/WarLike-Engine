@@ -128,6 +128,8 @@ try{
  checks.push('Rect Tool on a Button turned by 30°: the south-east handle follows the mouse (+40, +25 px) and the north-west corner stays in place');
  await page.evaluate(new Function('id',`return (async()=>{const [{state,notify},{record}]=await Promise.all([${load('state.js')},${load('history.js')}]);const b=state.entities.find(o=>o.id===id);b.uiRect.rotation=0;record('unrotate');notify()})()`),made.button);
  // 2D World Space canvas: drawn in the scene and sorted with the sprites by its Sort Order.
+ // The interface was open flat: back to the scene first.
+ const toScene=page.locator('.warlike-canvas-bar button').first();if(await toScene.isVisible())await toScene.click();
  const world2d=await page.evaluate(new Function(`return (async()=>{
   const [{state,notify},{record}]=await Promise.all([${load('state.js')},${load('history.js')}]);
   const host=document.getElementById('viewport'),c=state.camera,cx=(host.clientWidth*.25-c.x)/c.zoom,cy=(host.clientHeight*.7-c.y)/c.zoom;

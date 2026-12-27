@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,resolveUiRect,uiCanvasScale,uiLayoutTree} from '../js/core/ui-canvas-layout.js';
+import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,resolveUiRect,uiCanvasScale,uiLayoutTree,visibleUiCanvases} from '../js/core/ui-canvas-layout.js';
 test('Canvas Scaler uses reference resolution and responsive geometric blend',()=>{
  const canvas=defaultUiCanvas();
  assert.equal(uiCanvasScale(canvas,1920,1080),1);
@@ -70,4 +70,24 @@ test('OPT.04 world and overlay canvases each retain their own coordinate scale',
  assert.equal(items[0].rect.width,100);assert.equal(items[0].scale,.5);
  assert.equal(items[1].rect.width,200);assert.equal(items[1].scale,1);
  assert.equal(items[1].world,3);assert.deepEqual(items[1].worldSize,[800,600]);
+});
+
+
+test('Canvas chrome and actual layout share inherited active and eye visibility',()=>{
+ const root={id:1},canvas={id:2,parentId:1,uiCanvas:defaultUiCanvas()},button={id:3,parentId:2,uiRect:defaultUiRect(),uiElement:{...defaultUiElement(),kind:'button'}};
+ const other={id:4,uiCanvas:{...defaultUiCanvas(),renderMode:'world'}};
+ const entities=[root,canvas,button,other],ids=(editor=true)=>visibleUiCanvases(entities,{editor}).map(e=>e.id);
+ assert.deepEqual(ids(),[2,4]);assert.deepEqual(uiLayoutTree(entities,1920,1080,{editor:true}).map(e=>e.id),[3]);
+ root.enabled=false;assert.deepEqual(ids(),[4]);assert.deepEqual(uiLayoutTree(entities,1920,1080,{editor:true}),[]);assert.deepEqual(ids(false),[4]);
+ delete root.enabled;root.editorHidden=true;assert.deepEqual(ids(),[4]);assert.deepEqual(uiLayoutTree(entities,1920,1080,{editor:true}),[]);
+ assert.deepEqual(ids(false),[2,4]);assert.deepEqual(uiLayoutTree(entities,1920,1080).map(e=>e.id),[3]);
+ delete root.editorHidden;canvas.uiCanvas.enabled=false;assert.deepEqual(ids(),[4]);
+ canvas.uiCanvas.enabled=true;assert.deepEqual(ids(),[2,4]);assert.deepEqual(uiLayoutTree(entities,1920,1080,{editor:true}).map(e=>e.id),[3]);
+});
+test('portrait Canvas uses new viewport, not a stale 1024 x 768 layout',()=>{
+ const canvas={id:1,uiCanvas:defaultUiCanvas()},title={id:2,parentId:1,uiRect:{...defaultUiRect(),sizeDelta:[1200,120]},uiElement:{...defaultUiElement(),kind:'text'}};
+ const arr=[canvas,title],landscape=uiLayoutTree(arr,1024,768)[0].rect,portrait=uiLayoutTree(arr,1080,1920)[0].rect;
+ assert.ok(Math.abs(landscape.x*1080/1024-150.28567817450536)<.01, 'the old viewport reproduces the reported mismatch');
+ assert.ok(Math.abs(portrait.x+60)<1e-8);assert.ok(Math.abs(portrait.width-1200)<1e-8);
+ assert.deepEqual(uiLayoutTree(arr,1080,1920)[0].rect,portrait);
 });

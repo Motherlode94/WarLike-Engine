@@ -384,7 +384,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
  const gizmoRoad=()=>!state.playing&&!roadMode&&state.selected.length===1?selectedRoad():null;
- const transformSelection=()=>state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d);
+ const transformSelection=()=>state.entities.filter(o=>state.selected.includes(o.id)&&!o.roadSpline&&!o.gaiaRiver3d&&!o.gaiaLake3d&&!(o.uiCanvas?o.uiCanvas.renderMode!=='world':o.uiRect));
  const center=()=>{
   const road=gizmoRoad();if(road){const x=(road.x+road.w/2)/64,z=(road.y+road.h/2)/64;return [x,(terrainAt(x,z)??0)+road.roadSpline.elevationOffset,z]}
 

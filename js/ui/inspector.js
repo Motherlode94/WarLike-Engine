@@ -31,6 +31,8 @@ import {renderEditorCameraInspector} from './editor-camera-inspector.js';
 import {renderGaiaRoadInspector} from './gaia-road-inspector.js';
 import {mountGaiaInspector} from '../core/gaia-nature-panel.js';
 import {renderUiComponentsInspector} from './ui-components-inspector.js';
+import {isUiObject} from './ui-canvas-view.js';
+import {renderWarTextMeshInspector} from './ui-text-tools.js';
 import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {assetCredits} from './asset-credits.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank,validateEditorProperty} from '../core/component-definitions.js';
@@ -337,7 +339,7 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
  const b=document.createElement('button');b.type='button';b.className='inspector-animator-open';b.textContent='Ouvrir Animator';
  b.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:o.id}}));body.append(b);
-});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
+});renderUiComponentsInspector(root,o);renderWarTextMeshInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
 function renderObjectBehaviors(root,owner){
  const entries=[...(owner.sequence?[{index:-1,sequence:owner.sequence}]:[]),...(owner.sequences||[]).map((sequence,index)=>({index,sequence}))];
  for(const entry of entries){
@@ -788,7 +790,8 @@ activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive d
 activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
 activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
 header.append(identity,labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
-component(root,'Transform',body=>{
+// Unity: an object of the interface has a RectTransform instead of a Transform.
+if(!isUiObject(o))component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
   // Attached transforms are authored in bone space, not in the sampled world pose.
   const socket=workspace.mode==='3d'&&o.socket3d?.enabled!==false&&o.socket3d?.targetId!=null&&o.socket3d?.bone?o.socket3d:null;

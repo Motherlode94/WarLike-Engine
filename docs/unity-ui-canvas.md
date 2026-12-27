@@ -4,6 +4,26 @@
 
 **GameObject > UI > Button** (ou Text, Image, Slider…) fonctionne même sans Canvas : comme Unity, WarLike crée un **Canvas** et un **EventSystem**, puis place l’élément sous le Canvas. Un élément créé quand un objet UI est sélectionné devient son enfant.
 
+## La vue à plat du Canvas (projets 2D et 3D)
+
+Créer ou sélectionner un élément UI ouvre le Canvas **à plat dans la vue Scène**, même dans un projet 3D. Sélectionner un objet de la scène, ou « ⬡ Vue 3D », y revient ; « ▭ Canvas 2D » rouvre l’interface.
+
+- Le cadre blanc est l’écran du joueur. La liste choisit sa taille : celle du Canvas, 1920 × 1080, 1366 × 768, 2560 × 1080, 1024 × 768, téléphone, ou celle de la vue Jeu. Ce choix sert à vérifier les ancres : rien n’est écrit dans le projet.
+- **Molette** : zoom sous le pointeur. **Clic milieu ou droit, outil Main (Q)** : déplacer la vue. **F** : cadrer l’élément, ou tout le Canvas. « 👁 Scène » laisse voir la scène derrière.
+- **Glisser** déplace (alignement sur les bords et centres du parent et des voisins ; Ctrl pendant le geste : libre ; Shift : un seul axe). **Poignées** : redimensionner (Shift : garder les proportions, Alt : autour du centre). **Rond au-dessus** : tourner (Shift : par 15°). **Flèches** : 1 pixel, 10 avec Shift. **Shift ou Ctrl + clic** : plusieurs éléments.
+- **Double-clic** sur un texte ou un bouton : écrire sur place (Entrée valide, Échap annule). **Clic droit** : ajouter un élément, écrire, mettre devant ou derrière, copier, supprimer.
+- **Glisser une image** de la bibliothèque, ou un fichier PNG, JPG ou WebP de l’ordinateur, sur une Image, une Raw Image, un Button ou un Panel la remplace ; ailleurs sur le Canvas, une nouvelle Image est créée. L’Inspector propose aussi « 🖼 Choisir une image », y compris dans un projet 3D. Une image de l’ordinateur est réduite pour tenir dans le projet (200 000 caractères).
+- Un nouvel élément se place à côté des autres, sous le Canvas ou le Panel sélectionné. Un Text, un Button ou un Slider n’est pas un conteneur : l’élément créé devient son voisin.
+- Un Canvas **World Space** se modifie dans la scène, ou à plat avec « ▭ Canvas 2D ».
+
+## WarTextMesh
+
+**GameObject > UI > WarTextMesh**, ou « ✨ Activer WarTextMesh » sur un Text ou un Button existant : le texte est dessiné par TextMesh Pro by WarLike, net à toutes les tailles.
+
+- **Barre au-dessus du texte sélectionné** (Text, Button ou WarTextMesh) : police, taille, gras, italique, souligné, barré, alignement, couleur, fond. Police, souligné et barré activent WarTextMesh.
+- **Inspector** : majuscules, taille automatique, dégradé, contour, ombre, lueur, espacement, texte riche (`<b>`, `<i>`, `<u>`, `<color=#ffcc00>`, `<size=150%>`…).
+- Le texte, la taille, la couleur, le style et l’alignement restent dans `uiElement` : les scripts (`TMP_Text`, `Text`) ne changent pas. `uiTextPro` ne contient que les effets ; désactivé, le texte simple revient.
+
 ## La voir et la modifier dans la vue Scène
 
 - L’interface est affichée pendant l’édition, en 2D et en 3D (case **UI** de la barre d’outils de la scène pour la masquer). Elle est inerte : aucun clic, aucun signal hors Play.

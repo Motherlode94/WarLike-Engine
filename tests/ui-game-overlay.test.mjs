@@ -28,7 +28,7 @@ test('Engine browser mounts native game UI once, and uses signal-only interactio
  const source=readFileSync(new URL('../js/editor.js',import.meta.url),'utf8');
  const renderer=readFileSync(new URL('../js/core/ui-game-overlay.js',import.meta.url),'utf8');
  assert.match(source,/createGameUiOverlay\(host/);
- assert.match(source,/gameUiOverlay\.update\(state\.entities/);
+ assert.match(source,/gameUiOverlay\.update\(flat\?canvasView\.entities\(\):state\.entities/);
  assert.match(source,/emitSequenceSignal\(signal\)/);
  assert.match(renderer,/element\.textContent/);
  assert.doesNotMatch(renderer,/\.innerHTML\s*=/);

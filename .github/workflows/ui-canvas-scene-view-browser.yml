@@ -1,0 +1,32 @@
+name: UI Canvas Scene View Browser Acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  ui-canvas-scene-view:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - if: github.event_name == 'workflow_dispatch'
+        run: node --test tests/ui-game-overlay.test.mjs tests/ui-canvas-layout.test.mjs
+      - name: Menu and HUD built in the Scene view, compared with Play and the exported game
+        run: node scripts/test-ui-canvas-scene-view-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-canvas-scene-view-browser
+          path: .validation-tools/ui-canvas-scene-view/
+          if-no-files-found: warn

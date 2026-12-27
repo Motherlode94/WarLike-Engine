@@ -45,6 +45,7 @@ try{
    assert.deepEqual(await graph(),before,'Cancelling does not mutate the authored graph');
    await board.click({button:'right',position:{x:Math.min(200,b.width/2),y:b.height-100}});
   }
+  assert.equal(await page.locator('#warlikeDesktopMenu').isVisible(),false,'the general editor menu never covers the Blueprint palette');
   await page.getByRole('searchbox',{name:'Rechercher une action Blueprint'}).fill('Afficher un message');
   await page.locator('.bp-context-actions button').first().click();
   const after=await graph();assert.equal(after.nodes.length,before.nodes.length+1);

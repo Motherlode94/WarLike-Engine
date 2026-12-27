@@ -37,7 +37,7 @@ export function decorateInspectorComponents(root,owner){
   const descriptor=binding(card,owner),title=card.dataset.componentTitle;
   card.dataset.inspectorKey=descriptor?.id||title+':'+index;
   const summary=card.querySelector(':scope>summary');if(!summary)return;
-  bindInspectorFold(card,summary,context+keyFor(card),title==='Transform'||card.dataset.openByDefault==='true');
+  bindInspectorFold(card,summary,context+keyFor(card),title==='Transform'||card.dataset.openByDefault==='true'||/^(UI (RectTransform|Element|Canvas)|WarTextMesh)/.test(title||''));
   summary.querySelectorAll('.component-menu-toggle').forEach(node=>node.remove());
   card.querySelectorAll('.unity-component-menu').forEach(node=>node.remove());
   const value=descriptor?.get?.();

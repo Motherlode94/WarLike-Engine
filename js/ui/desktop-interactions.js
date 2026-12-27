@@ -9,9 +9,11 @@ import {copySelectedObjects,pasteObjectsFromClipboard} from './clipboard-control
 import {isTypingTarget} from '../core/editor-clipboard.js';
 import {zoomAt} from '../core/camera.js';
 import {openComponentBrowser} from './component-browser.js';
+import {frameCanvasView,canvasViewOpen,writeInCanvasView,stackUi} from './ui-canvas-view.js';
+import {record} from '../core/history.js';
 import {spriteBounds2d} from '../core/sprite-pivot-2d.js';
 export function frameEditorSelection(){
- if(state.playing)return;
+ if(state.playing||frameCanvasView())return;
  if(workspace.mode==='3d'){document.getElementById('view3dFocus')?.click();return}
  // As in 3D: the selection, or the whole scene when nothing is selected.
  const chosen=state.entities.filter(o=>state.selected.includes(o.id)),objects=(chosen.length?chosen:state.entities.filter(o=>o.enabled!==false)).map(spriteBounds2d);if(!objects.length)return;
@@ -29,24 +31,31 @@ export function initDesktopInteractions(){
  let anchor=null,right=null,lastRight=null,pan=null;
  const close=()=>{menu.hidden=true;menu.replaceChildren();document.body.classList.remove('desktop-menu-open')};
  const action=(label,run,disabled=false,key='')=>({label,run,disabled,key});
+ // These panels own their context menus (including Blueprint's wire/drop menu).
+ // Never open a second menu over them, including the deferred right-button release.
+ const specialized=target=>!document.body.classList.contains('hub-open')&&!!target.closest?.('#blueprintDialog,#projectPanel,#objects,.inspector-component>summary');
+
  function open(event){
-  const target=event.target;anchor=target;let items=[];const inHub=document.body.classList.contains('hub-open');
+  const target=event.target;if(specialized(target)){close();return}anchor=target;let items=[];const inHub=document.body.classList.contains('hub-open');
   if(inHub){const row=target.closest('.hub-project-card');if(row){items=[...row.querySelectorAll('.hub-project-commands button,.hub-project-favorite')].map(b=>action(b.classList.contains('hub-project-favorite')?'Épingler / détacher':b.textContent,()=>b.click(),b.disabled))}else items=[action('Nouveau projet',()=>document.getElementById('hubNewProject').click()),action('Apparence',()=>document.querySelector('[data-hub-tab="appearance"]').click())]}
-  else if(target.closest('#blueprintDialog')){const toolbar=document.querySelector('.bp-graph-toolbar');items=[...toolbar?.querySelectorAll('button')||[]].map(b=>action(b.textContent,()=>b.click(),state.playing||b.disabled));}
   else if(target.closest('.free-asset-card')){const card=target.closest('.free-asset-card'),preview=card.querySelector('.free-asset-preview'),asset=get3dAsset(preview?.dataset.assetId)||getAsset(preview?.dataset.assetId);items=[action(preview?.title||'Ouvrir la ressource',()=>preview?.click(),state.playing||preview?.disabled)];if(asset?.author)items.push(action('Auteur, licence et pack',()=>{document.dispatchEvent(new Event('warlike:open-sources'));const search=document.querySelector('#hubAboutSources input[type=search]');search.value=asset.packName||asset.author;search.dispatchEvent(new Event('input'))}));}
   else if(target.closest('.inspector-component>summary')){const card=target.closest('.inspector-component');items=[...card.querySelectorAll('.unity-component-menu button')].map(b=>action(b.textContent,()=>b.click(),b.disabled));}
   else if(target.closest('#objects,#viewport,#properties,#projectContent')){
    const row=target.closest('[data-object-id]');if(row&&!state.selected.includes(Number(row.dataset.objectId))){state.selected=[Number(row.dataset.objectId)];notify()}
-   if(!row&&workspace.mode==='3d'&&target.closest('#viewport')){const picked=view3d.pickAt?.(event.clientX,event.clientY);if(picked&&!state.selected.includes(picked.id)){state.selected=[picked.id];notify()}}
+   if(!row&&workspace.mode==='3d'&&!canvasViewOpen()&&target.closest('#viewport')){const picked=view3d.pickAt?.(event.clientX,event.clientY);if(picked&&!state.selected.includes(picked.id)){state.selected=[picked.id];notify()}}
    const has=state.selected.length>0,canvas=document.getElementById(workspace.mode==='3d'?'canvas3d':'canvas'),r=canvas.getBoundingClientRect(),zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1;
    let point=null;if(target.closest('#viewport')){if(workspace.mode==='3d'){const hit=groundHit3d(event.clientX-r.left,event.clientY-r.top,sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius),r.width,r.height);if(hit)point={x:hit[0]*64,y:hit[2]*64}}else point={x:((event.clientX-r.left)/zoom-state.camera.x)/state.camera.zoom,y:((event.clientY-r.top)/zoom-state.camera.y)/state.camera.zoom}}
    items=[action('Créer un GameObject',()=>createSceneItem('empty',{point})),null,action('Cadrer la sélection',frameEditorSelection,!has,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),null,action('Ajouter un composant…',openComponentBrowser,!has),action('Ouvrir Blueprint',()=>document.getElementById('openBlueprint').click(),!has),action('Supprimer',deleteSelected,!has,'Suppr')];
+   // On the interface: what one does with an element of the interface.
+   if(canvasViewOpen()&&target.closest('#viewport')){const o=state.entities.find(e=>e.id===state.selected.at(-1)),element=!!o?.uiRect&&!o.uiCanvas,stack=front=>{if(stackUi(state.entities,o,front)){record((front?'Mettre devant ':'Mettre derrière ')+o.name);notify()}};
+    items=[...[['Bouton','ui-button'],['Texte','ui-text'],['WarTextMesh','ui-text-pro'],['Image','ui-image'],['Panneau','ui-panel']].map(([label,kind])=>action('Ajouter · '+label,()=>createSceneItem(kind))),null,action('Écrire le texte',()=>writeInCanvasView(o.id),!element||!['text','button'].includes(o.uiElement?.kind),'double-clic'),action('Mettre devant',()=>stack(true),!element),action('Mettre derrière',()=>stack(false),!element),null,action('Cadrer',frameEditorSelection,false,'F'),action('Copier',copySelectedObjects,!has,'Ctrl+C'),action('Coller',pasteObjectsFromClipboard,false,'Ctrl+V'),action('Dupliquer',duplicateSelected,!has,'Ctrl+D'),action('Supprimer',deleteSelected,!has,'Suppr')]}
   }
   if(!items.length){close();return}close();for(const item of items){if(!item){menu.append(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.disabled=item.disabled;b.append(document.createTextNode(item.label));if(item.key){const k=document.createElement('kbd');k.textContent=item.key;b.append(k)}b.onclick=()=>{close();item.run()};menu.append(b)}
   const scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;menu.style.zoom=String(1/scale);menu.hidden=false;menu.style.left=event.clientX+'px';menu.style.top=event.clientY+'px';const bounds=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-bounds.width-5))+'px';menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-bounds.height-5))+'px';document.body.classList.add('desktop-menu-open');menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
  document.addEventListener('contextmenu',event=>{
-  if(isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
+  // Scene canvas handlers suppress the native browser menu, not the editor menu.
+  if(event.defaultPrevented&&!event.target.closest('#canvas,#canvas3d')||specialized(event.target)||isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
   if(right){right.event={target:event.target,clientX:event.clientX,clientY:event.clientY};return}
   if(lastRight?.moved&&performance.now()-lastRight.time<500)return;open(event);
  });

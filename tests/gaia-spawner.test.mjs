@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {get3dAsset} from '../js/assets/catalog-3d.js';
-import {gaiaSpawnerSettings,defaultGaiaSpawner,spawnerItemFor,spawnerInstances,spawnerColliders,spawnerEntity,natureColliders,biomeSpawners,gaiaBiomes,gaiaBiomeIds,plantedColor,SPAWNER_STRIDE,SPAWNER_LIMIT} from '../js/core/gaia-spawner.js';
+import {gaiaSpawnerSettings,defaultGaiaSpawner,spawnerItemFor,spawnerInstances,spawnerEntity,biomeSpawners,gaiaBiomes,gaiaBiomeIds,plantedColor,SPAWNER_STRIDE} from '../js/core/gaia-spawner.js';
+import {natureColliders} from '../js/core/gaia-planting.js';
 import {createGaiaWorld,gaiaWorldIds} from '../js/core/gaia-world-presets.js';
 import {initializeEditableTerrain} from '../js/core/gaia-terrain-sculpt.js';
 import {heightfieldAt3d} from '../js/core/gaia-terrain-physics.js';
@@ -33,16 +34,15 @@ test('roads and objects stay clear, and moving the area does not move what stays
  assert.ok(a.every(q=>Math.hypot(q[0],q[2])<=20));assert.ok(a.filter(q=>Math.hypot(q[0]-5,q[2])<=20).every(q=>b.has(q[0]+':'+q[2])));
 });
 test('trunks and rocks block the physics and the NavMesh; grass does not',()=>{
- const flat=terrain(),s=spawner({density:3}),list=spawnerColliders(spawnerInstances(s,[flat]));assert.ok(list.length>50&&list.every(c=>c.terrainId===1&&c.radius>.05&&c.height>2));
- const flowers=spawner({}, {items:[spawnerItemFor(get3dAsset('free-nature-kit-flower-purplea'))]});assert.equal(spawnerColliders(spawnerInstances(flowers,[flat])).length,0);
- const entities=[flat,s];assert.equal(natureColliders(entities).length,list.length);assert.equal(natureColliders(entities),natureColliders(entities),'computed once for all the orders');
- flat.terrainRevision3d++;assert.notEqual(natureColliders(entities),list);
+ const flat=terrain(),s=spawner({density:3}),list=natureColliders([flat,s]);assert.ok(list.length>50&&list.every(c=>c.terrainId===1&&c.radius>.05&&c.height>2));
+ const flowers=spawner({}, {items:[spawnerItemFor(get3dAsset('free-nature-kit-flower-purplea'))]});assert.equal(natureColliders([flat,flowers]).length,0);
+ const entities=[flat,s],box=[-20,-20,20,20],near=natureColliders(entities,box);assert.ok(near.length&&near.length<list.length/3,'only the ground asked for');assert.deepEqual(near,list.filter(c=>c.x+c.radius>=-20&&c.x-c.radius<=20&&c.z+c.radius>=-20&&c.z-c.radius<=20));
  const agent={id:9,name:'A',type:'mesh3d',x:-40*64,y:0,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:{...defaultNavMeshAgent(),radius:.3}};assert.ok(calculateAgentPath([...entities,agent],agent,{x:40*64,y:0},'3d'),'a way through the forest');
 });
-test('saved data is bounded, another version is left alone, and the count is limited',()=>{
+test('saved data is bounded and another version is left alone',()=>{
  assert.equal(gaiaSpawnerSettings({schema:'later'}),null);const s=gaiaSpawnerSettings({schema:'warlike.gaia.spawner.v1',seed:'x',rules:{density:1e9,slopeMin:50,slopeMax:10,layers:['lava','rock']},items:[null,{assetId:'a',height:-3},{assetId:5}]});
  assert.equal(s.rules.density,200);assert.equal(s.rules.slopeMax,50);assert.deepEqual(s.rules.layers,['rock']);assert.equal(s.items.length,1);assert.equal(s.items[0].height,.05);
- const r=spawnerInstances(spawner({density:200,spacing:0}),[terrain(200)]);assert.equal(r.total,SPAWNER_LIMIT);assert.equal(r.limited,true);
+ const r=spawnerInstances(spawner({density:200,spacing:0}),[terrain(200)]);assert.ok(r.total>70000,'no hidden limit: '+r.total);assert.equal(r.limited,false);
  assert.equal(spawnerInstances(spawner({}, {enabled:false}),[terrain()]).total,0);assert.equal(spawnerInstances(spawner(),[]).total,0);
 });
 test('every biome uses models that exist, and every world is complete and reproducible',()=>{

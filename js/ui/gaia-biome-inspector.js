@@ -1,5 +1,5 @@
 // Inspector of a terrain's biomes (js/core/gaia-biome-map.js) and the brush that paints them in the Scene view.
-// A stroke is one Undo step. The ground is recoloured under the brush only; the plants follow when the button is released.
+// A stroke is one Undo step. The ground is recoloured under the brush, and the chunks of plants it touches follow at once.
 import {state,notify,keepEntities} from '../core/state.js';
 import {record} from '../core/history.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
@@ -33,14 +33,14 @@ function install(){
  const dab=p=>{const terrain=usable();if(!terrain||!p)return;try{if(paintBiome(terrain,{mode:brush.mode,biome:brush.biome,...p,radius})){stroke.changed=true;if(brush.mode==='paint')paintBiomeGround(terrain,{...p,radius})}}catch(error){console.warn('[WarLike] Biome :',error)}};
  canvas.addEventListener('pointerdown',event=>{
   if(event.button!==0||event.altKey||!usable())return;const p=point(event);if(!p)return;
-  event.preventDefault();event.stopImmediatePropagation();stroke={id:event.pointerId,changed:false};view3d.plantingPaused=true;try{canvas.setPointerCapture(event.pointerId)}catch{}dab(p);show(p);
+  event.preventDefault();event.stopImmediatePropagation();stroke={id:event.pointerId,changed:false};try{canvas.setPointerCapture(event.pointerId)}catch{}dab(p);show(p);
  },true);
  canvas.addEventListener('pointermove',event=>{
   if(!usable()){svg.style.display='none';return}const p=point(event);show(p);if(!stroke||stroke.id!==event.pointerId)return;
   event.stopImmediatePropagation();const now=performance.now();if(now-last>40){last=now;dab(p)}
  },true);
  const end=event=>{
-  if(!stroke||stroke.id!==event.pointerId)return;if(event.type==='pointerup')dab(point(event));const {changed}=stroke;stroke=null;view3d.plantingPaused=false;event.stopImmediatePropagation();
+  if(!stroke||stroke.id!==event.pointerId)return;if(event.type==='pointerup')dab(point(event));const {changed}=stroke;stroke=null;event.stopImmediatePropagation();
   if(changed){record('Gaia · '+(brush?.mode==='erase'?'effacer un biome':brush?.mode==='redraw'?'autre tirage local':'peindre un biome'));notify()}
  };
  canvas.addEventListener('pointerup',end,true);canvas.addEventListener('pointercancel',end,true);canvas.addEventListener('pointerleave',()=>{if(!stroke)svg.style.display='none'});

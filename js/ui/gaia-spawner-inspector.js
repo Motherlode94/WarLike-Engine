@@ -4,7 +4,8 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {get3dAsset,allAssets3d} from '../assets/catalog-3d.js';
 import {view3d} from '../core/viewport-3d-shared.js';
-import {gaiaSpawnerSettings,defaultGaiaSpawner,spawnerItemFor,spawnerInstances,spawnerEntity,spawnerCenter,biomeSpawners,gaiaBiomes,SPAWNER_LAYERS,SPAWNER_ITEMS} from '../core/gaia-spawner.js';
+import {gaiaPlanting,emptyRejections} from '../core/gaia-planting.js';
+import {gaiaSpawnerSettings,defaultGaiaSpawner,spawnerItemFor,spawnerEntity,spawnerCenter,biomeSpawners,gaiaBiomes,SPAWNER_LAYERS,SPAWNER_ITEMS} from '../core/gaia-spawner.js';
 import {biomeOf} from '../core/gaia-biome-map.js';
 import {createGaiaWorld,gaiaWorlds} from '../core/gaia-world-presets.js';
 
@@ -36,8 +37,8 @@ export function renderGaiaSpawnerInspector(parent,object){
  const fields=element('div','component-content gaia-road-fields');details.append(element('summary','','🌱 Semeur Gaia'),fields);parent.append(details);
  const s=gaiaSpawnerSettings(object.gaiaSpawner3d),locked=state.playing;
  if(!s){fields.append(element('p','gaia-road-hint','Données d’une autre version : conservées sans modification.'));return}
- const planted=spawnerInstances(object,state.entities),lost=Object.entries({biome:'hors du biome',slope:'pente',height:'altitude',layer:'type de sol',cluster:'bosquets',occupied:'place occupée',spacing:'espacement'}).map(([k,l])=>[planted.rejected[k],l]).filter(([n])=>n).sort((a,b)=>b[0]-a[0]);
- const info=element('p','gaia-road-hint',!hasGaiaTerrain()?'Aucun terrain Gaia dans la scène : rien à semer. Crée un monde avec GameObject › Gaia.':planted.total.toLocaleString('fr-FR')+' éléments plantés'+(planted.limited?' (maximum atteint)':'')+(lost.length?' · écartés surtout par : '+lost.slice(0,2).map(l=>l[1]).join(', '):''));info.dataset.gaia='count';fields.append(info);
+ if(!locked)gaiaPlanting.sync(state.entities);const plan=gaiaPlanting.plan(object.id),planted=plan?gaiaPlanting.estimate(plan):{total:0,exact:true,limited:false,rejected:emptyRejections()},lost=Object.entries({biome:'hors du biome',slope:'pente',height:'altitude',layer:'type de sol',cluster:'bosquets',occupied:'place occupée',spacing:'espacement'}).map(([k,l])=>[planted.rejected[k],l]).filter(([n])=>n).sort((a,b)=>b[0]-a[0]);
+ const info=element('p','gaia-road-hint',!hasGaiaTerrain()?'Aucun terrain Gaia dans la scène : rien à semer. Crée un monde avec GameObject › Gaia.':(planted.exact?'':'environ ')+planted.total.toLocaleString('fr-FR')+' éléments plantés'+(planted.limited?' (maximum atteint)':'')+(lost.length?' · écartés surtout par : '+lost.slice(0,2).map(l=>l[1]).join(', '):''));info.dataset.gaia='count';fields.append(info);
  const edit=(label,change)=>{if(locked)return;const next=gaiaSpawnerSettings(object.gaiaSpawner3d);change(next);object.gaiaSpawner3d=gaiaSpawnerSettings(next);record('Semeur Gaia · '+label);notify()};
  const row=(label,input,box=fields)=>{const r=element('label','gaia-road-property');input.setAttribute('aria-label','Semeur Gaia · '+label);input.disabled=locked;r.append(element('span','',label),input);box.append(r);return input};
  const number=(label,value,min,max,step,change,box)=>{const input=element('input');Object.assign(input,{type:'number',min:String(min),max:String(max),step:String(step),value:String(Math.round(value*1000)/1000)});

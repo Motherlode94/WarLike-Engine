@@ -11,7 +11,7 @@ import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js
 import {solidBody3d,activeBody3d} from './collision-3d.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {natureColliders} from './gaia-spawner.js';
+import {natureColliders} from './gaia-planting.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 
 const PX=64;
@@ -220,8 +220,8 @@ export function navDynamicClear(a,b,rects,pad){
 }
 
 /** What blocks the agents of this scene (rectangles on the ground plane, scene pixels). */
-/** @param {any[]} entities @param {any} agent @param {string} mode @param {ReturnType<typeof navScatterObstacles>|null} [scatterSnapshot] */
-export function navObstacles(entities,agent,mode,scatterSnapshot=null){
+/** @param {any[]} entities @param {any} agent @param {string} mode @param {NatureNear|null} [nature] @param {number[]|null} [area] only this box of the ground (scene pixels) */
+export function navObstacles(entities,agent,mode,nature=null,area=null){
  const rects=[...navBlockers(entities)];
  const feet=n(agent.elevation3d),step=.4;
  for(const o of entities){
@@ -233,20 +233,27 @@ export function navObstacles(entities,agent,mode,scatterSnapshot=null){
    rects.push({id:o.id,x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.depth3d,n(o.h,32))});
   }else{if(!solidCollider2d(o))continue;const r=colliderRect2d(o);rects.push({id:o.id,...r})}
  }
- if(mode==='3d')rects.push(...(scatterSnapshot??navScatterObstacles(entities)));
+ if(mode==='3d')for(const r of (nature??navNature(entities))(area))rects.push(r);
  return rects;
 }
-/** Build once per synchronous planning operation. No persistent cache survives scene edits.
- * @param {any[]} entities
+/** @typedef {{id:any,x:number,y:number,w:number,h:number}} NatureRect @typedef {(area?:number[]|null)=>NatureRect[]} NatureNear */
+/** Trees and rocks that block, asked box by box (scene pixels): a path reads the forest it may cross, not the whole world.
+ * One reader per synchronous planning operation: no cache survives scene edits.
+ * @param {any[]} entities @returns {NatureNear}
  */
-export function navScatterObstacles(entities){
- const active=new Set(navTerrains(entities).map(t=>t.id)),count=new Map(),rects=/** @type {any[]} */([]);if(!active.size)return rects;
- for(const c of natureColliders(entities)){
-  const n=count.get(c.terrainId)||0;if(!active.has(c.terrainId)||n>=8000)continue;count.set(c.terrainId,n+1);
-  rects.push({id:c.terrainId,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
- }
- return rects;
+export function navNature(entities){
+ const active=new Set(navTerrains(entities).map(t=>t.id)),kept=/** @type {Map<string,NatureRect[]>} */(new Map());if(!active.size)return ()=>[];
+ return (area=null)=>{
+  // Rounded to 32 m, so the members of a group share what was read.
+  const box=area?[Math.floor(area[0]/2048)*32,Math.floor(area[1]/2048)*32,Math.ceil(area[2]/2048)*32,Math.ceil(area[3]/2048)*32]:null,key=box?box.join():'';let rects=kept.get(key);
+  if(!rects){rects=[];for(const c of natureColliders(entities,box))if(active.has(c.terrainId))rects.push({id:c.terrainId,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});kept.set(key,rects)}
+  return rects;
+ };
 }
+/** Everything at once. @param {any[]} entities */
+export const navScatterObstacles=entities=>navNature(entities)(null);
+/** The ground a path may use between two points: their box, with room to go around. @param {{x:number,y:number}} a @param {{x:number,y:number}} b @param {number} [room] metres */
+const pathArea=(a,b,room=Math.max(24,Math.hypot(b.x-a.x,b.y-a.y)/PX*.35))=>[Math.min(a.x,b.x)-room*PX,Math.min(a.y,b.y)-room*PX,Math.max(a.x,b.x)+room*PX,Math.max(a.y,b.y)+room*PX];
 /** Snapshot for a synchronous batch of orders only. No scene mutations may
  * occur between queries. Terrain weights, water, links and scatter are shared.
  * @param {any[]} entities @param {string} mode
@@ -254,18 +261,19 @@ export function navScatterObstacles(entities){
 function createOrderSnapshot(entities,mode){
  const terrains=mode==='3d'?navTerrains(entities):[];
  const water=mode==='3d'?createWaterQuery(entities):null;
- return {terrains,water,scatterSnapshot:mode==='3d'?navScatterObstacles(entities):null,
+ return {terrains,water,nature:mode==='3d'?navNature(entities):null,
   weighted:terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0])),links:navLinks(entities)};
 }
 /**
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null,snapshot?:ReturnType<typeof createOrderSnapshot>|null,blockers?:ReturnType<typeof navObstacles>|null}} [options] */
-export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null,snapshot=null,blockers=null}={}){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,room?:number,snapshot?:ReturnType<typeof createOrderSnapshot>|null,blockers?:ReturnType<typeof navObstacles>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null,snapshot=null,blockers=null,room=undefined}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
- const obstacles=blockers??[...navObstacles(entities,o,mode,snapshot?.scatterSnapshot??scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const nature=mode==='3d'?snapshot?.nature??navNature(entities):null,area=blockers?null:pathArea(start,target,room);
+ const obstacles=blockers??[...navObstacles(entities,o,mode,nature,area),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
  const terrains=snapshot?.terrains??(mode==='3d'?navTerrains(entities):[]),slope=n(o.characterController?.slopeLimit,45);
  const water=snapshot?snapshot.water:mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
@@ -285,6 +293,8 @@ export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSn
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
  if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=snapshot?.links??navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
+ // The way around leads further than the ground read: once more, with that ground too.
+ if(area&&room===undefined&&path?.length){let far=0;for(const p of path)far=Math.max(far,area[0]-p.x,area[1]-p.y,p.x-area[2],p.y-area[3]);if(far>0)return calculateAgentPath(entities,o,target,mode,{ignore,snapshot,room:Math.hypot(target.x-start.x,target.y-start.y)/PX*.35+far/PX+80})}
  const points=path||[];let length=0,previous=start;
  for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
  return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
@@ -423,7 +433,7 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
  const c=o.navMeshAgent||defaultNavMeshAgent(),p=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX,slope=n(o.characterController?.slopeLimit,45);
  // The pathfinder recovers from blocked start and goal cells: the arrival point itself is checked with the agent's
  // full radius, so nobody is sent into a wall or onto another body.
- const blockers=[...navObstacles(entities,o,mode,env.scatterSnapshot),...navDynamicObstacles(entities,o,mode,together)];
+ const blockers=[...navObstacles(entities,o,mode,env.nature,pathArea(p,slot)),...navDynamicObstacles(entities,o,mode,together)];
  if(blockers.some(r=>slot.x>=r.x-radius&&slot.x<=r.x+r.w+radius&&slot.y>=r.y-radius&&slot.y<=r.y+r.h+radius))return {ok:false,reason:'occupied'};
  // Ground it can stand on: its travel medium (land / water) and, out of water, a slope under its Slope Limit.
  if(env.three){

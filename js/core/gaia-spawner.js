@@ -1,16 +1,13 @@
 // Gaia spawner (GAIA.04 / GAIA.05): plants models of the Library — trees, rocks, bushes, ruins — over the terrains,
 // following rules. The scene saves the rules only: instances are computed again from the seed and the terrain, so they
 // follow every sculpt, road, lake and building, and a forest of thousands of trees weighs a few hundred bytes.
-import {validTerrainHeightfield,heightfieldAt3d} from './gaia-terrain-physics.js';
-import {seededRandom,createNoise2d} from './gaia-terrain-look.js';
-import {biomeSampler} from './gaia-biome-map.js';
-import {exclusionMask,scatterInstances,scatterColliders,validTerrainScatter} from './gaia-scatter.js';
+import {createGaiaPlanting,emptyRejections} from './gaia-planting.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const num=(v,fallback,a,b)=>clamp(Number.isFinite(Number(v))&&v!==null&&v!==''?Number(v):fallback,a,b);
 export const SPAWNER_SCHEMA='warlike.gaia.spawner.v1';
 export const SPAWNER_LAYERS=Object.freeze(['grass','soil','rock','sand','snow']);
-export const SPAWNER_LIMIT=20000,SPAWNER_ITEMS=16,SPAWNER_CHUNK=32,SPAWNER_STRIDE=10;
+export const SPAWNER_ITEMS=16,SPAWNER_CHUNK=32,SPAWNER_STRIDE=10;
 export const SPAWNER_SHAPES=Object.freeze(['terrain','circle','rect']);
 export const SPAWNER_COLLISIONS=Object.freeze(['none','trunk','full']);
 
@@ -42,90 +39,19 @@ export function spawnerItemFor(asset){
  return {assetId:String(asset?.id||''),weight:1,height,variation:rock?.45:.25,align:rock?.8:plant?.5:0,sink:rock?.12:.02,collide:tree?'trunk':plant||height<.5?'none':'full',footprint,wind:plant?.5:tree?.06:0,draw:Math.round(clamp(height*110,60,900)),leaf:/^free-nature-kit-/.test(String(asset?.id||''))?'#579a3f':''};
 }
 
-// A place of the world always draws the same numbers: moving or resizing the area never moves what stays inside.
-const placeSeed=(seed,ix,iz)=>(Math.imul(ix,73856093)^Math.imul(iz,19349663)^Math.imul(seed,83492791))>>>0||1;
 export const spawnerCenter=o=>[(Number(o.x)||0)/64+(Number(o.w)||64)/128,(Number(o.y)||0)/64+(Number(o.depth3d??o.h)||64)/128];
 /**
- * What the spawner plants. Per item, 32 m chunks of SPAWNER_STRIDE numbers per instance: base x, y, z · height ·
- * rotation quaternion · tint · terrain index. @param {any} entity @param {any[]} entities
+ * Everything the spawner plants, at once (tests, small scenes). The editor, the game, the physics and the NavMesh use the
+ * chunks of gaia-planting.js, which only compute what is near or touched. @param {any} entity @param {any[]} entities
  */
 export function spawnerInstances(entity,entities=[]){
- const s=gaiaSpawnerSettings(entity?.gaiaSpawner3d),result={items:s?.items||[],chunks:[],total:0,limited:false,terrains:/** @type {number[]} */([]),rejected:{biome:0,terrain:0,slope:0,height:0,layer:0,cluster:0,occupied:0,spacing:0}};
- if(!s||!s.enabled||!s.items.length||!(s.rules.density>0))return result;
- const weights=s.items.map(i=>i.weight),sum=weights.reduce((a,b)=>a+b,0);if(!(sum>0))return result;
- const [cx,cz]=spawnerCenter(entity),r=s.rules,noise=createNoise2d(s.seed),step=Math.max(.35,Math.sqrt(100/r.density));
- const half=s.shape==='circle'?[s.radius,s.radius]:s.shape==='rect'?[s.width/2,s.depth/2]:[Infinity,Infinity],byItem=s.items.map(()=>new Map());
- // Two trees never stand closer than the spacing: neighbours already planted are looked up in cells of that size.
- const planted=new Map(),near=(x,z)=>{if(!(r.spacing>0))return false;const a=Math.floor(x/r.spacing),b=Math.floor(z/r.spacing);for(let i=a-1;i<=a+1;i++)for(let k=b-1;k<=b+1;k++)for(const p of planted.get(i+':'+k)||[])if((p[0]-x)**2+(p[1]-z)**2<r.spacing**2)return true;return false};
- const keep=(x,z)=>{if(!(r.spacing>0))return;const key=Math.floor(x/r.spacing)+':'+Math.floor(z/r.spacing),list=planted.get(key);if(list)list.push([x,z]);else planted.set(key,[[x,z]])};
- for(const terrain of entities){
-  const t=terrain?.terrainHeightfield;if(!terrain||terrain.enabled===false||!validTerrainHeightfield(t))continue;
-  const tx0=t.offsetX-t.size/2,tz0=t.offsetZ-t.size/2,x0=Math.max(tx0,cx-half[0]),x1=Math.min(tx0+t.size,cx+half[0]),z0=Math.max(tz0,cz-half[1]),z1=Math.min(tz0+t.size,cz+half[1]);
-  if(x0>=x1||z0>=z1)continue;
-  const ground=result.terrains.push(terrain.id)-1,elevation=Number(terrain.elevation3d)||0,n=t.resolution,blocked=exclusionMask(t,entities,{road:r.roadMargin,water:r.waterMargin,object:r.objectMargin});
-  // A spawner of a painted biome plants with the share of its biome: forests thin out while the next biome begins.
-  // Without a biome it plants the ground left unpainted (or everywhere, when asked).
-  const map=biomeSampler(terrain);if(s.biome&&!map)continue;
-  const layerAt=(x,z)=>t.paint?.[clamp(Math.round((z-tz0)/t.size*(n-1)),0,n-1)*n+clamp(Math.round((x-tx0)/t.size*(n-1)),0,n-1)]||'grass',reach=Math.max(.25,t.size/(n-1)*.5);
-  for(let iz=Math.floor(z0/step);iz<=Math.floor(z1/step);iz++)for(let ix=Math.floor(x0/step);ix<=Math.floor(x1/step);ix++){
-   const rand=seededRandom(placeSeed(s.seed+(map?map.draw((ix+.5)*step,(iz+.5)*step)*7717:0),ix,iz)),x=(ix+rand())*step,z=(iz+rand())*step,pick=rand()*sum,size=rand(),turn=rand()*Math.PI*2,tint=rand(),chance=rand(),share=rand();
-   if(x<x0||x>=x1||z<z0||z>=z1)continue;
-   if(map&&!(s.everywhere&&!s.biome)&&share>=map.weight(s.biome||'',x,z)){result.rejected.biome++;continue}
-   // The area fades over its last metres instead of ending on a line.
-   if(s.shape!=='terrain'){const inside=s.shape==='circle'?s.radius-Math.hypot(x-cx,z-cz):Math.min(half[0]-Math.abs(x-cx),half[1]-Math.abs(z-cz));if(inside<0||r.edge>0&&inside<r.edge&&chance>inside/r.edge)continue}
-   if(r.coverage<1&&.5+noise(x/r.clusterSize,z/r.clusterSize)*.75>r.coverage){result.rejected.cluster++;continue}
-   const y=heightfieldAt3d(t,x,z);if(y===null){result.rejected.terrain++;continue}
-   if(y+elevation<r.heightMin||y+elevation>r.heightMax){result.rejected.height++;continue}
-   if(!r.layers.includes(layerAt(x,z))){result.rejected.layer++;continue}
-   // At the last metres of a terrain the slope is read towards the inside.
-   const rise=(ex,ez)=>{const a=heightfieldAt3d(t,x+ex,z+ez);if(a!==null)return (a-y)/reach;const b=heightfieldAt3d(t,x-ex,z-ez);return b===null?0:(y-b)/reach},dx=rise(reach,0),dz=rise(0,reach),slope=Math.atan(Math.hypot(dx,dz))*180/Math.PI;
-   if(slope<r.slopeMin||slope>r.slopeMax){result.rejected.slope++;continue}
-   if(blocked(x,z)){result.rejected.occupied++;continue}
-   if(near(x,z)){result.rejected.spacing++;continue}
-   if(result.total>=SPAWNER_LIMIT){result.limited=true;continue}
-   let k=0,left=pick;while(k<weights.length-1&&left>=weights[k])left-=weights[k++];
-   const item=s.items[k],height=item.height*(1+(size*2-1)*item.variation);
-   // Yaw, then the share of the ground's slope the item follows (rocks lie on it, trees stay upright).
-   let q=[0,Math.sin(turn/2),0,Math.cos(turn/2)];
-   if(item.align>0&&slope>.5){const l=Math.hypot(dx,1,dz),up=[-dx/l,1/l,-dz/l],angle=Math.acos(clamp(up[1],-1,1))*item.align,al=Math.hypot(up[2],up[0])||1,h=Math.sin(angle/2),a=[up[2]/al*h,0,-up[0]/al*h,Math.cos(angle/2)];
-    q=[a[3]*q[0]+a[0]*q[3]+a[1]*q[2]-a[2]*q[1],a[3]*q[1]-a[0]*q[2]+a[1]*q[3]+a[2]*q[0],a[3]*q[2]+a[0]*q[1]-a[1]*q[0]+a[2]*q[3],a[3]*q[3]-a[0]*q[0]-a[1]*q[1]-a[2]*q[2]]}
-   const key=Math.floor(x/SPAWNER_CHUNK)+':'+Math.floor(z/SPAWNER_CHUNK);let chunk=byItem[k].get(key);
-   if(!chunk){chunk={item:k,values:[],min:[Infinity,Infinity],max:[-Infinity,-Infinity]};byItem[k].set(key,chunk)}
-   chunk.values.push(x,y+elevation-item.sink*height,z,height,...q,.86+tint*.22,ground);
-   chunk.min=[Math.min(chunk.min[0],x),Math.min(chunk.min[1],z)];chunk.max=[Math.max(chunk.max[0],x),Math.max(chunk.max[1],z)];keep(x,z);result.total++;
-  }
- }
- for(const map of byItem)for(const c of map.values()){const mx=(c.min[0]+c.max[0])/2,mz=(c.min[1]+c.max[1])/2,item=s.items[c.item];
-  result.chunks.push({item:c.item,count:c.values.length/SPAWNER_STRIDE,center:[mx,mz],radius:Math.hypot(c.max[0]-mx,c.max[1]-mz)+item.height*(1+item.variation)*Math.max(1,item.footprint*2),data:new Float32Array(c.values)})}
+ const planting=createGaiaPlanting(),result={items:gaiaSpawnerSettings(entity?.gaiaSpawner3d)?.items||[],chunks:/** @type {any[]} */([]),total:0,limited:false,terrains:/** @type {number[]} */([]),rejected:emptyRejections()};
+ planting.sync(entities,[entity]);const plan=planting.plan(entity?.id);if(!plan)return result;result.terrains=plan.terrains.map(t=>t.id);
+ for(const [cx,cz] of plan.chunkKeys()){const chunk=planting.chunk(plan,cx,cz);result.total+=chunk.count;result.limited||=chunk.limited;for(const k of Object.keys(result.rejected))result.rejected[k]+=chunk.rejected[k];
+  for(const part of chunk.parts)result.chunks.push({item:part.item,count:part.count,data:part.data,center:chunk.center,radius:chunk.radius})}
  return result;
 }
-/** Trunks and rocks as upright cylinders, in metres. @param {ReturnType<typeof spawnerInstances>} instances */
-export function spawnerColliders(instances){
- const out=[];
- for(const c of instances.chunks){const item=instances.items[c.item];if(item.collide==='none')continue;
-  for(let i=0;i<c.count;i++){const o=i*SPAWNER_STRIDE,d=c.data,height=d[o+3];
-   out.push({terrainId:instances.terrains[d[o+9]],x:d[o],y:d[o+1],z:d[o+2],radius:Math.max(.08,item.collide==='trunk'?height*item.footprint*.18:height*item.footprint*.8),height})}}
- return out;
-}
 export const gaiaSpawners=entities=>(entities||[]).filter(o=>o?.gaiaSpawner3d&&o.enabled!==false&&gaiaSpawnerSettings(o.gaiaSpawner3d)?.enabled);
-/** Everything the instances depend on: rules, place, terrains (their revisions) and what occupies the ground. */
-export const spawnerSignature=(o,terrainKey,obstacles)=>JSON.stringify(o.gaiaSpawner3d)+'|'+spawnerCenter(o).map(v=>v.toFixed(3)).join(',')+'|'+terrainKey+'|'+obstacles;
-export const terrainsKey=entities=>(entities||[]).filter(t=>t?.terrainHeightfield).map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0,t.enabled!==false?1:0,t.terrainHeightfield.offsetX,t.terrainHeightfield.offsetZ,t.terrainHeightfield.size,t.terrainHeightfield.resolution,t.gaiaBiomes3d?.revision||0].join(':')).join(',');
-
-// Trees and rocks that block, for the physics and the NavMesh. They were computed again for every order given to every
-// agent; they only change when the vegetation, the rules or the terrain do, or when Play starts (refresh).
-/** @type {WeakMap<any[],{key:string,list:any[]}>} */
-const natureCache=new WeakMap();
-export function natureColliders(entities,{refresh=false}={}){
- const terrains=(entities||[]).filter(o=>o&&o.enabled!==false&&validTerrainHeightfield(o.terrainHeightfield)),spawners=terrains.length?gaiaSpawners(entities):[];
- const scattered=terrains.filter(t=>validTerrainScatter(t.terrainScatter3d));if(!scattered.length&&!spawners.length)return [];
- const key=terrainsKey(entities)+'|'+scattered.map(t=>t.id+':'+(t.terrainScatter3d.revision||0)+':'+(t.terrainScatter3d.seed||0)).join(',')+'|'+spawners.map(o=>spawnerSignature(o,'','')).join('|');
- const kept=natureCache.get(entities);if(kept&&!refresh&&kept.key===key)return kept.list;
- const list=[];for(const t of scattered)for(const c of scatterColliders(scatterInstances(t,entities)))list.push({...c,terrainId:t.id});
- for(const o of spawners)list.push(...spawnerColliders(spawnerInstances(o,entities)));
- natureCache.set(entities,{key,list});return list;
-}
-
 // ---- Biomes ready to plant: each is a few spawners made of models present in the Library.
 const nature='free-nature-kit-',kit='warlike-kit2-';
 const spec=(name,ids,rules,change={})=>({name,ids,rules,change});

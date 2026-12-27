@@ -68,7 +68,8 @@ import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
 import {createWaterPass3d} from './gaia-water-pass.js';
 import {validRiver,validLake,riverMesh,lakeMesh,waterStyles,waterPhase,waterTemperature,createWaterQuery,waterSignature,setActiveWaterQuery,setGlobalWaterTemperature} from './gaia-water.js';
 import {validTerrainScatter,scatterInstances,scatterObstacleSignature,scatterMesh,scatterKinds} from './gaia-scatter.js';
-import {gaiaSpawners,spawnerInstances,spawnerSignature,terrainsKey,plantedColor,SPAWNER_STRIDE} from './gaia-spawner.js';
+import {gaiaSpawners} from './gaia-spawner.js';
+import {createPlantingView} from './gaia-planting-view.js';
 import {tickFxRuntime,emitFx} from './fx-runtime.js';
 import {createWaterInteraction} from './gaia-water-interaction.js';
 import {timelinePreview} from './timeline-preview.js';
@@ -602,7 +603,7 @@ export function createRenderer3d(vp){
   for(const a of instanceAttributes){instancedArrays.vertexAttribDivisorANGLE(a.location,0);gl.disableVertexAttribArray(a.location)}
   gl.uniform1i(instancedUniform,0);if(u.wind)gl.uniform3fv(u.wind,[0,0,0]);if(u.foliage)gl.uniform1i(u.foliage,0);
  };
- const scatterCache=new Map(),scatterMeshes=new Map(),spawnerCache=new Map();
+ const scatterCache=new Map(),scatterMeshes=new Map();
  const scatterMeshBuffer=kind=>{
   let mesh=scatterMeshes.get(kind);
   if(!mesh){const data=scatterMesh(kind);mesh=makeBuffer(data.vertices);mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.colors,gl.STATIC_DRAW);scatterMeshes.set(kind,mesh)}
@@ -749,7 +750,7 @@ export function createRenderer3d(vp){
  };
  // Free each shared texture exactly once, including assets removed mid-stream.
  const disposeModel=entry=>{
-  if(!entry)return;
+  if(!entry)return;entry.disposePlants?.();
   const textures=new Set(entry.uploadedTextures||[]);
   for(const {mesh} of entry.parts||[]){
    for(const b of [mesh.buffer,mesh.indexBuffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
@@ -758,6 +759,7 @@ export function createRenderer3d(vp){
   for(const texture of textures)gl.deleteTexture(texture);
   entry.uploadedTextures?.clear();
  };
+ const plantingView=createPlantingView({gl,models:realGlbBuffers,ensureModel:id=>ensureModel(id),makeBuffer,draw:drawInstanceBuffer});
  onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry)});
  const ensureModel=vp.ensureModel=id=>{
   const existing=realGlbBuffers.get(id);if(existing){existing.lastUsedFrame=nativeFrame;return}
@@ -1083,34 +1085,6 @@ view3d.lastViewport={width:w,height:h};
    }
    view3d.lastScatterStats={total:cached.total,drawn,limited:cached.limited};
   };
-  // Gaia spawners: the models of the Library planted by their rules, one draw per material and 32 m chunk.
-  const drawGaiaSpawner=(o,terrainKey)=>{
-   let cached=spawnerCache.get(o.id);
-   const signature=(state.playing||view3d.plantingPaused)&&cached?cached.signature:spawnerSignature(o,terrainKey,scatterObstacles??=scatterObstacleSignature(state.entities));
-   if(!cached||cached.signature!==signature){
-    for(const c of cached?.chunks||[])if(c.buffer)gl.deleteBuffer(c.buffer);
-    const planted=spawnerInstances(o,state.entities);cached={signature,items:planted.items,chunks:planted.chunks.map(c=>({...c,buffer:null,model:null})),total:planted.total,limited:planted.limited,rejected:planted.rejected};spawnerCache.set(o.id,cached);
-   }
-   const reach=Math.max(.1,Number(view3d.vegetationDistance)||1),time=now/1000,flat=Math.hypot(cam.forward[0],cam.forward[2])||1;let drawn=0;
-   for(const c of cached.chunks){
-    const item=cached.items[c.item],dx=c.center[0]-cam.eye[0],dz=c.center[1]-cam.eye[2],distance=Math.hypot(dx,dz)-c.radius;
-    if(distance>item.draw*reach)continue;
-    // Behind the camera and too far to throw a shadow into the view.
-    if(!isOrtho(cam)&&Math.abs(cam.forward[1])<.8&&(dx*cam.forward[0]+dz*cam.forward[2])/flat<-(c.radius+30))continue;
-    ensureModel(item.assetId);const model=realGlbBuffers.get(item.assetId);if(model?.status!=='ready')continue;
-    if(c.model!==model){
-     // The size of a model is known once it is loaded: its instances get their scale and their centre here.
-     const size=model.normalizedSize||[1,1,1],data=new Float32Array(c.count*instanceStride3d);
-     for(let i=0;i<c.count;i++){const a=i*SPAWNER_STRIDE,b=i*instanceStride3d,h=c.data[a+3],scale=h/Math.max(1e-4,size[1]),x=c.data[a+4],y=c.data[a+5],z=c.data[a+6],w=c.data[a+7],tint=c.data[a+8];
-      data[b]=c.data[a]+2*(x*y-w*z)*h/2;data[b+1]=c.data[a+1]+(1-2*(x*x+z*z))*h/2;data[b+2]=c.data[a+2]+2*(y*z+w*x)*h/2;
-      data[b+3]=data[b+4]=data[b+5]=scale;data[b+6]=x;data[b+7]=y;data[b+8]=z;data[b+9]=w;data[b+10]=data[b+11]=data[b+12]=tint;data[b+13]=1}
-     if(!c.buffer)c.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);c.model=model;
-    }
-    const shadows=item.height>=.8;drawn+=c.count;
-    for(const part of model.parts)opaqueDraws.push({draw:()=>drawInstanceBuffer(part.mesh,c.buffer,c.count,clamp(Number(part.roughness??.8),.04,1),item.wind*.5,time,false,plantedColor(part.color,item.leaf),part.exportDefaultMetal?0:clamp(Number(part.metallic)||0,0,1)),object:shadows?null:{castShadows:false},shadowOnly:false,inShadow:shadows});
-   }
-   (view3d.lastSpawnerStats??={})[o.id]={total:cached.total,drawn,limited:cached.limited,rejected:cached.rejected};
-  };
   const submit=(position,draw,transparent=false,object=null)=>{
    if(transparent){
     if(shadowOnly)return;
@@ -1176,9 +1150,12 @@ view3d.lastViewport={width:w,height:h};
    let children=socketChildren.get(socket.targetId);if(!children){children=[];socketChildren.set(socket.targetId,children)}children.push(child);
   }
   if(instancingReady){
-   const planting=gaiaSpawners(state.entities).filter(o=>state.playing||!inactiveHidden?.has(o.id)&&!o.editorHidden);
-   if(planting.length){const key=terrainsKey(state.entities);for(const o of planting)drawGaiaSpawner(o,key)}
-   for(const [id,cached] of spawnerCache)if(!planting.some(o=>o.id===id)){for(const c of cached.chunks)if(c.buffer)gl.deleteBuffer(c.buffer);spawnerCache.delete(id)}
+   // Gaia spawners: the models of the Library planted by their rules (js/core/gaia-planting-view.js).
+   const spawners=gaiaSpawners(state.entities).filter(o=>state.playing||!inactiveHidden?.has(o.id)&&!o.editorHidden);
+   if(spawners.length||view3d.lastPlanting){
+    const planted=plantingView.render({entities:state.entities,spawners,camera:cam,aspect:cullAspect,pixelHeight:mainRect.height,cull:cullActive,shadowFrame:cullShadowFrame,shadows:view3d.frustumCulling===false||!!cullShadowFrame,lamps:localShadowSpheres,reach:Math.max(.1,Number(view3d.vegetationDistance)||1),time:now/1000,playing:state.playing,paused:!!view3d.plantingPaused,push:entry=>opaqueDraws.push(entry)});
+    view3d.lastPlanting=spawners.length?planted:null;view3d.lastSpawnerStats=planted.spawners;
+   }
   }
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.

@@ -1,7 +1,8 @@
 import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
 import {configurableJointKind} from './unity-misc-components.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {natureColliders} from './gaia-spawner.js';
+import {gaiaPlanting,scatterBlockers,blockingPlans,chunkColliders} from './gaia-planting.js';
+import {gaiaSpawners,SPAWNER_CHUNK} from './gaia-spawner.js';
 import {validRiver,validLake,riverMesh,lakeMesh,waterPhase,waterTemperature,WATER_STRIDE,activeWaterQuery} from './gaia-water.js';
 import {buoyancy3d} from './gaia-water-interaction.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
@@ -204,7 +205,7 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    // Gaia scatter: tree trunks and rocks block characters and vehicles in Play.
    if(terrainGeometry&&typeof RAPIER.ColliderDesc.cylinder==='function'){
     const pose=terrainPose(o);
-    for(const c of natureColliders(entities,{refresh:true}).filter(c=>c.terrainId===o.id).slice(0,8000)){
+    for(const c of scatterBlockers(entities,{refresh:true}).filter(c=>c.terrainId===o.id)){
      const desc=RAPIER.ColliderDesc.cylinder(c.height/2,Math.max(.05,c.radius));
      desc.setTranslation?.(c.x-pose.x,c.y-pose.y+c.height/2,c.z-pose.z);desc.setFriction?.(.7);
      extraColliders.push(world.createCollider(desc,body));
@@ -309,7 +310,47 @@ export function createRapierScene(RAPIER,entities,gravity=15){
  world.propagateModifiedBodyPositionsToColliders?.();
  const colliderEntities=new Map();
  for(const r of actors.values()){if(r.collider)colliderEntities.set(r.collider.handle,r.entity);for(const extra of r.extraColliders||[])colliderEntities.set(extra.handle,r.entity)}
- activeScene={world,actors,joints,skipped,errors,chassisIds,vehicles,articulations,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities};return activeScene;
+ activeScene={world,actors,joints,skipped,errors,chassisIds,vehicles,articulations,api:RAPIER,entityCount:entities.length,entities:new Set(entities),colliderEntities,nature:gaiaSpawners(entities).length&&typeof RAPIER.ColliderDesc.cylinder==='function'?{list:entities,chunks:new Map(),time:0,next:0,terrains:new Map(entities.filter(t=>t.terrainHeightfield).map(t=>[t.id,t]))}:null};
+ if(activeScene.nature){gaiaPlanting.sync(entities);loadNatureColliders3d(activeScene,true)}
+ return activeScene;
+}
+/**
+ * The trunks and rocks of the Gaia spawners exist in the physics world only around what can touch them — bodies that move
+ * and rays — by chunks of 32 m, and leave when nothing has been near for a while. A forest of any size costs the same.
+ */
+const NATURE_REACH=20,NATURE_KEEP=8;
+function natureChunk3d(scene,plan,x,z){
+ if(!plan.covers(x,z))return;const nature=scene.nature,key=plan.id+':'+x+':'+z,kept=nature.chunks.get(key),chunk=gaiaPlanting.chunk(plan,x,z);
+ if(kept){kept.used=nature.time;if(kept.chunk===chunk)return;scene.world.removeRigidBody(kept.body);for(const h of kept.handles)scene.colliderEntities.delete(h)}
+ const list=chunkColliders(plan,chunk),RAPIER=scene.api,body=scene.world.createRigidBody(RAPIER.RigidBodyDesc.fixed()),handles=[],colliders=[];
+ for(const c of list){const terrain=nature.terrains.get(c.terrainId),actor=scene.actors.get(c.terrainId);if(!terrain||!actor)continue;const desc=RAPIER.ColliderDesc.cylinder(c.height/2,Math.max(.05,c.radius));desc.setTranslation?.(c.x,c.y+c.height/2,c.z);desc.setFriction?.(.7);const collider=scene.world.createCollider(desc,body);handles.push(collider.handle);colliders.push({collider,terrain,low:c.y,x:c.x,z:c.z,radius:c.radius,height:c.height});scene.colliderEntities.set(collider.handle,terrain)}
+ nature.chunks.set(key,{chunk,body,handles,colliders,used:nature.time,plan:plan.id,x,z});
+}
+export function loadNatureColliders3d(scene,now=false){
+ const nature=scene?.nature;if(!nature)return;if(!now&&nature.time<nature.next)return;nature.next=nature.time+.15;
+ gaiaPlanting.follow(nature.list,gaiaSpawners(nature.list),{playing:true});const plans=blockingPlans(gaiaPlanting),wanted=new Set();
+ for(const r of scene.actors.values()){if(!r.isDynamic&&!r.isKinematic&&!r.isCharacter)continue;const p=r.body.translation(),v=r.isDynamic?r.body.linvel():null,reach=NATURE_REACH+(v?Math.min(60,Math.hypot(v.x,v.z)*.5):0)+Math.max(r.width,r.depth)/2;
+  for(let z=Math.floor((p.z-reach)/SPAWNER_CHUNK);z<=Math.floor((p.z+reach)/SPAWNER_CHUNK);z++)for(let x=Math.floor((p.x-reach)/SPAWNER_CHUNK);x<=Math.floor((p.x+reach)/SPAWNER_CHUNK);x++)wanted.add(x+':'+z)}
+ for(const key of wanted){const [x,z]=key.split(':').map(Number);for(const plan of plans)natureChunk3d(scene,plan,x,z)}
+ for(const [key,c] of nature.chunks)if(nature.time-c.used>NATURE_KEEP||!plans.some(p=>p.id===c.plan)){scene.world.removeRigidBody(c.body);for(const h of c.handles)scene.colliderEntities.delete(h);nature.chunks.delete(key)}
+}
+/** Nearest trunk or rock on a ray, planting the chunks it crosses if nobody had been there. */
+function rayNature3d(scene,origin,unit,maxDistance){
+ const nature=scene.nature,plans=blockingPlans(gaiaPlanting);let distance=maxDistance,entity=null;if(!plans.length)return null;
+ const visited=new Set(),flat=Math.hypot(unit.x,unit.z),end=Math.min(maxDistance,1000),step=flat>1e-6?SPAWNER_CHUNK/4/flat:Infinity;
+ for(let d=0;;d=Math.min(end,d+step)){const px=origin[0]+unit.x*d,pz=origin[2]+unit.z*d;
+  // A plant leans over the edge of its chunk by its radius at most: the neighbours within 4 m are read as well.
+  for(const ex of [-4,4])for(const ez of [-4,4]){const x=Math.floor((px+ex)/SPAWNER_CHUNK),z=Math.floor((pz+ez)/SPAWNER_CHUNK),key=x+':'+z;if(visited.has(key))continue;visited.add(key);
+   for(const plan of plans){if(!plan.covers(x,z))continue;for(const c of chunkColliders(plan,gaiaPlanting.chunk(plan,x,z))){const hit=rayCylinder(origin,unit,c,distance);if(hit!==null){distance=hit;entity=nature.terrains.get(c.terrainId)||null}}}}
+  if(d>=end||d>distance)break}
+ return entity?{entity,distance}:null;
+}
+/** Distance to an upright cylinder (its foot at c.y), or null — also from inside: who stands against a trunk still shoots. */
+function rayCylinder(o,u,c,max){
+ const dx=o[0]-c.x,dz=o[2]-c.z,a=u.x*u.x+u.z*u.z,b=dx*u.x+dz*u.z,k=dx*dx+dz*dz-c.radius*c.radius,top=c.y+c.height;if(k<=0&&o[1]>=c.y&&o[1]<=top)return null;let best=null;
+ if(a>1e-12){const q=b*b-a*k;if(q>=0){const t=(-b-Math.sqrt(q))/a,y=o[1]+u.y*t;if(t>=0&&t<=max&&y>=c.y&&y<=top)best=t}}
+ if(Math.abs(u.y)>1e-9)for(const h of [c.y,top]){const t=(h-o[1])/u.y;if(t>=0&&t<=max&&(best===null||t<best)&&(dx+u.x*t)**2+(dz+u.z*t)**2<=c.radius*c.radius)best=t}
+ return best;
 }
 // Activate only for a live 3D Play session. Independent physics tests and 2D
 // previews must not accidentally acquire this world's collision ownership.
@@ -454,6 +495,7 @@ export function raycastRapierScene3d(scene,origin,direction,entities,{exclude=nu
   }
   if(hit>=0&&hit<=distance){distance=hit;nearest=o;}
  }
+ if(scene.nature){const tree=rayNature3d(scene,origin,unit,distance);if(tree&&tree.entity!==exclude&&entities.includes(tree.entity)){distance=tree.distance;nearest=tree.entity}}
  return nearest?{entity:nearest,distance,point:{x:(origin[0]+unit.x*distance)*64,y:(origin[2]+unit.z*distance)*64,z:(origin[1]+unit.y*distance)*64}}:null;
 }
 // Articulation drive (Unity ArticulationDrive): force = stiffness × (target − position) − damping × velocity,
@@ -521,6 +563,7 @@ export function driveArticulation(link,dt){
 }
 export function stepRapierScene(scene,dt){
  const t=Math.min(.05,Math.max(0,n(dt)));if(!t)return;scene.world.timestep=t;
+ if(scene.nature){scene.nature.time+=t;loadNatureColliders3d(scene)}
  // Wheel Colliders: torques and steer angle read from the components every step (scripts change them).
  for(const v of scene.vehicles||[]){
   v.wheels.forEach((w,i)=>{if(!on(w.wheelCollider))return;const k=wheelRapierSettings(w.wheelCollider,v.chassisMass);

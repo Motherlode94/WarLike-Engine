@@ -82,7 +82,8 @@ export function scatterObstacleSignature(entities=[]){
  return parts.join('|');
 }
 // margins: metres kept free beside roads (pavement included), water and objects.
-export function exclusionMask(t,entities,{road=1,water=.3,object=.4}={}){
+/** The occupied ground as a grid: res × res cells from x0, z0. */
+export function exclusionGrid(t,entities,{road=1,water=.3,object=.4}={}){
  const res=Math.round(clamp(t.size/1,16,512)),cell=t.size/res,mask=new Uint8Array(res*res),x0=t.offsetX-t.size/2,z0=t.offsetZ-t.size/2;
  const mark=(x,z,r)=>{
   const a=Math.floor((x-r-x0)/cell),b=Math.ceil((x+r-x0)/cell),c=Math.floor((z-r-z0)/cell),d=Math.ceil((z+r-z0)/cell);
@@ -108,6 +109,10 @@ export function exclusionMask(t,entities,{road=1,water=.3,object=.4}={}){
    if(r>t.size)continue;mark(cx,cz,r+object);
   }
  }
+ return {res,cell,x0,z0,mask};
+}
+export function exclusionMask(t,entities,margins){
+ const {res,cell,x0,z0,mask}=exclusionGrid(t,entities,margins);
  return (x,z)=>{const ix=Math.floor((x-x0)/cell),iz=Math.floor((z-z0)/cell);return ix>=0&&iz>=0&&ix<res&&iz<res&&mask[iz*res+ix]===1};
 }
 

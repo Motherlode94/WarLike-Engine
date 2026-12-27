@@ -1,4 +1,5 @@
 import {rotationQuaternion3d} from './collider-3d.js';
+import {underInactiveParent} from './active-hierarchy.js';
 // WarLike 3D Beta.3 lighting: real per-fragment directional, point and spot shading.
 /** @type {{hour:number,speed:number,dayNight:boolean,sunEnabled:boolean,sunIntensity:number,ambient:number,[key:string]:any}} */
 export const lighting={hour:14,speed:0,dayNight:false,sunEnabled:true,sunIntensity:1.25,ambient:.24};
@@ -17,8 +18,8 @@ export function sunAt(hour=lighting.hour,entities=null,{sunSource=0}={}){
  // Lighting window « Sun Source » first; then the first active directional light.
  // Disabled scene lights must not resurrect the legacy global sun.
  const chosen=sunSource?directional.find(o=>o.id===sunSource):null;
- const sceneLight=chosen||directional.find(o=>activeLight(o)&&o.lightEnabled!==false)||directional[0];
- const enabled=sceneLight?activeLight(sceneLight)&&sceneLight.lightEnabled!==false:lighting.sunEnabled;
+ const sceneLight=chosen||directional.find(o=>activeLight(o)&&!underInactiveParent(o,entities)&&o.lightEnabled!==false)||directional[0];
+ const enabled=sceneLight?activeLight(sceneLight)&&!underInactiveParent(sceneLight,entities)&&sceneLight.lightEnabled!==false:lighting.sunEnabled;
  const intensity=sceneLight&&Number.isFinite(Number(sceneLight.lightIntensity))?Math.max(0,Math.min(10,Number(sceneLight.lightIntensity))):lighting.sunIntensity;
  const theta=((hour-6)/24)*Math.PI*2;
  const altitude=Math.sin(theta),sun=Math.max(0,altitude),twilight=Math.max(0,1-Math.abs(altitude)*4),night=1-sun;
@@ -54,7 +55,7 @@ export function lightFromEntity(o){
  shadows:lightShadowType(o),shadowStrength:lightShadowStrength(o),id:o.id};
 }
 export function visibleLights(entities,cam,max=8){
- return entities.map(lightFromEntity).filter(Boolean).sort((a,b)=>{
+ return entities.map(o=>underInactiveParent(o?.lightType?o:null,entities)?null:lightFromEntity(o)).filter(Boolean).sort((a,b)=>{
  const da=(a.position[0]-cam[0])**2+(a.position[2]-cam[2])**2,db=(b.position[0]-cam[0])**2+(b.position[2]-cam[2])**2;return da-db
  }).slice(0,max);
 }

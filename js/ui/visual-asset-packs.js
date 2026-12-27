@@ -1,3 +1,6 @@
+import {createAssetMultiSelect,assetItem,folderItem} from './asset-multi-select.js';
+import {applyScriptDeleteMany} from '../../script-editor/core.js';
+import {assetKey,parseAssetKey} from '../core/asset-user-folders.js';
 import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {warlikeOriginalModels3d} from '../assets/warlike-original-models.js';
@@ -116,6 +119,28 @@ export function initVisualAssetPacks(){
  listView=browserPrefs.listView===true;grid.classList.toggle('free-asset-list',listView);viewToggle.setAttribute('aria-pressed',String(listView));viewToggle.textContent=listView?'▦ Grille':'☷ Liste';
  const stateSelection=new Map();
  const userFolders=createAssetUserFolders({choose:id=>{if(![...select.options].some(o=>o.value===id)){const o=element('option','',id);o.value=id;select.append(o)}select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1},currentPackId:()=>select.value,rerender:()=>{render();grid.scrollTop=0}});
+ const selectionBar=element('div','asset-selection-bar');selectionBar.id='assetSelectionBar';selectionBar.hidden=true;selectionBar.setAttribute('role','toolbar');selectionBar.setAttribute('aria-label','Actions sur la sélection');grid.before(selectionBar);
+ const selection=createAssetMultiSelect({folders,grid,bar:selectionBar,destinations:userFolders.destinations,file:(items,target)=>{if(userFolders.fileMany(items,target))selection.clear()},remove:items=>deleteSelection(items),say:userFolders.say});
+ // Delete a selection: one question, then everything that can be deleted; library models, prefabs and the open scene stay.
+ function deleteSelection({assets,folders:mine}){
+  if(state.playing)return;const kinds={scripts:[],documents:[],scenes:[],blueprints:[]};let kept=0;
+  for(const key of assets){const parsed=parseAssetKey(key),asset=parsed&&PACKS.find(p=>p.id===parsed.packId)?.assets().find(a=>a.id===parsed.assetId);
+   if(asset&&parsed.packId==='project-scripts'&&asset.scriptId)kinds.scripts.push(asset);else if(asset&&parsed.packId==='project-documents')kinds.documents.push(asset);
+   else if(asset&&parsed.packId==='project-scenes'&&![gameProject.activeSceneId,gameProject.startupSceneId].includes(asset.sceneId))kinds.scenes.push(asset);else if(asset&&parsed.packId==='project-blueprints')kinds.blueprints.push(asset);else kept++}
+  const lines=[[mine.length,'dossier(s) — leur contenu n’est pas supprimé'],[kinds.scripts.length,'script(s), aussi retirés des objets'],[kinds.scenes.length,'scène(s)'],[kinds.blueprints.length,'Blueprint(s)'],[kinds.documents.length,'document(s)']].filter(([n])=>n).map(([n,label])=>'• '+n+' '+label);
+  if(!lines.length){userFolders.say('Rien à supprimer : les ressources de la bibliothèque, les prefabs et la scène ouverte sont protégés.');return}
+  if(!confirm('Supprimer ?\n'+lines.join('\n')+(kept?'\n\n'+kept+' ressource(s) protégée(s) resteront.':'')))return;
+  try{
+   if(kinds.scripts.length){const done=applyScriptDeleteMany(gameProject,kinds.scripts.map(a=>({id:a.scriptId,revision:gameProject.scripts.find(x=>x.id===a.scriptId)?.revision})),state.entities);if(!done.ok)throw Error(done.error)}
+   for(const a of kinds.documents)removeProjectDocument(a.docId);
+   const scenes=new Set(kinds.scenes.map(a=>a.sceneId));if(scenes.size)gameProject.scenes=gameProject.scenes.filter(x=>!scenes.has(x.id));
+   // From the last one: removing a Blueprint shifts the index of those after it.
+   for(const a of kinds.blueprints.sort((x,y)=>y.sequenceIndex-x.sequenceIndex)){const owner=state.entities.find(o=>o.id===a.ownerId);if(!owner)continue;if(a.sequenceIndex===-1)delete owner.sequence;else owner.sequences?.splice(a.sequenceIndex,1)}
+   if(mine.length)userFolders.deleteFolders(mine);
+   if(kinds.scripts.length+kinds.scenes.length+kinds.blueprints.length){record('Supprimer '+(kinds.scripts.length+kinds.scenes.length+kinds.blueprints.length)+' ressource(s)');notify()}
+   selection.clear();render();userFolders.say('Supprimé : '+lines.map(l=>l.slice(2)).join(', ')+(kept?' · '+kept+' protégée(s)':'')+'.');
+  }catch(error){userFolders.say('Suppression impossible : '+error.message)}
+ }
  const visiblePack=p=>['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets());
  let expanded=false,mode=workspace.mode,observer=null,page=1,pageSize=48,lastProjectSignature='';
  const setExpanded=value=>{expanded=value;root.classList.toggle('warlike-asset-library-maximized',expanded);if(!expanded)for(const prop of ['left','top','right','bottom','width','height','min-width','min-height','max-width','max-height'])root.style.removeProperty(prop);expand.textContent=expanded?'Réduire':'Agrandir';expand.setAttribute('aria-pressed',String(expanded))};expand.onclick=()=>setExpanded(!expanded);root.addEventListener('keydown',event=>{if(event.key==='Escape'&&expanded){setExpanded(false);event.stopPropagation()}});
@@ -150,12 +175,15 @@ export function initVisualAssetPacks(){
   const choose=id=>{select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1;render();grid.scrollTop=0};
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
   const project=compact?document.createDocumentFragment():section('project','Assets',true);
+  // My folders: under the root of Assets, or under the project folder they were created in.
+  const folderCounts=userFolders.counts(),userRow=({folder,depth})=>{const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id,selection);selection.bindRow(row,folderItem(folder.id),()=>choose(id));return row};
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack){
    const count=uniqueAssets(filePack.assets()).length;
-   if(!compact||count||pack.id===id)project.append(folderButton(id,label,()=>choose(id),pack.id===id,count));
+   const inside=userFolders.rows().filter(row=>row.system===id);
+   if(!compact||count||pack.id===id||inside.length){const system=folderButton(id,label,()=>choose(id),pack.id===id,count);userFolders.bindFolderRow(system,id,selection);project.append(system)}
+   for(const row of inside)project.append(userRow(row));
   }}
-  {const folderCounts=userFolders.counts();
-   for(const {folder,depth} of userFolders.rows()){const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id);project.append(row)}}
+  for(const row of userFolders.rows().filter(row=>!row.system))project.append(userRow(row));
   const appendCategories=parent=>{
     const included=visibleAssetRecords(includedModels);
     for(const [value,label] of Object.entries(categoryNames)){
@@ -231,7 +259,15 @@ export function initVisualAssetPacks(){
   if(pack.type==='ui'){
    for(const [skin,label] of [['kenney-blue','Habillage bleu des menus'],['kenney-grey','Habillage gris des menus']])button(actions,label,()=>{gameProject.uiSkin=skin;record('Interface du jeu : '+skin);notify();info.textContent='Habillage appliqué aux menus de pause et de démarrage du jeu. Kenney · UI Pack · CC0-1.0'});
   }
-  const fragment=document.createDocumentFragment();
+  const fragment=document.createDocumentFragment(),inside=search.value?[]:userFolders.children(pack.id);
+  // The sub-folders of the open folder come first, as cards: a click selects one, a double-click opens it.
+  if(page===1)for(const folder of inside){
+   const open=()=>choose(userFolderPackPrefix+folder.id),card=element('article','free-asset-card'),preview=element('button','free-asset-preview asset-folder-preview');
+   preview.type='button';preview.dataset.itemKey=folderItem(folder.id);preview.dataset.folderCard=folder.id;preview.title=folder.name+' · double-clic pour ouvrir';preview.setAttribute('aria-label','Dossier '+folder.name);
+   preview.append(element('span','free-file-icon','🗀'),element('strong','free-asset-name',folder.name));
+   preview.onclick=event=>selection.click(event,preview);preview.ondblclick=open;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();open()}};
+   userFolders.bindFolderRow(preview,folder.id,selection);selection.bindDrag(preview,folderItem(folder.id));card.append(preview);fragment.append(card);
+  }
   for(const master of result.items){
    const cardPack=master.__pack||pack;
    const variants=groups.get(master.id)||[];
@@ -289,16 +325,18 @@ export function initVisualAssetPacks(){
    const deletable=['project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
    preview.dataset.projectAssetKind=cardPack.id;preview.dataset.projectAssetDeletable=String(deletable);
    preview.addEventListener('warlike:delete-asset',deleteAsset);
-   preview.onclick=()=>{grid.querySelectorAll('.free-asset-preview').forEach(node=>node.setAttribute('aria-pressed',String(node===preview)));document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:cardPack.type,packId:cardPack.id,open:openAsset}}))};
+   preview.dataset.itemKey=assetItem(assetKey(cardPack.id,asset.id));
+   preview.onclick=event=>{if(selection.click(event,preview))return;document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:cardPack.type,packId:cardPack.id,open:openAsset}}))};
    preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
-   userFolders.bindCard(preview,cardPack.id,asset);
+   userFolders.bindCard(preview,cardPack.id,asset);selection.bindDrag(preview,preview.dataset.itemKey);
    card.append(preview);
    if(variants.length>1){const choice=element('select');choice.setAttribute('aria-label','État de '+master.name);choice.disabled=state.playing;for(const variant of variants){const option=element('option','',variant.label);option.value=variant.key;choice.append(option)}choice.value=variants.find(v=>v.asset===asset)?.key||'master';choice.onchange=()=>{stateSelection.set(master.id,choice.value);render()};card.append(choice)}
    if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · '+(asset.license||'Licence à vérifier')));
    if(cardPack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});
    fragment.append(card);
   }
-  grid.replaceChildren(fragment);if(!result.total)grid.append(element('p','free-asset-empty','Aucune ressource ne correspond aux filtres. Efface la recherche ou change de catégorie.'));lastProjectSignature=projectSignature();
+  grid.replaceChildren(fragment);if(!result.total&&!inside.length)grid.append(element('p','free-asset-empty','Aucune ressource ne correspond aux filtres. Efface la recherche ou change de catégorie.'));lastProjectSignature=projectSignature();
+  selection.refresh([...inside.map(f=>folderItem(f.id)),...assets.map(a=>assetItem(assetKey((a.__pack||pack).id,a.id)))],pack.id);
   observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);if(entry.target.isConnected)assignModelThumbnail(entry.target,entry.target.dataset.glbId)}},{root:expanded?root:null,rootMargin:'120px'});
   grid.querySelectorAll('img[data-glb-id]').forEach(image=>observer.observe(image));
  }

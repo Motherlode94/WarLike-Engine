@@ -1,5 +1,6 @@
 // Native Camera component: mouse yaw/pitch are shared by first- and third-person play.
 // A scene without a Camera continues to use WarLike's existing legacy camera rig.
+import {underInactiveParent} from './active-hierarchy.js';
 import {cameraPose} from './play-camera.js';
 import {STRATEGY_MODES_3D,strategyView3d} from './strategy-camera.js';
 import {rotationQuaternion3d} from './collider-3d.js';
@@ -107,7 +108,7 @@ export function activeSceneCamera(entities){
  // A Timeline camera shot (Cinemachine Track) is live while its clip plays.
  const shot=(entities||[]).find(e=>e?._timelineShot&&e.sceneCamera3d&&e.enabled!==false);if(shot)return shot;
  return (entities||[])
-  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.independent!==true)
+  .filter(e=>e?.sceneCamera3d?.enabled!==false&&e?.sceneCamera3d&&e.enabled!==false&&e.sceneCamera3d.independent!==true&&!underInactiveParent(e,entities))
   .sort((a,b)=>(finite(b.sceneCamera3d.priority,0)-finite(a.sceneCamera3d.priority,0))||a.id-b.id)[0]||null;
 }
 // Explicit authoring action: link the existing active camera without touching its

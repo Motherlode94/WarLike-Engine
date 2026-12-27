@@ -4,6 +4,7 @@ import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
 import {syncTransformHierarchy3d} from './transform-hierarchy.js';
+import {setActiveSelf} from './active-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
 import {scriptHost} from './script-host.js';
@@ -777,7 +778,7 @@ export function createUnityApi(env){
   if(t==='RectTransform'&&!['SetSizeWithCurrentAnchors'].includes(name))return invoke({...r,$native:'Transform'},name,args,generic,outs);
   {const v=uiInvoke(t,o,name,args);if(v!==undefined)return v}
   if(t==='GameObject'){
-   if(name==='SetActive'){if(typeof args[0]!=='boolean')throw Error('SetActive attend un booléen.');o.enabled=args[0];return null}
+   if(name==='SetActive'){if(typeof args[0]!=='boolean')throw Error('SetActive attend un booléen.');setActiveSelf(o,args[0]);return null}
    if(name==='AddComponent'){const add=addable[/** @type {string} */(generic)];if(!add)throw Error('AddComponent<'+generic+'>() : '+['Rigidbody','Rigidbody2D','BoxCollider','SphereCollider','BoxCollider2D','CircleCollider2D'].join(', ')+' seulement.');add(o);return component(o,/** @type {string} */(generic))}
   }
   if(t==='Transform'){

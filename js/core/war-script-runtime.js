@@ -413,10 +413,6 @@ export class WarScriptRuntime {
  /** @param {string} className */
  staticsOf(className){return this.statics.get(className)||null}
  /**
-  * @param {ScriptEntry} entry
-  * @param {any} error
-  */
- /**
   * A public field edited in the Inspector during Play: the running script reads the new value from its next line.
   * Returns false when the script does not run (not started, failed) or has no such field; throws on a wrong type.
   * @param {any} component @param {string} name @param {any} value
@@ -427,6 +423,10 @@ export class WarScriptRuntime {
   entry.instance.fields[name]=Object.hasOwn(program.enums||{},field.type)?value:warScriptValue(field.type,value);
   entry.component.runtime.fields=snapshotWarScriptFields(entry.instance.fields);return true;
  }
+ /**
+  * @param {ScriptEntry} entry
+  * @param {any} error
+  */
  report(entry,error){entry.failed=true;entry.component.runtime.error=(entry.component.name||'WarScript')+':'+(error.line||1)+':'+(error.column||1)+' · '+error.message;this.errors.push(entry.component.runtime.error);if(this.errors.length>64)this.errors.shift();this.context?.log?.(entry.component.runtime.error,'error',entry.entity)}
  /**
   * @param {ScriptEntry} entry

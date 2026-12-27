@@ -34,7 +34,7 @@ let skinFrame3d=0;
 const hierarchySync3d=createHierarchySyncGuard3d();
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
-import {editorHiddenInactiveIds} from './active-hierarchy.js';
+import {editorHiddenIds,editorHiddenInactiveIds} from './active-hierarchy.js';
 import {environmentProbeUniforms3d} from './environment-probes-3d.js';
 import {gameIsRunning} from './game-session.js';
 import {gaiaJunctionSignalPositions,gaiaTrafficSignalSeconds} from './gaia-road-junctions.js';
@@ -970,9 +970,9 @@ view3d.lastViewport={width:w,height:h};
   if(editorViewActive()&&!globalThis.__WARLIKE_BUILD__&&view3d.showGrid!==false){bind(grid);model([0,-.02,0],[1,1,1],[.22,.34,.42,1]);profileDraw(grid.count,'lines');gl.drawArrays(gl.LINES,0,grid.count)}
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
-  // Scene view: inactive GameObjects (and their children) remain hidden even when selected.
-  const inactiveHidden=state.playing?null:editorHiddenInactiveIds(state.entities);
-  const objects=[...state.entities].filter(o=>(state.playing||!o.editorHidden&&!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
+  // Scene view: inactive GameObjects, those hidden with the eye and all their children stay hidden even when selected.
+  const inactiveHidden=state.playing?null:editorHiddenIds(state.entities);
+  const objects=[...state.entities].filter(o=>(state.playing||!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};

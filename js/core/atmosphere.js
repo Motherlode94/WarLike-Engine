@@ -7,6 +7,7 @@
 //             smooth transition. It dims the sun, greys the sky, thickens the fog, shows
 //             rain or snow, and flashes lightning in a storm.
 // Pure maths here; the 3D view, the precipitation overlay and the Blueprint runtime use it.
+import {underInactiveParent} from './active-hierarchy.js';
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max,fallback=min)=>Math.max(min,Math.min(max,n(value,fallback)));
 const on=c=>!!c&&typeof c==='object'&&c.enabled!==false;
@@ -45,8 +46,8 @@ export function weatherTargets(type,intensity=.6){
   default:return calm();
  }
 }
-export const weatherOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.weather))||null;
-export const skyOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.sky))||null;
+export const weatherOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.weather)&&!underInactiveParent(o,entities))||null;
+export const skyOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.sky)&&!underInactiveParent(o,entities))||null;
 const typeList=text=>String(text??'').split(/[;,]+/).map(v=>v.trim()).filter(v=>weatherTypes.includes(v)).slice(0,12);
 // Asks for another weather (Blueprint, scripts): the change is smooth, over `transition` seconds.
 export function setWeather(o,type,intensity=null,transition=null){

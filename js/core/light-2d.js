@@ -4,6 +4,7 @@
 // world by a light map (which layers each light lights: see LIGHT.2D.01 below; never the editor's gizmos):
 // the Global Light 2D colour × intensity (black without one, as in Unity), plus every Spot light.
 // Scenes without a Light 2D are drawn exactly as before (the older halos of `lightType` stay as they were).
+import {underInactiveParent} from './active-hierarchy.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 /** @typedef {{enabled:boolean,lightType:'global'|'spot',color:string,intensity:number,innerRadius:number,outerRadius:number,innerAngle:number,outerAngle:number,falloffIntensity:number}} Light2D */
 const n=(/** @type {any} */v,/** @type {number} */d)=>Number.isFinite(Number(v))?Number(v):d;
@@ -80,7 +81,7 @@ export function lightSegments2d({entities,screen,layer,light,scratch,view}){
 }
 const live=(/** @type {any} */o)=>!!o&&o.enabled!==false&&o.sequenceEnabled!==false&&!o._sequenceDestroyed&&o.light2d&&typeof o.light2d==='object'&&o.light2d.enabled!==false;
 /** Lights 2D in use (enabled objects with an enabled component). @param {any[]} entities */
-export const activeLights2d=entities=>(entities||[]).filter(live);
+export const activeLights2d=entities=>(entities||[]).filter((/** @type {any} */o)=>live(o)&&!underInactiveParent(o,entities));
 /** Does this scene light its sprites with Light 2D? @param {any[]} entities */
 export const lights2dActive=entities=>(entities||[]).some(live);
 /** Where a Spot Light 2D shines from: its transform position (the sprite pivot, the centre by default). @param {any} o */

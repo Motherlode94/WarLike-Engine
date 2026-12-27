@@ -4,7 +4,7 @@ import {textMeshActive} from './text-mesh.js';import {textMeshProActive} from '.
 // and object picking under the pointer.
 import {V,isOrtho,objectBounds3d,view3d,viewScaleDistance3d} from './viewport-3d-shared.js';
 import {affineCorrection3d,boxSnapFeature3d,drawnBoxCorners3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
-import {editorHiddenInactiveIds} from './active-hierarchy.js';
+import {editorHiddenIds,editorHiddenInactiveIds} from './active-hierarchy.js';
 import {createPickIndex3d} from './pick-index-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
@@ -131,13 +131,13 @@ function rayBoxEntry3d(rec,eye,direction,limit){
 }
 export function pickEntity3d(entities,point,cam,{playing=false,skip=null}={}){
  const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=Math.max(300,(Number(cam.farClip)||0)-Math.min(0,Number(cam.nearClip)||0));
- const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
+ const inactiveUnpickable=playing?null:editorHiddenIds(entities);
  const index=pickIndexFor(entities);index.refresh(entities);
  for(const rec of index.candidates(eye,direction,distance,pickScratch)){
   const o=rec.o;
   if(skip&&skip(o))continue;
   if(o.type==='object'&&!hasObjectMesh3d(o)&&!textMeshActive(o)&&!textMeshProActive(o))continue;
-  if(!playing&&(o.editorHidden||inactiveUnpickable.has(o.id))||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;
+  if(!playing&&inactiveUnpickable.has(o.id)||playing&&(o.enabled===false||o.visible===false||o.sequenceEnabled===false||o._hiddenInVehicle||o._sequenceDestroyed||o._fogHidden))continue;
   const near=rayBoxEntry3d(rec,eye,direction,distance);
   if(near>=0){distance=near;selected=o}
  }
@@ -192,9 +192,9 @@ export function createPicking3d(vp){
  };
  const meshHit=(point,cam,{excludeIds=[],ray=sceneRay3d(point.x,point.y,cam,point.w,point.h),snapFeatures=true}={})=>{
   let nearest=null;
-  const contexts=[];
+  const contexts=[],hidden=state.playing?null:editorHiddenIds(state.entities);
   for(const entity of state.entities){
-   if(excludeIds.includes(entity.id)||entity.editorHidden||entity.enabled===false||entity.visible===false)continue;
+   if(excludeIds.includes(entity.id)||(hidden?hidden.has(entity.id):entity.editorHidden)||entity.enabled===false||entity.visible===false)continue;
    const id=entity.model3dId||entity.assetId,loaded=vp.realGlbBuffers.get(id);
    if(loaded?.status!=='ready')continue;
    const box=objectBounds3d(entity),size=loaded.normalizedSize||[1,1,1];
@@ -242,8 +242,9 @@ export function createPicking3d(vp){
  };
  const placementTerrainCache=new WeakMap();
  const surfaceOnRay=(ray,mesh,{excludeIds=[],hiddenTerrain=false}={})=>{
+  const hidden=state.playing?null:editorHiddenIds(state.entities);
   for(const entity of state.entities){
-   if(excludeIds.includes(entity.id)||entity.editorHidden||entity.enabled===false||entity.visible===false&&!(hiddenTerrain&&entity.terrainHeightfield))continue;
+   if(excludeIds.includes(entity.id)||(hidden?hidden.has(entity.id):entity.editorHidden)||entity.enabled===false||entity.visible===false&&!(hiddenTerrain&&entity.terrainHeightfield))continue;
    if(entity.terrainHeightfield&&validTerrainHeightfield(entity.terrainHeightfield)){
     const t=entity.terrainHeightfield,signature=[entity.terrainRevision3d||0,t.resolution,t.size,t.height].join('|');
     let cached=placementTerrainCache.get(entity);

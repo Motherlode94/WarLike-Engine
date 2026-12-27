@@ -62,7 +62,8 @@ export function renderSceneHierarchy(){
  // Unity greys out the whole branch below an inactive GameObject.
  const inactiveByParent=inheritedInactiveIds(state.entities),hiddenByEye=eyeHiddenIds(state.entities);
  const children=new Map(),top=[];
- for(const object of state.entities){
+ for(const object of state.entities){if(object._prefabPart)continue; // a prefab read by a script during Play is not in the scene
+ 
   if(object.parentId!==null&&object.parentId!==undefined&&object.parentId!==object.id&&byId.has(object.parentId)){
    if(!children.has(object.parentId))children.set(object.parentId,[]);
    children.get(object.parentId).push(object);

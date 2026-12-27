@@ -4,6 +4,7 @@ import {lighting} from './lighting.js';
 import {startProfiler,stopProfiler} from './runtime-profiler.js';
 import {cleanupPlay} from './play-cleanup.js';
 import {state,notify,replaceEntities} from './state.js';
+import {syncProjectPrefabs} from './project-prefabs.js';
 import {gameProject,registerPlayedScene} from './game-project.js';
 import {workspace} from './workspaces.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
@@ -80,6 +81,7 @@ export function togglePlay(){
  for(const issue of warnings.slice(0,20))console.warn('[WarLike Play]',issue.message);
  const blueprintErrors=inspectBlueprintGame(state.entities,{requirePlayer:false}).filter(issue=>issue.severity==='error');
  if(blueprintErrors.length)throw playBlocked(blueprintErrors);
+ syncProjectPrefabs(gameProject,state.entities); // a prefab just edited or just chosen is the one that is played
  const backup=JSON.stringify(state.entities),nextId=state.nextId;
  const selectedBackup=JSON.stringify(state.selected),projectBackup=JSON.stringify(gameProject);
  state.playBackup=backup;state.playSelectedBackup=selectedBackup;state.playProjectBackup=projectBackup;

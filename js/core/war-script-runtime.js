@@ -31,6 +31,7 @@ import {referenceFieldsOf} from './script-references.js';
 import {setScriptReferenceFields,currentReferenceProject} from './scene-instance.js';
 import {entityById} from './entity-lookup.js';
 import {touchHierarchy3d} from './transform-hierarchy.js';
+import {prefabAsset} from './project-prefabs.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -435,7 +436,8 @@ export class WarScriptRuntime {
     if(name==='SimpleMove')return simpleMoveCharacter(o,v.x,Number(v.z)||0,ctx.entities,dt);
     const flags=Number(moveCharacter(o,v.x,v.y,Number(v.z)||0,ctx.entities,dt))||0;
     return enumFromNumber('CollisionFlags',flags&7)},
-   instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');return copy},
+   instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');runtime.adoptAll(ctx.entities.filter(o=>o._spawned));return copy},
+   prefab(/** @type {string} */id){const ctx=runtime.context;const asset=ctx?prefabAsset(ctx.entities,ctx.project,id):null;if(ctx&&asset)runtime.adoptAll(ctx.entities.filter(o=>o._prefabPart));return asset},
    destroy(/** @type {any} */o,/** @type {number} */delay){const ctx=runtime.context;if(delay>0){prefabRuntime.timers.push({id:o.id,remaining:Math.min(3600,delay)});return}destroyObject(/** @type {any} */(ctx?.entities||[]),o.id)},
    destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts))o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component)},
    legacy(/** @type {any} */o,/** @type {string} */legacyName,/** @type {any[]} */args){const ctx=runtime.context;if(!ctx)throw Error('Indisponible hors Play.');return createScriptApi(o,ctx,{delta:Number(runtime.frameDelta)||0,elapsed:runtime.elapsed},/** @type {any} */(null)).call(legacyName,args)},
@@ -481,16 +483,21 @@ export class WarScriptRuntime {
   * @param {string} [method]
   */
  phase(entry,method){try{if(method==='activation')entry.lifecycle.refresh();else if(method)entry.lifecycle.run(method);else entry.lifecycle.start()}catch(error){this.report(entry,error)}}
+ /** Creates the instance of a script of an object (its fields, not its Awake: the next phase runs it).
+  * @param {any} entity @param {WarScriptComponent} component @param {ScriptContext} ctx */
+ adopt(entity,component,ctx){
+   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>entityById(created.context.entities,entity.id)===entity&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});const entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
+   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
+   }catch(error){this.instances.set(component,created);this.report(created,error)}
+ }
+ /** Objects made by a script have their components at once: `Instantiate(soldier).GetComponent<Health>()`. @param {any[]} objects */
+ adoptAll(objects){const ctx=this.context;if(ctx)for(const entity of objects)for(const component of entity.warScripts||[])if(!this.instances.has(component))this.adopt(entity,component,ctx)}
  /**
   * @param {ScriptContext} ctx
   */
  sync(ctx){
   this.context=ctx;const live=new Set();
-  for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(entry){Object.assign(entry.context,ctx);continue;}
-   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>entityById(created.context.entities,entity.id)===entity&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
-   try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
-   }catch(error){this.instances.set(component,created);this.report(created,error)}
-  }
+  for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);const entry=this.instances.get(component);if(entry)Object.assign(entry.context,ctx);else this.adopt(entity,component,ctx)}
   this.disposeDetached(ctx,entry=>!live.has(entry.component));
   if([...this.instances.values()].some(e=>e.gd&&!e.failed)){
    try{this.gdOrder=gdSceneOrder(ctx.entities);}catch(error){for(const entry of this.instances.values())if(entry.gd&&!entry.failed)this.report(entry,error);}

@@ -71,7 +71,7 @@ function resolveSource(entities,source,mode){
 function catalog2d(id){const asset=getAsset(id);if(!asset)return null;return {id:1,name:asset.name,type:'prefab',assetId:asset.id,x:0,y:0,w:asset.width,h:asset.height,color:'#6f9eaf',hp:asset.hp,animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1}}
 
 // Runtime-only fields that must not be copied to a new instance.
-const transient=['_sequenceDestroyed','_pooled','_poolKey','sequenceLocal','sequenceLocalTypes','_support2d','_support3d','_animatorFrame','_platformMotion','_netRemote'];
+const transient=['_sequenceDestroyed','_pooled','_poolKey','sequenceLocal','sequenceLocalTypes','_support2d','_support3d','_animatorFrame','_platformMotion','_netRemote','_prefabAsset','_prefabPart'];
 /** @param {SceneObject} copy */
 function freshCopy(copy){
  for(const key of transient)delete copy[key];

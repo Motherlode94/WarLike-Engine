@@ -1,4 +1,5 @@
 import {durableStorage} from './durable-storage.js';
+import {scriptLinksToNodes,mapScriptNodes} from './prefab-script-links.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 // User-defined scene prefabs. Explicit overrides stay on instances until applied.
 const key='warlike.prefabs.library.v1';
@@ -12,8 +13,13 @@ const rawPrefabs=(storage,strict=false)=>{
  try{const data=JSON.parse(storage.getItem(key)||'[]');if(!Array.isArray(data)||strict&&data.some(p=>!p||typeof p!=='object'||Array.isArray(p)))throw Error('Bibliothèque prefab invalide.');return strict?data:data.filter(p=>p&&typeof p.id==='string'&&p.components&&typeof p.components==='object')}
  catch(error){if(strict)throw Error('Bibliothèque prefab illisible : données conservées. '+error.message);return []}
 };
+/** The stored records, as they are. */
+export const storedPrefabs=(storage=durableStorage)=>rawPrefabs(storage);
 export function readPrefabs(storage=durableStorage){
- const stored=rawPrefabs(storage),byId=new Map(stored.map(p=>[p.id,p])),resolved=new Map();
+ const stored=rawPrefabs(storage);
+ // Prefabs saved before script links were named: their node keys hold the ids of the time (never rewritten in the library).
+ for(const p of stored)if(Array.isArray(p.nodes)){const keys=new Set(p.nodes.map(n=>n?.key));for(const n of p.nodes)if(n?.data)scriptLinksToNodes(n.data,id=>keys.has('node-'+id)?'node-'+id:null)}
+ const byId=new Map(stored.map(p=>[p.id,p])),resolved=new Map();
  const resolve=(prefab,stack=new Set())=>{
   if(resolved.has(prefab.id))return resolved.get(prefab.id);
   if(!prefab.basePrefabId){if(stack.has(prefab.id)||stack.size>=16)throw Error('Cycle ou profondeur de prefabs imbriqués');const result=resolvePrefabStructure(resolveNestedPrefab(prefab,id=>{const source=byId.get(id);if(!source)throw Error('Source imbriquée absente : '+id);return resolve(source,new Set([...stack,prefab.id]))}),prefab);resolved.set(prefab.id,result);return result}
@@ -32,7 +38,7 @@ export function savePrefab(entity,storage=durableStorage,{mode=null}={}){
  if(!entity||typeof entity!=='object')throw Error('Sélectionne un objet valide');
  stopAnimationEditorPreviews([entity]);
  const entries=rawPrefabs(storage,true),id='prefab-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
- const prefab={id,name:entity.name||'Prefab',components:clean(entity)};prefab.mode=['2d','3d'].includes(mode)?mode:prefabMode(prefab);
+ const prefab={id,name:entity.name||'Prefab',components:scriptLinksToNodes(clean(entity),id=>id===entity.id?'self':null)};prefab.mode=['2d','3d'].includes(mode)?mode:prefabMode(prefab);
  entries.push(prefab);writePrefabLibrary(storage,entries);changed();return prefab;
 }
 export function instantiatePrefab(prefab,nextId,x=120,y=120){
@@ -43,6 +49,7 @@ export function instantiatePrefab(prefab,nextId,x=120,y=120){
  if(prefab.mode==='2d'&&prefab.origin?.store==='WarLike Library'&&fresh.sourceType==='png'&&!fresh.spriteDataUrl&&typeof fresh.spriteUrl==='string'&&fresh.spriteUrl.startsWith('data:image/png;base64,'))fresh.spriteDataUrl=fresh.spriteUrl;
  // Legacy user prefabs might already contain source-instance metadata.
  for(const field of ['id','name','x','y','parentId','sceneObjectId','prefabSourceId','prefabOverrides','prefabNodeKey','prefabInstanceRootId','prefabLinks','inspectorOrder'])delete fresh[field];
+ mapScriptNodes(fresh,()=>nextId);
  return {...fresh,id:nextId,name:prefab.name+' '+nextId,x,y,prefabSourceId:prefab.id,prefabOverrides:[]};
 }
 export function applyPrefabChanges(prefab,entity,instances){
@@ -196,6 +203,7 @@ export function makePrefabHierarchy(root,sceneEntities,{mode=null,prefabs=[]}={}
     if(!template)throw Error('Structure enfant modifiée : enregistrer d’abord le prefab enfant.');
     const data=cleanHierarchyNode(item),baseline=structuredClone(template.data);
     if(item.id!==e.id){data.x=(data.x||0)-(e.x||0)+(origin.x||0);data.y=(data.y||0)-(e.y||0)+(origin.y||0)}
+    scriptLinksToNodes(data,id=>{const o=members.find(m=>m.id===id);return o?sourceKey(o):null});
     const sourceReferences=prefabObjectReferences(source)[nodeKey]||{};
     for(const {path,value} of prefabReferenceSlots(baseline))if(sourceReferences[path]){value.targetNodeKey=sourceReferences[path];delete value.targetId;}
     for(const {path,value} of prefabReferenceSlots(data))if(value.targetId){
@@ -210,7 +218,7 @@ export function makePrefabHierarchy(root,sceneEntities,{mode=null,prefabs=[]}={}
    }
    return {key:keyFor(e.id),parentKey:keyFor(e.parentId),name:e.name,data:{x:e.x,y:e.y},nested:{prefabId:source.id,overrides,removedProperties}};
   }
-  const data=cleanHierarchyNode(e);
+  const data=scriptLinksToNodes(cleanHierarchyNode(e),referenceKeyFor);
   // Preserve intra-prefab joint links, remapping only references to members.
   for(const joint of ['joint3d','joint2d'])if(data[joint]?.enabled!==false&&data[joint]?.targetId){
    if(!selected.has(Number(data[joint].targetId)))
@@ -259,6 +267,7 @@ export function instantiatePrefabHierarchy(prefab,nextId,x=120,y=120){
   const closest=entity.prefabLinks.at(-1);entity.prefabSourceId=closest.prefabId;entity.prefabNodeKey=closest.nodeKey;entity.prefabInstanceRootId=closest.rootId;
   if(prefab.coordinateSpace==='legacy-world'&&node.key!==rootKey){const origin=prefab.nodes.find(n=>n.key===rootKey).data;entity.x=(entity.x||0)+x-(origin.x||0);entity.y=(entity.y||0)+y-(origin.y||0)}if(node.key===rootKey){entity.x=x;entity.y=y}
   for(const joint of ['joint3d','joint2d'])if(entity[joint]?.targetNodeKey){if(!assigned.has(entity[joint].targetNodeKey))throw Error('Cible d’articulation prefab absente.');entity[joint].targetId=assigned.get(entity[joint].targetNodeKey);delete entity[joint].targetNodeKey;}
+  mapScriptNodes(entity,key=>assigned.get(key)??0);
   for(const {path,value} of prefabReferenceSlots(entity))if(references[node.key]?.[path]){value.targetId=assigned.get(references[node.key][path]);delete value.targetNodeKey;}
   return entity;
  });
@@ -333,6 +342,7 @@ function resolveNestedPrefab(prefab,lookup){
    node.data=mergePrefabValue(node.data,patch);const removed=slot.nested.removedProperties?.[original.key]||[];if(!Array.isArray(removed)||removed.length>256)throw Error('Liste de suppressions imbriquées invalide.');for(const path of removed)deletePrefabPath(node.data,path);node.key=qualify(original.key);node.parentKey=original.key===rootKey?slot.parentKey:qualify(original.parentKey);
    if(original.key===rootKey){node.name=slot.name||node.name;node.data=mergePrefabValue(node.data,slot.data)}
    for(const {value} of prefabReferenceSlots(node.data))if(value.targetNodeKey)value.targetNodeKey=qualify(value.targetNodeKey);
+   mapScriptNodes(node.data,key=>({$node:qualify(key)}));
    if(original.key!==rootKey){const origin=source.nodes.find(n=>n.key===rootKey).data;node.data.x=(node.data.x||0)+(slot.data.x||0)-(origin.x||0);node.data.y=(node.data.y||0)+(slot.data.y||0)-(origin.y||0)}
    node.sourceLinks=[{prefabId:source.id,nodeKey:original.key,scopeKey:slot.key},...(original.sourceLinks||[]).map(link=>({...link,scopeKey:qualify(link.scopeKey)}))];
    if(node.sourceLinks.length>=16)throw Error('Profondeur de prefab imbriqué dépassée.');
@@ -421,6 +431,7 @@ function resolvePrefabStructure(result,stored){
   if(Object.keys(kept).length)objectReferences[owner]=kept;
  }
  for(const node of nodes)for(const {value} of prefabReferenceSlots(node.data))if(value.targetNodeKey!=null&&!keys.has(value.targetNodeKey))delete value.targetNodeKey;
+ for(const node of nodes)mapScriptNodes(node.data,key=>keys.has(key)?undefined:0);
  if(nodes.length>1000)throw Error('Limite de 1000 objets dans le prefab développé.');
  validateHierarchy(nodes);
  const out={...result,nodes,objectReferences,components:structuredClone(nodes.find(n=>n.parentKey==null).data)};

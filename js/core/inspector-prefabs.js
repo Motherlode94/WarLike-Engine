@@ -1,4 +1,5 @@
 import {durableStorage} from './durable-storage.js';
+import {scriptLinksToNodes,mapScriptNodes} from './prefab-script-links.js';
 import {readPrefabs,updatePrefabNodeProperties,savePrefabVariant,prefabObjectReferences,prefabReferenceSlots} from './prefab-library.js';
 const instanceKeys=new Set(['id','name','x','y','parentId','prefabSourceId','prefabOverrides','prefabNodeKey','prefabInstanceRootId','prefabLinks','inspectorOrder','sceneObjectId']);
 function templateFor(prefab,entity,instances=[]){
@@ -7,6 +8,7 @@ function templateFor(prefab,entity,instances=[]){
  const node=prefab.nodes.find(n=>n.key===entity.prefabNodeKey);
  if(!node)return null;
  const template=structuredClone(node.data);
+ mapScriptNodes(template,key=>instances.find(item=>instanceNodeKey(prefab,entity,item,instances)===key)?.id??0);
  const references=prefabObjectReferences(prefab)[node.key]||{};
  for(const {path,value} of prefabReferenceSlots(template)){
   const key=references[path];
@@ -44,6 +46,7 @@ function diffFields(base,next){
 }
 function sourceDifference(prefab,entity,entities){
  const template=templateFor(prefab,entity,entities);if(!template)throw Error('Nœud prefab absent.');const diff=diffFields(template,entity);
+ scriptLinksToNodes(diff.patch,id=>{const target=entities.find(e=>e.id===id);return target?instanceNodeKey(prefab,entity,target,entities):null});
  for(const {path,value} of prefabReferenceSlots(diff.patch))if(value.targetId){
   const target=entities.find(e=>e.id===value.targetId),key=target&&instanceNodeKey(prefab,entity,target,entities);
   if(key){value.targetNodeKey=key;delete value.targetId;}

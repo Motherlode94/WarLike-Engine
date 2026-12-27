@@ -1026,7 +1026,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  }finally{callDepth--}}
  // Saved fields keep shared objects and cycles (WS.25 encoding $id/$ref).
  const restored=saved?restoreWarScriptFields(saved):null;
- const objectField=(type,value)=>typeof value==='number'&&/^[A-Z]/.test(type)&&!['Vector2','Vector3','Quaternion','Color'].includes(type)&&!Object.hasOwn(classes,type)?U.objectField(type,value):value;
+ const objectField=(type,value)=>(typeof value==='number'||value&&typeof value==='object'&&(typeof value.$prefab==='string'||typeof value.$node==='string'))&&/^[A-Z]/.test(type)&&!['Vector2','Vector3','Quaternion','Color'].includes(type)&&!Object.hasOwn(classes,type)?U.objectField(type,value):value;
  for(const field of program.fields){
   if(field.static){if(!Object.hasOwn(sharedStatics,field.name))sharedStatics[field.name]=typed(field.type,evaluate(field.value,Object.create(null)));continue}
   const value=restored&&Object.hasOwn(restored,field.name)?restored[field.name]:(field.public||field.serialized)&&Object.hasOwn(values,field.name)?objectField(field.type,structuredClone(values[field.name])):evaluate(field.value,Object.create(null));fields[field.name]=typed(field.type,value)}

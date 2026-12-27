@@ -1,0 +1,42 @@
+// MESHY.AN.02 — builds the animated version of the 16 statue-like soldiers (nations, factions) and their catalogue lines.
+//   node scripts/assets/meshy-animated/build-nation-soldiers.mjs [--catalogue]      (python3 with numpy and pillow)
+// The original GLBs and catalogue entries are not modified: each soldier gets a second file, <name>_animated.glb.
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,readdirSync,mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'../../..'),free='assets/free/warlike',dir=free+'/realistic-assets/characters',tool=import.meta.dirname;
+const {glbBounds}=await import(root+'/scripts/assets/glb-bounds.mjs'),{parseGlb}=await import(root+'/js/assets/real-models-3d.js'),{warlikeRealisticModels3d}=await import(root+'/js/assets/warlike-realistic-assets.js');
+const soldiers=['nations','factions'].flatMap(k=>readdirSync(path.join(root,dir,k)).map(name=>`${dir}/${k}/${name}/${name}`));
+if(!process.argv.includes('--catalogue'))for(const file of soldiers){
+ const work=mkdtempSync(path.join(tmpdir(),'soldier-'));execFileSync('python3',[tool+'/rig-tpose-character.py',path.join(root,file+'.glb'),work],{stdio:'inherit'});
+ execFileSync('node',[tool+'/build-animated-character.mjs',work+'/rigged.glb',work,path.join(root,free,'characters/civilian-man.glb'),path.join(root,file+'_animated.glb'),path.join(root,free,'military/fluvia-rifleman.glb')],{stdio:'ignore',cwd:root});
+}
+/** Animator of a soldier: walks with the measured speed, bare-handed or armed; every other state is asked for by a parameter. */
+const animator=duration=>{
+ const state=(id,clip,x,y,extra={})=>({id,name:extra.name||clip,clip,duration:duration(clip),loop:true,speed:1,x,y,events:[],...extra}),is=(parameter,value)=>({parameter,operator:'==',value}),go=(from,to,conditions,blend=.18,extra={})=>({from,to,conditions,blend,...extra}),ends={hasExitTime:true,exitTime:1};
+ const walk=(id,suffix,name,y)=>state(id,'Idle'+suffix,60,y,{name,parameter:'speed',blend:[{clip:'Idle'+suffix,threshold:0},{clip:'Walk'+suffix,threshold:2.2},{clip:'Run'+suffix,threshold:5.5}]});
+ return {enabled:true,entry:'motion',states:[walk('motion','','Locomotion',60),walk('armed','_Rifle','Locomotion armée',220),state('aim','Aim',340,220),state('shoot','Attack',620,220,{name:'Shoot',loop:false}),state('crouch','Crouch',340,60),state('crouchArmed','Crouch_Rifle',340,380),state('death','Death',620,60,{loop:false})],
+  transitions:[go('*','death',[is('dead',true)],.12),go('motion','armed',[is('armed',true)]),go('armed','motion',[is('armed',false)]),go('armed','aim',[is('aim',true)]),go('aim','armed',[is('aim',false)]),go('aim','shoot',[{parameter:'shoot',operator:'trigger'}],.06),go('armed','shoot',[{parameter:'shoot',operator:'trigger'}],.1),go('shoot','aim',[],.08,ends),
+   go('motion','crouch',[is('crouch',true)]),go('crouch','motion',[is('crouch',false)]),go('armed','crouchArmed',[is('crouch',true)]),go('crouchArmed','armed',[is('crouch',false)])],
+  layers:[],parameters:[...['armed','aim','crouch'].map(name=>({name,type:'bool',default:false})),{name:'shoot',type:'trigger',default:false}]};
+};
+const lines=[];let controller=null;
+for(const file of soldiers){
+ const url='./'+file+'.glb',base=warlikeRealisticModels3d.find(a=>a.url===url),raw=readFileSync(path.join(root,file+'_animated.glb')),g=await parseGlb(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)),clips=g.rig.animations.map(a=>a.name),n=glbBounds(path.join(root,file+'_animated.glb')).map((v,i,a)=>v/Math.max(...a)),id=base.id+'-animated',size=n.map(v=>v/n[1]*115.2);
+ lines.push(JSON.stringify({...base,id,name:base.name+' · Animated',url:'./'+file+'_animated.glb',thumbnailUrl:`./${free}/realistic-assets/previews/${id}.png`,sourceFormat:'glb',sourceVariant:'animated',normalizedSize:n,placeSize:size,triangles:g.triangleCount,animationClips:clips,
+  rig:{humanoid:true,boneNaming:'mixamo-unprefixed',restPose:'t-pose',bones:22,sockets:g.rig.nodes.filter(x=>/^Socket_/.test(x.name)).map(x=>x.name)},derivedFrom:base.id,
+  nativePrefab:{id:id+'-prefab',name:base.name,mode:'3d',version:1,components:{type:'mesh3d',assetId:id,model3dId:id,meshShape:'glb',x:0,y:0,w:size[0],h:size[1],depth3d:size[2],elevation3d:0,rotation:0,color:'#ffffff',animationAuto:false,animationPreview:false,collision3d:false,animatorGraph:null}}}).replace(',"animatorGraph":null','').replace('"derivedFrom"','"animatorController":"warlike-soldier-controller","derivedFrom"'));
+ controller??={id:'warlike-soldier-controller',name:'Animator · Soldat à pied',revision:1,rootMotion:false,graph:animator(name=>+g.rig.animations.find(a=>a.name===name).duration.toFixed(4))};
+ if(JSON.stringify(controller.graph)!==JSON.stringify(animator(name=>+g.rig.animations.find(a=>a.name===name).duration.toFixed(4))))throw Error('The soldiers must share one controller: '+file);
+}
+const catalogue=path.join(root,'js/assets/warlike-realistic-assets.js'),mark='// MESHY.AN.02 — animated versions of the nation and faction soldiers (scripts/assets/meshy-animated/build-nation-soldiers.mjs); originals untouched.';
+let text=readFileSync(catalogue,'utf8');const start=text.indexOf(mark),end=text.lastIndexOf('\n];');text=(start<0?text.slice(0,end).replace(/,?\s*$/,',\n'):text.slice(0,start))+mark+'\n'+lines.join(',\n')+`
+];
+// One Animator for every soldier: same skeleton, same clips, same parameters.
+export const warlikeRealisticAnimatorControllers=[
+${JSON.stringify(controller)}
+];
+for(const e of warlikeRealisticModels3d)if(e.nativePrefab)e.nativePrefab.components.animatorGraph=structuredClone(warlikeRealisticAnimatorControllers.find(c=>c.id===e.animatorController).graph);
+`;
+writeFileSync(catalogue,text);console.log(lines.length,'soldiers');

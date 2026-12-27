@@ -187,7 +187,9 @@ export function renderUiComponentsInspector(root,entity){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
    const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.maxLength=256;input.disabled=state.playing;input.setAttribute('aria-label',label);
-   input.onchange=()=>{const value=input.value.trim();if(['color','textColor'].includes(key)&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise.');input.reportValidity();return}input.setCustomValidity('');save('uiElement',key,value)};
+   input.onchange=()=>{const value=input.value.trim();if(['color','textColor'].includes(key)&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise.');input.reportValidity();return}input.setCustomValidity('');
+    // A new Button keeps Unity's pale state colours for a white graphic only: once recoloured, they follow its colour.
+    const u=entity.uiElement;if(key==='color'&&u.kind==='button'&&u.highlightedColor==='#f5f5f5'&&u.pressedColor==='#c8c8c8'&&u.disabledColor==='#c8c8c8'&&!/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(value)){delete u.highlightedColor;delete u.pressedColor;delete u.disabledColor};save('uiElement',key,value)};
    row.append(caption,input);body.append(row);
   }
   options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['objective','Objectif'],['timer','Chronomètre'],['variable','Variable Blueprint']]);

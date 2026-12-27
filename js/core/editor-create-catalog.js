@@ -138,8 +138,8 @@ export function createSceneItem(kind,{openBlueprint=()=>{},point=null}={}){
    if(kind==='ui-image'){o.uiElement.kind='image';o.uiRect.sizeDelta=[100,100]}
    if(kind==='ui-raw-image'){Object.assign(o.uiElement,{kind:'rawImage',color:'#ffffff'});o.uiRect.sizeDelta=[100,100]}
    if(kind==='ui-text')o.uiElement.fontSize=28;
-   // Unity's default Button: white graphic, dark text, Color Tint transition. Its other colours follow the one chosen.
-   if(kind==='ui-button')Object.assign(o.uiElement,{textColor:'#323232',fontSize:24,transition:'colorTint',fadeDuration:.1});
+   // Unity's default Button: white graphic, dark text, Color Tint transition.
+   if(kind==='ui-button')Object.assign(o.uiElement,{textColor:'#323232',fontSize:24,transition:'colorTint',highlightedColor:'#f5f5f5',pressedColor:'#c8c8c8',disabledColor:'#c8c8c8',fadeDuration:.1});
   }
   if(uiControls[kind]){
    const parent=uiParentFor();

@@ -20,6 +20,7 @@ import {decorateInspectorComponents} from './inspector-components.js';
 import {inspectedObjects,inspectorContext} from './inspector-context.js';
 import {inspectorWindowHeader,inspectorDebug,renderInspectorDebug,renderMultipleInspector} from './inspector-window.js';
 import {renderInspectorPrefab} from './inspector-prefabs.js';
+import {renderHeldObjectInspector} from './held-object-inspector.js';
 import {inspectorNumber} from '../core/inspector-model.js';
 import {renderAssetInspector,inspectedAsset,initAssetInspection,assetInspectorLock} from './inspector-assets.js';
 import {renderBlueprintInstance} from './blueprint-variable-details.js';
@@ -436,11 +437,11 @@ function renderBoneSocketInspector(root,object){
    bone.append(new Option('Choisir un point de fixation',''));
    for(const node of nodes){if(!node?.name||counts.get(node.name)!==1)continue;const option=new Option(node.name,node.name);(imported.has(node.name)?socketsGroup:bonesGroup).append(option);}
    if(socketsGroup.children.length)bone.append(socketsGroup);if(bonesGroup.children.length)bone.append(bonesGroup);
-   bone.value=socket.bone||bone.options[0]?.value||'';
+   bone.value=nodes.some(node=>node?.name===socket.bone)?socket.bone:'';
    if(!bone.value&&bone.options.length)bone.selectedIndex=0;
   }catch(error){bone.replaceChildren();bone.append(new Option('Os indisponibles : '+error.message,''))}
  };
- source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.bone='';record('Bone Socket : personnage');notify()};
+ source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}/* The fixing point is kept: a weapon made for Socket_Weapon goes there on any character that has it. */socket.targetId=id;record('Bone Socket : personnage');notify()};
  bone.onchange=()=>{socket.bone=bone.value;record('Bone Socket : os');notify()};
  const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (m)';
  for(const [i,axis] of ['X','Y','Z'].entries()){
@@ -462,6 +463,18 @@ function renderBoneSocketInspector(root,object){
   rotation.append(input);
  }
  details.append(rotation);
+ const option=(key,label,title,point,empty)=>{
+  const value=socket[key],on=!!value&&value.enabled!==false,line=document.createElement('label'),check=document.createElement('input');line.className='property-row';check.type='checkbox';check.checked=on;check.setAttribute('aria-label',label);
+  check.onchange=()=>{socket[key]={...empty,...socket[key],enabled:check.checked};record('Bone Socket : '+label);notify()};line.append(check,document.createTextNode(' '+label));details.append(line);if(!on)return;
+  const place=document.createElement('div');place.className='property-row';place.textContent=title;
+  for(const [i,axis] of ['X','Y','Z'].entries()){
+   const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(value[point]?.[i]??0);input.style.width='30%';input.setAttribute('aria-label',label+' '+axis);
+   input.onchange=()=>{const number=Number(input.value);if(!Number.isFinite(number))return;value[point]=[0,1,2].map(k=>k===i?number:Number(value[point]?.[k])||0);record('Bone Socket : '+label+' '+axis);notify()};place.append(input);
+  }
+  details.append(place);
+ };
+ option('secondHand','Seconde main sur l’objet','Seconde main (m, depuis le centre)','position',{position:[0,0,0]});
+ option('carry','Porté à l’épaule','Depuis l’épaule (m)','offset',{joint:'rightUpperArm',offset:[-.045,.15,.1]});
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Bone Socket';remove.disabled=state.playing;
  remove.onclick=()=>{delete object.socket3d;record('Retirer Bone Socket');notify()};details.append(remove);root.append(details);
  void load();
@@ -724,7 +737,7 @@ export function renderInspector(){initAssetInspection(renderInspector);const roo
 // Gaia follows the actual single-object Inspector context, not a stale selection.
 if(asset||objects.length!==1||inspectorDebug()||workspace.mode!=='3d'||state.playing)mountGaiaInspector(null,null);
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
-if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveInspectorFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
+if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveInspectorFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){if(workspace.mode==='3d')renderHeldObjectInspector(root,objects);renderMultipleInspector(root,objects);return}
 
 const header=document.createElement('div');header.className='inspector-object';
 const identity=document.createElement('div');identity.className='unity-object-identity';
@@ -899,6 +912,7 @@ if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightTy
 });
 if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
 if(hasObjectMesh3d(o))component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau ; une couleur par matériau ne change que ce matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}if(isGlb)materialColorsEditor(body,o,get3dAsset(o.model3dId||o.assetId))});
+renderHeldObjectInspector(root,[o]);
 // Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
 renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);

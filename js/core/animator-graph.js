@@ -76,6 +76,14 @@ export function animatorBlendSamples(state,parameters){
 }
 const matches=(c,p)=>{if(c.operator==='trigger')return p[c.parameter]===true;const a=p[c.parameter];if(a===undefined||typeof a==='number'&&!Number.isFinite(Number(c.value)))return false;const b=typeof a==='number'?n(c.value):typeof a==='boolean'?c.value===true||c.value==='true':String(c.value);switch(c.operator){case '!=':return a!==b;case '>':return a>b;case '>=':return a>=b;case '<':return a<b;case '<=':return a<=b;default:return a===b}};
 // Mirror: the state's checkbox, or the parameter when one is named (true, or a number other than 0).
+/** The state a graph rests in before anything happens: the entry, then the transitions that its own default parameters
+ * already allow (`armed` true by default: the armed state). What the Scene view shows. @param {any} graph */
+export function restingAnimatorState(graph){
+ let current=graph.states.find(s=>s.id===graph.entry)||graph.states[0];if(!current)return null;
+ const declared=new Map((graph.parameters||[]).filter(p=>p.type==='bool').map(p=>[p.name,p.default===true])),seen=new Set();
+ while(!seen.has(current.id)){seen.add(current.id);const next=(graph.transitions||[]).find(t=>t.from===current.id&&!t.hasExitTime&&t.conditions?.length&&t.conditions.every(c=>declared.has(c.parameter)&&(c.operator||'==')==='=='&&c.value===declared.get(c.parameter))),to=next&&graph.states.find(s=>s.id===next.to);if(!to||seen.has(to.id))break;current=to}
+ return current;
+}
 export const animatorStateMirrored=(state,parameters={})=>{if(!state)return false;if(state.mirrorParameter){const v=parameters?.[state.mirrorParameter];return v===true||v==='true'||typeof v==='number'&&v!==0}return state.mirror===true};
 // 2D: Mirror flips the sprite for as long as the state plays, on top of the object's own flip.
 export const spriteFlipX2d=o=>!!o?.flipX!==(o?._animatorFrame?.mirror===true);

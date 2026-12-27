@@ -10,7 +10,8 @@
   },
   "modifications": {
     "rigging": "Created specifically for WarLike, as declared by owner",
-    "animationClips": 94
+    "animationClips": 127,
+    "combatClips": "Aim, Shoot, Reload, Hit, Death, Attack and the Weapon bone: scripts/assets/build-tactical-combat-clips.py"
   },
   "evidence": {
     "libraryScreenshot": {
@@ -69,7 +70,7 @@
   "assets": [
     {
       "id": "anti_tank_soldier",
-      "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+      "sha256": "e8a182c9cf976d237195d9a3416a5da472ff4657427405398f90762de1015550",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
@@ -111,21 +112,21 @@
     },
     {
       "id": "machine_gunner_soldier",
-      "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+      "sha256": "1a7a7565359781cbcd4201bfe1bab0816223ae09cf0bb260a153ba4c4d7c9645",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
     },
     {
       "id": "mechanic_combat_engineer_soldier",
-      "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+      "sha256": "f18a83c01e96f218a64589ee1f5885aca448daab42cfc038c2df3c96ac57e918",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
     },
     {
       "id": "medic_soldier",
-      "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+      "sha256": "9fffe0051f6a7c3a6a5f337906f5d40afba159c45fec0c6b0adf48e5bc233d47",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
@@ -195,7 +196,7 @@
     },
     {
       "id": "modern_infantry_soldier",
-      "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+      "sha256": "6af1ce57cc989ddf53470f8b7a8b1767b5ce7b8efab0496565cd96a2d6a14a4e",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
@@ -209,7 +210,7 @@
     },
     {
       "id": "sniper_marksman_soldier",
-      "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+      "sha256": "0ab338062a7ca10f8a2d25cdbb1b748a9a16fc45303b9994bce6ba6e9e9187f5",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"
@@ -223,7 +224,7 @@
     },
     {
       "id": "vehicle_crew_driver_pilot_soldier",
-      "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+      "sha256": "611d253239bd034079f90e9eea99c4219ea14fdcda9ccb247a0977f07be0bb8f",
       "sourceTaskId": null,
       "referenceInputs": null,
       "referenceRightsStatus": "pending"

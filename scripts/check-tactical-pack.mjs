@@ -30,5 +30,5 @@ for(const [i,asset] of models.entries()){
  families[asset.tacticalFamily]=(families[asset.tacticalFamily]||0)+1;
  results.push({id:asset.id,triangles:g.triangleCount,clips:g.rig.animations.length,parts:g.parts.length,materialWarnings:g.materialWarnings});
 }
-assert.equal(clips,94);assert.deepEqual(families,{Characters:7,Aircraft:7,Ground:8,Mechas:1});
+assert.equal(clips,127);assert.deepEqual(families,{Characters:7,Aircraft:7,Ground:8,Mechas:1});
 console.log(JSON.stringify({status:'PASS',models:models.length,nativePrefabs:models.length,clips,families,checks:['SHA256','native geometry','dimensions','finite sampled poses','native prefab instantiation','prefab persistence','export dependencies'],visualCertification:false,results},null,2));

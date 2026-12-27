@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "sniper_marksman_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/sniper-marksman-soldier.glb",
-  "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
+  "sha256": "0ab338062a7ca10f8a2d25cdbb1b748a9a16fc45303b9994bce6ba6e9e9187f5",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

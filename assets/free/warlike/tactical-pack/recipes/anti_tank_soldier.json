@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "anti_tank_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/anti-tank-soldier.glb",
-  "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
+  "sha256": "e8a182c9cf976d237195d9a3416a5da472ff4657427405398f90762de1015550",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

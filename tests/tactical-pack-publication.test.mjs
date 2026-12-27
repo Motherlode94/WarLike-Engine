@@ -17,5 +17,5 @@ test('pack notices reserve rights and do not inherit the engine code license',()
  assert.equal(provenance.licenseIdentifier,'LicenseRef-WarLike-Tactical-Pack-Reserved');
  const license=readFileSync(new URL(dir+'LICENSE.md',root),'utf8');
  assert.match(license,/droits réservés/);assert.match(license,/Aucune licence CC0, MIT/);
- assert.equal(provenance.assets.length,23);assert.equal(provenance.modifications.animationClips,94);
+ assert.equal(provenance.assets.length,23);assert.equal(provenance.modifications.animationClips,127);
 });

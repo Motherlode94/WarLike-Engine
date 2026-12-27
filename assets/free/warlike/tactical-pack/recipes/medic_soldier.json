@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "medic_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/medic-soldier.glb",
-  "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
+  "sha256": "9fffe0051f6a7c3a6a5f337906f5d40afba159c45fec0c6b0adf48e5bc233d47",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

@@ -195,11 +195,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
-    "bytes": 4508832,
+    "sha256": "e8a182c9cf976d237195d9a3416a5da472ff4657427405398f90762de1015550",
+    "bytes": 4827540,
     "normalizedSize": [
       0.5300160058343677,
       1.0,
@@ -211,12 +216,12 @@ warlikeOriginalModels3d.push(...[
       "id": "anti_tank_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Anti_Tank_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Anti_Tank_Soldier_20261116_texture.glb",
-      "sha256": "77caebb29d5f9e4e0bc3d0c8af7272615ab4a270075b5048cf1c068b5abbade2",
-      "bytes": 4508832,
+      "sha256": "e8a182c9cf976d237195d9a3416a5da472ff4657427405398f90762de1015550",
+      "bytes": 4827540,
       "triangles": 11752,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -301,14 +306,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -370,7 +390,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -381,7 +401,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -392,7 +412,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -403,16 +423,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.8999999761581421,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -1174,11 +1450,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
-    "bytes": 4637288,
+    "sha256": "1a7a7565359781cbcd4201bfe1bab0816223ae09cf0bb260a153ba4c4d7c9645",
+    "bytes": 4968816,
     "normalizedSize": [
       0.5304975120358337,
       1.0,
@@ -1190,12 +1471,12 @@ warlikeOriginalModels3d.push(...[
       "id": "machine_gunner_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Machine_Gunner_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Machine_Gunner_Soldier_20261116_texture.glb",
-      "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
-      "bytes": 4637288,
+      "sha256": "1a7a7565359781cbcd4201bfe1bab0816223ae09cf0bb260a153ba4c4d7c9645",
+      "bytes": 4968816,
       "triangles": 12407,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -1280,14 +1561,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -1349,7 +1645,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -1360,7 +1656,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -1371,7 +1667,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -1382,16 +1678,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.4000000059604645,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -1426,11 +1978,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
-    "bytes": 4782440,
+    "sha256": "f18a83c01e96f218a64589ee1f5885aca448daab42cfc038c2df3c96ac57e918",
+    "bytes": 5181728,
     "normalizedSize": [
       0.4902467923759564,
       1.0,
@@ -1442,12 +1999,12 @@ warlikeOriginalModels3d.push(...[
       "id": "mechanic_combat_engineer_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Mechanic_Combat_Engineer_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Mechanic_Combat_Engineer_Soldier_texture.glb",
-      "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
-      "bytes": 4782440,
+      "sha256": "f18a83c01e96f218a64589ee1f5885aca448daab42cfc038c2df3c96ac57e918",
+      "bytes": 5181728,
       "triangles": 15538,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -1532,14 +2089,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -1601,7 +2173,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -1612,7 +2184,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -1623,7 +2195,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -1634,16 +2206,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.4000000059604645,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -1678,11 +2506,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
-    "bytes": 5116480,
+    "sha256": "9fffe0051f6a7c3a6a5f337906f5d40afba159c45fec0c6b0adf48e5bc233d47",
+    "bytes": 5507276,
     "normalizedSize": [
       0.42915898373813055,
       1.0,
@@ -1694,12 +2527,12 @@ warlikeOriginalModels3d.push(...[
       "id": "medic_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Medic_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Medic_Soldier_texture.glb",
-      "sha256": "cf7f7b798fa3ca704b972300b8da2eb7001c7fca1bec11698a1eb7aea968525b",
-      "bytes": 5116480,
+      "sha256": "9fffe0051f6a7c3a6a5f337906f5d40afba159c45fec0c6b0adf48e5bc233d47",
+      "bytes": 5507276,
       "triangles": 15426,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -1784,14 +2617,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -1853,7 +2701,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -1864,7 +2712,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -1875,7 +2723,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -1886,16 +2734,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.4000000059604645,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -3265,11 +4369,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
-    "bytes": 4448960,
+    "sha256": "6af1ce57cc989ddf53470f8b7a8b1767b5ce7b8efab0496565cd96a2d6a14a4e",
+    "bytes": 4784916,
     "normalizedSize": [
       0.46023581982283646,
       1.0,
@@ -3281,12 +4390,12 @@ warlikeOriginalModels3d.push(...[
       "id": "modern_infantry_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Infantry/Modern_Infantry_Soldier.glb",
       "source": "Tactical Pack/Modern_Infantry_Soldier.glb",
-      "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
-      "bytes": 4448960,
+      "sha256": "6af1ce57cc989ddf53470f8b7a8b1767b5ce7b8efab0496565cd96a2d6a14a4e",
+      "bytes": 4784916,
       "triangles": 12521,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -3371,14 +4480,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -3440,7 +4564,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -3451,7 +4575,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -3462,7 +4586,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -3473,16 +4597,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.4000000059604645,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -3660,11 +5040,16 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Aim",
+      "Shoot",
+      "Reload",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
-    "bytes": 5283216,
+    "sha256": "0ab338062a7ca10f8a2d25cdbb1b748a9a16fc45303b9994bce6ba6e9e9187f5",
+    "bytes": 5705560,
     "normalizedSize": [
       0.6199273300151648,
       1.0,
@@ -3676,12 +5061,12 @@ warlikeOriginalModels3d.push(...[
       "id": "sniper_marksman_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Specialists/Sniper_Marksman_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Sniper_Marksman_Soldier_20261116_texture.glb",
-      "sha256": "e1718c4db574bc3d8d75f66f002d2c6ddb79ac6f5dd072a0c31e185bff93c28a",
-      "bytes": 5283216,
-      "triangles": 12082,
+      "sha256": "0ab338062a7ca10f8a2d25cdbb1b748a9a16fc45303b9994bce6ba6e9e9187f5",
+      "bytes": 5705560,
+      "triangles": 11912,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 15,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -3766,14 +5151,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -3835,7 +5235,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -3846,7 +5246,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -3857,7 +5257,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -3868,16 +5268,272 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Aim",
+              "clip": "Aim",
+              "duration": 2.0,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Shoot",
+              "clip": "Shoot",
+              "duration": 0.4000000059604645,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.200000047683716,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-13",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 300,
+              "y": 480,
+              "events": []
+            },
+            {
+              "id": "clip-14",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-14",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-13",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-13",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.15
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "aim",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "shoot",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.18
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.06,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-12",
+              "to": "clip-10",
+              "conditions": [],
+              "blend": 0.18,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "aim",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "shoot",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {
@@ -4091,11 +5747,14 @@ warlikeOriginalModels3d.push(...[
       "Jump",
       "TurnLeft",
       "TurnRight",
-      "Interact"
+      "Interact",
+      "Attack",
+      "Hit",
+      "Death"
     ],
     "textureFiles": [],
-    "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
-    "bytes": 4928544,
+    "sha256": "611d253239bd034079f90e9eea99c4219ea14fdcda9ccb247a0977f07be0bb8f",
+    "bytes": 5339896,
     "normalizedSize": [
       0.4019504560881312,
       1.0,
@@ -4107,12 +5766,12 @@ warlikeOriginalModels3d.push(...[
       "id": "vehicle_crew_driver_pilot_soldier",
       "path": "Assets/WarLike Tactical Pack/Characters/Crew/Vehicle_Crew_Driver_Pilot_Soldier.glb",
       "source": "Tactical Pack/Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_texture.glb",
-      "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
-      "bytes": 4928544,
-      "triangles": 15541,
+      "sha256": "611d253239bd034079f90e9eea99c4219ea14fdcda9ccb247a0977f07be0bb8f",
+      "bytes": 5339896,
+      "triangles": 15438,
       "meshes": 1,
       "skins": 1,
-      "animations": 10,
+      "animations": 13,
       "images": 1,
       "extensions_required": [],
       "bounds": {
@@ -4197,14 +5856,29 @@ warlikeOriginalModels3d.push(...[
           "states": [
             {
               "id": "clip-0",
-              "name": "Idle",
+              "name": "Locomotion",
               "clip": "Idle",
               "duration": 2.0,
               "loop": true,
               "speed": 1,
               "x": 60,
               "y": 60,
-              "events": []
+              "events": [],
+              "parameter": "speed",
+              "blend": [
+                {
+                  "clip": "Idle",
+                  "threshold": 0
+                },
+                {
+                  "clip": "Walk",
+                  "threshold": 2.2
+                },
+                {
+                  "clip": "Run",
+                  "threshold": 5.5
+                }
+              ]
             },
             {
               "id": "clip-1",
@@ -4266,7 +5940,7 @@ warlikeOriginalModels3d.push(...[
               "name": "Jump",
               "clip": "Jump",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 540,
               "y": 200,
@@ -4277,7 +5951,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnLeft",
               "clip": "TurnLeft",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 780,
               "y": 200,
@@ -4288,7 +5962,7 @@ warlikeOriginalModels3d.push(...[
               "name": "TurnRight",
               "clip": "TurnRight",
               "duration": 1.0,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 60,
               "y": 340,
@@ -4299,16 +5973,164 @@ warlikeOriginalModels3d.push(...[
               "name": "Interact",
               "clip": "Interact",
               "duration": 1.5,
-              "loop": true,
+              "loop": false,
               "speed": 1,
               "x": 300,
               "y": 340,
               "events": []
+            },
+            {
+              "id": "clip-10",
+              "name": "Attack",
+              "clip": "Attack",
+              "duration": 0.699999988079071,
+              "loop": false,
+              "speed": 1,
+              "x": 540,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-11",
+              "name": "Hit",
+              "clip": "Hit",
+              "duration": 0.5,
+              "loop": false,
+              "speed": 1,
+              "x": 780,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-12",
+              "name": "Death",
+              "clip": "Death",
+              "duration": 1.600000023841858,
+              "loop": false,
+              "speed": 1,
+              "x": 60,
+              "y": 480,
+              "events": []
             }
           ],
-          "transitions": [],
+          "transitions": [
+            {
+              "from": "*",
+              "to": "clip-12",
+              "conditions": [
+                {
+                  "parameter": "dead",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.12
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-11",
+              "conditions": [
+                {
+                  "parameter": "hit",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.06
+            },
+            {
+              "from": "clip-11",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.15,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-10",
+              "conditions": [
+                {
+                  "parameter": "attack",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.08
+            },
+            {
+              "from": "clip-10",
+              "to": "clip-0",
+              "conditions": [],
+              "blend": 0.12,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "clip-0",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": true
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-0",
+              "conditions": [
+                {
+                  "parameter": "crouch",
+                  "operator": "==",
+                  "value": false
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-4",
+              "to": "clip-5",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": ">",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            },
+            {
+              "from": "clip-5",
+              "to": "clip-4",
+              "conditions": [
+                {
+                  "parameter": "speed",
+                  "operator": "<=",
+                  "value": 0.2
+                }
+              ],
+              "blend": 0.2
+            }
+          ],
           "layers": [],
-          "parameters": []
+          "parameters": [
+            {
+              "name": "hit",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "crouch",
+              "type": "bool",
+              "default": false
+            },
+            {
+              "name": "attack",
+              "type": "trigger",
+              "default": false
+            }
+          ]
         }
       },
       "validation": {

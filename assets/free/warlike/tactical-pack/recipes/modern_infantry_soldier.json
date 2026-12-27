@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "modern_infantry_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/modern-infantry-soldier.glb",
-  "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+  "sha256": "6af1ce57cc989ddf53470f8b7a8b1767b5ce7b8efab0496565cd96a2d6a14a4e",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

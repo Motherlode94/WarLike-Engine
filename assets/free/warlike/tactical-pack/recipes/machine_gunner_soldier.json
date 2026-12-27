@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "machine_gunner_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/machine-gunner-soldier.glb",
-  "sha256": "43163b122fb0372b7fe23bd81200c69b22600abdc28637b47a381dfe7a4fa0b5",
+  "sha256": "1a7a7565359781cbcd4201bfe1bab0816223ae09cf0bb260a153ba4c4d7c9645",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

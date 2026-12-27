@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "vehicle_crew_driver_pilot_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/vehicle-crew-driver-pilot-soldier.glb",
-  "sha256": "b38360126091faae37b9f8a60aa0b1db5ffbe9d82a919ebc704d43b082757f70",
+  "sha256": "611d253239bd034079f90e9eea99c4219ea14fdcda9ccb247a0977f07be0bb8f",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,10 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Attack",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

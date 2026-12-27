@@ -6,7 +6,7 @@ Aucune licence CC0, MIT ou autre licence du code du moteur n'est attribuée aux
 modèles, textures, rigs, animations ou prefabs de ce pack par leur intégration.
 
 Le propriétaire déclaré est HardieBay / WarLike. Les modèles ont été générés
-avec Meshy AI ; les modifications de rigging et les 94 animations ont été
+avec Meshy AI ; les modifications de rigging et les 127 animations ont été
 réalisées spécifiquement pour WarLike, selon sa déclaration. L'étendue des
 droits demeure soumise aux conditions applicables de Meshy, aux éléments sources
 et aux droits éventuels de tiers. L'éligibilité des sorties IA à une protection

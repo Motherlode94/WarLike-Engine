@@ -2,7 +2,7 @@
   "schema": "warlike.tactical.prefab-recipe.v1",
   "id": "mechanic_combat_engineer_soldier",
   "modelPath": "./assets/free/warlike/tactical-pack/mechanic-combat-engineer-soldier.glb",
-  "sha256": "b7af23f22a578c7808c003f2e4001f5c9d6f334c94ca6e1548274dc17dd4c8e1",
+  "sha256": "f18a83c01e96f218a64589ee1f5885aca448daab42cfc038c2df3c96ac57e918",
   "category": "Characters",
   "transform": {
     "position": [
@@ -34,7 +34,12 @@
         "Jump",
         "TurnLeft",
         "TurnRight",
-        "Interact"
+        "Interact",
+        "Aim",
+        "Shoot",
+        "Reload",
+        "Hit",
+        "Death"
       ],
       "defaultClip": "Idle"
     },

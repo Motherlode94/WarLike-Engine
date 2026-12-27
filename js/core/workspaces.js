@@ -1,5 +1,6 @@
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {genreForMode} from './game-genres.js';
+import {syncProjectPrefabs,installProjectPrefabs} from './project-prefabs.js';
 import {gameProject,restoreGameProject} from './game-project.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
 // Independent 2D/3D workspaces. Each keeps its own scene, selection and camera.
@@ -12,7 +13,7 @@ export const workspace={mode:'3d',scenes:{
 const clone=v=>structuredClone(v);
 export function captureWorkspace(){
  stopAnimationEditorPreviews();
- const slot=workspace.scenes[workspace.mode];
+ const slot=workspace.scenes[workspace.mode];syncProjectPrefabs(gameProject,state.entities);
  Object.assign(slot,{entities:clone(state.entities),selected:clone(state.selected),nextId:state.nextId,camera:clone(state.camera),game:clone(gameProject)});
 }
 export function switchWorkspace(mode){
@@ -21,7 +22,7 @@ export function switchWorkspace(mode){
  if(workspace.mode===mode)return true;
  captureWorkspace();state.keys.clear();const slot=workspace.scenes[mode];
  workspace.mode=mode;
- restoreGameProject(slot.game,{entities:slot.entities});gameProject.genre=genreForMode(gameProject.genre,mode);
+ restoreGameProject(slot.game,{entities:slot.entities});gameProject.genre=genreForMode(gameProject.genre,mode);installProjectPrefabs(gameProject);
  replaceEntities(clone(slot.entities||[]),'workspaces');state.selected=clone(slot.selected||[]);
  state.nextId=slot.nextId||1;state.camera=clone(slot.camera||{x:0,y:0,zoom:1});
  notify();return true;
@@ -56,7 +57,7 @@ export function restoreWorkspaces(data,retainCurrent=false){
  const mode=retainCurrent?workspace.mode:(data.workspaceMode==='3d'?'3d':'2d');
  stopAnimationEditorPreviews();
  workspace.scenes=next;workspace.mode=mode;
- const slot=next[mode];restoreGameProject(slot.game,{entities:slot.entities,genre:data.genre});gameProject.genre=genreForMode(gameProject.genre,mode);
+ const slot=next[mode];restoreGameProject(slot.game,{entities:slot.entities,genre:data.genre});gameProject.genre=genreForMode(gameProject.genre,mode);installProjectPrefabs(gameProject);
  replaceEntities(clone(slot.entities),'workspaces');state.selected=clone(slot.selected);
  state.nextId=slot.nextId;state.camera=clone(slot.camera);
  notify();return true;

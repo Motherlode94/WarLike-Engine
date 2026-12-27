@@ -47,6 +47,8 @@ let referenceProject=()=>null;
 /** @param {()=>any} get */
 export const setReferenceProject=get=>{referenceProject=get};
 export const currentReferenceProject=()=>referenceProject();
+/** @param {any} component @returns {Set<string>} */
+export const scriptLinkFields=component=>scriptReferenceFields(component);
 /** @param {(component:any)=>Set<string>} find */
 export const setScriptReferenceFields=find=>{scriptReferenceFields=find};
 /** The Inspector values of a script: object fields follow the copy, numbers stay numbers. @param {any} component @param {Map<number,number>} map */

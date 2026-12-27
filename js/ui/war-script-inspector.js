@@ -6,6 +6,10 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {UNITY_ENUMS,createUnityApi} from '../core/script-api-unity.js';
 import {workspace} from '../core/workspaces.js';
+import {readPrefabs,prefabsForMode} from '../core/prefab-library.js';
+import {prefabReference} from '../core/project-prefabs.js';
+import {bindObjectReferenceDrop} from './object-reference-drag-drop.js';
+import {prefabDragType} from './prefab-drag-drop.js';
 const plainTypes=['int','float','bool','string','Vector3','Vector2','Color','var'];
 /** A Unity object type or another script's class (GameObject, Rigidbody2D, PlayerHealth). @param {string} t */
 const referenceType=t=>!plainTypes.includes(t)&&!Object.hasOwn(UNITY_ENUMS,t)&&/^[A-Z][A-Za-z0-9_]*$/.test(t)&&t!=='Quaternion';
@@ -13,10 +17,20 @@ const inspectable=(/** @type {string} */t)=>plainTypes.includes(t)||Object.hasOw
 /** Unity's nice names: moveSpeed → Move Speed. @param {string} n */
 const niceName=n=>n.replace(/^_+/,'').replace(/^m_/,'').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 /** Scene objects a reference field may point to. @param {string} type */
-function candidates(type){
- const entities=state.entities||[],unity=createUnityApi({entity:{id:0},ctx:{entities,mode:workspace.mode==='3d'?'3d':'2d'},component:{unityAxes:true},clock:{delta:0,elapsed:0},scripts:{find:(id,script)=>entities.find(o=>o.id===id)?.warScripts?.some(c=>{const p=compileAttachedScript(c,gameProject);return p.ok&&p.className===script})}});
+function candidates(type,entities=state.entities||[]){
+ const unity=createUnityApi({entity:{id:0},ctx:{entities,mode:workspace.mode==='3d'?'3d':'2d'},component:{unityAxes:true},clock:{delta:0,elapsed:0},scripts:{find:(id,script)=>entities.find(o=>o.id===id)?.warScripts?.some(c=>{const p=compileAttachedScript(c,gameProject);return p.ok&&p.className===script})}});
  if(type==='GameObject'||type==='Transform'||type==='Object')return entities;
  return entities.filter(o=>{try{return !!unity.objectField(type,o.id)}catch{return false}});
+}
+/** Prefabs of the library a field accepts: any for a GameObject or a Transform, else those whose root has the component. @param {string} type */
+const prefabCandidates=type=>prefabsForMode(readPrefabs(),workspace.mode==='3d'?'3d':'2d').filter((/** @type {any} */p)=>{if(p.invalidVariant)return false;const data=p.nodes?.find((/** @type {any} */n)=>n.parentKey==null)?.data||p.components;try{return candidates(type,[{...data,id:1,parentId:null}]).length>0}catch{return false}});
+/** A prefab dragged from Project onto the field. @param {HTMLSelectElement} select */
+function bindPrefabFieldDrop(select){
+ const accepts=(/** @type {DragEvent} */e)=>!state.playing&&!select.disabled&&Array.from(e.dataTransfer?.types||[]).includes(prefabDragType),clear=()=>select.classList.remove('editor-reference-drop-target');
+ select.addEventListener('dragover',e=>{if(!accepts(e))return;e.preventDefault();e.stopPropagation();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';select.classList.add('editor-reference-drop-target')});select.addEventListener('dragleave',clear);
+ select.addEventListener('drop',e=>{clear();if(!accepts(e))return;e.preventDefault();e.stopPropagation();
+  try{const value='prefab:'+JSON.parse(e.dataTransfer?.getData(prefabDragType)||'{}').id;if(![...select.options].some(o=>o.value===value))throw Error('Ce prefab n’a pas le composant attendu par ce champ.');select.setCustomValidity('');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}))}
+  catch(error){select.setCustomValidity(/** @type {any} */(error).message);select.reportValidity()}});
 }
 // In Play the fields show the running script (`live`) and can be edited: the new value is given to the instance and is
 // undone at Stop, as in Unity. References and the scripts themselves stay locked.
@@ -50,9 +64,15 @@ export function renderWarScriptInspector(root,entity,{component,live=(/** @type 
      // A scene reference is stored as the object's id (0 = None), like dragging an object onto the field in Unity.
      const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','WarScript '+field.name);
      const none=document.createElement('option');none.value='0';none.textContent='None ('+field.type+')';select.append(none);
-     const target=(/** @type {any} */v)=>typeof v==='number'?v:v&&typeof v==='object'&&Number.isSafeInteger(v.id)?v.id:0,id=target(value);live({input:select,read:()=>String(target(current()))});
+     const target=(/** @type {any} */v)=>typeof v==='number'?v:v&&typeof v==='object'&&Number.isSafeInteger(v.id)?v.id:0,id=target(value),asset=prefabReference(script.values?.[field.name]);live({input:select,read:()=>asset&&state.playing?'prefab:'+asset:String(target(current()))});
      for(const o of candidates(field.type)){const option=document.createElement('option');option.value=String(o.id);option.textContent=(o.name||'Objet #'+o.id)+' (#'+o.id+')';if(o.id===id)option.selected=true;select.append(option)}
-     select.onchange=()=>commit(Number(select.value),select);row.append(select);body.append(row);continue}
+     const prefabs=prefabCandidates(field.type);
+     if(prefabs.length||asset){
+      const group=document.createElement('optgroup');group.label='Prefabs';for(const p of prefabs)group.append(new Option(p.name,'prefab:'+p.id));
+      if(asset&&!prefabs.some((/** @type {any} */p)=>p.id===asset))group.append(new Option('Prefab absent de la bibliothèque','prefab:'+asset));select.append(group);if(asset)select.value='prefab:'+asset;
+     }
+     bindObjectReferenceDrop(select);bindPrefabFieldDrop(select);select.title='Glisser un objet de la Hiérarchie ou un prefab de Project';
+     select.onchange=()=>commit(select.value.startsWith('prefab:')?{$prefab:select.value.slice(7)}:Number(select.value),select);row.append(select);body.append(row);continue}
     if(Object.hasOwn(UNITY_ENUMS,field.type)){
      const select=document.createElement('select');select.setAttribute('aria-label','WarScript '+field.name);live({input:select,read:()=>current()?.value});
      for(const v of UNITY_ENUMS[field.type]){const option=document.createElement('option');option.value=v;option.textContent=v;if(value?.value===v)option.selected=true;select.append(option)}

@@ -1357,6 +1357,8 @@ export function createUnityApi(env){
   },
   refOf:ref,worldOf,setWorld,
   /** A field set in the Inspector to an object id becomes a reference of the field's type. @param {string} type @param {any} value */
-  objectField(type,value){if(value===null||value===undefined||value===0)return null;if(isNative(value))return value;if(!Number.isSafeInteger(value))throw Error(type+' : identifiant d’objet attendu.');const o=byId(value);if(!o)return null;return type==='GameObject'||type==='Transform'?ref(type,o):component(o,type)}
+  objectField(type,value){if(value===null||value===undefined||value===0)return null;if(isNative(value))return value;
+   if(typeof value==='object'){if(typeof value.$prefab!=='string')return null;const asset=env.scripts?.prefab?.(value.$prefab);return asset?type==='GameObject'||type==='Transform'?ref(type,asset):component(asset,type):null}
+   if(!Number.isSafeInteger(value))throw Error(type+' : identifiant d’objet attendu.');const o=byId(value);if(!o)return null;return type==='GameObject'||type==='Transform'?ref(type,o):component(o,type)}
  };
 }

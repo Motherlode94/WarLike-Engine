@@ -338,6 +338,18 @@ export function worldFromPivotFrame3d(f,o){const s=pivotShift3d(f,o),m=[...f];m[
 // Sync the legacy editor's world-space coordinates with canonical parent/child
 // matrices. A child's localMatrix3d is authoritative after its first attach.
 // Physics-driven dynamic children remain world-authoritative during Play.
+// What the last calculation left on each object. An object that differs was moved since, whoever moved it: script,
+// physics, agent, animation, JavaScript, Inspector. Only its branch has to be calculated again.
+const hierarchyPose=['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d','parentId','worldMatrix3d','matrixReference3d','localMatrix3d','localSpace3d'];
+/** @type {WeakMap<object,any[]>} */
+const calculatedPoses=new WeakMap();
+const keepHierarchyPose3d=o=>{let kept=calculatedPoses.get(o);if(!kept)calculatedPoses.set(o,kept=new Array(hierarchyPose.length));for(let i=0;i<hierarchyPose.length;i++)kept[i]=o[hierarchyPose[i]]};
+/** Was this object moved since the hierarchy was last calculated (or never calculated)? @param {any} o */
+export function movedSinceHierarchy3d(o){
+ const kept=calculatedPoses.get(o);if(!kept)return true;
+ for(let i=0;i<hierarchyPose.length;i++)if(o[hierarchyPose[i]]!==kept[i])return true;
+ return worldMoved3d.has(o);
+}
 const LOCAL_SPACE_3D='pivot-yxz';
 export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=false,worldOverrideIds=null}={}){
  if(!Array.isArray(entities))throw Error('Entités invalides');
@@ -383,6 +395,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
    if(o.localSpace3d!==undefined)delete o.localSpace3d;
    world=hasAffinePose(o)?o.worldMatrix3d:reference;
   }
+  keepHierarchyPose3d(o);
   cache.set(id,world);visiting.delete(id);return world;
  };
  for(const o of entities)calculate(o.id);

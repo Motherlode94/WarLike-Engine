@@ -28,6 +28,7 @@ import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from '
 import {emitUiEvent,takeUiEvents,requestUiFocus,resetUiEvents} from './ui-events.js';
 import {takeMouseEvents} from './mouse-events.js';
 import {entityById} from './entity-lookup.js';
+import {touchHierarchy3d} from './transform-hierarchy.js';
 import {instantiateObject,destroyObject,prefabRuntime} from './script-api-prefab.js';
 import {moveCharacter,simpleMoveCharacter} from './character-controller-3d.js';
 import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
@@ -387,9 +388,11 @@ function orderGdEntries(entries,ids){
  * @param {any} entry
  */
 const publishFields=entry=>{
- const {runtime}=entry.component,fields=entry.instance.fields;let copy=/** @type {any} */(null);
- Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,get:()=>copy??=snapshotWarScriptFields(fields),set:value=>{Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,writable:true,value})}});
+ entry.fieldsCopy=null;const {runtime}=entry.component;if(entry.published===runtime)return;entry.published=runtime;
+ Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,get:()=>entry.fieldsCopy??=snapshotWarScriptFields(entry.instance.fields),set:value=>{entry.published=null;Object.defineProperty(runtime,'fields',{configurable:true,enumerable:true,writable:true,value})}});
 };
+/** The script stops: its last values stay on the component, without a link to the instance (which holds the whole scene). @param {any} entry */
+const settleFields=entry=>{const {runtime}=entry.component;if(entry.published&&entry.published===runtime)runtime.fields=runtime.fields;entry.published=null;entry.fieldsCopy=null};
 export class WarScriptRuntime {
  constructor(){
   /** @type {Map<WarScriptComponent,ScriptEntry>} */this.instances=new Map();this.elapsed=0;this.fixed=0;
@@ -398,6 +401,7 @@ export class WarScriptRuntime {
   /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]};
   /** Static fields shared by every instance of a script class. @type {Map<string,Record<string,any>>} */this.statics=new Map();
   this.crossDepth=0;
+  /** Something other than a script may have moved objects since the last run. */this.outside=true;
   /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[];
   /** @type {any} */this.blueprintApi=null}
  /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
@@ -414,7 +418,7 @@ export class WarScriptRuntime {
    find:(/** @type {number} */id,/** @type {string} */script)=>!!entryOf(id,script),
    getField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name){const e=need(id,script),f=publicField(e,name);return f.static?runtime.staticsOf(script)?.[name]:e.instance.fields[name]},
    setField(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any} */value){const e=need(id,script),f=publicField(e,name);if(f.readonlyOutside||f.readonly||f.constant)throw Error(script+'.'+name+' est en lecture seule.');const v=warScriptValue(f.type,value,e.program.classes);if(f.static)/** @type {any} */(runtime.staticsOf(script))[name]=v;else e.instance.fields[name]=v},
-   call(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any[]} */args){const e=need(id,script);if(!Object.hasOwn(e.program.methods,name))throw Error(script+' n’a pas de méthode '+name+'.');return cross(()=>{const r=e.instance.run(name,args);publishFields(e);return r})},
+   call(/** @type {number} */id,/** @type {string} */script,/** @type {string} */name,/** @type {any[]} */args){if(!owner)runtime.enterFromOutside(runtime.context);const e=need(id,script);if(!Object.hasOwn(e.program.methods,name))throw Error(script+' n’a pas de méthode '+name+'.');return cross(()=>{const r=e.instance.run(name,args);publishFields(e);return r})},
    send(/** @type {number} */id,/** @type {string} */method,/** @type {any[]} */args){for(const e of entriesOn(id))if(Object.hasOwn(e.program.methods,method)){const n=e.program.methodSignatures[method].parameters.length;cross(()=>runtime.invoke(e,method,false,args.slice(0,n)))}},
    characterMove(/** @type {any} */o,/** @type {string} */name,/** @type {any} */v){
     const ctx=runtime.context,dt=Math.max(1e-4,Number(runtime.frameDelta)||1/60);
@@ -459,7 +463,10 @@ export class WarScriptRuntime {
   * @param {boolean} [cleanup]
   * @param {any[]} [args]
   */
- invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;try{entry.instance.run(method,args);publishFields(entry)}catch(error){this.report(entry,error)}}
+ invoke(entry,method,cleanup=false,args=[]){if(entry.failed&&!cleanup)return;
+  // A phase the script does not have (FixedUpdate, LateUpdate…): nothing to run.
+  if(entry.published&&entry.published===entry.component.runtime&&entry.program&&!Object.hasOwn(entry.program.methods,method))return;
+  try{entry.instance.run(method,args);publishFields(entry)}catch(error){this.report(entry,error)}}
  /**
   * @param {ScriptEntry} entry
   * @param {string} [method]
@@ -471,7 +478,7 @@ export class WarScriptRuntime {
  sync(ctx){
   this.context=ctx;const live=new Set();
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(entry){Object.assign(entry.context,ctx);continue;}
-   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>created.context.entities.includes(entity)&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
+   const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>entityById(created.context.entities,entity.id)===entity&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
    try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
   }
@@ -489,7 +496,7 @@ export class WarScriptRuntime {
  disposeDetached(ctx,detached=entry=>!entry.attached()){
   const removed=[...this.instances.values()].filter(detached);
   for(const entry of orderGdEntries(removed,this.gdOrder.exit)){
-   if(ctx)Object.assign(entry.context,ctx);entry.lifecycle?.dispose();this.instances.delete(entry.component);
+   if(ctx)Object.assign(entry.context,ctx);entry.lifecycle?.dispose();settleFields(entry);this.instances.delete(entry.component);
   }
  }
  /**
@@ -522,6 +529,7 @@ export class WarScriptRuntime {
   */
  update(dt,ctx){
   // Blueprints read / write / call this runtime's scripts (blueprint-script-bridge.js).
+  this.outside=true;this.enterFromOutside(ctx);
   setBlueprintScriptApi(this.blueprintApi??=this.scriptsApi());
   const delta=Math.min(.1,Math.max(0,Number(dt)||0));this.elapsed+=delta;this.frameDelta=delta;this.sync(ctx);this.fixed+=delta;
   // UI callbacks read this frame's time, including a zero scaled delta at pause.
@@ -539,6 +547,7 @@ export class WarScriptRuntime {
   this.deliverEvents(enter);
   this.markAnimatorMovers();
   this.flushPersisted(ctx);
+  this.outside=true;// physics, agents and animations run now
  }
  /** Unity's OnMouse… messages (mouse-events.js) to the scripts of the object, before Update. */
  dispatchMouseEvents(){
@@ -593,9 +602,15 @@ export class WarScriptRuntime {
   deliverScriptEvents(listeners,(listener,method,args)=>this.invoke(/** @type {any} */(listener).entry,method,false,args),(listener,message)=>this.report(/** @type {any} */(listener).entry,Error(message)));
  }
  /**
+  * Physics, agents, animations, JavaScript and Blueprints move objects between two runs of the scripts, without a note
+  * (transform-hierarchy.js). The first script that reads after them brings every child back onto its parent, once.
+  * @param {ScriptContext|null|undefined} ctx
+  */
+ enterFromOutside(ctx){if(!this.outside)return;this.outside=false;if(ctx?.mode==='3d'&&Array.isArray(ctx.entities))touchHierarchy3d(ctx.entities)}
+ /**
   * @param {{kind:string,stage:string,ownerId:number,otherId:number,otherName:string,dimension?:string}} event
   */
- contact(event){
+ contact(event){this.enterFromOutside(this.context);
   // 2D messages end in « 2D », as in Unity; 3D ones do not.
   const suffix=event.dimension==='3d'?'':'2D';
   /** @type {Record<string,Record<string,string>>} */
@@ -610,7 +625,7 @@ export class WarScriptRuntime {
    try{this.invoke(entry,method,false,args)}finally{delete entry.component.runtime.physicsContact}
   }
  }
- late(){this.disposeDetached(this.context);
+ late(){this.outside=true;this.enterFromOutside(this.context);this.disposeDetached(this.context);
   // OnAnimatorMove, as in Unity: after the animation step (root motion computed), every script's before any LateUpdate.
   for(const entry of this.instances.values())if(entry.lifecycle&&entry.attached()&&entry.lifecycle.active&&entry.entity?.animatorGraph&&entry.program?.methods&&Object.hasOwn(entry.program.methods,'OnAnimatorMove'))this.phase(entry,'OnAnimatorMove');
   // Then OnAnimatorIK(layerIndex): the base layer and the « IK Pass » layers; the IK it sets is solved on this frame's pose.
@@ -622,6 +637,6 @@ export class WarScriptRuntime {
   for(const o of this.animatorMovers||[])if(!movers.has(o))animatorApi.setAnimatorMoveHandler(o,'warscript',false);
   for(const o of movers)animatorApi.setAnimatorMoveHandler(o,'warscript',true);this.animatorMovers=movers;
  }
- stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit))entry.lifecycle?.dispose();this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
+ stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();

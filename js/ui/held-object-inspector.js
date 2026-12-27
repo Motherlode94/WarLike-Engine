@@ -2,6 +2,7 @@
 // squad): the same model everywhere, only what each one holds changes. Works from the character or from the object held.
 import {allAssets3d,get3dAsset} from '../assets/catalog-3d.js';
 import {holdAsset,dropHeld,heldBy,holdableAssets,holdPointOf} from '../core/held-object.js';
+import {animationSetsOf} from '../core/animation-sets.js';
 import {state,notify,replaceEntities} from '../core/state.js';
 import {record} from '../core/history.js';
 
@@ -28,5 +29,14 @@ export function renderHeldObjectInspector(root,objects){
   else{const left=dropHeld(state.entities,ids,point);replaceEntities(left.entities,'held-object');state.selected=state.selected.filter(id=>!left.removed.has(id));if(!state.selected.length)state.selected=ids}
   record('Weapon : '+select.selectedOptions[0].textContent);notify();
  };
- row.append(select);section.append(row);root.append(section);
+ row.append(select);section.append(row);
+ // The animations come with the weapon; another set can be chosen (a heavy rifle held like a machine gun…).
+ const library=owners.map(o=>o.animationSet?.library).find(Boolean),sets=library?animationSetsOf(library):[];
+ if(sets.length){
+  const line=document.createElement('label'),choice=document.createElement('select'),now=[...new Set(owners.map(o=>o.animationSet?.set||''))];line.textContent='Animations';choice.setAttribute('aria-label','Weapon Animations');
+  if(now.length>1){const mixed=new Option('— différentes —','?');mixed.disabled=true;choice.append(mixed)}
+  for(const [name,label] of sets)choice.append(new Option(label,name));choice.value=now.length>1?'?':now[0];
+  choice.onchange=()=>{for(const o of owners)o.animationSet={library,set:choice.value};record('Weapon : animations '+choice.selectedOptions[0].textContent);notify()};line.append(choice);section.append(line);
+ }
+ root.append(section);
 }

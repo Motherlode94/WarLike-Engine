@@ -39,11 +39,17 @@ export function holdAsset(entities,ownerIds,asset,nextId){
   for(const [name,value] of Object.entries(asset.attach?.animator||{})){
    const parameter=owner.animatorGraph?.parameters?.find?.(p=>p.name===name);if(parameter)parameter.default=value;
   }
+  // The way to hold it, walk with it, aim and reload: the set of shared animations made for this kind of object.
+  if(asset.attach?.animations&&/** @type {any} */(get3dAsset(owner.model3dId||owner.assetId))?.rig?.humanoid)owner.animationSet={...asset.attach.animations};
   held.push(object);
  }
  return {entities:list,nextId,held};
 }
 /** Takes away what these owners hold on a point. @param {any[]} entities @param {number[]} ownerIds @param {string} point */
 export function dropHeld(entities,ownerIds,point){
+ for(const id of ownerIds){const owner=entities.find(o=>o.id===id),asset=/** @type {any} */(get3dAsset(heldBy(entities,id,point)?.assetId));if(!owner||!asset)continue;
+  if(asset.attach?.animations?.library===owner.animationSet?.library)delete owner.animationSet;
+  for(const name of Object.keys(asset.attach?.animator||{})){const parameter=owner.animatorGraph?.parameters?.find?.(/** @param {any} p */p=>p.name===name);if(parameter)parameter.default=false}
+ }
  const ids=ownerIds.map(id=>heldBy(entities,id,point)?.id).filter(id=>id!=null);return deleteEntitySubtrees(entities,ids);
 }

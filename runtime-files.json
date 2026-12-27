@@ -14350,6 +14350,7 @@
     "js/core/viewport-3d.js",
     "js/core/volume.js",
     "js/core/war-script-runtime.js",
+    "js/core/warai-runtime.js",
     "js/core/warnode-editor-operations.js",
     "js/core/web-script-runtime.js",
     "js/core/web-script-sandbox.js",

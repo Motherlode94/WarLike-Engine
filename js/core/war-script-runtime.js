@@ -39,7 +39,9 @@ import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame}
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
 import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
 const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS),socket2dCalls=new Set(SOCKET2D_SCRIPT_CALLS);
-const eventCalls=new Set(EVENT_SCRIPT_CALLS);
+import {WARAI_SCRIPT_CALLS,callWaraiScript,createWaraiRuntime,waraiRuntime} from './warai-runtime.js';
+import {profileScope} from './runtime-profiler.js';
+const eventCalls=new Set(EVENT_SCRIPT_CALLS),waraiCalls=new Set(WARAI_SCRIPT_CALLS);
 /**
  * @param {SceneObject} entity
  * @param {string} action
@@ -277,6 +279,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name.startsWith('Save.')||name.startsWith('JSON.'))return callSaveScript(ctx,name,args);
   if(prefabCalls.has(name))return callPrefabScript(entity,ctx,name,args);
   if(eventCalls.has(name))return callEventsScript(entity,ctx,component,name,args);
+  if(waraiCalls.has(name))return callWaraiScript(ctx,name,args,/** @type {any} */(ctx).warai);
   if(physicsCalls.has(name))return callPhysics3dScript(entity,ctx,name,args,clock.delta);
   if(socket2dCalls.has(name))return callSocket2dScript(entity,ctx,name,args);
   if(name==='Scene.Unload'){
@@ -394,7 +397,8 @@ const publishFields=entry=>{
 /** The script stops: its last values stay on the component, without a link to the instance (which holds the whole scene). @param {any} entry */
 const settleFields=entry=>{const {runtime}=entry.component;if(entry.published&&entry.published===runtime)runtime.fields=runtime.fields;entry.published=null;entry.fieldsCopy=null};
 export class WarScriptRuntime {
- constructor(){
+ /** @param {ReturnType<typeof createWaraiRuntime>} [warai] */
+ constructor(warai=createWaraiRuntime()){
   /** @type {Map<WarScriptComponent,ScriptEntry>} */this.instances=new Map();this.elapsed=0;this.fixed=0;
   /** @type {ScriptContext|null} */this.context=null;
   /** @type {string[]} */this.errors=[];
@@ -403,7 +407,8 @@ export class WarScriptRuntime {
   this.crossDepth=0;
   /** Something other than a script may have moved objects since the last run. */this.outside=true;
   /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[];
-  /** @type {any} */this.blueprintApi=null}
+  /** @type {any} */this.blueprintApi=null;
+  /** @type {WeakSet<object>} */this.silentAgents=new WeakSet();this.warai=warai}
  /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
  /** @param {ScriptEntry|null} [owner] the script that uses the API (UI listeners belong to it) */
  scriptsApi(owner=null){
@@ -476,7 +481,7 @@ export class WarScriptRuntime {
   * @param {ScriptContext} ctx
   */
  sync(ctx){
-  this.context=ctx;const live=new Set();
+  /** @type {any} */(ctx).warai=this.warai;this.context=ctx;const live=new Set();
   for(const entity of ctx.entities)for(const component of entity.warScripts||[]){live.add(component);let entry=this.instances.get(component);if(entry){Object.assign(entry.context,ctx);continue;}
    const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>entityById(created.context.entities,entity.id)===entity&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
    try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
@@ -544,6 +549,7 @@ export class WarScriptRuntime {
   for(const entry of enter){if(!entry.instance?.tick||entry.failed)continue;
    if(entry.entity.enabled===false||!entry.attached()||entry.lifecycle&&!entry.lifecycle.awakened){if(entry.entity.enabled===false&&entry.instance.pending)entry.instance.stopCoroutines();continue}
    try{entry.clock.delta=delta;entry.instance.tick(delta,Number.isFinite(ctx.time?.unscaledDelta)?Math.max(0,ctx.time.unscaledDelta):delta);publishFields(entry)}catch(error){this.report(entry,error)}}
+  this.think(delta,ctx);
   this.deliverEvents(enter);
   this.markAnimatorMovers();
   this.flushPersisted(ctx);
@@ -593,6 +599,17 @@ export class WarScriptRuntime {
   }
  }
  /**
+  * WarAI: OnThink() on the scripts of the objects whose agent is due, after Update and before the events are delivered.
+  * Time.deltaTime is then the time since the previous thought of that object.
+  * @param {number} delta @param {ScriptContext} ctx
+  */
+ think(delta,ctx){
+  profileScope('warai',()=>this.warai.tick(delta,ctx.entities,(entity,seconds)=>{let heard=false;
+   for(const component of entity.warScripts||[]){const entry=this.instances.get(component);if(!entry?.lifecycle||entry.failed||!Object.hasOwn(entry.program?.methods||{},'OnThink'))continue;
+    heard=true;const before=entry.clock.delta;entry.clock.delta=seconds;try{this.phase(entry,'OnThink')}finally{entry.clock.delta=before}}
+   if(!heard&&!this.silentAgents.has(entity)){this.silentAgents.add(entity);ctx.log?.('WarAI Agent : aucun script actif de cet objet n’a de méthode OnThink().','warning',entity)}}));
+ }
+ /**
   * WS.24: events emitted this frame reach their handlers after Update, in script order.
   * @param {ScriptEntry[]} entries
   */
@@ -637,6 +654,6 @@ export class WarScriptRuntime {
   for(const o of this.animatorMovers||[])if(!movers.has(o))animatorApi.setAnimatorMoveHandler(o,'warscript',false);
   for(const o of movers)animatorApi.setAnimatorMoveHandler(o,'warscript',true);this.animatorMovers=movers;
  }
- stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
+ stop(){this.warai.stop();this.silentAgents=new WeakSet();for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
-export const warScriptRuntime=new WarScriptRuntime();
+export const warScriptRuntime=new WarScriptRuntime(waraiRuntime);

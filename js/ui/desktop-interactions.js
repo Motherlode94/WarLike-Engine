@@ -54,7 +54,8 @@ export function initDesktopInteractions(){
   const scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;menu.style.zoom=String(1/scale);menu.hidden=false;menu.style.left=event.clientX+'px';menu.style.top=event.clientY+'px';const bounds=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-bounds.width-5))+'px';menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-bounds.height-5))+'px';document.body.classList.add('desktop-menu-open');menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
  document.addEventListener('contextmenu',event=>{
-  // Scene canvas handlers suppress the native browser menu, not the editor menu.\n  if(event.defaultPrevented&&!event.target.closest('#canvas,#canvas3d')||specialized(event.target)||isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
+  // Scene canvas handlers suppress the native browser menu, not the editor menu.
+  if(event.defaultPrevented&&!event.target.closest('#canvas,#canvas3d')||specialized(event.target)||isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
   if(right){right.event={target:event.target,clientX:event.clientX,clientY:event.clientY};return}
   if(lastRight?.moved&&performance.now()-lastRight.time<500)return;open(event);
  });

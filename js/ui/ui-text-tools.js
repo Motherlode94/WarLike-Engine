@@ -3,6 +3,7 @@
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {defaultUiTextPro,uiTextProOf,uiTextProFonts,uiTextFlags,uiFontStyleOf} from '../core/ui-text-pro.js';
+import {defaultUiElement} from '../core/ui-canvas-layout.js';
 import {normalizeTextProMaterial} from '../core/text-pro-component.js';
 
 const el=(tag,text='',attrs={})=>{const n=/** @type {any} */(document.createElement(tag));if(text)n.textContent=text;for(const [k,v] of Object.entries(attrs))k in n?n[k]=v:n.setAttribute(k,v);return n};
@@ -40,7 +41,11 @@ export function createTextBar(host,{where}){
 
 /** Inspector card of the effects. @param {HTMLElement} root @param {any} o */
 export function renderWarTextMeshInspector(root,o){
- if(!shapes(o)||o.uiCanvas)return;const card=el('details');card.className='inspector-component';card.dataset.componentTitle='WarTextMesh';card.dataset.componentKey='uiTextPro';card.open=!!uiTextProOf(o);card.append(el('summary','WarTextMesh · effets du texte'));const body=el('div');body.className='component-content';card.append(body);root.append(card);
+ if(!o.uiTextPro&&(!shapes(o)||o.uiCanvas))return;const card=el('details');card.className='inspector-component';card.dataset.componentTitle='WarTextMesh';card.dataset.componentKey='uiTextPro';card.open=!!uiTextProOf(o);card.append(el('summary','WarTextMesh · effets du texte'));const body=el('div');body.className='component-content';card.append(body);root.append(card);
+ if(!shapes(o)){
+  // Added to something that is not a text: said plainly, with the way out.
+  card.open=true;const note=el('p','WarTextMesh habille un Text ou un Button de l’interface. Cet objet n’en est pas un : ses réglages sont gardés, mais rien ne s’affiche.');note.className='inspector-note';body.append(note);
+  if(o.uiRect&&!o.uiCanvas){const b=el('button','En faire un Text',{type:'button',disabled:state.playing});b.onclick=()=>{o.uiElement={...defaultUiElement(),...o.uiElement,kind:'text',text:o.uiElement?.text||'New Text',fontSize:36};record('WarTextMesh · en faire un texte');notify()};body.append(b)}return}
  const on=uiTextProOf(o),off=state.playing,save=(label,change)=>{change(pro(o));record('WarTextMesh · '+label);notify()};
  const row=(label,input,box=body)=>{const r=el('label'),s=el('span',label);r.className='property-row';input.disabled=off;input.setAttribute('aria-label','WarTextMesh · '+label);r.append(s,input);box.append(r);return input};
  const check=(label,value,change,box=body)=>{const i=el('input','',{type:'checkbox',checked:!!value}),r=el('label');r.className='logic-flag';i.disabled=off;i.setAttribute('aria-label','WarTextMesh · '+label);i.onchange=()=>save(label,p=>change(p,i.checked));r.append(i,document.createTextNode(label));box.append(r)};

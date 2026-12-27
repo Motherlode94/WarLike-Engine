@@ -65,7 +65,7 @@ export function createCanvasView(host,api){
  openButton.onclick=()=>{const byId=map(),c=canvasOf(byId.get(api.selected().at(-1)),byId);const visible=visibleCanvases();world=c?.uiCanvas.renderMode==='world'&&visible.includes(c)?c.id:visible.some(e=>e.uiCanvas.renderMode!=='world')?null:visible[0]?.id??null;show();api.refresh?.()};
  /** Follows the selection: an interface object opens the flat view, an object of the scene closes it. */
  function follow(visible){
-  const ids=api.selected(),byId=map(),last=byId.get(ids.at(-1)),c=canvasOf(last,byId),key=ids.join()+(c?.uiCanvas.renderMode==='world'?':world':'');if(key===seen)return;seen=key;if(last?.eventSystem)return;
+  const ids=api.selected(),byId=map(),last=byId.get(ids.at(-1)),c=canvasOf(last,byId),key=ids.join()+(c?.uiCanvas.renderMode==='world'?':world':'');if(key===seen)return;seen=key;/* Nothing selected — an element was just deleted, or a click beside it: the interface stays open. */if(!last||last.eventSystem)return;
   if(last&&c&&visible.includes(c)&&(last.uiRect||last.uiCanvas)){if(c.uiCanvas.renderMode!=='world'){if(world!=null){world=null;fitted=true}show()}else if(world!==c.id)close()}else close();
  }
  function update(){

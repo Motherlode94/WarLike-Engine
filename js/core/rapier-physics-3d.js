@@ -1,7 +1,7 @@
 import {solidBody3d,activeBody3d,supportBody3d} from './collision-3d.js';
 import {configurableJointKind} from './unity-misc-components.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {validTerrainScatter,scatterInstances,scatterColliders} from './gaia-scatter.js';
+import {natureColliders} from './gaia-spawner.js';
 import {validRiver,validLake,riverMesh,lakeMesh,waterPhase,waterTemperature,WATER_STRIDE,activeWaterQuery} from './gaia-water.js';
 import {buoyancy3d} from './gaia-water-interaction.js';
 import {terrainSurfaceMesh3d} from './gaia-terrain-sculpt.js';
@@ -202,9 +202,9 @@ export function createRapierScene(RAPIER,entities,gravity=15){
    colliderDesc.setRestitution?.(clamp(o.rigidbody3d?.restitution??.2,0,1));colliderDesc.setFriction?.(clamp(o.terrainCollider?.friction??o.rigidbody3d?.friction??.82,0,2));if(isDynamic)colliderDesc.setMass?.(mass);
    collider=world.createCollider(colliderDesc,body);
    // Gaia scatter: tree trunks and rocks block characters and vehicles in Play.
-   if(terrainGeometry&&validTerrainScatter(o.terrainScatter3d)&&typeof RAPIER.ColliderDesc.cylinder==='function'){
+   if(terrainGeometry&&typeof RAPIER.ColliderDesc.cylinder==='function'){
     const pose=terrainPose(o);
-    for(const c of scatterColliders(scatterInstances(o,entities)).slice(0,8000)){
+    for(const c of natureColliders(entities,{refresh:true}).filter(c=>c.terrainId===o.id).slice(0,8000)){
      const desc=RAPIER.ColliderDesc.cylinder(c.height/2,Math.max(.05,c.radius));
      desc.setTranslation?.(c.x-pose.x,c.y-pose.y+c.height/2,c.z-pose.z);desc.setFriction?.(.7);
      extraColliders.push(world.createCollider(desc,body));

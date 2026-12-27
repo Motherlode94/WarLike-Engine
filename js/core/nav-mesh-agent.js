@@ -11,7 +11,7 @@ import {navBlockers,navLinks,routeThroughLinks} from './unity-misc-components.js
 import {solidBody3d,activeBody3d} from './collision-3d.js';
 import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {scatterInstances,scatterColliders} from './gaia-scatter.js';
+import {natureColliders} from './gaia-spawner.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
 
 const PX=64;
@@ -240,10 +240,10 @@ export function navObstacles(entities,agent,mode,scatterSnapshot=null){
  * @param {any[]} entities
  */
 export function navScatterObstacles(entities){
- const rects=[];
- for(const terrain of navTerrains(entities)){
-  if(!terrain.terrainScatter3d)continue;
-  for(const c of scatterColliders(scatterInstances(terrain,entities)).slice(0,8000))rects.push({id:terrain.id,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
+ const active=new Set(navTerrains(entities).map(t=>t.id)),count=new Map(),rects=/** @type {any[]} */([]);if(!active.size)return rects;
+ for(const c of natureColliders(entities)){
+  const n=count.get(c.terrainId)||0;if(!active.has(c.terrainId)||n>=8000)continue;count.set(c.terrainId,n+1);
+  rects.push({id:c.terrainId,x:(c.x-c.radius)*PX,y:(c.z-c.radius)*PX,w:c.radius*2*PX,h:c.radius*2*PX});
  }
  return rects;
 }

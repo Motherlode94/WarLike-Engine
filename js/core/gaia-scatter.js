@@ -81,7 +81,8 @@ export function scatterObstacleSignature(entities=[]){
  }
  return parts.join('|');
 }
-function exclusionMask(t,entities){
+// margins: metres kept free beside roads (pavement included), water and objects.
+export function exclusionMask(t,entities,{road=1,water=.3,object=.4}={}){
  const res=Math.round(clamp(t.size/1,16,512)),cell=t.size/res,mask=new Uint8Array(res*res),x0=t.offsetX-t.size/2,z0=t.offsetZ-t.size/2;
  const mark=(x,z,r)=>{
   const a=Math.floor((x-r-x0)/cell),b=Math.ceil((x+r-x0)/cell),c=Math.floor((z-r-z0)/cell),d=Math.ceil((z+r-z0)/cell);
@@ -91,7 +92,7 @@ function exclusionMask(t,entities){
  };
  for(const o of entities){
   if(o?.roadSpline&&o.enabled!==false&&validRoadSpline(o.roadSpline)){
-   const samples=sampleRoadSpline(o.roadSpline,{segmentsPerSpan:16}),r=o.roadSpline.width/2+(Number(o.roadStreetscape3d?.sidewalkWidth)||0)+1;
+   const samples=sampleRoadSpline(o.roadSpline,{segmentsPerSpan:16}),r=o.roadSpline.width/2+(Number(o.roadStreetscape3d?.sidewalkWidth)||0)+road;
    for(let i=0;i<samples.length;i++){
     const a=samples[i],b=samples[i+1]||a,steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/(cell*.8)));
     for(let k=0;k<steps;k++)mark(a.x+(b.x-a.x)*k/steps,a.z+(b.z-a.z)*k/steps,r);
@@ -99,12 +100,12 @@ function exclusionMask(t,entities){
   }else if(validRiver(o?.gaiaRiver3d)&&o.enabled!==false){
    // Nothing grows in the river bed; reeds and rocks can still line its banks.
    let profile=[];try{profile=riverProfile(o.gaiaRiver3d,entities)}catch{}
-   for(const p of profile)mark(p.x,p.z,o.gaiaRiver3d.width/2+.3);
+   for(const p of profile)mark(p.x,p.z,o.gaiaRiver3d.width/2+water);
   }else if(validLake(o?.gaiaLake3d)&&o.enabled!==false){
-   for(const f of lakeFloods(o.gaiaLake3d,entities)){if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i])mark(f.x0+(i%f.n)*f.spacing,f.z0+Math.floor(i/f.n)*f.spacing,f.spacing*.5)}
+   for(const f of lakeFloods(o.gaiaLake3d,entities)){if(!f?.count)continue;for(let i=0;i<f.wet.length;i++)if(f.wet[i])mark(f.x0+(i%f.n)*f.spacing,f.z0+Math.floor(i/f.n)*f.spacing,f.spacing*.5+Math.max(0,water-.3))}
   }else if(blocksScatter(o)){
    const w=Number(o.w)/64,d=Number(o.depth3d??o.h??o.w)/64,cx=Number(o.x)/64+w/2,cz=Number(o.y)/64+d/2,r=Math.hypot(w,d)/2;
-   if(r>t.size)continue;mark(cx,cz,r+.4);
+   if(r>t.size)continue;mark(cx,cz,r+object);
   }
  }
  return (x,z)=>{const ix=Math.floor((x-x0)/cell),iz=Math.floor((z-z0)/cell);return ix>=0&&iz>=0&&ix<res&&iz<res&&mask[iz*res+ix]===1};

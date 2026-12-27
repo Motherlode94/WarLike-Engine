@@ -2,6 +2,9 @@
 // Window, Help. Presentation layer only: every entry runs an existing editor
 // command (or clicks the original control, kept hidden so its listeners and
 // IDs survive). Entries whose command is unavailable are shown disabled.
+import {createGaiaBiome,createEmptySpawner,createWorld,hasGaiaTerrain} from './gaia-spawner-inspector.js';
+import {gaiaBiomes} from '../core/gaia-spawner.js';
+import {gaiaWorlds} from '../core/gaia-world-presets.js';
 import {assetSelection} from './asset-multi-select.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -354,6 +357,11 @@ function menuSpec(){
    ]),
    sub('Video',[componentObject('Video Player','videoPlayer','Video Player')]),
    sub('Volume',[createItem('Global Volume','global-volume'),createItem('Box Volume','box-volume')]),
+   sub('Gaia',[
+    sub('Créer un monde complet',Object.entries(gaiaWorlds).map(([id,w])=>action(w.label,()=>createWorld(id),()=>editing()&&workspace.mode==='3d'))),
+    sub('Semer un biome',Object.entries(gaiaBiomes).map(([id,b])=>action(b.label,()=>createGaiaBiome(id),()=>editing()&&workspace.mode==='3d'&&hasGaiaTerrain()))),
+    action('Semeur (modèle au choix)',createEmptySpawner,()=>editing()&&workspace.mode==='3d'&&hasGaiaTerrain())
+   ]),
    sub('Environnement',[createItem('Ciel · soleil, lune, étoiles','sky'),createItem('Météo','weather')]),
    sub('UI',[
     createItem('Canvas','canvas'),
@@ -643,7 +651,7 @@ function hierarchyContextItems(){
   ...pickCreate(['Créer un objet vide','Créer un objet vide enfant']),
   action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
   sep,
-  ...pickCreate(['3D Object','2D Object','Effects','Light','Audio','Video','UI','Caméra']),
+  ...pickCreate(['3D Object','2D Object','Gaia','Effects','Light','Audio','Video','UI','Caméra']),
   sep,
   action('Ajouter un composant…',()=>openComponentBrowser(),()=>hasSelection()&&state.selected.length===1&&!!document.querySelector('#objectComponentBrowser>summary')),
   action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),

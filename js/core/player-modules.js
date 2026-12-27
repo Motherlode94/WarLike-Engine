@@ -134,6 +134,7 @@ export const playerModules=[
   "js/core/gaia-road-spline.js",
   "js/core/gaia-road-streetscape.js",
   "js/core/gaia-scatter.js",
+  "js/core/gaia-spawner.js",
   "js/core/gaia-terrain-look.js",
   "js/core/gaia-terrain-physics.js",
   "js/core/gaia-terrain-sculpt.js",

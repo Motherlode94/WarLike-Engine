@@ -411,7 +411,9 @@ export async function getModelGeometry(id){
 /** Starts loading every distinct GLB a scene uses, in parallel and without waiting: the first frame no longer queues them one by one. */
 export function prefetchSceneModels(entities){
  const ids=new Set();
- for(const o of Array.isArray(entities)?entities:[]){const id=o?.model3dId||(o?.meshShape==='glb'?o.assetId:null);if(typeof id==='string'&&id&&!modelCache.has(id)&&model3dById(id))ids.add(id)}
+ for(const o of Array.isArray(entities)?entities:[]){const id=o?.model3dId||(o?.meshShape==='glb'?o.assetId:null);if(typeof id==='string'&&id&&!modelCache.has(id)&&model3dById(id))ids.add(id);
+  // Models planted by a Gaia spawner are not objects of the scene.
+  for(const item of Array.isArray(o?.gaiaSpawner3d?.items)?o.gaiaSpawner3d.items:[])if(typeof item?.assetId==='string'&&!modelCache.has(item.assetId)&&model3dById(item.assetId))ids.add(item.assetId)}
  for(const id of ids)getModelGeometry(id).catch(()=>{});
  return ids.size;
 }

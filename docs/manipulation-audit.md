@@ -33,6 +33,18 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 3. **Champ Scale de l'Inspector en 2D.** Il agrandissait depuis le coin haut gauche ; il agrandit autour du pivot, comme le gizmo. La Position affichée d'un objet racine, qui est celle de son coin, change donc avec Scale, comme elle le faisait déjà avec le gizmo.
 4. **Rotation Y d'un enfant au-delà de 90°** dans l'Inspector : X et Z changeaient de 180°. Corrigé par le point 1.
 
+## MAN.05 — relevé du 27 décembre 2026
+
+`scripts/test-snapping-collision-browser.mjs` (`snapping-collision-browser.yml`) : 14 contrôles. Avec la poignée Déplacer, la sélection avance sur l'axe tiré seulement, d'un bloc. Corrigé :
+
+1. **Surface** : le centre de l'objet venait sur la surface, il s'y enfonçait de moitié et Play le repoussait. Maintenant son côté ou son coin le plus proche la touche. Une surface parallèle à l'axe (le sol pendant un déplacement en X) n'aimante plus : l'objet sautait.
+2. **Sélection multiple** : chaque objet venait au même endroit. L'objet actif se cale, les autres suivent du même déplacement.
+3. **Sommet et Arête sur les primitives** : sans maillage chargé, elles n'avaient ni sommet ni arête. Ceux de leur boîte servent maintenant. Le coin de l'objet déplacé le plus proche vient à la hauteur du sommet ou de l'arête visé.
+4. Loin de tout sommet ou arête, l'objet suit le pointeur ; le pas de grille ne s'applique qu'en mode Grille.
+5. Un objet ne s'accroche plus à ses propres enfants.
+
+**Collision en Play** : aucun défaut trouvé. Une caisse repose sur la partie agrandie d'une plateforme, en 2D et en 3D, et sur un enfant mis à l'échelle par son parent. Non couvert : un GLB importé que l'on déplace (sa boîte sert de forme) et le glisser direct sans poignée.
+
 ## 1. Transformations
 
 | Sujet | État | Preuve ou manque |
@@ -55,7 +67,7 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 | Sélection simple et multiple | Prouvé | `test-selection-manipulation-browser`, `test-gizmos-transform-browser` |
 | Caméra inclinée, tournée, zoomée | Prouvé : 2D zoomée et décalée ; 3D inclinée, deux azimuts opposés | les deux scénarios gizmos |
 | Aimantation grille | Prouvé en 3D (0,5 m) | `test-gizmos-transform-browser` |
-| Aimantation angles et surfaces | **À prouver en navigateur** | `tests/advanced-snapping-bone-sockets.test.mjs`, `tests/scene-raycast-placement-3d.test.mjs` existent |
+| Aimantation angles et surfaces | Prouvé en 3D sur des primitives | `test-snapping-collision-browser`, `tests/axis-snapping-3d.test.mjs` |
 | Synchronisation avec l'Inspector | Prouvé pour Position X, Rotation et Scale (racine et enfant) | `test-gizmo-drag-browser`, `test-gizmo-center-browser` ; Position Y et Z : à prouver |
 | Annulation en cours de glisser | Prouvé en 2D et en 3D | `test-selection-manipulation-browser` |
 
@@ -64,7 +76,7 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 | Sujet | État | Preuve ou manque |
 | --- | --- | --- |
 | Collider après déplacement, rotation, échelle | Prouvé sur des primitives, en 2D et en 3D : le Collider automatique a la position et la taille de la géométrie | `test-gizmo-drag-browser` |
-| Collision réelle après redimensionnement (en Play) | **À prouver** | le scénario compare des géométries, il ne joue pas la physique |
+| Collision réelle après redimensionnement (en Play) | Prouvé en 2D et en 3D | `test-snapping-collision-browser` |
 | Bounds locaux et mondiaux | Prouvé pour les primitives | idem ; `tests/fix3d02-ground-and-bounds.test.mjs` |
 | Raycast et sélection des modèles importés | **Non vérifié ici** | `tests/pick-index-3d.test.mjs`, `scripts/test-real-project-imported-glb-browser.mjs` existent ; aucun glisser de gizmo sur un GLB importé |
 | Véhicules, personnages articulés | **Non vérifié** | lots CERT.10 et CERT.11 de la feuille de route, « à faire » |
@@ -107,6 +119,6 @@ Constats, sans changement dans ce lot :
 2. **MAN.02 — fait le 27 décembre** : poignée Center et rotations locales composées, en 2D et en 3D ; champs Rotation et Échelle de l'Inspector.
 3. **MAN.03** : gizmos sur un GLB importé (bounds, sélection au clic, Collider ajusté), avec un modèle réel du dépôt.
 4. **MAN.04** : reparentage en conservant la transformation mondiale, échelles négatives (décider d'abord si le miroir est accepté).
-5. **MAN.05** : aimantation aux angles et aux surfaces ; collision vérifiée en Play après redimensionnement.
+5. **MAN.05 — fait le 27 décembre** : aimantation aux angles et aux surfaces ; collision vérifiée en Play après redimensionnement.
 6. **MAN.06** : Focus, Fly Mode, vue orthographique, très grandes et très petites scènes.
 7. **MAN.07** : sortir le glisser 3D de `gizmos-3d.js` vers un module d'opérations appelable par l'Inspector, les scripts et l'API Agent — après MAN.02 à MAN.05, pour que les scénarios protègent le déplacement de code.

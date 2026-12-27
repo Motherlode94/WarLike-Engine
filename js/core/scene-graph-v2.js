@@ -504,6 +504,48 @@ export function snapSurfaceFeature3d(hit,mode='surface',{radius=.15}={}){
  return best?{...hit,point:[...best],snapKind:mode,snapDistance:bestDistance}:hit;
 }
 
+// ---- Snapping the move handle (MAN.05) ----
+/** The eight corners of the box an object is drawn in (its turn, then its hierarchy correction), in metres. */
+export function drawnBoxCorners3d(o,box){
+ const q=rotationQuaternion3d(o),c=affineCorrection3d(o),corners=[];
+ for(const i of [-.5,.5])for(const j of [-.5,.5])for(const k of [-.5,.5]){
+  const v=[i*box.w,j*box.h,k*box.d],t=[2*(q.y*v[2]-q.z*v[1]),2*(q.z*v[0]-q.x*v[2]),2*(q.x*v[1]-q.y*v[0])];
+  const p=[box.x+v[0]+q.w*t[0]+q.y*t[2]-q.z*t[1],box.y+v[1]+q.w*t[1]+q.z*t[0]-q.x*t[2],box.z+v[2]+q.w*t[2]+q.x*t[1]-q.y*t[0]];
+  corners.push(c?[0,1,2].map(r=>c[r]*p[0]+c[r+4]*p[1]+c[r+8]*p[2]+c[r+12]):p);
+ }
+ return corners;
+}
+// Corner numbers of drawnBoxCorners3d that differ by one side of the box.
+const BOX_EDGES_3D=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+/** Corner or edge of a native primitive near a hit on it; the hit itself when none is within `radius`. */
+export function boxSnapFeature3d(hit,corners,mode,{radius=.15}={}){
+ if(!hit||!['vertex','edge'].includes(mode)||corners?.length!==8)return hit;
+ let point=null,best=radius;
+ const keep=p=>{const d=Math.hypot(...p.map((v,i)=>v-hit.point[i]));if(d<best){best=d;point=p}};
+ if(mode==='vertex')corners.forEach(keep);
+ else for(const [a,b] of BOX_EDGES_3D){
+  const from=corners[a],side=corners[b].map((v,i)=>v-from[i]),length=side.reduce((s,v)=>s+v*v,0);if(length<1e-12)continue;
+  const t=Math.max(0,Math.min(1,side.reduce((s,v,i)=>s+v*(hit.point[i]-from[i]),0)/length));keep(from.map((v,i)=>v+side[i]*t));
+ }
+ return point?{...hit,point:[...point],snapKind:mode,snapDistance:best}:hit;
+}
+/**
+ * How far to move along `axis` (unit) so that the object meets what is under the pointer; null = follow the pointer.
+ * Surface: its corners come into contact with the plane, on the visible side. A surface parallel to the axis cannot be
+ * reached. Corner / edge: the corner of the object nearest to the pointer's move (`free`) comes level with it.
+ */
+export function axisSnapDistance3d(corners,axis,hit,mode,free=0){
+ if(!hit||!corners?.length)return null;
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ if(mode==='surface'){
+  const facing=Array.isArray(hit.normal)?dot(hit.normal,axis):0;if(Math.abs(facing)<.05)return null;
+  return (dot(hit.normal,hit.point)-Math.min(...corners.map(p=>dot(hit.normal,p))))/facing;
+ }
+ if(hit.snapKind!==mode)return null;
+ const level=dot(hit.point,axis),distances=corners.map(p=>level-dot(p,axis));
+ return distances.reduce((best,d)=>Math.abs(d-free)<Math.abs(best-free)?d:best);
+}
+
 /** Prevent Bone Socket and GameObject parenting loops before creating an attachment. */
 export function validateBoneSocketTarget3d(entities,sourceId,targetId){
  if(targetId===null||targetId===undefined)return true;

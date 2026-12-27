@@ -3,7 +3,7 @@ import {textMeshActive} from './text-mesh.js';import {textMeshProActive} from '.
 // WarLike 3D viewport — picking: camera rays, projection, ground hits, mesh hits, surface snapping
 // and object picking under the pointer.
 import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
-import {affineCorrection3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
+import {affineCorrection3d,boxSnapFeature3d,drawnBoxCorners3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {createPickIndex3d} from './pick-index-3d.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
@@ -278,6 +278,9 @@ export function createPicking3d(vp){
   const rect=canvas.getBoundingClientRect(),point={x:clientX-rect.left,y:clientY-rect.top,w:rect.width,h:rect.height},cam=vp.camera();
   const ray=sceneRay3d(point.x,point.y,cam,point.w,point.h);
   const mesh=surfaceOnRay(ray,meshHit(point,cam,{excludeIds}),{excludeIds});
+  // A native primitive has no loaded mesh: its corners and edges are those of its box.
+  if(mesh?.kind==='bounds'&&localStorage.getItem('warlike.snap3d.enabled')==='true')
+   return boxSnapFeature3d(mesh,drawnBoxCorners3d(mesh.entity,objectBounds3d(mesh.entity)),localStorage.getItem('warlike.snap3d.mode')||'grid',{radius:Math.min(1,Math.max(.03,mesh.distance*.018))});
   // A real surface below zero must win over the invisible editor grid.
   if(mesh)return mesh;
   const floor=groundFallback?groundHit3d(point.x,point.y,cam,point.w,point.h):null;

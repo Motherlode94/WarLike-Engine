@@ -797,9 +797,11 @@ if(at('while')){take();expect('(');const condition=expression();expect(')');cons
 // Unity values computed without a scene (field initial values, Inspector, compiler).
 const offlineUnity=createUnityApi({entity:{id:0,x:0,y:0,w:32,h:32},ctx:{entities:[],mode:'2d'},component:{unityAxes:true},clock:{delta:0,elapsed:0},scripts:null});
 export const warScriptStaticApi={unity:offlineUnity,read(){throw Error('Variable initialisée avant sa déclaration.');},call(name,args){return name==='Vector3'||name==='Vector2'||name.startsWith('Mathf.')?warScriptBuiltin(name,args):null}};
-function clean(value){if(typeof value==='number'&&!Number.isFinite(value))throw Error('Le résultat numérique doit être fini.');if(typeof value==='string'&&value.length>4096)throw Error('Chaîne limitée à 4096 caractères.');if(isScriptObject(value)||isCollectionValue(value)||isPairValue(value)||isNative(value)||isEnum(value)||isQuaternion(value)||isColor(value))return value;if(value&&typeof value==='object'){if(isVector(value)&&!('z' in value))return {x:value.x,y:value.y};if(!['x','y','z'].every(k=>Number.isFinite(value[k])))throw Error('Vector3 invalide.');return {x:value.x,y:value.y,z:value.z}}return value}
+function clean(value){if(typeof value==='boolean'||value===null||value===undefined)return value;if(typeof value==='number'&&!Number.isFinite(value))throw Error('Le résultat numérique doit être fini.');if(typeof value==='string'&&value.length>4096)throw Error('Chaîne limitée à 4096 caractères.');if(isScriptObject(value)||isCollectionValue(value)||isPairValue(value)||isNative(value)||isEnum(value)||isQuaternion(value)||isColor(value))return value;if(value&&typeof value==='object'){if(isVector(value)&&!('z' in value))return {x:value.x,y:value.y};if(!['x','y','z'].every(k=>Number.isFinite(value[k])))throw Error('Vector3 invalide.');return {x:value.x,y:value.y,z:value.z}}return value}
 /** @param {string} type @param {any} value @param {Record<string,any>} [classes] WS.25 classes of the script */
 export function warScriptValue(type,value,classes){
+ // The common cases first: a script assigns numbers and booleans all the time.
+ if(typeof value==='number'?(type==='float'||type==='int')&&(type==='float'?Number.isFinite(value):Number.isSafeInteger(value)):type==='bool'&&typeof value==='boolean')return value;
  clean(value);if(type==='var')return value;
  if(classes&&Object.hasOwn(classes,type)){if(value===null||isScriptObject(value)&&Object.hasOwn(classes,value.$class)&&isSubclassOf(classes,value.$class,type))return value;throw Error('Valeur incompatible avec '+type+(isScriptObject(value)?' ('+value.$class+')':'')+'.')}
  if(isCollectionType(type)){if(value===null||isCollectionValue(value)&&collectionTypeOf(value)===type)return value;throw Error('Valeur incompatible avec '+type+(isCollectionValue(value)?' ('+collectionTypeOf(value)+')':'')+'.')}
@@ -827,6 +829,19 @@ const integer=value=>{if(!Number.isInteger(value))throw Error('Entier attendu po
 const text=value=>value&&typeof value==='object'&&value.$exception?value.$exception+': '+value.Message:unityText(value)??(isScriptObject(value)?value.$class:isCollectionValue(value)?collectionTypeOf(value)+'('+(Array.isArray(value.items)?value.items.length:Object.keys(value.items).length)+')':value===null?'null':String(value));
 const number=value=>{if(typeof value!=='number'||!Number.isFinite(value))throw Error('Nombre fini attendu.');return value};
 // Operations one call (Update, a button, a coroutine step) may run: it stops an endless loop, not a scene with many units.
+// A block that declares nothing (no variable, `is` or `out` declaration, local function, lambda or exception) can run on
+// the variables around it: copying them for every `if` of every unit cost more than the condition. Read once per block.
+/** @type {WeakMap<object,boolean>} */
+const declaring=new WeakMap();
+const declares=block=>{
+ if(!block||typeof block!=='object')return false;const kept=declaring.get(block);if(kept!==undefined)return kept;
+ const seen=new Set(),stack=[block];let found=false;
+ while(stack.length&&!found){const n=stack.pop();if(!n||typeof n!=='object'||seen.has(n))continue;seen.add(n);
+  if(['declare','localFn','lambda','try','out','foreach','for'].includes(n.kind)||n.bind||n.declare){found=true;break}
+  for(const [k,v] of Object.entries(n))if(k!=='token'&&v&&typeof v==='object')stack.push(v)}
+ declaring.set(block,found);return found;
+};
+const scopeFor=(block,locals)=>declares(block)?Object.assign(Object.create(null),locals):locals;
 const BUDGET=65536;
 /** @param {any} program @param {any} api @param {{values?:Record<string,any>,saved?:any,statics?:Record<string,any>|null,staticsOf?:((name:string)=>Record<string,any>|null)|null}} [options] */
 export function createWarScriptInstance(program,api,{values={},saved=null,statics=null,staticsOf=null}={}){
@@ -924,7 +939,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  function evaluate(node,locals){spend(node.token);try{
   if(node.nullSafe&&node.object){const o=evaluate(node.object,locals);if(o===null||o===undefined)return null;return evaluate({...node,nullSafe:false,object:{kind:'value',value:o,token:node.token}},locals)}
   if(node.kind==='value')return node.value;
-  if(node.kind==='literal')return structuredClone(node.value);
+  if(node.kind==='literal')return node.value!==null&&typeof node.value==='object'?structuredClone(node.value):node.value;
   if(node.kind==='read')return readName(node.name,locals);
   if(node.kind==='unitySelf'||node.kind==='unityStatic')return unityResult(U.read(node.name));
   if(node.kind==='scriptStatic'){const store=otherStatics(node.script);if(!Object.hasOwn(store,node.name))throw Error(node.script+'.'+node.name+' n’est pas un champ static.');return store[node.name]}
@@ -979,14 +994,14 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   else if(node.kind==='assign'&&node.target?.kind==='scriptStatic'){const store=otherStatics(node.target.script);if(!Object.hasOwn(store,node.target.name))throw Error(node.target.script+'.'+node.target.name+' n’est pas un champ static.');const v=evaluate(node.value,locals);store[node.target.name]=clean(node.op==='='?v:binary(node.op.slice(0,-1),store[node.target.name],v))}
   else if(node.kind==='assign'&&node.target?.kind==='member'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);setMember(obj,node.target,clean(node.op==='='?v:binary(node.op.slice(0,-1),getMember(obj,node.target),v)))}
   else if(node.kind==='assign'){const v=evaluate(node.value,locals),value=clean(node.op==='='?v:binary(node.op.slice(0,-1),readName(node.name,locals),v));assignName(node.name,value,locals)}
-  else if(node.kind==='if'){const result=yield* exec(truthy(evaluate(node.condition,locals))?node.yes:node.no,Object.assign(Object.create(null),locals));if(result)return result}
+  else if(node.kind==='if'){const block=truthy(evaluate(node.condition,locals))?node.yes:node.no;if(block?.length){const result=yield* exec(block,scopeFor(block,locals));if(result)return result}}
   else if(node.kind==='yield'){const v=evaluate(node.value,locals);yield v}
   else if(node.kind==='yieldBreak')return {value:null};
   else if(node.kind==='switch'){const v=evaluate(node.value,locals);let chosen=node.fallback;
    for(const section of node.sections){if(section.labels.some(label=>{const l=evaluate(label,locals),u=unityBinary('==',v,l);return u!==undefined?u:v===l})){chosen=section;break}}
    if(chosen){const result=yield* exec(chosen.body,Object.assign(Object.create(null),locals));if(result&&result.control!=='break')return result}}
   else if(node.kind==='doWhile'){do{spend(node.token);const result=yield* exec(node.body,Object.assign(Object.create(null),locals));if(result?.control==='break')break;if(result&&!result.control)return result}while(truthy(evaluate(node.condition,locals)))}
-  else if(node.kind==='while'||node.kind==='for'){const scoped=Object.assign(Object.create(null),locals);if(node.init)yield* exec([node.init],scoped);while(!node.condition||truthy(evaluate(node.condition,scoped))){spend(node.token);const result=yield* exec(node.body,Object.assign(Object.create(null),scoped));if(result?.control==='break')break;if(result&&!result.control)return result;if(node.update)yield* exec([node.update],scoped)}}
+  else if(node.kind==='while'||node.kind==='for'){const scoped=Object.assign(Object.create(null),locals);if(node.init)yield* exec([node.init],scoped);while(!node.condition||truthy(evaluate(node.condition,scoped))){spend(node.token);const result=yield* exec(node.body,scopeFor(node.body,scoped));if(result?.control==='break')break;if(result&&!result.control)return result;if(node.update)yield* exec([node.update],scoped)}}
   else if(node.kind==='break'||node.kind==='continue')return {control:node.kind};
   else if(node.kind==='multi')yield* exec(node.list,locals);
   else if(node.kind==='localFn'){const fn=node,scope=locals;locals[node.name]={type:'var',value:{$native:'Lambda',params:fn.parameters.length,call:(args=[])=>{if(++callDepth>16){callDepth--;throw Error('Profondeur de méthodes dépassée (16 appels).')}try{const scoped=Object.assign(Object.create(null),scope);fn.parameters.forEach((p,i)=>{scoped[p.name]={type:p.type,value:typed(p.type,clean(args[i]??null))}});const r=execute(fn.body,scoped)?.value??null;return fn.returnType==='void'?null:typed(fn.returnType,r)}finally{callDepth--}}}}}

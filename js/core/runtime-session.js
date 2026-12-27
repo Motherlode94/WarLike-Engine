@@ -4,7 +4,7 @@ import {clearAllMarkers} from './ground-markers.js';
 import {clearDestinationPreviews} from './destination-preview.js';
 import {clearPlacementPreviews} from './placement-preview.js';
 import {queueScene as queueWarScriptScene,saveGameSlot,queueLoadGame,hasGameSlot,ensureSceneSet,loadedScenes as loadedGameScenes,setActiveScene as setActiveGameScene,queueUnloadScene} from './game-session.js';
-import {syncTransformHierarchy3d,syncTransformHierarchy2d,keepTransformPoses2d,resetTransformHierarchy} from './transform-hierarchy.js';
+import {syncMovedHierarchy3d,syncTransformHierarchy2d,keepTransformPoses2d,resetTransformHierarchy} from './transform-hierarchy.js';
 import {tickScriptAutoSave,resetScriptSaves} from './script-api-save.js';
 import {tickPrefabRuntime,purgeDestroyedCopies,resetPrefabRuntime} from './script-api-prefab.js';
 import {queueSignalEvent,resetScriptEvents} from './script-api-events.js';
@@ -135,7 +135,7 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
  }
  if(run&&!isLanGuest()){profileScope('animation',()=>stepEntityAnimations(state.entities,dt,{mode:workspace.mode,onEvent:animationEvent}));
   // Children back on their parents after everything that moved this frame (scripts, physics, animation, root motion), before LateUpdate and whether a frame is drawn or not.
-  profileScope('hierarchy',()=>{try{if(workspace.mode==='3d')syncTransformHierarchy3d(state.entities,{playing:true});else syncTransformHierarchy2d(state.entities)}catch(error){console.warn('[WarLike] Hiérarchie',error)}});
+  profileScope('hierarchy',()=>{try{if(workspace.mode==='3d')syncMovedHierarchy3d(state.entities);else syncTransformHierarchy2d(state.entities)}catch(error){console.warn('[WarLike] Hiérarchie',error)}});
   profileScope('warscript',()=>warScriptRuntime.late());if(!isolated)webScriptRuntime.late();
   if(workspace.mode!=='3d')keepTransformPoses2d(state.entities);}captureWebComponents(state.entities,sequenceRuntime.globals);if(run&&scriptFrameInput){scriptPreviousKeys=new Set(scriptFrameInput.keys);}if(run)endPointerFrame()}
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){

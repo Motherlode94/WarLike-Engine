@@ -45,6 +45,15 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 
 **Collision en Play** : aucun défaut trouvé. Une caisse repose sur la partie agrandie d'une plateforme, en 2D et en 3D, et sur un enfant mis à l'échelle par son parent. Non couvert : un GLB importé que l'on déplace (sa boîte sert de forme) et le glisser direct sans poignée.
 
+## MAN.06 — relevé du 27 décembre 2026
+
+`scripts/test-scene-camera-browser.mjs` (`scene-camera-browser.yml`) : 49 contrôles, de 5 cm à 2 km, en 2D et en 3D. Le regard libre (clic droit, W A S D Q E) fonctionnait déjà : œil fixe, bonnes directions, ni menu ni changement d'outil. Ajouté ou corrigé :
+
+1. **Vue Scène orthographique.** Elle n'existait pas : seules les caméras de jeu l'avaient, contrairement à ce qu'écrivait `docs/godot-gap-audit.md`. Le bouton « Persp / Ortho » est sous le gizmo d'orientation. C'est une préférence d'affichage (`warlike.sceneView.orthographic.v1`), jamais enregistrée dans le projet ; Play et l'export gardent leurs caméras. Zoom vers le pointeur, sélection, poignées et aimantation suivent.
+2. **Vues de dessus et de dessous** exactement dans l'axe (elles étaient à 85°). L'orbite va maintenant jusqu'à 90°.
+3. **Grandes scènes** : zoom arrière jusqu'à 5 km (750 m avant), un objet au-delà de 300 m se sélectionne au clic, F cadre 2 km.
+4. **F** cadre ce qui est dessiné, objets tournés et enfants compris. En 2D, F dézoome quand la sélection dépasse de la vue et cadre toute la scène sans sélection.
+
 ## 1. Transformations
 
 | Sujet | État | Preuve ou manque |
@@ -86,9 +95,9 @@ Aucun autre défaut n'a été trouvé dans les cas essayés. Deux comportements 
 | Sujet | État | Preuve ou manque |
 | --- | --- | --- |
 | Orbit, Pan, zoom vers le pointeur | Prouvé en 3D | `test-scene-view-navigation-browser` (ED.SC.01 à 03) |
-| Focus, Fly Mode | **À prouver en navigateur** | code dans `viewport-3d-editor-camera.js` et `viewport-3d-game-flow.js` |
-| Orthographique et perspective | **À prouver en navigateur** | `tests/camera-3d-orthographic.test.mjs` existe |
-| Navigation indépendante de la taille de la scène | **Non vérifié** | `tests/scene-zoom-3d.test.mjs` borne la distance |
+| Focus, Fly Mode | Prouvé en 3D ; Focus aussi en 2D | `test-scene-camera-browser` |
+| Orthographique et perspective | Prouvé, déplacement par les poignées compris | `test-scene-camera-browser` |
+| Navigation indépendante de la taille de la scène | Prouvé de 5 cm à 2 km | `test-scene-camera-browser` |
 | Isolation Scene View / Game View | Prouvé | `scripts/test-scene-view-in-play-browser.mjs` (priorité structurelle 2) |
 
 ## 5. Architecture
@@ -120,5 +129,5 @@ Constats, sans changement dans ce lot :
 3. **MAN.03** : gizmos sur un GLB importé (bounds, sélection au clic, Collider ajusté), avec un modèle réel du dépôt.
 4. **MAN.04** : reparentage en conservant la transformation mondiale, échelles négatives (décider d'abord si le miroir est accepté).
 5. **MAN.05 — fait le 27 décembre** : aimantation aux angles et aux surfaces ; collision vérifiée en Play après redimensionnement.
-6. **MAN.06** : Focus, Fly Mode, vue orthographique, très grandes et très petites scènes.
+6. **MAN.06 — fait le 27 décembre** : Focus, Fly Mode, vue orthographique, très grandes et très petites scènes.
 7. **MAN.07** : sortir le glisser 3D de `gizmos-3d.js` vers un module d'opérations appelable par l'Inspector, les scripts et l'API Agent — après MAN.02 à MAN.05, pour que les scénarios protègent le déplacement de code.

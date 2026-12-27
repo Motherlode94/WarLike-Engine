@@ -2,7 +2,7 @@ import {hasObjectMesh3d} from './object-visual.js';
 import {textMeshActive} from './text-mesh.js';import {textMeshProActive} from './text-pro-component.js';
 // WarLike 3D viewport — picking: camera rays, projection, ground hits, mesh hits, surface snapping
 // and object picking under the pointer.
-import {V,isOrtho,objectBounds3d,view3d} from './viewport-3d-shared.js';
+import {V,isOrtho,objectBounds3d,view3d,viewScaleDistance3d} from './viewport-3d-shared.js';
 import {affineCorrection3d,boxSnapFeature3d,drawnBoxCorners3d,buildMeshSnapIndex3d,nearestMeshSnapFeature3d,placeEntityOnSurface3d} from './scene-graph-v2.js';
 import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {createPickIndex3d} from './pick-index-3d.js';
@@ -17,14 +17,16 @@ export function cameraRay3d(sx,sy,cam,width,height){
  const nx=(sx-width/2)*2/height,ny=(height/2-sy)*2/height;
  if(isOrtho(cam)){
   const size=Math.max(.01,Number(cam.orthographicSize)||5);
-  return {origin:V.add(cam.eye,V.add(V.mul(cam.right,nx*size),V.mul(cam.up,ny*size))),direction:V.norm(cam.forward)};
+  // The Scene view also shows what is behind its eye (negative near plane): the ray starts there.
+  const start=V.add(cam.eye,V.mul(cam.forward,Math.min(0,Number(cam.nearClip)||0)));
+  return {origin:V.add(start,V.add(V.mul(cam.right,nx*size),V.mul(cam.up,ny*size))),direction:V.norm(cam.forward)};
  }
  const f=1/Math.tan((cam.fieldOfView||60)*Math.PI/360);
  return {origin:[...cam.eye],direction:V.norm(V.add(cam.forward,V.add(V.mul(cam.right,nx/f),V.mul(cam.up,ny/f))))};
 }
 export const project3d=(p,cam,width,height)=>{
  if(isOrtho(cam)){
-  const rel=V.sub(p,cam.eye),d=V.dot(rel,cam.forward);if(d<=0)return null;
+  const rel=V.sub(p,cam.eye),d=V.dot(rel,cam.forward);if(d<=Math.min(0,Number(cam.nearClip)||0))return null;
   const k=height/(2*Math.max(.01,Number(cam.orthographicSize)||5));
   return {x:width/2+V.dot(rel,cam.right)*k,y:height/2-V.dot(rel,cam.up)*k,depth:d};
  }
@@ -128,7 +130,7 @@ function rayBoxEntry3d(rec,eye,direction,limit){
  return far>0&&near<limit?near:-1;
 }
 export function pickEntity3d(entities,point,cam,{playing=false,skip=null}={}){
- const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=300;
+ const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),direction=ray.direction,eye=ray.origin;let selected=null,distance=Math.max(300,(Number(cam.farClip)||0)-Math.min(0,Number(cam.nearClip)||0));
  const inactiveUnpickable=playing?null:editorHiddenInactiveIds(entities);
  const index=pickIndexFor(entities);index.refresh(entities);
  for(const rec of index.candidates(eye,direction,distance,pickScratch)){
@@ -165,9 +167,9 @@ export function createPicking3d(vp){
 
  const rectPoint=vp.rectPoint=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height}};
  const meshSnapCache=vp.meshSnapCache=new WeakMap();
- const nearbySnap=(hit,contexts,mode)=>{
+ const nearbySnap=(hit,contexts,mode,cam)=>{
   if(!hit||!['vertex','edge'].includes(mode))return hit;
-  const radius=Math.min(1,Math.max(.03,hit.distance*.018));
+  const radius=Math.min(1,Math.max(.03,viewScaleDistance3d(cam,hit.distance)*.018));
   let best=null;
   for(const {entity,loaded,deformed,transform,correction} of contexts){
    const bounds=objectBounds3d(entity);
@@ -230,7 +232,7 @@ export function createPicking3d(vp){
   }
   const snapping=snapFeatures&&localStorage.getItem('warlike.snap3d.enabled')==='true';
   const mode=snapping?(localStorage.getItem('warlike.snap3d.mode')||'grid'):'grid';
-  return snapping&&['vertex','edge'].includes(mode)?nearbySnap(nearest,contexts,mode):nearest;
+  return snapping&&['vertex','edge'].includes(mode)?nearbySnap(nearest,contexts,mode,cam):nearest;
  };
  view3d.placementGeometryFor=entity=>{
   if(!hasObjectMesh3d(entity))return null;
@@ -280,7 +282,7 @@ export function createPicking3d(vp){
   const mesh=surfaceOnRay(ray,meshHit(point,cam,{excludeIds}),{excludeIds});
   // A native primitive has no loaded mesh: its corners and edges are those of its box.
   if(mesh?.kind==='bounds'&&localStorage.getItem('warlike.snap3d.enabled')==='true')
-   return boxSnapFeature3d(mesh,drawnBoxCorners3d(mesh.entity,objectBounds3d(mesh.entity)),localStorage.getItem('warlike.snap3d.mode')||'grid',{radius:Math.min(1,Math.max(.03,mesh.distance*.018))});
+   return boxSnapFeature3d(mesh,drawnBoxCorners3d(mesh.entity,objectBounds3d(mesh.entity)),localStorage.getItem('warlike.snap3d.mode')||'grid',{radius:Math.min(1,Math.max(.03,viewScaleDistance3d(cam,mesh.distance)*.018))});
   // A real surface below zero must win over the invisible editor grid.
   if(mesh)return mesh;
   const floor=groundFallback?groundHit3d(point.x,point.y,cam,point.w,point.h):null;

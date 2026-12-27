@@ -402,6 +402,21 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
  return cache;
 }
 
+// A newly authored child must have its legacy affine fields before history, save or Play
+// can observe it. Resolve only its ancestor chain, on copies: never rewrite siblings
+// or other authored objects, and do not wait for a renderer frame.
+export function initializeEditorChildHierarchy3d(entities,child){
+ if(child.parentId==null)return child;
+ const byId=new Map(entities.map(o=>[o.id,o])),chain=[child],seen=new Set([child.id]);
+ for(let id=child.parentId;id!=null;){
+  if(seen.has(id))throw Error('Cycle de parentage 3D');
+  const parent=byId.get(id);if(!parent)break;
+  seen.add(id);chain.push(structuredClone(parent));id=parent.parentId;
+ }
+ updateEditorEntityHierarchy3d(chain);
+ return child;
+}
+
 // Snap in world metres. Keep one quantization implementation for project-drop
 // placement, gizmos and Inspector editing.
 export function snap3d(value,step=0){

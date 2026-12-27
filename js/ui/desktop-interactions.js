@@ -31,10 +31,13 @@ export function initDesktopInteractions(){
  let anchor=null,right=null,lastRight=null,pan=null;
  const close=()=>{menu.hidden=true;menu.replaceChildren();document.body.classList.remove('desktop-menu-open')};
  const action=(label,run,disabled=false,key='')=>({label,run,disabled,key});
+ // These panels own their context menus (including Blueprint's wire/drop menu).
+ // Never open a second menu over them, including the deferred right-button release.
+ const specialized=target=>!document.body.classList.contains('hub-open')&&!!target.closest?.('#blueprintDialog,#projectPanel,#objects,.inspector-component>summary');
+
  function open(event){
-  const target=event.target;anchor=target;let items=[];const inHub=document.body.classList.contains('hub-open');
+  const target=event.target;if(specialized(target)){close();return}anchor=target;let items=[];const inHub=document.body.classList.contains('hub-open');
   if(inHub){const row=target.closest('.hub-project-card');if(row){items=[...row.querySelectorAll('.hub-project-commands button,.hub-project-favorite')].map(b=>action(b.classList.contains('hub-project-favorite')?'Épingler / détacher':b.textContent,()=>b.click(),b.disabled))}else items=[action('Nouveau projet',()=>document.getElementById('hubNewProject').click()),action('Apparence',()=>document.querySelector('[data-hub-tab="appearance"]').click())]}
-  else if(target.closest('#blueprintDialog')){const toolbar=document.querySelector('.bp-graph-toolbar');items=[...toolbar?.querySelectorAll('button')||[]].map(b=>action(b.textContent,()=>b.click(),state.playing||b.disabled));}
   else if(target.closest('.free-asset-card')){const card=target.closest('.free-asset-card'),preview=card.querySelector('.free-asset-preview'),asset=get3dAsset(preview?.dataset.assetId)||getAsset(preview?.dataset.assetId);items=[action(preview?.title||'Ouvrir la ressource',()=>preview?.click(),state.playing||preview?.disabled)];if(asset?.author)items.push(action('Auteur, licence et pack',()=>{document.dispatchEvent(new Event('warlike:open-sources'));const search=document.querySelector('#hubAboutSources input[type=search]');search.value=asset.packName||asset.author;search.dispatchEvent(new Event('input'))}));}
   else if(target.closest('.inspector-component>summary')){const card=target.closest('.inspector-component');items=[...card.querySelectorAll('.unity-component-menu button')].map(b=>action(b.textContent,()=>b.click(),b.disabled));}
   else if(target.closest('#objects,#viewport,#properties,#projectContent')){
@@ -51,7 +54,7 @@ export function initDesktopInteractions(){
   const scale=Number.parseFloat(getComputedStyle(document.body).zoom)||1;menu.style.zoom=String(1/scale);menu.hidden=false;menu.style.left=event.clientX+'px';menu.style.top=event.clientY+'px';const bounds=menu.getBoundingClientRect();menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-bounds.width-5))+'px';menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-bounds.height-5))+'px';document.body.classList.add('desktop-menu-open');menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
  document.addEventListener('contextmenu',event=>{
-  if(isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
+  if(event.defaultPrevented||specialized(event.target)||isTypingTarget(event.target)||event.target.closest('a[href]'))return;event.preventDefault();if(state.playing)return;
   if(right){right.event={target:event.target,clientX:event.clientX,clientY:event.clientY};return}
   if(lastRight?.moved&&performance.now()-lastRight.time<500)return;open(event);
  });

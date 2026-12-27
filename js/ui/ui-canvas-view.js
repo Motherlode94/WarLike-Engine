@@ -4,8 +4,9 @@
 // scene keeps its GameObjects, and nothing here is saved in the project.
 import {urlFor,getAsset} from '../assets/catalog.js';
 import {rawImageUrl} from '../core/ui-layout-components.js';
+import {initializeEditorChildHierarchy3d} from '../core/scene-graph-v2.js';
 import {uiRectPlacing} from '../core/ui-rect-edit.js';
-import {defaultUiRect,defaultUiElement} from '../core/ui-canvas-layout.js';
+import {defaultUiRect,defaultUiElement,visibleUiCanvases} from '../core/ui-canvas-layout.js';
 
 export const CANVAS_SIZES=Object.freeze([['reference','Taille du Canvas'],['1920x1080','Full HD · 1920 × 1080'],['1366x768','Portable · 1366 × 768'],['2560x1080','Ultra-large · 2560 × 1080'],['1024x768','4:3 · 1024 × 768'],['1080x1920','Téléphone · 1080 × 1920'],['view','Taille de la vue Jeu']]);
 const PREF='warlike.canvasView.v1',ASSET='application/x-warlike-asset';
@@ -31,7 +32,7 @@ export const isUiObject=o=>!!o&&(!!o.uiCanvas?o.uiCanvas.renderMode!=='world':!!
 
 /**
  * @param {HTMLElement} host the viewport
- * @param {{entities:()=>any[],selected:()=>number[],select:(ids:number[])=>void,changed:(label?:string)=>void,editing:()=>boolean,tool:()=>string,mode:()=>string,nextId:()=>number,say?:(text:string)=>void}} api
+ * @param {{entities:()=>any[],selected:()=>number[],select:(ids:number[])=>void,changed:(label?:string)=>void,editing:()=>boolean,tool:()=>string,mode:()=>string,nextId:()=>number,refresh?:()=>void,say?:(text:string)=>void}} api
  */
 export function createCanvasView(host,api){
  const layer=el('div','warlike-canvas-view'),frame=el('div','warlike-canvas-frame'),label=el('span','warlike-canvas-label'),bar=el('div','warlike-canvas-bar'),openButton=el('button','warlike-canvas-open','▭ Canvas 2D');
@@ -40,18 +41,19 @@ export function createCanvasView(host,api){
  try{const saved=JSON.parse(localStorage.getItem(PREF)||'{}');if(CANVAS_SIZES.some(([id])=>id===saved.size))size=saved.size;through=saved.through===true}catch{}
  const keep=()=>{try{localStorage.setItem(PREF,JSON.stringify({size,through}))}catch{}};
  // ---- toolbar
- const sizes=el('select');sizes.setAttribute('aria-label','Taille d’écran du Canvas');for(const [id,text] of CANVAS_SIZES){const o=el('option','',text);o.value=id;sizes.append(o)}sizes.value=size;sizes.onchange=()=>{size=sizes.value;fitted=true;keep()};
+ const sizes=el('select');sizes.setAttribute('aria-label','Taille d’écran du Canvas');for(const [id,text] of CANVAS_SIZES){const o=el('option','',text);o.value=id;sizes.append(o)}sizes.value=size;sizes.onchange=()=>{size=sizes.value;fitted=true;keep();api.refresh?.()};
  const button=(text,title,run)=>{const b=el('button','',text);b.type='button';b.title=title;b.onclick=run;bar.append(b);return b};
  const back=button('⬡ Vue 3D','Revenir à la scène',()=>close());bar.append(sizes);
  const percent=button('100 %','Taille réelle (1 pixel du Canvas = 1 pixel de l’écran)',()=>{zoomTo(1,host.clientWidth/2,host.clientHeight/2)});button('⌖ Cadrer','Cadrer la sélection, ou tout le Canvas (F)',()=>frameSelection());
  const see=button('👁 Scène','Voir la scène derrière le Canvas',()=>{through=!through;keep()});
  // ---- which canvas, at which size
  const map=()=>new Map(api.entities().map(e=>[e.id,e]));
- const screens=()=>api.entities().filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode!=='world');
+ const visibleCanvases=()=>visibleUiCanvases(api.entities(),{editor:true});
+ const screens=()=>visibleCanvases().filter(e=>e.uiCanvas.renderMode!=='world');
  const canvasSize=()=>{
   if(world!=null){const c=api.entities().find(e=>e.id===world),sd=c?.uiRect?.sizeDelta;return sd?.[0]>0&&sd?.[1]>0?[sd[0],sd[1]]:[...(c?.uiCanvas?.referenceResolution||[800,600])]}
   if(size==='view')return [Math.max(64,host.clientWidth),Math.max(64,host.clientHeight)];if(/^\d+x\d+$/.test(size))return size.split('x').map(Number);
-  const byId=map(),chosen=canvasOf(byId.get(api.selected().at(-1)),byId),c=chosen&&chosen.uiCanvas.renderMode!=='world'?chosen:screens()[0],r=c?.uiCanvas?.referenceResolution;return Array.isArray(r)&&r[0]>=64&&r[1]>=64?[r[0],r[1]]:[1920,1080];
+  const byId=map(),chosen=canvasOf(byId.get(api.selected().at(-1)),byId),visible=screens(),c=chosen&&visible.includes(chosen)?chosen:visible[0],r=c?.uiCanvas?.referenceResolution;return Array.isArray(r)&&r[0]>=64&&r[1]>=64?[r[0],r[1]]:[1920,1080];
  };
  /** The scene as the flat view lays it out: Camera canvases like Overlay ones, World Space canvases left in the scene, or alone. */
  const entities=()=>{const list=api.entities();if(world!=null)return list.map(e=>e.uiCanvas?{...e,uiCanvas:{...e.uiCanvas,renderMode:'overlay',scaleMode:'constantPixelSize',scaleText:false,enabled:e.id===world}}:e);
@@ -60,17 +62,17 @@ export function createCanvasView(host,api){
  function zoomTo(next,cx,cy){next=Math.max(.05,Math.min(8,next));x=cx-(cx-x)*next/zoom;y=cy-(cy-y)*next/zoom;zoom=next;fitted=false}
  function frameSelection(){const ids=api.selected(),items=(view.items?.()||[]).filter(i=>ids.includes(i.id)&&i.local);if(!items.length){fit();return}const k=items[0].scale||1,l=Math.min(...items.map(i=>i.local.x)),t=Math.min(...items.map(i=>i.local.y)),r=Math.max(...items.map(i=>i.local.x+i.local.width)),b=Math.max(...items.map(i=>i.local.y+i.local.height));fit({x:l*k,y:t*k,width:(r-l)*k,height:(b-t)*k},2)}
  const show=()=>{if(!open){open=true;fitted=true}if(api.editing())shown=true},close=()=>{open=shown=false;world=null};
- openButton.onclick=()=>{const byId=map(),c=canvasOf(byId.get(api.selected().at(-1)),byId);world=c?.uiCanvas.renderMode==='world'?c.id:null;show()};
+ openButton.onclick=()=>{const byId=map(),c=canvasOf(byId.get(api.selected().at(-1)),byId);const visible=visibleCanvases();world=c?.uiCanvas.renderMode==='world'&&visible.includes(c)?c.id:visible.some(e=>e.uiCanvas.renderMode!=='world')?null:visible[0]?.id??null;show();api.refresh?.()};
  /** Follows the selection: an interface object opens the flat view, an object of the scene closes it. */
- function follow(){
-  const ids=api.selected(),byId=map(),last=byId.get(ids.at(-1)),c=canvasOf(last,byId),key=ids.join()+(c?.uiCanvas.renderMode==='world'?':world':'');if(key===seen)return;seen=key;if(!last||last.eventSystem)return;
-  if(c&&(last.uiRect||last.uiCanvas)){if(c.uiCanvas.renderMode!=='world'){if(world!=null){world=null;fitted=true}show()}else if(world!==c.id)close()}else close();
+ function follow(visible){
+  const ids=api.selected(),byId=map(),last=byId.get(ids.at(-1)),c=canvasOf(last,byId),key=ids.join()+(c?.uiCanvas.renderMode==='world'?':world':'');if(key===seen)return;seen=key;if(last?.eventSystem)return;
+  if(last&&c&&visible.includes(c)&&(last.uiRect||last.uiCanvas)){if(c.uiCanvas.renderMode!=='world'){if(world!=null){world=null;fitted=true}show()}else if(world!==c.id)close()}else close();
  }
  function update(){
-  const editing=api.editing(),any=editing&&api.entities().some(e=>e.uiCanvas);
+  const editing=api.editing(),visible=editing?visibleCanvases():[],any=visible.length>0;
   // Play and the Game tab only hide it: Stop finds the Canvas as it was left.
-  if(editing&&!any)open=false;else if(any)follow();
-  if(any&&open&&world==null&&!screens().length)open=false;if(any&&open&&world!=null&&!api.entities().some(e=>e.id===world&&e.uiCanvas))close();
+  if(editing&&!any){close();seen=''}else if(any)follow(visible);
+  if(any&&open&&world==null&&!visible.some(e=>e.uiCanvas.renderMode!=='world'))close();if(any&&open&&world!=null&&!visible.some(e=>e.id===world))close();
   shown=open&&any;layer.hidden=bar.hidden=!shown;openButton.hidden=!any||open;document.body.classList.toggle('warlike-canvas-view-open',shown);if(!shown)return;
   const now=host.clientWidth+'x'+host.clientHeight+'|'+canvasSize().join();if(now!==box){box=now;if(fitted)fit()}else if(fitted&&!pan)fit();
   const [W,H]=canvasSize(),name=(world!=null?api.entities().find(e=>e.id===world)?.name+' · World Space':'Canvas')+' · '+Math.round(W)+' × '+Math.round(H);
@@ -115,7 +117,7 @@ export function createCanvasView(host,api){
    const target=under(p);if(target&&applyPicture(target.entity,picture)){api.select([target.id]);api.changed('Image sur '+target.entity.name);return}
    // Nothing that shows a picture there: a new Image, under what was aimed at or under the Canvas.
    const byId=map(),holder=target?.entity||(world!=null?byId.get(world):screens()[0]);if(!holder)return;const made=imageObject(api.nextId(),picture,holder.id),k=target?.scale||items0()?.scale||1,at={x:(p.x-x)/zoom/k,y:(p.y-y)/zoom/k},parent=target?.local||{x:0,y:0,width:canvasSize()[0]/k,height:canvasSize()[1]/k},[w,h]=made.uiRect.sizeDelta;
-   made.uiRect=uiRectPlacing(made.uiRect,parent,{x:at.x-w/2,y:at.y-h/2,width:w,height:h});list.push(made);api.select([made.id]);api.changed('Déposer '+made.name);
+   made.uiRect=uiRectPlacing(made.uiRect,parent,{x:at.x-w/2,y:at.y-h/2,width:w,height:h});if(api.mode()==='3d')initializeEditorChildHierarchy3d(list,made);list.push(made);api.select([made.id]);api.changed('Déposer '+made.name);
   }catch(error){api.say?.(String(/** @type {any} */(error)?.message||error))}
  },true);
  const items0=()=>view.items?.()?.[0]||null;

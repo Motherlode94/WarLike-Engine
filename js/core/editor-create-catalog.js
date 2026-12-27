@@ -2,7 +2,7 @@
 // All scene objects use the existing serialized entity format and Undo/Redo.
 import {state,notify} from './state.js';
 import {record} from './history.js';
-import {unityDuplicateName} from './scene-graph-v2.js';
+import {unityDuplicateName,initializeEditorChildHierarchy3d} from './scene-graph-v2.js';
 import {workspace} from './workspaces.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 import {defaultUiTextPro} from './ui-text-pro.js';
@@ -159,5 +159,6 @@ export function createSceneItem(kind,{openBlueprint=()=>{},point=null}={}){
  const plain=String(o.name).replace(new RegExp(' '+id+'$'),'');
  const taken=new Set(state.entities.map(e=>e.name));
  o.name=taken.has(plain)?unityDuplicateName(plain,taken):plain;
+ if(workspace.mode==='3d'&&o.uiRect&&o.parentId!=null)initializeEditorChildHierarchy3d(state.entities,o);
  state.entities.push(o);state.selected=[id];record('Créer '+o.name);notify();return true;
 }

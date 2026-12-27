@@ -109,7 +109,7 @@ const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSigna
 const selectUi=ids=>{state.selected=ids;notify();if(ids.length)requestAnimationFrame(()=>document.querySelector('#objects [data-object-id="'+ids.at(-1)+'"]')?.scrollIntoView({block:'nearest'}))};
 const uiEditing=()=>!state.playing&&sceneUiVisible()&&!playView.preview;
 // The Canvas flat in the Scene view, in 2D and 3D: frame, zoom, pan, F, dropped pictures (js/ui/ui-canvas-view.js).
-const canvasView=createCanvasView(host,{entities:()=>state.entities,selected:()=>state.selected,select:selectUi,changed:label=>{if(label)record(label);notify()},editing:uiEditing,tool:()=>uiToolsState.tool,mode:()=>uiWorkspace.mode,nextId:()=>state.nextId++,say:text=>log(text,'warn')});
+const canvasView=createCanvasView(host,{entities:()=>state.entities,selected:()=>state.selected,select:selectUi,changed:label=>{if(label)record(label);notify()},editing:uiEditing,tool:()=>uiToolsState.tool,mode:()=>uiWorkspace.mode,nextId:()=>state.nextId++,refresh:updateUiFrame,say:text=>log(text,'warn')});
 const uiRectTool=createUiRectTool(host,{canvasView,entities:()=>state.entities,selected:()=>state.selected,select:id=>selectUi([id]),changed:label=>{if(label)record(label);notify()},editing:()=>!state.playing&&!playView.preview,tool:()=>uiToolsState.tool,view:()=>({mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera})});
 // The bar that shapes the selected text, above it.
 const textBar=createTextBar(host,{where:()=>{if(!canvasView.open||uiRectTool.dragging)return null;const i=canvasView.items?.().find(i=>i.id===state.selected.at(-1));if(!i)return null;const p=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>i.map(i.local.x+i.local.width*u,i.local.y+i.local.height*v)),x=Math.min(...p.map(q=>q.x)),y=Math.min(...p.map(q=>q.y));return {x,y,width:Math.max(...p.map(q=>q.x))-x,height:Math.max(...p.map(q=>q.y))-y}}});
@@ -178,14 +178,18 @@ document.addEventListener('warlike:change',clockText);
 setInterval(()=>{if(lighting.dayNight&&document.visibilityState==='visible'){const h=((lighting.hour%24)+24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);clock.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');hourInput.value=String(h);period.textContent=periodAt(h)}},500);
 clockText();
 let wasPlaying=false,lastClock=0;
+// Resolution changes update the frame, layout and handles together, even when the next animation frame is delayed.
+function updateUiFrame(){
+ canvasView.update();const flat=canvasView.open?canvasView.size():null;
+ gameUiOverlay.update(flat?canvasView.entities():state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:flat?flat[0]:host.clientWidth,height:flat?flat[1]:host.clientHeight,frame:canvasView.frame,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera,rasterized:true}});
+ uiRectTool.update();textBar.update();
+}
 function audioFrame(timestamp){
  requestAnimationFrame(audioFrame);
  if(wasPlaying&&!state.playing)stopSources();
  wasPlaying=state.playing;
  updateAudioSources(timestamp/1000);
- canvasView.update();const flat=canvasView.open?canvasView.size():null;
- gameUiOverlay.update(flat?canvasView.entities():state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:flat?flat[0]:host.clientWidth,height:flat?flat[1]:host.clientHeight,frame:canvasView.frame,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera,rasterized:true}});
- uiRectTool.update();textBar.update();
+ updateUiFrame();
  unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
 }

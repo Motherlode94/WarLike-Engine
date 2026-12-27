@@ -1,4 +1,4 @@
-// « Objet tenu » : the object in a character's hand, chosen from the catalogue. One character or a whole selection (a
+// « Weapon » : the weapon (or any object made to be held) in a character's hand, chosen from the catalogue. One character or a whole selection (a
 // squad): the same model everywhere, only what each one holds changes. Works from the character or from the object held.
 import {allAssets3d,get3dAsset} from '../assets/catalog-3d.js';
 import {holdAsset,dropHeld,heldBy,holdableAssets,holdPointOf} from '../core/held-object.js';
@@ -16,9 +16,9 @@ export function renderHeldObjectInspector(root,objects){
  // The points that every selected character has, among those the catalogue has something for.
  const shared=pointsOf(owners[0]).filter(p=>owners.every(o=>pointsOf(o).includes(p))),choices=holdableAssets(allAssets3d(),shared);if(!choices.length)return;
  const points=[...new Set(choices.map(holdPointOf))],point=points.includes(selected)?selected:points[0],ids=owners.map(o=>o.id);
- const section=document.createElement('details');section.className='inspector-component';section.open=true;const title=document.createElement('summary');title.textContent='Objet tenu'+(owners.length>1?' · '+owners.length+' personnages':'');
- const help=document.createElement('p');help.className='notice';help.textContent='Change seulement ce que le personnage tient : taille, prise, seconde main et animation suivent. Le personnage, ses scripts et sa place ne bougent pas.';section.append(title,help);
- const current=[...new Set(ids.map(id=>heldBy(state.entities,id,point)?.assetId||''))],row=document.createElement('label'),select=document.createElement('select');row.textContent='Objet';select.setAttribute('aria-label','Objet tenu');
+ const section=document.createElement('details');section.className='inspector-component';section.open=true;section.dataset.openByDefault='true';const title=document.createElement('summary');title.textContent='Weapon'+(owners.length>1?' · '+owners.length+' personnages':'');
+ const help=document.createElement('p');help.className='notice';help.textContent='Change seulement l’arme : taille, prise, seconde main et animation suivent. Le soldat, ses scripts et sa place ne bougent pas.';section.append(title,help);
+ const current=[...new Set(ids.map(id=>heldBy(state.entities,id,point)?.assetId||''))],row=document.createElement('label'),select=document.createElement('select');row.textContent='Weapon';select.setAttribute('aria-label','Weapon');
  if(current.length>1){const mixed=new Option('— différents —','?');mixed.disabled=true;select.append(mixed)}
  select.append(new Option('Rien',''));const groups=new Map();
  for(const asset of choices.filter(a=>holdPointOf(a)===point)){const role=asset.taxonomy?.role||asset.packName||'Autres';if(!groups.has(role)){const g=document.createElement('optgroup');g.label=FAMILIES[role]||role;groups.set(role,g);select.append(g)}groups.get(role).append(new Option(asset.nativePrefab.name,asset.id))}
@@ -26,7 +26,7 @@ export function renderHeldObjectInspector(root,objects){
  select.onchange=()=>{
   if(select.value){const made=holdAsset(state.entities,ids,get3dAsset(select.value),state.nextId);state.nextId=made.nextId;replaceEntities(made.entities,'held-object')}
   else{const left=dropHeld(state.entities,ids,point);replaceEntities(left.entities,'held-object');state.selected=state.selected.filter(id=>!left.removed.has(id));if(!state.selected.length)state.selected=ids}
-  record('Objet tenu : '+select.selectedOptions[0].textContent);notify();
+  record('Weapon : '+select.selectedOptions[0].textContent);notify();
  };
  row.append(select);section.append(row);root.append(section);
 }

@@ -14,7 +14,7 @@ import {animatorPoseOptions,restingAnimatorState} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
 import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
-import {cacheAnimationGeometry,hasSkeletalPreview,sampleEntityRigPose,secondHandOf,setHeldObjects,skeletalClips,skeletalFrame} from './skeletal-animation.js';
+import {cacheAnimationGeometry,hasSkeletalPreview,guidesArms,heldAnchor,sampleEntityRigPose,setHeldObjects,skeletalClips,skeletalFrame} from './skeletal-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
@@ -1145,7 +1145,7 @@ view3d.lastViewport={width:w,height:h};
    let children=socketChildren.get(socket.targetId);if(!children){children=[];socketChildren.set(socket.targetId,children)}children.push(child);
   }
   setHeldObjects(socketChildren);
-  const holds=o=>!!socketChildren.get(o.id)?.some(secondHandOf); // its arm depends on what it carries: no shared pose
+  const holds=o=>!!socketChildren.get(o.id)?.some(guidesArms); // its arm depends on what it carries: no shared pose
   for(const o of objects){
    // Keep transform-only objects in the hierarchy without submitting fallback geometry.
    if(o.visible===false&&!o.terrainHeightfield)continue;
@@ -1412,10 +1412,9 @@ view3d.lastViewport={width:w,height:h};
       for(const child of attachedSockets){
        const socket=child.socket3d;
        if(!socket||socket.enabled===false||socket.targetId!==o.id||child.id===o.id)continue;
-       const index=rig.nodes.findIndex(node=>node.name===socket.bone);
-       if(index<0||!socketPose.world?.[index])continue;
+       const anchor=heldAnchor(o,rig,socketPose,child);if(!anchor)continue;
        try{
-        const pose=boneSocketTransform3d(o,Array.from(socketPose.world[index]),normalization,bounds,q,socket.offset||[0,0,0]);
+        const pose=boneSocketTransform3d(o,Array.from(anchor.matrix),normalization,bounds,q,anchor.offset);
         const previous=Array.isArray(child.worldMatrix3d)?[...child.worldMatrix3d]:null,reference=Array.isArray(child.matrixReference3d)?[...child.matrixReference3d]:null;
         const pos=pose.point;
         child.x=Math.round(pos[0]*64-(Number(child.w)||64)/2);

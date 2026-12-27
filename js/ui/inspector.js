@@ -463,18 +463,18 @@ function renderBoneSocketInspector(root,object){
   rotation.append(input);
  }
  details.append(rotation);
- const second=socket.secondHand,secondLabel=document.createElement('label'),secondOn=document.createElement('input');secondLabel.className='property-row';secondOn.type='checkbox';secondOn.checked=!!second&&second.enabled!==false;secondOn.setAttribute('aria-label','Seconde main sur l’objet');
- secondOn.onchange=()=>{socket.secondHand={position:[0,0,0],...socket.secondHand,enabled:secondOn.checked};record('Bone Socket : seconde main');notify()};
- secondLabel.append(secondOn,document.createTextNode(' Seconde main sur l’objet'));details.append(secondLabel);
- if(second&&second.enabled!==false){
-  const place=document.createElement('div');place.className='property-row';place.textContent='Seconde main (m, depuis le centre)';
+ const option=(key,label,title,point,empty)=>{
+  const value=socket[key],on=!!value&&value.enabled!==false,line=document.createElement('label'),check=document.createElement('input');line.className='property-row';check.type='checkbox';check.checked=on;check.setAttribute('aria-label',label);
+  check.onchange=()=>{socket[key]={...empty,...socket[key],enabled:check.checked};record('Bone Socket : '+label);notify()};line.append(check,document.createTextNode(' '+label));details.append(line);if(!on)return;
+  const place=document.createElement('div');place.className='property-row';place.textContent=title;
   for(const [i,axis] of ['X','Y','Z'].entries()){
-   const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(second.position?.[i]??0);input.style.width='30%';input.setAttribute('aria-label','Seconde main '+axis);
-   input.onchange=()=>{const value=Number(input.value);if(!Number.isFinite(value))return;second.position=[0,1,2].map(k=>k===i?value:Number(second.position?.[k])||0);record('Bone Socket : seconde main '+axis);notify()};
-   place.append(input);
+   const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(value[point]?.[i]??0);input.style.width='30%';input.setAttribute('aria-label',label+' '+axis);
+   input.onchange=()=>{const number=Number(input.value);if(!Number.isFinite(number))return;value[point]=[0,1,2].map(k=>k===i?number:Number(value[point]?.[k])||0);record('Bone Socket : '+label+' '+axis);notify()};place.append(input);
   }
   details.append(place);
- }
+ };
+ option('secondHand','Seconde main sur l’objet','Seconde main (m, depuis le centre)','position',{position:[0,0,0]});
+ option('carry','Porté à l’épaule','Depuis l’épaule (m)','offset',{joint:'rightUpperArm',offset:[-.045,.15,.1]});
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Bone Socket';remove.disabled=state.playing;
  remove.onclick=()=>{delete object.socket3d;record('Retirer Bone Socket');notify()};details.append(remove);root.append(details);
  void load();

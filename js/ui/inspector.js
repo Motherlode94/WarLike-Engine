@@ -436,11 +436,11 @@ function renderBoneSocketInspector(root,object){
    bone.append(new Option('Choisir un point de fixation',''));
    for(const node of nodes){if(!node?.name||counts.get(node.name)!==1)continue;const option=new Option(node.name,node.name);(imported.has(node.name)?socketsGroup:bonesGroup).append(option);}
    if(socketsGroup.children.length)bone.append(socketsGroup);if(bonesGroup.children.length)bone.append(bonesGroup);
-   bone.value=socket.bone||bone.options[0]?.value||'';
+   bone.value=nodes.some(node=>node?.name===socket.bone)?socket.bone:'';
    if(!bone.value&&bone.options.length)bone.selectedIndex=0;
   }catch(error){bone.replaceChildren();bone.append(new Option('Os indisponibles : '+error.message,''))}
  };
- source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.bone='';record('Bone Socket : personnage');notify()};
+ source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}/* The fixing point is kept: a weapon made for Socket_Weapon goes there on any character that has it. */socket.targetId=id;record('Bone Socket : personnage');notify()};
  bone.onchange=()=>{socket.bone=bone.value;record('Bone Socket : os');notify()};
  const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (m)';
  for(const [i,axis] of ['X','Y','Z'].entries()){

@@ -15,6 +15,7 @@
 // objects authored in the scene are only marked destroyed, as the Blueprint action does, and
 // Stop restores them.
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
+import {remapEntityReferences} from './scene-instance.js';
 import {getAsset} from '../assets/catalog.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 
@@ -98,13 +99,15 @@ export function instantiateObject(ctx,source,{position,rotationY,parentId,fresh=
   const template=model;
   // A reused instance restarts its scripts from the model's components.
   if(Array.isArray(template.warScripts))root.warScripts=template.warScripts.map((/** @type {any} */c)=>{const {runtime,...rest}=structuredClone(c);return rest});
+  // Same tree, same order: the model's links to its own parts become links to the parts of this copy.
+  if(!fromCatalogue&&root.warScripts){const own=subtree(entities,root),ids=/** @type {any} */(new Map(subtree(entities,model).flatMap((o,i)=>own[i]?[[o.id,own[i].id]]:[])));root.warScripts=remapEntityReferences({warScripts:root.warScripts},ids).warScripts}
   setActiveSelf(root,true);root.visible=template.visible!==false;
   moveTree(entities,root,positionOf(template,mode),mode);
  }else{
   const tree=fromCatalogue?[model]:subtree(entities,model);
   if(entities.length+tree.length>MAX_SCENE_OBJECTS)throw Error('Limite de '+MAX_SCENE_OBJECTS+' objets atteinte.');
   let next=nextFreeId(entities);const ids=new Map(tree.map(o=>[o.id,next++]));
-  const copies=tree.map(o=>{const copy=freshCopy(structuredClone(o));copy.id=/** @type {number} */(ids.get(o.id));copy.parentId=o===model?null:(ids.get(/** @type {number} */(o.parentId))??o.parentId??null);copy._spawned=true;if(o===model){copy.name=String(o.name||'Objet')+' (copie)';if(o.enabled===false)copy.enabled=true;if(o.visible===false&&!fromCatalogue)copy.visible=true}return copy});
+  const copies=tree.map(o=>{const copy=freshCopy(structuredClone(o));copy.id=/** @type {number} */(ids.get(o.id));copy.parentId=o===model?null:(ids.get(/** @type {number} */(o.parentId))??o.parentId??null);copy._spawned=true;if(o===model){copy.name=String(o.name||'Objet')+' (copie)';if(o.enabled===false)copy.enabled=true;if(o.visible===false&&!fromCatalogue)copy.visible=true}return Object.assign(remapEntityReferences(copy,/** @type {any} */(ids)),{id:copy.id,parentId:copy.parentId})});
   entities.push(...copies);root=copies[0];
  }
  root._poolKey=key;

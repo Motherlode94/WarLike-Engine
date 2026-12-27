@@ -1,5 +1,6 @@
 import {glbVisualScale3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
+import {remapEntityReferences} from './scene-instance.js';
 import {multiplyMatrix4Math,invertMatrix4Math} from './math-kernel.js';
 // WarLike Core V2 — independent, versioned scene graph. No browser dependency.
 const clone=value=>structuredClone(value);
@@ -207,29 +208,53 @@ export function deleteEntitySubtrees(entities,ids){
 }
 // Unity naming for duplicates: "Cube" -> "Cube (1)", "Cube (1)" -> "Cube (2)",
 // always the next number not already used by an object of the same base name.
-export function unityDuplicateName(name,taken){
+// `used` (one Map per batch) keeps the last number of each name: names are only added, the search never starts again.
+export function unityDuplicateName(name,taken,used=null){
  const base=String(name??'GameObject').replace(/\s\(\d+\)$/,'');
- let n=1;while(taken.has(base+' ('+n+')'))n++;
+ let n=used?.get(base)||1;while(taken.has(base+' ('+n+')'))n++;used?.set(base,n);
  return base+' ('+n+')';
 }
+/**
+ * What a copy of these objects is made of: the chosen roots (an object inside another chosen one is not a root), their
+ * children, and what is attached to them by a Bone or Sprite Socket (the weapon in a hand), wherever it is in the hierarchy.
+ */
+export function copiedObjects(entities,ids){
+ const {byId,children}=hierarchyIndex(entities),chosen=new Set(ids.filter(id=>byId.has(id)));
+ const roots=[...chosen].filter(id=>{const seen=new Set([id]);for(let p=byId.get(id).parentId;p!=null&&byId.has(p)&&!seen.has(p);p=byId.get(p).parentId){if(chosen.has(p))return false;seen.add(p)}return true});
+ const attached=new Map();for(const o of entities)for(const socket of [o.socket3d,o.socket2d])if(socket?.targetId!=null){if(!attached.has(socket.targetId))attached.set(socket.targetId,[]);attached.get(socket.targetId).push(o)}
+ const all=new Set(),todo=[...roots];while(todo.length){const id=todo.pop();if(all.has(id))continue;all.add(id);for(const list of [children.get(id),attached.get(id)])if(list)for(const o of list)todo.push(o.id)}
+ return {roots,all};
+}
+/** An independent copy: every reference to an object copied with it follows, any other reference (a Manager…) is kept. */
+export function relinkCopy(copy,idMap){
+ const {id,parentId}=copy,out=remapEntityReferences(copy,idMap);Object.assign(out,{id,parentId});
+ delete out.sceneObjectId; // identity of the original in the scene file: two objects cannot share it
+ // A copied prefab instance is an instance of its own; a piece copied out of an instance is no longer part of it.
+ if(copy.prefabInstanceRootId!=null||copy.prefabLinks){
+  const links=(copy.prefabLinks||[]).filter(l=>idMap.has(l.rootId)).map(l=>({...l,rootId:idMap.get(l.rootId)}));
+  if(links.length){const closest=links.at(-1);Object.assign(out,{prefabLinks:links,prefabSourceId:closest.prefabId,prefabNodeKey:closest.nodeKey,prefabInstanceRootId:closest.rootId})}
+  else if(idMap.has(copy.prefabInstanceRootId))out.prefabInstanceRootId=idMap.get(copy.prefabInstanceRootId);
+  else for(const field of ['prefabSourceId','prefabNodeKey','prefabInstanceRootId','prefabLinks','prefabOverrides'])delete out[field];
+ }
+ return out;
+}
 export function duplicateEntitySubtrees(entities,ids,nextId,{offset=24}={}){
- const byId=new Map(entities.map(o=>[o.id,o]));
- const roots=ids.filter(id=>byId.has(id)&&!ids.some(parent=>parent!==id&&descendants(entities,parent).has(id)));
- const all=new Set();for(const id of roots)for(const child of descendants(entities,id))all.add(child);
- const idMap=new Map();let serial=nextId;const taken=new Set(entities.map(o=>o.name));
+ const {roots:chosen,all}=copiedObjects(entities,ids),roots={includes:id=>top.has(id)},top=new Set(chosen);
+ const idMap=new Map(),used=new Map();let serial=nextId;for(const o of entities)if(o.id>=serial)serial=o.id+1;
+ const taken=new Set(entities.map(o=>o.name));
  for(const o of entities)if(all.has(o.id))idMap.set(o.id,serial++);
  const copies=entities.filter(o=>all.has(o.id)).map(o=>{
   const clone=structuredClone(o);
   clone.id=idMap.get(o.id);
   // Roots get Unity's numbered name; children keep their names, like Unity.
-  if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken);taken.add(clone.name)}
+  if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken,used);taken.add(clone.name)}
   clone.parentId=idMap.get(o.parentId)??(o.parentId??null);
   // An object held by a character that is copied with it is held by the copy, not by the original.
   for(const socket of [clone.socket3d,clone.socket2d])if(socket&&idMap.has(socket.targetId))socket.targetId=idMap.get(socket.targetId);
   if(roots.includes(o.id)){if(Number.isFinite(clone.x))clone.x+=offset;if(Number.isFinite(clone.y))clone.y+=offset;}
   return clone;
  });
- return {entities:[...entities,...copies],selected:roots.map(id=>idMap.get(id)),nextId:serial};
+ return {entities:[...entities,...copies.map(copy=>relinkCopy(copy,idMap))],selected:chosen.map(id=>idMap.get(id)),nextId:serial};
 }
 
 // WebGL affine bridge. Keep in canonical scene graph so packaged editor runtimes include it.

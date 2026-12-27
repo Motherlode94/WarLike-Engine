@@ -246,6 +246,7 @@ export const playerModules=[
   "js/core/script-host.js",
   "js/core/script-lifecycle.js",
   "js/core/script-pointer-snapshot.js",
+  "js/core/script-references.js",
   "js/core/script-trust.js",
   "js/core/shadow-map-3d.js",
   "js/core/shared-animation-source.js",

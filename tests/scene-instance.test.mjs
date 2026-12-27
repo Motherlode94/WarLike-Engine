@@ -88,7 +88,8 @@ test('remapEntityReferences only touches reference fields and leaves runtime fie
 
 test('the editor paste and the scene loader share one reference list',()=>{
  const src=readFileSync(new URL('../js/core/editor-clipboard.js',import.meta.url),'utf8');
- assert.match(src,/import \{ENTITY_REFERENCE_KEYS\} from '\.\/scene-instance\.js'/);assert.match(src,/const refs=new Set\(ENTITY_REFERENCE_KEYS\)/);
+ const graph=readFileSync(new URL('../js/core/scene-graph-v2.js',import.meta.url),'utf8');
+ assert.match(src,/import \{relinkCopy\} from '\.\/scene-graph-v2\.js'/);assert.match(graph,/import \{remapEntityReferences\} from '\.\/scene-instance\.js'/);assert.match(graph,/relinkCopy[\s\S]{0,120}remapEntityReferences\(copy,idMap\)/);
  for(const key of ['connectedId','otherId','directorId','waterEntityId','sourceId','targetId'])assert.ok(ENTITY_REFERENCE_KEYS.includes(key),key);
 });
 

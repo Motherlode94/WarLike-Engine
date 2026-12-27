@@ -9,12 +9,14 @@ import {restoreAnimatorControllerAssets} from './animator-controller-assets.js';
 import {validRoadSpline} from './gaia-road-spline.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
+import {setReferenceProject} from './scene-instance.js';
 import {emptyAssetFolders,sanitizeAssetFolders} from './asset-user-folders.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
 export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,assetFolders:emptyAssetFolders()});
 // Compatibility policy v1: only the historical project format may use implicit player
 // camera and sprite facing. New Hub projects explicitly select neutral v1.
 export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1'};
+setReferenceProject(()=>gameProject); // copies of objects read the types of their script fields here
 export const implicitPlayerBehaviors=()=>gameProject.behaviorPolicy!=='neutral-v1';
 const clone=value=>structuredClone(value);
 export const safeKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!['__proto__','prototype','constructor'].includes(key);

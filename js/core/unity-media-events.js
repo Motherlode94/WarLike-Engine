@@ -4,7 +4,9 @@ import {mouseOver,mouseDown,mouseUp,mouseTarget,resetMouseEvents,mouseCancel} fr
 import {state} from './state.js';
 import {workspace} from './workspaces.js';
 import {view3d} from './viewport-3d-shared.js';
-import {pickEntity3d} from './viewport-3d-picking.js';
+import {pickEntity3d,cameraRay3d} from './viewport-3d-picking.js';
+import {castRoundedBox,queryRoundedBoxes3d} from './physics-queries.js';
+import {editorHiddenInactiveIds} from './active-hierarchy.js';
 import {sortRenderers2d} from './sprite-2d-unity.js';
 import {ySortActive2d} from './scene-camera-2d.js';
 import {videos} from './video-frames.js';
@@ -39,6 +41,23 @@ export function raycasterAllows(entities,hit,cam){
  const c=[n(hit.x)/64+n(hit.w,32)/128,n(hit.elevation3d)+n(hit.h,32)/128,n(hit.y)/64+n(hit.depth3d,n(hit.h,32))/128];
  return Math.hypot(...c.map((v,i)=>v-cam.eye[i]))<=Math.max(0,n(caster.physicsRaycaster.maxDistance,100));
 }
+// OnMouse* is a physics hit test, distinct from EventTrigger/render picking.
+// A decorative sprite or mesh without an enabled collider cannot mask an
+// eligible object; an enabled collider is tested using its actual query shape.
+export function pickMouseCollider3d(entities,point,cam){
+ const ray=cameraRay3d(point.x,point.y,cam,point.w,point.h),[x,y,z]=ray.origin,[dx,dy,dz]=ray.direction;
+ const inactive=editorHiddenInactiveIds(entities);
+ const caster=entities.find(o=>on(o?.physicsRaycaster)&&!inactive.has(o.id));
+ let distance=Math.min(Number.isFinite(cam.farClip)?cam.farClip:300,caster?Math.max(0,n(caster.physicsRaycaster.maxDistance,100)):Infinity),picked=null;
+ for(const o of entities){
+  if(!o||inactive.has(o.id)||o.layer==='Ignore Raycast'||o.layer===2)continue;
+  for(const shape of queryRoundedBoxes3d(o,true)){
+   const hit=castRoundedBox({x,y,z},{x:dx,y:dy,z:dz},distance,shape);
+   if(hit&&(!picked||hit.distance<distance)){picked=o;distance=hit.distance}
+  }
+ }
+ return picked;
+}
 export function createUnityMediaRuntime(host,{emit=()=>{}}={}){
  if(!host?.append||!globalThis.document)throw Error('Viewport DOM nécessaire');
  let hovered=null,entities=[],playing=false;
@@ -50,7 +69,17 @@ export function createUnityMediaRuntime(host,{emit=()=>{}}={}){
  };
  const withTrigger=o=>o&&on(o.eventTrigger)?o:null;
  // Unity OnMouse… messages: objects with a Collider under the pointer (mouse-events.js).
- const mouse=event=>{const hit=pick(event);return mouseTarget(hit)?hit.id:null};
+ const mouse=event=>{
+  if(workspace.mode==='3d'){
+   const cam=view3d.lastCamera;if(!playing||!cam)return null;
+   const box=host.getBoundingClientRect(),size=view3d.lastViewport||{width:box.width,height:box.height};
+   if(!box.width||!box.height)return null;
+   // CSS pointer coordinates are converted to render-viewport pixels (DPR/resize).
+   const hit=pickMouseCollider3d(entities,{x:(event.clientX-box.left)*size.width/box.width,y:(event.clientY-box.top)*size.height/box.height,w:size.width,h:size.height},cam);
+   return hit?.id??null;
+  }
+  const hit=pick(event);return mouseTarget(hit,'2d')?hit.id:null;
+ };
  host.addEventListener('pointermove',event=>{if(playing)mouseOver(mouse(event))});
  host.addEventListener('pointerdown',event=>{if(playing&&event.button===0)mouseDown(mouse(event))});
  host.addEventListener('pointerup',event=>{if(playing&&event.button===0)mouseUp(mouse(event))});

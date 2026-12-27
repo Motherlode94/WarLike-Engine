@@ -244,6 +244,38 @@ try{
   await sp.keyboard.press('Control+p');await sp.locator('#quickInput').fill('zzz');assert.equal(await sp.locator('.quick-none').textContent(),'Aucun script ne correspond');
   await sp.keyboard.press('Escape');assert.equal(await sp.locator('#quickOpen').isHidden(),true);
   check('Ouvrir par nom : Ctrl+P, filtre, flèches + Entrée, Échap');
+  // ---- large explorer, empty nested folders and many open tabs ----
+  typed.push('Units/Infantry');await sp.locator('#newFolderSmall').click();await say('Dossier « Units/Infantry » créé.');
+  const folderPath=path=>sp.locator('#fileList [data-folder="'+path+'"]');
+  await folderPath('Units/Infantry').waitFor();
+  await sp.reload({waitUntil:'load'});await folderPath('Units/Infantry').waitFor();
+  await folderPath('Units').click();assert.equal(await folderPath('Units/Infantry').count(),0,'folding hides the entire subtree');
+  await folderPath('Units').click();await folderPath('Units/Infantry').waitFor();
+  // Empty-folder rename and delete are metadata-only.
+  await folderPath('Units/Infantry').click({button:'right'});typed.push('Units/Reserve');await sp.locator('#fileMenu button',{hasText:'Renommer le dossier'}).click();await folderPath('Units/Reserve').waitFor();
+  await folderPath('Units/Reserve').click({button:'right'});await sp.locator('#fileMenu button',{hasText:'Supprimer le dossier vide'}).click();assert.equal(await folderPath('Units/Reserve').count(),0);
+  typed.push('Units/Infantry');await sp.locator('#newFolderSmall').click();await folderPath('Units/Infantry').waitFor();
+  await folderPath('Units/Infantry').click({button:'right'});await sp.locator('#fileMenu button',{hasText:'Nouveau script ici'}).click();await sp.locator('#newName').fill('RTSInfantry.wls');await sp.locator('#createFile').click();await tab('RTSInfantry').waitFor();await sp.keyboard.press('Control+s');
+  await sp.reload({waitUntil:'load'});await file('RTSInfantry').waitFor();assert.match(await sp.locator('#breadcrumb').textContent(),/Units\/Infantry/);
+  const scope='warlike.script-studio.v1.standalone:files';
+  // Seed many real editor documents with long names, retaining all older documents.
+  // The current document saves its in-memory drafts in beforeunload. Inject the
+  // fixture in the next document, before app.js reads storage, not before reload.
+  await sp.addInitScript(key=>{const marker=key+'.test-stress-seeded';if(sessionStorage.getItem(marker))return;const data=JSON.parse(localStorage.getItem(key));if(!data)return;for(let i=0;i<24;i++){const id='stress-'+i,name='RTSCommandWithAVeryLongScriptName_'+i+'.wls',source='void Update(){}';data.docs.push({id,name,source,revision:1,text:source,baseText:source});data.tabs.push(id)}data.activeId='stress-23';localStorage.setItem(key,JSON.stringify(data));sessionStorage.setItem(marker,'1')},scope);
+  await sp.setViewportSize({width:980,height:650});await sp.reload({waitUntil:'load'});await tab('ScriptName_23').waitFor();assert.ok(await sp.locator('#tabs').evaluate(el=>el.scrollWidth>el.clientWidth));
+  assert.equal(await sp.locator('#tabPicker option').count(),await sp.locator('#tabs .tab').count());
+  await sp.locator('#tabPicker').selectOption('stress-0');assert.equal(await sp.locator('#tabs .tab.active').getAttribute('data-id'),'stress-0');
+  assert.ok(await sp.locator('#tabs').evaluate(el=>{const r=el.getBoundingClientRect(),a=el.querySelector('.active').getBoundingClientRect();return a.left>=r.left-2&&a.right<=r.right+2}));
+  assert.ok(await sp.locator('#tabs .tab').evaluateAll(tabs=>tabs.every((t,i)=>!i||t.getBoundingClientRect().left>=tabs[i-1].getBoundingClientRect().right-1)),'tab boxes do not overlap');
+  const width=()=>sp.locator('#sidebar').evaluate(el=>Math.round(el.getBoundingClientRect().width)),oldWidth=await width(),handle=await sp.locator('#sidebarResize').boundingBox();
+  await sp.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await sp.mouse.down();await sp.mouse.move(handle.x+handle.width/2+90,handle.y+handle.height/2,{steps:8});await sp.mouse.up();assert.ok(await width()>=oldWidth+70,'width splitter responds to drag');
+  const wide=await width();await sp.reload({waitUntil:'load'});await tab('ScriptName_0').waitFor();assert.equal(await width(),wide,'sidebar width survives reload');
+  const listHeight=()=>sp.locator('#fileList').evaluate(el=>el.clientHeight);
+  const closedHeight=await listHeight();await sp.locator('#linkedDetails summary').click();await sp.locator('#keyboardDetails summary').click();assert.ok(await listHeight()<closedHeight,'opening help uses only part of the list');
+  const details=await sp.locator('#sidebarDetailsResize').boundingBox(),openHeight=await listHeight();await sp.mouse.move(details.x+details.width/2,details.y+details.height/2);await sp.mouse.down();await sp.mouse.move(details.x+details.width/2,details.y+details.height/2+60,{steps:6});await sp.mouse.up();assert.ok(await listHeight()>openHeight,'vertical splitter gives room back to the list');
+  await sp.locator('#linkedDetails summary').click();await sp.locator('#keyboardDetails summary').click();assert.ok(await listHeight()>=closedHeight-2,'closing help restores list height');
+  await file('RTSInfantry').scrollIntoViewIfNeeded();assert.equal(await file('RTSInfantry').isVisible(),true);await sp.locator('#explorerButton').click();assert.equal(await sp.locator('#sidebarResize').isHidden(),true);await sp.locator('#explorerButton').click();assert.equal(await sp.locator('#sidebarResize').isVisible(),true);
+  check('Explorateur : créer, renommer et supprimer un dossier vide ; sous-dossiers persistants ; 24 onglets longs ; choix direct ; séparateurs et panneaux repliables');
   await standalone.close()}
  assert.deepEqual(errors.filter(e=>!/Maximum call stack/.test(e)),[],'unexpected page errors');
  console.log('PASS: Script Studio files — '+checks.length+' vérifications');

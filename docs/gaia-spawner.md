@@ -28,7 +28,7 @@ Composant `gaiaSpawner3d`, schéma `warlike.gaia.spawner.v1`. Seules les règles
 ## Limites
 
 - Pas encore : masques peints au pinceau, prefabs, niveaux de détail (LOD), chargement par secteurs, API WarScript et Blueprint.
-- La brume de distance actuelle grise les grands paysages.
+- La brume de distance par défaut grise les grands paysages ; un monde complet apporte donc son Volume « Atmosphère ». Un terrain créé autrement garde la brume par défaut.
 - Certains modèles de la bibliothèque sont livrés sans texture et restent gris (palmiers « Ultimate Stylized Nature »).
 
 ## Tests

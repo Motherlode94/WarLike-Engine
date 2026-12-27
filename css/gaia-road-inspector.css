@@ -15,3 +15,9 @@
 #properties .gaia-spawner-results button{text-align:left;font-size:11px}
 #properties .gaia-spawner-layers,#properties .gaia-spawner-actions{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
 #properties .gaia-spawner-layers label{display:flex;gap:3px;align-items:center;margin:0}
+/* Inspector: biomes of a terrain (js/ui/gaia-biome-inspector.js). */
+#properties .gaia-biome-map{width:100%;max-width:260px;aspect-ratio:1;image-rendering:auto;border:1px solid var(--wl-border,#3c4450);border-radius:4px;align-self:center}
+#properties .gaia-biome-row{display:grid;grid-template-columns:14px 1fr auto;gap:7px;align-items:center;font-size:12px}
+#properties .gaia-biome-swatch{width:14px;height:14px;border-radius:3px}
+#properties .gaia-biome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#properties .gaia-road-fields button.active{outline:2px solid var(--wl-accent,#48cba9)}

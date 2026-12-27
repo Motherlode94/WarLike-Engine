@@ -1086,7 +1086,7 @@ view3d.lastViewport={width:w,height:h};
   // Gaia spawners: the models of the Library planted by their rules, one draw per material and 32 m chunk.
   const drawGaiaSpawner=(o,terrainKey)=>{
    let cached=spawnerCache.get(o.id);
-   const signature=state.playing&&cached?cached.signature:spawnerSignature(o,terrainKey,scatterObstacles??=scatterObstacleSignature(state.entities));
+   const signature=(state.playing||view3d.plantingPaused)&&cached?cached.signature:spawnerSignature(o,terrainKey,scatterObstacles??=scatterObstacleSignature(state.entities));
    if(!cached||cached.signature!==signature){
     for(const c of cached?.chunks||[])if(c.buffer)gl.deleteBuffer(c.buffer);
     const planted=spawnerInstances(o,state.entities);cached={signature,items:planted.items,chunks:planted.chunks.map(c=>({...c,buffer:null,model:null})),total:planted.total,limited:planted.limited,rejected:planted.rejected};spawnerCache.set(o.id,cached);

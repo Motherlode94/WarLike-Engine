@@ -5,6 +5,7 @@ import {record} from '../core/history.js';
 import {get3dAsset,allAssets3d} from '../assets/catalog-3d.js';
 import {view3d} from '../core/viewport-3d-shared.js';
 import {gaiaSpawnerSettings,defaultGaiaSpawner,spawnerItemFor,spawnerInstances,spawnerEntity,spawnerCenter,biomeSpawners,gaiaBiomes,SPAWNER_LAYERS,SPAWNER_ITEMS} from '../core/gaia-spawner.js';
+import {biomeOf} from '../core/gaia-biome-map.js';
 import {createGaiaWorld,gaiaWorlds} from '../core/gaia-world-presets.js';
 
 const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node};
@@ -24,7 +25,9 @@ export function createEmptySpawner(){
 }
 export function createWorld(id,size=240){
  if(state.playing)return false;const world=createGaiaWorld(id,{size,seed:newSeed(),firstId:state.nextId,assetFor:get3dAsset});state.nextId=world.nextId;
- add(world.entities,'monde '+gaiaWorlds[id].label,world.terrain.id);document.getElementById('focusObject')?.click();return true;
+ // One atmosphere per scene: an existing one stays in charge.
+ const entities=state.entities.some(o=>o?.volume?.fog===true)?world.entities.filter(o=>!o.volume):world.entities;
+ add(entities,'monde '+gaiaWorlds[id].label,world.terrain.id);document.getElementById('focusObject')?.click();return true;
 }
 
 export function renderGaiaSpawnerInspector(parent,object){
@@ -33,7 +36,7 @@ export function renderGaiaSpawnerInspector(parent,object){
  const fields=element('div','component-content gaia-road-fields');details.append(element('summary','','🌱 Semeur Gaia'),fields);parent.append(details);
  const s=gaiaSpawnerSettings(object.gaiaSpawner3d),locked=state.playing;
  if(!s){fields.append(element('p','gaia-road-hint','Données d’une autre version : conservées sans modification.'));return}
- const planted=spawnerInstances(object,state.entities),lost=Object.entries({slope:'pente',height:'altitude',layer:'type de sol',cluster:'bosquets',occupied:'place occupée',spacing:'espacement'}).map(([k,l])=>[planted.rejected[k],l]).filter(([n])=>n).sort((a,b)=>b[0]-a[0]);
+ const planted=spawnerInstances(object,state.entities),lost=Object.entries({biome:'hors du biome',slope:'pente',height:'altitude',layer:'type de sol',cluster:'bosquets',occupied:'place occupée',spacing:'espacement'}).map(([k,l])=>[planted.rejected[k],l]).filter(([n])=>n).sort((a,b)=>b[0]-a[0]);
  const info=element('p','gaia-road-hint',!hasGaiaTerrain()?'Aucun terrain Gaia dans la scène : rien à semer. Crée un monde avec GameObject › Gaia.':planted.total.toLocaleString('fr-FR')+' éléments plantés'+(planted.limited?' (maximum atteint)':'')+(lost.length?' · écartés surtout par : '+lost.slice(0,2).map(l=>l[1]).join(', '):''));info.dataset.gaia='count';fields.append(info);
  const edit=(label,change)=>{if(locked)return;const next=gaiaSpawnerSettings(object.gaiaSpawner3d);change(next);object.gaiaSpawner3d=gaiaSpawnerSettings(next);record('Semeur Gaia · '+label);notify()};
  const row=(label,input,box=fields)=>{const r=element('label','gaia-road-property');input.setAttribute('aria-label','Semeur Gaia · '+label);input.disabled=locked;r.append(element('span','',label),input);box.append(r);return input};
@@ -58,6 +61,8 @@ export function renderGaiaSpawnerInspector(parent,object){
    for(const a of allAssets3d().filter(a=>a.shape==='glb'&&!seen.has(a.id)&&!/damaged/.test(a.id)&&words.every(w=>(a.name+' '+a.id+' '+(a.packName||'')).toLowerCase().includes(w))).slice(0,12))list.append(button('＋ '+a.name+(a.packName?' · '+a.packName:''),()=>edit('ajouter '+a.name,n=>n.items.push(spawnerItemFor(a)))))};
  }
  heading('Zone');
+ if(s.biome){const b=state.entities.map(t=>biomeOf(t,s.biome)).find(Boolean);fields.append(element('p','gaia-road-hint','Plante dans le biome peint : '+(b?.name||'supprimé')+'. Il se peint depuis l’Inspector du terrain.'))}
+ else{const every=element('input');every.type='checkbox';every.checked=s.everywhere===true;every.onchange=()=>edit('biomes peints',n=>{n.everywhere=every.checked});row('Aussi dans les biomes peints',every)}
  select('Forme',s.shape,[['terrain','Tout le terrain'],['circle','Cercle'],['rect','Rectangle']],(n,v)=>{n.shape=v});
  if(s.shape==='circle')number('Rayon (m)',s.radius,1,2000,1,(n,v)=>{n.radius=v});
  if(s.shape==='rect'){number('Largeur (m)',s.width,1,4000,1,(n,v)=>{n.width=v});number('Profondeur (m)',s.depth,1,4000,1,(n,v)=>{n.depth=v})}

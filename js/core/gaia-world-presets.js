@@ -2,6 +2,7 @@
 // Built from the existing tools only (relief generator, automatic paint, lakes, spawners): everything stays editable.
 import {generateTerrainRelief,autoPaintTerrain,terrainBiomeSettings,terrainNatureLook} from './gaia-terrain-generator.js';
 import {createLake,lakeEntity,refreshWaterFootprint,lakeMesh} from './gaia-water.js';
+import {defaultVolume} from './volume.js';
 import {biomeSpawners,spawnerEntity,gaiaBiomes} from './gaia-spawner.js';
 export const gaiaWorlds=Object.freeze({
  temperate:{label:'Vallée boisée',terrain:'temperate',biome:'temperate',relief:{preset:'hills',ratio:.09},lake:true},
@@ -9,10 +10,12 @@ export const gaiaWorlds=Object.freeze({
  autumn:{label:'Collines d’automne',terrain:'temperate',biome:'autumn',relief:{preset:'hills',ratio:.09},lake:true},
  meadow:{label:'Grande prairie',terrain:'temperate',biome:'meadow',relief:{preset:'hills',ratio:.04},lake:false},
  tropical:{label:'Île tropicale',terrain:'tropical',biome:'tropical',relief:{preset:'island',ratio:.12},sand:.1,lake:false},
- desert:{label:'Désert',terrain:'desert',biome:'desert',relief:{preset:'hills',ratio:.06},lake:false},
+ desert:{label:'Désert',terrain:'desert',biome:'desert',relief:{preset:'hills',ratio:.06},haze:'#dccfb4',lake:false},
  mountain:{label:'Haute montagne',terrain:'alpine',biome:'mountain',relief:{preset:'mountains',ratio:.3},snow:.62,lake:false}
 });
 export const gaiaWorldIds=Object.freeze(Object.keys(gaiaWorlds));
+/** Distance fog for a landscape of this size, in metres. @param {number} size */
+export const worldHaze=size=>({fog:true,fogMode:'linear',fogStart:Math.round(size*.7),fogEnd:Math.round(size*5),fogSky:0});
 /** The lowest ground away from the borders: where water gathers. */
 function basin(t){
  const n=t.resolution,a=Math.floor(n*.22),b=Math.ceil(n*.78);let best=null;
@@ -39,5 +42,7 @@ export function createGaiaWorld(id,{size=240,seed=1,firstId,center=[0,0],assetFo
  const group={id:next++,name:'Biome · '+gaiaBiomes[world.biome].label,type:'object',x:center[0]*64-32,y:center[1]*64-32,w:64,h:64,depth3d:64,elevation3d:0,rotation:0,color:'#7fd08a',visible:false,collision3d:false,solid2d:false,solid3d:false,parentId:null};
  entities.push(group);
  for(const s of biomeSpawners(world.biome,assetFor,seed))entities.push(spawnerEntity(next++,s.name,s.spawner,center,group.id));
+ // The default distance haze is made for small scenes and turns a landscape grey: the world brings its own, to its scale.
+ entities.push({...group,id:next++,name:'Atmosphère · '+world.label,color:'#8bb8e8',volume:{...defaultVolume(),mode:'global',...worldHaze(size),fogColor:world.haze||'#b7cbdc'}});
  return {entities,terrain,nextId:next};
 }

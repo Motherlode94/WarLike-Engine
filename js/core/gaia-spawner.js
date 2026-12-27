@@ -3,6 +3,7 @@
 // follow every sculpt, road, lake and building, and a forest of thousands of trees weighs a few hundred bytes.
 import {validTerrainHeightfield,heightfieldAt3d} from './gaia-terrain-physics.js';
 import {seededRandom,createNoise2d} from './gaia-terrain-look.js';
+import {biomeSampler} from './gaia-biome-map.js';
 import {exclusionMask,scatterInstances,scatterColliders,validTerrainScatter} from './gaia-scatter.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -20,7 +21,7 @@ export function gaiaSpawnerSettings(raw){
  if(!raw||typeof raw!=='object'||raw.schema!==SPAWNER_SCHEMA)return null;
  const d=defaultSpawnerRules(),r=raw.rules&&typeof raw.rules==='object'?raw.rules:{};
  const slopeMin=num(r.slopeMin,0,0,90),heightMin=num(r.heightMin,d.heightMin,-1000,9000);
- return {schema:SPAWNER_SCHEMA,enabled:raw.enabled!==false,seed:Math.round(num(raw.seed,1,1,999999)),shape:SPAWNER_SHAPES.includes(raw.shape)?raw.shape:'terrain',
+ return {schema:SPAWNER_SCHEMA,...(typeof raw.biome==='string'&&raw.biome?{biome:raw.biome.slice(0,40)}:{}),...(raw.everywhere===true?{everywhere:true}:{}),enabled:raw.enabled!==false,seed:Math.round(num(raw.seed,1,1,999999)),shape:SPAWNER_SHAPES.includes(raw.shape)?raw.shape:'terrain',
   radius:num(raw.radius,40,1,2000),width:num(raw.width,80,1,4000),depth:num(raw.depth,80,1,4000),
   rules:{density:num(r.density,d.density,0,200),spacing:num(r.spacing,d.spacing,0,200),layers:Array.isArray(r.layers)?SPAWNER_LAYERS.filter(l=>r.layers.includes(l)):d.layers,
    slopeMin,slopeMax:Math.max(slopeMin,num(r.slopeMax,d.slopeMax,0,90)),heightMin,heightMax:Math.max(heightMin,num(r.heightMax,d.heightMax,-1000,9000)),
@@ -49,7 +50,7 @@ export const spawnerCenter=o=>[(Number(o.x)||0)/64+(Number(o.w)||64)/128,(Number
  * rotation quaternion · tint · terrain index. @param {any} entity @param {any[]} entities
  */
 export function spawnerInstances(entity,entities=[]){
- const s=gaiaSpawnerSettings(entity?.gaiaSpawner3d),result={items:s?.items||[],chunks:[],total:0,limited:false,terrains:/** @type {number[]} */([]),rejected:{terrain:0,slope:0,height:0,layer:0,cluster:0,occupied:0,spacing:0}};
+ const s=gaiaSpawnerSettings(entity?.gaiaSpawner3d),result={items:s?.items||[],chunks:[],total:0,limited:false,terrains:/** @type {number[]} */([]),rejected:{biome:0,terrain:0,slope:0,height:0,layer:0,cluster:0,occupied:0,spacing:0}};
  if(!s||!s.enabled||!s.items.length||!(s.rules.density>0))return result;
  const weights=s.items.map(i=>i.weight),sum=weights.reduce((a,b)=>a+b,0);if(!(sum>0))return result;
  const [cx,cz]=spawnerCenter(entity),r=s.rules,noise=createNoise2d(s.seed),step=Math.max(.35,Math.sqrt(100/r.density));
@@ -62,10 +63,14 @@ export function spawnerInstances(entity,entities=[]){
   const tx0=t.offsetX-t.size/2,tz0=t.offsetZ-t.size/2,x0=Math.max(tx0,cx-half[0]),x1=Math.min(tx0+t.size,cx+half[0]),z0=Math.max(tz0,cz-half[1]),z1=Math.min(tz0+t.size,cz+half[1]);
   if(x0>=x1||z0>=z1)continue;
   const ground=result.terrains.push(terrain.id)-1,elevation=Number(terrain.elevation3d)||0,n=t.resolution,blocked=exclusionMask(t,entities,{road:r.roadMargin,water:r.waterMargin,object:r.objectMargin});
+  // A spawner of a painted biome plants with the share of its biome: forests thin out while the next biome begins.
+  // Without a biome it plants the ground left unpainted (or everywhere, when asked).
+  const map=biomeSampler(terrain);if(s.biome&&!map)continue;
   const layerAt=(x,z)=>t.paint?.[clamp(Math.round((z-tz0)/t.size*(n-1)),0,n-1)*n+clamp(Math.round((x-tx0)/t.size*(n-1)),0,n-1)]||'grass',reach=Math.max(.25,t.size/(n-1)*.5);
   for(let iz=Math.floor(z0/step);iz<=Math.floor(z1/step);iz++)for(let ix=Math.floor(x0/step);ix<=Math.floor(x1/step);ix++){
-   const rand=seededRandom(placeSeed(s.seed,ix,iz)),x=(ix+rand())*step,z=(iz+rand())*step,pick=rand()*sum,size=rand(),turn=rand()*Math.PI*2,tint=rand(),chance=rand();
+   const rand=seededRandom(placeSeed(s.seed+(map?map.draw((ix+.5)*step,(iz+.5)*step)*7717:0),ix,iz)),x=(ix+rand())*step,z=(iz+rand())*step,pick=rand()*sum,size=rand(),turn=rand()*Math.PI*2,tint=rand(),chance=rand(),share=rand();
    if(x<x0||x>=x1||z<z0||z>=z1)continue;
+   if(map&&!(s.everywhere&&!s.biome)&&share>=map.weight(s.biome||'',x,z)){result.rejected.biome++;continue}
    // The area fades over its last metres instead of ending on a line.
    if(s.shape!=='terrain'){const inside=s.shape==='circle'?s.radius-Math.hypot(x-cx,z-cz):Math.min(half[0]-Math.abs(x-cx),half[1]-Math.abs(z-cz));if(inside<0||r.edge>0&&inside<r.edge&&chance>inside/r.edge)continue}
    if(r.coverage<1&&.5+noise(x/r.clusterSize,z/r.clusterSize)*.75>r.coverage){result.rejected.cluster++;continue}
@@ -105,7 +110,7 @@ export function spawnerColliders(instances){
 export const gaiaSpawners=entities=>(entities||[]).filter(o=>o?.gaiaSpawner3d&&o.enabled!==false&&gaiaSpawnerSettings(o.gaiaSpawner3d)?.enabled);
 /** Everything the instances depend on: rules, place, terrains (their revisions) and what occupies the ground. */
 export const spawnerSignature=(o,terrainKey,obstacles)=>JSON.stringify(o.gaiaSpawner3d)+'|'+spawnerCenter(o).map(v=>v.toFixed(3)).join(',')+'|'+terrainKey+'|'+obstacles;
-export const terrainsKey=entities=>(entities||[]).filter(t=>t?.terrainHeightfield).map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0,t.enabled!==false?1:0,t.terrainHeightfield.offsetX,t.terrainHeightfield.offsetZ,t.terrainHeightfield.size,t.terrainHeightfield.resolution].join(':')).join(',');
+export const terrainsKey=entities=>(entities||[]).filter(t=>t?.terrainHeightfield).map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0,t.enabled!==false?1:0,t.terrainHeightfield.offsetX,t.terrainHeightfield.offsetZ,t.terrainHeightfield.size,t.terrainHeightfield.resolution,t.gaiaBiomes3d?.revision||0].join(':')).join(',');
 
 // Trees and rocks that block, for the physics and the NavMesh. They were computed again for every order given to every
 // agent; they only change when the vegetation, the rules or the terrain do, or when Play starts (refresh).
@@ -153,6 +158,8 @@ export const gaiaBiomes=Object.freeze({
   spec('Éboulis',[nature+'stone-talla',nature+'stone-tallb',nature+'stone-largeb',nature+'stone-largef',nature+'stone-smallh'],{density:2.2,spacing:2.4,slopeMax:75,coverage:.65,clusterSize:40,layers:['rock','snow','soil','grass']})]}
 });
 export const gaiaBiomeIds=Object.freeze(Object.keys(gaiaBiomes));
+/** Leaf colour of a ready-made biome. @param {string} id */
+export const biomeLeaf=id=>gaiaBiomes[id]?.leaf||'';
 /** The spawners of a biome. `assetFor(id)` reads the Library; models it does not have are left out. @param {string} id @param {(id:string)=>any} assetFor */
 export function biomeSpawners(id,assetFor,seed=1){
  const biome=gaiaBiomes[id];if(!biome)throw Error('Biome Gaia inconnu : '+id);

@@ -53,3 +53,57 @@ Images comparées en vue large (268 objets hors du volume d'ombre) et en vue rap
 - Quand toute la scène est à l'écran, le nombre de triangles ne baisse pas. Il n'y a ni occlusion (objets cachés derrière d'autres) ni niveaux de détail automatiques.
 - Un personnage animé hors champ ne fait plus avancer son clip simple ; il reprend à son retour à l'écran. L'Animator (graphe) continue d'évoluer.
 - Non vérifié : Firefox, Edge, mobile, ZIP exporté de WARLIKE ONE.
+
+## GPU.01 — capacité GLB multi-modèles et poses identiques (27 décembre 2026)
+
+Le moteur n'augmente pas la VRAM physique du GPU. Il décrémente la quantité
+de données à transmettre et conserver, et regroupe les soumissions de rendu
+lorsque les données sont identiques.
+
+- Les GLB statiques sont indexés **sans perte** lorsque cela réduit leur
+  allocation de buffers : positions, normales, couleurs, UV de base et UV
+  de toutes les cartes sont comparés. Les indices 32 bits exigent
+  `OES_element_index_uint` ; sinon, les maillages incompatibles conservent
+  les buffers d'origine. Le triangle et son ordre ne changent pas.
+- Les modèles opaque/masked identiques peuvent être instanciés lorsqu'ils
+  partagent **exactement** la même pose. Une pose différente, un masque,
+  un mélange, une configuration de rig, le mirroring ou l'IK dépendant de
+  la scène conservent l'évaluation indépendante. Les transparences restent
+  dans le chemin de tri existant. Les ombres utilisent les mêmes buffers.
+- Un parent d'organisation dont la correction affine est l'identité
+  n'empêche plus l'instanciation ; les matrices affines non triviales
+  (shear, transformation supplémentaire) restent dans le chemin individuel.
+- Les ressources GLB sorties de la scène et inutilisées depuis plus de
+  300 images de rendu sont libérées (collecte toutes les 120 images).
+  Les GLB encore référencés, même cachés ou désactivés, et leurs LODs restent
+  résidents ; les chargements abandonnés sont protégés par le contrôle
+  d'identité de l'entrée du cache.
+- `view3d.modelGpuStats()` expose les octets demandés pour les buffers de
+  géométrie, une estimation RGBA des textures, les économies d'indexation,
+  le nombre de modèles résidents et les ressources récupérées. Ce n'est pas
+  une mesure de la VRAM totale du pilote. `view3d.lastInstanceStats` expose
+  aussi le nombre de soumissions d'instances posées.
+  `view3d.staticIndexing=false` avant chargement désactive la nouvelle
+  indexation ; `view3d.instancing=false` conserve le chemin individuel.
+
+### Vérifications locales (Node, sans GPU)
+
+- 31 tests ciblés exécutés, dont 14 nouveaux. Les attributs des GLB réels
+  reconstruits à partir des indices sont identiques bit par bit.
+- Deux GLB statiques du dépôt (arbre et camion) : 23 040 → 8 376 octets
+  demandés pour leurs buffers géométriques, soit **−63,6 %** ; les textures
+  ne sont pas incluses.
+- Trois GLB à rig utilisés dans Iron Defiance (Garde de Fluvia, SUV de luxe,
+  hélicoptère de transport), 100 copies chacun, même pose exacte et
+  matériaux identiques par modèle : 9 100 soumissions opaques individuelles
+  → 91 groupes instanciés pour une passe, calculé avec le vrai module de
+  groupement. Les tableaux déformés sont identiques au sampler original.
+  Cette mesure ne signifie pas que 300 unités rendent à 60 FPS : elle ne
+  simule ni phases d'animation différentes, ni ombres locales, ni débit
+  de pixels, et n'est pas un test de temps GPU.
+
+Un scénario synthétique complémentaire de 300 identités de maillages distinctes confirme que les 300 restent résidentes tant qu’elles sont référencées ; retirer 200 références rend ces 200 entrées récupérables. Il ne prouve pas qu’un GPU physique peut héberger les textures de 300 GLB différents.
+
+La validation de l'éditeur réel, de l'export Web et des performances sur
+un GPU matériel reste nécessaire. Chromium n'a pas pu être démarré dans
+l'environnement de développement local.

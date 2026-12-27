@@ -7,9 +7,9 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const rng=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 const limits={min:.05,max:750};
 const makeDrag=(r,nav)=>({nav,cx:Math.round(300+r()*500),cy:Math.round(200+r()*300),x:0,y:0,yaw:(r()-.5)*7,pitch:(r()-.5)*2.6,radius:.1+r()*600,eye:[(r()-.5)*90,r()*40,(r()-.5)*90],target:[1,2,3],moved:false});
-// The historical formulas, verbatim.
+// The historical formulas, verbatim; the pitch limit is a quarter turn since MAN.06.
 const legacy=(drag,dx,dy)=>{const out={yaw:drag.yaw,pitch:drag.pitch,radius:drag.radius,target:null};
- if(drag.nav==='look'||drag.nav==='orbit'){out.yaw=drag.yaw-dx*.009;out.pitch=clamp(drag.pitch+dy*.009,-1.48,1.48);
+ if(drag.nav==='look'||drag.nav==='orbit'){out.yaw=drag.yaw-dx*.009;out.pitch=clamp(drag.pitch+dy*.009,-Math.PI/2,Math.PI/2);
   if(drag.nav==='look'){const radius=drag.radius;out.target=[drag.eye[0]-radius*Math.cos(out.pitch)*Math.sin(out.yaw),drag.eye[1]-radius*Math.sin(out.pitch),drag.eye[2]-radius*Math.cos(out.pitch)*Math.cos(out.yaw)]}}
  else if(drag.nav==='dolly')out.radius=clamp(drag.radius*Math.exp(dy*.01),.05,750);
  return out};
@@ -39,9 +39,9 @@ test('the moved flag turns on past four pixels, as before',()=>{
  applyNavigationMove3d(drag,drag.cx+4,drag.cy+3,view,limits);assert.equal(drag.moved,true);
 });
 
-test('pitch stays inside ±1.48 rad and the dolly honours the radius limits',()=>{
+test('pitch stays inside ±90° and the dolly honours the radius limits',()=>{
  const start={yaw:0,pitch:0};
- assert.equal(orbitAngles3d(start,0,1e6).pitch,1.48);assert.equal(orbitAngles3d(start,0,-1e6).pitch,-1.48);
+ assert.equal(orbitAngles3d(start,0,1e6).pitch,Math.PI/2);assert.equal(orbitAngles3d(start,0,-1e6).pitch,-Math.PI/2);
  assert.equal(dollyRadius3d(10,1e4,.05,750),750);assert.equal(dollyRadius3d(10,-1e4,.05,750),.05);
  const out=[0,0,0];assert.equal(lookTarget3d([1,2,3],5,0,0,out),out,'writes into the buffer it is given');
 });

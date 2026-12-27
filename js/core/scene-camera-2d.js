@@ -8,6 +8,7 @@
 //   world unit, so a bigger window shows more world). Kept for saved projects.
 // - pixelPerfectCamera2d: Unity's Pixel Perfect Camera (Assets PPU, Reference
 //   Resolution, Crop Frame, Grid Snapping, integer pixel ratio).
+import {underInactiveParent} from './active-hierarchy.js';
 import {sceneIsIsometric2d} from './isometric-2d.js';
 import {hasTag} from './object-tags.js';
 import {strategyState2d,defaultStrategyCamera2d} from './strategy-camera.js';
@@ -38,7 +39,7 @@ export const defaultPixelPerfectCamera2d=()=>({
 export const cropFrameModes2d=Object.freeze(['none','pillarbox','letterbox','windowbox','stretchFill']);
 export const gridSnappingModes2d=Object.freeze(['none','pixelSnapping','upscaleRenderTexture']);
 export function activeSceneCamera2d(entities=[]){
- return entities.filter(o=>o&&o.camera2d&&o.camera2d.enabled!==false&&o.enabled!==false)
+ return entities.filter(o=>o&&o.camera2d&&o.camera2d.enabled!==false&&o.enabled!==false&&!underInactiveParent(o,entities))
   .sort((a,b)=>num(b.camera2d.priority)-num(a.camera2d.priority)||a.id-b.id)[0]||null;
 }
 export function targetForCamera2d(camera,entities=[]){

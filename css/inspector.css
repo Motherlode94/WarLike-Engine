@@ -151,6 +151,8 @@ body.reference-engine:not(.hub-open) #properties .inspector-component-actions{
 /* Scene View: Unity-style orientation gizmo and toggles (2026-11-28). */
 .scene-orientation-gizmo{position:absolute;right:14px;top:52px;z-index:14;width:72px;height:72px;border-radius:50%;background:#1b212bb3;user-select:none}
 .scene-orientation-gizmo[hidden]{display:none}
+.scene-projection-toggle{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;padding:2px 8px;border:1px solid #455363;border-radius:4px;background:#1b212be0;color:#e5eaf1;font:600 11px 'Segoe UI',sans-serif;cursor:pointer}
+.scene-projection-toggle:hover,.scene-projection-toggle:focus-visible{border-color:#8bd8e6}
 .scene-orientation-gizmo svg{display:block}
 .scene-view-toggle{min-height:22px;padding:2px 8px;font-size:11px;border:1px solid #455363;border-radius:4px;background:#2a313b;color:#c9d2de;cursor:pointer}
 .scene-view-toggle[aria-pressed=true]{background:#3a4a5c;color:#fff;border-color:#6d87a3}

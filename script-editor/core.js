@@ -52,6 +52,14 @@ export async function saveLinkedFile(doc){
 // historical form keeps the historical axes wherever it is attached.
 const unityStyle=source=>/\bclass\s+[A-Za-z_]\w*\s*:\s*MonoBehaviour\b/.test(String(source||''));
 function attachScript(entity,saved){if(!entity)return;if(!['javascript','typescript'].includes(saved.language)&&entity.webScripts)entity.webScripts=entity.webScripts.filter(c=>c.scriptId!==saved.id);if(saved.language!=='csharp'&&entity.csharpScript?.scriptId===saved.id)delete entity.csharpScript;if(!['warscript','gdscript'].includes(saved.language)&&entity.warScripts)entity.warScripts=entity.warScripts.filter(c=>c.scriptId!==saved.id);entity.scripts=[...new Set([...(entity.scripts||[]),saved.id])];if(['javascript','typescript'].includes(saved.language)){entity.webScripts??=[];let component=entity.webScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{}};entity.webScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source,language:saved.language,compiledSource:saved.compiledSource,compiledFrom:saved.compiledFrom});delete component.runtime;}if(['warscript','gdscript'].includes(saved.language)){entity.warScripts??=[];let component=entity.warScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{},...(unityStyle(saved.source)?{unityAxes:true}:{})};entity.warScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source});delete component.runtime;}if(saved.language==='csharp')entity.csharpScript={...entity.csharpScript,name:saved.name.replace(/\.cs$/i,''),source:saved.source,scriptId:saved.id}}
+const carries=(entity,id)=>!!entity&&(entity.scripts?.includes(id)||entity.warScripts?.some(c=>c?.scriptId===id)||entity.webScripts?.some(c=>c?.scriptId===id)||entity.csharpScript?.scriptId===id);
+/** The objects that already use a script, in the open scene and in the others. */
+export const scriptCarriers=(project,id,entities=[])=>[...new Set([...entities,...(project.scenes||[]).flatMap(s=>s.entities||[])])].filter(o=>carries(o,id));
+/**
+ * Editing a script is editing the file of the project: the objects that use it receive the new source, and no object
+ * receives a script it did not have. Attaching is a separate, explicit action.
+ */
+export function refreshAttachedScript(project,saved,entities=[]){const list=scriptCarriers(project,saved.id,entities);for(const o of list)attachScript(o,saved);return list}
 export function applyScriptSave(project,payload,entity=null){
  const prior=project.scripts?.find(s=>s.id===payload.script?.id);
  const incoming=validateScript({...payload.script,folder:payload.script?.folder??prior?.folder,revision:payload.baseRevision});

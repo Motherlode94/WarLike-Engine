@@ -23,6 +23,8 @@ export function requestGameStep(){
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(end);else setTimeout(end,16);
  return true;
 }
+/** Length of the next image: a step is always 1/60 s, whatever the time spent in pause or the speed of the screen. @param {number} dt */
+export const gameStepDelta=dt=>stepping&&gameSession.phase==='paused'?1/60:dt;
 export const gameIsRunning=()=>(gameSession.phase==='playing'||stepping&&gameSession.phase==='paused')&&!blueprintDebugger.paused&&!annotationState.open;
 export function setGamePhase(phase,message=''){
  if(!['playing','paused','won','lost'].includes(phase))return false;

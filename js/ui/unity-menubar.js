@@ -2,6 +2,7 @@
 // Window, Help. Presentation layer only: every entry runs an existing editor
 // command (or clicks the original control, kept hidden so its listeners and
 // IDs survive). Entries whose command is unavailable are shown disabled.
+import {assetSelection} from './asset-multi-select.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
@@ -217,16 +218,17 @@ function componentMenuItems(){
 
 // ---- Assets > Create, in Unity's grouping ---------------------------------
 function projectDocument(type,label){
- return {label:label||projectCreateTypes[type]?.label||type,visible:()=>!!projectCreateTypes[type],run:()=>{try{createProjectDocument(type);revealProjectDocuments()}catch(error){notice('Création impossible : '+error.message)}}};
+ return {label:label||projectCreateTypes[type]?.label||type,visible:()=>!!projectCreateTypes[type],run:()=>{try{const doc=createProjectDocument(type),filed=new CustomEvent('warlike:file-created-asset',{cancelable:true,detail:{packId:'project-documents',asset:{id:'doc-'+doc.id,name:doc.name}}});if(document.dispatchEvent(filed))revealProjectDocuments();else byId('projectTab')?.click()}catch(error){notice('Création impossible : '+error.message)}}};
 }
-// Show the Project window on its Documents folder, where Unity would show the new asset.
+// A new document goes into the author's folder open in Project (asset-user-folders.js answers the event by cancelling
+// it); without one, Project shows its Documents folder.
 function revealProjectDocuments(){
  byId('projectTab')?.click();
  requestAnimationFrame(()=>document.querySelector('#projectPanel [data-folder-id="project-documents"]')?.click());
 }
 function projectCreateItems(){
  return [
-  projectDocument('folder'),
+  action('Dossier',()=>{byId('projectTab')?.click();document.dispatchEvent(new Event('warlike:create-asset-folder'))},editing,{title:'Nouveau dossier dans le dossier ouvert de Project'}),
   sep,
   proxy('Script','#openScriptStudio'),
   proxy('Blueprint','#openBlueprint'),
@@ -533,13 +535,20 @@ function renderItems(panel,items){
 function hideSubsIn(panel){
  for(const branch of panel.querySelectorAll(':scope>.unity-menu-branch.is-open')){branch.classList.remove('is-open');branch.firstElementChild.setAttribute('aria-expanded','false');hideSubsIn(branch.lastElementChild)}
 }
+// A submenu opened near the bottom of the window moves up; one taller than the window scrolls.
+function fitSubmenu(menu){
+ if(!menu)return;menu.style.top='';menu.style.maxHeight='';menu.style.overflowY='';
+ const zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1,room=innerHeight-8;let r=menu.getBoundingClientRect();
+ if(r.height>room){menu.style.maxHeight=room/zoom+'px';menu.style.overflowY='auto';r=menu.getBoundingClientRect()}
+ const over=r.bottom-(innerHeight-4);if(over>0)menu.style.top=(-5-over/zoom)+'px';
+}
 function showSub(branch,focusFirst=false){
  const panel=branch.parentElement;hideSubsIn(panel);
  branch.classList.add('is-open');branch.firstElementChild.setAttribute('aria-expanded','true');
  const child=branch.lastElementChild;child.classList.remove('flip-left');child.style.top='';
  const r=child.getBoundingClientRect();
  if(r.right>innerWidth-4)child.classList.add('flip-left');
- if(r.bottom>innerHeight-4)child.style.top=Math.max(-branch.offsetTop,innerHeight-4-r.bottom)+'px';
+ fitSubmenu(child);
  if(focusFirst)child.querySelector('.unity-menu-item')?.focus({preventScroll:true});
  openSub=branch;
 }
@@ -645,6 +654,17 @@ function installProjectContextMenu(){
  window.addEventListener('contextmenu',event=>{
   const panel=event.target.closest?.('#projectPanel');
   if(!panel||document.body.classList.contains('hub-open')||state.playing)return;
+  // On an item of a selection of several (or on a folder): actions on the whole selection.
+  const picked=event.target.closest('[data-item-key]'),several=assetSelection();
+  if(picked&&several&&(several.has(picked.dataset.itemKey)&&several.size>1||picked.dataset.folderCard)){
+   event.preventDefault();event.stopImmediatePropagation();if(!several.has(picked.dataset.itemKey))picked.click();
+   openUnityContextMenu(event.clientX,event.clientY,[
+    ...(picked.dataset.folderCard?[action('Ouvrir le dossier',()=>picked.dispatchEvent(new MouseEvent('dblclick',{bubbles:true})))]:[]),
+    action('Supprimer '+(several.size>1?'les '+several.size+' éléments':'le dossier'),()=>several.remove(),editing,{key:'Suppr'}),
+    action('Tout désélectionner',()=>several.clear(),()=>true,{key:'Échap'}),
+    sep,sub('Créer',projectCreateItems())
+   ],'Project / Sélection');return;
+  }
   const assetButton=event.target.closest('.free-asset-card')?.querySelector('.free-asset-preview[data-project-asset-kind]');
   if(assetButton&&assetButton.dataset.projectAssetKind!=='project-documents'){
    event.preventDefault();event.stopImmediatePropagation();

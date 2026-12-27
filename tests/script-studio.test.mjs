@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ScriptDocument,readLinkedFile,saveLinkedFile,applyScriptSave,validateScript,languageFor,MAX_SOURCE,templateFor} from '../script-editor/core.js';
+import {ScriptDocument,readLinkedFile,saveLinkedFile,applyScriptSave,refreshAttachedScript,validateScript,languageFor,MAX_SOURCE,templateFor} from '../script-editor/core.js';
 import {restoreGameProject,gameProject} from '../js/core/game-project.js';
 const doc=(text='before')=>new ScriptDocument({id:'one',name:'movement.cs',source:text,revision:0});
 function linked(document,text){
@@ -52,4 +52,13 @@ test('standalone entry and editor modules are included in the playable export ma
 
 test('new C# files use their own MonoBehaviour class name and optional namespace',()=>{
  assert.match(templateFor('Player.cs'),/class Player : MonoBehaviour/);assert.match(templateFor('Game.Player.cs'),/namespace Game;/);assert.match(templateFor('Game.Player.cs'),/class Player : MonoBehaviour/);assert.throws(()=>templateFor('Bad Name.cs'),/classe C#/);
+});
+test('saving a file refreshes the objects that use it, in every scene, and attaches it to no other',()=>{
+ const component=id=>({scripts:[id],warScripts:[{scriptId:id,name:id+'.wls',enabled:false,values:{speed:3},source:'old',runtime:{fields:{}}}]});
+ const a={id:1,...component('s1')},b={id:2,...component('s2')},c={id:3},far={id:9,...component('s1')};
+ const project={scripts:[{id:'s1',name:'s1.wls',language:'warscript',source:'old',revision:1},{id:'s2',name:'s2.wls',language:'warscript',source:'old',revision:1}],scenes:[{id:'x',entities:[far]}]};
+ const saved=applyScriptSave(project,{baseRevision:1,script:{id:'s1',name:'s1.wls',source:'new'}});assert.ok(saved.ok);
+ assert.deepEqual(refreshAttachedScript(project,saved.script,[a,b,c]).map(o=>o.id),[1,9]);
+ for(const o of [a,far]){assert.equal(o.warScripts[0].source,'new');assert.equal(o.warScripts[0].enabled,false);assert.deepEqual(o.warScripts[0].values,{speed:3},'the values typed in the Inspector stay');assert.equal(o.warScripts.length,1)}
+ assert.deepEqual(b.scripts,['s2']);assert.equal(b.warScripts[0].source,'old');assert.deepEqual(c,{id:3});
 });

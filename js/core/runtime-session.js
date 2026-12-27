@@ -36,7 +36,7 @@ import {isLanGuest} from './lan-state.js';
 import {sequenceRuntime,emitSequenceSignal,addSequenceSignalListener} from './logic-sequences.js';
 import {state,keepEntities} from './state.js';
 import {gameProject} from './game-project.js';
-import {gameIsRunning} from './game-session.js';
+import {gameIsRunning,gameStepDelta} from './game-session.js';
 import {bridgeScene,runtimeFrame} from './scene-contract.js';
 import {applyCsharpFrame} from './csharp-frame.js';
 import {nativePlayEntities,initializeWebComponents,captureWebComponents} from './runtime-capabilities.js';
@@ -141,7 +141,7 @@ function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isL
 export function runRuntimeFrame(dt,{update,canRun=gameIsRunning}={}){
  if(!state.playing||runtimeSession.phase==='error')return false;
  // Time.timeScale slows or freezes the whole game (scripts, physics, animation), as in Unity.
- dt=advanceGameTime(dt);
+ dt=advanceGameTime(gameStepDelta(dt));
  pollGamepadInput(state,{enabled:gameIsRunning()&&!gameplayInputBlocked()});
  if(runtimeSession.phase==='stopped'){update?.(dt);return true} // standalone tools/tests
  if((!sameWebScene(state.entities)||webScriptRuntime.needsPrepare(scriptContext()))&&!isLanGuest()){

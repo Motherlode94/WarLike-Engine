@@ -1,6 +1,7 @@
 // WarLike 3D viewport — editor camera (Scene View only): 2D/3D switch, focus, orbit / pan / dolly / fly
 // navigation, marquee selection, drag to move, gizmos and Scene Camera markers. Never loaded by the player.
 import {editorViewActive} from './play-view.js';
+import {editorHiddenIds} from './active-hierarchy.js';
 import {V,clamp,focusScene3d,objectBounds3d,record,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D} from './viewport-3d-shared.js';
 import {editorServices} from './editor-services.js';
 import {groundHit3d,pickIndexFor,project3d} from './viewport-3d-picking.js';
@@ -55,7 +56,8 @@ export function createEditorCamera3d(vp){
   if(!editorViewActive()||!view3d.enabled)return;
   const shown=new Set();
   const rect=canvas.getBoundingClientRect(),cam=vp.camera();
-  for(const actor of state.entities.filter(o=>o.sceneCamera3d)){
+  const hidden=state.playing?null:editorHiddenIds(state.entities);
+  for(const actor of state.entities.filter(o=>o.sceneCamera3d&&!hidden?.has(o.id))){
    const pos=[(Number(actor.x)||0)/64,(Number(actor.elevation3d)||0),(Number(actor.y)||0)/64];
    const point=project3d(pos,cam,rect.width,rect.height);
    if(!point||point.x<0||point.x>rect.width||point.y<0||point.y>rect.height)continue;

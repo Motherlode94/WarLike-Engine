@@ -43,7 +43,7 @@ test('projects saved before: a child local matrix between corners is read again 
  c.localMatrix3d=multiplyMatrix4(invertMatrix4(legacyReferenceMatrix3d(t)),legacyReferenceMatrix3d(c));
  const before=JSON.stringify([c.x,c.y,c.elevation3d,c.rotation]);
  updateEditorEntityHierarchy3d(all);
- assert.equal(JSON.stringify([c.x,c.y,c.elevation3d,c.rotation]),before,'no move on load');assert.equal(c.localSpace3d,'pivot');
+ assert.equal(JSON.stringify([c.x,c.y,c.elevation3d,c.rotation]),before,'no move on load');assert.equal(c.localSpace3d,'pivot-yxz');
  const local=[...c.localMatrix3d];updateEditorEntityHierarchy3d(all);assert.deepEqual(c.localMatrix3d,local,'idempotent');
  t.rotation=180;updateEditorEntityHierarchy3d(all);const a=drawnCentre(c),b=drawnCentre(t);near(a[0]-b[0],-1.5,1e-6,'and then follows the pivot');
 });

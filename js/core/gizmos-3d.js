@@ -3,7 +3,7 @@ import {setHierarchySize3d,usesRootMeshPivot3d} from './local-transform-editor.j
 import {timelinePreview} from './timeline-preview.js';
 import {toolsState,onToolHandlePosition} from './view-options.js';
 import {lightGizmoSegments3d} from './lighting.js';
-import {updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d,descendants} from './scene-graph-v2.js';
+import {axisSnapDistance3d,drawnBoxCorners3d,updateAffineEditorPose3d,updateEditorEntityHierarchy3d,gizmoAxis3d,snap3d,descendants} from './scene-graph-v2.js';
 import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {activeGizmoObject3d,gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
 import {cameraFrustumCorners3d,sceneCameraFrustum3d} from './editor-camera-frustum-3d.js';
@@ -542,6 +542,12 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    rustPivot:pivot,rustAxis:direction,handlePosition:toolsState.handlePosition,
    scaleSnapshot:dragMode==='scale'||dragMode==='rect'?state.entities.map(o=>({id:o.id,original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])]))})):null,
    objects:selected.filter(o=>!selected.some(parent=>parent.id!==o.id&&descendants(state.entities,parent.id).has(o.id))).map(o=>({original:Object.fromEntries(['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d'].filter(k=>Object.hasOwn(o,k)).map(k=>[k,structuredClone(o[k])])),id:o.id,centre:(b=>b&&[b.x,b.y,b.z])(objectBounds3d(o)),x:o.x,y:o.y,elevation3d:o.elevation3d||0,w:o.w,h:o.h,depth3d:o.depth3d??o.h,rotation:o.rotation||0,rotationX3d:o.rotationX3d||0,rotationZ3d:o.rotationZ3d||0,worldMatrix3d:Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,matrixReference3d:Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null}))};
+  // Drawn corners of the active object (or of its selected ancestor), for corner, edge and surface snapping.
+  const leading=drag.objects.find(start=>start.id===active?.id||active&&descendants(state.entities,start.id).has(active.id))||drag.objects[0];
+  const leader=leading&&state.entities.find(o=>o.id===leading.id);drag.moving=drag.objects.flatMap(start=>[...descendants(state.entities,start.id)]);drag.corners=leader&&dragMode==='move'?drawnBoxCorners3d(leader,objectBounds3d(leader)):null;
+  // Lowest base of the selection along the dragged axis (Center scale upwards).
+  if(drag.scaleSnapshot&&drag.axis==='y'){let lowest=Infinity;
+   for(const start of drag.objects)if(start.centre){const point=start.centre.map((c,i)=>c-direction[i]*start.h/128),height=point.reduce((sum,c,i)=>sum+c*direction[i],0);if(height<lowest){lowest=height;drag.scaleBase=point}}}
   event.target.setPointerCapture(event.pointerId);
  });
  layer.addEventListener('pointermove',event=>{
@@ -561,8 +567,14 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
    return;
   }
   const surfaceHit=snap.checked&&drag.mode==='move'&&snapMode.value!=='grid'?
-   view3d.surfaceAt?.(event.clientX,event.clientY,{excludeIds:drag.objects.map(o=>o.id),groundFallback:snapMode.value==='surface'}):null;
+   view3d.surfaceAt?.(event.clientX,event.clientY,{excludeIds:drag.moving,groundFallback:snapMode.value==='surface'}):null;
   const quant=(value,increment)=>snapStep?snap3d(value,increment??snapStep):value;
+  // The grid quantizes the displacement; the other modes place the active object against what is under the pointer.
+  let moveDistance=0;
+  if(drag.mode==='move'){
+   if(snapMode.value==='grid')moveDistance=quant(amount);
+   else moveDistance=(surfaceHit&&axisSnapDistance3d(drag.corners,drag.rustAxis,surfaceHit,snapMode.value,amount))??amount;
+  }
   if(drag.scaleSnapshot){for(const start of drag.scaleSnapshot){const o=state.entities.find(e=>e.id===start.id);if(!o)continue;for(const key of ['x','y','elevation3d','w','h','depth3d','rotation','rotationX3d','rotationZ3d','localMatrix3d','worldMatrix3d','matrixReference3d']){if(Object.hasOwn(start.original,key))o[key]=structuredClone(start.original[key]);else delete o[key]}}}
   for(const start of drag.objects){
    const o=state.entities.find(o=>o.id===start.id);if(!o)continue;
@@ -590,22 +602,20 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
     else if(drag.axis==='x'){setHierarchySize3d(state.entities,o,{w:scaled(start.w)});o.x=start.x+(start.w-o.w)/2}
     else if(drag.axis==='y'){setHierarchySize3d(state.entities,o,{h:scaled(start.h)});o.elevation3d=start.elevation3d}
     else{setHierarchySize3d(state.entities,o,{depth3d:scaled(start.depth3d)});o.y=start.y+(start.depth3d-o.depth3d)/2}
+    // Center: the objects also move away from the handle by the factor they grow by, as in 2D (Unity). Upwards the
+    // reference is the lowest base of the selection: what stands on the ground stays on it.
+    if(drag.handlePosition==='center'&&drag.objects.length>1&&start.centre&&drag.rustPivot){
+     const key=drag.axis==='x'?'w':drag.axis==='y'?'h':'depth3d',ratio=start[key]>0?o[key]/start[key]:1,axis=drag.rustAxis;
+     const from=drag.axis==='y'?start.centre.map((c,i)=>c-drag.scaleBase[i]-axis[i]*start.h/128):start.centre.map((c,i)=>c-drag.rustPivot[i]);
+     const away=from.reduce((sum,c,i)=>sum+c*axis[i],0)*(ratio-1);
+     o.x+=axis[0]*away*64;o.elevation3d=(Number(o.elevation3d)||0)+axis[1]*away;o.y+=axis[2]*away*64;
+    }
    }else{
     const direction=drag.rustAxis;
-    if(surfaceHit){
-     // Project the pointer-to-feature displacement on the selected gizmo axis.
-     const center=[start.x/64+(start.w||64)/128,start.elevation3d+(start.h||64)/128,start.y/64+(start.depth3d||start.h||64)/128];
-     const distance=direction.reduce((sum,n,i)=>sum+n*(surfaceHit.point[i]-center[i]),0);
-     o.x=(start.x/64+direction[0]*distance)*64;
-     o.elevation3d=start.elevation3d+direction[1]*distance;
-     o.y=(start.y/64+direction[2]*distance)*64;
-    }else{
-     // Quantize displacement once along the chosen axis, not three world coordinates.
-     const distance=quant(amount);
-     o.x=start.x+direction[0]*distance*64;
-     o.elevation3d=start.elevation3d+direction[1]*distance;
-     o.y=start.y+direction[2]*distance*64;
-    }
+    // One displacement along the axis for the whole selection: it moves as a block.
+    o.x=start.x+direction[0]*moveDistance*64;
+    o.elevation3d=start.elevation3d+direction[1]*moveDistance;
+    o.y=start.y+direction[2]*moveDistance*64;
    }
    // Keep the authored affine shear instead of throwing it away when the gizmo moves.
    if(start.worldMatrix3d&&start.matrixReference3d)updateAffineEditorPose3d(o,start.worldMatrix3d,start.matrixReference3d);

@@ -25,7 +25,7 @@ export const worldCanvasAxes3d=o=>{const q=rotationQuaternion3d(o);return {right
 export function projectPoint3d(p,cam,width,height){
  if(!cam?.eye||!cam.forward||!cam.right||!cam.up)return null;
  const rel=sub(p,cam.eye),d=dot(rel,cam.forward);
- if(cam.projection==='orthographic'){if(d<=0)return null;const k=height/(2*Math.max(.01,n(cam.orthographicSize,5)));return {x:width/2+dot(rel,cam.right)*k,y:height/2-dot(rel,cam.up)*k}}
+ if(cam.projection==='orthographic'){if(d<=Math.min(0,n(cam.nearClip,0)))return null;const k=height/(2*Math.max(.01,n(cam.orthographicSize,5)));return {x:width/2+dot(rel,cam.right)*k,y:height/2-dot(rel,cam.up)*k}}
  if(d<=.1)return null;const f=1/Math.tan(n(cam.fieldOfView,60)*Math.PI/360);
  return {x:width/2+dot(rel,cam.right)*f*height/(2*d),y:height/2-dot(rel,cam.up)*f*height/(2*d)};
 }

@@ -24,6 +24,10 @@ export function axisRayParameter(rayOrigin,rayDirection,pivot,axis){
 export function gizmoPointerRay(clientX,clientY,rect,cam){
   if(!rect||rect.height<=0||!cam)return null;
   const x=clientX-rect.left,y=clientY-rect.top;
+  if(cam.projection==='orthographic'){
+    const k=2*Math.max(.01,Number(cam.orthographicSize)||5)/rect.height,back=Math.min(0,Number(cam.nearClip)||0);
+    return {origin:cam.eye.map((n,i)=>n+cam.forward[i]*back+cam.right[i]*(x-rect.width/2)*k+cam.up[i]*(rect.height/2-y)*k),direction:[...cam.forward]};
+  }
   const f=1/Math.tan(Math.PI/6);
   const v=cam.forward.map((n,i)=>n+cam.right[i]*(x-rect.width/2)*2/(rect.height*f)+cam.up[i]*(rect.height/2-y)*2/(rect.height*f));
   const size=Math.hypot(...v);

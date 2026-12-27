@@ -14230,6 +14230,7 @@
     "js/ui/annotation-editor.js",
     "js/ui/asset-credits.js",
     "js/ui/asset-hierarchy-drop.js",
+    "js/ui/asset-multi-select.js",
     "js/ui/asset-user-folders.js",
     "js/ui/blueprint-controls.js",
     "js/ui/blueprint-data-editor.js",

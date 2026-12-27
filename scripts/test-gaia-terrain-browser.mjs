@@ -28,6 +28,21 @@ try{
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
  const tools=page.locator('.warlike-gaia-terrain-tools');
  await tools.waitFor({state:'visible'});
+ assert.equal(await page.locator('#viewport .warlike-gaia-terrain-tools').count(),0,'no Gaia controls overlay the Scene');
+ assert.equal(await page.locator('#properties .warlike-gaia-terrain-tools').count(),1);
+ const snapshot=()=>page.evaluate(async()=>{const {state}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));return JSON.stringify(state.entities)});
+ const initial=await snapshot();
+ for(const category of ['Sculpture','Textures','Végétation','Eau','Routes','Terrain']){
+  await tools.getByRole('button',{name:category,exact:true}).click();
+  assert.equal(await tools.locator('[data-gaia-page]:not([hidden])').count(),1);
+ }
+ assert.equal(await snapshot(),initial,'opening and navigating Gaia never changes project data');
+ await page.setViewportSize({width:980,height:600});
+ await tools.getByRole('button',{name:'Sculpture',exact:true}).click();
+ await tools.getByRole('button',{name:'Préparer le terrain plat'}).scrollIntoViewIfNeeded();
+ assert.ok(await tools.getByRole('button',{name:'Préparer le terrain plat'}).isVisible());
+ await page.setViewportSize({width:1440,height:960});
+
  await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).selectOption('raise');
  const canvas=page.locator('#canvas3d'),rect=await canvas.boundingBox();
  assert(rect&&rect.width>300);
@@ -40,6 +55,20 @@ try{
  assert(data.heights?.some(h=>h>0),'Gaia Raise brush must update saved heightfield');
  assert(data.revision>0);
  assert.equal(data.glError,0);
+ // A fresh flat terrain can be prepared and then excavated. Reopen the
+ // original scene first: preparation must not flatten existing hills.
+ await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).selectOption('off');
+ await page.evaluate(async()=>{const {state,notify}=await (globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/state.js'):import('/js/core/state.js'));const t=state.entities.find(e=>e.name==='Terrain');delete t.terrainHeightfield;t.terrainRevision3d=(t.terrainRevision3d||0)+1;notify()});
+ await tools.getByRole('button',{name:'Préparer le terrain plat'}).click();
+ const raised=JSON.parse(await snapshot()).find(e=>e.name==='Terrain').terrainHeightfield;
+ assert.ok(raised.heights.every(h=>Math.abs(h*raised.height-4)<1e-8),'flat terrain has four metres available');
+ await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).selectOption('lower');
+ await page.mouse.click(rect.x+rect.width*.5,rect.y+rect.height*.53);
+ const dug=JSON.parse(await snapshot()).find(e=>e.name==='Terrain').terrainHeightfield;
+ assert.ok(dug.heights.some(h=>h<raised.heights[0]),'lower really excavates the prepared terrain');
+ await tools.getByRole('button',{name:'Textures',exact:true}).click();
+ assert.equal(await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).inputValue(),'off','switching tools cancels the previous brush');
+
  assert.deepEqual(report.errors,[]);
  await page.screenshot({path:path.join(output,'terrain-brush-raised.png')});
  report.result='PASS';report.revision=data.revision;report.maxHeight=Math.max(...data.heights);

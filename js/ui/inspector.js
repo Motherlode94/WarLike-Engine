@@ -28,6 +28,7 @@ import {renderSceneHierarchy} from './hierarchy-view.js';
 import {renderAnimator3d} from './animator-3d.js';
 import {renderEditorCameraInspector} from './editor-camera-inspector.js';
 import {renderGaiaRoadInspector} from './gaia-road-inspector.js';
+import {mountGaiaInspector} from '../core/gaia-nature-panel.js';
 import {renderUiComponentsInspector} from './ui-components-inspector.js';
 import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {assetCredits} from './asset-credits.js';
@@ -720,6 +721,8 @@ function mountAuthoringAudit(root,object){
  scroll.append(heading,button,poseButton,avatarButton,transferGroup,gripGroup,results);
 }
 export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+// Gaia follows the actual single-object Inspector context, not a stale selection.
+if(asset||objects.length!==1||inspectorDebug()||workspace.mode!=='3d'||state.playing)mountGaiaInspector(null,null);
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
 if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveTransformFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
 
@@ -771,7 +774,7 @@ activeToggle.setAttribute('aria-label','GameObject actif');
 activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
 activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
 activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
-header.append(identity,labels,meta);root.append(header);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
+header.append(identity,labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
 component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
   // Attached transforms are authored in bone space, not in the sampled world pose.

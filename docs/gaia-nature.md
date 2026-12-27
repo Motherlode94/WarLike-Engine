@@ -4,19 +4,24 @@ Lot 1 de « monde 3D détaillé » (après lui : eau, ciel et météo, placement
 
 ## Utilisation
 
-1. Scène 3D, sélectionner le **Terrain**. La barre Gaia apparaît en bas de la vue Scène.
-2. **⛰ Nature…** ouvre le panneau :
-   - **Relief** : Collines, Montagnes, Falaises en strates, Vallée (lit de rivière), Plateaux, Île.
-     Taille (m), Hauteur max (m), Graine, Détail, Érosion (gouttes d’eau + éboulis), Strates.
-     « Garder les objets sur le sol » : la caméra, le joueur et les objets posés gardent leur hauteur
-     au-dessus du sol au lieu d’être enterrés dans une montagne.
-   - **Couleurs selon pente et altitude** : herbe, terre, roche au-delà d’un angle, sable sous une hauteur,
-     neige au sommet (cochée par défaut pour Montagnes et Vallée).
-   - **Style** : ombrage lisse, variation des couleurs, strates colorées des falaises.
-   - **Végétation et rochers** : Herbe, Buissons, Arbres, Sapins, Rochers ; « Remplir tout le terrain » ou
-     « Retirer cet élément ».
-3. Pinceau : outil Gaia **Végétation** / **Effacer végétation**, avec Rayon et la densité du panneau.
-   Le pinceau suit la surface sculptée sous le curseur (aussi pour Monter, Creuser, Lisser…).
+1. Scène 3D : sélectionner le **Terrain** dans Hierarchy. Gaia s’affiche dans l’**Inspector**. Aucun panneau
+   de paramètres ne masque la scène.
+2. **Terrain** : biome, Collines, Montagnes, Falaises en strates, Vallée (lit de rivière), Plateaux, Île ;
+   taille, hauteur max, graine, détail, érosion, strates. « Garder les objets sur le sol » conserve leur
+   hauteur relative. Générer remplace le relief ; Annuler revient au relief précédent.
+3. **Sculpture** : Monter, Creuser, Lisser, Aplatir. Rayon en mètres, force par passage.
+   Sur un terrain au niveau zéro, **Préparer le terrain plat** crée une réserve réglable de 0,5 à 20 m
+   (4 m par défaut), sans modifier sa taille ou ses matériaux. Cette action est réservée aux terrains
+   plats sans relief, et permet ensuite de creuser. L’option Reposer les objets conserve leur hauteur relative.
+   Le pas du heightfield est indiqué sous le titre Gaia : pour 500 m il est voisin de 2 m.
+4. **Textures** : peinture manuelle par matériau, couleurs automatiques selon pente/altitude et style nature.
+5. **Végétation** : choisir l’élément et la densité ; planter/effacer au pinceau ou remplir/retirer sur tout le terrain.
+6. **Eau** : rivière ou lac, avec uniquement les paramètres pertinents. **Routes** : tracé, terrassement,
+   quartier et carrefours. Les propriétés détaillées d’une route sélectionnée restent dans son composant Route Gaia.
+
+Le pinceau travaille sur la scène 3D ; Échap, un changement de catégorie, de sélection ou Play désactivent
+l’outil actif. L'ouverture de l'Inspector et la navigation entre catégories ne doivent écrire aucune donnée
+dans le projet. Le format existant est conservé.
 
 Chaque action est une étape d’Annuler / Rétablir.
 
@@ -53,6 +58,8 @@ Chaque action est une étape d’Annuler / Rétablir.
 - Grands terrains : 257 échantillons par côté au plus (2 m de détail jusqu’à 500 m).
 
 ## Tests
+
+- `tests/gaia-inspector-workspace.test.mjs` : catégories contextuelles, montage sans écriture de scène, préparation et creusement.
 
 - `tests/gaia-nature.test.mjs` : presets déterministes, sauvegarde/réouverture, falaises, peinture automatique,
   maillage historique, densité, routes et objets évités, données illisibles conservées, colliders Rapier,

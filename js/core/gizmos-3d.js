@@ -8,14 +8,14 @@ import {rotationQuaternion3d,quaternionEuler3d} from './collider-3d.js';
 import {activeGizmoObject3d,gizmoScaledDimension3d,projectedAxisDrag3d,projectedAxisScale3d,projectedAxisRotation3d,alignSceneObjects3d,snapSelected3d} from './scene-editing-3d-tools.js';
 import {cameraFrustumCorners3d,sceneCameraFrustum3d} from './editor-camera-frustum-3d.js';
 import {sceneCameraView} from './scene-camera-3d.js';
-import {initializeEditableTerrain,applyTerrainBrush,terrainBrushModes,terrainLayers} from './gaia-terrain-sculpt.js';
+import {initializeEditableTerrain,applyTerrainBrush,prepareTerrainForDigging,terrainLayers} from './gaia-terrain-sculpt.js';
 import {initializeRustGizmo,axisRayParameter,gizmoPointerRay} from './rust-gizmo-acceleration.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline,roadSurfaceGeometry3d} from './gaia-road-spline.js';
-import {ROAD_STREETSCAPE_FIELDS,setRoadStreetscape} from './gaia-road-streetscape.js';
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
-import {createGaiaNaturePanel} from './gaia-nature-panel.js';
+import {createGaiaNaturePanel,createGaiaInspectorPanel,registerGaiaInspector} from './gaia-nature-panel.js';
+import {keepObjectsOnTerrain} from './gaia-terrain-generator.js';
 import {createGaiaWaterTools} from './gaia-water-tools.js';
 import {paintTerrainScatter} from './gaia-scatter.js';
 import {findGaiaRoadJunctions,roadJunctionEntity,roadJunctionBuffers3d} from './gaia-road-junctions.js';
@@ -87,37 +87,74 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  rustToggle.onchange=()=>{localStorage.setItem('warlike.gizmo.rust.enabled',String(rustToggle.checked));if(rustToggle.checked)void initializeRustGizmo()};
  options.append(mode,pivotMode,...pivotOffset,snap,document.createTextNode('Snap'),step,snapMode,gridButton,floorButton,alignX,alignZ,document.createTextNode('Rust'),rustToggle);options.style.flexWrap='wrap';placement.append(options);host.append(placement);
  document.addEventListener('pointerdown',event=>{if(!placement.contains(event.target))placement.open=false});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&placement.open){event.preventDefault();event.stopImmediatePropagation();placement.open=false;placementTitle.focus()}},true);
- // Native terrain editing uses the existing Scene View, not a separate editor.
- const terrainTools=document.createElement('div');
- terrainTools.className='warlike-gaia-terrain-tools';
- terrainTools.style.cssText='position:absolute;left:12px;bottom:58px;z-index:15;display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:min(720px,90%);background:#202d34ed;border:1px solid #5d827c;border-radius:7px;padding:6px;color:#eaf5ed;font:12px system-ui';
- const terrainMode=document.createElement('select');terrainMode.setAttribute('aria-label','Outil de sculpture terrain 3D');
- for(const [value,label] of [['off','Déplacer'],['raise','Monter'],['lower','Creuser'],['smooth','Lisser'],['flatten','Aplatir'],['paint','Peindre'],['scatter','Végétation'],['scatter-erase','Effacer végétation']]){
-  const opt=document.createElement('option');opt.value=value;opt.textContent=label;terrainMode.append(opt)
- }
- terrainMode.style.cssText='background:#293c43;color:inherit;border:1px solid #66837a;padding:4px';
- const radiusControl=document.createElement('input');radiusControl.type='number';radiusControl.min='.25';radiusControl.max='32';radiusControl.step='.25';radiusControl.value='2';radiusControl.style.cssText='width:58px;background:#293c43;color:inherit;border:1px solid #66837a;padding:4px';radiusControl.setAttribute('aria-label','Rayon de brosse en mètres');
- const strengthControl=document.createElement('input');strengthControl.type='number';strengthControl.min='.05';strengthControl.max='4';strengthControl.step='.1';strengthControl.value='.8';strengthControl.style.cssText=radiusControl.style.cssText;strengthControl.setAttribute('aria-label','Force de brosse');
- const layerControl=document.createElement('select');layerControl.style.cssText=terrainMode.style.cssText;layerControl.setAttribute('aria-label','Matériau terrain');
- for(const value of terrainLayers){const opt=document.createElement('option');opt.value=value;opt.textContent=value;layerControl.append(opt)}
- // A caption and its control wrap together: a field is never separated from
- // its name when the toolbar breaks onto a second line.
- const field=(caption,control)=>{const label=document.createElement('label');label.style.cssText='display:inline-flex;align-items:center;gap:5px;white-space:nowrap';label.append(caption,control);return label};
- terrainTools.append(field('Gaia ·',terrainMode),field('Rayon',radiusControl),field('Force',strengthControl),layerControl);
- host.append(terrainTools);
+ // Native terrain editing: all settings live in the regular Inspector, never over the Scene.
+ let inspectedGaia=null,createdRoadId=null;
+ const gaiaUi=createGaiaInspectorPanel({onCategoryChange:(next,previous)=>{
+  if(previous!==null)stopGaiaTools();
+  syncBrushControls(next);
+ }});
+ const terrainTools=gaiaUi.panel,pages=gaiaUi.pages;
+ const canEditGaia=()=>view3d.enabled&&editorViewActive()&&!state.playing&&terrainTools.isConnected&&state.selected.length===1&&state.selected[0]===inspectedGaia?.id&&state.entities.includes(inspectedGaia);
  const selectedTerrain=()=>state.entities.find(o=>state.selected.includes(o.id)&&(o.name==='Terrain'||o.terrainHeightfield||o.type==='terrain3d'));
- const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>state.playing,entities:()=>state.entities,anchor:terrainTools});
- terrainTools.prepend(nature.toggle);host.append(nature.panel);
+ const terrainMode=document.createElement('select');terrainMode.setAttribute('aria-label','Outil de sculpture terrain 3D');
+ const brushModes=[['off','Navigation'],['raise','Monter'],['lower','Creuser'],['smooth','Lisser'],['flatten','Aplatir'],['paint','Peindre'],['scatter','Planter'],['scatter-erase','Effacer végétation']];
+ const allowedBrushModes={sculpt:['off','raise','lower','smooth','flatten'],surface:['off','paint'],vegetation:['off','scatter','scatter-erase']};
+ for(const [value,label] of brushModes){const opt=document.createElement('option');opt.value=value;opt.textContent=label;terrainMode.append(opt)}
+ const radiusControl=document.createElement('input');radiusControl.type='number';radiusControl.min='.25';radiusControl.max='128';radiusControl.step='.25';radiusControl.value='2';radiusControl.setAttribute('aria-label','Rayon de brosse en mètres');
+ const strengthControl=document.createElement('input');strengthControl.type='number';strengthControl.min='.05';strengthControl.max='4';strengthControl.step='.1';strengthControl.value='.8';strengthControl.setAttribute('aria-label','Force de brosse');
+ const layerControl=document.createElement('select');layerControl.setAttribute('aria-label','Matériau terrain');
+ const layerLabels={grass:'Herbe',soil:'Terre',rock:'Roche',sand:'Sable',snow:'Neige'};
+ for(const value of terrainLayers){const opt=document.createElement('option');opt.value=value;opt.textContent=layerLabels[value]||value;layerControl.append(opt)}
+ const field=(caption,control)=>{const label=document.createElement('label');label.className='gaia-field';const text=document.createElement('span');text.textContent=caption;label.append(text,control);return label};
+ const title=text=>{const h=document.createElement('h4');h.textContent=text;return h};
+ const hint=text=>{const p=document.createElement('p');p.className='gaia-hint';p.textContent=text;return p};
+ const brushSettings=document.createElement('div');brushSettings.className='gaia-fields';
+ const strengthField=field('Force par passage',strengthControl),layerField=field('Matériau',layerControl);
+ const brushHint=hint('');brushSettings.append(title('Pinceau dans la scène'),field('Outil',terrainMode),field('Rayon (m)',radiusControl),strengthField,layerField,brushHint);
+ const depthReserve=document.createElement('input');Object.assign(depthReserve,{type:'number',min:'.5',max:'20',step:'.5',value:'4'});depthReserve.setAttribute('aria-label','Réserve de profondeur (m)');
+ const followReserve=document.createElement('input');followReserve.type='checkbox';followReserve.checked=true;followReserve.setAttribute('aria-label','Reposer les objets après préparation');
+ const prepareButton=document.createElement('button');prepareButton.type='button';prepareButton.textContent='Préparer le terrain plat';
+ const prepareFields=document.createElement('div');prepareFields.className='gaia-fields';
+ prepareFields.append(title('Profondeur disponible'),hint('Un terrain au niveau zéro ne peut pas être creusé. Prépare une couche surélevée avant de sculpter.'),field('Réserve (m)',depthReserve),field('Reposer les objets',followReserve),prepareButton);pages.sculpt.append(prepareFields);
+ prepareButton.onclick=()=>{
+  const o=selectedTerrain();if(!canEditGaia()||!o)return;
+  try{
+   const before=validTerrainHeightfield(o.terrainHeightfield)?structuredClone(o.terrainHeightfield):null;
+   const reserve=prepareTerrainForDigging(o,Number(depthReserve.value));
+   const moved=followReserve.checked?keepObjectsOnTerrain(o,state.entities,before):0;
+   record('Gaia Terrain · préparer profondeur');notify();
+   gaiaUi.status.textContent=reserve+' m disponibles pour creuser'+(moved?' · '+moved+' objet(s) reposé(s)':'');
+  }catch(error){gaiaUi.status.textContent=String(error.message||error)}
+ };
+ let lastTerrainInfo=null,lastTerrainRevision=null,lastTerrainName=null;
+ const syncTerrainInfo=o=>{
+  const t=o.terrainHeightfield,revision=o.terrainRevision3d;
+  if(lastTerrainInfo===t&&lastTerrainRevision===revision&&lastTerrainName===o.name)return;
+  lastTerrainInfo=t;lastTerrainRevision=revision;lastTerrainName=o.name;
+  const valid=validTerrainHeightfield(t);
+  prepareButton.disabled=!!t&&(!valid||t.heights.some(h=>h>0));
+  gaiaUi.panel.querySelector('.gaia-context').textContent=o.name+' · '+(valid?t.size+' m · pas '+(t.size/(t.resolution-1)).toFixed(2)+' m':'terrain plat (non sculpté)');
+ };
+ const syncBrushControls=category=>{
+  const allowed=allowedBrushModes[category];
+  if(!allowed)return;
+  for(const opt of terrainMode.options){opt.hidden=!allowed.includes(opt.value);opt.disabled=opt.hidden}
+  if(!allowed.includes(terrainMode.value))terrainMode.value='off';
+  strengthField.hidden=category!=='sculpt';layerField.hidden=category!=='surface';
+  if(brushSettings.parentNode!==pages[category])pages[category].prepend(brushSettings);
+  brushHint.textContent=terrainMode.value==='off'?'Choisis un outil, puis clique ou glisse sur le terrain dans la scène.':terrainMode.value==='lower'?'Clic gauche ou glisser pour creuser. Échap désactive le pinceau.':'Clic gauche ou glisser sur le terrain. Échap désactive le pinceau.';
+ };
+ const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>!canEditGaia(),entities:()=>state.entities,pages,status:gaiaUi.status});
  // Rivers and lakes: traced on any Gaia terrain under the pointer.
  const pointerOnGaia=event=>{
   const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());if(!ray)return null;
   for(const tile of gaiaTiles()){const hit=terrainRayHit(ray,tile);if(hit&&heightfieldAt3d(tile.terrainHeightfield,hit.x,hit.z)!==null)return hit}
   return null;
  };
- const water=createGaiaWaterTools({host,canvas,toolbar:terrainTools,state,record,notify,pointerOnGaia,tiles:()=>gaiaTiles(),field,inputCss:'background:#293c43;color:#eaf5ed;border:1px solid #66837a;padding:4px',
+ const water=createGaiaWaterTools({host,canvas,toolbar:pages.water,state,record,notify,pointerOnGaia,tiles:()=>gaiaTiles(),field,inputCss:'',canEdit:canEditGaia,
   project:p=>{const rect=canvas.getBoundingClientRect();return project3d(p,getCamera(),rect.width,rect.height)},
   beforeActivate:()=>{terrainMode.value='off';roadMode=false;roadDraft=null;roadDrag=null}});
- terrainMode.addEventListener('change',()=>{if(terrainMode.value!=='off')water.cancel()});
+ terrainMode.addEventListener('change',()=>{if(terrainMode.value!=='off'){water.cancel();roadMode=false;roadDraft=null;roadDrag=null}syncBrushControls(gaiaUi.category());gaiaUi.status.textContent='';redraw()});
  const selectedRoad=()=>state.entities.find(o=>state.selected.includes(o.id)&&o.roadSpline);
 
  const roadOverlay=el('svg',{class:'warlike-gaia-road-overlay','aria-label':'Tracé Road Editor sur Gaia'});
@@ -126,41 +163,30 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const roadButton=document.createElement('button');roadButton.type='button';roadButton.textContent='＋ Route';roadButton.title='Cliquer sur Gaia pour définir les points de contrôle';
  const roadFinish=document.createElement('button');roadFinish.type='button';roadFinish.textContent='Terminer';roadFinish.hidden=true;
  const roadWidth=document.createElement('input');roadWidth.type='number';roadWidth.min='1';roadWidth.max='60';roadWidth.step='.5';roadWidth.value='6';roadWidth.setAttribute('aria-label','Largeur de route en mètres');
- roadWidth.style.cssText=radiusControl.style.cssText;
- terrainTools.append(roadButton,field('Largeur (m)',roadWidth),roadFinish);
- // WB 2.6: editable road-owned streetscape settings; no duplicate geometry source.
- const streetscapeInputs={};
- for(const {key,label,min,max,step,fallback} of ROAD_STREETSCAPE_FIELDS){
-  const control=document.createElement('input');control.type='number';
-  Object.assign(control,{min:String(min),max:String(max),step:String(step),value:String(fallback)});
-  control.style.cssText=radiusControl.style.cssText;
-  control.setAttribute('aria-label',label);
-  streetscapeInputs[key]={control,min,max,fallback};
-  terrainTools.append(field(label,control));
-  control.onchange=()=>{
-   const road=selectedRoad();if(!road||state.playing)return;
-   if(!setRoadStreetscape(road,key,Number(control.value))){control.value=String(road.roadStreetscape3d?.[key]??fallback);return;}
-   invalidateGrade();record('Road Editor · '+label);notify();redrawRoad();
-  };
- }
+ const roadPage=pages.roads,roadSettings=document.createElement('div');roadSettings.className='gaia-fields';
+ const roadHint=hint('Choisis une route, puis clique dans la scène pour tracer les points.');
+ const roadWidthField=field('Largeur (m)',roadWidth);
+ roadPage.append(title('Tracé'),roadHint,roadButton,roadWidthField,roadFinish,roadSettings);
+ // The existing Route Gaia component owns established road geometry, widths,
+ // streetscape and control points. Don't duplicate those fields in this tool.
  const gradePreview=document.createElement('button');gradePreview.type='button';gradePreview.textContent='Aperçu terrassement';gradePreview.title='Calculer les modifications Gaia sans modifier le relief';
  const gradeApply=document.createElement('button');gradeApply.type='button';gradeApply.textContent='Appliquer';gradeApply.disabled=true;
- const shoulderWidth=document.createElement('input');shoulderWidth.type='number';shoulderWidth.min='0';shoulderWidth.max='32';shoulderWidth.step='.5';shoulderWidth.value='2';shoulderWidth.setAttribute('aria-label','Largeur des accotements en mètres');shoulderWidth.style.cssText=radiusControl.style.cssText;
+ const shoulderWidth=document.createElement('input');shoulderWidth.type='number';shoulderWidth.min='0';shoulderWidth.max='32';shoulderWidth.step='.5';shoulderWidth.value='2';shoulderWidth.setAttribute('aria-label','Largeur des accotements en mètres');
  const gradeInfo=document.createElement('span');gradeInfo.setAttribute('role','status');gradeInfo.style.maxWidth='180px';
- terrainTools.append(field('Accotement',shoulderWidth),gradePreview,gradeApply,gradeInfo);
+ roadSettings.append(title('Terrassement'),field('Accotement (m)',shoulderWidth),gradePreview,gradeApply,gradeInfo);
  const cityButton=document.createElement('button');cityButton.type='button';cityButton.textContent='＋ Quartier';
  cityButton.title='Générer de vrais bâtiments 3D de chaque côté de la route Gaia sélectionnée';
  cityButton.setAttribute('aria-label','Générer un quartier le long de la route sélectionnée');
  const cityInfo=document.createElement('span');cityInfo.setAttribute('role','status');
- terrainTools.append(cityButton,cityInfo);
+ roadSettings.append(title('Construction'),cityButton,cityInfo);
  const junctionButton=document.createElement('button');junctionButton.type='button';junctionButton.textContent='＋ Carrefours';
  junctionButton.title='Créer des carrefours natifs entre les routes Gaia existantes';
  const junctionStatus=document.createElement('span');junctionStatus.setAttribute('role','status');
- terrainTools.append(junctionButton,junctionStatus);
+ roadPage.append(title('Réseau routier'),junctionButton,junctionStatus);
 
 
  junctionButton.onclick=()=>{
-  if(state.playing||!view3d.enabled)return;
+  if(!canEditGaia())return;
   const roads=state.entities.filter(o=>o.roadSpline&&o.enabled!==false);
   if(roads.length<2){junctionStatus.textContent='Créer au moins deux routes Gaia';return}
   try{
@@ -181,7 +207,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
 
  cityButton.onclick=()=>{
   const road=selectedRoad();
-  if(state.playing||!view3d.enabled||!road)return;
+  if(!canEditGaia()||!road)return;
   try{
    const buildings=cityBuildingsAlongRoad(road,gaiaTiles(),state.entities,{firstId:state.nextId,maxBuildings:40});
    if(!buildings.length){cityInfo.textContent='Aucun emplacement Gaia compatible';return}
@@ -237,7 +263,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  gradePreview.onclick=()=>{
   invalidateGrade();
-  const road=selectedRoad();if(state.playing||!road)return;
+  const road=selectedRoad();if(!canEditGaia()||!road)return;
   try{
    const plan=previewRoadGrade(road.roadSpline,gaiaTiles(),{shoulderWidth:Number(shoulderWidth.value)});
    pendingGrade={roadId:road.id,plan,roadSignature:JSON.stringify(road.roadSpline)};
@@ -247,7 +273,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  gradeApply.onclick=()=>{
   const preview=pendingGrade,road=selectedRoad();
-  if(state.playing||!preview||!road||preview.roadId!==road.id||preview.roadSignature!==JSON.stringify(road.roadSpline)){invalidateGrade();return}
+  if(!canEditGaia()||!preview||!road||preview.roadId!==road.id||preview.roadSignature!==JSON.stringify(road.roadSpline)){invalidateGrade();return}
   try{
    const changed=applyRoadGradePlan(preview.plan,gaiaTiles());
    if(changed){record('Gaia Road · terrassement');notify()}
@@ -257,22 +283,15 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const syncRoadControls=()=>{
   roadButton.textContent=roadMode?'Arrêter le tracé':selectedRoad()?'Éditer la route':'＋ Route';
   roadFinish.hidden=!roadMode;
-  roadWidth.disabled=!selectedRoad();for(const {control} of Object.values(streetscapeInputs))control.disabled=!selectedRoad()||state.playing;gradePreview.disabled=!selectedRoad()||state.playing;cityButton.disabled=!selectedRoad()||state.playing;junctionButton.disabled=state.playing||state.entities.filter(o=>o.roadSpline&&o.enabled!==false).length<2;
-  if(selectedRoad()&&document.activeElement!==roadWidth)roadWidth.value=String(selectedRoad().roadSpline.width);
-  for(const [key,{control,fallback}] of Object.entries(streetscapeInputs))
-   if(selectedRoad()&&document.activeElement!==control)control.value=String(selectedRoad().roadStreetscape3d?.[key]??fallback);
+  roadSettings.hidden=!selectedRoad();roadWidthField.hidden=!!selectedRoad();roadWidth.disabled=state.playing||(!selectedRoad()&&!gaiaTiles().length);roadButton.disabled=state.playing||(!selectedRoad()&&!gaiaTiles().length);
+  roadHint.textContent=roadMode?'Clique sur le terrain pour ajouter des points ; glisse un point existant pour le déplacer.':selectedRoad()?'Trace les points ici ; largeur, trottoirs et positions sont dans le composant Route Gaia.':'Trace une route par clics dans la scène (terrain Gaia requis).';gradePreview.disabled=!selectedRoad()||state.playing;cityButton.disabled=!selectedRoad()||state.playing;junctionButton.disabled=state.playing||state.entities.filter(o=>o.roadSpline&&o.enabled!==false).length<2;
  };
  roadButton.onclick=()=>{
-  if(state.playing)return;
+  if(!canEditGaia())return;
   if(!roadMode&&!selectedRoad()&&!gaiaTiles().length)return;
   invalidateGrade();water.cancel();roadMode=!roadMode;roadDraft=null;roadDrag=null;terrainMode.value='off';syncRoadControls();redrawRoad();
  };
  roadFinish.onclick=()=>{invalidateGrade();roadMode=false;roadDraft=null;roadDrag=null;syncRoadControls();redrawRoad()};
- roadWidth.onchange=()=>{
-  const road=selectedRoad();if(!road||state.playing)return;
-  const width=Number(roadWidth.value);if(!Number.isFinite(width)||width<1||width>60){roadWidth.value=String(road.roadSpline.width);return}
-  if(width!==road.roadSpline.width){invalidateGrade();setRoadEntitySpline(road,editRoadSpline(road.roadSpline,{action:'width',width}));record('Road Editor · largeur');notify();redrawRoad()}
- };
  const roadControlHit=event=>{
   const road=selectedRoad();if(!road)return -1;
   const rect=canvas.getBoundingClientRect(),cam=getCamera();
@@ -286,7 +305,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   return hit;
  };
  canvas.addEventListener('pointerdown',event=>{
-  if(!roadMode||state.playing||!view3d.enabled||event.button!==0||event.altKey)return;
+  if(!roadMode||!canEditGaia()||event.button!==0||event.altKey)return;
   const point=roadPointer(event);if(!point)return;
   invalidateGrade();const road=selectedRoad(),hit=roadControlHit(event);
   if(road&&hit>=0){roadDrag={id:road.id,index:hit,pointer:event.pointerId,changed:false};canvas.setPointerCapture(event.pointerId)}
@@ -294,13 +313,13 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   else if(roadDraft){
    if(Math.hypot(point.x-roadDraft.x,point.z-roadDraft.z)<.01){event.preventDefault();event.stopImmediatePropagation();return}
    const created=roadSplineEntity(state.nextId++,createRoadSpline([roadDraft,point],{width:Number(roadWidth.value)||6}));
-   state.entities.push(created);state.selected=[created.id];roadDraft=null;
+   createdRoadId=created.id;state.entities.push(created);state.selected=[created.id];roadDraft=null;
    record('Road Editor · créer route');notify()
   }else roadDraft=point;
   event.preventDefault();event.stopImmediatePropagation();syncRoadControls();redrawRoad();
  },true);
  canvas.addEventListener('pointermove',event=>{
-  if(!roadDrag||roadDrag.pointer!==event.pointerId)return;
+  if(!canEditGaia()||!roadDrag||roadDrag.pointer!==event.pointerId)return;
   const road=state.entities.find(o=>o.id===roadDrag.id),point=roadPointer(event);
   if(road&&point){try{invalidateGrade();setRoadEntitySpline(road,editRoadSpline(road.roadSpline,{action:'move',index:roadDrag.index,point}));roadDrag.changed=true;notify();redrawRoad()}catch{ /* Ignore degenerate overlapping control points. */ }}
   event.preventDefault();event.stopImmediatePropagation();
@@ -329,10 +348,11 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  let painting=false,painted=false;
  const terrainStroke=event=>{
-  if(state.playing||roadMode||terrainMode.value==='off'||event.button!==0&&!painting)return;
+  if(!canEditGaia()||roadMode||terrainMode.value==='off'||event.altKey||event.button!==0&&!painting)return;
   const o=selectedTerrain();if(!o)return;
   const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());
   if(!ray)return;
+  if(terrainMode.value==='lower'&&!validTerrainHeightfield(o.terrainHeightfield)){gaiaUi.status.textContent='Le terrain est au niveau zéro. Utilise « Préparer le terrain plat » avant de creuser.';event.preventDefault();event.stopImmediatePropagation();return}
   const terrain=initializeEditableTerrain(o),hit=terrainRayHit(ray,o);
   if(!hit)return;
   const {x,z}=hit;
@@ -347,15 +367,20 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   const changed=applyTerrainBrush(o,{mode:terrainMode.value,x,z,
    radius:Number(radiusControl.value)||2,strength:Number(strengthControl.value)||.8,
    targetHeight:terrain.height/2,layer:layerControl.value});
-  if(changed){painted=true;notify()}
+  if(changed){painted=true;notify();gaiaUi.status.textContent=changed+' échantillon(s) modifié(s)'}
+  else if(terrainMode.value==='lower')gaiaUi.status.textContent='Aucun relief à creuser ici : niveau minimal atteint.';
   event.preventDefault();event.stopImmediatePropagation();
  };
- canvas.addEventListener('pointerdown',event=>{if(roadMode||!selectedTerrain()||terrainMode.value==='off'||event.button!==0)return;painting=true;painted=false;terrainStroke(event)},true);
+ canvas.addEventListener('pointerdown',event=>{if(!canEditGaia()||roadMode||!selectedTerrain()||terrainMode.value==='off'||event.button!==0||event.altKey)return;painting=true;painted=false;terrainStroke(event)},true);
  canvas.addEventListener('pointermove',event=>{if(painting&&(event.buttons&1))terrainStroke(event)},true);
  const endTerrainStroke=()=>{if(painting&&painted)record((terrainMode.value.startsWith('scatter')?'Gaia Végétation · ':'Gaia Terrain · ')+terrainMode.value);painting=false;painted=false};
  canvas.addEventListener('pointerup',endTerrainStroke,true);
  canvas.addEventListener('pointercancel',endTerrainStroke,true);
  window.addEventListener('pointerup',endTerrainStroke);
+ function stopGaiaTools(){
+  endTerrainStroke();if(roadDrag?.changed)record('Road Editor · déplacer point');terrainMode.value='off';water.cancel();roadMode=false;roadDraft=null;roadDrag=null;createdRoadId=null;invalidateGrade();syncRoadControls();redrawRoad();
+ }
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&canEditGaia()&&(terrainMode.value!=='off'||roadMode)){event.preventDefault();event.stopImmediatePropagation();stopGaiaTools();syncBrushControls(gaiaUi.category());gaiaUi.status.textContent='Outil désactivé';}},true);
  let drag=null,lastTool='';
  const tool=()=>document.querySelector('.scene-tools [data-tool].active')?.dataset.tool||'move';
  const gizmoRoad=()=>!state.playing&&!roadMode&&state.selected.length===1?selectedRoad():null;
@@ -382,11 +407,9 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const redraw=()=>{
   placement.hidden=!view3d.enabled||state.playing;if(placement.hidden)placement.open=false;
   const selected=center(),selectedObject=state.entities.find(o=>state.selected.includes(o.id)&&o.sceneCamera3d);
-  terrainTools.hidden=!view3d.enabled||state.playing||(!selectedTerrain()&&!selectedRoad()&&!water.selected()&&!water.active());
-  water.sync();
-  if(terrainTools.hidden||!selectedTerrain())nature.close();
-  syncRoadControls();redrawRoad();
-  terrainTools.style.display=terrainTools.hidden?'none':'flex';
+  if(!canEditGaia()&&!(roadMode&&createdRoadId!==null&&state.selected[0]===createdRoadId&&!state.playing&&editorViewActive())&&(terrainMode.value!=='off'||water.active()||roadMode))stopGaiaTools();
+  water.sync();syncRoadControls();redrawRoad();
+  if(canEditGaia()&&selectedTerrain())syncTerrainInfo(selectedTerrain());
   const showingCamera=!!selectedObject&&selectedObject.sceneCamera3d.showFrustum!==false;
   // Hide the preview before the early return when Play starts or selection changes.
   const previewCamera=(timelinePreview.cameraId&&state.entities.find(o=>o.id===timelinePreview.cameraId&&o.sceneCamera3d))||selectedObject;
@@ -398,7 +421,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   options.hidden=!view3d.enabled||state.playing;
   options.style.display=options.hidden?'none':'flex';
   // The Scene view during Play has its gizmo too (play-view.js); the Game view never.
-  const active=view3d.enabled&&editorViewActive()&&!!selected&&(tool()!=='hand'||showingCamera);
+  const active=view3d.enabled&&editorViewActive()&&!!selected&&terrainMode.value==='off'&&!roadMode&&!water.active()&&(tool()!=='hand'||showingCamera);
   layer.style.display=active?'block':'none';if(!active)return;
   const rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
   layer.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
@@ -613,6 +636,17 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  };
  layer.addEventListener('pointercancel',cancel);
  layer.addEventListener('lostpointercapture',cancel);
+ registerGaiaInspector((root,object)=>{
+  const kind=object?.roadSpline?'road':object&&(object.gaiaRiver3d||object.gaiaLake3d)?'water':object&&(object.terrainHeightfield||object.name==='Terrain'||object.type==='terrain3d')?'terrain':null;
+  const candidate=root&&kind&&view3d.enabled&&editorViewActive()&&!state.playing&&state.selected.length===1&&state.selected[0]===object.id&&state.entities.includes(object)?object:null;
+  if(!candidate){if(inspectedGaia)stopGaiaTools();inspectedGaia=null;terrainTools.remove();gaiaUi.setContext(null,'');return}
+  const changed=inspectedGaia!==candidate,continuing=roadMode&&createdRoadId===candidate.id;
+  if(changed&&!continuing)stopGaiaTools();
+  inspectedGaia=candidate;root.append(terrainTools);
+  if(changed)gaiaUi.setContext(kind,candidate.name);if(kind==='terrain'){if(changed){nature.sync(true);lastTerrainName=null}syncTerrainInfo(candidate)}
+  if(changed&&!continuing&&kind==='terrain')gaiaUi.select('relief');
+  createdRoadId=null;syncBrushControls(gaiaUi.category());water.sync();syncRoadControls();
+ });
  return redraw;
 }
 

@@ -1,5 +1,5 @@
 // Gaia water in a real browser (Chromium):
-//  1. 3D project: a valley is generated from the Nature panel.
+//  1. 3D project: a valley is generated from the Gaia Inspector.
 //  2. « ＋ Rivière »: three clicks on the terrain, « Terminer la rivière »: a river entity is created and its bed
 //     is carved into Gaia. Undo removes both, Redo brings them back.
 //  3. « ＋ Lac »: a click in the valley fills the basin; changing « Niveau » in the toolbar raises the lake.
@@ -50,12 +50,12 @@ try{
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
  const tools=page.locator('.warlike-gaia-terrain-tools');await tools.waitFor({state:'visible'});
  // ---- 1. Valley -------------------------------------------------------------------------------------------
- await tools.getByRole('button',{name:/Nature/}).click();
- const panel=page.locator('.warlike-gaia-nature-panel');await panel.waitFor({state:'visible'});
+ await tools.getByRole('button',{name:'Terrain',exact:true}).click();
+ const panel=tools;await panel.waitFor({state:'visible'});
  await panel.getByLabel('Type',{exact:true}).selectOption('valley');
  await panel.getByLabel('Taille (m)').fill('80');await panel.getByLabel('Hauteur max (m)').fill('20');await panel.getByLabel('Graine').fill('7');
  await panel.getByRole('button',{name:'Générer le relief'}).click();
- await tools.getByRole('button',{name:/Nature/}).click();
+ await tools.getByRole('button',{name:'Eau',exact:true}).click();
  const start=await page.evaluate(waterState);assert(start.terrain>0);
  // ---- 2. River traced with the mouse ------------------------------------------------------------------------
  const canvas=page.locator('#canvas3d'),rect=await canvas.boundingBox(),at=(x,y)=>[rect.x+rect.width*x,rect.y+rect.height*y];

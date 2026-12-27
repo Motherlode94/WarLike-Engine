@@ -27,6 +27,19 @@ export function initializeEditableTerrain(entity,{resolution=null,maxHeight=8}={
  entity.visible=true;
  return t;
 }
+// Explicit authoring step: add depth to an untouched flat terrain without changing
+// its dimensions, material layers or schema. Never silently flatten existing relief.
+export function prepareTerrainForDigging(entity,reserve=4){
+ if(!Number.isFinite(reserve)||reserve<.5||reserve>20)throw Error('Réserve de profondeur : entre 0,5 et 20 m.');
+ if(!entity||typeof entity!=='object')throw Error('Terrain Gaia requis.');
+ const existing=entity.terrainHeightfield;
+ if(existing&&(!validTerrainHeightfield(existing)||existing.heights.some(h=>h>0)))throw Error('Ce terrain possède déjà un relief. La préparation est réservée au terrain plat au niveau zéro.');
+ const t=initializeEditableTerrain(entity,{maxHeight:Math.max(8,reserve*2)});
+ t.height=Math.max(t.height,reserve*2);
+ t.heights.fill(reserve/t.height);
+ entity.terrainRevision3d=(Number(entity.terrainRevision3d)||0)+1;
+ return reserve;
+}
 export function applyTerrainBrush(entity,{mode='raise',x,z,radius=2,strength=.8,targetHeight=0,layer='grass'}={}){
  const t=entity?.terrainHeightfield;
  if(!validTerrainHeightfield(t)||!terrainBrushModes.includes(mode))throw Error('Gaia editable terrain required');

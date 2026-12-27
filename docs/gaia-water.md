@@ -2,16 +2,16 @@
 
 Lot 2 de « monde 3D détaillé » (après Gaia Nature ; ensuite Ciel et météo, Placement, puis 2D).
 
-## Utilisation (barre Gaia, Terrain ou eau sélectionné)
+## Utilisation (Inspector → Gaia → Eau, Terrain ou eau sélectionné)
 
 - **＋ Rivière** : cliquer sur le terrain de l’amont vers l’aval, puis **Terminer la rivière**.
   - L’eau ne remonte jamais : là où le sol monte, la rivière creuse une gorge.
   - Là où le sol tombe à plus de 40°, elle devient une **cascade** (eau blanche qui tombe).
   - Le lit est creusé dans Gaia (fond en cuvette, berges douces, sable au fond). **Creuser le lit** le refait.
-- **＋ Lac** : cliquer dans un creux ; l’eau monte de « Eau (m) » au-dessus du sol cliqué et remplit le
-  bassin relié, dans « Étendue » mètres au plus.
+- **＋ Lac** : cliquer dans un creux ; l’eau monte de « Hauteur d’eau (m) » au-dessus du sol cliqué et remplit le
+  bassin relié, dans « Étendue max (m) » mètres au plus.
 - Rivière ou lac sélectionné : largeur, profondeur, courant, niveau, étendue, **°C** et style
-  (Claire, Tropicale, Torrent de montagne, Marais) se modifient dans la barre.
+  (Claire, Tropicale, Torrent de montagne, Marais) se modifient dans l’Inspector.
 - Chaque création ou réglage est une étape d’Annuler / Rétablir.
 
 ## Rendu

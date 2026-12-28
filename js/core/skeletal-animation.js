@@ -255,7 +255,10 @@ const adaptive=createAdaptiveMotion({constrainRigPose,poseFromNodes,quaternionMu
 // Direction, terrain contacts and grip depend on the individual owner, even
 // when two characters sample the same clip at exactly the same instant.
 export function usesAdaptiveMotion(owner,options){
- return !!(owner._animatorFrame?.parameters&&options?.samples?.length&&!previews.has(owner)
+ // Opt-in persisted per object (adaptiveMotion3d), never from catalogue
+ // capability alone: existing projects keep their authored behaviour
+ // (neutral by default). The soldier prefabs set it for new scenes.
+ return !!(owner.adaptiveMotion3d===true&&owner._animatorFrame?.parameters&&options?.samples?.length&&!previews.has(owner)
   &&model3dById(owner.model3dId||owner.assetId)?.rig?.adaptiveMotion);
 }
 export function sampleEntityRigPose(owner,g,options={},entities=[]){

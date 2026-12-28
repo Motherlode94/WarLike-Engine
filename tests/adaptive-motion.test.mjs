@@ -7,7 +7,8 @@ import {warlikeWeaponAnimationModels3d} from '../js/assets/warlike-weapon-animat
 import {parseGlb,getModelGeometry,importedModels3d,forgetSessionModel} from '../js/assets/real-models-3d.js';
 import {stepAnimator,animatorPoseOptions,setAnimatorTrigger} from '../js/core/animator-graph.js';
 import {registerAnimationLibrary} from '../js/core/animation-sets.js';
-import {skeletalClips,sampleEntityRigPose} from '../js/core/skeletal-animation.js';
+import {skeletalClips,sampleEntityRigPose,usesAdaptiveMotion} from '../js/core/skeletal-animation.js';
+import {createAdaptiveMotion} from '../js/core/adaptive-motion.js';
 
 const bytes=m=>readFileSync(new URL('../'+m.url,import.meta.url));
 function load(m){
@@ -33,7 +34,7 @@ function setup(m,armed=true){
   return pose;
  }
  tick(25);
- return {o,bone,at,tick,sample};
+ return {o,g,clips,bone,at,tick,sample};
 }
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const velocity=(moveX,moveY)=>({speed:Math.hypot(moveX,moveY),moveX,moveY});
@@ -98,4 +99,48 @@ test('RIG.03: mesh contact adjusts fingers without moving the trigger or wrist',
    return distance(before.nodes[i].rotation,after.nodes[i].rotation)>.001;
   }));
  }finally{forgetSessionModel(gun.model3dId)}
+});
+
+// Review of PR #944: adaptive motion is a persisted per-object opt-in,
+// ordinary Foot IK survives unusable terrain, and contact heights are
+// world-space (terrain elevation included).
+test('opt-in: catalogue capability alone never enables adaptive motion on existing objects',()=>{
+ for(const m of soldiers)assert.equal(m.nativePrefab.components.adaptiveMotion3d,true,m.name);
+ const {o,g,clips,tick,sample}=setup(soldiers[0]);
+ const options=()=>animatorPoseOptions(o._animatorFrame,clips);
+ assert.equal(usesAdaptiveMotion(o,options()),true,'prefab opt-in enables it for new scenes');
+ tick(1,velocity(-2,0));
+ const adapted=sample();
+ delete o.adaptiveMotion3d; // a project saved before the opt-in existed
+ assert.equal(usesAdaptiveMotion(o,options()),false);
+ assert.notDeepEqual(sample().world,adapted.world,'existing object keeps its authored pose');
+ o.adaptiveMotion3d=false;
+ assert.equal(usesAdaptiveMotion(o,options()),false);
+});
+test('fallback and elevation: unusable terrain keeps ordinary Foot IK, contacts include elevation3d',()=>{
+ const rig={nodes:[{name:'Hips'},{name:'LeftFoot'},{name:'RightFoot'}],parents:[-1,0,0],animations:[]};
+ const poseFromNodes=(r,nodes)=>({nodes,rotations:nodes.map(()=>[0,0,0,1]),
+  world:nodes.map(n=>{const m=new Array(16).fill(0);m[12]=n.translation[0];m[13]=n.translation[1];m[14]=n.translation[2];return m})});
+ const pose=poseFromNodes(rig,[{translation:[0,.9,0],rotation:[0,0,0,1]},
+  {translation:[.1,.1,0],rotation:[0,0,0,1]},{translation:[-.1,.1,0],rotation:[0,0,0,1]}]);
+ const calls=[];
+ const adaptive=createAdaptiveMotion({constrainRigPose:(r,p)=>p,poseFromNodes,
+  quaternionMultiply:a=>a,inverse:a=>a,axisAngle:()=>[0,0,0,1],rotate:(q,v)=>v,
+  fromTo:()=>[0,0,0,1],modelToWorld:(owner,g,p)=>p,worldToModel:(owner,g,p)=>p,
+  applyAnimatorFootIk:(owner,g,r,p,weight,entities,authored,floor)=>{calls.push({weight,floor});return p}});
+ const owner={elevation3d:.4,_animatorFrame:{stateId:'motion',layerTime:0,parameters:{grounded:true,speed:0,moveX:0,moveY:0}}};
+ const g={rig},options={footIK:1},clips=()=>[];
+ const field={terrainHeightfield:{schema:'warlike.terrain.heightfield.v1',size:4,resolution:2,height:1,offsetX:0,offsetZ:0,heights:[0,0,0,0]},elevation3d:.4};
+ for(const unusable of [{...field,enabled:false},{...field,collision3d:false},
+   {...field,terrainHeightfield:{...field.terrainHeightfield,offsetX:100}}]){
+  calls.length=0;
+  adaptive.move(owner,g,pose,[owner,unusable],options,clips);
+  assert.equal(calls.length,1,'ordinary Foot IK runs');
+  assert.equal(calls[0].weight,1);
+  assert.equal(calls[0].floor,undefined,'no terrain floor callback on the fallback path');
+ }
+ calls.length=0;
+ adaptive.move(owner,g,pose,[owner,field],options,clips);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].floor([0,0,0]),.4,'flat heightfield at elevation .4 contacts at world .4');
 });

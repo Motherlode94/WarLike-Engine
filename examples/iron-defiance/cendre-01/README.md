@@ -1,0 +1,119 @@
+# Iron Defiance — CENDRE_01, prototype RTS jouable
+
+Exemple dérivé de la scène `CENDRE_01` de Hardi (aucune unité ni aucun
+bâtiment retiré) : une force ennemie y est placée en face de ses unités,
+les deux camps tirent à vue, et les ordres de déplacement se visualisent
+avant d'être confirmés. Les scripts ajoutés sont **réutilisables dans les
+autres scènes Iron Defiance** : tous leurs réglages sont des paramètres
+Inspector, la scène ne fait que les régler.
+
+> **Ordre de fusion : PR #946 (REALISTIC.FIX.FACING) d'abord.** Cette
+> branche est basée sur `main` ; les orientations et le `LookRotation` des
+> scripts supposent la convention corrigée par #946 (avant local +Z,
+> aucune compensation 180°).
+
+## Effectifs
+
+| Camp | Nation / faction | Unités | Faction | Comportement |
+|---|---|---:|---:|---|
+| Joueur | RD Congo (modèle animé Realistic Assets) | **7** | 0 | tient la position, tire à vue |
+| Ennemi | Hostile Commando (faction animée Realistic Assets) | **7** | 1 | avance au contact, tire à vue |
+
+Total : **14 unités actives** (le template « Modèle · Soldat RD Congo »
+désactivé de la scène d'origine est conservé, hors effectif).
+
+Pourquoi Hostile Commando : c'est la faction adverse déjà présente au
+catalogue Realistic Assets (modèle animé, même contrôleur soldat que la
+RD Congo, silhouette distincte) — aucune nation réelle n'est désignée
+comme ennemie par défaut, et aucun nouvel asset n'est créé. Les 7 ennemis
+reprennent les rôles des 7 RD Congo (fusiliers, mitrailleur, antichar,
+tireur d'élite, grenadier), placés en formation miroir à ~22 m à l'ouest,
+face à l'est ; les RD Congo gardent leurs positions et leur orientation
+d'origine (face à l'ouest). Les deux camps sont donc à portée de tir dès
+le Play. Chaque unité a NavMeshAgent (`updateRotation`), graphe Animator
+soldat et `adaptiveMotion3d: true` (#945).
+
+## Ouvrir et jouer
+
+1. Importer `warlike-scene.json` (ce dossier) dans l'éditeur — c'est le
+   format d'export/import de scène habituel, GLB du catalogue référencés.
+2. Play : les deux camps se voient et tirent à vue.
+3. Sélectionner des unités (clic / rectangle, comme avant) : un anneau au
+   sol les marque.
+4. **Clic droit maintenu** sur le sol : fantômes de destination (vert =
+   place atteignable, rouge = refusée), anneaux pointillés, lignes de
+   trajet et flèche de facing d'arrivée. **Glisser** oriente la formation.
+   **Relâcher** confirme exactement le plan montré ; **Échap** annule.
+
+## Scripts ajoutés (réutilisables)
+
+Ils vivent dans `examples/gameplay/3d/rts/` et sont embarqués dans la
+scène. Pour une autre scène : attacher `RTSUnitCombat` à chaque unité
+(les deux camps, le camp est lu sur `RTSUnitIdentity.factionId`) et
+`RTSOrderPreview` au manager d'ordres **à la place de**
+`RTSPointerOrders` (sinon double ordre au clic droit — dans cet exemple,
+les deux `RTSPointerOrders` d'origine sont désactivés, pas supprimés).
+
+### `RTSUnitCombat.wls` — tir à vue
+
+Hitscan réel : animation de tir (`RTSUnitAnimation.Fire`, trigger
+`shoot`) + dégâts via `RTSUnitHealth.TakeDamage` (santé, seuils et mort
+existants). Ligne de vue par `Physics.RaycastAll` œil → torse : un
+bâtiment ou le terrain entre les deux bloque le tir. Aucun projectile
+n'est simulé (le moteur n'en a pas de générique) ; pas de couvert, de
+grenade ni de rechargement automatique.
+
+| Paramètre Inspector | Défaut | Rôle |
+|---|---:|---|
+| `unitTag` | `RTSUnit` | tag des cibles potentielles |
+| `detectionRange` | 32 m | repérage d'un ennemi |
+| `attackRange` | 24 m | portée de tir |
+| `scanInterval` | 0,25 s | rythme de recherche de cible |
+| `attackDamage` | 8 | dégâts par tir |
+| `fireInterval` | 0,9 s | cadence |
+| `requireLineOfSight` | vrai | exiger une vue dégagée |
+| `eyeHeight` / `aimHeight` | 1,5 / 1,4 m | hauteurs du raycast de vue |
+| `unitsBlockSight` | faux | les unités bloquent-elles la vue |
+| `chaseTarget` | faux | avancer vers un ennemi hors de portée (vrai pour l'ennemi ici) |
+| `stopToFire` | vrai | s'arrêter pour tirer |
+| `turnSpeed` | 360 °/s | rotation vers la cible |
+
+État lisible dans l'Inspector : `hasTarget`, `targetDistance`,
+`lineOfSightClear`, `shotsFired`.
+
+### `RTSOrderPreview.wls` — visualisation des ordres
+
+Branche le clic droit sur le système moteur FP.04
+(`docs/ghost-preview.md`) : fantômes de formation, anneaux, lignes de
+trajet, flèche de facing, confirmation exacte du plan montré. Anneaux de
+sélection via `Markers.Rings`.
+
+| Paramètre Inspector | Défaut | Rôle |
+|---|---:|---|
+| `unitTag` | `RTSUnit` | tag des unités déplaçables |
+| `mouseButton` | 1 (droit) | bouton d'ordre |
+| `groundLayer` | `Ground` | layer du sol cliquable |
+| `maxDistance` | 1000 m | raycast souris |
+| `formationShape` | `grid` | `grid`, `line`, `column`, `wedge` |
+| `formationSpacing` | 2,5 m | espacement de formation |
+| `dragOrientThreshold` | 1,5 m | glissement minimal pour orienter |
+| `showSelectionRings` | vrai | anneaux sous les sélectionnés |
+| `selectionRingColor` | `#5ec8ff` | couleur des anneaux |
+| `ringRefreshInterval` | 0,25 s | rafraîchissement des anneaux |
+
+## Notes
+
+- La scène complète fait ~3,1 Mo (format d'import, scripts embarqués par
+  unité comme dans l'original) ; elle est commitée telle quelle pour être
+  importable sans étape de génération. L'identifiant de projet d'origine
+  est remplacé par `iron-defiance-cendre-01-exemple` ; aucun e-mail, URL
+  ni secret n'y figure (vérifié par test).
+- Gameplay dans les scripts du projet, outils génériques du moteur
+  réutilisés (FP.04, Markers, raycast, santé) : aucun code moteur modifié,
+  aucun nouveau genre (WL-ENGINE-001 / WL-SCOPE-001).
+- Test : `tests/cendre01-exemple.test.mjs` (effectifs, factions,
+  orientations face à face, scripts branchés et compilés, paramètres
+  exposés, cohérence des copies de la scène).
+- Reste à valider en Play par Hardi après fusion de #946 : tir effectif
+  des deux camps, blocage par un bâtiment, aperçu de formation au clic
+  droit maintenu.

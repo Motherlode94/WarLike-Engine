@@ -83,7 +83,7 @@ import {readFile} from 'node:fs/promises';
 const row=(page,name)=>page.locator('.unity-hierarchy-row',{has:page.locator('.hierarchy-object-label',{hasText:name})}).first();
 const shot=async page=>{await frames(page);await page.waitForTimeout(350);await frames(page);return png(await page.locator('#viewport').screenshot())};
 const deselect=page=>run(page,`const {state,notify}=await ${L('core/state.js')};state.selected=[];notify()`);
-const setActive=async(page,name,on)=>{await row(page,name).locator('.hierarchy-object-label').click();await frames(page);await page.locator('#properties input[aria-label="GameObject actif"]').setChecked(on);await frames(page);await deselect(page)};
+const setActive=async(page,name,on)=>{await row(page,name).locator('.hierarchy-object-label').click();await frames(page);await page.locator('#properties .unity-object-identity input[aria-label="GameObject actif"]').setChecked(on);await frames(page);await deselect(page)};
 const eye=async(page,name)=>{await row(page,name).hover();await row(page,name).locator('.hierarchy-eye').click();await frames(page)};
 // Reference image: the same scene without the parent and its descendants.
 const without=async(page,name)=>{await run(page,`const {state,notify}=await ${L('core/state.js')};const root=state.entities.find(o=>o.name===arg);const gone=new Set([root.id]);for(let n=-1;n!==gone.size;){n=gone.size;for(const o of state.entities)if(gone.has(o.parentId))gone.add(o.id)}globalThis.__all=[...state.entities];state.entities.splice(0,state.entities.length,...globalThis.__all.filter(o=>!gone.has(o.id)));state.selected=[];notify()`,name);const image=await shot(page);await run(page,`const {state,notify}=await ${L('core/state.js')};state.entities.splice(0,state.entities.length,...globalThis.__all);notify()`);await frames(page);return image};
@@ -102,6 +102,28 @@ async function visibility(browser,origin,dim){
   for(const o of state.entities)if(o.sky)o.sky.clouds=false;
   if(three)updateEditorEntityHierarchy3d(state.entities);state.selected=[];Object.assign(view3d,{target:[0,1,0],yaw:.4,pitch:.4,radius:12});Object.assign(state.camera,{zoom:1,x:60,y:60});resetHistory();record('Base');notify();`,dim);
  await page.evaluate(()=>document.querySelector('.scene-placement-options')?.removeAttribute('open'));
+ if(!process.env.WARLIKE_SCENE)await check(T+'Activation, rendu en jeu et œil indépendants',async()=>{
+  const units=row(page,'Unités'),select=async()=>{await units.locator('.hierarchy-object-label').click();await frames(page)};
+  await select();
+  const active=page.locator('#properties .unity-object-identity input[aria-label="GameObject actif"]');
+  const render=page.locator('#properties input[aria-label="Afficher le rendu en Play"]');
+  assert.equal(await page.locator('#properties input[aria-label="GameObject actif"]').count(),1);
+  await render.uncheck();await frames(page);
+  assert.ok(await active.isChecked());
+  assert.equal(await units.evaluate(r=>r.classList.contains('is-inactive')),false);
+  await active.uncheck();await frames(page);
+  assert.equal(await units.evaluate(r=>r.classList.contains('is-inactive')),true);
+  assert.equal(await render.isChecked(),false);
+  await row(page,'Infanterie').locator('.hierarchy-object-label').click();await frames(page);
+  assert.ok(await active.isChecked());
+  assert.ok(await page.locator('.inspector-parent-inactive').isVisible());
+  await select();await active.check();await frames(page);
+  assert.equal(await render.isChecked(),false);
+  await render.check();await frames(page);
+  await eye(page,'Unités');
+  assert.ok(await active.isChecked()&&await render.isChecked());
+  await eye(page,'Unités');await deselect(page);
+ });
  for(const name of parents)await check(T+name+' : « Actif » masque toute la branche, puis la rend',async()=>{
   const on=await shot(page),gone=await without(page,name),seen=differ(on,gone);assert.ok(seen>100,'visible au départ : '+seen);await setActive(page,name,false);const off=differ(await shot(page),gone);assert.ok(off<=8,off+' pixels restent affichés');
   await setActive(page,name,true);const back=differ(await shot(page),on);assert.ok(back<=8,back+' pixels ne reviennent pas');return seen+' px';

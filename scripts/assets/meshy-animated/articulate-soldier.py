@@ -160,6 +160,7 @@ def articulate(path):
             values[:,3] = np.cos(h)
             track(clip,node,'rotation',times,values)
 
+    doc['asset']['extras']['warlikeAnimation']['clips'] = [clip['name'] for clip in doc['animations']]
     doc['buffers'][0]['byteLength'] = len(data)
     header = json.dumps(doc,separators=(',',':')).encode()
     header += b' '*(-len(header)%4)

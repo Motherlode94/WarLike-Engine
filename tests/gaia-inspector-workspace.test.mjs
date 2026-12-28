@@ -94,3 +94,20 @@ test('Inspector authoring controls are not attached to the viewport',()=>{
  assert.match(inspector,/mountGaiaInspector\(root,o\)/);
  assert.match(inspector,/mountGaiaInspector\(null,null\)/);
 });
+
+test('Gaia range readouts follow input and saved look without editing the terrain',()=>{
+ const t=terrain();
+ t.terrainNature3d={enabled:true,variation:.25,strata:.85};
+ const before=structuredClone(t),{workspace,records}=ui(t);
+ for(const [key,expected] of Object.entries({detail:55,erosion:40,variation:25,strata:85})){
+  const input=within(workspace.panel).find(n=>n.dataset.gaiaNature===key);
+  const readout=input.parentNode.children.find(n=>n.className==='gaia-range-value');
+  assert.equal(readout.textContent,expected+' %');
+  input.value='0.3';
+  input.oninput();
+  assert.equal(readout.textContent,'30 %');
+  assert.equal(input.getAttribute('aria-valuetext'),'30 %');
+ }
+ assert.deepEqual(t,before);
+ assert.deepEqual(records,[]);
+});

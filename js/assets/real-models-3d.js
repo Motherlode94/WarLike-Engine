@@ -44,6 +44,10 @@ export const realModels3d=[...warlikeRegistryModels3d,
 ];
 export const importedModels3d=new Map(packagedModels3d.map(asset=>[asset.id,asset]));
 const modelCache=new Map();
+// Pose sampling must never start an asset download or retain an evicted mesh.
+const resolvedGeometry=new WeakMap();
+/** @param {string} id */
+export const loadedModelGeometry=id=>resolvedGeometry.get(modelCache.get(id));
 const maxBytes=MAX_IMPORTED_GLB_BYTES;
 export function registerLocalModel(file,{id=null,license='Fichier local, licence à vérifier'}={}){
  if(!file||!/.glb$/i.test(file.name))throw Error('Format requis : .glb (glTF binaire).');
@@ -400,7 +404,7 @@ export async function getModelGeometry(id){
   return {...geometry,rig:bindSharedAnimationRig(donor.rig,geometry.rig)};
  });
  modelCache.set(id,task);
- try{return await task}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
+ try{const geometry=await task;resolvedGeometry.set(task,geometry);return geometry}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
 }
 
 /** Starts loading every distinct GLB a scene uses, in parallel and without waiting: the first frame no longer queues them one by one. */

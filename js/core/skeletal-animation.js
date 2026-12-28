@@ -1,3 +1,5 @@
+import {model3dById,loadedModelGeometry} from '../assets/real-models-3d.js';
+import {createAdaptiveMotion} from './adaptive-motion.js';
 import {withAnimationSet} from './animation-sets.js';
 import {animatorDrivesPose,animatorMoveHandled,animatorRuntimeHooks,animatorScriptIk,scriptQuaternionToEngine} from './animator-api.js';
 import {glbUniformScale3d,glbVisualPlacement3d} from './glb-visual-transform-3d.js';
@@ -180,7 +182,7 @@ function groundUnderFoot(owner,entities,world,base){
 // own level, and never sinks into that ground; the knee bends to follow (two-bone
 // IK), and the foot keeps the orientation the animation gave it. On flat ground
 // with a clean animation nothing changes. `weight` fades with the transition.
-export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored=[]){
+export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored=[],floor=null){
  if(!(weight>0)||!g?.normalizedSize)return pose;
  const avatar=avatarOf(owner,rig);let rest=restPoses.get(rig);if(!rest){rest=sampleRigPose(rig,null,0);restPoses.set(rig,rest)}
  const base=Number(owner.elevation3d)||0,goals=[],feet=[];
@@ -191,7 +193,7 @@ export function applyAnimatorFootIk(owner,g,rig,pose,weight,entities=[],authored
   // An IK goal the author set on this foot (Skeletal Studio) keeps the last word.
   if((authored||[]).some(goal=>goal&&goal.enabled!==false&&goal.type==='twoBone'&&goal.tip===names[2]&&goal.weight>0))continue;
   const world=modelToWorld(owner,g,position(pose,tip)),standing=modelToWorld(owner,g,position(rest,tip));
-  const height=groundUnderFoot(owner,entities,world,base)+Math.max(world[1]-base,Math.max(0,standing[1]-base)*.5);
+  const height=(floor?.(world)??groundUnderFoot(owner,entities,world,base))+Math.max(world[1]-base,Math.max(0,standing[1]-base)*.5);
   if(Math.abs(height-world[1])<1e-4)continue;
   goals.push({type:'twoBone',bone:names[0],mid:names[1],tip:names[2],weight:clamp(weight,0,1),target:worldToModel(owner,g,[world[0],height,world[2]])});feet.push([mid,tip]);
  }
@@ -249,12 +251,24 @@ function reachObject(avatar,rig,pose,side,point,holder,strength,trust){
  if(weight<1){const nodes=result.nodes.map((n,i)=>i===root||i===mid||i===tip?{...n,rotation:slerpQuaternion(pose.nodes[i].rotation,n.rotation,weight)}:n);result=poseFromNodes(rig,nodes)}
  return result;
 }
-export function sampleEntityRigPose(owner,g,options={},entities=[]){
- return applyHeldHands(owner,g.rig,sampleOwnRigPose(owner,g,options,entities),entities);
+const adaptive=createAdaptiveMotion({constrainRigPose,poseFromNodes,quaternionMultiply,inverse,axisAngle,rotate,fromTo,modelToWorld,worldToModel,applyAnimatorFootIk});
+// Direction, terrain contacts and grip depend on the individual owner, even
+// when two characters sample the same clip at exactly the same instant.
+export function usesAdaptiveMotion(owner,options){
+ return !!(owner._animatorFrame?.parameters&&options?.samples?.length&&!previews.has(owner)
+  &&model3dById(owner.model3dId||owner.assetId)?.rig?.adaptiveMotion);
 }
-function sampleOwnRigPose(owner,g,options={},entities=[]){
+export function sampleEntityRigPose(owner,g,options={},entities=[]){
+ const enabled=usesAdaptiveMotion(owner,options)&&g.rig.skins?.[0]?.joints.length===52;
+ const pose=applyHeldHands(owner,g.rig,sampleOwnRigPose(owner,g,options,entities,enabled),entities);
+ if(!enabled)return pose;
+ const object=(heldObjects?heldObjects.get(owner.id)||[]:entities.filter(o=>o.socket3d?.targetId===owner.id)).find(o=>o.enabled!==false&&o.socket3d?.enabled!==false&&o.socket3d?.bone==='Socket_Weapon');
+ const geometry=object&&loadedModelGeometry(object.model3dId||object.assetId);
+ return geometry?adaptive.grip(g.rig,pose,object,geometry,heldAnchor(owner,g.rig,pose,object),turned(object.socket3d.rotationOffset),owner._animatorFrame):pose;
+}
+function sampleOwnRigPose(owner,g,options={},entities=[],enabled=false){
  if(mirrored(options))options={...options,mirrorPairs:mirrorPairsOf(avatarOf(owner,g.rig))};
- const footIk=pose=>applyAnimatorFootIk(owner,g,g.rig,pose,Number(options.footIK)||0,entities,owner.animationRig?.enabled!==false?owner.animationRig?.ik:null);
+ const footIk=pose=>enabled?adaptive.move(owner,g,pose,entities,options,()=>skeletalClips(owner,g.rig)):applyAnimatorFootIk(owner,g,g.rig,pose,Number(options.footIK)||0,entities,owner.animationRig?.enabled!==false?owner.animationRig?.ik:null);
  options={...options,layers:(options.layers||[]).map(layer=>{if(!layer.avatarMask)return layer;const bones=humanoidMaskRoots(owner.animationRig?.avatar,layer.avatarMask);return bones?{...layer,bones}:{...layer,enabled:false}})};
  const config=owner.animationRig,rig=g.rig;if(!config||config.enabled===false)return footIk(sampleRigPose(rig,null,0,options));const preview=previews.get(owner),frame=frames.get(owner),clips=skeletalClips(owner,rig);let pose;
  if(preview){pose=sampleRigPose(rig,clips.find(c=>c.name===preview.clip),preview.time,{loop:false});if(preview.overrides){for(const [bone,values] of Object.entries(preview.overrides)){const index=rig.nodes.findIndex(n=>n.name===bone);if(index>=0){Object.assign(pose.nodes[index],values);delete pose.nodes[index].matrix;}}pose=poseFromNodes(rig,pose.nodes);}}

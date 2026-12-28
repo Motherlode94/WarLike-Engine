@@ -362,8 +362,12 @@ export function createUnityApi(env){
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}
  };
- const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
- const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
+ // 3D: the renderer turns yaw clockwise (rotationQuaternion3d negates Y), so
+ // the script-facing Unity euler Y is the negation of the stored rotation.
+ // Without this, transform.forward / LookRotation aimed in mirror
+ // left/right of the drawn model (REALISTIC.FIX.FACING).
+ const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),-n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
+ const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=-e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
  const rotationOf=(/** @type {any} */o)=>{const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
  const dirOf=(/** @type {any} */o,/** @type {Vec} */local)=>{if(three())return rotateVec(rotationOf(o),local);const a=n(eulerOf(o).z)*deg,c=Math.cos(a),s=Math.sin(a);return v3(local.x*c-local.y*s,local.x*s+local.y*c,0)};
  // ---- Velocities (m/s)

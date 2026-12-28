@@ -13,6 +13,7 @@ import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {scatterInstances,scatterColliders} from './gaia-scatter.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
+import {yawDegreesForDirection3d} from './look-direction.js';
 
 const PX=64;
 const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -373,8 +374,11 @@ export function updateNavMeshAgents(entities,dt,mode){
   }
   moveAgent(o,s.vx*frame,s.vy*frame);
   if(c.updateRotation!==false&&mode==='3d'){
-   // Turn towards the walking direction at Angular Speed (Unity: forward = +Z, yaw = eulerAngles.y).
-   const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
+   // Turn towards the walking direction at Angular Speed. Models face local
+   // +Z and the renderer turns yaw clockwise (rotation 90 faces -X), so the
+   // heading is atan2(-vx, vy): atan2(vx, vy) mirrored the unit left/right
+   // and sent it walking backwards whenever |vx| dominated (REALISTIC.FIX.FACING).
+   const want=yawDegreesForDirection3d(s.vx,s.vy),current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
    o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
   }
   }finally{index.refresh(o)}
@@ -482,7 +486,7 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  }
  // Refused members are shown where they would have stood: the slots nobody could take, in order, on their ground.
  const left=[...free];for(const m of planned)if(!m.slot){const q=left.shift();if(q){m.slot={x:q.x,y:q.y};m.slotIndex=slots.indexOf(q);m.elevation=surfaceAt(env,group.find(o=>o.id===m.id),q)}}
- return {center:{x:center.x,y:center.y},forward,facing:Math.atan2(forward.x,forward.y)*180/Math.PI,shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+ return {center:{x:center.x,y:center.y},forward,facing:yawDegreesForDirection3d(forward.x,forward.y),shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
 }
 /** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
  * All agents retain their individual travel profile, obstacle handling and terrain costs.

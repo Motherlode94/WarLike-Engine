@@ -182,7 +182,7 @@ public class Probe : MonoBehaviour { public float distance = -1; public string w
  assert.equal(f.what,'Floor');assert.ok(Math.abs(f.distance-2.5)<1e-6,'distance '+f.distance);
  assert.ok(Math.abs(f.dir.x-1)<1e-6&&Math.abs(f.dir.z)<1e-6,JSON.stringify(f.dir));
  assert.ok(Math.abs(f.angle-90)<1e-6);
- assert.ok(Math.abs(hero.rotation-90)<1e-6,'yaw '+hero.rotation);
+ assert.ok(Math.abs(hero.rotation+90)<1e-6,'stored yaw '+hero.rotation+': LookRotation(right) renders the +Z model towards +X');
 });
 
 test('Instantiate / Destroy with Unity objects, GameObject.Find, Time.timeScale',()=>{

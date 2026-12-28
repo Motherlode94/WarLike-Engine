@@ -20,7 +20,7 @@ test('Spline Animate moves along the path, faces its direction and signals arriv
  const car={id:1,x:0,y:0,w:64,h:64,depth3d:64,splineAnimate:{enabled:true,points:'0,0 ; 0,-20',speed:10,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'arrived',smooth:false}};
  const emitted=frames([car],1);
  const [x,,z]=entityPivot3d(car);assert.ok(Math.abs(x)<1e-6&&Math.abs(z+10)<.6,'halfway after 1 s at 10 m/s: '+z);
- assert.equal(Math.round(car.rotation),0,'gameplay objects face -Z at rotation 0');
+ assert.equal(Math.abs(Math.round(car.rotation)),180,'a +Z model driving towards -Z faces -Z (rotation 180)');
  frames([car],2,{emitted});assert.ok(emitted.includes('arrived'));
  const [,,end]=entityPivot3d(car);assert.ok(Math.abs(end+20)<1e-6);
 });
@@ -31,7 +31,7 @@ test('Spline Animate waits for its start signal; skipping completes one-shot pat
  frames([heli],1);assert.equal(Math.round(entityPivot3d(heli)[0]),0,'idle before the signal');assert.equal(heli.elevation3d,30);
  frames([heli],1,{signals:['go']});assert.ok(entityPivot3d(heli)[0]>3);
  const emitted=[];completeSplines([heli],s=>emitted.push(s));assert.equal(Math.round(entityPivot3d(heli)[0]),40);assert.deepEqual(emitted,['landed']);
- assert.equal(Math.round(headingFromDirection(1,0)),90);assert.equal(Math.round(headingFromDirection(1,0,{camera:true})),-90);
+ assert.equal(Math.round(headingFromDirection(1,0)),-90,'+X heading: rotation -90 renders forward +X');assert.equal(Math.round(headingFromDirection(1,0,{camera:true})),-90);assert.equal(Math.round(headingFromDirection(0,1)),0);assert.equal(Math.abs(Math.round(headingFromDirection(0,-1))),180);
 });
 
 test('Playable Director camera track drives the live camera and the cinematic flags',()=>{

@@ -60,7 +60,23 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  const heading=text=>{const h=make('h4',{textContent:text});section.append(h)};
  const row=(caption,control,key)=>{const label=make('label',{className:'gaia-field'});label.append(make('span',{textContent:caption}),control);control.dataset.gaiaNature=key;control.setAttribute('aria-label',caption);section.append(label);return control};
  const number=(caption,key,min,max,step,value)=>row(caption,make('input',{type:'number',min,max,step,value:String(value)}),key);
- const range=(caption,key,value)=>row(caption,make('input',{type:'range',min:'0',max:'1',step:'.05',value:String(value)}),key);
+ const refreshRanges=[];
+ const range=(caption,key,value)=>{
+  const input=row(caption,make('input',{type:'range',min:'0',max:'1',step:'.05',value:String(value)}),key);
+  const label=input.parentNode;
+  label.className+=' gaia-range';
+  const readout=make('span',{className:'gaia-range-value'});
+  readout.setAttribute('aria-hidden','true');
+  label.append(readout);
+  const refresh=()=>{
+   readout.textContent=Math.round(Number(input.value)*100)+' %';
+   input.setAttribute('aria-valuetext',readout.textContent);
+  };
+  input.oninput=refresh;
+  refreshRanges.push(refresh);
+  refresh();
+  return input;
+ };
  const button=(text,key,title)=>{const b=make('button',{type:'button',textContent:text,title});b.dataset.gaiaNatureAction=key;section.append(b);return b};
  heading('Génération du relief');
  section.append(make('p',{className:'gaia-hint',textContent:'Choisis un biome et la forme du terrain. Générer remplace le relief ; Annuler permet de revenir en arrière.'}));
@@ -142,6 +158,7 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
   look.checked=!lookData||lookData.enabled!==false;
   blend.value=String(terrainNatureLook(lookData)?.blendRadius??0);
   if(lookData&&lookData.enabled!==false){variation.value=String(lookData.variation??.6);strata.value=String(lookData.strata??.7)}
+  for(const refresh of refreshRanges)refresh();
  }
  return {sync,scatterKind:()=>kind.value,scatterDensity:()=>Number(density.value)||6};
 }

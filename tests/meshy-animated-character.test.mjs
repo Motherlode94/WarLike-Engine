@@ -46,7 +46,8 @@ test('the engine Avatar maps the animated character as a skinned T-pose humanoid
 test('the clips are picked by the Animator states and keep the body on the ground',async()=>{
  for(const entry of animated){
   const g=await load(entry.url),clips=g.rig.animations,clip=name=>clips.find(c=>c.name===name);
-  assert.deepEqual(clips.map(c=>c.name),entry.animationClips);assert.equal(clips.length,entry.nativePrefab?16:12);
+  const soldier=entry.animatorController==='warlike-soldier-controller';
+  assert.deepEqual(clips.map(c=>c.name),entry.animationClips);assert.equal(clips.length,soldier?19:12);
   for(const [state,name] of [['idle','Idle'],['walk','Walk'],['run','Sprint'],['jump','Jump'],['attack','Attack'],['death','Death']])assert.equal(resolveAnimationClip(clips,state)?.name,name);
   const metres=(v,a)=>v*g.normalizationScale+g.normalizationCenter[a];
   const body=(c,phase)=>{const v=deformGlbParts(g,sampleRigPose(g.rig,c,c?c.duration*phase:0,{loop:false}))[0],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
@@ -56,7 +57,13 @@ test('the clips are picked by the Animator states and keep the body on the groun
   assert.ok(height>1.7&&height<1.9,entry.id+' height '+height);
   for(const name of ['Idle','Walk','Crouch','Sit','Attack','Aim','Carry','Interact','Death'])for(const phase of [0,.2,.4,.6,.8,1])
    assert.ok(Math.abs(body(clip(name),phase).min[1]-ground)<.02,entry.id+' '+name+' stays on the ground at '+phase);
-  for(const name of ['Run','Sprint','Jump'])for(const phase of [0,.25,.5,.75,1])assert.ok(body(clip(name),phase).min[1]-ground>-.02,entry.id+' '+name+' never sinks');
+  // Jump_Air is relative to the airborne entity. Physics supplies the vertical trajectory.
+  if(soldier){
+   const air=clip('Jump_Air'),y=bone(air,0,'Hips');
+   for(const phase of [.25,.5,.75,1])assert.ok(Math.abs(bone(air,phase,'Hips')-y)<1e-5,entry.id+' no double jump elevation');
+  }
+  const groundedMotion=soldier?['Run','Sprint','Jump','Sprint_Rifle','Land']:['Run','Sprint','Jump'];
+  for(const name of groundedMotion)for(const phase of [0,.25,.5,.75,1])assert.ok(body(clip(name),phase).min[1]-ground>-.02,entry.id+' '+name+' never sinks');
   const idle=body(clip('Idle'),.3);assert.ok(idle.max[0]-idle.min[0]<1.2,entry.id+' idle arms down');
   assert.ok(bone(clip('Crouch'),0,'Head')<bone(clip('Idle'),0,'Head')-.25,entry.id+' crouch is lower');
   assert.ok(body(clip('Jump'),.5).min[1]-ground>.25,entry.id+' jump leaves the ground');

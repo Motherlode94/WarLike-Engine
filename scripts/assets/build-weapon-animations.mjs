@@ -71,10 +71,37 @@ const bake=(name,[base,duration],o)=>{const source=rig.animations.find(c=>c.name
   if(!o)p=sampleRigPose(rig,source,u*source.duration,{loop:false});
   else if(o.upper){p=sampleRigPose(rig,source,u*source.duration,{loop:false});const top=sampleRigPose(rig,rig.animations.find(c=>c.name===o.upper),u*2,{loop:true});const nodes=p.nodes.map((n,k)=>/Spine|Neck|Head|Shoulder|Arm|Hand/.test(rig.nodes[k].name)&&!/^Socket/.test(rig.nodes[k].name)?{...n,rotation:[...top.nodes[k].rotation]}:n);p=constrainRigPose(rig,{...p,nodes},[])}
   else{const l=val(o.left,u);if(l?.blend){const [a,b,t]=l.blend,x=frame(base,time,{...o,left:a},u),y=frame(base,time,{...o,left:b},u);p={nodes:x.nodes.map((n,k)=>({...n,rotation:nlerp(n.rotation,y.nodes[k].rotation,t)}))}}else p=frame(base,time,o,u)}
+  // The soldiers' meshes already have a half grip. Add small, local phalanx
+  // rotations without moving either wrist or the weapon attachment.
+  for(const b of BONES){
+   const finger=/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Little)([123])$/.exec(rig.nodes[b].name);
+   if(!finger)continue;
+   const [,side,digit,segment]=finger;
+   const left=side==='Left',thumb=digit==='Thumb',trigger=!left&&digit==='Index';
+   const free=left&&/^(Pistol|Throw|Melee|Shield)_/.test(name);
+   const release=left&&name.endsWith('_Reload')?Math.sin(Math.PI*u)**2:0;
+   const flex=trigger?(/_Attack$/.test(name)?8*Math.sin(Math.PI*u)**4:1):
+    (free?-3:([5,7,5][Number(segment)-1]-11*release));
+   const angle=(left?-1:1)*flex;
+   p.nodes[b]={...p.nodes[b],rotation:thumb?axis(0,angle*.55,0):axis(0,0,angle)};
+  }
   frames.push(p.nodes)}
  clips.push({name,duration,times:frames.map((f,i)=>i/count*duration),frames})};
 const nlerp=(a,b,t)=>{const s=a.reduce((x,v,i)=>x+v*b[i],0)<0?-1:1,r=a.map((v,i)=>v*(1-t)+s*b[i]*t),n=Math.hypot(...r);return r.map(v=>v/n)};
 for(const [set,actions] of Object.entries(SETS)){sets[set]={label:actions.label,clips:{}};for(const [action,def] of Object.entries(actions)){if(action==='label')continue;const name=set+'_'+action;bake(name,def[0],def[1]);sets[set].clips[REPLACES[action]]=name}}
+// Keep each set's hand placement at sprint speed, with the original sprint legs.
+for(const [set,group] of Object.entries(sets)){
+ const run=clips.find(c=>c.name===group.clips.Run_Rifle);
+ if(!run)continue;
+ const sprint=rig.animations.find(c=>c.name==='Sprint');
+ const name=set+'_Sprint';
+ const frames=run.frames.map((frame,i)=>{
+  const pose=sampleRigPose(rig,sprint,sprint.duration*i/(run.frames.length-1),{loop:false});
+  return frame.map((node,k)=>/^(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase))$/.test(rig.nodes[k].name)?pose.nodes[k]:node);
+ });
+ clips.push({name,frames,duration:sprint.duration,times:frames.map((_,i)=>sprint.duration*i/(frames.length-1))});
+ group.clips.Sprint_Rifle=name;
+}
 bake('Hit',['Idle_Rifle',.5],{body:keys([[0,[0,0,0]],[.2,[-14,-10,0]],[1,[0,0,0]]]),head:keys([[0,[0,0,0]],[.25,[-10,0,0]],[1,[0,0,0]]])});for(const s of Object.values(sets))s.clips.Hit='Hit';
 // ---- GLB: skeleton, a mannequin made of one box per bone, clips ----
 const data=[];let size=0;const views=[],accessors=[],push=(array,type,extra={})=>{const b=Buffer.from(array.buffer,array.byteOffset,array.byteLength),pad=(4-size%4)%4;if(pad){data.push(Buffer.alloc(pad));size+=pad}views.push({buffer:0,byteOffset:size,byteLength:b.length});data.push(b);size+=b.length;const n={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[type];accessors.push({bufferView:views.length-1,componentType:array instanceof Float32Array?5126:array instanceof Uint8Array?5121:5123,count:array.length/n,type,...extra});return accessors.length-1};
@@ -92,6 +119,6 @@ const round=a=>new Float32Array(a.map(v=>+v.toFixed(5))),animations=clips.map(c=
 const bin=Buffer.concat([...data,Buffer.alloc((4-size%4)%4)]),doc={asset:{version:'2.0',generator:'scripts/assets/build-weapon-animations.mjs'},scene:0,scenes:[{nodes:[0,nodes.length-1]}],nodes,meshes:[{name:'mannequin',primitives:[{attributes,indices,material:0}]}],materials:[{name:'mannequin',pbrMetallicRoughness:{baseColorFactor:[.52,.56,.6,1],metallicFactor:0,roughnessFactor:.8}}],skins:[{joints:BONES.map((b,i)=>i),inverseBindMatrices:inverse,skeleton:0}],accessors,bufferViews:views,buffers:[{byteLength:bin.length}],animations};
 let text=Buffer.from(JSON.stringify(doc));text=Buffer.concat([text,Buffer.alloc((4-text.length%4)%4,32)]);const head=Buffer.alloc(20),mid=Buffer.alloc(8);head.write('glTF');head.writeUInt32LE(2,4);head.writeUInt32LE(28+text.length+bin.length,8);head.writeUInt32LE(text.length,12);head.write('JSON',16);mid.writeUInt32LE(bin.length,0);mid.write('BIN\0',4);
 mkdirSync(path.join(root,out),{recursive:true});writeFileSync(path.join(root,out,'weapon-animations.glb'),Buffer.concat([head,text,mid,bin]));
-const extent=sub(hi,lo),max=Math.max(...extent),record={id:'warlike-weapon-animations',name:'Animations d’armes · Mannequin',category:'Characters',shape:'glb',url:'./'+out+'/weapon-animations.glb',thumbnailUrl:'./'+out+'/weapon-animations.webp',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-animations',packName:'WarLike Originals · Animations',theme:'military',sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets',normalizedSize:extent.map(v=>v/max),placeSize:extent.map(v=>+(v/extent[1]*115.2).toFixed(2)),triangles:I.length/3,animationClips:clips.map(c=>c.name),textureFiles:[],rig:{humanoid:true,boneNaming:'mixamo-unprefixed',restPose:'t-pose',bones:22,sockets:['Socket_Weapon']},animationSets:sets,animationAliases:{Idle_Rifle:'Idle',Walk_Rifle:'Walk',Run_Rifle:'Run',Crouch_Rifle:'Crouch'}};
+const extent=sub(hi,lo),max=Math.max(...extent),record={id:'warlike-weapon-animations',name:'Animations d’armes · Mannequin',category:'Characters',shape:'glb',url:'./'+out+'/weapon-animations.glb',thumbnailUrl:'./'+out+'/weapon-animations.webp',license:'CC0-1.0',author:'WarLike',collection:'WarLike Originals',pack:'warlike-animations',packName:'WarLike Originals · Animations',theme:'military',sourceUrl:'https://github.com/Motherlode94/WarLike-Engine/tree/main/scripts/assets',normalizedSize:extent.map(v=>v/max),placeSize:extent.map(v=>+(v/extent[1]*115.2).toFixed(2)),triangles:I.length/3,animationClips:clips.map(c=>c.name),textureFiles:[],rig:{humanoid:true,boneNaming:'mixamo-unprefixed',restPose:'t-pose',bones:BONES.length,sockets:['Socket_Weapon']},animationSets:sets,animationAliases:{Idle_Rifle:'Idle',Walk_Rifle:'Walk',Run_Rifle:'Run',Crouch_Rifle:'Crouch'}};
 writeFileSync(path.join(root,'js/assets/warlike-weapon-animations.js'),'// Generated by scripts/assets/build-weapon-animations.mjs: do not edit by hand.\n// The animation database of weapons: one set of clips per kind of weapon, for every humanoid (js/core/animation-sets.js).\nexport const warlikeWeaponAnimationModels3d=[\n'+JSON.stringify(record)+'\n];\n');
 console.log(clips.length,'animations',Object.keys(sets).join(', '),Math.round((28+text.length+bin.length)/1024)+' Ko');

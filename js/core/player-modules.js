@@ -75,6 +75,7 @@ export const playerModules=[
   "js/assets/warlike-vehicles.js",
   "js/assets/warlike-weapon-animations.js",
   "js/core/active-hierarchy.js",
+  "js/core/adaptive-motion.js",
   "js/core/animation-clips.js",
   "js/core/animation-mask.js",
   "js/core/animation-runtime.js",

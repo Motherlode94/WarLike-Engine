@@ -14,7 +14,7 @@ import {animatorPoseOptions,restingAnimatorState} from './animator-graph.js';
 import {atmosphereFrame,skyEffects,cloudDrift3d,environmentTemperature,sunShafts3d} from './atmosphere.js';
 import {occlusionFades3d} from './occlusion-3d.js';
 import {billboardRotation,lodCulled,receivesShadows,shadowCasting} from './unity-misc-components.js';
-import {cacheAnimationGeometry,hasSkeletalPreview,guidesArms,heldAnchor,sampleEntityRigPose,setHeldObjects,skeletalClips,skeletalFrame} from './skeletal-animation.js';
+import {cacheAnimationGeometry,usesAdaptiveMotion,hasSkeletalPreview,guidesArms,heldAnchor,sampleEntityRigPose,setHeldObjects,skeletalClips,skeletalFrame} from './skeletal-animation.js';
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
@@ -1009,7 +1009,7 @@ view3d.lastViewport={width:w,height:h};
   const uploadPose=beginPoseUploads(),compactPoses=state.playing?new WeakMap():restCompactPoses,exactPoses=createExactPoseCache3d();
   const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
   const sharedSimplePose=(owner,geometry,options)=>{
-   if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip)return null;
+   if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip||usesAdaptiveMotion(owner,options))return null;
    const sample=simpleSharedPoseSample3d(owner,options);if(!sample)return null;
    const build=()=>{const pose=sampleRigPose(geometry.rig,null,0,options);return {pose,vertices:deformGlbParts(geometry,pose)}};
    // Outside Play a character stands still: its pose is computed once, not for every image of the Scene view.

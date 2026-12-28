@@ -55,7 +55,7 @@ test('Aim Constraint 3D: pitch follows the target height, disabled component doe
  // 64 px = 1 m on the ground: target 1.5625 m away and 1.5625 m higher = 45°.
  const target=box(2,100,0,{elevation3d:100/64}),gun=box(1,0,0,{rotationX3d:0,aimConstraint:{...defaultAimConstraint(),sourceId:2}});
  frame([gun,target],'3d');
- assert.ok(Math.abs(gun.rotation-90)<1e-6);assert.ok(Math.abs(gun.rotationX3d-45)<1e-6,'pitch '+gun.rotationX3d);
+ assert.ok(Math.abs(gun.rotation+90)<1e-6,'forward +X is rotation -90 for a +Z model: '+gun.rotation);assert.ok(Math.abs(gun.rotationX3d+45)<1e-6,'aiming up is a negative pitch for a +Z forward: '+gun.rotationX3d);
  resetStandardComponents();
  const noPitch=box(1,0,0,{rotationX3d:0,aimConstraint:{...defaultAimConstraint(),sourceId:2,affectPitch:false}});
  frame([noPitch,target],'3d');assert.equal(noPitch.rotationX3d,0);

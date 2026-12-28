@@ -103,11 +103,12 @@ export function createAdaptiveMotion({constrainRigPose,poseFromNodes,quaternionM
  function terrain(owner,g,pose,entities,weight,authored){
   const rig=g.rig,idx=profile(rig),base=Number(owner.elevation3d)||0;
   const fields=entities.filter(o=>o.terrainHeightfield&&o.enabled!==false&&o.collision3d!==false);
-  if(!fields.length)return pose;
+  if(!fields.length)return null; // no usable terrain: caller falls back to ordinary Foot IK
   function floor([x,,z]){
    let top=null;
    for(const o of fields){
-    const y=heightfieldAt3d(o.terrainHeightfield,x,z);
+    const sample=heightfieldAt3d(o.terrainHeightfield,x,z);
+    const y=sample==null?null:sample+(Number(o.elevation3d)||0); // world-space contact height
     if(y!=null&&Math.abs(y-base)<.5&&(top==null||y>top))top=y;
    }
    return top;
@@ -123,7 +124,7 @@ export function createAdaptiveMotion({constrainRigPose,poseFromNodes,quaternionM
    const up=minus(worldToModel(owner,g,plus(world,normal)),p);
    soles.push({i,h,up,contact:clamp((.26-(world[1]-base))/.13)});
   }
-  if(!soles.length)return pose;
+  if(!soles.length)return null; // no usable contact: ordinary Foot IK still applies
   const before=poseFromNodes(rig,pose.nodes);
   // Lower the pelvis on the downhill side, leaving reach for the supporting leg.
   const drop=Math.max(-.16,Math.min(0,...soles.map(s=>(s.h-base)*s.contact)))*weight;
@@ -152,7 +153,8 @@ export function createAdaptiveMotion({constrainRigPose,poseFromNodes,quaternionM
   if(low>0)out=prone(rig,out,f,low,clips());
   const ground=weightOf(f,id=>walking.has(id)||['crouch','crouchArmed','land'].includes(id));
   if(ground>0&&f.parameters.grounded&&entities.some(o=>o.terrainHeightfield)){
-   return terrain(owner,g,out,entities,ground,authored);
+   const adapted=terrain(owner,g,out,entities,ground,authored);
+   if(adapted)return adapted;
   }
   return applyAnimatorFootIk(owner,g,rig,out,Number(options.footIK)||0,entities,authored);
  }

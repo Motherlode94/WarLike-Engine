@@ -130,11 +130,15 @@ export function renderSceneHierarchy(){
   row.classList.toggle('selected',state.selected.includes(object.id));row.classList.toggle('editor-hidden',object.editorHidden===true||hiddenByEye.has(object.id));row.classList.toggle('is-inactive',object.enabled===false||inactiveByParent.has(object.id));
   row.classList.toggle('hierarchy-static',object.isStatic===true||object.static===true);
   const eye=el('button','hierarchy-eye');eye.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0-7 9-14 0z"/><circle cx="8" cy="8" r="2"/></svg>';
+  if(hiddenByEye.has(object.id))eye.querySelector('svg').insertAdjacentHTML('beforeend','<path d="M2 2L14 14"/>');
   eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue de travail, avec ses enfants'+(!object.editorHidden&&hiddenByEye.has(object.id)?' · déjà masqué par un parent':'');
   eye.setAttribute('aria-label',eye.title+' : '+object.name);eye.setAttribute('aria-pressed',String(object.editorHidden===true));eye.disabled=state.playing;
   eye.onclick=()=>{object.editorHidden=!object.editorHidden;record('Visibilité de travail : '+object.name);notify()};
   const button=el('button','hierarchy-object-label');
-  button.type='button';button.title=object.name;button.append(objectIcon(object),el('span','hierarchy-object-name',object.name));
+  button.type='button';button.title=object.name
+   +(inactiveByParent.has(object.id)?' · Parent désactivé':object.enabled===false?' · Désactivé':'')
+   +(hiddenByEye.has(object.id)?' · Masqué dans la vue Scène':'');
+  button.append(objectIcon(object),el('span','hierarchy-object-name',object.name));
   // Unity: click selects one, Ctrl / Cmd adds or removes one, Shift selects the range from the last click
   // (in the order shown), Ctrl / Cmd + Shift adds that range.
   button.onclick=event=>{state.selected=hierarchyClickSelection(state.selected,object.id,visibleHierarchyIds(root),{toggle:event.ctrlKey||event.metaKey,range:event.shiftKey});notify()};

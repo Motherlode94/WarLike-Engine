@@ -91,7 +91,7 @@ body:not(.hub-open) #hierarchyPanel #objects .unity-hierarchy-row > .hierarchy-e
 #hierarchyPanel #objects .unity-hierarchy-row>.hierarchy-eye{opacity:0}
 #hierarchyPanel #objects .hierarchy-eye svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1}
 #hierarchyPanel #objects .unity-hierarchy-row:is(:hover,:focus-within,.editor-hidden)>.hierarchy-eye{opacity:.7}
-#hierarchyPanel #objects .editor-hidden .hierarchy-object-label{opacity:.5}
+/* The crossed eye marks editor visibility. Only inactive names are dimmed. */
 /* Unity greys out inactive GameObjects (enabled:false) in the Hierarchy. */
 #hierarchyPanel #objects .is-inactive>.hierarchy-object-label .hierarchy-object-name{opacity:.45;font-style:italic}
 #hierarchyPanel #objects .hierarchy-object-icon{height:15px;opacity:.8}

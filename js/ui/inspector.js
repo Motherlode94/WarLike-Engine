@@ -1,4 +1,4 @@
-import {activeSelf,setActiveSelf,syncActiveHierarchy} from '../core/active-hierarchy.js';
+import {activeSelf,setActiveSelf,syncActiveHierarchy,underInactiveParent} from '../core/active-hierarchy.js';
 import {hasObjectMesh3d,hasObjectSprite2d} from '../core/object-visual.js';
 import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {renderModelCalibration} from './model-calibration-inspector.js';
@@ -744,8 +744,12 @@ if(state.playing&&root.dataset.inspection===signature&&root.contains(document.ac
 const header=document.createElement('div');header.className='inspector-object';
 const identity=document.createElement('div');identity.className='unity-object-identity';
 const icon=document.createElement('span');icon.className='unity-object-icon';icon.textContent=workspace.mode==='3d'?'◇':'▧';
-const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
-const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
+const activeToggle=document.createElement('input');activeToggle.type='checkbox';
+activeToggle.checked=activeSelf(o);
+activeToggle.setAttribute('aria-label','GameObject actif');
+activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
+activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
+const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,activeToggle,name);
 const meta=document.createElement('small');meta.className='unity-object-meta';meta.textContent=o.type+' · #'+o.id;
 const labels=document.createElement('div');labels.className='unity-object-labels';
 // Tags are the object's groups: several are allowed, separated by commas. Blueprints and WarScript can target a whole tag.
@@ -781,15 +785,21 @@ persistToggle.setAttribute('aria-label','Garder cet objet d’une scène à l’
 persistToggle.title='Persistant (autoload) : pendant le jeu, l’objet passe dans la scène suivante avec ses enfants, ses variables et ses scripts au lieu d’être détruit. Pour un score, une musique ou des règles de partie.';
 persistToggle.onchange=()=>{if(persistToggle.checked)o.persistAcrossScenes=true;else delete o.persistAcrossScenes;record((persistToggle.checked?'Rendre persistant : ':'Ne plus rendre persistant : ')+o.name);notify()};
 persistField.append(persistToggle,document.createTextNode('Persistant'));
-// Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
-const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
-const activeToggle=document.createElement('input');activeToggle.type='checkbox';
-activeToggle.checked=activeSelf(o);
-activeToggle.setAttribute('aria-label','GameObject actif');
-activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
-activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
-activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
-header.append(identity,labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
+// Keep the legacy Play rendering flag independent of GameObject activation.
+const renderField=document.createElement('label');
+renderField.className='unity-object-static-field';
+const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Rendu visuel en jeu uniquement. Les lumières, scripts et collisions restent actifs.';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
+renderField.append(visible,document.createTextNode('Rendu'));
+labels.append(renderField,staticField,persistField);
+header.append(identity);
+if(underInactiveParent(o,state.entities)){
+ const note=document.createElement('div');
+ note.className='inspector-parent-inactive';
+ note.textContent='Inactif dans la scène (parent désactivé)';
+ activeToggle.setAttribute('aria-description',note.textContent);
+ header.append(note);
+}
+header.append(labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
 // Unity: an object of the interface has a RectTransform instead of a Transform.
 if(!isUiObject(o))component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{

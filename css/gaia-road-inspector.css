@@ -15,15 +15,17 @@
 #properties .gaia-context,#properties .gaia-hint{font-size:11px;color:var(--wl-text-muted,var(--wl-theme-muted));margin:0;overflow-wrap:anywhere;line-height:1.45}
 #properties .gaia-category-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:4px}
 #properties .gaia-category-nav button{padding:6px 4px;margin:0;min-width:0;font-size:11px;text-align:center;white-space:normal}
-/* Keep the selected state above the generic Inspector button and hover rules. */
-#inspectorPanel #properties .gaia-inspector-workspace .gaia-category-nav button[data-gaia-category][aria-pressed="true"]{
- background:var(--wl-button-selected-bg,var(--wl-theme-panel))!important;
- color:var(--wl-button-selected-fg,var(--wl-theme-fg))!important;
- box-shadow:inset 0 -3px var(--warlike-palette-accent,currentColor)!important;
- font-weight:700!important;
+/* Use the Inspector's button palette, including when a theme changes. */
+#properties .gaia-category-nav button[aria-pressed="true"]{
+ --wl-button-normal-bg:var(--wl-button-selected-bg,var(--wl-theme-panel));
+ --wl-button-normal-fg:var(--wl-button-selected-fg,var(--wl-theme-fg));
+ background:var(--wl-button-normal-bg);
+ color:var(--wl-button-normal-fg);
+ box-shadow:inset 0 -3px var(--warlike-palette-accent,currentColor);
+ font-weight:700;
 }
-#inspectorPanel #properties .gaia-inspector-workspace :is(.gaia-context,.gaia-hint,.gaia-tool-status){
- color:var(--wl-text-muted,var(--wl-theme-muted))!important;
+#properties .gaia-inspector-workspace :is(.gaia-hint,.gaia-tool-status){
+ --wl-theme-fg:var(--wl-text-muted,var(--wl-theme-muted));
 }
 #properties .gaia-category-content,#properties .gaia-category-page{min-width:0}
 #properties .gaia-category-page,#properties .gaia-fields{display:flex;flex-direction:column;gap:7px}

@@ -81,7 +81,7 @@ const differ=(a,b)=>{let n=0;for(let i=0;i<a.w*a.h;i++){let d=0;for(let k=0;k<3;
 
 import {readFile} from 'node:fs/promises';
 const row=(page,name)=>page.locator('.unity-hierarchy-row',{has:page.locator('.hierarchy-object-label',{hasText:name})}).first();
-const shot=async page=>{await frames(page);await page.waitForTimeout(350);await frames(page);return png(await page.locator('#viewport').screenshot())};
+const shot=async page=>{await frames(page);await page.waitForTimeout(350);await frames(page);const viewport=page.locator('#viewport'),clip=await viewport.boundingBox();if(!clip)throw Error('Viewport unavailable for screenshot');return png(await page.screenshot({clip}))};
 const deselect=page=>run(page,`const {state,notify}=await ${L('core/state.js')};state.selected=[];notify()`);
 const setActive=async(page,name,on)=>{await row(page,name).locator('.hierarchy-object-label').click();await frames(page);await page.locator('#properties .unity-object-identity input[aria-label="GameObject actif"]').setChecked(on);await frames(page);await deselect(page)};
 const eye=async(page,name)=>{await row(page,name).hover();await row(page,name).locator('.hierarchy-eye').click();await frames(page)};

@@ -1,4 +1,4 @@
-# Iron Defiance — CENDRE_02, première tranche jouable
+# Iron Defiance — CENDRE_02, première tranche jouable + lot 1 véhicules pilotables
 
 Première mission CENDRE_02 : Alpha et Bravo partent de la base, traversent
 la rivière au gué, et capturent le village de Cendre tenu par un camp
@@ -19,23 +19,40 @@ Inspector, la scène ne fait que les régler.
 3. Play. Caméra stratégie native : WASD/flèches et bords d'écran pour
    déplacer, molette pour zoomer, Q/E pour pivoter par pas, R/F pour
    l'inclinaison.
-4. Touche `1` sélectionne Alpha, `2` sélectionne Bravo (clic et rectangle
-   fonctionnent aussi). Clic droit maintenu sur le sol : fantômes de
-   destination et formation, glisser oriente, relâcher confirme,
-   Échap annule.
-5. Objectif affiché en haut du HUD : **capturer le village de Cendre**
+4. Touche `1` sélectionne Alpha, `2` sélectionne Bravo, `3` sélectionne
+   les **Blindés** (transport de troupes, jeep blindée, char, camion de
+   ravitaillement — clic et rectangle fonctionnent aussi, les véhicules
+   sont de vraies unités RTS). Clic droit maintenu sur le sol : fantômes
+   de destination et formation, glisser oriente, relâcher confirme,
+   Échap annule. Les véhicules contournent bâtiments et couverts,
+   suivent le relief et traversent la rivière **au gué** ; l'eau
+   profonde est refusée (agent terrestre).
+5. **Embarquement** : amener une escouade près du transport (ou du
+   camion / de la jeep), sélectionner le véhicule, touche `B` =
+   embarquer les fantassins alliés proches (capacité dans l'Inspector :
+   transport 6, jeep 4, camion 4, char 0), touche `V` = débarquer tout
+   le monde à l'arrière du véhicule. Les passagers sont masqués à bord
+   (intérieur non modélisé) et réapparaissent au point de sortie :
+   c'est le seul repositionnement, jamais pendant le trajet. Si le
+   véhicule est détruit avec des passagers, ils débarquent au point
+   de sortie.
+6. **Tir véhicule** : transport, jeep et char tirent à vue (portée,
+   dégâts et cadence par véhicule dans l'Inspector, clip `Fire`) sans
+   chasser ni se repositionner comme des fantassins : ils obéissent
+   aux ordres du joueur. Le camion n'est pas armé.
+7. Objectif affiché en haut du HUD : **capturer le village de Cendre**
    (zone orange, 25 s de présence sans ennemi dans la zone). Victoire
    aussi par élimination du camp ennemi ; défaite si Alpha et Bravo
    sont éliminées ou après 15 minutes. L'écran de fin s'affiche dans
    le HUD et l'objectif passe en VICTOIRE / DÉFAITE.
-6. Munitions réelles : chaque tir consomme le chargeur affiché dans le
+8. Munitions réelles : chaque tir consomme le chargeur affiché dans le
    HUD, le rechargement puise dans une réserve finie (4 chargeurs par
    unité, réglable), et la zone de ravitaillement au dépôt (sud de la
    base) remplit les chargeurs. Chargeur et réserve vides = tir à
    blanc jusqu'au ravitaillement.
-7. Mini-carte en bas à droite : Alpha, Bravo et la zone objectif
+9. Mini-carte en bas à droite : Alpha, Bravo, les Blindés et la zone objectif
    (cibles explicites, les ennemis ne sont pas révélés).
-8. Points à valider en Play : relief et gué praticables, échelle de la
+10. Points à valider en Play : relief et gué praticables, échelle de la
    base / héliport / village, couverts qui bloquent la vue, capture
    contestée tant qu'un ennemi reste dans la zone, rechargement et
    ravitaillement, lisibilité du HUD et de la mini-carte.
@@ -43,7 +60,7 @@ Inspector, la scène ne fait que les régler.
 ## Monde (tout statique, avant Play)
 
 - **Terrain Gaia** 220 × 220 m, résolution 225 (espacement ≈ 0,98 m :
-  compatible avec une future tranchée de 2 m, voir lot 3), relief doux,
+  compatible avec une future tranchée de 2 m, voir lot 2), relief doux,
   collines au nord et sur les bords, plateaux aplatis pour la base, le
   village et le camp ennemi, réserve de profondeur > 1,5 m sous la base.
 - **Routes Gaia** : route principale base → gué → village → camp ennemi,
@@ -62,10 +79,19 @@ Inspector, la scène ne fait que les régler.
 - **Dépôt** : carburant, munitions, entrepôt logistique, camion de
   ravitaillement, zone de ravitaillement gameplay, et la **pelleteuse**
   `warlike-construction-excavator` garée en décor statique éditable
-  (aucun creusement en Play, voir lot 3).
-- **Véhicules statiques** WarLike Originals légers (transport de
-  troupes, jeep blindée, char, camion, hélicoptère, pelleteuse) avec
-  colliders explicites activés dans la scène. Aucun véhicule jouable.
+  (aucun creusement en Play, voir lot 2).
+- **Véhicules pilotables** (lot 1) WarLike Originals légers sous
+  `Player` : transport de troupes (6 places, armé), jeep blindée
+  (4 places, armée), char de bataille (armé, pas de passagers),
+  camion de ravitaillement (4 places, non armé), escouade `Blindés`
+  touche `3` ; transport ennemi sous `Enemy` (non sélectionnable).
+  Chacun est une entité de scène éditable avant Play : NavMeshAgent
+  terrestre (vitesse/accélération/vitesse angulaire/rayon dans
+  l'Inspector), collider explicite, marque de sélection,
+  `Socket_Driver` / `Socket_Passengers` / `Socket_Gunner` (armés) /
+  `Socket_Exit` statiques, clips `Drive`/`Steer`/`Fire` selon
+  l'asset. Hélicoptère et pelleteuse restent en décor statique sous
+  `World` (lots suivants).
 - **Couverts** : nids de mitrailleuse, barrières béton, murs Hesco,
   fortification, tous tagués `Cover` avec colliders explicites actifs —
   compatibles tels quels avec le repositionnement sous le feu de la
@@ -110,27 +136,36 @@ agressif / embuscade / défensif selon l'unité.
 
 Nouveaux scripts réutilisables (dans `examples/gameplay/3d/rts/`, sources
 embarquées dans la scène à l'identique, testées) :
-`RTSMissionController.wls`, `RTSUnitAmmoLink.wls`.
+`RTSMissionController.wls`, `RTSUnitAmmoLink.wls`,
+`RTSVehicleController.wls` (lot 1 : paramètres Inspector capacité,
+rayon d'embarquement, vitesse/accélération/vitesse angulaire,
+point de sortie ; sélection/ordres/combat réutilisés tels quels).
 
 ## Limites honnêtes de cette tranche
 
 - Pas de menu principal, briefing, pause, paramètres, écran de stats,
-  sauvegarde de mission ni sélection de mission (lot 5).
+  sauvegarde de mission ni sélection de mission (lot 4).
 - IA ennemie individuelle (chasse / tenue de position), pas de
   coordination d'escouade ni feu-et-mouvement coordonné. Le
   repositionnement sous le feu / couvert de la PR #956 (fusionnée)
   est intégré : `RTSUnitCombat` embarqué à jour, paramètres Inspector
   `coverTag: Cover`, `preferCover`, distances et délais réglés dans la
   scène, couverts tagués avec colliders.
-- Véhicules et hélicoptère statiques : pas de déplacement, embarquement
-  ni tir véhicule ; pont décoratif, traversée non prouvée (lots 1–2).
+- Véhicules terrestres pilotables (lot 1) ; hélicoptère toujours
+  statique (lot 2), pelleteuse décor (lot 3) ; pont décoratif,
+  traversée non prouvée. Pas de conduite directe au clavier ni de
+  physique WheelCollider : le déplacement RTS passe par le
+  NavMeshAgent prouvé (contournement, relief, gués). Pas de
+  destruction de coque animée ni d'épave : à santé zéro le véhicule
+  cesse de tirer/rouler et débarque ses passagers. L'IA ennemie ne
+  pilote pas encore son transport (il tire à vue, sans ordre).
 - Pas de pose de couvert (lean/peek), vault, soins, portage, ragdoll,
   signaux d'escouade ; audio : racine `Audio` présente, aucune source
-  branchée ni validée (lot 4).
+  branchée ni validée (lot 3).
 - La ligne de vue du combat teste des boîtes de collision : les décors
   avec colliders bloquent la vue, le relief Gaia seul ne protège pas
   encore (voir lot 3, bloqueur LOS).
-- Scène ≈ 3,9 Mo : sauvegarde de partie (limite 8 Mo par slot) à
+- Scène ≈ 4,4 Mo : sauvegarde de partie (limite 8 Mo par slot) à
   mesurer en Play avant de promettre save/load sur cette carte.
 - Validation Play par Hardi en attente : échelle/orientation des décors,
   praticabilité du gué et des pentes, contestation de la zone.
@@ -140,12 +175,9 @@ embarquées dans la scène à l'identique, testées) :
 Après #955 et cette tranche #957, dans cet ordre, sans commencer ces
 lots dans #957 :
 
-1. **Véhicules pilotables** : contrôleur RTS véhicule (ordre de
-   déplacement, tir, destruction), sièges/embarquement d'escouade,
-   pont traversable NavMesh prouvé par agent réel.
-2. **Hélicoptères fonctionnels** : décollage/atterrissage, transport
+1. **Hélicoptères fonctionnels** : décollage/atterrissage, transport
    d'escouade, opérations héliport/base/dépôt.
-3. **Tranchées Gaia et pelleteuses** : faisable, mais séparé. Le noyau
+2. **Tranchées Gaia et pelleteuses** : faisable, mais séparé. Le noyau
    d'excavation éditeur existe (`applyTerrainCut`, EXC.01–03), le
    rendu / collider Rapier / NavMesh / sauvegarde suivent
    `terrainRevision3d`, et la pelleteuse réelle existe (garée au dépôt
@@ -165,14 +197,14 @@ lots dans #957 :
    déplacement dedans par les rampes, collisions/NavMesh à jour,
    save/load, aucun faux visuel. Aucune simulation de creusement dans
    cette tranche.
-4. **Audio spatial** : sources tirs/UI/ambiance, mixer, spatialisation
+3. **Audio spatial** : sources tirs/UI/ambiance, mixer, spatialisation
    validée en Play et export.
-5. **Menus et sauvegardes** : menu principal, briefing, sélection de
+4. **Menus et sauvegardes** : menu principal, briefing, sélection de
    mission, pause/paramètres, écran de fin avec statistiques,
    save/load et autosave, journal d'objectifs, UI escouades.
-6. **Animations restantes** : vault, lean/peek couvert, soins/portage,
+5. **Animations restantes** : vault, lean/peek couvert, soins/portage,
    ragdoll, signaux d'escouade, désync, LOD runtime.
-7. **Certification performances et mission complète** : charge soldats/
+6. **Certification performances et mission complète** : charge soldats/
    GPU, export Web CENDRE_02 certifié Chromium, parcours complet
    menu → mission → fin.
 
@@ -183,6 +215,10 @@ lots dans #957 :
 `Cover`, Alpha/Bravo/ennemi et stats par rôle, armes sur socket,
 objectif/HUD/mini-carte/caméra, sources de scripts = repo et
 compilation, aucune création de HUD/décor au Play, scène chargeable,
-plus deux comportements réels en runtime WarScript : munitions
-consommées/rechargées en duel, et capture de zone → victoire publiée
-avec écran de fin activé.
+plus comportements réels en runtime WarScript : munitions
+consommées/rechargées en duel, capture de zone → victoire publiée
+avec écran de fin activé, et lot 1 véhicules : ordre de déplacement
+avec contournement de bâtiment et facing, gué franchi / rivière
+profonde refusée sur le terrain et l'eau réels, embarquement B /
+débarquement à l'arrivée avec refus (ennemi, trop loin, véhicule),
+tir du char sans chasse, vitesse et capacité Inspector respectées.

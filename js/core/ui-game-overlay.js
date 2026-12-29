@@ -15,7 +15,8 @@ import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFo
 import {urlFor} from '../assets/catalog.js';
 import {uiTextProPicture} from './ui-text-pro.js';
 // The tactical HUD preset ships with the overlay so exported games can build it.
-export {tacticalHudPreset,createHudAlertQueue,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
+import {hudAlertText} from './ui-hud-preset.js';
+export {tacticalHudPreset,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -383,8 +384,19 @@ export function gameUiBinding(element,entities){
  // frame, so a selection change shows immediately; a dead, disabled,
  // destroyed or missing unit reads as empty, never as a stale value, and
  // the variable is cleared with the other globals on scene reload.
+ // Alert binding: the wired runtime queue (Hud.Alert / pushHudAlert)
+ // wins; a project script writing the named variable directly still works
+ // when the queue is empty. Expired alerts read as empty, never stale.
+ if(element.dataBinding==='alert'){
+  const queued=hudAlertText();
+  if(queued)return {value:1,max:1,text:queued};
+  const key=safeKey(element.dataKey)?element.dataKey:'alert';
+  const value=Object.hasOwn(sequenceRuntime.globals,key)?sequenceRuntime.globals[key]:null;
+  return {value:0,max:1,text:typeof value==='string'?value.slice(0,1024):''};
+ }
  if(['selection','selectedHealth','selectedStamina'].includes(element.dataBinding)){
-  const empty={value:0,max:1,text:'—'},selectionKey=safeKey(element.dataKey)?element.dataKey:'selectedId';
+  const none=element.dataBinding==='selection'&&typeof element.dataNoneText==='string'&&element.dataNoneText.trim()?element.dataNoneText.trim().slice(0,256):'—';
+  const empty={value:0,max:1,text:none},selectionKey=safeKey(element.dataKey)?element.dataKey:'selectedId';
   const id=Object.hasOwn(sequenceRuntime.globals,selectionKey)?sequenceRuntime.globals[selectionKey]:null;
   const actor=Number.isFinite(id)?entities.find(o=>o.id===id&&o.enabled!==false&&!o._sequenceDestroyed):null;
   const hp=actor?.stats?.health??actor?.hp;

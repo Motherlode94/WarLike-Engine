@@ -199,7 +199,7 @@ export function renderUiComponentsInspector(root,entity){
    body.append(row);
   }
   if(['image','rawImage','button','panel','minimap'].includes(entity.uiElement.kind))picturePicker(body,entity);
-  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['selection','Sélection (nom)'],['selectedHealth','Sélection · Santé'],['selectedStamina','Sélection · Endurance'],['objective','Objectif'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
+  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['selection','Sélection (nom)'],['selectedHealth','Sélection · Santé'],['selectedStamina','Sélection · Endurance'],['objective','Objectif'],['alert','Alerte HUD'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
   number(body,'uiElement','dataMax','Maximum variable / chrono',.001,1000000000,.1);
   number(body,'uiElement','healthTargetId','ID cible · 0 = joueur',0,1000000000,1);
   flag(body,'uiElement','interactable','Interactable (Play)');

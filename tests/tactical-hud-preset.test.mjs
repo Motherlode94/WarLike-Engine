@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tacticalHudPreset,createHudAlertQueue,hudContrastRatio,HUD_CONTRAST_PRESET} from '../js/core/ui-hud-preset.js';
+import {tacticalHudPreset,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from '../js/core/ui-hud-preset.js';
 import {gameUiBinding,gameUiElements} from '../js/core/ui-game-overlay.js';
 import {sequenceRuntime} from '../js/core/logic-sequences.js';
 
@@ -106,5 +106,54 @@ test('binding resolution stays cheap for a full HUD (H3 measure)',()=>{
  const perFrame=(performance.now()-start)/frames;
  console.log(`HUD bindings: ${bound.length} liaisons, ${perFrame.toFixed(3)} ms/frame`);
  assert.ok(perFrame<1,'HUD binding resolution under 1 ms per frame');
+ sequenceRuntime.globals={};
+});
+
+test('preset entities are scene-ready: stable ids from baseId, canvas marked, parents resolve',()=>{
+ // The HUD lives in the scene: preset entities are recorded as-is,
+ // visible/editable before Play, never created by a script at runtime.
+ const entities=tacticalHudPreset({name:'HUD Tactique',baseId:485});
+ assert.equal(entities[0].name,'HUD Tactique');
+ assert.equal(entities[0].id,485);
+ assert.equal(entities[0].hudPreset,'tactical-v1');
+ assert.ok(entities[0].uiCanvas);
+ const ids=new Set(entities.map(e=>e.id));
+ assert.equal(ids.size,entities.length);
+ for(const e of entities)if(e.parentId!=null)assert.ok(ids.has(e.parentId),e.name+' parent in preset');
+});
+
+test('no selection shows the preset none label, not a bare dash',()=>{
+ const entities=tacticalHudPreset();
+ const selection=byName(entities,'HUD Sélection').uiElement;
+ assert.equal(selection.dataNoneText,'Aucune sélection');
+ sequenceRuntime.globals={};
+ assert.equal(gameUiBinding(selection,entities).text,'Aucune sélection');
+ sequenceRuntime.globals={selectedId:999};
+ assert.equal(gameUiBinding(selection,entities).text,'Aucune sélection');
+ const custom=byName(tacticalHudPreset({labels:{none:'Rien de sélectionné'}}),'HUD Sélection').uiElement;
+ assert.equal(gameUiBinding(custom,entities).text,'Rien de sélectionné');
+ // Bars keep the dash: only the name line carries the label.
+ assert.equal(gameUiBinding(byName(entities,'HUD Santé barre').uiElement,entities).text,'—');
+ sequenceRuntime.globals={};
+});
+
+test('alert queue is wired: Hud.Alert pushes, the binding reads, expiry clears',()=>{
+ clearHudAlerts();sequenceRuntime.globals={};
+ const alert=byName(tacticalHudPreset(),'HUD Alerte').uiElement;
+ assert.equal(alert.dataBinding,'alert');
+ assert.equal(gameUiBinding(alert,[]).text,'');
+ assert.equal(pushHudAlert('Contact ennemi'),true);
+ assert.equal(pushHudAlert('Contact ennemi'),false);
+ assert.equal(gameUiBinding(alert,[]).text,'Contact ennemi');
+ assert.equal(hudAlertText(Date.now()+60000),'');
+ assert.equal(gameUiBinding(alert,[]).text,'');
+ // A project script writing the variable directly still shows when the
+ // queue is empty; the queue wins while it holds a live alert.
+ sequenceRuntime.globals={alert:'Message du projet'};
+ assert.equal(gameUiBinding(alert,[]).text,'Message du projet');
+ pushHudAlert('Alerte moteur');
+ assert.equal(gameUiBinding(alert,[]).text,'Alerte moteur');
+ clearHudAlerts();
+ assert.equal(gameUiBinding(alert,[]).text,'Message du projet');
  sequenceRuntime.globals={};
 });

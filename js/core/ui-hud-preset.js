@@ -50,6 +50,15 @@ export function createHudAlertQueue({max=5,durationMs=4000}={}){
  };
 }
 
+// Runtime alert queue wired into the HUD: project scripts push through
+// Hud.Alert (WarScript) or pushHudAlert (JS); the overlay's "alert"
+// binding reads hudAlertText() every frame, so expiry and deduplication
+// apply without any project-side timer. One queue per Play session.
+let hudAlerts=createHudAlertQueue();
+export function pushHudAlert(text,now=Date.now()){return hudAlerts.push(text,now)}
+export function hudAlertText(now=Date.now()){return hudAlerts.current(now)}
+export function clearHudAlerts(){hudAlerts=createHudAlertQueue()}
+
 const num=(v,fallback,min,max)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
 const str=(v,fallback)=>typeof v==='string'&&v.trim()?v.trim().slice(0,256):fallback;
 const key=(v,fallback)=>/^[a-zA-Z_][a-zA-Z0-9_.:-]{0,79}$/.test(String(v||''))?String(v):fallback;
@@ -93,7 +102,7 @@ export function tacticalHudPreset(options={}){
   entities.push(entity);return entity;
  };
  const canvas=add(str(o.name,'HUD Canvas'),null,defaultUiRect(),null,{
-  uiCanvas:{...defaultUiCanvas(),scaleText:true,sortOrder:num(o.sortOrder,10,-100,100)}
+  uiCanvas:{...defaultUiCanvas(),scaleText:true,sortOrder:num(o.sortOrder,10,-100,100)},hudPreset:'tactical-v1'
  });
  const panel=(name,anchor,pivot,position,size)=>{
   const p=add(name,canvas.id,{anchorMin:anchor,anchorMax:anchor,pivot,anchoredPosition:position,sizeDelta:size},
@@ -109,7 +118,7 @@ export function tacticalHudPreset(options={}){
 
  // Squad panel, bottom-left: selected name + health/stamina of the selection.
  const squad=panel('HUD Escouade',[0,0],[0,0],[margin,margin],[360,150]);
- text(squad,'HUD Sélection',[16,-12],[328,34],labels.squad+' : {value}',{dataBinding:'selection',dataKey:selectionKey,fontStyle:'bold'});
+ text(squad,'HUD Sélection',[16,-12],[328,34],labels.squad+' : {value}',{dataBinding:'selection',dataKey:selectionKey,dataNoneText:labels.none,fontStyle:'bold'});
  text(squad,'HUD Santé label',[16,-54],[104,30],labels.health,{textColor:colors.muted});
  bar(squad,'HUD Santé barre',[124,-54],[220,28],'selectedHealth',colors.health);
  text(squad,'HUD Endurance label',[16,-96],[104,30],labels.stamina,{textColor:colors.muted});
@@ -132,7 +141,7 @@ export function tacticalHudPreset(options={}){
  text(objective,'HUD Objectif texte',[16,-12],[528,36],labels.objective+' : {value}',
   {dataBinding:'objective',dataKey:objectiveKey,alignment:'middleCenter',fontStyle:'bold'});
  text(objective,'HUD Alerte',[16,-56],[528,36],'{value}',
-  {dataBinding:'variable',dataKey:alertKey,alignment:'middleCenter',textColor:colors.alert});
+  {dataBinding:'alert',dataKey:alertKey,alignment:'middleCenter',textColor:colors.alert});
 
  // Optional minimap, top-left, display-only unless the project opts in.
  if(o.minimap===true){
@@ -148,3 +157,4 @@ export function tacticalHudPreset(options={}){
  }
  return entities;
 }
+

@@ -101,6 +101,22 @@ sélection via `Markers.Rings`.
 | `selectionRingColor` | `#5ec8ff` | couleur des anneaux |
 | `ringRefreshInterval` | 0,25 s | rafraîchissement des anneaux |
 
+### `RTSTacticalHudController.wls` — HUD tactique dans la scène
+
+Décision de Hardi : le HUD va directement dans CENDRE_01, visible et
+modifiable dans la scène avant Play ; les scripts ne font que mettre à
+jour les informations. Les entités Canvas du preset moteur sont
+enregistrées dans `warlike-scene.json` (entité « HUD Tactique » sous UI,
+escouade bas-gauche, munitions/ordres bas-droite, objectif haut-centre,
+mini-carte en option non incluse) et éditables dans l'Inspector.
+`RTSTacticalHudController.wls` est attaché à ce Canvas (`groupOrders`
+réglé sur le manager d'ordres) : il publie `selectedId` et `ammo` à
+chaque image, écoute les boutons d'ordres (`hud:order:advance|hold|fallback`
+→ Avancer / Tenir / Repli sur la sélection) et pousse les alertes dans la
+file moteur (`Hud.Alert`). Sans sélection, le HUD affiche « Aucune
+sélection ». Paramètres Inspector : `selectionKey`, `ammoKey`, `unitTag`,
+`orderDistance`. L'ancien « HUD Canvas » de la scène est conservé tel quel.
+
 ## Notes
 
 - La scène complète fait ~3,1 Mo (format d'import, scripts embarqués par

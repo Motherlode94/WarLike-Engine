@@ -111,6 +111,6 @@ test('the Inspector has the Persistant checkbox and stores nothing when it is of
  assert.match(inspector,/persistToggle\.checked=o\.persistAcrossScenes===true/);
  assert.match(inspector,/if\(persistToggle\.checked\)o\.persistAcrossScenes=true;else delete o\.persistAcrossScenes/);
  assert.match(inspector,/identity\.append\(icon,activeToggle,name\)/);
- assert.match(inspector,/labels\.append\(renderField,staticField,persistField\)/);
+ assert.match(inspector,/labels\.append\(renderField,sceneField,staticField,persistField\)/);
  assert.doesNotMatch(readFileSync(new URL('../js/core/scene-progress.js',import.meta.url),'utf8'),/localStorage|from '\.\.\/ui\//);
 });

@@ -77,8 +77,8 @@ test('a scene without a volume in reach is rendered exactly as before',()=>{
  assert.match(view,/float hazeThin=uHazeHeight>0\.\?exp\(-max\(\(uEye\.y\+vWorld\.y\)\*\.5,0\.\)\/uHazeHeight\):1\.;\n float fog=1\.-exp\(-pow\(max\(0\.,eyeDistance-uHazeStart\)\*uFogDensity\*uHazeDensity,2\.\)\);\n float fogAmount=clamp\(fog\*hazeThin,0\.,\.87\);vec3 fogTint=uHazeColor;/);
  assert.deepEqual(LEGACY_HAZE,{density:1,color:[.24,.34,.43],start:22,height:0});assert.deepEqual(skyEffects([]).haze,{...LEGACY_HAZE,color:[.24,.34,.43]});
  assert.match(view,/if\(uFogBlend>0\.\)\{/);assert.match(view,/vec3 fogged=mix\(lit,fogTint,fogAmount\);/);
- assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,renderQuality\.fog3d\);\n[\s\S]{0,1200}?gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');
- assert.match(view,/resolveVolumes\(state\.entities,viewCamera\.eye,\{sceneFog:renderSettingsFog\(gameProject\.lighting\),post:graphicsProfile3d\(\)\.post,weatherFog:atmosphere\.fog\}\)/);
+ assert.match(view,/gl\.uniform1f\(u\.exposure,renderQuality\.exposure3d\);gl\.uniform1f\(u\.fogDensity,fogFrame\.legacyDensity\);\n[\s\S]{0,1200}?gl\.uniform1f\(u\.fogBlend,sceneFog\.blend\);/,'the display preference still feeds the haze');
+ assert.match(view,/resolveVolumes\(effectEntities,viewCamera\.eye,\{sceneFog:renderSettingsFog\(gameProject\.lighting\),post:graphicsProfile3d\(\)\.post,weatherFog:atmosphere\.fog\}\)/);
  assert.equal(volume.resolveVolumes([],[0,2,0],{post:{},sceneFog:null}).fog.blend,0,'no Lighting-window fog: unchanged');
  assert.match(view,/postStack\?\.apply\(volumeFrame\.post,canvas\.width,canvas\.height,shafts\)/);assert.equal(skyEffects([]).rays,null,'no shafts without a Sky that asks for them');
  // A volume out of reach, switched off, with weight 0, or under an inactive parent: same thing.

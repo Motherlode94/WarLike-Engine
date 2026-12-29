@@ -5,7 +5,7 @@ import {workspace} from '../core/workspaces.js';
 import {state,notify} from '../core/state.js';
 import {toolsState} from '../core/view-options.js';
 
-const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1',PREF_ORTHO='warlike.sceneView.orthographic.v1';
+const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1',PREF_ORTHO='warlike.sceneView.orthographic.v1',PREF_FOG='warlike.sceneView.fog3d.v1';
 const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
 const writePref=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const ns='http://www.w3.org/2000/svg';
@@ -44,7 +44,8 @@ export function initSceneViewToolbar(){
  // Animated characters shown in the Scene in the pose the game starts with (frame 0 of their entry animation),
  // so a weapon placed on a hand outside Play sits where it will be in Play. Off: the model's bind pose.
  const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{const changed=view3d.editorRestPose!==on;view3d.editorRestPose=on;if(changed)notify()});
- const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);
+ const fog=toggle('sceneFogToggle','Brouillard','Afficher le brouillard et la brume dans la vue Scène 3D uniquement. Ne modifie pas le jeu ni le projet.',PREF_FOG,on=>{const changed=toolsState.sceneFog3d!==on;toolsState.sceneFog3d=on;if(changed)notify()});
+ const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);actions.insertBefore(fog,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.
  const size=72,c=size/2,len=24;
@@ -65,7 +66,7 @@ export function initSceneViewToolbar(){
  viewport.append(host);
  let last='';
  const frame=()=>{
-  const visible=workspace.mode==='3d'&&!state.playing;host.hidden=!visible;
+  const visible=workspace.mode==='3d'&&!state.playing;host.hidden=!visible;fog.hidden=workspace.mode!=='3d';
   if(visible){
    const key=view3d.yaw.toFixed(3)+','+view3d.pitch.toFixed(3);
    if(key!==last){

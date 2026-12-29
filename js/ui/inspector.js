@@ -1,4 +1,4 @@
-import {activeSelf,setActiveSelf,syncActiveHierarchy,underInactiveParent} from '../core/active-hierarchy.js';
+import {activeSelf,setActiveSelf,syncActiveHierarchy,underInactiveParent,eyeHiddenIds} from '../core/active-hierarchy.js';
 import {hasObjectMesh3d,hasObjectSprite2d} from '../core/object-visual.js';
 import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {renderModelCalibration} from './model-calibration-inspector.js';
@@ -790,7 +790,14 @@ const renderField=document.createElement('label');
 renderField.className='unity-object-static-field';
 const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Rendu visuel en jeu uniquement. Les lumières, scripts et collisions restent actifs.';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
 renderField.append(visible,document.createTextNode('Rendu'));
-labels.append(renderField,staticField,persistField);
+// The work-view eye is independent of GameObject activation and Play render.
+const sceneField=document.createElement('label');sceneField.className='unity-object-static-field';
+const sceneToggle=document.createElement('input');sceneToggle.type='checkbox';sceneToggle.checked=o.editorHidden===true;sceneToggle.disabled=state.playing;
+sceneToggle.title='Masquer cet objet, ses enfants et leurs effets dans la vue Scène uniquement (œil de la Hierarchy).';
+sceneToggle.setAttribute('aria-label','Masquer dans la vue Scène');
+sceneToggle.onchange=()=>{o.editorHidden=sceneToggle.checked;record('Visibilité de travail : '+o.name);notify()};
+sceneField.append(sceneToggle,document.createTextNode('Masquer scène'));
+labels.append(renderField,sceneField,staticField,persistField);
 header.append(identity);
 if(underInactiveParent(o,state.entities)){
  const note=document.createElement('div');
@@ -798,6 +805,11 @@ if(underInactiveParent(o,state.entities)){
  note.textContent='Inactif dans la scène (parent désactivé)';
  activeToggle.setAttribute('aria-description',note.textContent);
  header.append(note);
+}
+if(eyeHiddenIds(state.entities).has(o.id)){
+ const note=document.createElement('div');note.className='inspector-parent-inactive';
+ note.textContent=o.editorHidden===true?'Masqué dans la vue Scène (œil ; activation et Play inchangés)':'Masqué dans la vue Scène (parent masqué)';
+ sceneToggle.setAttribute('aria-description',note.textContent);header.append(note);
 }
 header.append(labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
 // Unity: an object of the interface has a RectTransform instead of a Transform.

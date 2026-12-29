@@ -1,6 +1,7 @@
 import {profileDraw} from './runtime-profiler.js';
 import {fxRuntime,fxColor,activeParticleTextures,particleTextureImage} from './fx-runtime.js';
 import {particleTile} from './particle-system.js';
+import {effectOwnerVisible} from './active-hierarchy.js';
 // At most 8 embedded textures plus procedural, per blend mode.
 export function createFxRenderer3d(gl){
  const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
@@ -20,7 +21,7 @@ export function createFxRenderer3d(gl){
   entry={texture,width:image.naturalWidth,height:image.naturalHeight};textures.set(source,entry);return entry;
  };
  const rgb=color=>{const key=fxColor(color);if(!colors.has(key)){if(colors.size>128)colors.clear();colors.set(key,[1,3,5].map(i=>parseInt(key.slice(i,i+2),16)/255))}return colors.get(key)};
- function draw(camera,width,height,entities=[],viewportSize=null){
+ function draw(camera,width,height,entities=[],viewportSize=null,hidden=null){
   stats.particles=0;stats.drawCalls=0;const active=activeParticleTextures(fxRuntime.particles,'3d');for(const [key,entry] of textures)if(!active.has(key)){gl.deleteTexture(entry.texture);textures.delete(key)}if(!fxRuntime.particles.length&&!fxRuntime.rings.length&&!entities.some(o=>o.heroState?.shield>0))return;
   gl.useProgram(program);gl.uniform3fv(u.Eye,camera.eye);gl.uniform3fv(u.Right,camera.right);gl.uniform3fv(u.Up,camera.up);gl.uniform3fv(u.Forward,camera.forward);gl.uniform2f(u.Viewport,viewportSize?.[0]||gl.drawingBufferWidth||width,viewportSize?.[1]||gl.drawingBufferHeight||height);gl.uniform1f(u.MaxPoint,Math.min(128,maxPoint));
   // Same lens as the scene (was hard-coded to 60° / 0.1–300).
@@ -33,13 +34,13 @@ export function createFxRenderer3d(gl){
   for(const smoke of [false,true])for(const key of [null,...ready.keys()]){let cursor=0;
    const entry=ready.get(key);gl.bindTexture(gl.TEXTURE_2D,entry?.texture||fallbackTexture);
    const add=(x,y,z,size,color,alpha,rotation=0,shape=0,uv=[0,0,1,1],aspect=[1,1])=>{const px=x/64,py=z/64,pz=y/64;if((px-camera.eye[0])*camera.forward[0]+(py-camera.eye[1])*camera.forward[1]+(pz-camera.eye[2])*camera.forward[2]<=.1)return;if(cursor+16>storage.length)return;const c=rgb(color);storage.set([px,py,pz,size/64,...c,alpha,rotation,shape,...uv,...aspect],cursor);cursor+=16};
-   const batch=fxRuntime.particles.filter(p=>p.mode==='3d'&&(p.blendMode==='alpha'||p.kind==='smoke')===smoke&&(ready.has(p.textureDataUrl)?p.textureDataUrl:null)===key);
+   const batch=fxRuntime.particles.filter(p=>effectOwnerVisible(p,hidden)&&p.mode==='3d'&&(p.blendMode==='alpha'||p.kind==='smoke')===smoke&&(ready.has(p.textureDataUrl)?p.textureDataUrl:null)===key);
    if(smoke){const depth=p=>(p.x/64-camera.eye[0])*camera.forward[0]+(p.z/64-camera.eye[1])*camera.forward[1]+(p.y/64-camera.eye[2])*camera.forward[2];batch.sort((a,b)=>depth(b)-depth(a))}
    for(const p of batch){const fade=p.renderAlpha??1-p.age/p.life;let color=p.renderColor||p.color,size=(p.renderSize??p.size*(.65+fade*.4))*5,shape=({glow:0,soft:1,disc:2,square:3})[p.renderShape]??0,rotation=p.renderRotation||0,uv=[0,0,1,1],aspect=[1,1];
     if(entry){const tile=particleTile(p.renderFrame||0,p.tilesX||1,p.tilesY||1,entry.width,entry.height);if(tile.w>0&&tile.h>0){shape=4;uv=tile.uv;const max=Math.max(tile.w,tile.h);aspect=[tile.w/max,tile.h/max];size*=Math.SQRT2;if(p.textureTint===false)color='#ffffff'}}
     add(p.x,p.y,p.z,size,color,fade*.9,rotation,shape,uv,aspect);if(p.trail)for(let i=0;i<p.trail.length;i++){const at=p.trail[i];add(at.x,at.y,at.z,size*.35,color,fade*.4*(i+1)/p.trail.length,rotation,shape,uv,aspect)}}
    if(!smoke&&key===null){
-    for(const ring of fxRuntime.rings){if(ring.mode!=='3d')continue;const t=ring.age/ring.life,radius=ring.radius*t;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;add(ring.x+Math.cos(a)*radius,ring.y+(ring.plane==='vertical'?0:Math.sin(a)*radius),ring.z+(ring.plane==='vertical'?Math.sin(a)*radius:0),9,ring.color,(1-t)*.8)}}
+    for(const ring of fxRuntime.rings){if(ring.mode!=='3d'||!effectOwnerVisible(ring,hidden))continue;const t=ring.age/ring.life,radius=ring.radius*t;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;add(ring.x+Math.cos(a)*radius,ring.y+(ring.plane==='vertical'?0:Math.sin(a)*radius),ring.z+(ring.plane==='vertical'?Math.sin(a)*radius:0),9,ring.color,(1-t)*.8)}}
    }
    if(!cursor)continue;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,storage.subarray(0,cursor),gl.DYNAMIC_DRAW);
    for(let i=0;i<attributes.length;i++){gl.enableVertexAttribArray(attributes[i]);gl.vertexAttribPointer(attributes[i],[3,1,4,2,4,2][i],gl.FLOAT,false,64,[0,12,16,32,40,56][i])}

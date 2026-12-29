@@ -1,6 +1,7 @@
 import {normalizeGameCursor} from './pointer-state.js';
 import {normalizeAudioMixerGroups} from './audio.js';
 import {sanitizeRenderSettings} from './render-settings.js';
+import {setLegacyHazeDefault} from './atmosphere.js';
 import {validateScript} from '../../script-editor/core.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {variableTypes} from './blueprint-types.js';
@@ -13,10 +14,15 @@ import {sanitizeProjectPrefabs} from './project-prefabs.js';
 import {setReferenceProject} from './scene-instance.js';
 import {emptyAssetFolders,sanitizeAssetFolders} from './asset-user-folders.js';
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],prefabs:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,assetFolders:emptyAssetFolders()});
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],prefabs:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,environmentDefaults:'explicit-fog-v1',assetFolders:emptyAssetFolders()});
 // Compatibility policy v1: only the historical project format may use implicit player
 // camera and sprite facing. New Hub projects explicitly select neutral v1.
-export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1'};
+// Fog defaults follow the same split: a fresh project carries
+// environmentDefaults:'explicit-fog-v1' (no fog unless Lighting/Sky/Weather/Volume asks
+// for it); a project restored without that marker keeps the historical implicit haze,
+// so existing scenes render in Play/export exactly as before. No scene is rewritten.
+export const gameProject={...freshGameProject(),behaviorPolicy:'legacy-v1',environmentDefaults:'legacy'};
+export const explicitFogDefaults=()=>gameProject.environmentDefaults==='explicit-fog-v1';
 setReferenceProject(()=>gameProject); // copies of objects read the types of their script fields here
 export const implicitPlayerBehaviors=()=>gameProject.behaviorPolicy!=='neutral-v1';
 const clone=value=>structuredClone(value);
@@ -53,7 +59,7 @@ export function validEntities(entities){
    ||(o.type==='terrain3d'&&validTerrainHeightfield(o.terrainHeightfield))));
 }
 export function restoreGameProject(value,{entities=null,genre=null}={}){
- const next={...freshGameProject(),behaviorPolicy:value?.behaviorPolicy==='neutral-v1'?'neutral-v1':'legacy-v1'};
+ const next={...freshGameProject(),behaviorPolicy:value?.behaviorPolicy==='neutral-v1'?'neutral-v1':'legacy-v1',environmentDefaults:value?.environmentDefaults==='explicit-fog-v1'?'explicit-fog-v1':'legacy'};
  if(value&&typeof value==='object'){
   for(const key of ['id','activeSceneId','startupSceneId'])if(safeKey(value[key]))next[key]=value[key];
   if(['classic','kenney-blue','kenney-grey'].includes(value.uiSkin))next.uiSkin=value.uiSkin;
@@ -82,7 +88,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   if(Array.isArray(value.variables))next.variables=value.variables.filter(v=>v&&safeKey(v.name)&&variableTypes.includes(v.type)).map(clone);
  }
  next.genre=resolveGameGenre(value?.genre??genre,entities||next.scenes.find(s=>s.id===next.activeSceneId)?.entities||[]);
- Object.assign(gameProject,next);return gameProject;
+ Object.assign(gameProject,next);setLegacyHazeDefault(!explicitFogDefaults());return gameProject;
 }
 export function captureGameScene(entities,camera,{id=gameProject.activeSceneId,name=id}={}){
  if(!safeKey(id)||!validEntities(entities))throw Error('La scène ou son identifiant est invalide.');

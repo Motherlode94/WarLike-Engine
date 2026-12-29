@@ -63,10 +63,20 @@ test('tir à vue : RTSUnitCombat sur les 14 unités, paramètres Inspector régl
     assert.equal(combat.source,combatSource,'source embarquée = exemple du repo');
     assert.ok(combat.values.attackRange>0&&combat.values.fireInterval>0);
   }
-  assert.ok(player.every(e=>scriptOf(e,'RTSUnitCombat.wls').values.chaseTarget===false),
-    'joueur : tient la position, tire à vue');
-  assert.ok(enemy.every(e=>scriptOf(e,'RTSUnitCombat.wls').values.chaseTarget===true),
-    'ennemi : avance au contact');
+  // Régression 2026-12-29 : joueur chaseTarget=false se figeait au
+  // premier contact pendant que l'ennemi avançait. Les deux camps
+  // avancent jusqu'à la même portée préférée.
+  for(const e of units){
+    const v=scriptOf(e,'RTSUnitCombat.wls').values;
+    assert.equal(v.chaseTarget,true,e.name+' avance au contact');
+    assert.equal(v.preferredRange,14,e.name+' portée préférée 14 m');
+  }
+  // Références de scripts sur sa propre entité (les ennemis copiés
+  // depuis le joueur pointaient sur les soldats RD Congo).
+  for(const e of units)for(const sc of e.warScripts||[])
+    for(const k of ['identity','health','stance','orders'])
+      if(k in (sc.values||{}))assert.equal(sc.values[k],e.id,
+        e.name+' '+sc.name+'.'+k+' sur sa propre entité');
 });
 
 test('visualisation des ordres : RTSOrderPreview branché, ancien clic droit désactivé',()=>{
@@ -86,7 +96,7 @@ test('visualisation des ordres : RTSOrderPreview branché, ancien clic droit dé
 test('scripts réutilisables : compilation WarScript et paramètres exposés',()=>{
   for(const [name,source,params] of [
     ['RTSUnitCombat',combatSource,['detectionRange','attackRange','attackDamage',
-      'fireInterval','requireLineOfSight','chaseTarget','turnSpeed',
+      'fireInterval','requireLineOfSight','chaseTarget','preferredRange','turnSpeed',
       'repositionUnderFire','repositionDistance','underFireDelay',
       'repositionCooldown','preferCover','coverTag','coverSearchRange',
       'coverStandOff','coverHoldTime','anchorRadius']],
@@ -170,17 +180,18 @@ function duel(obstacle,extra=[],steps=200,setup=null){
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const startA=[a.x,a.y],startB=[b.x,b.y];
-  let maxDispA=0,maxDispB=0;
+  let maxDispA=0,maxDispB=0,maxXA=a.x/64;
   if(setup)setup(a,b,runtime,ctx);
   for(let i=0;i<steps;i++){
     runtime.update(0.05,ctx);runtime.late?.();
     updateNavMeshAgents(list,0.05,'3d');
     maxDispA=Math.max(maxDispA,Math.hypot(a.x-startA[0],a.y-startA[1])/64);
     maxDispB=Math.max(maxDispB,Math.hypot(b.x-startB[0],b.y-startB[1])/64);
+    maxXA=Math.max(maxXA,a.x/64);
   }
   assert.deepEqual(runtime.errors,[]);
   const fields=(e,name)=>scriptOf(e,name).runtime.fields;
-  return {a,b,fields,maxDispA,maxDispB,list};
+  return {a,b,fields,maxDispA,maxDispB,maxXA,list};
 }
 test('tir à vue réel : les deux camps tirent, la santé baisse',()=>{
   const {a,b,fields}=duel(false);
@@ -249,12 +260,12 @@ test('couvert rejoint sous le feu et ligne de vue bloquée derrière le décor',
     collision3d:true,solid3d:true,rotation:90,tags:['Cover'],
     collider3d:{enabled:true,shape:'box',width:0,height:0,depth:0,radius:0,
       offsetX:0,offsetY:0,offsetZ:0}};
-  const {a,fields}=duel(false,[cover],160);
+  const {a,fields,maxXA}=duel(false,[cover],160);
   assert.ok(fields(a,'RTSUnitCombat.wls').repositions>=1,
     'le joueur rejoint un couvert');
-  // Position finale ou de passage à l'est du décor (côté opposé à
-  // l'ennemi) : x entité au-delà du décor.
-  assert.ok(a.x/64>-0.5,'joueur passé derrière le décor, x='+(a.x/64).toFixed(1));
+  // Passage à l'est du décor pendant le duel ; ensuite l'avance
+  // d'engagement reprend vers l'ouest.
+  assert.ok(maxXA>-0.5,'joueur passé derrière le décor, x max='+maxXA.toFixed(1));
 });
 
 test('ordre explicite du joueur prioritaire sur le repositionnement',()=>{
@@ -504,4 +515,48 @@ test('caserne ennemie : production IA automatique sur budget propre',()=>{
   assert.equal(r.fields(unit,'RTSUnitIdentity.wls').factionId,1,
     'faction ennemie');
   assert.ok(scriptOf(unit,'RTSUnitCombat.wls'),'renfort ennemi combattant');
+});
+
+test('avance comparable des deux camps sans ordre (régression 2026-12-29)',()=>{
+  // Simulation réelle 7 contre 7 aux positions de la scène, couverts
+  // inclus, 10 s, aucun ordre joueur. Avant correctif : avance nette
+  // moyenne joueur 2,5 m / ennemi 3,9 m, parcouru 4,1 m / 9,2 m.
+  const list=[...units,...entities.filter(e=>(e.tags||[]).includes('Cover'))]
+    .map(e=>structuredClone(e));
+  const simUnits=list.filter(e=>(e.tags||[]).includes('RTSUnit'));
+  const start=new Map(simUnits.map(e=>[e.id,[e.x/64,e.y/64]]));
+  const prev=new Map(simUnits.map(e=>[e.id,[e.x,e.y]]));
+  const travelled=new Map(simUnits.map(e=>[e.id,0]));
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();
+  for(let i=0;i<200;i++){
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+    for(const e of simUnits){
+      const p=prev.get(e.id);
+      travelled.set(e.id,travelled.get(e.id)+
+        Math.hypot(e.x-p[0],e.y-p[1])/64);
+      prev.set(e.id,[e.x,e.y]);
+    }
+  }
+  assert.deepEqual(runtime.errors,[]);
+  const metrics=faction=>{
+    const camp=simUnits.filter(e=>factionOf(e)===faction);
+    const dir=faction===0?-1:1; // joueur à l'est, ennemi à l'ouest
+    const advance=camp.map(e=>dir*(e.x/64-start.get(e.id)[0]));
+    const path=camp.map(e=>travelled.get(e.id));
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    return {advance:avg(advance),path:avg(path),
+      repos:camp.reduce((a,e)=>a+
+        scriptOf(e,'RTSUnitCombat.wls').runtime.fields.repositions,0)};
+  };
+  const p=metrics(0),en=metrics(1);
+  assert.ok(p.advance>4,'joueur avance de '+p.advance.toFixed(1)+' m en moyenne');
+  assert.ok(en.advance>4,'ennemi avance de '+en.advance.toFixed(1)+' m en moyenne');
+  assert.ok(p.advance>en.advance*0.55,
+    'avance joueur comparable ('+p.advance.toFixed(1)+' vs '+en.advance.toFixed(1)+' m)');
+  assert.ok(p.path>7&&en.path>7,
+    'aucun camp statique (parcouru '+p.path.toFixed(1)+' vs '+en.path.toFixed(1)+' m)');
+  assert.ok(p.repos>=8&&en.repos>=8,'repositionnements des deux camps');
 });

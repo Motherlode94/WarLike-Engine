@@ -87,7 +87,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Vector2:{x:F,y:F,magnitude:F,sqrMagnitude:F,normalized:V2},
  Quaternion:{x:F,y:F,z:F,w:F,eulerAngles:V3,normalized:Q},
  Color:{r:F,g:F,b:F,a:F},
- GameObject:{name:S,tag:S,layer:I,activeSelf:B,activeInHierarchy:B,transform:T,gameObject:GO},
+ GameObject:{id:I,name:S,tag:S,layer:I,activeSelf:B,activeInHierarchy:B,transform:T,gameObject:GO},
  Transform:{...common,position:V3,localPosition:V3,eulerAngles:V3,localEulerAngles:V3,rotation:Q,localRotation:Q,localScale:V3,lossyScale:V3,forward:V3,right:V3,up:V3,parent:T,root:T,childCount:I},
  Rigidbody:{...common,velocity:V3,linearVelocity:V3,angularVelocity:V3,mass:F,useGravity:B,isKinematic:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V3,rotation:Q,freezeRotation:B},
  Rigidbody2D:{...common,velocity:V2,linearVelocity:V2,angularVelocity:F,mass:F,gravityScale:F,isKinematic:B,bodyType:'RigidbodyType2D',freezeRotation:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V2,rotation:F},
@@ -651,7 +651,7 @@ export function createUnityApi(env){
   {const v=uiGet(t,o,name,r);if(v!==undefined)return v}
   // Members every component and the GameObject share.
   if(name==='gameObject')return ref('GameObject',o);if(name==='transform')return ref('Transform',o);
-  if(name==='name')return String(o.name||'');if(name==='tag')return Array.isArray(o.tags)&&o.tags[0]||'Untagged';
+  if(name==='id')return o.id;if(name==='name')return String(o.name||'');if(name==='tag')return Array.isArray(o.tags)&&o.tags[0]||'Untagged';
   if(t==='Script')return env.scripts.getField(o.id,r.script,name);
   if(t==='GameObject'){
    if(name==='activeSelf')return o.enabled!==false;if(name==='activeInHierarchy')return activeInHierarchy(o);if(name==='layer')return Number.isInteger(o.layer)?o.layer:0;

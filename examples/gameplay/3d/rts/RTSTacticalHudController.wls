@@ -78,7 +78,7 @@ public class RTSTacticalHudController : MonoBehaviour
             Set(ammoKey, 0);
             return;
         }
-        Set(selectionKey, first.gameObject.id);
+        Set(selectionKey, first.id);
         RTSUnitAmmo ammo = first.GetComponent<RTSUnitAmmo>();
         Set(ammoKey, ammo != null ? ammo.rounds : 0);
     }

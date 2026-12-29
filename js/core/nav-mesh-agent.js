@@ -443,6 +443,29 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
  if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
  return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
 }
+
+/** Minimum-total-distance member→slot assignment (Hungarian algorithm, O(n³), n ≤ 128).
+ * @param {{x:number,y:number}[]} points @param {{x:number,y:number}[]} slots
+ * @returns {({x:number,y:number}|null)[]} the slot for each point, in order */
+function optimalSlots(points,slots){
+ const n=points.length;if(!n||slots.length!==n)return points.map(()=>null);
+ // Distance plus a quadratic term: equal-total assignments then prefer balanced legs and
+ // preserved lanes (the rear unit does not take the front slot through its neighbour).
+ const cost=points.map(p=>slots.map(s=>{const d=Math.hypot(s.x-p.x,s.y-p.y);return d+d*d/10000}));
+ const u=new Array(n+1).fill(0),v=new Array(n+1).fill(0),match=new Array(n+1).fill(0),way=new Array(n+1).fill(0);
+ for(let i=1;i<=n;i++){
+  match[0]=i;let j0=0;const minv=new Array(n+1).fill(Infinity),used=new Array(n+1).fill(false);
+  do{used[j0]=true;const i0=match[j0];let delta=Infinity,j1=0;
+   for(let j=1;j<=n;j++){if(used[j])continue;const cur=cost[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<delta){delta=minv[j];j1=j}}
+   for(let j=0;j<=n;j++){if(used[j]){u[match[j]]+=delta;v[j]-=delta}else minv[j]-=delta}
+   j0=j1;
+  }while(match[j0]);
+  do{const j1=way[j0];match[j0]=match[j1];j0=j1}while(j0);
+ }
+ const result=new Array(n).fill(null);
+ for(let j=1;j<=n;j++)if(match[j])result[match[j]-1]=slots[j-1];
+ return result;
+}
 /**
  * FP.01 — Formation Preview: where a group order would send each member, without giving it. Same assignment as
  * setGroupDestination (distinct reachable slots, nearest first, up to eight attempts per agent, each agent's own
@@ -475,8 +498,14 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  const slots=formationSlots(group.length,center,wanted,shape,spacing);
  if(slots.some(q=>!Number.isFinite(q.x)||!Number.isFinite(q.y)))return empty;
  const env=placeEnvironment(entities,mode),free=new Set(slots),planned=[];
- for(const o of group){
-  const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+ // Global assignment first (Hungarian, total travel distance): greedy nearest-first in member
+ // order crosses lanes — unit 2 takes the slot across unit 1's lane, they block each other and
+ // a 10 m formation order takes ~17 s of wandering instead of ~3 s (facing formation test,
+ // final rotation 68.6° mid-detour). The optimal slot is tried first; refusal falls back to
+ // the nearest free slots as before, so occupied/unreachable handling is unchanged.
+ const optimal=optimalSlots(group.map(o=>agentPoint(o,mode)),slots);
+ for(const [index,o] of group.entries()){
+  const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>(a===optimal[index]?-1:b===optimal[index]?1:Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)));
   /** @type {{slotIndex:number,reason:'occupied'|'surface'|'unreachable'}[]} */const attempts=[];
   let assigned=null,route=null,elevation=null;
   for(const slot of ordered.slice(0,maxAttempts)){

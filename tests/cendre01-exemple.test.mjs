@@ -321,3 +321,187 @@ test('HUD tactique dans la scène : visible avant Play, liaisons branchées, auc
   // L'ancien HUD de la scène est conservé, pas dupliqué ni écrasé.
   assert.equal(entities.filter(e=>e.name==='HUD Canvas').length,1);
 });
+
+// --- Production par les bâtiments (Caserne / Usine / Héliport) ---
+import {emitUiEvent} from '../js/core/ui-events.js';
+const productionSource=readFileSync(new URL(
+  '../examples/gameplay/3d/rts/RTSBuildingProduction.wls',import.meta.url),'utf8');
+const productionOf=name=>scriptOf(entities.find(e=>e.name===name),
+  'RTSBuildingProduction.wls');
+
+test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspector',()=>{
+  const compiled=compileWarScript(productionSource);
+  assert.deepEqual(compiled.diagnostics,[],'RTSBuildingProduction compile');
+  for(const param of ['buildingType','factionId','unitModel','spawnPoint',
+    'rallyPoint','creditCost','supplyCost','productionTime','maxQueue',
+    'useOwnBudget','autoProduce','produceSignal','cancelSignal'])
+    assert.match(productionSource,new RegExp('public\\s+\\w+\\s+'+param+'\\b'),
+      param+' exposé à l’Inspector');
+  const expected=[['Caserne','Caserne',0],['Usine','Usine',0],
+    ['Héliport','Héliport',0],['Caserne ennemie','Caserne',1]];
+  for(const [name,type,faction] of expected){
+    const prod=productionOf(name);
+    assert.ok(prod,name+' a RTSBuildingProduction');
+    assert.equal(prod.source,productionSource,name+' source = exemple repo');
+    assert.equal(prod.values.buildingType,type);
+    assert.equal(prod.values.factionId,faction);
+    assert.ok(prod.values.creditCost>0&&prod.values.productionTime>0&&
+      prod.values.maxQueue>=1,name+' coût/temps/file réglés');
+    const model=entities.find(e=>e.id===prod.values.unitModel);
+    assert.ok(model&&model.enabled===false,name+' modèle désactivé dans la scène');
+    assert.ok((model.tags||[]).includes('RTSUnit'),name+' modèle tagué RTSUnit');
+    // Source des unités produites : Realistic Assets uniquement
+    // (armes Tactical Weapons à part, via Socket_Weapon).
+    assert.match(model.assetId,/^warlike-meshy-/,
+      name+' modèle Realistic Assets ('+model.assetId+')');
+    const building=entities.find(e=>e.name===name);
+    assert.match(building.assetId,/^warlike-meshy-/,
+      name+' bâtiment Realistic Assets');
+    assert.equal(model.navMeshAgent?.enabled,true,name+' modèle déplaçable');
+    for(const key of ['spawnPoint','rallyPoint'])
+      assert.ok(entities.some(e=>e.id===prod.values[key]),
+        name+' '+key+' présent dans la scène');
+  }
+  // La recrue produite tire : le modèle porte RTSUnitCombat.
+  const recruitModel=entities.find(e=>e.id===productionOf('Caserne').values.unitModel);
+  assert.ok(scriptOf(recruitModel,'RTSUnitCombat.wls'),'modèle recrue armé et combattant');
+  const weapon=entities.find(w=>w.parentId===recruitModel.id&&w.socket3d);
+  assert.equal(weapon.socket3d.targetId,recruitModel.id,'arme socket sur le modèle');
+  // Interface Canvas native : panneau + boutons produire/annuler par type.
+  const panel=entities.find(e=>e.name==='Panneau Production');
+  assert.ok(panel,'panneau Production dans le Canvas');
+  const buttons=entities.filter(e=>e.parentId===panel.id&&
+    e.uiElement?.kind==='button');
+  assert.equal(buttons.length,6,'produire + annuler pour les 3 types');
+  for(const b of buttons){
+    assert.match(b.uiElement.eventName,/^hud:produce:/);
+    assert.equal(b.uiElement.onClick?.length,1,b.name+' onClick natif');
+    assert.ok(['QueueProduction','CancelProduction'].includes(
+      b.uiElement.onClick[0].method));
+  }
+  // Sauvegarde/réouverture : réglages production et boutons inchangés.
+  const reopened=JSON.parse(JSON.stringify(scene)).workspaces['3d'].entities;
+  for(const [name] of expected){
+    const before=productionOf(name);
+    const after=scriptOf(reopened.find(e=>e.name===name),
+      'RTSBuildingProduction.wls');
+    assert.deepEqual(after.values,before.values,name+' valeurs après sauvegarde');
+  }
+});
+
+// Simulation réelle d'un bâtiment producteur de la scène.
+function produce(buildingName,buttonLabel,steps,setup=null,overrides=null){
+  const building=entities.find(e=>e.name===buildingName);
+  const prod=productionOf(buildingName).values;
+  const model=entities.find(e=>e.id===prod.unitModel);
+  const ids=[259,building.id,prod.spawnPoint,prod.rallyPoint,model.id,
+    ...entities.filter(e=>e.parentId===model.id).map(e=>e.id)];
+  const button=buttonLabel?entities.find(e=>e.name==='Btn '+buttonLabel):null;
+  if(button)ids.push(button.id);
+  const list=[...new Set(ids)].map(id=>structuredClone(
+    entities.find(e=>e.id===id)));
+  if(overrides)for(const [entityName,scriptName,field,value] of overrides){
+    const target=list.find(e=>e.name===entityName);
+    scriptOf(target,scriptName).values[field]=value;
+  }
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();
+  const step=n=>{for(let i=0;i<n;i++){runtime.update(0.05,ctx);
+    runtime.late?.();updateNavMeshAgents(list,0.05,'3d');}};
+  step(5);
+  if(setup)setup({list,ctx,runtime,step,button,
+    fields:(e,n)=>scriptOf(e,n).runtime.fields,
+    building:list.find(e=>e.id===building.id),
+    manager:list.find(e=>e.id===259)});
+  else if(button){emitUiEvent(button.id,'click');step(steps);}
+  assert.deepEqual(runtime.errors,[],buildingName+' sans erreur runtime');
+  return {list,ctx,step,
+    fields:(e,n)=>scriptOf(e,n).runtime.fields,
+    building:list.find(e=>e.id===building.id),
+    manager:list.find(e=>e.id===259)};
+}
+
+test('production réelle par type : file, progression, coût, ralliement',()=>{
+  const cases=[['Caserne','Recruter infanterie (100 cr.)',220,'Recrue 1',100],
+    ['Usine','Produire véhicule (300 cr.)',380,'4x4 tactique 1',300],
+    ['Héliport','Produire hélicoptère (500 cr.)',700,'Hélicoptère 1',500]];
+  for(const [name,button,steps,unitName,cost] of cases){
+    const r=produce(name,button,steps);
+    const prod=r.fields(r.building,'RTSBuildingProduction.wls');
+    assert.equal(prod.produced,1,name+' a produit 1 unité');
+    assert.equal(prod.queued,0,name+' file vidée');
+    assert.equal(r.fields(r.manager,'RTSGameManager.wls').credits,2500-cost,
+      name+' coût déduit');
+    const unit=r.list.find(e=>e.name===unitName);
+    assert.ok(unit,unitName+' apparue');
+    assert.equal(unit.enabled===false,false,unitName+' active');
+    assert.equal(r.fields(unit,'RTSUnitIdentity.wls').factionId,0,
+      unitName+' faction joueur');
+    const rally=entities.find(e=>e.id===productionOf(name).values.rallyPoint);
+    const dist=Math.hypot(unit.x/64-rally.x/64,unit.y/64-rally.y/64);
+    assert.ok(dist<6,unitName+' rejointe au ralliement ('+dist.toFixed(1)+' m)');
+  }
+  // Progression publiée pendant la production.
+  const mid=produce('Caserne','Recruter infanterie (100 cr.)',0,
+    ({step,button})=>{emitUiEvent(button.id,'click');step(50);});
+  const progress=mid.fields(mid.building,'RTSBuildingProduction.wls').progress;
+  assert.ok(progress>0.2&&progress<0.9,'progression en cours '+progress);
+  assert.ok(mid.ctx.globals.productionInfantryProgress>0,'progression HUD publiée');
+  assert.equal(mid.ctx.globals.productionInfantryQueue,1,'file HUD publiée');
+});
+
+test('annulation et remboursement, refus si ressources insuffisantes',()=>{
+  // File de 2, annulation d'un élément en attente : remboursement intégral.
+  const two=produce('Caserne','Recruter infanterie (100 cr.)',0,
+    ({step,button,list})=>{
+      emitUiEvent(button.id,'click');step(2);
+      emitUiEvent(button.id,'click');step(2);
+      const cancelBtn=structuredClone(entities.find(
+        e=>e.name==='Btn Annuler infanterie'));
+      list.push(cancelBtn);
+      emitUiEvent(cancelBtn.id,'click');step(2);
+    });
+  assert.equal(two.fields(two.building,'RTSBuildingProduction.wls').queued,1,
+    'un élément annulé, un reste en file');
+  assert.equal(two.fields(two.manager,'RTSGameManager.wls').credits,2400,
+    'remboursement intégral de l’élément en attente');
+  // Annulation de l'unité en cours : remboursement au prorata.
+  const current=produce('Caserne','Recruter infanterie (100 cr.)',0,
+    ({step,button,list})=>{
+      emitUiEvent(button.id,'click');step(50); // ~50 % de 5 s
+      const cancelBtn=structuredClone(entities.find(
+        e=>e.name==='Btn Annuler infanterie'));
+      list.push(cancelBtn);
+      emitUiEvent(cancelBtn.id,'click');step(2);
+    });
+  const credits=current.fields(current.manager,'RTSGameManager.wls').credits;
+  assert.equal(current.fields(current.building,
+    'RTSBuildingProduction.wls').queued,0,'production en cours annulée');
+  assert.ok(credits>2400&&credits<2500,
+    'remboursement prorata ('+credits+' crédits)');
+  // Refus si crédits insuffisants : rien en file, rien déduit.
+  const poor=produce('Usine','Produire véhicule (300 cr.)',0,
+    ({step,button})=>{emitUiEvent(button.id,'click');step(2);},
+    [['Manager','RTSGameManager.wls','startingCredits',50]]);
+  assert.equal(poor.fields(poor.building,'RTSBuildingProduction.wls').queued,0,
+    'refusé sans crédits');
+  assert.equal(poor.fields(poor.manager,'RTSGameManager.wls').credits,50,
+    'aucun coût déduit en cas de refus');
+});
+
+test('caserne ennemie : production IA automatique sur budget propre',()=>{
+  const r=produce('Caserne ennemie',null,0,({step})=>{
+    step(260); // demande à 1 s + 8 s de production + ralliement
+  },[['Caserne ennemie','RTSBuildingProduction.wls','autoInterval',1]]);
+  const prod=r.fields(r.building,'RTSBuildingProduction.wls');
+  assert.equal(prod.produced,1,'renfort ennemi produit automatiquement');
+  assert.ok(prod.ownCredits<300,'budget propre ennemi débité');
+  assert.equal(r.fields(r.manager,'RTSGameManager.wls').credits,2500,
+    'crédits du joueur intacts');
+  const unit=r.list.find(e=>e.name==='Renfort Hostile 1');
+  assert.ok(unit,'renfort ennemi apparu');
+  assert.equal(r.fields(unit,'RTSUnitIdentity.wls').factionId,1,
+    'faction ennemie');
+  assert.ok(scriptOf(unit,'RTSUnitCombat.wls'),'renfort ennemi combattant');
+});

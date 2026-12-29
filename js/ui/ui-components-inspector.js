@@ -185,7 +185,7 @@ export function renderUiComponentsInspector(root,entity){
   entity.uiElement={...defaultUiElement(),...entity.uiElement};
   const body=panel(root,'UI Element');
   options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image'],['minimap','Mini-map']]);
-  for(const [key,label] of [['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic'],['dataKey','Clé objectif / chrono / variable']]){
+  for(const [key,label] of [['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic'],['dataKey','Clé objectif / chrono / variable / sélection']]){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
    const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.maxLength=256;input.disabled=state.playing;input.setAttribute('aria-label',label);
@@ -199,7 +199,7 @@ export function renderUiComponentsInspector(root,entity){
    body.append(row);
   }
   if(['image','rawImage','button','panel','minimap'].includes(entity.uiElement.kind))picturePicker(body,entity);
-  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['objective','Objectif'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
+  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['selection','Sélection (nom)'],['selectedHealth','Sélection · Santé'],['selectedStamina','Sélection · Endurance'],['objective','Objectif'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
   number(body,'uiElement','dataMax','Maximum variable / chrono',.001,1000000000,.1);
   number(body,'uiElement','healthTargetId','ID cible · 0 = joueur',0,1000000000,1);
   flag(body,'uiElement','interactable','Interactable (Play)');

@@ -14,6 +14,8 @@ import {safeKey,gameProject} from './game-project.js';
 import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers,uiMinimapClickPoint,uiMinimapBounds} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
 import {uiTextProPicture} from './ui-text-pro.js';
+// The tactical HUD preset ships with the overlay so exported games can build it.
+export {tacticalHudPreset,createHudAlertQueue,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;

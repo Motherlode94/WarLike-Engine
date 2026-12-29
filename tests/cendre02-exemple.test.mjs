@@ -191,6 +191,16 @@ test('HUD tactique statique, mini-carte à cibles explicites, caméra stratégie
   assert.equal(camera.sceneCamera3d.mode,'strategy');
   assert.equal(camera.sceneCamera3d.strategy.controls,true);
   assert.ok(camera.sceneCamera3d.strategy.zoomMax>camera.sceneCamera3d.strategy.zoomMin);
+  // Composition RTS : caméra reculée, ennemi hors du village objectif,
+  // distance Alpha/ennemi supérieure à deux fois la détection maximale.
+  assert.ok(camera.sceneCamera3d.strategy.zoom>=72,'caméra reculée');
+  const pos=e=>[e.worldMatrix3d[12],e.worldMatrix3d[14]];
+  const cent=list=>list.reduce((a,e)=>[a[0]+pos(e)[0]/list.length,a[1]+pos(e)[1]/list.length],[0,0]);
+  const ac=cent(alpha),ec=cent(enemy);
+  const gap=Math.hypot(ac[0]-ec[0],ac[1]-ec[1]);
+  const maxDetection=Math.max(...units.map(e=>scriptOf(e,'RTSUnitCombat.wls').values.detectionRange));
+  assert.ok(gap>2*maxDetection,'zone neutre Alpha/ennemi '+gap.toFixed(1)+' m');
+  assert.ok(enemy.every(e=>pos(e)[0]>50),'ennemi hors village objectif');
 });
 
 test('scripts réutilisables : sources du repo, compilation, aucune création au Play',()=>{

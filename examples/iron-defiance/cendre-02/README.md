@@ -222,3 +222,14 @@ avec contournement de bâtiment et facing, gué franchi / rivière
 profonde refusée sur le terrain et l'eau réels, embarquement B /
 débarquement à l'arrivée avec refus (ennemi, trop loin, véhicule),
 tir du char sans chasse, vitesse et capacité Inspector respectées.
+
+## Armée RDC extensible (tranche 1)
+
+Alpha et Bravo sont rattachées au modèle d'escouade générique :
+`RDC-INF-01` (Alpha, 6) et `RDC-INF-02` (Bravo, 5), ennemi
+`HOSTILE-INF-01` (7), sans déplacement ni suppression. Pool de 8
+cartes de sélection HUD en scène (clic = escouade entière, santé
+moyenne affichée). La production d'escouades par catégorie vit dans
+CENDRE_01 (caserne) ; le modèle est réutilisable ici. Détail et
+plan : `docs/rts-armee-extensible.md`, test
+`tests/rts-armee-rdc.test.mjs`.

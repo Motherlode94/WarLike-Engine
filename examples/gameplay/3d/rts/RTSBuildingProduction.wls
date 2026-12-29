@@ -1,33 +1,19 @@
-// RTSBuildingProduction — production d'unités par un bâtiment RTS.
-//
-// Script de jeu réutilisable : le même composant sert une Caserne
-// (recrutement d'infanterie), une Usine (production de véhicules) et un
-// Héliport (production d'hélicoptères) ; seuls le modèle d'unité, les
-// coûts, le temps et les points d'apparition/ralliement changent, tous
-// réglables dans l'Inspector. Aucune valeur de scène n'est codée en dur.
-//
-// Le bâtiment, le modèle d'unité (désactivé, comme un prefab), le point
-// d'apparition et le point de ralliement vivent dans la scène, visibles
-// et modifiables avant Play ; ce script ne fait que piloter le
-// comportement : file d'attente, progression, coûts, annulation avec
-// remboursement, apparition et ordre de ralliement.
-//
-// Économie : par défaut les crédits/munitions de RTSGameManager
-// (SpendCredits) ; avec useOwnBudget, le bâtiment tient son propre
-// budget (production IA ennemie sans puiser dans les crédits du joueur),
-// rechargé par budgetIncomePerSecond. Annulation : le dernier élément
-// de la file est remboursé intégralement ; l'unité en cours est
-// remboursée au prorata du temps restant (arrondi supérieur).
-//
-// Interface : les boutons Canvas émettent produceSignal / cancelSignal
-// (eventName), écoutés ici ; l'état est publié dans les variables
-// globales progressKey / queueKey / statusKey pour l'affichage HUD, et
-// synchronisé sur RTSBuilding (status/progress/actionLabel) si présent.
-//
-// Limite honnête : l'unité produite est déplaçable et ordonnable
-// (NavMeshAgent + RTSUnitOrders) et, si son modèle porte RTSUnitCombat,
-// elle tire à vue. Le pilotage direct des véhicules/hélicoptères
-// dépend du lot véhicules de CENDRE_02, pas de ce script.
+// RTSBuildingProduction — production par un bâtiment RTS (Caserne,
+// Usine, Héliport, et extensible Centre médical / Dépôt logistique /
+// Quartier général via buildingType). Modèle désactivé dans la scène
+// (comme un prefab), file, coûts, annulation remboursée (intégrale en
+// attente, prorata en cours), apparition, ralliement : tout est
+// réglable dans l'Inspector, aucune valeur de scène codée en dur.
+// Économie : crédits/munitions RTSGameManager, ou budget propre
+// (useOwnBudget, IA ennemie alignée sur l'économie joueur).
+// Mode escouade (produceSquad) : un ordre produit l'escouade complète
+// de 5-6 soldats du modèle RTSSquad, clé numérotée sans limite
+// (squadKeyPrefix + numéro), membres rattachés, ralliement en
+// formation, carte HUD allouée dans le pool RTSSquadCards.
+// Interface : signaux Canvas produceSignal/cancelSignal, état publié
+// progressKey/queueKey/statusKey et sur RTSBuilding si présent.
+// Limite : véhicule/hélicoptère produits déplaçables et ordonnables ;
+// pilotage direct = lot véhicules CENDRE_02.
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -62,6 +48,18 @@ public class RTSBuildingProduction : MonoBehaviour
     public float rallySpacing = 2f;
     [Tooltip("Places de ralliement par rangée.")]
     public int rallyColumns = 4;
+
+    [Header("Production d'escouade complète")]
+    [Tooltip("Vrai : un ordre produit l'escouade entière du modèle RTSSquad (unitModel = ancre du modèle).")]
+    public bool produceSquad = false;
+    [Tooltip("Préfixe de clé numérotée, ex. RDC-INF- ou HOSTILE-INF-.")]
+    public string squadKeyPrefix = "RDC-INF-";
+    [Tooltip("Premier numéro de clé (après les escouades déjà en scène).")]
+    [Min(1)] public int squadNumberStart = 2;
+    [Tooltip("Pool de cartes HUD pour les escouades produites (optionnel, joueur).")]
+    public RTSSquadCards squadCards;
+    [Tooltip("Espacement des membres à l'apparition et au ralliement (m).")]
+    public float memberSpacing = 1.6f;
 
     [Header("Budget propre (IA ennemie)")]
     public bool useOwnBudget = false;
@@ -103,6 +101,12 @@ public class RTSBuildingProduction : MonoBehaviour
     private GameObject pending;
     private float pendingDelay = 0f;
     private int pendingIndex = 0;
+    // Escouade produite en attente d'identité/ralliement (membres).
+    private GameObject[] pendingMembers = new GameObject[12];
+    private int pendingMemberCount = 0;
+    private string pendingSquadKey = "";
+    private string pendingSquadName = "";
+    private string pendingCategory = "";
 
     void Start()
     {
@@ -268,7 +272,7 @@ public class RTSBuildingProduction : MonoBehaviour
         if (autoTimer < autoInterval)
             return;
         autoTimer = 0f;
-        if (autoMaxAlive > 0 && CountAlive() + queued >= autoMaxAlive)
+        if (autoMaxAlive > 0 && CountAlive() + queued * SquadSize() >= autoMaxAlive)
             return;
         QueueProduction();
     }
@@ -286,8 +290,23 @@ public class RTSBuildingProduction : MonoBehaviour
         return count;
     }
 
+    // Effectif produit par ordre (1 en mode unitaire).
+    public int SquadSize()
+    {
+        if (!produceSquad)
+            return 1;
+        RTSSquad template = unitModel != null
+            ? unitModel.GetComponent<RTSSquad>() : null;
+        return template != null ? Mathf.Max(1, template.targetSize) : 1;
+    }
+
     private void SpawnUnit()
     {
+        if (produceSquad)
+        {
+            SpawnSquad();
+            return;
+        }
         GameObject clone = Instantiate(unitModel, spawnPoint.position, spawnPoint.rotation);
         clone.SetActive(true);
         produced++;
@@ -297,6 +316,70 @@ public class RTSBuildingProduction : MonoBehaviour
         pendingDelay = 0.3f;
         lastMessage = clone.name + " est prêt";
         SendPendingNow();
+    }
+
+    // Produit l'escouade complète : copie de l'ancre RTSSquad
+    // (nouvelle clé unique, carte HUD allouée), puis chaque membre
+    // de la composition copié en formation à la sortie du bâtiment.
+    private void SpawnSquad()
+    {
+        RTSSquad template = unitModel.GetComponent<RTSSquad>();
+        if (template == null)
+        {
+            lastMessage = buildingType + " : modèle d'escouade RTSSquad manquant";
+            return;
+        }
+        produced++;
+        int number = squadNumberStart + produced - 1;
+        string key = squadKeyPrefix + (number < 10 ? "0" : "") + number;
+        string label = key + " · " + template.category;
+        GameObject anchor = Instantiate(unitModel, spawnPoint.position, spawnPoint.rotation);
+        anchor.SetActive(true);
+        anchor.name = "Escouade " + label;
+        RTSSquad squad = anchor.GetComponent<RTSSquad>();
+        if (squad != null)
+        {
+            squad.squadKey = key;
+            squad.displayName = label;
+            squad.factionId = factionId;
+            squad.cardSlot = squadCards != null
+                ? squadCards.AllocateCardSlot() : -1;
+        }
+        pendingMemberCount = 0;
+        int size = Mathf.Max(1, template.targetSize);
+        for (int i = 1; i <= size; i++)
+        {
+            GameObject model = template.MemberModel(i);
+            if (model == null)
+                continue;
+            Vector3 offset = FormationOffset(i - 1, size, memberSpacing);
+            GameObject member = Instantiate(model,
+                spawnPoint.position + offset, spawnPoint.rotation);
+            member.SetActive(true);
+            member.name = label + " · " + template.MemberRole(i) + " " + i;
+            if (pendingMemberCount < pendingMembers.Length)
+            {
+                pendingMembers[pendingMemberCount] = member;
+                pendingMemberCount++;
+            }
+        }
+        pendingSquadKey = key;
+        pendingSquadName = label;
+        pendingCategory = template.category;
+        pending = anchor;
+        pendingIndex = produced;
+        pendingDelay = 0.3f;
+        lastMessage = label + " prête (" + pendingMemberCount + " soldats)";
+        SendPendingNow();
+    }
+
+    private Vector3 FormationOffset(int index, int count, float spacing)
+    {
+        int columns = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(count)));
+        int row = Mathf.FloorToInt(index / (float)columns);
+        int column = index % columns;
+        return new Vector3((column - (columns - 1) * 0.5f) * spacing,
+            0f, row * spacing);
     }
 
     // Les scripts de l'unité démarrent à l'image suivante : identité et
@@ -310,12 +393,18 @@ public class RTSBuildingProduction : MonoBehaviour
             return;
         SendPendingNow();
         pending = null;
+        pendingMemberCount = 0;
     }
 
     private void SendPendingNow()
     {
         if (pending == null)
             return;
+        if (pendingMemberCount > 0)
+        {
+            SendSquadPendingNow();
+            return;
+        }
         RTSUnitIdentity identity = pending.GetComponent<RTSUnitIdentity>();
         if (identity != null)
         {
@@ -339,6 +428,44 @@ public class RTSBuildingProduction : MonoBehaviour
             if (agent != null)
                 agent.SetDestination(destination);
         }
+    }
+
+    // Identité et ralliement en formation de chaque membre produit.
+    private void SendSquadPendingNow()
+    {
+        RTSSquad template = unitModel.GetComponent<RTSSquad>();
+        for (int i = 0; i < pendingMemberCount; i++)
+        {
+            GameObject member = pendingMembers[i];
+            if (member == null)
+                continue;
+            RTSUnitIdentity identity = member.GetComponent<RTSUnitIdentity>();
+            if (identity != null)
+            {
+                identity.SetFaction(factionId);
+                identity.unitName = member.name;
+                identity.AssignSquadKey(pendingSquadKey,
+                    pendingSquadName, pendingCategory);
+                if (template != null)
+                    identity.SetRole(template.MemberRole(i + 1));
+            }
+            if (rallyPoint == null)
+                continue;
+            Vector3 destination = rallyPoint.position
+                + FormationOffset(i, pendingMemberCount, memberSpacing);
+            RTSUnitOrders orders = member.GetComponent<RTSUnitOrders>();
+            if (orders != null)
+                orders.ForceMoveTo(destination);
+            else
+            {
+                NavMeshAgent agent = member.GetComponent<NavMeshAgent>();
+                if (agent != null)
+                    agent.SetDestination(destination);
+            }
+        }
+        RTSSquad squad = pending.GetComponent<RTSSquad>();
+        if (squad != null)
+            squad.Refresh();
     }
 
     private void Publish()

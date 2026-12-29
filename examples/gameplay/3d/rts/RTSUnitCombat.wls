@@ -12,6 +12,10 @@
 // l'œil du tireur et le torse de la cible : un obstacle (bâtiment, terrain)
 // bloque le tir.
 //
+// Sous le feu, l'unité se repositionne (couvert tagué "Cover" de
+// préférence, sinon strafe latéral) tout en continuant de tirer, puis
+// ressort de couvert ; un ordre explicite du joueur reste prioritaire.
+//
 // Tous les réglages sont des champs publics modifiables dans l'Inspector ;
 // aucune valeur n'est propre à une scène. L'orientation suit la convention
 // moteur (avant local +Z, cf. REALISTIC.FIX.FACING / PR #946) : aucune
@@ -53,11 +57,35 @@ public class RTSUnitCombat : MonoBehaviour
     [Tooltip("Vitesse de rotation vers la cible (degrés/s).")]
     [Min(1f)] public float turnSpeed = 360f;
 
+    [Header("Repositionnement sous le feu")]
+    [Tooltip("Se déplacer latéralement / vers un couvert quand l'unité encaisse des dégâts, au lieu de rester statique.")]
+    public bool repositionUnderFire = true;
+    [Tooltip("Distance (m) du déplacement latéral de repositionnement.")]
+    [Min(0.5f)] public float repositionDistance = 3.5f;
+    [Tooltip("Délai (s) après un impact avant de se repositionner.")]
+    [Min(0f)] public float underFireDelay = 0.5f;
+    [Tooltip("Temps minimal (s) entre deux repositionnements (anti-jitter).")]
+    [Min(0.5f)] public float repositionCooldown = 2.5f;
+    [Tooltip("Préférer un point de couvert (tag coverTag) au strafe latéral.")]
+    public bool preferCover = true;
+    [Tooltip("Tag des décors de couvert cherchés dans la scène.")]
+    public string coverTag = "Cover";
+    [Tooltip("Rayon (m) de recherche d'un couvert proche.")]
+    [Min(1f)] public float coverSearchRange = 12f;
+    [Tooltip("Distance (m) derrière le couvert où l'unité se poste.")]
+    [Min(0.3f)] public float coverStandOff = 1.4f;
+    [Tooltip("Temps (s) à couvert, ligne de vue bloquée, avant de ressortir tirer.")]
+    [Min(0f)] public float coverHoldTime = 1.8f;
+    [Tooltip("Rayon maximal (m) autour du point d'engagement : l'unité ne dérive pas indéfiniment.")]
+    [Min(1f)] public float anchorRadius = 9f;
+
     [Header("État (lecture)")]
     public bool hasTarget = false;
     public float targetDistance = 0f;
     public bool lineOfSightClear = false;
     public int shotsFired = 0;
+    public bool repositioning = false;
+    public int repositions = 0;
 
     private RTSUnitIdentity identity;
     private RTSUnitHealth health;
@@ -67,6 +95,19 @@ public class RTSUnitCombat : MonoBehaviour
     private RTSUnitHealth targetHealth;
     private float scanTimer = 0f;
     private float fireTimer = 0f;
+    private float lastDamageReceived = 0f;
+    private float underFireTimer = -1f;
+    private float cooldownTimer = 0f;
+    private float peekTimer = -1f;
+    private bool underFirePending = false;
+    private bool peekPending = false;
+    private float sinceDamage = 999f;
+    private bool engaged = false;
+    private bool savedUpdateRotation = true;
+    private Vector3 repositionDestination;
+    private Vector3 anchor;
+    private Vector3 coverPoint;
+    private bool hasAnchor = false;
 
     void Awake()
     {
@@ -85,6 +126,25 @@ public class RTSUnitCombat : MonoBehaviour
 
         fireTimer -= Time.deltaTime;
         scanTimer -= Time.deltaTime;
+        cooldownTimer -= Time.deltaTime;
+        sinceDamage += Time.deltaTime;
+        if (underFireTimer >= 0f)
+            underFireTimer -= Time.deltaTime;
+        if (peekTimer >= 0f)
+            peekTimer -= Time.deltaTime;
+
+        // Sous le feu : un impact reçu arme le repositionnement. Le même
+        // mécanisme sert aux deux camps (dégâts lus sur RTSUnitHealth).
+        if (health != null && health.totalDamageReceived > lastDamageReceived)
+        {
+            lastDamageReceived = health.totalDamageReceived;
+            sinceDamage = 0f;
+            engaged = true;
+            if (repositionUnderFire && !repositioning)
+                underFireTimer = underFireDelay;
+                underFirePending = true;
+        }
+
         if (scanTimer <= 0f)
         {
             scanTimer = scanInterval;
@@ -95,6 +155,7 @@ public class RTSUnitCombat : MonoBehaviour
         {
             hasTarget = false;
             lineOfSightClear = false;
+            EndReposition(false);
             return;
         }
 
@@ -107,6 +168,30 @@ public class RTSUnitCombat : MonoBehaviour
         {
             target = null;
             hasTarget = false;
+            EndReposition(false);
+            return;
+        }
+
+        if (!hasAnchor)
+        {
+            anchor = transform.position;
+            hasAnchor = true;
+        }
+
+        // Un ordre explicite du joueur (formation/déplacement) est
+        // prioritaire : il interrompt le repositionnement autonome et
+        // n'est jamais annulé par le tir.
+        if (HasPlayerOrder())
+        {
+            EndReposition(true);
+            anchor = transform.position;
+            lineOfSightClear = targetDistance <= attackRange &&
+                (!requireLineOfSight || HasLineOfSight());
+            if (lineOfSightClear && fireTimer <= 0f)
+            {
+                fireTimer = fireInterval;
+                Fire();
+            }
             return;
         }
 
@@ -115,29 +200,208 @@ public class RTSUnitCombat : MonoBehaviour
         if (targetDistance > attackRange)
         {
             lineOfSightClear = false;
+            EndReposition(false);
             if (chaseTarget && agent != null)
                 agent.SetDestination(target.transform.position);
             return;
         }
 
-        if (stopToFire)
+        lineOfSightClear = !requireLineOfSight || HasLineOfSight();
+
+        // Arrivée au point de repositionnement : on rend la rotation à
+        // l'agent ; à couvert (vue bloquée), on ressort après coverHoldTime.
+        if (repositioning && agent != null &&
+            Vector3.Distance(transform.position, repositionDestination) < 0.7f)
         {
-            RTSUnitOrders orders = GetComponent<RTSUnitOrders>();
-            if (orders != null && orders.moving)
-                orders.StopOrder();
-            else if (agent != null)
-                agent.ResetPath();
+            EndReposition(true);
+            if (!lineOfSightClear && engaged)
+                peekTimer = coverHoldTime;
+                peekPending = true;
         }
 
-        lineOfSightClear = !requireLineOfSight || HasLineOfSight();
+        // Déclenchement : impact encaissé, délai écoulé, cooldown fini.
+        if (repositionUnderFire && !repositioning && underFirePending &&
+            underFireTimer <= 0f && cooldownTimer <= 0f && lineOfSightClear)
+        {
+            underFirePending = false;
+            StartReposition(toTarget, true);
+        }
+        // Ressortie de couvert : vue bloquée après un engagement, on se
+        // décale latéralement pour retrouver une ligne de tir.
+        else if (repositionUnderFire && !repositioning && peekPending &&
+            peekTimer <= 0f && cooldownTimer <= 0f && !lineOfSightClear &&
+            engaged && sinceDamage < 8f)
+        {
+            peekPending = false;
+            StartReposition(toTarget, false);
+        }
+
+        if (!repositioning && stopToFire && agent != null && agent.hasPath)
+            agent.ResetPath();
+
         if (!lineOfSightClear)
+        {
+            // Ennemi en chasse déjà engagé mais vue bloquée par un décor :
+            // il avance pour retrouver le contact au lieu de rester figé.
+            if (chaseTarget && engaged && !repositioning && agent != null &&
+                sinceDamage >= 8f)
+                agent.SetDestination(target.transform.position);
             return;
+        }
 
         if (fireTimer <= 0f)
         {
             fireTimer = fireInterval;
             Fire();
         }
+    }
+
+    // Ordre explicite en cours : RTSUnitOrders.moving (MoveTo/formation)
+    // ou destination d'agent qui n'est pas notre repositionnement.
+    private bool HasPlayerOrder()
+    {
+        RTSUnitOrders orders = GetComponent<RTSUnitOrders>();
+        if (orders != null && orders.moving)
+            return true;
+        // Ordre de formation natif pendant un repositionnement : la
+        // destination de l'agent n'est plus la nôtre.
+        if (agent != null && repositioning && agent.hasPath &&
+            Vector3.Distance(agent.destination, repositionDestination) > 0.7f)
+            return true;
+        if (agent != null && agent.hasPath && !repositioning &&
+            !chaseTarget)
+        {
+            Vector3 destination = agent.destination;
+            destination.y = 0f;
+            Vector3 here = transform.position;
+            here.y = 0f;
+            if (Vector3.Distance(destination, here) > 0.7f)
+                return true;
+        }
+        return false;
+    }
+
+    // Choisit un point de couvert proche (derrière un décor tagué
+    // coverTag, vue de la cible bloquée de préférence) ou, à défaut, un
+    // strafe latéral déterministe (côté alterné à chaque fois). Le
+    // déplacement passe par le NavMeshAgent : pas de traversée de mur.
+    // Pendant le trajet, updateRotation est coupé pour garder le facing
+    // vers la cible (déplacement latéral AN.07-09, convention #946).
+    private void StartReposition(Vector3 toTarget, bool toCover)
+    {
+        if (agent == null)
+            return;
+        Vector3 destination = transform.position;
+        bool found = false;
+        if (toCover && preferCover)
+            found = FindCoverPoint();
+            destination = coverPoint;
+        if (!found)
+        {
+            Vector3 forward = toTarget.normalized;
+            float side = 1f;
+            if ((identity.unitId + repositions) % 2 == 0)
+                side = -1f;
+            Vector3 lateral = new Vector3(-forward.z, 0f, forward.x);
+            destination = transform.position +
+                lateral * (side * repositionDistance) -
+                forward * (repositionDistance * 0.25f);
+        }
+        // Anti-dérive : rester dans le rayon d'ancrage de l'engagement.
+        Vector3 fromAnchor = destination - anchor;
+        fromAnchor.y = 0f;
+        if (fromAnchor.magnitude > anchorRadius)
+            destination = anchor + fromAnchor.normalized * anchorRadius;
+        destination.y = transform.position.y;
+        if (!agent.SetDestination(destination))
+        {
+            // Point refusé par le NavMesh : repli latéral opposé.
+            Vector3 forward = toTarget.normalized;
+            Vector3 lateral = new Vector3(forward.z, 0f, -forward.x);
+            destination = transform.position +
+                lateral * repositionDistance;
+            destination.y = transform.position.y;
+            if (!agent.SetDestination(destination))
+                return;
+        }
+        repositionDestination = destination;
+        savedUpdateRotation = agent.updateRotation;
+        agent.updateRotation = false;
+        repositioning = true;
+        repositions++;
+        cooldownTimer = repositionCooldown;
+    }
+
+    private void EndReposition(bool arrived)
+    {
+        if (!repositioning)
+            return;
+        repositioning = false;
+        if (agent != null)
+        {
+            agent.updateRotation = savedUpdateRotation;
+            if (!arrived)
+                agent.ResetPath();
+        }
+    }
+
+    // Meilleur point derrière un décor de couvert : proche, et si
+    // possible invisible depuis la cible (raycast cible -> point).
+    private bool FindCoverPoint()
+    {
+        coverPoint = transform.position;
+        GameObject[] covers = GameObject.FindGameObjectsWithTag(coverTag);
+        float bestScore = coverSearchRange;
+        bool found = false;
+        foreach (GameObject cover in covers)
+        {
+            Vector3 away = cover.transform.position -
+                target.transform.position;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f)
+                continue;
+            Vector3 stand = cover.transform.position +
+                away.normalized * coverStandOff;
+            stand.y = transform.position.y;
+            float travel = Vector3.Distance(transform.position, stand);
+            if (travel > coverSearchRange || travel < 0.8f)
+                continue;
+            float score = travel;
+            if (!LineBlocked(target.transform.position, stand))
+                score += 4f;
+            if (score < bestScore)
+            {
+                bestScore = score;
+                coverPoint = stand;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    // Un obstacle bloque-t-il le segment œil -> torse entre deux points ?
+    private bool LineBlocked(Vector3 from, Vector3 to)
+    {
+        Vector3 eye = from + Vector3.up * eyeHeight;
+        Vector3 chest = to + Vector3.up * aimHeight;
+        Vector3 direction = chest - eye;
+        float distance = direction.magnitude;
+        if (distance < 0.01f)
+            return false;
+        RaycastHit[] hits = Physics.RaycastAll(
+            eye, direction.normalized, distance);
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.distance >= distance - 0.6f)
+                continue;
+            GameObject hitObject = hit.collider.gameObject;
+            if (hitObject == gameObject || hitObject == target)
+                continue;
+            if (!unitsBlockSight && hitObject.tag == unitTag)
+                continue;
+            return true;
+        }
+        return false;
     }
 
     // Cherche l'ennemi vivant le plus proche dans le rayon de détection.
@@ -181,30 +445,10 @@ public class RTSUnitCombat : MonoBehaviour
             transform.rotation, wanted, turnSpeed * Time.deltaTime);
     }
 
-    // Ligne de vue œil -> torse. Un hit plus proche que la cible bloque,
-    // sauf le tireur lui-même, la cible, et (par défaut) les autres unités.
+    // Ligne de vue œil -> torse (même raycast que LineBlocked).
     private bool HasLineOfSight()
     {
-        Vector3 eye = transform.position + Vector3.up * eyeHeight;
-        Vector3 chest = target.transform.position + Vector3.up * aimHeight;
-        Vector3 direction = chest - eye;
-        float distance = direction.magnitude;
-        if (distance < 0.01f)
-            return true;
-        RaycastHit[] hits = Physics.RaycastAll(
-            eye, direction.normalized, distance);
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.distance >= distance - 0.6f)
-                continue;
-            GameObject hitObject = hit.collider.gameObject;
-            if (hitObject == gameObject || hitObject == target)
-                continue;
-            if (!unitsBlockSight && hitObject.tag == unitTag)
-                continue;
-            return false;
-        }
-        return true;
+        return !LineBlocked(transform.position, target.transform.position);
     }
 
     private void Fire()
@@ -214,5 +458,6 @@ public class RTSUnitCombat : MonoBehaviour
         if (targetHealth != null)
             targetHealth.TakeDamage(attackDamage);
         shotsFired++;
+        engaged = true;
     }
 }

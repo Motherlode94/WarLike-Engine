@@ -134,6 +134,13 @@ test('Alpha, Bravo et ennemi : effectifs, escouades, stats par rôle',()=>{
   assert.ok(byRole('Éclaireur').navMeshAgent.speed>byRole('Mitrailleur').navMeshAgent.speed);
   assert.ok(player.every(e=>combat(e).chaseTarget===false),'joueur : ordres du joueur');
   assert.ok(enemy.some(e=>combat(e).chaseTarget===true),'ennemi : avance au contact');
+  // Esquive/couvert #956 intégré : paramètres Inspector réglés en scène.
+  for(const e of units){
+    assert.equal(combat(e).repositionUnderFire,true,e.name+' repositionnement sous le feu');
+    assert.equal(combat(e).preferCover,true,e.name+' préfère les couverts');
+    assert.equal(combat(e).coverTag,'Cover',e.name+' tag couvert');
+    assert.ok(combat(e).coverSearchRange>0&&combat(e).coverStandOff>0);
+  }
 });
 
 test('objectif branché : zone, secteurs, timer, élimination, écrans de fin',()=>{

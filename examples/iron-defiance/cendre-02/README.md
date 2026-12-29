@@ -43,7 +43,7 @@ Inspector, la scène ne fait que les régler.
 ## Monde (tout statique, avant Play)
 
 - **Terrain Gaia** 220 × 220 m, résolution 225 (espacement ≈ 0,98 m :
-  compatible avec une future tranchée de 2 m, voir lot 4), relief doux,
+  compatible avec une future tranchée de 2 m, voir lot 3), relief doux,
   collines au nord et sur les bords, plateaux aplatis pour la base, le
   village et le camp ennemi, réserve de profondeur > 1,5 m sous la base.
 - **Routes Gaia** : route principale base → gué → village → camp ennemi,
@@ -62,7 +62,7 @@ Inspector, la scène ne fait que les régler.
 - **Dépôt** : carburant, munitions, entrepôt logistique, camion de
   ravitaillement, zone de ravitaillement gameplay, et la **pelleteuse**
   `warlike-construction-excavator` garée en décor statique éditable
-  (aucun creusement en Play, voir lot 4).
+  (aucun creusement en Play, voir lot 3).
 - **Véhicules statiques** WarLike Originals légers (transport de
   troupes, jeep blindée, char, camion, hélicoptère, pelleteuse) avec
   colliders explicites activés dans la scène. Aucun véhicule jouable.
@@ -115,43 +115,46 @@ embarquées dans la scène à l'identique, testées) :
 ## Limites honnêtes de cette tranche
 
 - Pas de menu principal, briefing, pause, paramètres, écran de stats,
-  sauvegarde de mission ni sélection de mission (lot 2).
+  sauvegarde de mission ni sélection de mission (lot 5).
 - IA ennemie individuelle (chasse / tenue de position), pas de
-  coordination d'escouade, retraite ou feu-et-mouvement (lot 3).
-  Le repositionnement sous le feu / couvert de la PR #956 n'est pas
-  encore sur `main` : les couverts sont prêts (tag + colliders), le
-  comportement arrivera avec sa fusion, sans réécrire son code.
+  coordination d'escouade ni feu-et-mouvement coordonné. Le
+  repositionnement sous le feu / couvert de la PR #956 (fusionnée)
+  est intégré : `RTSUnitCombat` embarqué à jour, paramètres Inspector
+  `coverTag: Cover`, `preferCover`, distances et délais réglés dans la
+  scène, couverts tagués avec colliders.
 - Véhicules et hélicoptère statiques : pas de déplacement, embarquement
-  ni tir véhicule ; pont décoratif, traversée non prouvée (lot 5).
+  ni tir véhicule ; pont décoratif, traversée non prouvée (lots 1–2).
 - Pas de pose de couvert (lean/peek), vault, soins, portage, ragdoll,
   signaux d'escouade ; audio : racine `Audio` présente, aucune source
-  branchée ni validée (lot 6).
+  branchée ni validée (lot 4).
 - La ligne de vue du combat teste des boîtes de collision : les décors
   avec colliders bloquent la vue, le relief Gaia seul ne protège pas
-  encore (voir lot 4, bloqueur LOS).
-- Scène ≈ 5,8 Mo : sauvegarde de partie (limite 8 Mo par slot) à
+  encore (voir lot 3, bloqueur LOS).
+- Scène ≈ 3,9 Mo : sauvegarde de partie (limite 8 Mo par slot) à
   mesurer en Play avant de promettre save/load sur cette carte.
 - Validation Play par Hardi en attente : échelle/orientation des décors,
   praticabilité du gué et des pentes, contestation de la zone.
 
-## Lots suivants
+## Lots suivants (ordre confirmé par Hardi, séquentiel : un lot = une PR)
 
-1. **Lot 2 — Expérience joueur complète** : menu / briefing / sélection
-   de mission, pause et paramètres, écran de fin avec statistiques,
-   save/load et autosave, journal d'objectifs, UI escouades.
-2. **Lot 3 — IA et combat crédibles** : coordination d'escouade,
-   retraite/regroupement, feu-et-mouvement, priorisation de cibles,
-   suppression/moral branchés, postures lues par le combat, grenade.
-3. **Lot 4 — Pelleteuses et tranchées Gaia** : faisable, mais séparé.
-   Le noyau d'excavation éditeur existe (`applyTerrainCut`, EXC.01–03),
-   le rendu / collider Rapier / NavMesh / sauvegarde suivent
+Après #955 et cette tranche #957, dans cet ordre, sans commencer ces
+lots dans #957 :
+
+1. **Véhicules pilotables** : contrôleur RTS véhicule (ordre de
+   déplacement, tir, destruction), sièges/embarquement d'escouade,
+   pont traversable NavMesh prouvé par agent réel.
+2. **Hélicoptères fonctionnels** : décollage/atterrissage, transport
+   d'escouade, opérations héliport/base/dépôt.
+3. **Tranchées Gaia et pelleteuses** : faisable, mais séparé. Le noyau
+   d'excavation éditeur existe (`applyTerrainCut`, EXC.01–03), le
+   rendu / collider Rapier / NavMesh / sauvegarde suivent
    `terrainRevision3d`, et la pelleteuse réelle existe (garée au dépôt
    dans cette tranche, décor statique). Bloqueurs exacts avant toute
    promesse de creusement en Play : (1) aucune API runtime/WarScript
    pour creuser ; (2) ligne de vue du combat aveugle au heightfield —
    une berge ne protège pas encore le soldat au fond ; (3) résolution :
    tranchée ≥ 4 m en défaut, 2 m seulement avec carte ≤ 256 m en
-   résolution 257 (cette scène est déjà en 220 m / 225, espacement
+   résolution 225+ (cette scène est déjà en 220 m / 225, espacement
    ≈ 0,98 m, réserve de profondeur sous la base) ; (4) reconstruction
    complète mesh + Rapier à chaque palier → creusement par tronçons et
    mesure de performance ; (5) scatter visuel gelé en Play contre
@@ -162,13 +165,16 @@ embarquées dans la scène à l'identique, testées) :
    déplacement dedans par les rampes, collisions/NavMesh à jour,
    save/load, aucun faux visuel. Aucune simulation de creusement dans
    cette tranche.
-4. **Lot 5 — Véhicules et aviation jouables** : contrôleur RTS
-   véhicule, sièges/embarquement, tir/destruction, hélicoptère
-   décollage/atterrissage/transport, pont traversable NavMesh prouvé
-   par agent réel, opérations base/héliport/dépôt.
-5. **Lot 6 — Animations avancées et certification** : vault, lean,
-   soins/portage, ragdoll, signaux, LOD runtime, audio spatial validé
-   Play/export, export Web CENDRE_02 certifié Chromium.
+4. **Audio spatial** : sources tirs/UI/ambiance, mixer, spatialisation
+   validée en Play et export.
+5. **Menus et sauvegardes** : menu principal, briefing, sélection de
+   mission, pause/paramètres, écran de fin avec statistiques,
+   save/load et autosave, journal d'objectifs, UI escouades.
+6. **Animations restantes** : vault, lean/peek couvert, soins/portage,
+   ragdoll, signaux d'escouade, désync, LOD runtime.
+7. **Certification performances et mission complète** : charge soldats/
+   GPU, export Web CENDRE_02 certifié Chromium, parcours complet
+   menu → mission → fin.
 
 ## Test
 

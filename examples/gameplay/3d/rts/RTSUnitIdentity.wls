@@ -1,15 +1,8 @@
-// RTSUnitIdentity — identité d'une unité RTS (les deux factions).
-//
-// Script de jeu réutilisable, attaché à chaque unité (soldat, véhicule,
-// hélicoptère) : identifiant, type/rôle, faction et rattachement à une
-// escouade. Le rattachement extensible est squadKey, une clé texte
-// unique et stable (« RDC-INF-01 », « RDC-SOU-03 », « HOSTILE-INF-02 »…)
-// partagée par tous les membres d'une escouade, sans limite Alpha/Bravo ;
-// squadId/squadName restent pour compatibilité avec RTSSquadManager
-// (groupes Alpha–Delta existants). category est la catégorie
-// d'escouade (Fusiliers, Soutien, Antichar…), role le rôle individuel
-// du membre (Chef, Fusilier, Mitrailleur…), tous réglables dans
-// l'Inspector et posés par la production d'escouade complète.
+// RTSUnitIdentity — identité d'une unité RTS (deux factions) :
+// identifiant, rôle, faction, rattachement escouade extensible par
+// squadKey unique et stable (RDC-INF-01, HOSTILE-INF-02…), catégorie
+// et rôle individuel Inspector. squadId/squadName Alpha–Delta
+// conservés pour compatibilité RTSSquadManager.
 using UnityEngine;
 
 public class RTSUnitIdentity : MonoBehaviour

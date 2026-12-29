@@ -1,51 +1,19 @@
-// RTSBuildingProduction — production d'unités par un bâtiment RTS.
-//
-// Script de jeu réutilisable : le même composant sert une Caserne
-// (recrutement d'infanterie), une Usine (production de véhicules) et un
-// Héliport (production d'hélicoptères) ; seuls le modèle d'unité, les
-// coûts, le temps et les points d'apparition/ralliement changent, tous
-// réglables dans l'Inspector. Aucune valeur de scène n'est codée en dur.
-//
-// Le bâtiment, le modèle d'unité (désactivé, comme un prefab), le point
-// d'apparition et le point de ralliement vivent dans la scène, visibles
-// et modifiables avant Play ; ce script ne fait que piloter le
-// comportement : file d'attente, progression, coûts, annulation avec
-// remboursement, apparition et ordre de ralliement.
-//
-// Économie : par défaut les crédits/munitions de RTSGameManager
-// (SpendCredits) ; avec useOwnBudget, le bâtiment tient son propre
-// budget (production IA ennemie sans puiser dans les crédits du joueur),
-// rechargé par budgetIncomePerSecond. Annulation : le dernier élément
-// de la file est remboursé intégralement ; l'unité en cours est
-// remboursée au prorata du temps restant (arrondi supérieur).
-//
-// Interface : les boutons Canvas émettent produceSignal / cancelSignal
-// (eventName), écoutés ici ; l'état est publié dans les variables
-// globales progressKey / queueKey / statusKey pour l'affichage HUD, et
-// synchronisé sur RTSBuilding (status/progress/actionLabel) si présent.
-//
-// Mode escouade (produceSquad) : un ordre produit une escouade
-// complète de 5-6 soldats individuellement animés et sélectionnables,
-// à partir d'un modèle d'escouade RTSSquad désactivé dans la scène
-// (composition memberModel1..6 / memberRole1..6). La clé est
-// numérotée sans limite (squadKeyPrefix + numéro, ex. RDC-INF-02,
-// RDC-INF-03…), chaque membre est rattaché (squadKey/catégorie/rôle),
-// l'escouade rallie en formation et sa carte HUD s'active dans le
-// pool RTSSquadCards si un emplacement est libre. Coût, temps, file,
-// annulation remboursée et ralliement sont ceux de la ligne, réglés
-// pour l'escouade entière. Mêmes systèmes pour les deux factions :
-// la caserne ennemie produit ses escouades sur budget propre aligné
-// sur l'économie du joueur (voir docs/rts-armee-extensible.md).
-// Bâtiments extensibles : Caserne (infanterie), Usine
-// (véhicules/blindés), Héliport (aérien), Centre médical
-// (soins/renforts), Dépôt logistique (ravitaillement), Quartier
-// général (ressources/améliorations) — buildingType libre, le mode
-// escouade s'applique à chacun (effectif 1..6).
-//
-// Limite honnête : l'unité produite est déplaçable et ordonnable
-// (NavMeshAgent + RTSUnitOrders) et, si son modèle porte RTSUnitCombat,
-// elle tire à vue. Le pilotage direct des véhicules/hélicoptères
-// dépend du lot véhicules de CENDRE_02, pas de ce script.
+// RTSBuildingProduction — production par un bâtiment RTS (Caserne,
+// Usine, Héliport, et extensible Centre médical / Dépôt logistique /
+// Quartier général via buildingType). Modèle désactivé dans la scène
+// (comme un prefab), file, coûts, annulation remboursée (intégrale en
+// attente, prorata en cours), apparition, ralliement : tout est
+// réglable dans l'Inspector, aucune valeur de scène codée en dur.
+// Économie : crédits/munitions RTSGameManager, ou budget propre
+// (useOwnBudget, IA ennemie alignée sur l'économie joueur).
+// Mode escouade (produceSquad) : un ordre produit l'escouade complète
+// de 5-6 soldats du modèle RTSSquad, clé numérotée sans limite
+// (squadKeyPrefix + numéro), membres rattachés, ralliement en
+// formation, carte HUD allouée dans le pool RTSSquadCards.
+// Interface : signaux Canvas produceSignal/cancelSignal, état publié
+// progressKey/queueKey/statusKey et sur RTSBuilding si présent.
+// Limite : véhicule/hélicoptère produits déplaçables et ordonnables ;
+// pilotage direct = lot véhicules CENDRE_02.
 using UnityEngine;
 using UnityEngine.AI;
 

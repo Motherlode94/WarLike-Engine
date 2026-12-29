@@ -1,41 +1,15 @@
 // RTSSquad — modèle d'escouade RTS réutilisable, deux factions.
-//
-// Une escouade est définie par une entité « ancre » portant ce
-// composant : clé unique et stable (squadKey, ex. RDC-INF-01,
-// RDC-SOU-03, HOSTILE-INF-02), nom affiché, catégorie, faction,
-// bâtiment producteur et effectif cible, tous réglables dans
-// l'Inspector. Les membres sont des unités individuelles animées et
-// sélectionnables une à une (RTSUnitIdentity.squadKey == squadKey) ;
-// ce composant agrège leur état (vivants, santé moyenne, munitions
-// quand RTSUnitAmmo est présent, sélection) et sélectionne
-// l'escouade entière d'un clic de carte HUD. Aucune limite
-// Alpha/Bravo : autant d'ancres que d'escouades, plusieurs centaines
-// d'unités au total (voir docs/rts-armee-extensible.md, paliers
-// 50/100/150/200/300).
-//
-// Deux usages, même composant :
-//  - escouade en scène : ancre active, membres déjà placés (Alpha,
-//    Bravo, camp RDC de CENDRE_01) ;
-//  - modèle d'escouade productible : ancre désactivée dans la scène
-//    (comme un prefab), composition memberModel1..6/memberRole1..6
-//    pointant sur des modèles de soldats désactivés (Realistic
-//    Assets, armes Tactical Weapons sur Socket_Weapon).
-//    RTSBuildingProduction copie l'ancre, numérote la clé, produit
-//    chaque membre et le rattache à la nouvelle escouade.
-//
-// Catégories et bâtiments extensibles (mêmes systèmes, deux
-// factions) : Caserne = escouades d'infanterie, Usine =
-// véhicules/blindés, Héliport = unités aériennes, Centre médical =
-// soins/renforts, Dépôt logistique = ravitaillement, Quartier
-// général = ressources/améliorations. Cette tranche branche
-// l'infanterie complète ; les autres bâtiments gardent leur
-// production unitaire et peuvent porter ce modèle (effectif 1..6)
-// sans changement de script.
-//
-// Carte HUD : si cardSlot >= 0, l'état est publié dans les variables
-// globales squadCard<slot>Label / squadCard<slot>Health lues par la
-// carte Canvas présente dans la scène (pool configurable, aucune
-// création de HUD au Play). Le clic passe par RTSSquadCards.
+// Ancre portant clé unique (squadKey), nom, catégorie, bâtiment
+// producteur (Caserne/Usine/Héliport/Centre médical/Dépôt
+// logistique/Quartier général), faction et effectif cible Inspector.
+// Membres individuels animés/sélectionnables rattachés par
+// RTSUnitIdentity.squadKey ; agrégation vivants/santé/munitions et
+// sélection d'escouade entière. Modèle productible : ancre désactivée
+// + composition memberModel1..6/memberRole1..6 (modèles désactivés
+// Realistic Assets, armes Tactical Weapons), copiée et numérotée par
+// RTSBuildingProduction. Carte HUD : cardSlot >= 0 publie
+// squadCard<slot>Label/Health pour le pool Canvas en scène.
+// Détail : docs/rts-armee-extensible.md.
 using UnityEngine;
 
 public class RTSSquad : MonoBehaviour

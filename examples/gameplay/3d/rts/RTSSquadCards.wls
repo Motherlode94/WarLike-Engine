@@ -1,17 +1,8 @@
-// RTSSquadCards — pool de cartes de sélection d'escouades (HUD Canvas).
-//
-// Les cartes vivent dans la scène, visibles et modifiables avant Play
-// (décision Hardi : aucun HUD créé au lancement) : un panneau Canvas
-// avec poolSize cartes (bouton + barre de santé), chacune lisant les
-// variables squadCard<slot>Label / squadCard<slot>Health publiées par
-// RTSSquad. Ce composant, attaché au panneau, alloue les emplacements
-// aux escouades produites (AllocateCardSlot, -1 quand le pool est
-// plein : l'escouade existe et reste sélectionnable au clic, seule
-// sa carte manque — agrandir le pool dans la scène pour en montrer
-// plus), route le clic carte vers l'escouade de l'emplacement
-// (SelectCard, branché en onClick natif avec l'argument slot) et
-// annule la dernière production d'escouade en file (bouton unique du
-// panneau Production, lignes taguées productionTag).
+// RTSSquadCards — pool de cartes de sélection d'escouades (HUD
+// Canvas en scène, aucun HUD créé au Play). Alloue les emplacements
+// aux escouades produites (-1 si pool plein : escouade sans carte,
+// sélectionnable au clic), route le clic carte (SelectCard, onClick
+// natif argument slot) et annule une production d'escouade en file.
 using UnityEngine;
 
 public class RTSSquadCards : MonoBehaviour

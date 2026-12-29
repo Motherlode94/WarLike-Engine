@@ -23,7 +23,7 @@ import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,si
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
-import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
+import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination,createEnvironmentQuery} from './nav-mesh-agent.js';
 import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination,destinationPreview} from './destination-preview.js';
 import {previewPlacement,placementPreview,confirmPlacement,cancelPlacement} from './placement-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
@@ -159,7 +159,7 @@ export const UNITY_STATICS=Object.freeze({
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
- Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3}},
+ Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3,GroundHeight:F,GroundSlope:F,WaterDepth:F}},
  Markers:{props:{},methods:{Rings:I,Clear:'void'}},
  Hud:{props:{},methods:{Alert:B,ClearAlerts:'void'}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]',Preview:B,Confirm:GO,Cancel:'void',GetPreviewPosition:V3}},
@@ -330,6 +330,23 @@ const addable=/** @type {Record<string,(o:any)=>void>} */({
  CircleCollider2D:o=>{o.circleCollider2d??={enabled:true,isTrigger:false,usedByEffector:false,usedByComposite:false,offsetX:0,offsetY:0,radius:0,layer:0,mask:4294967295};o.collision2d=true}
 });
 
+// Ground sampling for scripts (Navigation.GroundHeight / GroundSlope / WaterDepth): the same Gaia
+// environment query navigation itself uses (heightfield height, slope, water depth at a world x/z,
+// metres), so a game script — a helicopter choosing a landing spot, say — reads the real ground
+// instead of guessing. Building the query profiles rivers, so it is cached per entity list and
+// rebuilt only when a terrain or water body appears, disappears, is edited (terrainRevision3d)
+// or moves. No scene values here: the answer comes from the scene's own terrain and water.
+const environmentQueries=new WeakMap();
+/** @param {any[]} entities */
+function environmentQuery(entities){
+ const signature=entities.length+'|'+entities.filter(o=>o&&(o.terrainHeightfield||o.gaiaRiver3d||o.gaiaLake3d))
+  .map(o=>o.id+':'+(Number(o.terrainRevision3d)||0)+':'+(Number(o.elevation3d)||0)+':'+(o.enabled===false?0:1)).join(',');
+ const cached=environmentQueries.get(entities);
+ if(cached&&cached.signature===signature)return cached.query;
+ const query=createEnvironmentQuery(entities);
+ environmentQueries.set(entities,{signature,query});
+ return query;
+}
 /**
  * The Unity API of one script. `env` gives the object, the frame context and the clock; `env.scripts`
  * (from the runtime) reaches the other scripts of the scene.
@@ -990,6 +1007,18 @@ export function createUnityApi(env){
     }
     if(m==='ConfirmGroupDestination')return confirmGroupDestination('nav-preview:'+self().id,entities()).filter(r=>r.accepted).length;
     if(m==='CancelGroupDestination'){cancelGroupDestination('nav-preview:'+self().id);return}
+    // GroundHeight(x, z) / GroundSlope(x, z) / WaterDepth(x, z): real Gaia ground at a world point
+    // (metres, degrees, metres of water over the ground). GroundHeight is -1000 where the scene has
+    // no heightfield (flat scene: the caller picks its own ground plane); slope and depth are 0 there.
+    if(m==='GroundHeight'||m==='GroundSlope'||m==='WaterDepth'){
+     if(!three())return m==='GroundHeight'?-1000:0;
+     const x=num(a[0]),z=num(a[1]);
+     if(!Number.isFinite(x)||!Number.isFinite(z))throw Error('Navigation.'+m+' attend x et z en mètres.');
+     const sample=environmentQuery(entities()).sample({x,z});
+     if(m==='GroundHeight')return sample.height===null?-1000:sample.height;
+     if(m==='GroundSlope')return sample.slopeDegrees===null?0:sample.slopeDegrees;
+     return sample.waterDepth===null?0:sample.waterDepth;
+    }
     if(m==='GetPreviewDestination'){
      const o=a[0]&&isNative(a[0])?byId(a[0].id):null,plan=destinationPreview('nav-preview:'+self().id),entry=o&&plan?.members.find(r=>r.id===o.id);
      if(!entry?.slot)return v3();

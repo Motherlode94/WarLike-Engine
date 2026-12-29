@@ -50,9 +50,11 @@ public class RTSUnitCombat : MonoBehaviour
     public bool unitsBlockSight = false;
 
     [Header("Comportement")]
-    [Tooltip("Avancer vers un ennemi hors de portée. Faux = tenir la position.")]
+    [Tooltip("Avancer vers l'ennemi jusqu'à la portée préférée. Faux = tenir la position.")]
     public bool chaseTarget = false;
-    [Tooltip("S'arrêter pour tirer quand la cible est à portée.")]
+    [Tooltip("Distance (m) d'engagement préférée : avec chaseTarget, l'unité avance jusque-là même déjà à portée de tir. 0 = 75 % de attackRange.")]
+    [Min(0f)] public float preferredRange = 0f;
+    [Tooltip("S'arrêter pour tirer une fois la portée préférée atteinte.")]
     public bool stopToFire = true;
     [Tooltip("Vitesse de rotation vers la cible (degrés/s).")]
     [Min(1f)] public float turnSpeed = 360f;
@@ -105,6 +107,8 @@ public class RTSUnitCombat : MonoBehaviour
     private bool engaged = false;
     private bool savedUpdateRotation = true;
     private Vector3 repositionDestination;
+    private Vector3 advanceDestination;
+    private bool hasAdvanceDestination = false;
     private Vector3 anchor;
     private Vector3 coverPoint;
     private bool hasAnchor = false;
@@ -226,7 +230,10 @@ public class RTSUnitCombat : MonoBehaviour
                 return;
             }
             if (chaseTarget && agent != null)
-                agent.SetDestination(ChasePoint(toTarget));
+            {
+                anchor = transform.position;
+                AdvanceTo(toTarget);
+            }
             return;
         }
 
@@ -247,6 +254,24 @@ public class RTSUnitCombat : MonoBehaviour
             StartReposition(toTarget, false);
         }
 
+        // Avance d'engagement : à portée de tir mais plus loin que la
+        // portée préférée, une unité en chasse continue d'avancer en
+        // tirant au lieu de se figer dès le premier contact. Sans cela,
+        // le camp déjà à portée reste statique pendant que l'autre
+        // parcourt la distance qui le sépare de ses couverts.
+        if (chaseTarget && !repositioning && lineOfSightClear &&
+            targetDistance > PreferredRange() && agent != null)
+        {
+            anchor = transform.position;
+            AdvanceTo(toTarget);
+            if (fireTimer <= 0f)
+            {
+                fireTimer = fireInterval;
+                Fire();
+            }
+            return;
+        }
+
         if (!repositioning && stopToFire && agent != null && agent.hasPath)
             agent.ResetPath();
 
@@ -256,7 +281,7 @@ public class RTSUnitCombat : MonoBehaviour
             // il avance pour retrouver le contact au lieu de rester figé.
             if (chaseTarget && engaged && !repositioning && agent != null &&
                 sinceDamage >= 8f)
-                agent.SetDestination(ChasePoint(toTarget));
+                AdvanceTo(toTarget);
             return;
         }
 
@@ -267,40 +292,55 @@ public class RTSUnitCombat : MonoBehaviour
         }
     }
 
-    // Point de chasse à portée de tir, pas sur la cible elle-même
+    private float PreferredRange()
+    {
+        if (preferredRange > 0f)
+            return preferredRange;
+        return attackRange * 0.75f;
+    }
+
+    // Point de chasse à la portée préférée, pas sur la cible elle-même
     // (destination dans l'obstacle dynamique de la cible = refusée).
     private Vector3 ChasePoint(Vector3 toTarget)
     {
         Vector3 forward = toTarget.normalized;
         Vector3 point = target.transform.position -
-            forward * (attackRange * 0.75f);
+            forward * PreferredRange();
         point.y = transform.position.y;
         return point;
     }
 
+    // Avance autonome vers la portée préférée. La destination est
+    // mémorisée pour la distinguer d'un ordre explicite du joueur :
+    // sans cela, chaseTarget masquait les ordres natifs de formation.
+    private void AdvanceTo(Vector3 toTarget)
+    {
+        advanceDestination = ChasePoint(toTarget);
+        hasAdvanceDestination = true;
+        agent.SetDestination(advanceDestination);
+    }
+
     // Ordre explicite en cours : RTSUnitOrders.moving (MoveTo/formation)
-    // ou destination d'agent qui n'est pas notre repositionnement.
+    // ou destination d'agent qui n'est ni notre repositionnement ni
+    // notre avance autonome.
     private bool HasPlayerOrder()
     {
         RTSUnitOrders orders = GetComponent<RTSUnitOrders>();
         if (orders != null && orders.moving)
             return true;
-        // Ordre de formation natif pendant un repositionnement : la
-        // destination de l'agent n'est plus la nôtre.
-        if (agent != null && repositioning && agent.hasPath &&
-            Vector3.Distance(agent.destination, repositionDestination) > 0.7f)
-            return true;
-        if (agent != null && agent.hasPath && !repositioning &&
-            !chaseTarget)
-        {
-            Vector3 destination = agent.destination;
-            destination.y = 0f;
-            Vector3 here = transform.position;
-            here.y = 0f;
-            if (Vector3.Distance(destination, here) > 0.7f)
-                return true;
-        }
-        return false;
+        if (agent == null || !agent.hasPath)
+            return false;
+        if (repositioning &&
+            Vector3.Distance(agent.destination, repositionDestination) <= 0.7f)
+            return false;
+        if (hasAdvanceDestination &&
+            Vector3.Distance(agent.destination, advanceDestination) <= 0.7f)
+            return false;
+        Vector3 destination = agent.destination;
+        destination.y = 0f;
+        Vector3 here = transform.position;
+        here.y = 0f;
+        return Vector3.Distance(destination, here) > 0.7f;
     }
 
     // Choisit un point de couvert proche (derrière un décor tagué

@@ -144,6 +144,42 @@ file moteur (`Hud.Alert`). Sans sélection, le HUD affiche « Aucune
 sélection ». Paramètres Inspector : `selectionKey`, `ammoKey`, `unitTag`,
 `orderDistance`. L'ancien « HUD Canvas » de la scène est conservé tel quel.
 
+### `RTSBuildingProduction.wls` — production par les bâtiments
+
+Constat Hardi (2026-12-29) : « les bâtiments ne créent pas encore des
+unités comme ils sont censés le faire ». Audit : l'économie
+(`RTSGameManager` crédits/munitions), la fiche bâtiment Canvas et un
+`CommandTower` embarqué dans la scène existaient, mais le modèle de
+recrue ne portait pas `RTSUnitCombat` (recrues incapables de tirer),
+il n'y avait ni Caserne ni Usine, l'Héliport ne produisait rien, pas
+d'annulation/remboursement ni de production ennemie.
+
+Le même script réutilisable sert les trois types, tout est réglable
+dans l'Inspector (modèle d'unité, point d'apparition, point de
+ralliement, faction, coût crédits/munitions, temps de production,
+taille de file, signaux Canvas) :
+
+| Bâtiment | Produit | Coût | Temps | File |
+|---|---|---:|---:|---:|
+| Caserne | Recrue infanterie (armée, tire à vue) | 100 cr. + 10 mun. | 5 s | 5 |
+| Usine | Jeep blindée (déplaçable/ordonnable) | 300 cr. + 20 mun. | 12 s | 3 |
+| Héliport | Hélicoptère de transport (déplaçable/ordonnable) | 500 cr. + 30 mun. | 18 s | 2 |
+| Caserne ennemie | Renfort Hostile, production IA automatique sur budget propre | 100 cr. + 10 mun. | 8 s | 3 |
+
+Panneau **Production** natif dans le Canvas (visible/modifiable avant
+Play) : boutons Produire/Annuler par type, branchés en `onClick` et en
+signaux `hud:produce:*` ; progression, file et statut publiés dans les
+variables `production*Progress/Queue/Status` et synchronisés sur la
+fiche bâtiment. Annulation : élément en attente remboursé
+intégralement, unité en cours remboursée au prorata du temps restant.
+Refus sans ressources : rien en file, rien déduit. L'unité produite
+apparaît au point de sortie puis rejoint le point de ralliement.
+
+Limite honnête : véhicule et hélicoptère produits sont déplaçables et
+ordonnables (NavMeshAgent + ordres) ; le pilotage direct et le vol
+dépendent du lot véhicules/hélicoptères de CENDRE_02. Application à
+CENDRE_02 à faire après fusion de sa première tranche (#957).
+
 ## Notes
 
 - La scène complète fait ~3,1 Mo (format d'import, scripts embarqués par

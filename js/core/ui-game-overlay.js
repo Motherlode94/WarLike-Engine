@@ -16,7 +16,7 @@ import {urlFor} from '../assets/catalog.js';
 import {uiTextProPicture} from './ui-text-pro.js';
 // The tactical HUD preset ships with the overlay so exported games can build it.
 import {hudAlertText} from './ui-hud-preset.js';
-export {tacticalHudPreset,ensureTacticalHud,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
+export {tacticalHudPreset,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;

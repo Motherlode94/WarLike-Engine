@@ -1,17 +1,18 @@
-// RTSTacticalHudController — le script projet qui crée et alimente le HUD
-// tactique Canvas (choix Hardi : pas de bouton éditeur, c'est le projet
-// Iron Defiance qui crée son HUD en Play).
+// RTSTacticalHudController — le script projet qui alimente le HUD
+// tactique Canvas déjà présent dans la scène (décision Hardi : le HUD
+// vit dans la scène, visible et modifiable avant Play, éditable dans
+// l'Inspector ; les scripts ne font que mettre à jour les informations,
+// jamais créer le HUD au Play).
 //
 // Script de jeu réutilisable (WL-ENGINE-001 : le gameplay vit dans les
-// scripts du projet, pas dans le moteur). À attacher à un manager de la
-// scène, à côté de RTSGroupOrders. Au Start, il demande le preset HUD au
-// moteur (Hud.CreateTactical, idempotent : aucun doublon à chaque Play),
-// puis à chaque image il publie la sélection et les munitions dans les
-// variables que le HUD relit (selectedId / ammo par défaut). Les boutons
-// d'ordres du HUD émettent les signaux hud:order:* écoutés ici :
-// Avancer / Repli déplacent la sélection le long de son axe avant,
-// Tenir l'arrête. Les alertes passent par la file du moteur (Hud.Alert :
-// bornée, dédupliquée, expiration automatique).
+// scripts du projet, pas dans le moteur). À attacher au Canvas HUD de la
+// scène (ou à un manager), à côté de RTSGroupOrders. À chaque image il
+// publie la sélection et les munitions dans les variables que le HUD
+// relit (selectedId / ammo par défaut). Les boutons d'ordres du HUD
+// émettent les signaux hud:order:* écoutés ici : Avancer / Repli
+// déplacent la sélection le long de son axe avant, Tenir l'arrête. Les
+// alertes passent par la file du moteur (Hud.Alert : bornée,
+// dédupliquée, expiration automatique).
 //
 // Tous les réglages sont des champs publics modifiables dans l'Inspector ;
 // aucune valeur n'est propre à une scène.
@@ -20,10 +21,6 @@ using UnityEngine;
 public class RTSTacticalHudController : MonoBehaviour
 {
     [Header("HUD")]
-    [Tooltip("Nom du Canvas HUD créé en Play (réutilisé s'il existe déjà).")]
-    public string hudName = "HUD Canvas";
-    [Tooltip("Afficher la mini-carte du preset.")]
-    public bool minimap = false;
     [Tooltip("Variable globale lue par la liaison Sélection du HUD.")]
     public string selectionKey = "selectedId";
     [Tooltip("Variable globale lue par l'affichage des munitions du HUD.")]
@@ -40,12 +37,10 @@ public class RTSTacticalHudController : MonoBehaviour
     [Min(1f)] public float orderDistance = 12f;
 
     [Header("État (lecture)")]
-    public int hudCanvasId = 0;
     public int selectedCount = 0;
 
     void Start()
     {
-        hudCanvasId = Hud.CreateTactical(hudName, minimap);
         Events.On("hud:order:advance", "OnAdvance");
         Events.On("hud:order:hold", "OnHold");
         Events.On("hud:order:fallback", "OnFallback");

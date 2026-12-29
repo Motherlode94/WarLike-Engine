@@ -147,3 +147,50 @@ test('ligne de vue bloquée par un obstacle : aucun tir',()=>{
   assert.equal(fields(a,'RTSUnitHealth.wls').currentHealth,100);
   assert.equal(fields(b,'RTSUnitHealth.wls').currentHealth,100);
 });
+
+const hudControllerSource=readFileSync(new URL(
+  '../examples/gameplay/3d/rts/RTSTacticalHudController.wls',import.meta.url),'utf8');
+test('HUD tactique dans la scène : visible avant Play, liaisons branchées, aucun doublon',()=>{
+  // Décision Hardi : le HUD vit dans CENDRE_01, éditable Inspector ;
+  // les scripts ne font qu'actualiser, jamais créer au Play.
+  const canvases=entities.filter(e=>e.hudPreset==='tactical-v1'&&e.uiCanvas);
+  assert.equal(canvases.length,1,'un seul HUD tactique');
+  const canvas=canvases[0];
+  assert.equal(canvas.name,'HUD Tactique');
+  const ui=entities.find(e=>e.name==='UI');
+  assert.equal(canvas.parentId,ui.id,'sous UI, dans la hiérarchie de la scène');
+  const children=entities.filter(e=>e.parentId===canvas.id);
+  assert.deepEqual(children.map(e=>e.name).sort(),
+    ['HUD Commandement','HUD Escouade','HUD Objectif']);
+  const byName=name=>entities.find(e=>e.name===name);
+  const bindings={};
+  for(const e of entities)if(e.uiElement?.dataBinding)
+    (bindings[e.uiElement.dataBinding]??=[]).push(e.name);
+  assert.deepEqual(bindings.selection,['HUD Sélection']);
+  assert.deepEqual(bindings.selectedHealth,['HUD Santé barre']);
+  assert.deepEqual(bindings.selectedStamina,['HUD Endurance barre']);
+  assert.deepEqual(bindings.alert,['HUD Alerte']);
+  assert.equal(byName('HUD Sélection').uiElement.dataKey,'selectedId');
+  assert.equal(byName('HUD Sélection').uiElement.dataNoneText,'Aucune sélection');
+  assert.equal(byName('HUD Munitions').uiElement.dataBinding,'variable');
+  assert.equal(byName('HUD Munitions').uiElement.dataKey,'ammo');
+  assert.deepEqual(['Avancer','Tenir','Repli'].map(label=>
+    byName('HUD Ordre '+label).uiElement.eventName),
+    ['hud:order:advance','hud:order:hold','hud:order:fallback']);
+  // Script d'actualisation attaché au Canvas, source = exemple du repo,
+  // groupOrders réglé sur le manager existant, aucune création au Play.
+  const controller=scriptOf(canvas,'RTSTacticalHudController.wls');
+  assert.ok(controller,'contrôleur attaché au HUD');
+  assert.equal(controller.enabled,true);
+  assert.equal(controller.source,hudControllerSource);
+  assert.equal(controller.values.groupOrders,
+    entities.find(e=>e.name==='GroupOrderManager').id);
+  assert.doesNotMatch(hudControllerSource,/CreateTactical/);
+  const compiled=compileWarScript(hudControllerSource);
+  assert.deepEqual(compiled.diagnostics,[],'contrôleur compile sans diagnostic');
+  for(const param of ['selectionKey','ammoKey','unitTag','groupOrders','orderDistance'])
+    assert.match(hudControllerSource,new RegExp('public\\s+\\w+\\s+'+param+'\\b'),
+      param+' exposé à l’Inspector');
+  // L'ancien HUD de la scène est conservé, pas dupliqué ni écrasé.
+  assert.equal(entities.filter(e=>e.name==='HUD Canvas').length,1);
+});

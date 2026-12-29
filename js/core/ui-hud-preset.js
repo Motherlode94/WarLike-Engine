@@ -158,23 +158,3 @@ export function tacticalHudPreset(options={}){
  return entities;
 }
 
-/**
- * Add the tactical HUD to a live entity list, once. Idempotent: a canvas
- * already carrying the preset marker (same name when one is given) is
- * returned as-is, so a project script calling this at every Play start —
- * or twice in one session — never stacks duplicate HUDs. New entities get
- * fresh ids above the current maximum and are marked as runtime spawns.
- * @param {object[]} entities live scene entities (mutated when created)
- * @param {object} [options] same options as tacticalHudPreset
- * @returns {{canvas:object,created:boolean}}
- */
-export function ensureTacticalHud(entities,options={}){
- const list=Array.isArray(entities)?entities:[];
- const wanted=typeof options?.name==='string'&&options.name.trim()?options.name.trim():null;
- const existing=list.find(e=>e&&e.hudPreset==='tactical-v1'&&e.uiCanvas&&!e._sequenceDestroyed&&(!wanted||e.name===wanted));
- if(existing)return {canvas:existing,created:false};
- let max=0;for(const e of list)if(Number.isFinite(e?.id)&&e.id>max)max=e.id;
- const made=tacticalHudPreset({...options,baseId:max+1});
- for(const entity of made){entity._spawned=true;list.push(entity)}
- return {canvas:made[0],created:true};
-}

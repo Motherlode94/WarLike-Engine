@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tacticalHudPreset,ensureTacticalHud,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from '../js/core/ui-hud-preset.js';
+import {tacticalHudPreset,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from '../js/core/ui-hud-preset.js';
 import {gameUiBinding,gameUiElements} from '../js/core/ui-game-overlay.js';
 import {sequenceRuntime} from '../js/core/logic-sequences.js';
 
@@ -109,20 +109,17 @@ test('binding resolution stays cheap for a full HUD (H3 measure)',()=>{
  sequenceRuntime.globals={};
 });
 
-test('ensureTacticalHud adds the HUD once, with fresh ids, and never duplicates it',()=>{
- const entities=[{id:41,name:'Unité'},{id:7,name:'Sol'}];
- const first=ensureTacticalHud(entities,{name:'HUD Canvas'});
- assert.equal(first.created,true);
- assert.equal(first.canvas.hudPreset,'tactical-v1');
- assert.ok(first.canvas.id>41);
- const count=entities.length;
- const again=ensureTacticalHud(entities,{name:'HUD Canvas'});
- assert.equal(again.created,false);
- assert.equal(again.canvas.id,first.canvas.id);
- assert.equal(entities.length,count);
- const ids=entities.map(e=>e.id);assert.equal(new Set(ids).size,ids.length);
- // A differently named HUD is a separate, deliberate canvas.
- assert.equal(ensureTacticalHud(entities,{name:'HUD Secondaire'}).created,true);
+test('preset entities are scene-ready: stable ids from baseId, canvas marked, parents resolve',()=>{
+ // The HUD lives in the scene: preset entities are recorded as-is,
+ // visible/editable before Play, never created by a script at runtime.
+ const entities=tacticalHudPreset({name:'HUD Tactique',baseId:485});
+ assert.equal(entities[0].name,'HUD Tactique');
+ assert.equal(entities[0].id,485);
+ assert.equal(entities[0].hudPreset,'tactical-v1');
+ assert.ok(entities[0].uiCanvas);
+ const ids=new Set(entities.map(e=>e.id));
+ assert.equal(ids.size,entities.length);
+ for(const e of entities)if(e.parentId!=null)assert.ok(ids.has(e.parentId),e.name+' parent in preset');
 });
 
 test('no selection shows the preset none label, not a bare dash',()=>{

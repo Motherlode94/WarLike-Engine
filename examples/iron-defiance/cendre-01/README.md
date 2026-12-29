@@ -27,17 +27,18 @@ catalogue Realistic Assets (modèle animé, même contrôleur soldat que la
 RD Congo, silhouette distincte) — aucune nation réelle n'est désignée
 comme ennemie par défaut, et aucun nouvel asset n'est créé. Les 7 ennemis
 reprennent les rôles des 7 RD Congo (fusiliers, mitrailleur, antichar,
-tireur d'élite, grenadier), placés en formation miroir à ~22 m à l'ouest,
+tireur d'élite, grenadier), placés en formation miroir à ~60 m à l'ouest,
 face à l'est ; les RD Congo gardent leurs positions et leur orientation
-d'origine (face à l'ouest). Les deux camps sont donc à portée de tir dès
-le Play. Chaque unité a NavMeshAgent (`updateRotation`), graphe Animator
+d'origine (face à l'ouest). Zone neutre entre les camps : hors détection (32 m) au spawn,
+le contact vient de l'avance, pas du placement. Chaque unité a NavMeshAgent (`updateRotation`), graphe Animator
 soldat et `adaptiveMotion3d: true` (#945).
 
 ## Ouvrir et jouer
 
 1. Importer `warlike-scene.json` (ce dossier) dans l'éditeur — c'est le
    format d'export/import de scène habituel, GLB du catalogue référencés.
-2. Play : les deux camps se voient et tirent à vue.
+2. Play : caméra stratégie reculée (zoom 48, pivot entre les camps) ;
+   l'ennemi avance à travers la zone neutre et ses lignes de couvert.
 3. Sélectionner des unités (clic / rectangle, comme avant) : un anneau au
    sol les marque.
 4. **Clic droit maintenu** sur le sol : fantômes de destination (vert =

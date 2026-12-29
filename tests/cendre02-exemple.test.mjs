@@ -15,6 +15,7 @@ import {validRoadSpline} from '../js/core/gaia-road-spline.js';
 import {validRiver} from '../js/core/gaia-water.js';
 import {validTerrainScatter} from '../js/core/gaia-scatter.js';
 import {uiMinimapTargetIds} from '../js/core/ui-layout-components.js';
+import {updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
 
 const scene=JSON.parse(readFileSync(new URL(
   '../examples/iron-defiance/cendre-02/warlike-scene.json',import.meta.url),'utf8'));
@@ -25,9 +26,12 @@ const scriptOf=(e,name)=>(e.warScripts||[]).find(s=>s.name===name);
 const repoScript=name=>readFileSync(new URL(
   '../examples/gameplay/3d/rts/'+name,import.meta.url),'utf8');
 const units=entities.filter(e=>(e.tags||[]).includes('RTSUnit')&&e.enabled!==false);
+const vehicles=units.filter(e=>(e.tags||[]).includes('Vehicle'));
+const infantry=units.filter(e=>!(e.tags||[]).includes('Vehicle'));
 const identity=e=>scriptOf(e,'RTSUnitIdentity.wls').values;
 const player=units.filter(e=>identity(e).factionId===0);
 const enemy=units.filter(e=>identity(e).factionId===1);
+const enemyInfantry=infantry.filter(e=>identity(e).factionId===1);
 const alpha=player.filter(e=>identity(e).squadName==='Alpha');
 const bravo=player.filter(e=>identity(e).squadName==='Bravo');
 function ancestorNames(e){
@@ -80,7 +84,7 @@ test('monde Gaia réel : terrain 220 m / 225, route, rivière, végétation',()=
   assert.equal(bridge.collider3d.enabled,false);
 });
 
-test('décor statique avant Play : village, base, héliport, dépôt, véhicules, pelleteuse',()=>{
+test('décor statique avant Play : village, base, héliport, dépôt, pelleteuse',()=>{
   const assets=id=>entities.filter(e=>e.assetId===id);
   assert.ok(assets('building-house').length>=6,'village');
   for(const id of ['warlike-structure-headquarters','warlike-structure-helipad',
@@ -98,7 +102,7 @@ test('décor statique avant Play : village, base, héliport, dépôt, véhicules
   }
   // Colliders explicites : le prefab natif les livre désactivés, la
   // scène les active (bâtiments, véhicules, couverts).
-  for(const name of ['Quartier général','Pelleteuse (décor statique — creusement lot 4)'])
+  for(const name of ['Quartier général','Pelleteuse (décor statique — creusement lot 4)','Hélicoptère de transport (statique)'])
     assert.equal(byName(name).collider3d.enabled,true,name+' collider actif');
   const covers=entities.filter(e=>(e.tags||[]).includes('Cover'));
   assert.ok(covers.length>=12,'couverts tagués Cover : '+covers.length);
@@ -110,32 +114,34 @@ test('décor statique avant Play : village, base, héliport, dépôt, véhicules
 });
 
 test('Alpha, Bravo et ennemi : effectifs, escouades, stats par rôle',()=>{
-  assert.equal(alpha.length,6);assert.equal(bravo.length,5);assert.equal(enemy.length,7);
+  assert.equal(alpha.length,6);assert.equal(bravo.length,5);assert.equal(enemyInfantry.length,7);
   assert.ok(alpha.every(e=>identity(e).squadId===1));
   assert.ok(bravo.every(e=>identity(e).squadId===2));
-  assert.ok(enemy.every(e=>identity(e).squadId===3&&identity(e).playerControlled===false));
+  assert.ok(enemyInfantry.every(e=>identity(e).squadId===3&&identity(e).playerControlled===false));
   assert.ok(player.every(e=>(e.tags||[]).includes('PlayerUnit')));
   assert.ok(enemy.every(e=>(e.tags||[]).includes('EnemyUnit')));
   for(const e of units){
     assert.ok(e.animatorGraph?.states?.length,e.name+' Animator');
     assert.equal(e.navMeshAgent?.enabled,true,e.name+' NavMeshAgent');
-    assert.equal(e.adaptiveMotion3d,true,e.name+' mouvement adaptatif');
-    const weapons=entities.filter(w=>w.parentId===e.id&&(w.assetId||'').includes('tactical-weapon'));
-    assert.equal(weapons.length,1,e.name+' une arme');
-    assert.equal(weapons[0].socket3d.targetId,e.id,weapons[0].name+' socket sur son porteur');
-    assert.equal(weapons[0].socket3d.bone,'Socket_Weapon');
+    if(!(e.tags||[]).includes('Vehicle'))assert.equal(e.adaptiveMotion3d,true,e.name+' mouvement adaptatif');
+    if(!(e.tags||[]).includes('Vehicle')){
+      const weapons=entities.filter(w=>w.parentId===e.id&&(w.assetId||'').includes('tactical-weapon'));
+      assert.equal(weapons.length,1,e.name+' une arme');
+      assert.equal(weapons[0].socket3d.targetId,e.id,weapons[0].name+' socket sur son porteur');
+      assert.equal(weapons[0].socket3d.bone,'Socket_Weapon');
+    }
   }
   // Différenciation par valeurs Inspector, pas par fork de script.
   const combat=e=>scriptOf(e,'RTSUnitCombat.wls').values;
-  const byRole=role=>units.find(e=>identity(e).unitType===role);
+  const byRole=role=>infantry.find(e=>identity(e).unitType===role);
   assert.ok(combat(byRole('Tireur d’élite')).attackRange>combat(byRole('Fusilier')).attackRange);
   assert.ok(combat(byRole('Mitrailleur')).fireInterval<combat(byRole('Fusilier')).fireInterval);
   assert.ok(combat(byRole('Antichar')).attackDamage>combat(byRole('Fusilier')).attackDamage);
   assert.ok(byRole('Éclaireur').navMeshAgent.speed>byRole('Mitrailleur').navMeshAgent.speed);
-  assert.ok(player.every(e=>combat(e).chaseTarget===false),'joueur : ordres du joueur');
-  assert.ok(enemy.some(e=>combat(e).chaseTarget===true),'ennemi : avance au contact');
+  assert.ok(infantry.filter(e=>identity(e).factionId===0).every(e=>combat(e).chaseTarget===false),'joueur : ordres du joueur');
+  assert.ok(enemyInfantry.some(e=>combat(e).chaseTarget===true),'ennemi : avance au contact');
   // Esquive/couvert #956 intégré : paramètres Inspector réglés en scène.
-  for(const e of units){
+  for(const e of infantry){
     assert.equal(combat(e).repositionUnderFire,true,e.name+' repositionnement sous le feu');
     assert.equal(combat(e).preferCover,true,e.name+' préfère les couverts');
     assert.equal(combat(e).coverTag,'Cover',e.name+' tag couvert');
@@ -196,19 +202,22 @@ test('HUD tactique statique, mini-carte à cibles explicites, caméra stratégie
 test('scripts réutilisables : sources du repo, compilation, aucune création au Play',()=>{
   for(const name of ['RTSUnitCombat.wls','RTSOrderPreview.wls','RTSTacticalHudController.wls',
       'RTSObjectiveZone.wls','RTSMatchObjectives.wls','RTSUnitAmmo.wls','RTSResupplyZone.wls',
-      'RTSMissionController.wls','RTSUnitAmmoLink.wls']){
+      'RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls']){
     const hosts=entities.filter(e=>scriptOf(e,name));
     assert.ok(hosts.length>=1,name+' attaché dans la scène');
     for(const host of hosts)
       assert.equal(scriptOf(host,name).source,repoScript(name),name+' source = repo');
     assert.deepEqual(compileWarScript(repoScript(name)).diagnostics,[],name+' compile');
   }
-  for(const name of ['RTSTacticalHudController.wls','RTSMissionController.wls','RTSUnitAmmoLink.wls']){
+  for(const name of ['RTSTacticalHudController.wls','RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls']){
     assert.doesNotMatch(repoScript(name),/CreateTactical|Instantiate\(/,
       name+' ne crée ni HUD ni décor au Play');
   }
   for(const param of ['objectiveLabel','objectiveTag','friendlyTag','enemyTag','victoryScreen'])
     assert.match(repoScript('RTSMissionController.wls'),
+      new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
+  for(const param of ['capacity','embarkRadius','moveSpeed','acceleration','angularSpeed','stoppingDistance','exitPoint'])
+    assert.match(repoScript('RTSVehicleController.wls'),
       new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
   for(const param of ['reserveMagazines','reloadSeconds'])
     assert.match(repoScript('RTSUnitAmmoLink.wls'),
@@ -237,7 +246,7 @@ function runRuntime(list,steps,dt=0.05){
 }
 
 test('munitions réelles : tir consomme, chargeur vide recharge depuis la réserve',()=>{
-  const a=structuredClone(alpha[0]),b=structuredClone(enemy[0]);
+  const a=structuredClone(alpha[0]),b=structuredClone(enemyInfantry[0]);
   a.x=0;a.y=0;a.elevation3d=0;b.x=10*64;b.y=0;b.elevation3d=0;
   scriptOf(a,'RTSUnitAmmo.wls').values.capacity=3;
   scriptOf(a,'RTSUnitAmmoLink.wls').values={reserveMagazines:1,reloadSeconds:0.3};
@@ -259,7 +268,7 @@ test('objectif réel : capture de la zone, victoire publiée, écran activé',()
   scriptOf(mission,'RTSMissionController.wls').values.defeatScreen=defeat.id;
   scriptOf(mission,'RTSMissionController.wls').values.gameManager=0;
   const friendly=structuredClone(alpha[0]);friendly.x=zone.x;friendly.y=zone.y;
-  const hostile=structuredClone(enemy[0]);hostile.x=zone.x+90*64;hostile.y=zone.y;
+  const hostile=structuredClone(enemyInfantry[0]);hostile.x=zone.x+90*64;hostile.y=zone.y;
   const {ctx,fields}=runRuntime([zone,mission,victory,defeat,friendly,hostile],200);
   assert.equal(fields(zone,'RTSObjectiveZone.wls').captured,true,'zone capturée');
   assert.equal(fields(mission,'RTSMissionController.wls').won,true,'victoire');
@@ -267,4 +276,236 @@ test('objectif réel : capture de la zone, victoire publiée, écran activé',()
   assert.equal(ctx.globals.missionState,'won');
   assert.match(String(ctx.globals.missionObjective),/VICTOIRE/);
   assert.notEqual(victory.enabled,false,'écran victoire activé');
+});
+
+// ---- Lot 1 : véhicules terrestres pilotables ----
+const center=e=>[(e.x+e.w/2)/64,(e.y+(e.depth3d??e.h)/2)/64];
+const place=(e,mx,mz)=>{e.x=mx*64-e.w/2;e.y=mz*64-(e.depth3d??e.h)/2;e.parentId=null;delete e.worldMatrix3d;return e};
+const vehicleByType=t=>vehicles.find(e=>identity(e).unitType===t&&identity(e).factionId===0);
+function cloneWithChildren(e){
+  const root=structuredClone(e);root.parentId=null;
+  return [root,...entities.filter(c=>c.parentId===e.id).map(c=>structuredClone(c))];
+}
+function driverScript(action,destX=0,destZ=0){
+  return {id:9900,name:'Pilote test',type:'object',x:0,y:0,w:64,h:64,depth3d:64,elevation3d:0,collision3d:false,solid3d:false,
+    warScripts:[{scriptId:'driver-test',name:'DriverTest.wls',enabled:true,unityAxes:true,
+      values:{action,destX,destZ},
+      source:`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+  public int action; public float destX; public float destZ; public int frame; public bool done;
+  void Update(){
+    frame++;
+    GameObject[] vs = GameObject.FindGameObjectsWithTag("Vehicle");
+    if(vs.Length == 0) return;
+    RTSUnitOrders orders = vs[0].GetComponent<RTSUnitOrders>();
+    if(frame == 2) orders.SetSelected(true);
+    if(action == 1 && frame == 4) orders.MoveTo(new Vector3(destX, 0f, destZ));
+    if(action == 2 && frame == 4) orders.MoveTo(new Vector3(destX, 0f, destZ));
+    if(action == 2 && frame > 20 && !orders.moving && !done){
+      done = true;
+      vs[0].GetComponent<RTSVehicleController>().DisembarkAll();
+    }
+  }
+}`} ]};
+}
+function runVehicle(list,steps,{keysAt={}}={}){
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();
+  const track=new Map();
+  for(let i=0;i<steps;i++){
+    ctx.pressedKeys=new Set(keysAt[i]||[]);
+    ctx.keys=new Set(keysAt[i]||[]);
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+    for(const e of list){
+      if(!track.has(e.id))track.set(e.id,[]);
+      track.get(e.id).push([...center(e),e.rotation||0]);
+    }
+  }
+  assert.deepEqual(runtime.errors,[]);
+  return {ctx,track,fields:(e,name)=>scriptOf(e,name).runtime.fields};
+}
+
+test('véhicules pilotables : transport, blindés, char, camion, ennemi — statiques avant Play',()=>{
+  assert.equal(vehicles.length,5);
+  const playerVehicles=vehicles.filter(e=>identity(e).factionId===0);
+  assert.deepEqual(playerVehicles.map(e=>identity(e).unitType).sort(),
+    ['Camion','Char','Jeep blindée','Transport']);
+  assert.ok(playerVehicles.every(e=>identity(e).squadId===3&&identity(e).squadName==='Blindés'),
+    'escouade Blindés, touche 3');
+  assert.ok(playerVehicles.every(e=>ancestorNames(e).includes('Player')));
+  const foe=vehicles.find(e=>identity(e).factionId===1);
+  assert.ok(ancestorNames(foe).includes('Enemy')&&identity(foe).playerControlled===false);
+  for(const v of vehicles){
+    assert.notEqual(v.enabled,false,v.name+' activé');
+    assert.notEqual(v.visible,false,v.name+' visible avant Play');
+    assert.equal(v.collider3d.enabled,true,v.name+' collider explicite');
+    assert.equal(v.navMeshAgent.enabled,true,v.name+' NavMeshAgent');
+    assert.equal(v.navMeshAgent.travelMode,'land',v.name+' terrestre : gués oui, eau profonde non');
+    assert.equal(v.navMeshAgent.updateRotation,true,v.name+' facing de marche');
+    assert.ok(v.navMeshAgent.radius>=1.3,v.name+' rayon véhicule');
+    const ctrl=scriptOf(v,'RTSVehicleController.wls');
+    assert.ok(ctrl,v.name+' contrôleur');
+    assert.equal(ctrl.values.moveSpeed,v.navMeshAgent.speed,v.name+' vitesse Inspector cohérente');
+    assert.equal(ctrl.values.acceleration,v.navMeshAgent.acceleration);
+    assert.equal(ctrl.values.angularSpeed,v.navMeshAgent.angularSpeed);
+    const orders=scriptOf(v,'RTSUnitOrders.wls');
+    assert.equal(orders.values.selectionIndicator,
+      entities.find(c=>c.parentId===v.id&&c.name.startsWith('Marque de sélection')).id,
+      v.name+' marque de sélection statique');
+    for(const socket of ['Socket_Driver','Socket_Passengers','Socket_Exit'])
+      assert.ok(entities.some(c=>c.parentId===v.id&&c.name.startsWith(socket)),v.name+' '+socket);
+    assert.equal(ctrl.values.exitPoint,
+      entities.find(c=>c.parentId===v.id&&c.name.startsWith('Socket_Exit')).id,v.name+' sortie branchée');
+    const clips=v.animatorGraph.states.map(s=>s.clip);
+    assert.ok(clips.includes('Drive'),v.name+' clip Drive');
+    assert.ok(v.animatorGraph.parameters.some(p=>p.name==='speed'&&p.type==='float'),v.name+' paramètre speed');
+  }
+  // Transport et blindé/armé présents ; le char ne transporte pas.
+  assert.ok(scriptOf(vehicleByType('Transport'),'RTSVehicleController.wls').values.capacity>=6);
+  assert.equal(scriptOf(vehicleByType('Char'),'RTSVehicleController.wls').values.capacity,0);
+  for(const t of ['Transport','Jeep blindée','Char']){
+    const combat=scriptOf(vehicleByType(t),'RTSUnitCombat.wls');
+    assert.ok(combat,t+' armé (RTSUnitCombat réutilisé)');
+    assert.equal(combat.values.chaseTarget,false,t+' ne chasse pas : ordres du joueur');
+    assert.equal(combat.values.repositionUnderFire,false,t+' ne se repositionne pas comme un fantassin');
+    assert.ok(entities.some(c=>c.parentId===vehicleByType(t).id&&c.name.startsWith('Socket_Gunner')),t+' Socket_Gunner');
+  }
+  assert.equal(scriptOf(vehicleByType('Camion'),'RTSUnitCombat.wls'),undefined,'camion non armé');
+  // Hélicoptère et pelleteuse restent décor statique (lots suivants).
+  for(const name of ['Hélicoptère de transport (statique)','Pelleteuse (décor statique — creusement lot 4)']){
+    const e=byName(name);
+    assert.equal(scriptOf(e,'RTSVehicleController.wls'),undefined,name+' non pilotable dans ce lot');
+    assert.equal(e.navMeshAgent,undefined,name+' sans NavMeshAgent');
+  }
+  // Mini-carte : véhicules joueur suivis, ennemi non révélé.
+  const targets=uiMinimapTargetIds(byName('HUD Mini-carte').uiElement);
+  for(const v of playerVehicles)assert.ok(targets.includes(v.id),'mini-carte suit '+v.name);
+  assert.ok(!targets.includes(foe.id),'transport ennemi non révélé');
+});
+
+test('ordre de déplacement : le transport contourne un bâtiment et atteint sa destination',()=>{
+  const [apc,...kids]=cloneWithChildren(vehicleByType('Transport'));
+  place(apc,0,0);apc.elevation3d=0;apc.rotation=0;
+  // Bâtiment synthétique en travers de la route directe (x=10, z de -8 à 4).
+  const wall={id:9800,name:'Bâtiment test',type:'mesh3d',x:9*64,y:-8*64,w:2*64,h:192,depth3d:12*64,
+    elevation3d:0,collision3d:true,solid3d:true,rotation:0,
+    collider3d:{enabled:true,shape:'box',width:2,height:3,depth:12,offsetX:0,offsetY:0,offsetZ:0}};
+  const list=[apc,...kids,wall,driverScript(1,22,0)];
+  const {track,fields}=runVehicle(list,700);
+  const [fx,fz]=center(apc);
+  assert.ok(Math.hypot(fx-22,fz-0)<2.2,'destination atteinte : '+fx.toFixed(1)+','+fz.toFixed(1));
+  // Jamais dans l'emprise du bâtiment (avec marge du rayon).
+  for(const [x,z] of track.get(apc.id))
+    assert.ok(!(x>8.2&&x<11.8&&z>-8.8&&z<4.8),'traversée du bâtiment en '+x.toFixed(1)+','+z.toFixed(1));
+  assert.ok(track.get(apc.id).some(([,z])=>z>4.5),'contournement par le nord prouvé');
+  // Facing final : cap est (rotation -90) à l'arrivée vers +X.
+  const yaws=track.get(apc.id).map(([,,r])=>((r%360)+360)%360);
+  assert.ok(yaws.some(y=>Math.abs(y-270)<25),'facing est pendant le trajet');
+  assert.ok(yaws.some(y=>Math.abs(y-180)<35),'facing nord pendant le contournement');
+  assert.equal(fields(apc,'RTSUnitOrders.wls').moving,false,'ordre terminé');
+});
+
+test('gué franchi, rivière profonde refusée (terrain et eau réels de la scène)',()=>{
+  const terrain=structuredClone(byName('Terrain Gaia CENDRE_02'));
+  const river=structuredClone(entities.find(e=>e.gaiaRiver3d));
+  // Traversée au gué (route principale, z≈18) d'ouest en est.
+  const [apc,...kids]=cloneWithChildren(vehicleByType('Transport'));
+  place(apc,-34,18);
+  const ford=runVehicle([terrain,river,apc,...kids,driverScript(1,-2,18)],900);
+  const [fx,fz]=center(apc);
+  assert.ok(fx>-6,'gué franchi, x final '+fx.toFixed(1));
+  assert.ok(Math.hypot(fx+2,fz-18)<3,'destination après gué atteinte');
+  // Ordre au milieu de la rivière profonde (z=-40) : jamais dans l'eau.
+  const [apc2,...kids2]=cloneWithChildren(vehicleByType('Transport'));
+  place(apc2,-34,-40);
+  const deep=runVehicle([structuredClone(terrain),structuredClone(river),apc2,...kids2,
+    driverScript(1,-18,-40)],500);
+  for(const [x] of deep.track.get(apc2.id))
+    assert.ok(x<-24,'entrée dans la rivière profonde, x='+x.toFixed(1));
+});
+
+test('embarquement/débarquement : touches B/V, capacité, refus, état exact',()=>{
+  const [apc,...kids]=cloneWithChildren(vehicleByType('Transport'));
+  place(apc,0,0);apc.elevation3d=0;
+  const s1=place(structuredClone(alpha[0]),3,2);s1.elevation3d=0;
+  const s2=place(structuredClone(alpha[1]),-3,3);s2.elevation3d=0;
+  const far=place(structuredClone(alpha[2]),40,0);far.elevation3d=0;
+  const foe=place(structuredClone(enemyInfantry[0]),2,-3);foe.elevation3d=0;
+  const jeep=place(structuredClone(vehicleByType('Jeep blindée')),4,-4);jeep.elevation3d=0;
+  // B à l'étape 10 (véhicule sélectionné par le pilote à l'étape 2),
+  // déplacement ordonné par le pilote (action 2), débarquement auto à l'arrivée.
+  const list=[apc,...kids,s1,s2,far,foe,jeep,driverScript(2,26,0)];
+  const seen={};
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();
+  for(let i=0;i<800;i++){
+    ctx.pressedKeys=new Set(i===10?['b']:[]);
+    ctx.keys=new Set(i===10?['b']:[]);
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+    if(i===30)Object.assign(seen,{
+      count:scriptOf(apc,'RTSVehicleController.wls').runtime.fields.passengerCount,
+      s1Active:s1.enabled,s2Active:s2.enabled,farActive:far.enabled,foeActive:foe.enabled});
+  }
+  assert.deepEqual(runtime.errors,[]);
+  assert.equal(seen.count,2,'deux fantassins proches embarqués');
+  assert.equal(seen.s1Active,false,'passager masqué à bord');
+  assert.equal(seen.s2Active,false);
+  assert.notEqual(seen.farActive,false,'trop loin : non embarqué');
+  assert.notEqual(seen.foeActive,false,'ennemi refusé');
+  const ctrl=scriptOf(apc,'RTSVehicleController.wls').runtime.fields;
+  assert.equal(ctrl.embarkedTotal,2);
+  assert.equal(ctrl.disembarkedTotal,2,'débarqués à l’arrivée centre='+center(apc)+' moving='+scriptOf(apc,'RTSUnitOrders.wls').runtime.fields.moving+' count='+ctrl.passengerCount);
+  assert.equal(ctrl.passengerCount,0,'état exact : plus aucun passager');
+  const [vx,vz]=center(apc);
+  assert.ok(Math.hypot(vx-26,vz)<2.5,'véhicule arrivé : '+vx.toFixed(1));
+  for(const s of [s1,s2]){
+    assert.notEqual(s.enabled,false,s.name+' réactivé après débarquement');
+    const [sx,sz]=center(s);
+    assert.ok(Math.hypot(sx-vx,sz-vz)<9,s.name+' débarqué près du véhicule : '+sx.toFixed(1)+','+sz.toFixed(1));
+    assert.ok(sx<vx+2,s.name+' débarqué à l’arrière, pas devant');
+  }
+});
+
+test('tir véhicule : le char tire sans chasser, dégâts réels',()=>{
+  const [tank,...kids]=cloneWithChildren(vehicleByType('Char'));
+  place(tank,0,0);tank.elevation3d=0;
+  const foe=place(structuredClone(enemyInfantry[0]),22,0);foe.elevation3d=0;
+  // L'ennemi ne doit pas fuir/chasser pendant la mesure.
+  scriptOf(foe,'RTSUnitCombat.wls').values.chaseTarget=false;
+  scriptOf(foe,'RTSUnitCombat.wls').values.repositionUnderFire=false;
+  const {fields}=runVehicle([tank,...kids,foe],300);
+  assert.ok(fields(tank,'RTSUnitCombat.wls').shotsFired>=2,'obus tirés');
+  assert.ok(fields(foe,'RTSUnitHealth.wls').currentHealth<
+    scriptOf(foe,'RTSUnitHealth.wls').values.maxHealth,'dégâts du char réels');
+  const [tx,tz]=center(tank);
+  assert.ok(Math.hypot(tx,tz)<2,'char resté en position (pas de chasse)');
+});
+
+test('paramètres Inspector : vitesse et capacité réglées dans la scène sont respectées',()=>{
+  const [apc,...kids]=cloneWithChildren(vehicleByType('Transport'));
+  place(apc,0,0);apc.elevation3d=0;
+  const ctrl=scriptOf(apc,'RTSVehicleController.wls');
+  ctrl.values.moveSpeed=2;ctrl.values.acceleration=1;ctrl.values.capacity=1;
+  const s1=place(structuredClone(alpha[0]),3,2);s1.elevation3d=0;
+  const s2=place(structuredClone(alpha[1]),-3,3);s2.elevation3d=0;
+  const list=[apc,...kids,s1,s2,driverScript(1,30,0)];
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();let maxSpeed=0;
+  for(let i=0;i<400;i++){
+    ctx.pressedKeys=new Set(i===10?['b']:[]);ctx.keys=new Set(i===10?['b']:[]);
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+    maxSpeed=Math.max(maxSpeed,scriptOf(apc,'RTSVehicleController.wls').runtime.fields.currentSpeed||0);
+  }
+  assert.deepEqual(runtime.errors,[]);
+  assert.equal(apc.navMeshAgent.speed,2,'vitesse Inspector appliquée à l’agent');
+  assert.equal(apc.navMeshAgent.acceleration,1,'accélération Inspector appliquée');
+  assert.ok(maxSpeed>0.5&&maxSpeed<=2.6,'vitesse réelle bornée par l’Inspector : '+maxSpeed.toFixed(2));
+  assert.equal(scriptOf(apc,'RTSVehicleController.wls').runtime.fields.passengerCount,1,
+    'capacité Inspector = 1 respectée');
 });

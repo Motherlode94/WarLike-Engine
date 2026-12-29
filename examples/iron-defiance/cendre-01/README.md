@@ -128,21 +128,28 @@ sélection via `Markers.Rings`.
 | `selectionRingColor` | `#5ec8ff` | couleur des anneaux |
 | `ringRefreshInterval` | 0,25 s | rafraîchissement des anneaux |
 
-### `RTSTacticalHudController.wls` — HUD tactique dans la scène
+### HUD natif allégé — le jeu d'abord, le HUD ensuite
 
-Décision de Hardi : le HUD va directement dans CENDRE_01, visible et
-modifiable dans la scène avant Play ; les scripts ne font que mettre à
-jour les informations. Les entités Canvas du preset moteur sont
-enregistrées dans `warlike-scene.json` (entité « HUD Tactique » sous UI,
-escouade bas-gauche, munitions/ordres bas-droite, objectif haut-centre,
-mini-carte en option non incluse) et éditables dans l'Inspector.
-`RTSTacticalHudController.wls` est attaché à ce Canvas (`groupOrders`
-réglé sur le manager d'ordres) : il publie `selectedId` et `ammo` à
-chaque image, écoute les boutons d'ordres (`hud:order:advance|hold|fallback`
-→ Avancer / Tenir / Repli sur la sélection) et pousse les alertes dans la
-file moteur (`Hud.Alert`). Sans sélection, le HUD affiche « Aucune
-sélection ». Paramètres Inspector : `selectionKey`, `ammoKey`, `unitTag`,
-`orderDistance`. L'ancien « HUD Canvas » de la scène est conservé tel quel.
+Direction Best/Hardi (#engineering seq 253-254) : terrain/action
+≈ 90 % de l'écran, aucun grand bandeau ni carte volumineuse
+permanente. Permanent compact : ressources dans un coin (360×30),
+objectif court haut-centre (440×58) + alertes temporaires,
+mini-carte discrète 150×150 bas-gauche, glyphes d'escouades
+numérotés (64 px de large, effectif/santé, marque ▶ si sélectionnée,
+clic = escouade entière). Contextuel masqué par défaut en scène :
+unité/escouade sélectionnée → panneau unité + ordres seuls ;
+bâtiment joueur sélectionné → fiche compacte, catalogue filtré par
+type (escouades complètes à la caserne, véhicule à l'usine, aérien
+à l'héliport) et file de production séparée (progression réelle,
+annulation remboursée, ralliement repositionnable au clic) ; rien
+de sélectionné → aucun panneau. Les doublons permanents (panneau
+unité 620×160, barre des bâtiments) sont désactivés en scène,
+réactivables dans l'Inspector. Tous les éléments statiques restent
+éditables avant Play ; `RTSTacticalHudController` et
+`RTSBuildingHUD` ne font qu'actualiser visibilité et données.
+Munitions réelles comme CENDRE_02 : `RTSUnitAmmo` +
+`RTSUnitAmmoLink` sur chaque unité combattante et modèle,
+capacité par rôle. Détail : `docs/hud-allege.md`.
 
 ### `RTSBuildingProduction.wls` — production par les bâtiments
 
@@ -166,8 +173,9 @@ taille de file, signaux Canvas) :
 | Héliport | Hélicoptère de transport (déplaçable/ordonnable) | 500 cr. + 30 mun. | 18 s | 2 |
 | Caserne ennemie | Renfort Hostile, production IA automatique sur budget propre | 100 cr. + 10 mun. | 8 s | 3 |
 
-Panneau **Production** natif dans le Canvas (visible/modifiable avant
-Play) : boutons Produire/Annuler par type, branchés en `onClick` et en
+Catalogue **Production** contextuel natif dans le Canvas (visible
+seulement bâtiment sélectionné, filtré par type) : boutons
+Produire/Annuler branchés en `onClick` et en
 signaux `hud:produce:*` ; progression, file et statut publiés dans les
 variables `production*Progress/Queue/Status` et synchronisés sur la
 fiche bâtiment. Annulation : élément en attente remboursé

@@ -1,21 +1,20 @@
-// RTSTacticalHudController — le script projet qui alimente le HUD
-// tactique Canvas déjà présent dans la scène (décision Hardi : le HUD
-// vit dans la scène, visible et modifiable avant Play, éditable dans
-// l'Inspector ; les scripts ne font que mettre à jour les informations,
-// jamais créer le HUD au Play).
+// RTSTacticalHudController — alimente le HUD tactique Canvas déjà
+// présent dans la scène (décision Hardi : le HUD vit dans la scène,
+// visible et modifiable avant Play, éditable dans l'Inspector ; les
+// scripts ne font que mettre à jour les informations, jamais créer
+// le HUD au Play).
 //
-// Script de jeu réutilisable (WL-ENGINE-001 : le gameplay vit dans les
-// scripts du projet, pas dans le moteur). À attacher au Canvas HUD de la
-// scène (ou à un manager), à côté de RTSGroupOrders. À chaque image il
-// publie la sélection et les munitions dans les variables que le HUD
-// relit (selectedId / ammo par défaut). Les boutons d'ordres du HUD
-// émettent les signaux hud:order:* écoutés ici : Avancer / Repli
-// déplacent la sélection le long de son axe avant, Tenir l'arrête. Les
-// alertes passent par la file du moteur (Hud.Alert : bornée,
-// dédupliquée, expiration automatique).
+// Direction HUD allégé (Best/Hardi) : LE JEU D'ABORD, LE HUD
+// ENSUITE. Permanent : ressources compactes, objectif court,
+// mini-carte discrète, glyphes d'escouades. Contextuel : le panneau
+// unité et les ordres n'apparaissent qu'avec une sélection ; sans
+// sélection ils sont absents (pas de « Munitions : 0 », pas de
+// portrait permanent). Les alertes passent par la file du moteur
+// (Hud.Alert : bornée, dédupliquée, expiration automatique).
 //
-// Tous les réglages sont des champs publics modifiables dans l'Inspector ;
-// aucune valeur n'est propre à une scène.
+// Script de jeu réutilisable (WL-ENGINE-001). À attacher au Canvas
+// HUD de la scène, à côté de RTSGroupOrders. Tous les réglages sont
+// des champs publics Inspector ; aucune valeur propre à une scène.
 using UnityEngine;
 
 public class RTSTacticalHudController : MonoBehaviour
@@ -25,12 +24,24 @@ public class RTSTacticalHudController : MonoBehaviour
     public string selectionKey = "selectedId";
     [Tooltip("Variable globale lue par l'affichage des munitions du HUD.")]
     public string ammoKey = "ammo";
+    [Tooltip("Variable globale des ressources compactes (coin d'écran).")]
+    public string resourcesKey = "hudResources";
+
+    [Header("Panneaux contextuels (scène)")]
+    [Tooltip("Panneau unité/escouade sélectionnée, masqué sans sélection.")]
+    public GameObject unitPanel;
+    [Tooltip("Panneau ordres contextuels, masqué sans sélection.")]
+    public GameObject commandPanel;
+    [Tooltip("Panneau ordres détaillés (posture/formation), optionnel.")]
+    public GameObject ordersPanel;
 
     [Header("Unités")]
     [Tooltip("Tag des unités cherchées pour la sélection.")]
     public string unitTag = "RTSUnit";
     [Tooltip("Manager d'ordres de groupe (optionnel : sans lui, Avancer/Repli/Tenir sont sans effet).")]
     public RTSGroupOrders groupOrders;
+    [Tooltip("Économie pour les ressources compactes (optionnel).")]
+    public RTSGameManager gameManager;
 
     [Header("Ordres")]
     [Tooltip("Distance (m) des ordres Avancer et Repli le long de l'axe avant de la sélection.")]
@@ -38,6 +49,7 @@ public class RTSTacticalHudController : MonoBehaviour
 
     [Header("État (lecture)")]
     public int selectedCount = 0;
+    public bool contextualVisible = false;
 
     void Start()
     {
@@ -52,9 +64,8 @@ public class RTSTacticalHudController : MonoBehaviour
         Publish();
     }
 
-    // Publie la première unité sélectionnée vivante et ses munitions.
-    // Sans sélection, selectedId vaut 0 : le HUD affiche « Aucune
-    // sélection » et des barres vides, jamais une valeur périmée.
+    // Publie sélection, munitions et ressources, et ne montre les
+    // panneaux contextuels qu'avec une sélection vivante.
     private void Publish()
     {
         GameObject first = null;
@@ -66,12 +77,22 @@ public class RTSTacticalHudController : MonoBehaviour
             if (orders == null || !orders.selected)
                 continue;
             RTSUnitHealth health = unit.GetComponent<RTSUnitHealth>();
-            if (health != null && health.defeated)
+            if (health != null && !health.IsAlive())
                 continue;
             selectedCount++;
             if (first == null)
                 first = unit;
         }
+        contextualVisible = first != null;
+        if (unitPanel != null)
+            unitPanel.SetActive(contextualVisible);
+        if (commandPanel != null)
+            commandPanel.SetActive(contextualVisible);
+        if (ordersPanel != null)
+            ordersPanel.SetActive(contextualVisible);
+        if (gameManager != null)
+            Set(resourcesKey, gameManager.credits + " cr. · "
+                + gameManager.supplies + " mun.");
         if (first == null)
         {
             Set(selectionKey, 0);

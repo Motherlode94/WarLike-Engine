@@ -132,7 +132,7 @@ test('cartes HUD Canvas : pool en scène, clic = sélection escouade',()=>{
     assert.equal(cards.length,8,'pool de 8 cartes présent avant Play');
     assert.equal(bars.length,8,'barre de santé par carte');
     cards.forEach((card,i)=>{
-      assert.equal(card.uiElement.dataKey,'squadCard'+i+'Label');
+      assert.equal(card.uiElement.dataKey,'squadCard'+i+'Glyph','glyphe numéroté HUD allégé');
       assert.equal(card.uiElement.onClick[0].method,'SelectCard');
       assert.equal(card.uiElement.onClick[0].targetId,panel.id);
       assert.equal(card.uiElement.onClick[0].argument,String(i));

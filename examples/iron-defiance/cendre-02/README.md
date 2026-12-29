@@ -50,7 +50,7 @@ Inspector, la scène ne fait que les régler.
    unité, réglable), et la zone de ravitaillement au dépôt (sud de la
    base) remplit les chargeurs. Chargeur et réserve vides = tir à
    blanc jusqu'au ravitaillement.
-9. Mini-carte en bas à droite : Alpha, Bravo, les Blindés et la zone objectif
+9. Mini-carte discrète en bas à gauche (150×150), glyphes d'escouades numérotés au-dessus, ressources compactes en haut à gauche, objectif court en haut : Alpha, Bravo, les Blindés et la zone objectif
    (cibles explicites, les ennemis ne sont pas révélés).
 10. Points à valider en Play : relief et gué praticables, échelle de la
    base / héliport / village, couverts qui bloquent la vue, capture

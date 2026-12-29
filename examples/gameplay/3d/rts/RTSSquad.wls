@@ -60,6 +60,7 @@ public class RTSSquad : MonoBehaviour
     public int selectedCount = 0;
     public bool isSelected = false;
     public string cardLabel = "";
+    public string glyphLabel = "";
 
     private float refreshTimer = 0f;
 
@@ -144,9 +145,13 @@ public class RTSSquad : MonoBehaviour
         string label = displayName != "" ? displayName : squadKey;
         cardLabel = label + " · " + category + " · "
             + aliveCount + "/" + targetSize;
+        // Glyphe HUD allégé : numéro, effectif, marque de sélection.
+        glyphLabel = (isSelected ? "▶ " : "") + (cardSlot + 1)
+            + " · " + aliveCount + "/" + targetSize;
         if (cardSlot >= 0)
         {
             Set("squadCard" + cardSlot + "Label", cardLabel);
+            Set("squadCard" + cardSlot + "Glyph", glyphLabel);
             Set("squadCard" + cardSlot + "Health", averageHealthPercent);
         }
     }

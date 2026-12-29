@@ -395,7 +395,11 @@ test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspec
   // Interface Canvas native : panneau + boutons produire/annuler par type.
   const panel=entities.find(e=>e.name==='Panneau Production');
   assert.ok(panel,'panneau Production dans le Canvas');
-  const buttons=entities.filter(e=>e.parentId===panel.id&&
+  const descendants=new Set([panel.id]);
+  for(let grew=true;grew;){grew=false;
+    for(const e of entities)if(descendants.has(e.parentId)&&!descendants.has(e.id)){
+      descendants.add(e.id);grew=true;}}
+  const buttons=entities.filter(e=>descendants.has(e.parentId)&&
     e.uiElement?.kind==='button');
   assert.equal(buttons.length,12,
     '7 escouades infanterie + annulation + véhicule/hélicoptère et annulations');

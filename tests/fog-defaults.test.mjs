@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {defaultSky,skyEffects,setLegacyHazeDefault,legacyHazeEnabled,LEGACY_HAZE} from '../js/core/atmosphere.js';
 import {freshGameProject,restoreGameProject,gameProject,explicitFogDefaults} from '../js/core/game-project.js';
 import {defaultRenderSettings,renderSettingsFog} from '../js/core/render-settings.js';
+import {readDisplayPref,toolsState} from '../js/core/view-options.js';
 
 const skyObj=(sky={})=>({id:1,name:'Ciel',type:'object',sky:{...defaultSky(),...sky}});
 const oldSky={id:1,name:'Ciel',type:'object',sky:{enabled:true,hour:10,cycle:false,dayMinutes:24,sun:true,sunSize:1,moon:true,stars:true,glow:.6,eventName:''}};
@@ -62,18 +63,12 @@ test('scene preview toggle is editor-only: it never writes project or level fog'
 });
 
 test('scene fog preference: absent is off, stored on/off are both kept',()=>{
- // Exercise the toolbar's own readPref with the fog default (false) in the three
- // local-preference states Hardi asked for. Play/export never read this preference:
- // the authored settings above are untouched in every case.
- const toolbar=readFileSync(new URL('../js/ui/scene-view-toolbar.js',import.meta.url),'utf8');
- const readPrefSource=toolbar.match(/const readPref=\(key,fallback\)=>\{[\s\S]*?\};/);
- assert.ok(readPrefSource,'readPref helper exists');
- const withStored=(stored)=>{
-  const localStorage={getItem:()=>stored};
-  const readPref=new Function('localStorage',`${readPrefSource[0]};return readPref;`)(localStorage);
-  return readPref('warlike.sceneView.fog3d.v1',false);
- };
+ // The three local-preference states Hardi asked for, with the fog default (false).
+ // Play/export never read this preference: the authored settings above are
+ // untouched in every case.
+ const withStored=(stored)=>readDisplayPref('warlike.sceneView.fog3d.v1',false,{getItem:()=>stored});
  assert.equal(withStored(null),false,'no stored preference: unchecked');
  assert.equal(withStored('true'),true,'stored enabled preference: kept');
  assert.equal(withStored('false'),false,'stored disabled preference: kept');
+ assert.equal(toolsState.sceneFog3d,false,'preview state starts unchecked');
 });

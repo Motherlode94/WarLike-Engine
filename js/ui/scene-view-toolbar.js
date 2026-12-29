@@ -3,10 +3,9 @@
 import {view3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {state,notify} from '../core/state.js';
-import {toolsState} from '../core/view-options.js';
+import {toolsState,readDisplayPref as readPref} from '../core/view-options.js';
 
 const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1',PREF_ORTHO='warlike.sceneView.orthographic.v1',PREF_FOG='warlike.sceneView.fog3d.v1';
-const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
 const writePref=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const ns='http://www.w3.org/2000/svg';
 const svg=(tag,attrs={})=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node};

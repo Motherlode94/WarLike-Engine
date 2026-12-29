@@ -101,6 +101,19 @@ sélection via `Markers.Rings`.
 | `selectionRingColor` | `#5ec8ff` | couleur des anneaux |
 | `ringRefreshInterval` | 0,25 s | rafraîchissement des anneaux |
 
+### `RTSTacticalHudController.wls` — HUD tactique créé par le projet
+
+Choix de Hardi : pas de bouton éditeur, c'est le script projet qui crée le
+HUD. À attacher à un manager (à côté de `RTSGroupOrders`, réglé dans
+`groupOrders`) : au Play il crée le Canvas du preset moteur une seule fois
+(`Hud.CreateTactical`, aucun doublon), publie `selectedId` et `ammo` à
+chaque image, écoute les boutons d'ordres (`hud:order:advance|hold|fallback`
+→ Avancer / Tenir / Repli sur la sélection) et pousse les alertes dans la
+file moteur (`Hud.Alert`). Sans sélection, le HUD affiche « Aucune
+sélection ». Paramètres Inspector : `hudName`, `minimap`, `selectionKey`,
+`ammoKey`, `unitTag`, `orderDistance`. Non encore embarqué dans
+`warlike-scene.json` : à attacher dans l'éditeur puis réexporter la scène.
+
 ## Notes
 
 - La scène complète fait ~3,1 Mo (format d'import, scripts embarqués par

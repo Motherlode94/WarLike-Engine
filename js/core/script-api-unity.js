@@ -27,6 +27,7 @@ import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warp
 import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination,destinationPreview} from './destination-preview.js';
 import {previewPlacement,placementPreview,confirmPlacement,cancelPlacement} from './placement-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
+import {ensureTacticalHud,pushHudAlert,clearHudAlerts} from './ui-hud-preset.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -160,6 +161,7 @@ export const UNITY_STATICS=Object.freeze({
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
  Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3}},
  Markers:{props:{},methods:{Rings:I,Clear:'void'}},
+ Hud:{props:{},methods:{CreateTactical:I,Alert:B,ClearAlerts:'void'}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]',Preview:B,Confirm:GO,Cancel:'void',GetPreviewPosition:V3}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
@@ -1004,6 +1006,21 @@ export function createUnityApi(env){
      return showMarkers(key,targets.map((/** @type {any} */o)=>({type:'ring',at:o.id,radius:Math.max(12,Math.max(n(o.w,32),n(o.depth3d??o.h,32))*.45),color})));
     }
     if(m==='Clear'){clearMarkers(key);return}
+    break}
+   case 'Hud':{
+    // Tactical HUD preset for project scripts: CreateTactical([name[, minimap]])
+    // adds the Canvas HUD to the live scene once (idempotent, returns the
+    // canvas id); Alert(text) feeds the wired alert queue (bounded,
+    // deduplicated, expiring); ClearAlerts() empties it. The gameplay
+    // (selection, ammo, orders) stays in the project script, which writes
+    // the selectedId/ammo variables and listens to the hud:order:* signals.
+    if(m==='CreateTactical'){
+     const name=typeof a[0]==='string'&&a[0].trim()?a[0].trim().slice(0,120):undefined;
+     const {canvas}=ensureTacticalHud(entities(),{name,minimap:a[1]===true});
+     return canvas.id;
+    }
+    if(m==='Alert')return pushHudAlert(String(a[0]??''));
+    if(m==='ClearAlerts'){clearHudAlerts();return}
     break}
    case 'Placement':{
     // The rules of the editor's object brush, for games that place things while they run (building, decor…):

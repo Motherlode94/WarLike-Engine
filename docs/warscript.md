@@ -93,6 +93,8 @@ public class HeroController : MonoBehaviour {
 | `Input.GetKey("d")`, `Input.GetKeyDown("e")` | Touche maintenue ou pressée cette image |
 | `Get("nom")`, `Set("nom", valeur)` | Variables globales partagées avec Blueprint ; une variable absente vaut 0 |
 | `Signal("nom")` | Déclenche les comportements Blueprint qui écoutent ce signal |
+| `Hud.CreateTactical(nom, minimap)` | Crée le HUD tactique Canvas en Play, une seule fois (idempotent, rend l'ID du Canvas) ; le script publie ensuite `selectedId`/`ammo` avec `Set` et écoute `hud:order:*` avec `Events.On` |
+| `Hud.Alert(texte)` · `Hud.ClearAlerts()` | Alerte HUD via la file moteur (bornée, dédupliquée, expiration automatique) |
 | `Log(valeur)`, `Debug.Log(valeur)` | Console du moteur |
 | `SetVisible(bool)`, `SetLight(bool)` | Rendu et activation de la lumière |
 | `enabled`, `isActiveAndEnabled` | Activation du script courant (booléen modifiable) et état combiné script/objet en lecture seule |

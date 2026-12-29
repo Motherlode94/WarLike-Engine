@@ -50,6 +50,15 @@ export function createHudAlertQueue({max=5,durationMs=4000}={}){
  };
 }
 
+// Runtime alert queue wired into the HUD: project scripts push through
+// Hud.Alert (WarScript) or pushHudAlert (JS); the overlay's "alert"
+// binding reads hudAlertText() every frame, so expiry and deduplication
+// apply without any project-side timer. One queue per Play session.
+let hudAlerts=createHudAlertQueue();
+export function pushHudAlert(text,now=Date.now()){return hudAlerts.push(text,now)}
+export function hudAlertText(now=Date.now()){return hudAlerts.current(now)}
+export function clearHudAlerts(){hudAlerts=createHudAlertQueue()}
+
 const num=(v,fallback,min,max)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
 const str=(v,fallback)=>typeof v==='string'&&v.trim()?v.trim().slice(0,256):fallback;
 const key=(v,fallback)=>/^[a-zA-Z_][a-zA-Z0-9_.:-]{0,79}$/.test(String(v||''))?String(v):fallback;
@@ -93,7 +102,7 @@ export function tacticalHudPreset(options={}){
   entities.push(entity);return entity;
  };
  const canvas=add(str(o.name,'HUD Canvas'),null,defaultUiRect(),null,{
-  uiCanvas:{...defaultUiCanvas(),scaleText:true,sortOrder:num(o.sortOrder,10,-100,100)}
+  uiCanvas:{...defaultUiCanvas(),scaleText:true,sortOrder:num(o.sortOrder,10,-100,100)},hudPreset:'tactical-v1'
  });
  const panel=(name,anchor,pivot,position,size)=>{
   const p=add(name,canvas.id,{anchorMin:anchor,anchorMax:anchor,pivot,anchoredPosition:position,sizeDelta:size},
@@ -109,7 +118,7 @@ export function tacticalHudPreset(options={}){
 
  // Squad panel, bottom-left: selected name + health/stamina of the selection.
  const squad=panel('HUD Escouade',[0,0],[0,0],[margin,margin],[360,150]);
- text(squad,'HUD Sélection',[16,-12],[328,34],labels.squad+' : {value}',{dataBinding:'selection',dataKey:selectionKey,fontStyle:'bold'});
+ text(squad,'HUD Sélection',[16,-12],[328,34],labels.squad+' : {value}',{dataBinding:'selection',dataKey:selectionKey,dataNoneText:labels.none,fontStyle:'bold'});
  text(squad,'HUD Santé label',[16,-54],[104,30],labels.health,{textColor:colors.muted});
  bar(squad,'HUD Santé barre',[124,-54],[220,28],'selectedHealth',colors.health);
  text(squad,'HUD Endurance label',[16,-96],[104,30],labels.stamina,{textColor:colors.muted});
@@ -132,7 +141,7 @@ export function tacticalHudPreset(options={}){
  text(objective,'HUD Objectif texte',[16,-12],[528,36],labels.objective+' : {value}',
   {dataBinding:'objective',dataKey:objectiveKey,alignment:'middleCenter',fontStyle:'bold'});
  text(objective,'HUD Alerte',[16,-56],[528,36],'{value}',
-  {dataBinding:'variable',dataKey:alertKey,alignment:'middleCenter',textColor:colors.alert});
+  {dataBinding:'alert',dataKey:alertKey,alignment:'middleCenter',textColor:colors.alert});
 
  // Optional minimap, top-left, display-only unless the project opts in.
  if(o.minimap===true){
@@ -147,4 +156,25 @@ export function tacticalHudPreset(options={}){
     mapMarkerColor:colors.health,mapMarkerSize:6});
  }
  return entities;
+}
+
+/**
+ * Add the tactical HUD to a live entity list, once. Idempotent: a canvas
+ * already carrying the preset marker (same name when one is given) is
+ * returned as-is, so a project script calling this at every Play start —
+ * or twice in one session — never stacks duplicate HUDs. New entities get
+ * fresh ids above the current maximum and are marked as runtime spawns.
+ * @param {object[]} entities live scene entities (mutated when created)
+ * @param {object} [options] same options as tacticalHudPreset
+ * @returns {{canvas:object,created:boolean}}
+ */
+export function ensureTacticalHud(entities,options={}){
+ const list=Array.isArray(entities)?entities:[];
+ const wanted=typeof options?.name==='string'&&options.name.trim()?options.name.trim():null;
+ const existing=list.find(e=>e&&e.hudPreset==='tactical-v1'&&e.uiCanvas&&!e._sequenceDestroyed&&(!wanted||e.name===wanted));
+ if(existing)return {canvas:existing,created:false};
+ let max=0;for(const e of list)if(Number.isFinite(e?.id)&&e.id>max)max=e.id;
+ const made=tacticalHudPreset({...options,baseId:max+1});
+ for(const entity of made){entity._spawned=true;list.push(entity)}
+ return {canvas:made[0],created:true};
 }

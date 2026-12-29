@@ -196,27 +196,38 @@ public class RTSUnitCombat : MonoBehaviour
         }
 
         FaceTarget(toTarget);
-
-        if (targetDistance > attackRange)
-        {
-            lineOfSightClear = false;
-            EndReposition(false);
-            if (chaseTarget && agent != null)
-                agent.SetDestination(target.transform.position);
-            return;
-        }
-
         lineOfSightClear = !requireLineOfSight || HasLineOfSight();
 
         // Arrivée au point de repositionnement : on rend la rotation à
-        // l'agent ; à couvert (vue bloquée), on ressort après coverHoldTime.
+        // l'agent ; à couvert (vue bloquée ou hors de portée), on ressort
+        // après coverHoldTime.
         if (repositioning && agent != null &&
             Vector3.Distance(transform.position, repositionDestination) < 0.7f)
         {
             EndReposition(true);
-            if (!lineOfSightClear && engaged)
+            if ((!lineOfSightClear || targetDistance > attackRange) && engaged)
+            {
                 peekTimer = coverHoldTime;
                 peekPending = true;
+            }
+        }
+
+        if (targetDistance > attackRange)
+        {
+            // En route vers un couvert, on finit le trajet même si le
+            // point est légèrement hors de portée : la ressortie suit.
+            if (repositioning)
+                return;
+            if (repositionUnderFire && peekPending && peekTimer <= 0f &&
+                cooldownTimer <= 0f && engaged && sinceDamage < 8f)
+            {
+                peekPending = false;
+                StartReposition(toTarget, false);
+                return;
+            }
+            if (chaseTarget && agent != null)
+                agent.SetDestination(ChasePoint(toTarget));
+            return;
         }
 
         // Déclenchement : impact encaissé, délai écoulé, cooldown fini.
@@ -245,7 +256,7 @@ public class RTSUnitCombat : MonoBehaviour
             // il avance pour retrouver le contact au lieu de rester figé.
             if (chaseTarget && engaged && !repositioning && agent != null &&
                 sinceDamage >= 8f)
-                agent.SetDestination(target.transform.position);
+                agent.SetDestination(ChasePoint(toTarget));
             return;
         }
 
@@ -254,6 +265,17 @@ public class RTSUnitCombat : MonoBehaviour
             fireTimer = fireInterval;
             Fire();
         }
+    }
+
+    // Point de chasse à portée de tir, pas sur la cible elle-même
+    // (destination dans l'obstacle dynamique de la cible = refusée).
+    private Vector3 ChasePoint(Vector3 toTarget)
+    {
+        Vector3 forward = toTarget.normalized;
+        Vector3 point = target.transform.position -
+            forward * (attackRange * 0.75f);
+        point.y = transform.position.y;
+        return point;
     }
 
     // Ordre explicite en cours : RTSUnitOrders.moving (MoveTo/formation)
@@ -312,6 +334,14 @@ public class RTSUnitCombat : MonoBehaviour
         fromAnchor.y = 0f;
         if (fromAnchor.magnitude > anchorRadius)
             destination = anchor + fromAnchor.normalized * anchorRadius;
+        // Rester à portée de tir : un strafe qui éloigne au-delà de
+        // attackRange créerait un statu quo hors de portée des deux camps.
+        Vector3 toDest = destination - target.transform.position;
+        toDest.y = 0f;
+        float maxRange = attackRange - 1.5f;
+        if (!found && maxRange > 1f && toDest.magnitude > maxRange)
+            destination = target.transform.position +
+                toDest.normalized * maxRange;
         destination.y = transform.position.y;
         if (!agent.SetDestination(destination))
         {

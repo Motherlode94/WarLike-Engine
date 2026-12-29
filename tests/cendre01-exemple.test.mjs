@@ -154,7 +154,7 @@ test('scène cohérente : copies synchronisées, ids uniques, aucune donnée pri
 });
 
 import {WarScriptRuntime} from '../js/core/war-script-runtime.js';
-import {updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
+import {updateNavMeshAgents,setAgentDestination} from '../js/core/nav-mesh-agent.js';
 // Comportement réel : deux unités de la scène (une par camp) face à face.
 // Sans obstacle, les deux tirent et la santé baisse ; un mur entre elles
 // bloque la ligne de vue et aucun tir ne part. L'orientation du regard
@@ -265,12 +265,9 @@ test('ordre explicite du joueur prioritaire sur le repositionnement',()=>{
   });
   // Le duel de base repositionne ; avec un ordre actif injecté via les
   // champs runtime dès la première image, aucun repositionnement.
-  const ordered=duel(false,[],120,(unit,runtime,ctx)=>{
-    runtime.update(0.05,ctx);
-    const orders=scriptOf(unit,'RTSUnitOrders.wls').runtime.fields;
-    orders.moving=true;
-    orders.currentOrder='Move';
-    orders.currentDestination={x:20,y:0,z:20};
+  const ordered=duel(false,[],80,(unit,enemy,runtime,ctx)=>{
+    // Ordre de formation natif : destination NavMesh explicite, loin au nord.
+    setAgentDestination(ctx.entities,unit,{x:unit.x,y:unit.y+15*64},'3d');
   });
   assert.equal(ordered.fields(ordered.a,'RTSUnitCombat.wls').repositions,0,
     'aucun repositionnement autonome pendant un ordre joueur');

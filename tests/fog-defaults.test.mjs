@@ -63,7 +63,7 @@ test('scene preview toggle is editor-only: it never writes project or level fog'
 });
 
 test('scene fog preference: absent is off, stored on/off are both kept',()=>{
- // The three local-preference states Hardi asked for, with the fog default (false).
+ // The three local-preference states from Hardi's recipe, fog default false.
  // Play/export never read this preference: the authored settings above are
  // untouched in every case.
  const withStored=(stored)=>readDisplayPref('warlike.sceneView.fog3d.v1',false,{getItem:()=>stored});

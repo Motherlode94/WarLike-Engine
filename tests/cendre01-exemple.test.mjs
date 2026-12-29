@@ -58,6 +58,11 @@ test('orientations initiales : chaque camp fait face à l’autre, sans compensa
   const camera=entities.find(e=>e.name==='Main Camera');
   assert.ok(camera.sceneCamera3d.strategy.zoom>=48,'caméra reculée');
   assert.ok(camera.sceneCamera3d.strategy.zoomMax>=120,'zoom arrière large');
+  // Escouades dispersées, pas en paquet (captures de référence Hardi).
+  for(const list of [player,enemy])
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)
+      assert.ok(Math.hypot(worldPos(list[i])[0]-worldPos(list[j])[0],
+        worldPos(list[i])[1]-worldPos(list[j])[1])>4,'espacement escouade');
 });
 
 test('tir à vue : RTSUnitCombat sur les 14 unités, paramètres Inspector réglés dans la scène',()=>{
@@ -172,7 +177,7 @@ function duel(obstacle,extra=[],steps=200,setup=null){
   // composition de scène (zone neutre) est testée séparément.
   b.x=a.x-20*64;b.y=a.y;
   const list=[a,b,...extra];
-  if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-12*64,y:4.9*64,
+  if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:a.x-10*64,y:a.y,
     w:128,h:128,depth3d:128,elevation3d:2,collision3d:true,solid3d:true,rotation:0});
   const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};

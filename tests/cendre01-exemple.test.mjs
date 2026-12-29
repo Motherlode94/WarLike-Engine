@@ -86,7 +86,10 @@ test('visualisation des ordres : RTSOrderPreview branché, ancien clic droit dé
 test('scripts réutilisables : compilation WarScript et paramètres exposés',()=>{
   for(const [name,source,params] of [
     ['RTSUnitCombat',combatSource,['detectionRange','attackRange','attackDamage',
-      'fireInterval','requireLineOfSight','chaseTarget','turnSpeed']],
+      'fireInterval','requireLineOfSight','chaseTarget','turnSpeed',
+      'repositionUnderFire','repositionDistance','underFireDelay',
+      'repositionCooldown','preferCover','coverTag','coverSearchRange',
+      'coverStandOff','coverHoldTime','anchorRadius']],
     ['RTSOrderPreview',previewSource,['formationShape','formationSpacing',
       'selectionRingColor','showSelectionRings','dragOrientThreshold']]]){
     const compiled=compileWarScript(source);
@@ -151,24 +154,33 @@ test('scène cohérente : copies synchronisées, ids uniques, aucune donnée pri
 });
 
 import {WarScriptRuntime} from '../js/core/war-script-runtime.js';
+import {updateNavMeshAgents,setAgentDestination} from '../js/core/nav-mesh-agent.js';
 // Comportement réel : deux unités de la scène (une par camp) face à face.
 // Sans obstacle, les deux tirent et la santé baisse ; un mur entre elles
 // bloque la ligne de vue et aucun tir ne part. L'orientation du regard
 // dépend de la convention #946 (fusionner #946 d'abord) : non assertée ici.
-function duel(obstacle){
+function duel(obstacle,extra=[],steps=200,setup=null){
   const pick=name=>structuredClone(entities.find(e=>e.name===name));
   const a=pick('Soldat · RD Congo 1 · Fusilier');
   const b=pick('Ennemi · Hostile Commando 1 · Fusilier');
-  const list=[a,b];
+  const list=[a,b,...extra];
   if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-13*64,y:4.9*64,
     w:128,h:128,depth3d:128,elevation3d:2,collision3d:true,solid3d:true,rotation:0});
   const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
-  for(let i=0;i<200;i++)runtime.update(0.05,ctx);
+  const startA=[a.x,a.y],startB=[b.x,b.y];
+  let maxDispA=0,maxDispB=0;
+  if(setup)setup(a,b,runtime,ctx);
+  for(let i=0;i<steps;i++){
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+    maxDispA=Math.max(maxDispA,Math.hypot(a.x-startA[0],a.y-startA[1])/64);
+    maxDispB=Math.max(maxDispB,Math.hypot(b.x-startB[0],b.y-startB[1])/64);
+  }
   assert.deepEqual(runtime.errors,[]);
   const fields=(e,name)=>scriptOf(e,name).runtime.fields;
-  return {a,b,fields};
+  return {a,b,fields,maxDispA,maxDispB,list};
 }
 test('tir à vue réel : les deux camps tirent, la santé baisse',()=>{
   const {a,b,fields}=duel(false);
@@ -183,6 +195,84 @@ test('ligne de vue bloquée par un obstacle : aucun tir',()=>{
   assert.equal(fields(b,'RTSUnitCombat.wls').shotsFired,0);
   assert.equal(fields(a,'RTSUnitHealth.wls').currentHealth,100);
   assert.equal(fields(b,'RTSUnitHealth.wls').currentHealth,100);
+});
+
+test('sous le feu : les deux camps se repositionnent et continuent de tirer',()=>{
+  const {a,b,fields,maxDispA,maxDispB}=duel(false);
+  assert.ok(fields(a,'RTSUnitCombat.wls').repositions>=1,'joueur se repositionne');
+  assert.ok(fields(b,'RTSUnitCombat.wls').repositions>=1,'ennemi se repositionne');
+  assert.ok(maxDispA>1.5,'joueur déplacé de '+maxDispA.toFixed(1)+' m');
+  assert.ok(maxDispB>1.5,'ennemi déplacé de '+maxDispB.toFixed(1)+' m');
+  assert.ok(fields(a,'RTSUnitCombat.wls').shotsFired>=3,'joueur tire toujours');
+  assert.ok(fields(b,'RTSUnitCombat.wls').shotsFired>=3,'ennemi tire toujours');
+  // Anti-jitter : cooldown + ancrage bornent nombre et amplitude.
+  assert.ok(fields(a,'RTSUnitCombat.wls').repositions<=5);
+  assert.ok(fields(b,'RTSUnitCombat.wls').repositions<=5);
+  assert.ok(maxDispA<12&&maxDispB<12,'pas de dérive infinie');
+});
+
+test('décors de couvert dans la scène : équilibrés, colliders, spawns libres',()=>{
+  const covers=entities.filter(e=>(e.tags||[]).includes('Cover'));
+  assert.ok(covers.length>=8,'au moins 8 décors de couvert');
+  for(const c of covers){
+    assert.equal(c.collision3d,true,c.name+' collider');
+    assert.equal(c.collider3d?.enabled,true,c.name+' collider actif');
+    assert.ok(c.assetId&&c.model3dId,c.name+' asset du catalogue');
+    // Aucun décor sur un spawn d'unité.
+    for(const u of units){
+      const d=Math.hypot((c.x+c.w/2-u.x)/64,(c.y+c.depth3d/2-u.y)/64);
+      assert.ok(d>2.5,c.name+' ne bloque pas le spawn de '+u.name);
+    }
+  }
+  // Équilibre : chaque décor a son symétrique par rapport au centre
+  // entre les deux camps (x = -13 m).
+  const centers=covers.map(c=>[(c.x+c.w/2)/64,(c.y+c.depth3d/2)/64]);
+  for(const [x,z] of centers)
+    assert.ok(centers.some(([mx,mz])=>Math.abs(mx-(-26-x))<0.6&&
+      Math.abs(mz-z)<0.6),'symétrique pour le couvert en '+x+','+z);
+  // Paramètres de repositionnement réglés dans la scène, deux camps.
+  for(const e of units){
+    const v=scriptOf(e,'RTSUnitCombat.wls').values;
+    assert.equal(v.repositionUnderFire,true,e.name+' repositionnement actif');
+    assert.equal(v.preferCover,true);
+    assert.equal(v.coverTag,'Cover');
+    assert.ok(v.repositionDistance>0&&v.repositionCooldown>0);
+  }
+});
+
+test('couvert rejoint sous le feu et ligne de vue bloquée derrière le décor',()=>{
+  // Décor haut juste derrière le joueur : sous le feu, il doit se poster
+  // derrière (point de couvert), où la vue de l'ennemi est bloquée.
+  const cover={id:9998,name:'Couvert test',type:'mesh3d',
+    assetId:'warlike-kit2-cover-wall',model3dId:'warlike-kit2-cover-wall',
+    x:-0.5*64-32,y:4.9*64-128,w:64,h:128,depth3d:256,elevation3d:0.25,
+    collision3d:true,solid3d:true,rotation:90,tags:['Cover'],
+    collider3d:{enabled:true,shape:'box',width:0,height:0,depth:0,radius:0,
+      offsetX:0,offsetY:0,offsetZ:0}};
+  const {a,fields}=duel(false,[cover],160);
+  assert.ok(fields(a,'RTSUnitCombat.wls').repositions>=1,
+    'le joueur rejoint un couvert');
+  // Position finale ou de passage à l'est du décor (côté opposé à
+  // l'ennemi) : x entité au-delà du décor.
+  assert.ok(a.x/64>-0.5,'joueur passé derrière le décor, x='+(a.x/64).toFixed(1));
+});
+
+test('ordre explicite du joueur prioritaire sur le repositionnement',()=>{
+  const {a,fields}=duel(false,[],120,(unit)=>{
+    // Ordre de déplacement en cours dès le départ.
+    const orders=scriptOf(unit,'RTSUnitOrders.wls');
+    orders.values={...orders.values};
+  });
+  // Le duel de base repositionne ; avec un ordre actif injecté via les
+  // champs runtime dès la première image, aucun repositionnement.
+  const ordered=duel(false,[],80,(unit,enemy,runtime,ctx)=>{
+    // Ordre de formation natif : destination NavMesh explicite, loin au nord.
+    setAgentDestination(ctx.entities,unit,{x:unit.x,y:unit.y+15*64},'3d');
+  });
+  assert.equal(ordered.fields(ordered.a,'RTSUnitCombat.wls').repositions,0,
+    'aucun repositionnement autonome pendant un ordre joueur');
+  assert.ok(fields(a,'RTSUnitCombat.wls').repositions>=1,
+    'sans ordre, le repositionnement a bien lieu (contrôle)');
 });
 
 const hudControllerSource=readFileSync(new URL(

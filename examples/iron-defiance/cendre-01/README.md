@@ -59,9 +59,28 @@ les deux `RTSPointerOrders` d'origine sont désactivés, pas supprimés).
 Hitscan réel : animation de tir (`RTSUnitAnimation.Fire`, trigger
 `shoot`) + dégâts via `RTSUnitHealth.TakeDamage` (santé, seuils et mort
 existants). Ligne de vue par `Physics.RaycastAll` œil → torse : un
-bâtiment ou le terrain entre les deux bloque le tir. Aucun projectile
-n'est simulé (le moteur n'en a pas de générique) ; pas de couvert, de
-grenade ni de rechargement automatique.
+bâtiment, un décor de couvert ou le terrain entre les deux bloque le tir.
+Aucun projectile n'est simulé (le moteur n'en a pas de générique) ; pas
+de grenade ni de rechargement automatique.
+
+**Sous le feu, les unités des deux camps se repositionnent** au lieu de
+rester statiques : après un impact, l'unité rejoint un point de couvert
+proche (décor tagué `Cover`, postée derrière, vue de l'ennemi bloquée de
+préférence) ou, à défaut, effectue un strafe latéral déterministe, tout
+en continuant de tirer et en gardant le facing vers la cible
+(`updateRotation` coupé pendant le trajet, restauré à l'arrivée). À
+couvert, elle ressort après `coverHoldTime` pour retrouver une ligne de
+tir. Le déplacement passe par le NavMeshAgent (contournement des
+obstacles, pas de traversée de mur), le cooldown et le rayon d'ancrage
+évitent le jitter et la dérive. Un **ordre explicite du joueur**
+(formation/déplacement) interrompt le repositionnement autonome et
+n'est jamais annulé par le tir.
+
+**Décors de couvert de CENDRE_01** : 11 décors éditables dans la scène
+(murs de couverture au centre, sacs de sable devant chaque camp, caisses
+sur les flancs), disposés symétriquement entre les deux camps, colliders
+actifs (blocage ligne de vue et NavMesh), tag `Cover`. Les déplacer ou
+en ajouter dans l'éditeur suffit : le script les découvre par le tag.
 
 | Paramètre Inspector | Défaut | Rôle |
 |---|---:|---|
@@ -77,6 +96,14 @@ grenade ni de rechargement automatique.
 | `chaseTarget` | faux | avancer vers un ennemi hors de portée (vrai pour l'ennemi ici) |
 | `stopToFire` | vrai | s'arrêter pour tirer |
 | `turnSpeed` | 360 °/s | rotation vers la cible |
+| `repositionUnderFire` | vrai | se repositionner sous le feu (deux camps) |
+| `repositionDistance` | 3,5 m | amplitude du strafe latéral |
+| `underFireDelay` | 0,5 s | délai après un impact avant de bouger |
+| `repositionCooldown` | 2,5 s | intervalle minimal entre repositionnements |
+| `preferCover` / `coverTag` | vrai / `Cover` | préférer un décor de couvert tagué |
+| `coverSearchRange` / `coverStandOff` | 12 / 1,8 m | rayon de recherche / recul derrière le couvert |
+| `coverHoldTime` | 1,8 s | temps à couvert avant de ressortir tirer |
+| `anchorRadius` | 9 m | rayon maximal autour du point d'engagement |
 
 État lisible dans l'Inspector : `hasTarget`, `targetDistance`,
 `lineOfSightClear`, `shotsFired`.

@@ -16,7 +16,8 @@ Inspector, la scène ne fait que les régler.
    Gameplay / Navigation / Physics / Cameras / Lighting / Audio / UI`.
    Terrain, routes, rivière, village, base, héliport, dépôt, véhicules
    et couverts sont des entités de scène éditables.
-3. Play. Caméra stratégie native : WASD/flèches et bords d'écran pour
+3. Play. Caméra stratégie reculée (zoom 76, inclinaison 55°) ; ennemi
+   à l'est du village, hors zone objectif. Caméra stratégie native : WASD/flèches et bords d'écran pour
    déplacer, molette pour zoomer, Q/E pour pivoter par pas, R/F pour
    l'inclinaison.
 4. Touche `1` sélectionne Alpha, `2` sélectionne Bravo, `3` sélectionne

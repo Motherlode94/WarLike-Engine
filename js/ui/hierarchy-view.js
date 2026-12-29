@@ -131,7 +131,7 @@ export function renderSceneHierarchy(){
   row.classList.toggle('hierarchy-static',object.isStatic===true||object.static===true);
   const eye=el('button','hierarchy-eye');eye.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8q7-9 14 0-7 9-14 0z"/><circle cx="8" cy="8" r="2"/></svg>';
   if(hiddenByEye.has(object.id))eye.querySelector('svg').insertAdjacentHTML('beforeend','<path d="M2 2L14 14"/>');
-  eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue de travail, avec ses enfants'+(!object.editorHidden&&hiddenByEye.has(object.id)?' · déjà masqué par un parent':'');
+  eye.type='button';eye.title=(object.editorHidden?'Afficher':'Masquer')+' dans la vue Scène, avec ses enfants et leurs effets (sans changer Actif ni Play)'+(!object.editorHidden&&hiddenByEye.has(object.id)?' · déjà masqué par un parent':'');
   eye.setAttribute('aria-label',eye.title+' : '+object.name);eye.setAttribute('aria-pressed',String(object.editorHidden===true));eye.disabled=state.playing;
   eye.onclick=()=>{object.editorHidden=!object.editorHidden;record('Visibilité de travail : '+object.name);notify()};
   const button=el('button','hierarchy-object-label');

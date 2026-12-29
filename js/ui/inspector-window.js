@@ -1,5 +1,6 @@
 import {bindObjectReferenceDrop} from './object-reference-drag-drop.js';
 import {state,notify} from '../core/state.js';
+import {activeSelf,setActiveSelf,syncActiveHierarchy} from '../core/active-hierarchy.js';
 import {workspace} from '../core/workspaces.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent} from '../core/component-definitions.js';
 import {record} from '../core/history.js';
@@ -41,6 +42,12 @@ function multiField(parent,objects,path,{label=fieldLabels[path.at(-1)]||path.sl
 }
 export function renderMultipleInspector(root,objects){
  const header=make('div','inspector-object'),heading=make('strong','',objects.length+' GameObjects sélectionnés'),meta=make('small','',objects.map(object=>object.name).join(', '));header.append(heading,meta);root.append(header);
+ // Mixed activation is a real tri-state, not a component's own enabled flag.
+ const activity=make('label','property-row inspector-multi-field'),active=make('input','');active.type='checkbox';
+ active.checked=objects.every(activeSelf);active.indeterminate=!active.checked&&objects.some(activeSelf);
+ active.setAttribute('aria-label','GameObjects actifs');active.title='Activer / désactiver les GameObjects sélectionnés (SetActive).';
+ active.onchange=()=>{for(const object of objects)setActiveSelf(object,active.checked);if(state.playing)syncActiveHierarchy(state.entities);record((active.checked?'Activer ':'Désactiver ')+objects.length+' GameObjects');notify()};
+ activity.append(make('span','','Actif'),active);header.append(activity);
  multiField(header,objects,['name'],{label:'Nom des GameObjects'});
  const card=(title,key)=>{const node=make('details','inspector-component');node.open=key==='transform';node.dataset.componentTitle=title;node.dataset.componentKey=key;const summary=make('summary','',title),body=make('div','component-content');node.append(summary,body);root.append(node);return body};
  const transform=card('Transform','transform');

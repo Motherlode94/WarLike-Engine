@@ -34,7 +34,7 @@ let skinFrame3d=0;
 const hierarchySync3d=createHierarchySyncGuard3d();
 import {decodeRadianceHdr} from './hdr-radiance-3d.js';
 import {deleteProjectHdri,loadProjectHdri,storeProjectHdri} from './project-hdri-assets.js';
-import {editorHiddenIds,editorHiddenInactiveIds} from './active-hierarchy.js';
+import {editorHiddenIds,editorHiddenInactiveIds,effectEntitiesForView} from './active-hierarchy.js';
 import {environmentProbeUniforms3d} from './environment-probes-3d.js';
 import {gameIsRunning} from './game-session.js';
 import {gaiaJunctionSignalPositions,gaiaTrafficSignalSeconds} from './gaia-road-junctions.js';
@@ -44,7 +44,8 @@ import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
 import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
-import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d} from './render-quality.js';
+import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d,fogForView} from './render-quality.js';
+import {toolsState} from './view-options.js';
 import {inputActionHint} from './input-actions.js';
 import {installContextRecovery} from './webgl-context-recovery.js';
 import {lighting,sunAt,visibleLights} from './lighting.js';
@@ -905,13 +906,18 @@ export function createRenderer3d(vp){
   // shows (« 3D PLAY • texte ») is kept, without the editor's prefix; the mode and physics-engine label is not shown.
   if(/** @type {any} */(globalThis).__WARLIKE_BUILD__===true){const latest=state.playing&&sequenceRuntime.messages.length?sequenceRuntime.messages.at(-1).text:'';buttons.status.textContent=latest;buttons.status.hidden=!latest}
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  // Scene visibility and active hierarchy affect global render contributions too,
+  // not just meshes. A Game view (including export) ignores the editor eye.
+  const sceneVisibility=globalThis.__WARLIKE_BUILD__!==true&&editorViewActive();
+  const hiddenInView=sceneVisibility?editorHiddenIds(state.entities):editorHiddenInactiveIds(state.entities);
+  const effectEntities=effectEntitiesForView(state.entities,hiddenInView);
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
   // Without any of them, everything below is exactly what it was.
   // Weather › global temperature: the water of the scene freezes, thaws or steams with it (every frame, editor and game).
-  view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(state.entities,lighting.hour,{playing:state.playing}));
-  const atmosphere=atmosphereFrame(state.entities,sunAt(undefined,state.entities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:state.entities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
-  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(state.entities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);const sceneFog=underwaterFog(volumeFrame.fog,viewCamera);const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
+  view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(effectEntities,lighting.hour,{playing:state.playing}));
+  const atmosphere=atmosphereFrame(effectEntities,sunAt(undefined,effectEntities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:effectEntities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
+  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(effectEntities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);const fogFrame=fogForView(underwaterFog(volumeFrame.fog,viewCamera),sceneVisibility,toolsState.sceneFog3d),sceneFog=fogFrame.fog;const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
   const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
@@ -942,10 +948,10 @@ view3d.lastViewport={width:w,height:h};
   gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);gl.uniform1f(u.aspect,mainRect.width/Math.max(1,mainRect.height));
   setProjectionUniforms(gl,u,cam);
   gl.uniform3fv(u.sunDir,solar.direction);gl.uniform3fv(u.sunColor,solar.color);
-  gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,renderQuality.fog3d);
+  gl.uniform1f(u.exposure,renderQuality.exposure3d);gl.uniform1f(u.fogDensity,fogFrame.legacyDensity);
   // Sky › haze, rays and clouds (legacy haze and none of the others without a Sky that asks for them).
   {const fx=atmosphere.effects||skyEffects([]),hz=fx.haze,cl=fx.clouds,drift=cloudDrift3d(cl,now/1000);view3d.lastSkyEffects={rays:fx.rays,haze:hz,clouds:cl,drift};
-   gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,hz.density);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
+   gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,fogFrame.hazeEnabled?hz.density:0);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
    gl.uniform4f(u.clouds,cl?cl.cover:0,cl?cl.scale:1,cl&&cl.shadows?1:0,0);gl.uniform2f(u.cloudDrift,drift[0],drift[1]);}
   gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
   {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1f(u.ambientNeutral,level.ambientNeutral||0);gl.uniform1f(u.ambientBoost,level.ambientBoost||1);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
@@ -963,12 +969,12 @@ view3d.lastViewport={width:w,height:h};
    gl.activeTexture(gl.TEXTURE0);
   }else gl.uniform1i(u.environmentEnabled,0);
 
-  const probes=environmentProbeUniforms3d(state.entities,{observer:cam.eye});
+  const probes=environmentProbeUniforms3d(effectEntities,{observer:cam.eye});
   gl.uniform1i(u.probeCount,probes.count);
   if(probes.count){gl.uniform3fv(u.probePositions,probes.positions);gl.uniform3fv(u.probeTints,probes.tints);gl.uniform1fv(u.probeRadius,probes.radius);gl.uniform1fv(u.probeStrength,probes.strength);}
   // Lighting window « Shadow Distance »: the sun's shadow volume follows it (65 m historically).
   const shadowDistance=Number(gameProject.lighting?.shadowDistance)||65,sunShadowOptions={focusDistance:16*shadowDistance/65,extent:38*shadowDistance/65,distance:Math.max(65,shadowDistance),far:Math.max(145,shadowDistance*2.3)};
-  const lamps=visibleLights(state.entities,cam.eye,8);
+  const lamps=visibleLights(effectEntities,cam.eye,8);
   const padded=(key,def)=>Array.from({length:8},(_,i)=>lamps[i]?.[key]??def).flat();
   gl.uniform1i(u.lightCount,lamps.length);
   gl.uniform3fv(u.lightPos,new Float32Array(padded('position',[0,0,0])));
@@ -991,8 +997,7 @@ view3d.lastViewport={width:w,height:h};
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects, those hidden with the eye and all their children stay hidden even when selected.
-  const inactiveHidden=state.playing?null:editorHiddenIds(state.entities);
-  const objects=[...state.entities].filter(o=>(state.playing||!inactiveHidden.has(o.id))&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
+  const objects=[...state.entities].filter(o=>!hiddenInView.has(o.id)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};
@@ -1000,7 +1005,7 @@ view3d.lastViewport={width:w,height:h};
   }
   if(!state.playing&&view3d.assetPlacementPreview)objects.push(view3d.assetPlacementPreview);
   // FP.02 ghosts: translucent stand-ins of real objects (not entities), drawn after their sources.
-  objects.push(...ghostObjects(state.entities,'3d'));
+  objects.push(...ghostObjects(effectEntities,'3d'));
   editorServices.syncFootprintGizmos(state.entities,state.selected,'3d',editorViewActive());
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
@@ -1056,7 +1061,7 @@ view3d.lastViewport={width:w,height:h};
     // The camera of the pass being drawn (main view, camera stack or preview) is read back from the main program.
     const get=uniform=>gl.getUniform(program,uniform);
     const camera={eye:get(u.eye),right:get(u.right),up:get(u.up),forward:get(u.forward),aspect:get(u.aspect),projectionFactor:get(u.projectionFactor),near:get(u.nearClip),far:get(u.farClip),orthographic:u.orthographic?get(u.orthographic):false,orthoSize:u.orthoSize?get(u.orthoSize):5};
-    waterPass.draw(cached.mesh,look,{camera,sunDir:solar.direction,sunColor:solar.color,sunIntensity:solar.intensity,ambient:solar.ambient,sky:solar.sky.map(v=>Math.pow(v,2.2)),exposure:renderQuality.exposure3d,fogDensity:renderQuality.fog3d,toneMapping:graphicsProfile3d().toneMapping,time:now/1000,ripples:waterRipples});
+    waterPass.draw(cached.mesh,look,{camera,sunDir:solar.direction,sunColor:solar.color,sunIntensity:solar.intensity,ambient:solar.ambient,sky:solar.sky.map(v=>Math.pow(v,2.2)),exposure:renderQuality.exposure3d,fogDensity:fogFrame.legacyDensity,toneMapping:graphicsProfile3d().toneMapping,time:now/1000,ripples:waterRipples});
    },true,null);
   };
   const drawTerrainScatter=(o,terrainSignature)=>{
@@ -1118,9 +1123,9 @@ view3d.lastViewport={width:w,height:h};
     },true,null);
     transparentDraws[transparentDraws.length-1].uiPlane=true;
    };
-   for(const {canvas,raster,size} of worldCanvasRasters(state.entities,{editor:!state.playing})){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
+   for(const {canvas,raster,size} of worldCanvasRasters(state.entities,{editor:sceneVisibility})){const k=Number(canvas.uiCanvas.worldScale)||.01;plane(canvas.id,raster,worldCanvasCenter3d(canvas),[-size[0]*k,size[1]*k,1],canvas)}
    if(cam.eye&&cam.forward&&cam.right&&cam.up){
-    for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height)){
+    for(const {canvas,raster} of cameraCanvasRasters(state.entities,mainRect.width,mainRect.height,{editor:sceneVisibility})){
      const far=Number(cam.farClip)||300,d=Math.min(Math.max(.05,Number(canvas.uiCanvas.planeDistance)||100),far*.9),aspect=mainRect.width/Math.max(1,mainRect.height);
      const height=cam.projection==='orthographic'?2*Math.max(.01,Number(cam.orthographicSize)||5):2*d*Math.tan((cam.fieldOfView||60)*Math.PI/360);
      // The plane's rotation from the camera's axes (right, up, forward), in the renderer's Euler convention.
@@ -1677,9 +1682,9 @@ view3d.lastViewport={width:w,height:h};
   // Under a river or lake: the veil with light ripples over the whole view.
   if(view3d.underwater&&waterPass)waterPass.underwater({tint:view3d.underwater.tint,time:now/1000,depth:view3d.underwater.depth,aspect:mainRect.width/Math.max(1,mainRect.height),ice:view3d.underwater.ice});
   gl.depthMask(true);gl.disable(gl.BLEND);
-  if(!state.playing)tickFxRuntime(state.entities.filter(o=>o.fxEmitter?.preview||o.particleSystem?.preview),dt,'3d');
-  fxRenderer.draw(cam,w,h,state.playing?state.entities:[],[mainRect.width,mainRect.height]);
-  effectRenderer.draw(cam,state.entities,[mainRect.width,mainRect.height],{dt,project:project3d});
+  if(!state.playing)tickFxRuntime(state.entities.filter(o=>!hiddenInView.has(o.id)&&(o.fxEmitter?.preview||o.particleSystem?.preview)),dt,'3d');
+  fxRenderer.draw(cam,w,h,state.playing?effectEntities:[],[mainRect.width,mainRect.height],hiddenInView);
+  effectRenderer.draw(cam,effectEntities,[mainRect.width,mainRect.height],{dt,project:project3d});
   if((editorViewActive()||gameViewGizmos())&&!globalThis.__WARLIKE_BUILD__){gl.useProgram(program);bind(outline);for(const o of objects.filter(o=>state.selected.includes(o.id)&&hasObjectMesh3d(o))){const b=objectBounds3d(o);model([b.x,b.y,b.z],[b.w*1.03,b.h*1.03,b.d*1.03],[.32,1,.8,1],(o.rotation||0)*Math.PI/180,o);profileDraw(outline.count,'lines');gl.drawArrays(gl.LINES,0,outline.count)}}
   // Additional Unity cameras (independent), drawn in Depth order over the live
   // camera. Lower-Depth cameras only show where the live camera does not draw.
@@ -1701,7 +1706,7 @@ view3d.lastViewport={width:w,height:h};
      const sorted=transparentDraws.map(entry=>({entry,d:V.dot(V.sub(entry.world,pose.eye),pose.forward)})).sort((a,b)=>b.d-a.d);
      for(const {entry} of sorted)entry.draw();
      gl.depthMask(true);gl.disable(gl.BLEND);
-     fxRenderer.draw(pose,w,h,state.entities,[rect.width,rect.height]);
+     fxRenderer.draw(pose,w,h,effectEntities,[rect.width,rect.height],hiddenInView);
      gl.depthMask(true);gl.disable(gl.BLEND);
     }
    });

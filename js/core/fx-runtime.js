@@ -40,7 +40,7 @@ const random=seed=>{let x=seed|0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (
 export function emitFx(kind,position,{color,scale=1,count=18,lifetime=.65,speed,gravity,mode='2d',ring=false,shake=0,endColor,sizeCurve,alphaCurve,trail=false,collision=false,ownerId=null,shape='burst',direction=0,spread=360,drag=0}={}){
  const preset=Object.hasOwn(fxPresets,kind)?fxPresets[kind]:fxPresets.energy,tint=fxColor(color||preset.color),factor=clamp(n(scale,1),.1,12),rng=random(fxRuntime.sequence++*17923),amount=Math.min(Math.max(0,Math.floor(n(count))),limits()-fxRuntime.particles.length);
  for(let i=0;i<amount;i++){const angle=shape==='cone'?(n(direction)-clamp(n(spread,45),0,360)/2+rng()*clamp(n(spread,45),0,360))*Math.PI/180:rng()*Math.PI*2,velocity=Math.max(0,n(speed,preset.speed))*factor*(.35+rng()*.65),life=clamp(n(lifetime,.65),.06,8)*(.6+rng()*.4);fxRuntime.particles.push({x:n(position.x),y:n(position.y),z:n(position.z),vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,vz:mode==='3d'?(rng()-.3)*velocity:0,gravity:n(gravity,preset.gravity),age:0,life,size:(kind==='smoke'?14:4+rng()*5)*factor,color:tint,endColor:fxColor(endColor||tint),sizeCurve,alphaCurve,trail:trail?[]:null,collision:!!collision,ownerId,drag:clamp(n(drag),0,10),kind,mode})}
- if((ring||kind==='portal')&&fxRuntime.rings.length<64)fxRuntime.rings.push({x:n(position.x),y:n(position.y),z:n(position.z),radius:Math.max(8,n(scale,1)*64),plane:kind==='portal'?'vertical':'ground',color:tint,age:0,life:clamp(n(lifetime,.65),.1,4),mode});
+ if((ring||kind==='portal')&&fxRuntime.rings.length<64)fxRuntime.rings.push({x:n(position.x),y:n(position.y),z:n(position.z),radius:Math.max(8,n(scale,1)*64),plane:kind==='portal'?'vertical':'ground',color:tint,age:0,life:clamp(n(lifetime,.65),.1,4),mode,ownerId});
  fxRuntime.shake=Math.max(fxRuntime.shake,clamp(n(shake),0,1));return amount;
 }
 const particlePose=(o,mode)=>({x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,32)*.5:0,rotation:n(o.rotation),rotationX3d:n(o.rotationX3d),rotationZ3d:n(o.rotationZ3d)});
@@ -68,7 +68,7 @@ export function tickFxRuntime(entities,dt,mode='2d'){
   if(p.particleSystem)updateParticleAppearance(p);else{const t=clamp(p.age/p.life,0,1);p.renderSize=p.size*sampleFxCurve(p.sizeCurve,t,.65+(1-t)*.6);p.renderAlpha=clamp(sampleFxCurve(p.alphaCurve,t,1-t),0,1);p.renderColor=mixFxColor(p.color,p.endColor||p.color,t)}
  }
  fxRuntime.particles=fxRuntime.particles.filter(p=>p.age<p.life);for(const ring of fxRuntime.rings)ring.age+=frame;fxRuntime.rings=fxRuntime.rings.filter(r=>r.age<r.life);
- for(const o of entities){const cfg=o.fxEmitter;if(!cfg?.enabled||o.sequenceEnabled===false||o._sequenceDestroyed||o.simulationNode?.health<=0||o.simulationNode?.kind==='consumer'&&!o.simulationNode.powered)continue;
+ for(const o of entities){const cfg=o.fxEmitter;if(o.enabled===false||!cfg?.enabled||o.sequenceEnabled===false||o._sequenceDestroyed||o.simulationNode?.health<=0||o.simulationNode?.kind==='consumer'&&!o.simulationNode.powered)continue;
   o._fxAccumulator=Math.min(8,n(o._fxAccumulator)+clamp(n(cfg.rate,14),0,120)*frame*(fxRuntime.quality==='low'?.5:1));const count=Math.floor(o._fxAccumulator);if(!count)continue;o._fxAccumulator-=count;
   emitFx(cfg.kind,{x:n(o.x)+n(o.w,32)/2,y:n(o.y)+n(mode==='3d'?o.depth3d??o.h:o.h,32)/2,z:mode==='3d'?n(o.elevation3d)*64+n(o.h,32)*.6:0},{...cfg,count,mode,ownerId:o.id});
  }
@@ -116,8 +116,8 @@ export function drawFx2d(ctx,camera,width,height,entities=[],only=null){
   if(p.trail?.length){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,r*.4);ctx.beginPath();ctx.moveTo(p.trail[0].x,p.trail[0].y);for(const point of p.trail)ctx.lineTo(point.x,point.y);ctx.lineTo(p.x,p.y);ctx.stroke()}
   if(p.kind==='electric'){ctx.strokeStyle='#e2f8ff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.lineTo(p.x,p.y);ctx.stroke()}
  }
- ctx.globalCompositeOperation='lighter';for(const ring of extras?fxRuntime.rings:[]){if(ring.mode!=='2d')continue;const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=ring.color;ctx.shadowColor=ring.color;ctx.shadowBlur=12;ctx.lineWidth=2+3*(1-t);ctx.beginPath();ctx.arc(ring.x,ring.y,Math.max(1,ring.radius*t),0,Math.PI*2);ctx.stroke()}
- for(const o of extras?entities:[]){if(!(o.heroState?.shield>0)||o.visible===false)continue;ctx.globalAlpha=.5;ctx.strokeStyle=fxColor(o.superhero?.color);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w*.72,o.h*.66,0,0,Math.PI*2);ctx.stroke()}
+ ctx.globalCompositeOperation='lighter';for(const ring of extras?fxRuntime.rings:[]){if(ring.mode!=='2d'||only?.ring&&!only.ring(ring))continue;const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=ring.color;ctx.shadowColor=ring.color;ctx.shadowBlur=12;ctx.lineWidth=2+3*(1-t);ctx.beginPath();ctx.arc(ring.x,ring.y,Math.max(1,ring.radius*t),0,Math.PI*2);ctx.stroke()}
+ for(const o of extras?entities:[]){if(o.enabled===false||!(o.heroState?.shield>0)||o.visible===false)continue;ctx.globalAlpha=.5;ctx.strokeStyle=fxColor(o.superhero?.color);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w*.72,o.h*.66,0,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
  if(extras&&fxRuntime.shake>0){ctx.save();ctx.globalAlpha=fxRuntime.shake*.075;ctx.fillStyle='#b3efff';ctx.fillRect(0,0,width,height);ctx.restore()}
 }

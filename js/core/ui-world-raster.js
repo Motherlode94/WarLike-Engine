@@ -2,8 +2,7 @@
 // Draws a canvas of the game UI into an image (Canvas 2D), so the 3D renderer can place it in the scene with
 // depth (World Space, and Screen Space - Camera in 3D) and the 2D renderer can sort it with the sprites.
 // The interactive DOM overlay stays above it, transparent, for clicks, focus and typing.
-import {underInactiveParent} from './active-hierarchy.js';
-import {uiLayoutTree} from './ui-canvas-layout.js';
+import {uiLayoutTree,visibleUiCanvases} from './ui-canvas-layout.js';
 import {uiTextStyle,uiFontFamily,uiFontVersion,uiFontElement,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
 import {gameProject} from './game-project.js';
 import {uiPointerState} from './ui-events.js';
@@ -137,7 +136,7 @@ export function pruneUiRasters(live){for(const id of rasters.keys())if(!live.has
  * @param {any[]} entities
  */
 export function worldCanvasRasters(entities,options={}){
- const worlds=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='world'&&e.enabled!==false&&!underInactiveParent(e,entities)&&!e._sequenceDestroyed);
+ const worlds=visibleUiCanvases(entities,options).filter(e=>e.uiCanvas.renderMode==='world');
  if(!worlds.length){if(rasters.size)pruneUiRasters(new Set());return []}
  let items=[];try{items=uiLayoutTree(entities,1,1,options)}catch{return []}
  const out=[];
@@ -153,7 +152,7 @@ export function worldCanvasRasters(entities,options={}){
  * @param {any[]} entities @param {number} width @param {number} height
  */
 export function cameraCanvasRasters(entities,width,height,options={}){
- const cams=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='camera'&&e.enabled!==false&&!underInactiveParent(e,entities)&&!e._sequenceDestroyed);
+ const cams=visibleUiCanvases(entities,options).filter(e=>e.uiCanvas.renderMode==='camera');
  if(!cams.length||!(width>0&&height>0))return [];
  let items=[];try{items=uiLayoutTree(entities,width,height,options)}catch{return []}
  const out=[];

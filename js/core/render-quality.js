@@ -33,6 +33,12 @@ export function levelPost3d(post){return resolvedGraphicsLevel3d()==='low'&&post
 export function qualityRenderScale3d(){return resolvedGraphicsLevel3d()==='low'?renderQuality.lowResolution3d:1}
 const clamp=(v,a,b,d)=>Number.isFinite(Number(v))?Math.min(b,Math.max(a,Number(v))):d;
 export const renderQuality={...defaults};
+// A Scene view convenience, never a project/quality edit. The Game/exports
+// always use the authored fog and the historical atmospheric haze.
+export function fogForView(fog,sceneView,showSceneFog,legacyDensity=renderQuality.fog3d){
+ const suppressed=sceneView&&showSceneFog===false;
+ return {fog:suppressed?{...fog,blend:0}:fog,legacyDensity:suppressed?0:legacyDensity,hazeEnabled:!suppressed};
+}
 // Keep the 3D drawing buffer bounded on high-DPI and large screens while preserving aspect ratio.
 export function viewportPixelSize(width,height,devicePixelRatio=1,{maxRatio=2,maxPixels=2560*1440}={}){
  const w=Number(width),h=Number(height),ratio=Number(devicePixelRatio);

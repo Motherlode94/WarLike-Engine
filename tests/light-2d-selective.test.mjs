@@ -66,7 +66,7 @@ test('renderer: background, renderers, décor and effects each go through their 
  assert.ok(src.indexOf("lightLayer('background');if(live)drawCameraBackground2d")>0);
  assert.match(src,/lightLayer\(lightLayerOf2d\(o,\{hud:worldUi2d\.has\(o\.id\)\}\)\)/);
  assert.match(src,/isoProps\.shift\(\);lightLayer\('props'\)/);
- assert.match(src,/lightLayer\(l\);drawFx2d\(ctx,c,w,h,state\.playing\?state\.entities:\[\],\{particle:p=>layerOf\(p\)===l,extras:l==='effects'\}\)/,'particles drawn in their emitter\'s light layer');
+ assert.match(src,/lightLayer\(l\);drawFx2d\(ctx,c,w,h,state\.playing\?effectEntities:\[\],\{particle:p=>particleVisible\(p\)&&layerOf\(p\)===l,ring:particleVisible,extras:l==='effects'\}\)/,'particles drawn in their emitter\'s light layer');
  assert.match(src,/byLightLayer2d\(drawVideoPlayers2d\);byLightLayer2d\(drawEffectRenderers2d\);byLightLayer2d\(drawTextMeshes2d\)/,'deferred passes per object layer, not the last renderer\'s');
  assert.ok(src.indexOf("lightLayer(l);drawFx2d")<src.indexOf('drawGame(over'),'the screen HUD is drawn after every lit layer');
 });

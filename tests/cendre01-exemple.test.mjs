@@ -52,7 +52,12 @@ test('orientations initiales : chaque camp fait face à l’autre, sans compensa
     }
   }
   const gap=Math.hypot(pc[0]-ec[0],pc[1]-ec[1]);
-  assert.ok(gap<=24,'camps à portée de tir initiale ('+gap.toFixed(1)+' m)');
+  // Composition RTS (retour Hardi « trop proche ») : zone neutre entre
+  // les camps, hors détection au spawn, contact après avance.
+  assert.ok(gap>32&&gap<72,'zone neutre entre camps ('+gap.toFixed(1)+' m)');
+  const camera=entities.find(e=>e.name==='Main Camera');
+  assert.ok(camera.sceneCamera3d.strategy.zoom>=48,'caméra reculée');
+  assert.ok(camera.sceneCamera3d.strategy.zoomMax>=120,'zoom arrière large');
 });
 
 test('tir à vue : RTSUnitCombat sur les 14 unités, paramètres Inspector réglés dans la scène',()=>{
@@ -163,8 +168,11 @@ function duel(obstacle,extra=[],steps=200,setup=null){
   const pick=name=>structuredClone(entities.find(e=>e.name===name));
   const a=pick('Soldat · RD Congo 1 · Fusilier');
   const b=pick('Ennemi · Hostile Commando 1 · Fusilier');
+  // Duel de comportement à distance d'engagement explicite : la
+  // composition de scène (zone neutre) est testée séparément.
+  b.x=a.x-20*64;b.y=a.y;
   const list=[a,b,...extra];
-  if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-13*64,y:4.9*64,
+  if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-12*64,y:4.9*64,
     w:128,h:128,depth3d:128,elevation3d:2,collision3d:true,solid3d:true,rotation:0});
   const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
@@ -225,10 +233,10 @@ test('décors de couvert dans la scène : équilibrés, colliders, spawns libres
     }
   }
   // Équilibre : chaque décor a son symétrique par rapport au centre
-  // entre les deux camps (x = -13 m).
+  // entre les deux camps (x = -32 m).
   const centers=covers.map(c=>[(c.x+c.w/2)/64,(c.y+c.depth3d/2)/64]);
   for(const [x,z] of centers)
-    assert.ok(centers.some(([mx,mz])=>Math.abs(mx-(-26-x))<0.6&&
+    assert.ok(centers.some(([mx,mz])=>Math.abs(mx-(-64-x))<0.6&&
       Math.abs(mz-z)<0.6),'symétrique pour le couvert en '+x+','+z);
   // Paramètres de repositionnement réglés dans la scène, deux camps.
   for(const e of units){

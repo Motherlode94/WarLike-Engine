@@ -16,6 +16,8 @@ import {validRiver} from '../js/core/gaia-water.js';
 import {validTerrainScatter} from '../js/core/gaia-scatter.js';
 import {uiMinimapTargetIds} from '../js/core/ui-layout-components.js';
 import {updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
+import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination}
+  from '../js/core/destination-preview.js';
 
 const scene=JSON.parse(readFileSync(new URL(
   '../examples/iron-defiance/cendre-02/warlike-scene.json',import.meta.url),'utf8'));
@@ -102,7 +104,7 @@ test('décor statique avant Play : village, base, héliport, dépôt, pelleteuse
   }
   // Colliders explicites : le prefab natif les livre désactivés, la
   // scène les active (bâtiments, véhicules, couverts).
-  for(const name of ['Quartier général','Pelleteuse (décor statique — creusement lot 4)','Hélicoptère de transport (statique)'])
+  for(const name of ['Quartier général','Pelleteuse (décor statique — creusement lot 4)','Hélicoptère de transport · Aérien'])
     assert.equal(byName(name).collider3d.enabled,true,name+' collider actif');
   const covers=entities.filter(e=>(e.tags||[]).includes('Cover'));
   assert.ok(covers.length>=12,'couverts tagués Cover : '+covers.length);
@@ -202,14 +204,16 @@ test('HUD tactique statique, mini-carte à cibles explicites, caméra stratégie
 test('scripts réutilisables : sources du repo, compilation, aucune création au Play',()=>{
   for(const name of ['RTSUnitCombat.wls','RTSOrderPreview.wls','RTSTacticalHudController.wls',
       'RTSObjectiveZone.wls','RTSMatchObjectives.wls','RTSUnitAmmo.wls','RTSResupplyZone.wls',
-      'RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls']){
+      'RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls',
+      'RTSHelicopterController.wls','RTSLandingZone.wls']){
     const hosts=entities.filter(e=>scriptOf(e,name));
     assert.ok(hosts.length>=1,name+' attaché dans la scène');
     for(const host of hosts)
       assert.equal(scriptOf(host,name).source,repoScript(name),name+' source = repo');
     assert.deepEqual(compileWarScript(repoScript(name)).diagnostics,[],name+' compile');
   }
-  for(const name of ['RTSTacticalHudController.wls','RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls']){
+  for(const name of ['RTSTacticalHudController.wls','RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls',
+      'RTSHelicopterController.wls','RTSLandingZone.wls']){
     assert.doesNotMatch(repoScript(name),/CreateTactical|Instantiate\(/,
       name+' ne crée ni HUD ni décor au Play');
   }
@@ -218,6 +222,12 @@ test('scripts réutilisables : sources du repo, compilation, aucune création au
       new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
   for(const param of ['capacity','embarkRadius','moveSpeed','acceleration','angularSpeed','stoppingDistance','exitPoint'])
     assert.match(repoScript('RTSVehicleController.wls'),
+      new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
+  for(const param of ['capacity','embarkRadius','cruiseAltitude','moveSpeed','acceleration','angularSpeed','climbSpeed','descentSpeed','spinUpSeconds','landingRadius','maxSlopeDegrees','maxWaterDepth','exitPoint','landingZoneTag'])
+    assert.match(repoScript('RTSHelicopterController.wls'),
+      new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
+  for(const param of ['zoneName','radius','active'])
+    assert.match(repoScript('RTSLandingZone.wls'),
       new RegExp('public\\s+\\w+\\s+'+param+'\\b'),param+' exposé à l’Inspector');
   for(const param of ['reserveMagazines','reloadSeconds'])
     assert.match(repoScript('RTSUnitAmmoLink.wls'),
@@ -328,8 +338,9 @@ function runVehicle(list,steps,{keysAt={}}={}){
 }
 
 test('véhicules pilotables : transport, blindés, char, camion, ennemi — statiques avant Play',()=>{
-  assert.equal(vehicles.length,5);
-  const playerVehicles=vehicles.filter(e=>identity(e).factionId===0);
+  assert.equal(vehicles.length,6);
+  const playerVehicles=vehicles.filter(e=>identity(e).factionId===0
+    &&identity(e).unitType!=='Hélicoptère de transport');
   assert.deepEqual(playerVehicles.map(e=>identity(e).unitType).sort(),
     ['Camion','Char','Jeep blindée','Transport']);
   assert.ok(playerVehicles.every(e=>identity(e).squadId===3&&identity(e).squadName==='Blindés'),
@@ -337,7 +348,7 @@ test('véhicules pilotables : transport, blindés, char, camion, ennemi — stat
   assert.ok(playerVehicles.every(e=>ancestorNames(e).includes('Player')));
   const foe=vehicles.find(e=>identity(e).factionId===1);
   assert.ok(ancestorNames(foe).includes('Enemy')&&identity(foe).playerControlled===false);
-  for(const v of vehicles){
+  for(const v of vehicles.filter(e=>identity(e).unitType!=='Hélicoptère de transport')){
     assert.notEqual(v.enabled,false,v.name+' activé');
     assert.notEqual(v.visible,false,v.name+' visible avant Play');
     assert.equal(v.collider3d.enabled,true,v.name+' collider explicite');
@@ -373,12 +384,13 @@ test('véhicules pilotables : transport, blindés, char, camion, ennemi — stat
     assert.ok(entities.some(c=>c.parentId===vehicleByType(t).id&&c.name.startsWith('Socket_Gunner')),t+' Socket_Gunner');
   }
   assert.equal(scriptOf(vehicleByType('Camion'),'RTSUnitCombat.wls'),undefined,'camion non armé');
-  // Hélicoptère et pelleteuse restent décor statique (lots suivants).
-  for(const name of ['Hélicoptère de transport (statique)','Pelleteuse (décor statique — creusement lot 4)']){
-    const e=byName(name);
-    assert.equal(scriptOf(e,'RTSVehicleController.wls'),undefined,name+' non pilotable dans ce lot');
-    assert.equal(e.navMeshAgent,undefined,name+' sans NavMeshAgent');
-  }
+  // La pelleteuse reste décor statique (lot suivant) ; l'hélicoptère
+  // est pilotable par son contrôleur aérien, pas par le terrestre.
+  const excavator=byName('Pelleteuse (décor statique — creusement lot 4)');
+  assert.equal(scriptOf(excavator,'RTSVehicleController.wls'),undefined,'pelleteuse non pilotable dans ce lot');
+  assert.equal(excavator.navMeshAgent,undefined,'pelleteuse sans NavMeshAgent');
+  const heli=byName('Hélicoptère de transport · Aérien');
+  assert.equal(scriptOf(heli,'RTSVehicleController.wls'),undefined,'hélicoptère : pas le contrôleur terrestre');
   // Mini-carte : véhicules joueur suivis, ennemi non révélé.
   const targets=uiMinimapTargetIds(byName('HUD Mini-carte').uiElement);
   for(const v of playerVehicles)assert.ok(targets.includes(v.id),'mini-carte suit '+v.name);
@@ -508,4 +520,272 @@ test('paramètres Inspector : vitesse et capacité réglées dans la scène sont
   assert.ok(maxSpeed>0.5&&maxSpeed<=2.6,'vitesse réelle bornée par l’Inspector : '+maxSpeed.toFixed(2));
   assert.equal(scriptOf(apc,'RTSVehicleController.wls').runtime.fields.passengerCount,1,
     'capacité Inspector = 1 respectée');
+});
+
+// ---- Lot 2 : hélicoptère de transport fonctionnel ----
+const heliEntity=()=>byName('Hélicoptère de transport · Aérien');
+function cloneHeliWorld(extra=[]){
+  const heli=structuredClone(heliEntity());heli.parentId=null;
+  const kids=entities.filter(c=>c.parentId===heli.id).map(c=>structuredClone(c));
+  const terrain=structuredClone(byName('Terrain Gaia CENDRE_02'));
+  const river=structuredClone(entities.find(e=>e.gaiaRiver3d));
+  const zones=entities.filter(e=>(e.tags||[]).includes('LandingZone'))
+    .map(e=>structuredClone(e));
+  return {heli,list:[terrain,river,heli,...kids,...zones,...extra]};
+}
+function heliDriver(source){
+  return {id:9902,name:'Pilote test',type:'object',x:0,y:0,w:64,h:64,
+    depth3d:64,elevation3d:0,collision3d:false,solid3d:false,
+    warScripts:[{scriptId:'driver-heli',name:'DriverTest.wls',enabled:true,
+      unityAxes:true,values:{},source}]};
+}
+function runHeli(list,steps,{keysAt={},onStep=null}={}){
+  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+    keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
+  const runtime=new WarScriptRuntime();
+  for(let i=0;i<steps;i++){
+    const keys=onStep?onStep(i)||[]:(keysAt[i]||[]);
+    ctx.pressedKeys=new Set(keys);ctx.keys=new Set(keys);
+    runtime.update(0.05,ctx);runtime.late?.();
+    updateNavMeshAgents(list,0.05,'3d');
+  }
+  assert.deepEqual(runtime.errors,[]);
+  return {ctx,fields:(e,name)=>scriptOf(e,name).runtime.fields};
+}
+
+test('hélicoptère statique avant Play : unité Aérien, sockets, zones éditables',()=>{
+  const heli=heliEntity();
+  assert.ok(ancestorNames(heli).includes('Player'),'sous Player');
+  assert.deepEqual(heli.tags,['Vehicle','RTSUnit','PlayerUnit','Aircraft']);
+  assert.equal(identity(heli).squadId,5,'escouade Aérien, touche 5');
+  assert.equal(identity(heli).squadName,'Aérien');
+  assert.notEqual(heli.enabled,false);assert.notEqual(heli.visible,false);
+  assert.equal(heli.collider3d.enabled,true,'collider explicite');
+  assert.equal(heli.assetId,'warlike-aircraft-transport-helicopter');
+  const clips=heli.animatorGraph.states.map(s=>s.clip);
+  for(const clip of ['RotorSpin','TailRotorSpin','DoorsOpen'])
+    assert.ok(clips.includes(clip),'clip '+clip);
+  for(const param of ['rotorSpin','tailRotorSpin','doorsOpen'])
+    assert.ok(heli.animatorGraph.parameters.some(p=>p.name===param&&p.type==='bool'),
+      'paramètre '+param);
+  const ctrl=scriptOf(heli,'RTSHelicopterController.wls');
+  assert.ok(ctrl,'contrôleur aérien attaché');
+  assert.equal(ctrl.values.moveSpeed,heli.navMeshAgent.speed,'vitesse Inspector cohérente');
+  assert.equal(ctrl.values.acceleration,heli.navMeshAgent.acceleration);
+  assert.equal(ctrl.values.angularSpeed,heli.navMeshAgent.angularSpeed);
+  assert.equal(heli.navMeshAgent.updateRotation,false,'le contrôleur tient le cap, pas l’agent');
+  assert.ok(ctrl.values.capacity>=6,'Alpha entière embarquable');
+  assert.equal(scriptOf(heli,'RTSUnitCombat.wls'),undefined,
+    'transport non armé : pas de faux tir (hélicoptère d’attaque = limite documentée)');
+  const orders=scriptOf(heli,'RTSUnitOrders.wls');
+  assert.equal(orders.values.selectionIndicator,
+    entities.find(c=>c.parentId===heli.id&&c.name.startsWith('Marque de sélection')).id,
+    'marque de sélection statique');
+  for(const socket of ['Socket_Pilot','Socket_Passengers','Socket_Exit'])
+    assert.ok(entities.some(c=>c.parentId===heli.id&&c.name.startsWith(socket)),
+      socket+' statique');
+  assert.equal(ctrl.values.exitPoint,
+    entities.find(c=>c.parentId===heli.id&&c.name.startsWith('Socket_Exit')).id,
+    'sortie branchée');
+  const zones=entities.filter(e=>(e.tags||[]).includes('LandingZone'));
+  assert.equal(zones.length,3,'héliport, village, dépôt');
+  for(const zone of zones){
+    assert.ok(ancestorNames(zone).includes('Gameplay'),zone.name+' sous Gameplay');
+    assert.equal(zone.collision3d,false,zone.name+' sans collider');
+    const zs=scriptOf(zone,'RTSLandingZone.wls');
+    assert.ok(zs&&zs.values.radius>0&&zs.values.active===true,zone.name+' réglable Inspector');
+  }
+  const targets=uiMinimapTargetIds(byName('HUD Mini-carte').uiElement);
+  assert.ok(targets.includes(heli.id),'mini-carte suit l’hélicoptère');
+});
+
+test('Navigation.GroundHeight/Slope/WaterDepth : sol réel Gaia, sentinelle sans terrain',()=>{
+  const driver=heliDriver(`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+ public float villageHeight; public float riverDepth; public float slope;
+ void Start(){
+  villageHeight = Navigation.GroundHeight(28f, 18f);
+  riverDepth = Navigation.WaterDepth(-22f, -40f);
+  slope = Navigation.GroundSlope(96f, -30f);
+ }
+}`);
+  const {list}=cloneHeliWorld([driver]);
+  const {fields}=runHeli(list,5);
+  const f=fields(driver,'DriverTest.wls');
+  assert.ok(Math.abs(f.villageHeight-2.604)<0.05,'hauteur village '+f.villageHeight);
+  assert.ok(f.riverDepth>0.8,'profondeur rivière '+f.riverDepth);
+  assert.ok(f.slope>20,'pente mesurée '+f.slope);
+  const flat=heliDriver(`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+ public float height; public float depth;
+ void Start(){ height = Navigation.GroundHeight(0f, 0f);
+   depth = Navigation.WaterDepth(0f, 0f); }
+}`);
+  const flatRun=runHeli([flat],5);
+  assert.equal(flatRun.fields(flat,'DriverTest.wls').height,-1000,'sentinelle scène plate');
+  assert.equal(flatRun.fields(flat,'DriverTest.wls').depth,0);
+});
+
+test('cycle complet : embarquement B, décollage, vol, atterrissage zone, débarquement V',()=>{
+  // Alpha rassemblée près de l'héliport (placement de test), un ennemi
+  // et un véhicule proches doivent être refusés à l'embarquement.
+  const squad=alpha.map((e,i)=>{
+    const u=place(structuredClone(e),-34+i*2.2,58+(i%2)*3);u.elevation3d=2.4;return u;});
+  const foe=place(structuredClone(enemyInfantry[0]),-30,62);foe.elevation3d=2.4;
+  const jeep=place(structuredClone(vehicleByType('Jeep blindée')),-24,60);
+  jeep.elevation3d=2.4;
+  const driver=heliDriver(`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+ public int frame; public bool ordered;
+ void Update(){ frame++;
+  GameObject[] vs = GameObject.FindGameObjectsWithTag("Aircraft");
+  if(vs.Length == 0) return;
+  if(frame == 2) vs[0].GetComponent<RTSUnitOrders>().SetSelected(true);
+  if(frame == 30 && !ordered)
+    ordered = vs[0].GetComponent<RTSHelicopterController>()
+      .FlyTo(new Vector3(30f, 0f, 20f));
+ }
+}`);
+  const {heli,list}=cloneHeliWorld([...squad,foe,jeep,driver]);
+  const states=new Set();let maxAlt=0,maxRotor=0,boardedSeen=null,landedAt=-1;
+  const {fields}=runHeli(list,1100,{onStep:i=>{
+    const f=scriptOf(heli,'RTSHelicopterController.wls').runtime?.fields;
+    if(f){states.add(f.stateName);
+      maxAlt=Math.max(maxAlt,f.altitudeAboveGround||0);
+      maxRotor=Math.max(maxRotor,f.rotorSpeed||0);
+      if(i===25)boardedSeen={count:f.passengerCount,
+        squadOff:squad.map(u=>u.enabled===false),foeOff:foe.enabled===false};
+      if(f.landedCount>=1&&landedAt<0)landedAt=i;
+      if(landedAt>0&&i===landedAt+2)return ['v'];
+    }
+    return i===10?['b']:[];
+  }});
+  assert.equal(boardedSeen.count,6,'Alpha entière embarquée');
+  assert.ok(boardedSeen.squadOff.every(Boolean),'passagers masqués à bord');
+  assert.equal(boardedSeen.foeOff,false,'ennemi refusé à l’embarquement');
+  assert.equal(fields(driver,'DriverTest.wls').ordered,true,'ordre accepté');
+  for(const state of ['SpinUp','Takeoff','Cruise','Landing','Landed'])
+    assert.ok(states.has(state),'phase '+state+' traversée');
+  assert.ok(maxRotor>=0.99,'rotor au régime plein');
+  assert.ok(maxAlt>12&&maxAlt<24,'altitude de croisière réelle '+maxAlt.toFixed(1));
+  const f=fields(heli,'RTSHelicopterController.wls');
+  assert.equal(f.targetZoneName,"Zone d'atterrissage — village de Cendre",
+    'ordre aimanté sur la zone éditable');
+  assert.equal(f.takeoffCount,1);assert.equal(f.landedCount,1);
+  assert.equal(f.embarkedTotal,6);assert.equal(f.disembarkedTotal,6);
+  assert.equal(f.passengerCount,0,'état exact : plus aucun passager');
+  assert.equal(f.rejectedOrders,0);
+  const [hx,hz]=center(heli);
+  assert.ok(Math.hypot(hx-28,hz-18)<1.2,'posé sur la zone village '+hx.toFixed(1)+','+hz.toFixed(1));
+  assert.ok(Math.abs(heli.elevation3d-2.95)<0.15,'patins au sol du village, élévation '+heli.elevation3d.toFixed(2));
+  for(const u of squad){
+    assert.notEqual(u.enabled,false,u.name+' réactivé après débarquement');
+    const [ux,uz]=center(u);
+    assert.ok(Math.hypot(ux-hx,uz-hz)<14,u.name+' débarqué près de l’appareil');
+    assert.ok(Math.abs(u.elevation3d-2.7)<0.3,u.name+' pied au sol réel');
+  }
+  assert.notEqual(foe.enabled,false,'ennemi jamais embarqué');
+});
+
+test('refus d’atterrissage : eau profonde, pente, bâtiment — aucun départ',()=>{
+  const house=structuredClone(byName('Maison village 1'));house.parentId=null;
+  const driver=heliDriver(`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+ public int frame; public bool water; public bool slope; public bool house;
+ public string waterReason; public string slopeReason; public string houseReason;
+ void Update(){ frame++;
+  GameObject[] vs = GameObject.FindGameObjectsWithTag("Aircraft");
+  if(vs.Length == 0 || frame != 5) return;
+  RTSHelicopterController heli = vs[0].GetComponent<RTSHelicopterController>();
+  water = heli.FlyTo(new Vector3(-22f, 0f, -40f));
+  waterReason = heli.lastRejection;
+  slope = heli.FlyTo(new Vector3(96f, 0f, -30f));
+  slopeReason = heli.lastRejection;
+  house = heli.FlyTo(new Vector3(16.6f, 0f, 7.8f));
+  houseReason = heli.lastRejection;
+ }
+}`);
+  const {heli,list}=cloneHeliWorld([house,driver]);
+  const {fields}=runHeli(list,200);
+  const d=fields(driver,'DriverTest.wls');
+  assert.equal(d.water,false,'rivière profonde refusée');
+  assert.match(d.waterReason,/eau/);
+  assert.equal(d.slope,false,'pente refusée');
+  assert.match(d.slopeReason,/pente|accidenté|obstacle/);
+  assert.equal(d.house,false,'toit de maison refusé');
+  assert.match(d.houseReason,/obstacle/);
+  const f=fields(heli,'RTSHelicopterController.wls');
+  assert.equal(f.rejectedOrders,3);
+  assert.equal(f.stateName,'Landed','jamais décollé');
+  assert.equal(f.takeoffCount,0);
+  const [hx,hz]=center(heli);
+  assert.ok(Math.hypot(hx+28.8,hz-66.9)<0.5,'toujours sur l’héliport');
+  // L'aperçu joueur refuse aussi la rivière avant confirmation.
+  const plan=previewGroupDestination('test-heli-refus',entities,[heliEntity()],
+    {x:-22*64,y:-40*64},'3d',{shape:'grid',spacing:160});
+  assert.equal(plan.members[0].accepted,false,'fantôme rouge sur la rivière');
+  cancelGroupDestination('test-heli-refus');
+});
+
+test('ordre joueur natif : aperçu confirmé, vol sans traînage au sol',()=>{
+  const {heli,list}=cloneHeliWorld();
+  const plan=previewGroupDestination('test-heli-vol',list,[heli],
+    {x:28*64,y:18*64},'3d',{shape:'grid',spacing:160});
+  assert.equal(plan.members[0].accepted,true,'fantôme vert au village');
+  const confirmed=confirmGroupDestination('test-heli-vol',list);
+  assert.equal(confirmed[0].accepted,true,'ordre confirmé dans l’agent');
+  let firstMoveAlt=null;const [sx,sz]=center(heli);
+  const {fields}=runHeli(list,900,{onStep:()=>{
+    const f=scriptOf(heli,'RTSHelicopterController.wls').runtime?.fields;
+    const [cx,cz]=center(heli);
+    if(firstMoveAlt===null&&Math.hypot(cx-sx,cz-sz)>1.5)
+      firstMoveAlt=f?f.altitudeAboveGround:0;
+    return [];
+  }});
+  const f=fields(heli,'RTSHelicopterController.wls');
+  assert.ok(firstMoveAlt>8,
+    'déplacement horizontal seulement en altitude ('+firstMoveAlt?.toFixed(1)+' m), jamais traîné au sol par l’agent');
+  assert.equal(f.stateName,'Landed');
+  assert.equal(f.landedCount,1);
+  const [hx,hz]=center(heli);
+  assert.ok(Math.hypot(hx-28,hz-18)<1.2,'posé à la destination ordonnée');
+  assert.ok(f.rotorSpeed<0.05,'rotor retombé après la pose');
+  assert.equal(heli.animatorParameters.rotorSpin,false);
+  assert.equal(heli.animatorParameters.doorsOpen,true,
+    'portes ouvertes une fois le rotor arrêté (graphe mono-couche)');
+});
+
+test('paramètres Inspector hélicoptère : capacité, altitude et vitesse respectées',()=>{
+  const s1=place(structuredClone(alpha[0]),-32,60);s1.elevation3d=2.4;
+  const s2=place(structuredClone(alpha[1]),-30,63);s2.elevation3d=2.4;
+  const driver=heliDriver(`using UnityEngine;
+public class DriverTest : MonoBehaviour {
+ public int frame; public bool ordered;
+ void Update(){ frame++;
+  GameObject[] vs = GameObject.FindGameObjectsWithTag("Aircraft");
+  if(vs.Length == 0) return;
+  if(frame == 2) vs[0].GetComponent<RTSUnitOrders>().SetSelected(true);
+  if(frame == 30 && !ordered)
+    ordered = vs[0].GetComponent<RTSHelicopterController>()
+      .FlyTo(new Vector3(-28.8f, 0f, 40f));
+ }
+}`);
+  const {heli,list}=cloneHeliWorld([s1,s2,driver]);
+  const ctrl=scriptOf(heli,'RTSHelicopterController.wls');
+  ctrl.values.capacity=1;ctrl.values.cruiseAltitude=7;
+  ctrl.values.moveSpeed=6;ctrl.values.spinUpSeconds=0.5;
+  let maxAlt=0,maxSpeed=0;
+  const {fields}=runHeli(list,900,{keysAt:{10:['b']},onStep:i=>{
+    const f=scriptOf(heli,'RTSHelicopterController.wls').runtime?.fields;
+    if(f){maxAlt=Math.max(maxAlt,f.altitudeAboveGround||0);
+      maxSpeed=Math.max(maxSpeed,f.currentSpeed||0);}
+    return i===10?['b']:[];
+  }});
+  const f=fields(heli,'RTSHelicopterController.wls');
+  assert.equal(f.passengerCount,1,'capacité Inspector = 1 respectée');
+  assert.ok(maxAlt>4&&maxAlt<10,'altitude Inspector bornée '+maxAlt.toFixed(1));
+  assert.ok(maxSpeed>2&&maxSpeed<=6.6,'vitesse Inspector bornée '+maxSpeed.toFixed(1));
+  assert.equal(f.stateName,'Landed','posé à destination libre');
+  const [hx,hz]=center(heli);
+  assert.ok(Math.hypot(hx+28.8,hz-40)<1.5,'destination libre atteinte '+hx.toFixed(1)+','+hz.toFixed(1));
 });

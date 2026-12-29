@@ -49,9 +49,14 @@ test('scene preview toggle is editor-only: it never writes project or level fog'
  // The Brouillard button (FIX.VISIBILITY) flips a local preference + toolsState only;
  // Play/export read the authored settings, so toggling the preview cannot change them.
  const toolbar=readFileSync(new URL('../js/ui/scene-view-toolbar.js',import.meta.url),'utf8');
- const fogToggle=toolbar.match(/const fog=toggle\('sceneFogToggle'[\s\S]*?\}\);/);
+ const fogToggle=toolbar.match(/const fog=toggle\('sceneFogToggle'[\s\S]*?\},false\);/);
  if(fogToggle){
   assert.doesNotMatch(fogToggle[0],/gameProject|saveProject|lighting|entities/);
   assert.match(toolbar,/PREF_FOG='warlike\.sceneView\.fog3d\.v1'/);
+  // Unchecked by default; a stored local preference still wins (readPref fallback only).
+  assert.match(fogToggle[0],/\},false\);$/);
+  assert.match(toolbar,/readPref\(key,defaultOn\)/);
+  const viewOptions=readFileSync(new URL('../js/core/view-options.js',import.meta.url),'utf8');
+  assert.match(viewOptions,/sceneFog3d:false/);
  }
 });

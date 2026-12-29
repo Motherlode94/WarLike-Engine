@@ -31,9 +31,9 @@ export function initSceneViewToolbar(){
  const viewport=document.getElementById('viewport'),actions=document.querySelector('.scene-actions');
  if(!viewport||!actions||document.getElementById('sceneOrientationGizmo'))return;
  // Gizmos / Grid toggles in the Scene header, before the Affichage menu.
- const toggle=(id,label,title,key,apply)=>{
+ const toggle=(id,label,title,key,apply,defaultOn=true)=>{
   const button=document.createElement('button');button.type='button';button.id=id;button.className='scene-view-toggle';button.textContent=label;button.title=title;
-  let on=readPref(key,true);const sync=()=>{button.setAttribute('aria-pressed',String(on));apply(on)};
+  let on=readPref(key,defaultOn);const sync=()=>{button.setAttribute('aria-pressed',String(on));apply(on)};
   button.onclick=()=>{on=!on;writePref(key,on);sync()};sync();return button;
  };
  const gizmos=toggle('sceneGizmosToggle','Gizmos','Afficher les icônes et le cadre des caméras dans la vue Scène (les poignées de transformation restent)',PREF_GIZMOS,on=>{document.body.classList.toggle('scene-gizmos-hidden',!on);toolsState.gizmos=on});
@@ -44,7 +44,7 @@ export function initSceneViewToolbar(){
  // Animated characters shown in the Scene in the pose the game starts with (frame 0 of their entry animation),
  // so a weapon placed on a hand outside Play sits where it will be in Play. Off: the model's bind pose.
  const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{const changed=view3d.editorRestPose!==on;view3d.editorRestPose=on;if(changed)notify()});
- const fog=toggle('sceneFogToggle','Brouillard','Afficher le brouillard et la brume dans la vue Scène 3D uniquement. Ne modifie pas le jeu ni le projet.',PREF_FOG,on=>{const changed=toolsState.sceneFog3d!==on;toolsState.sceneFog3d=on;if(changed)notify()});
+ const fog=toggle('sceneFogToggle','Brouillard','Afficher le brouillard et la brume dans la vue Scène 3D uniquement. Ne modifie pas le jeu ni le projet.',PREF_FOG,on=>{const changed=toolsState.sceneFog3d!==on;toolsState.sceneFog3d=on;if(changed)notify()},false);
  const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);actions.insertBefore(fog,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.

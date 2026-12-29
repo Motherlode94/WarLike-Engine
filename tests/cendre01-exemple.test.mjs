@@ -350,6 +350,13 @@ test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspec
     const model=entities.find(e=>e.id===prod.values.unitModel);
     assert.ok(model&&model.enabled===false,name+' modèle désactivé dans la scène');
     assert.ok((model.tags||[]).includes('RTSUnit'),name+' modèle tagué RTSUnit');
+    // Source des unités produites : Realistic Assets uniquement
+    // (armes Tactical Weapons à part, via Socket_Weapon).
+    assert.match(model.assetId,/^warlike-meshy-/,
+      name+' modèle Realistic Assets ('+model.assetId+')');
+    const building=entities.find(e=>e.name===name);
+    assert.match(building.assetId,/^warlike-meshy-/,
+      name+' bâtiment Realistic Assets');
     assert.equal(model.navMeshAgent?.enabled,true,name+' modèle déplaçable');
     for(const key of ['spawnPoint','rallyPoint'])
       assert.ok(entities.some(e=>e.id===prod.values[key]),
@@ -417,7 +424,7 @@ function produce(buildingName,buttonLabel,steps,setup=null,overrides=null){
 
 test('production réelle par type : file, progression, coût, ralliement',()=>{
   const cases=[['Caserne','Recruter infanterie (100 cr.)',220,'Recrue 1',100],
-    ['Usine','Produire véhicule (300 cr.)',380,'Jeep blindée 1',300],
+    ['Usine','Produire véhicule (300 cr.)',380,'4x4 tactique 1',300],
     ['Héliport','Produire hélicoptère (500 cr.)',700,'Hélicoptère 1',500]];
   for(const [name,button,steps,unitName,cost] of cases){
     const r=produce(name,button,steps);

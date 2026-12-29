@@ -162,7 +162,7 @@ taille de file, signaux Canvas) :
 | Bâtiment | Produit | Coût | Temps | File |
 |---|---|---:|---:|---:|
 | Caserne | Recrue infanterie (armée, tire à vue) | 100 cr. + 10 mun. | 5 s | 5 |
-| Usine | Jeep blindée (déplaçable/ordonnable) | 300 cr. + 20 mun. | 12 s | 3 |
+| Usine | 4x4 tactique léger Realistic Assets (déplaçable/ordonnable) | 300 cr. + 20 mun. | 12 s | 3 |
 | Héliport | Hélicoptère de transport (déplaçable/ordonnable) | 500 cr. + 30 mun. | 18 s | 2 |
 | Caserne ennemie | Renfort Hostile, production IA automatique sur budget propre | 100 cr. + 10 mun. | 8 s | 3 |
 
@@ -174,6 +174,15 @@ fiche bâtiment. Annulation : élément en attente remboursé
 intégralement, unité en cours remboursée au prorata du temps restant.
 Refus sans ressources : rien en file, rien déduit. L'unité produite
 apparaît au point de sortie puis rejoint le point de ralliement.
+
+Source des unités produites : **Realistic Assets uniquement**
+(soldats nations/factions animés au contrôleur, `light-tactical-4x4`,
+`transport-helicopter`, bâtiments `military-barracks`/`vehicle-hangar`) ;
+seules les armes viennent de Tactical Weapons via `Socket_Weapon`.
+Entrées statiques/non raccordées, honnêtement : les GLB véhicule et
+hélicoptère Realistic Assets sont statiques (pas d'animations
+mécaniques/rotors raccordées au contrôleur) et leur orientation
+catalogue n'est pas encore lue par le moteur.
 
 Limite honnête : véhicule et hélicoptère produits sont déplaçables et
 ordonnables (NavMeshAgent + ordres) ; le pilotage direct et le vol

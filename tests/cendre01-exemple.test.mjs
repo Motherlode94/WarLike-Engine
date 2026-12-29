@@ -103,6 +103,43 @@ test('scripts réutilisables : compilation WarScript et paramètres exposés',()
   assert.match(previewSource,/Markers\.Rings/);
 });
 
+test('armes des deux camps : une par unité, socket sur sa propre unité',()=>{
+  // Régression 2026-12-29 : les armes ennemies copiées depuis le camp
+  // joueur gardaient socket3d.targetId sur les soldats RD Congo — les
+  // ennemis paraissaient sans arme et les armes se superposaient côté
+  // joueur. Le Bone Socket doit viser le porteur lui-même (parentId),
+  // comme le prefab Tactical Weapons (Socket_Weapon, poignée calée,
+  // offset/rotationOffset réglables dans l'Inspector).
+  for(const e of units){
+    const weapons=entities.filter(w=>w.parentId===e.id&&
+      (w.assetId||'').includes('tactical-weapon'));
+    assert.equal(weapons.length,1,e.name+' a exactement une arme');
+    const weapon=weapons[0];
+    assert.equal(weapon.socket3d?.enabled,true,weapon.name+' socket actif');
+    assert.equal(weapon.socket3d.bone,'Socket_Weapon');
+    assert.equal(weapon.socket3d.targetId,e.id,
+      weapon.name+' attachée à '+e.name+', pas à une autre unité');
+    assert.ok(Array.isArray(weapon.socket3d.offset)&&
+      weapon.socket3d.offset.every(Number.isFinite),
+      weapon.name+' offset Inspector fini');
+    assert.equal(weapon.socket3d.secondHand?.enabled,true,
+      weapon.name+' deuxième main guidée');
+  }
+  // Aucune arme de la scène ne vise une unité qui n'est pas son parent.
+  for(const w of entities.filter(w=>w.socket3d?.targetId!=null))
+    assert.equal(w.socket3d.targetId,w.parentId,
+      w.name+' : socket et parent concordent');
+  // Persistance : sauvegarde puis réouverture (aller-retour JSON) sans
+  // perdre le réglage Inspector du Bone Socket.
+  const reopened=JSON.parse(JSON.stringify(scene)).workspaces['3d'].entities;
+  for(const e of units){
+    const before=entities.find(w=>w.parentId===e.id&&w.socket3d);
+    const after=reopened.find(w=>w.id===before.id);
+    assert.deepEqual(after.socket3d,before.socket3d,
+      before.name+' socket identique après sauvegarde/réouverture');
+  }
+});
+
 test('scène cohérente : copies synchronisées, ids uniques, aucune donnée privée',()=>{
   assert.deepEqual(scene.entities,entities);
   assert.equal(scene.scene.objects.length,entities.length);

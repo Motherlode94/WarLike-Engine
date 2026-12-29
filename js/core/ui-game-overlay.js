@@ -375,6 +375,21 @@ export function gameUiBinding(element,entities){
   return {value:typeof value==='number'?Math.max(0,Math.min(value,max)):0,max,text:String(value).slice(0,1024)};
  }
 
+ // Selection bindings (HUD H4): the project script that owns selection
+ // writes the selected entity id (number) into the named variable
+ // (Inspector "Clé", default selectedId). The HUD only reads it, every
+ // frame, so a selection change shows immediately; a dead, disabled,
+ // destroyed or missing unit reads as empty, never as a stale value, and
+ // the variable is cleared with the other globals on scene reload.
+ if(['selection','selectedHealth','selectedStamina'].includes(element.dataBinding)){
+  const empty={value:0,max:1,text:'—'},selectionKey=safeKey(element.dataKey)?element.dataKey:'selectedId';
+  const id=Object.hasOwn(sequenceRuntime.globals,selectionKey)?sequenceRuntime.globals[selectionKey]:null;
+  const actor=Number.isFinite(id)?entities.find(o=>o.id===id&&o.enabled!==false&&!o._sequenceDestroyed):null;
+  const hp=actor?.stats?.health??actor?.hp;
+  if(!actor||Number.isFinite(hp)&&hp<=0)return empty;
+  if(element.dataBinding==='selection')return {value:1,max:1,text:String(actor.name||('#'+actor.id)).slice(0,256)};
+  return gameUiBinding({...element,dataBinding:element.dataBinding==='selectedHealth'?'health':'stamina',healthTargetId:actor.id},entities);
+ }
  if(!['health','stamina'].includes(element.dataBinding))return null;
  const actor=element.healthTargetId?entities.find(o=>o.id===element.healthTargetId&&o.enabled!==false&&!o._sequenceDestroyed):scenePlayer(entities.filter(o=>o.enabled!==false&&!o._sequenceDestroyed));
  const health=element.dataBinding==='health',value=health?(actor?.stats?.health??actor?.hp):actor?.stats?.stamina;

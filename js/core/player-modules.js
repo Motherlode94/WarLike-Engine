@@ -283,6 +283,7 @@ export const playerModules=[
   "js/core/ui-canvas-layout.js",
   "js/core/ui-events.js",
   "js/core/ui-game-overlay.js",
+  "js/core/ui-hud-preset.js",
   "js/core/ui-layout-components.js",
   "js/core/ui-text-pro.js",
   "js/core/ui-world-canvas.js",

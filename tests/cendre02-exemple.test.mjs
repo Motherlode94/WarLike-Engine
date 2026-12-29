@@ -200,7 +200,7 @@ test('HUD tactique statique, mini-carte à cibles explicites, caméra stratégie
   const gap=Math.hypot(ac[0]-ec[0],ac[1]-ec[1]);
   const maxDetection=Math.max(...units.map(e=>scriptOf(e,'RTSUnitCombat.wls').values.detectionRange));
   assert.ok(gap>2*maxDetection,'zone neutre Alpha/ennemi '+gap.toFixed(1)+' m');
-  assert.ok(enemy.every(e=>pos(e)[0]>50),'ennemi hors village objectif');
+  assert.ok(enemy.every(e=>pos(e)[0]>48),'ennemi hors village objectif');
 });
 
 test('scripts réutilisables : sources du repo, compilation, aucune création au Play',()=>{

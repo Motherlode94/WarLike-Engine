@@ -61,13 +61,15 @@ test('unités existantes conservées et rattachées, clés uniques',()=>{
   assert.ok(units01.every(e=>identity(e).role&&identity(e).category));
   // CENDRE_02 : Alpha 6 + Bravo 5 + 7 ennemis, pas limité Alpha/Bravo.
   const units02=activeUnits(ents02);
-  assert.equal(units02.length,18);
+  assert.equal(units02.length,23); // 11 RDC + 4 blindés + 7 ennemis + 1 transport ennemi (#960)
   assert.equal(units02.filter(e=>identity(e).squadKey==='RDC-INF-01').length,6);
   assert.equal(units02.filter(e=>identity(e).squadKey==='RDC-INF-02').length,5);
   assert.equal(units02.filter(e=>identity(e).squadKey==='HOSTILE-INF-01').length,7);
+  assert.equal(units02.filter(e=>identity(e).squadKey==='RDC-BLI-01').length,4);
+  assert.equal(units02.filter(e=>identity(e).squadKey==='HOSTILE-BLI-01').length,1);
   // Ancres en scène : une par escouade existante, effectif cible réglé.
   for(const [ents,keys] of [[ents01,['RDC-INF-01','HOSTILE-INF-01']],
-      [ents02,['RDC-INF-01','RDC-INF-02','HOSTILE-INF-01']]]){
+      [ents02,['RDC-INF-01','RDC-INF-02','RDC-BLI-01','HOSTILE-INF-01','HOSTILE-BLI-01']]]){
     const placed=anchors(ents).filter(e=>e.enabled!==false);
     assert.deepEqual(placed.map(e=>scriptOf(e,'RTSSquad.wls').values.squadKey)
       .sort(),[...keys].sort());

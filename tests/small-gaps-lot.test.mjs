@@ -22,7 +22,9 @@ test('Scene view hides inactive objects and their children, including selected o
  assert.deepEqual([...editorHiddenInactiveIds(scene,[2,5])].sort(),[1,2,3,5],'selection must not reactivate an object or bypass its disabled parent');
  assert.equal(editorHiddenInactiveIds([{id:1},{id:2}]).size,0);
  const before=JSON.stringify(scene);editorHiddenInactiveIds(scene,[1]);assert.equal(JSON.stringify(scene),before,'scene data untouched');
- assert.match(viewport3dSource(),/state\.playing\|\|!inactiveHidden\.has\(o\.id\)/);
+ const renderer=viewport3dSource();
+ assert.match(renderer,/hiddenInView=sceneVisibility\?editorHiddenIds\(state\.entities\):editorHiddenInactiveIds\(state\.entities\)/);
+ assert.match(renderer,/const objects=\[\.\.\.state\.entities\]\.filter\(o=>!hiddenInView\.has\(o\.id\)&&/);
  assert.match(read('js/core/renderer.js'),/if\(inactiveHidden\?\.has\(o\.id\)\)continue;/);
 });
 

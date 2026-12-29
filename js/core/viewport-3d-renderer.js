@@ -915,7 +915,8 @@ export function createRenderer3d(vp){
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
   // Without any of them, everything below is exactly what it was.
   // Weather › global temperature: the water of the scene freezes, thaws or steams with it (every frame, editor and game).
-  view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(effectEntities,lighting.hour,{playing:state.playing}));
+  // Shared with ice colliders. Only visual passes may use the editor visibility mask.
+  view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(state.entities,lighting.hour,{playing:state.playing}));
   const atmosphere=atmosphereFrame(effectEntities,sunAt(undefined,effectEntities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:effectEntities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
   const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(effectEntities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);const fogFrame=fogForView(underwaterFog(volumeFrame.fog,viewCamera),sceneVisibility,toolsState.sceneFog3d),sceneFog=fogFrame.fog;const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.

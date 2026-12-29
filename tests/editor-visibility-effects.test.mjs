@@ -5,7 +5,8 @@ import {activeSelf,setActiveSelf,syncActiveHierarchy,editorHiddenIds,editorHidde
 import {sunAt,visibleLights} from '../js/core/lighting.js';
 import {activeLights2d} from '../js/core/light-2d.js';
 import {environmentProbeUniforms3d} from '../js/core/environment-probes-3d.js';
-import {defaultWeather,defaultSky,weatherOwner,skyOwner} from '../js/core/atmosphere.js';
+import {waterPhase,waterTemperature,setGlobalWaterTemperature,globalTemperatureOfWater} from '../js/core/gaia-water.js';
+import {environmentTemperature,defaultWeather,defaultSky,weatherOwner,skyOwner} from '../js/core/atmosphere.js';
 import {defaultVolume,activeVolumes} from '../js/core/volume.js';
 import {defaultUiCanvas,defaultUiRect,defaultUiElement,visibleUiCanvases,uiLayoutTree} from '../js/core/ui-canvas-layout.js';
 import {fogForView,renderQuality} from '../js/core/render-quality.js';
@@ -97,4 +98,22 @@ test('actual renderers and Inspector are wired to these view-local controls',()=
  assert.match(source('js/ui/inspector.js'),/sceneToggle\.onchange=\(\)=>\{o\.editorHidden=sceneToggle\.checked/);
  assert.match(source('js/ui/inspector-window.js'),/for\(const object of objects\)setActiveSelf\(object,active\.checked\)/);
  assert.match(source('js/ui/scene-view-toolbar.js'),/sceneFogToggle/);
+});
+
+test('Scene visibility during Play does not thaw ice, but disabling Weather does',()=>{
+ const parent={id:1},weather={id:2,parentId:1,weather:{...defaultWeather(),globalTemperature:true,temperature:-10,dayNightSwing:0}};
+ const scene=[parent,weather],lake={temperature:15},previous=globalTemperatureOfWater();
+ const frozen=()=>{
+  setGlobalWaterTemperature(environmentTemperature(scene,12,{playing:true}));
+  return waterPhase(waterTemperature(lake)).frozen;
+ };
+ try{
+  assert.equal(frozen(),true);
+  parent.editorHidden=true;
+  assert.equal(weatherOwner(view(scene,true)),null);
+  assert.equal(frozen(),true);
+  setActiveSelf(parent,false);syncActiveHierarchy(scene);
+  assert.equal(frozen(),false);
+ }finally{setGlobalWaterTemperature(previous)}
+ assert.match(source('js/core/viewport-3d-renderer.js'),/setGlobalWaterTemperature\(environmentTemperature\(state\.entities,lighting\.hour,\{playing:state\.playing\}\)\)/);
 });

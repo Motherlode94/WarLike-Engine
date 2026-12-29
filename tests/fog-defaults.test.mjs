@@ -50,8 +50,30 @@ test('scene preview toggle is editor-only: it never writes project or level fog'
  // Play/export read the authored settings, so toggling the preview cannot change them.
  const toolbar=readFileSync(new URL('../js/ui/scene-view-toolbar.js',import.meta.url),'utf8');
  const fogToggle=toolbar.match(/const fog=toggle\('sceneFogToggle'[\s\S]*?\}\);/);
- if(fogToggle){
-  assert.doesNotMatch(fogToggle[0],/gameProject|saveProject|lighting|entities/);
-  assert.match(toolbar,/PREF_FOG='warlike\.sceneView\.fog3d\.v1'/);
- }
+ assert.ok(fogToggle,'Brouillard Scene toggle exists');
+ assert.doesNotMatch(fogToggle[0],/gameProject|saveProject|lighting|entities/);
+ assert.match(toolbar,/PREF_FOG='warlike\.sceneView\.fog3d\.v1'/);
+ // Unchecked by default (Hardi: fog is opt-in); a stored local preference still wins,
+ // because readPref only falls back when no preference was ever stored.
+ assert.match(fogToggle[0],/\},false\);$/);
+ assert.match(toolbar,/readPref\(key,defaultOn\)/);
+ const viewOptions=readFileSync(new URL('../js/core/view-options.js',import.meta.url),'utf8');
+ assert.match(viewOptions,/sceneFog3d:false/);
+});
+
+test('scene fog preference: absent is off, stored on/off are both kept',()=>{
+ // Exercise the toolbar's own readPref with the fog default (false) in the three
+ // local-preference states Hardi asked for. Play/export never read this preference:
+ // the authored settings above are untouched in every case.
+ const toolbar=readFileSync(new URL('../js/ui/scene-view-toolbar.js',import.meta.url),'utf8');
+ const readPrefSource=toolbar.match(/const readPref=\(key,fallback\)=>\{[\s\S]*?\};/);
+ assert.ok(readPrefSource,'readPref helper exists');
+ const withStored=(stored)=>{
+  const localStorage={getItem:()=>stored};
+  const readPref=new Function('localStorage',`${readPrefSource[0]};return readPref;`)(localStorage);
+  return readPref('warlike.sceneView.fog3d.v1',false);
+ };
+ assert.equal(withStored(null),false,'no stored preference: unchecked');
+ assert.equal(withStored('true'),true,'stored enabled preference: kept');
+ assert.equal(withStored('false'),false,'stored disabled preference: kept');
 });

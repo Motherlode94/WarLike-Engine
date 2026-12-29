@@ -127,9 +127,17 @@ sélection ». Paramètres Inspector : `selectionKey`, `ammoKey`, `unitTag`,
 - Gameplay dans les scripts du projet, outils génériques du moteur
   réutilisés (FP.04, Markers, raycast, santé) : aucun code moteur modifié,
   aucun nouveau genre (WL-ENGINE-001 / WL-SCOPE-001).
+- Armes : chaque unité des deux camps porte une arme Tactical Weapons
+  sur son propre `Socket_Weapon` (Bone Socket, poignée calée par le
+  prefab, `offset`/`rotationOffset`/deuxième main réglables dans
+  l'Inspector). Régression corrigée le 2026-12-29 : les armes ennemies
+  copiées depuis le camp joueur visaient encore le socket des soldats
+  RD Congo (`socket3d.targetId` non remappé), d'où des ennemis sans
+  arme visible et des armes superposées côté joueur.
 - Test : `tests/cendre01-exemple.test.mjs` (effectifs, factions,
-  orientations face à face, scripts branchés et compilés, paramètres
-  exposés, cohérence des copies de la scène).
+  orientations face à face, armes des deux camps attachées à leur
+  porteur, scripts branchés et compilés, paramètres exposés, cohérence
+  des copies de la scène).
 - Reste à valider en Play par Hardi après fusion de #946 : tir effectif
   des deux camps, blocage par un bâtiment, aperçu de formation au clic
   droit maintenu.

@@ -172,6 +172,7 @@ export const playerModules=[
   "js/core/local-asset-library.js",
   "js/core/local-transform-editor.js",
   "js/core/logic-sequences.js",
+  "js/core/look-direction.js",
   "js/core/math-kernel.js",
   "js/core/model-material-colors.js",
   "js/core/mouse-events.js",

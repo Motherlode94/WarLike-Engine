@@ -362,8 +362,12 @@ export function createUnityApi(env){
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}
  };
- const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
- const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
+ // 3D: the renderer turns yaw clockwise (rotationQuaternion3d negates Y), so
+ // the script-facing Unity euler Y is the negation of the stored rotation.
+ // Without this, transform.forward / LookRotation aimed in mirror
+ // left/right of the drawn model (REALISTIC.FIX.FACING).
+ const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),-n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
+ const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=-e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
  const rotationOf=(/** @type {any} */o)=>{const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
  const dirOf=(/** @type {any} */o,/** @type {Vec} */local)=>{if(three())return rotateVec(rotationOf(o),local);const a=n(eulerOf(o).z)*deg,c=Math.cos(a),s=Math.sin(a);return v3(local.x*c-local.y*s,local.x*s+local.y*c,0)};
  // ---- Velocities (m/s)
@@ -1024,11 +1028,13 @@ export function createUnityApi(env){
     if(m==='CanPlace'||m==='BlockedBy'){
      if(!isNative(a[0]))throw Error('Placement.'+m+' attend un GameObject (le modèle à placer).');
      const source=live(a[0]),probe={...source,id:-1,parentId:null};
-     setWorld(probe,vec(a[1]));if(a[2]!==undefined){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     setWorld(probe,vec(a[1]));if(a[2]!==undefined){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
      return m==='CanPlace'?!blocker:ref('GameObject',blocker);
     }
     // FP.06 Placement Ghost Preview: Preview(source, position[, rotationY[, grid[, allowed]]]) shows a ghost of
+    // rotationY is a Unity euler Y in the Unity frame: the stored rotation is its negation (the renderer
+    // turns yaw clockwise), exactly as eulerAngles.y reads it back — Preview(45) then eulerAngles.y is 45.
     // `source` standing on `position` (3D: its base on the point) (snapped on the grid / isometric diamond), green if it fits, red if blocked or not allowed by the
     // game; nothing is created — call it again as the pointer moves. Confirm() creates the copy exactly there after
     // checking the place again (null if blocked meanwhile, or shown red); Cancel() removes the preview.
@@ -1040,7 +1046,7 @@ export function createUnityApi(env){
      // brush places a sprite and as the overlap test reads its isometric diamond.
      const snapped=call('Placement.Snap',[a[1],grid]),sp=vec(snapped);
      if(three()){setWorld(probe,sp);probe.elevation3d=n(sp.y)}else{probe.x=sp.x*64-n(source.w,32)/2;probe.y=(unity()?-1:1)*sp.y*64-n(source.h,32)}
-     if(a[2]!==undefined&&a[2]!==null){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     if(a[2]!==undefined&&a[2]!==null){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const plan=previewPlacement('placement:'+self().id,list,source,probe,three()?'3d':'2d',{allowed:a[4]!==false,meta:{position:vec(snapped)}});
      return !!plan?.valid;
     }

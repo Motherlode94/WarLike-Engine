@@ -41,7 +41,7 @@ test('Look At Constraint faces the target with the engine rotation convention',(
  const turret=box(1,0,0,{rotation:0,lookAtConstraint:{enabled:true,sourceId:2,weight:1,rotationOffset:0,maxDegreesPerSecond:0}});
  const target=box(2,100,0);
  frame([turret,target]);
- assert.equal(Math.round(turret.rotation),90);
+ assert.equal(Math.round(turret.rotation),90,'2D sprite convention unchanged');
  target.x=0;target.y=-100;frame([turret,target]);
  assert.equal(Math.round(turret.rotation),0);
  turret.lookAtConstraint.maxDegreesPerSecond=90;target.y=100;for(let i=0;i<5;i++)frame([turret,target]);
@@ -92,7 +92,7 @@ test('Constant Force accelerates dynamic rigidbodies in 2D and 3D',()=>{
  const body3d=box(2,0,0,{type:'mesh3d',rotation:0,rigidbody3d:{enabled:true,kinematic:false,mass:1,vx:0,vy:0,vz:0},constantForce:{enabled:true,forceX:0,forceY:10,forceZ:0,relativeForward:2,relativeRight:0,ignoreMass:false}});
  frame([body3d],null,'3d');
  assert.equal(body3d.rigidbody3d.vy,1);
- assert.equal(Math.round(body3d.rigidbody3d.vz*1000)/1000,-12.8,'forward is -Z at rotation 0');
+ assert.equal(Math.round(body3d.rigidbody3d.vz*1000)/1000,12.8,'forward is +Z at rotation 0');
  body3d.rigidbody3d.kinematic=true;const before=body3d.rigidbody3d.vy;frame([body3d],null,'3d');
  assert.equal(body3d.rigidbody3d.vy,before,'kinematic bodies are untouched');
 });

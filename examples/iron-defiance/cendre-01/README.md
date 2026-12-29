@@ -16,7 +16,7 @@ Inspector, la scène ne fait que les régler.
 
 | Camp | Nation / faction | Unités | Faction | Comportement |
 |---|---|---:|---:|---|
-| Joueur | RD Congo (modèle animé Realistic Assets) | **7** | 0 | tient la position, tire à vue |
+| Joueur | RD Congo (modèle animé Realistic Assets) | **7** | 0 | avance au contact, tire à vue |
 | Ennemi | Hostile Commando (faction animée Realistic Assets) | **7** | 1 | avance au contact, tire à vue |
 
 Total : **14 unités actives** (le template « Modèle · Soldat RD Congo »
@@ -77,6 +77,21 @@ obstacles, pas de traversée de mur), le cooldown et le rayon d'ancrage
 (formation/déplacement) interrompt le repositionnement autonome et
 n'est jamais annulé par le tir.
 
+**Avance comparable des deux camps** (régression 2026-12-29 : « mes
+unités n'avancent pas comme celles des enemy »). Mesuré en simulation
+7 contre 7 aux positions réelles, 10 s : avant, avance nette moyenne
+joueur 2,5 m contre 3,9 m ennemi, distance parcourue 4,1 m contre
+9,2 m — le joueur avait `chaseTarget: false`, se figeait dès le premier
+contact à portée (`stopToFire`) et ne bougeait qu'en repositionnement,
+pendant que l'ennemi chassait et parcourait la distance jusqu'à ses
+couverts. Après : `chaseTarget: true` des deux camps et avance jusqu'à
+`preferredRange` (14 m) en tirant — avance nette 5,4 m contre 7,8 m,
+parcouru 9,3 m contre 13,9 m, repositionnements 16 contre 15. Un ordre
+explicite du joueur reste prioritaire sur l'avance autonome. Les
+références de scripts des ennemis (identity/health/stance/orders,
+marque de sélection), copiées depuis le camp joueur, pointent désormais
+sur leur propre entité.
+
 **Décors de couvert de CENDRE_01** : 11 décors éditables dans la scène
 (murs de couverture au centre, sacs de sable devant chaque camp, caisses
 sur les flancs), disposés symétriquement entre les deux camps, colliders
@@ -94,8 +109,9 @@ en ajouter dans l'éditeur suffit : le script les découvre par le tag.
 | `requireLineOfSight` | vrai | exiger une vue dégagée |
 | `eyeHeight` / `aimHeight` | 1,5 / 1,4 m | hauteurs du raycast de vue |
 | `unitsBlockSight` | faux | les unités bloquent-elles la vue |
-| `chaseTarget` | faux | avancer vers un ennemi hors de portée (vrai pour l'ennemi ici) |
-| `stopToFire` | vrai | s'arrêter pour tirer |
+| `chaseTarget` | faux | avancer vers l'ennemi jusqu'à la portée préférée (vrai pour les deux camps ici) |
+| `preferredRange` | 0 (= 75 % de `attackRange`) | distance d'engagement préférée, 14 m ici : l'unité avance jusque-là même déjà à portée de tir, en tirant |
+| `stopToFire` | vrai | s'arrêter pour tirer une fois la portée préférée atteinte |
 | `turnSpeed` | 360 °/s | rotation vers la cible |
 | `repositionUnderFire` | vrai | se repositionner sous le feu (deux camps) |
 | `repositionDistance` | 3,5 m | amplitude du strafe latéral |

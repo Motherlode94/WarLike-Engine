@@ -25,7 +25,8 @@ test('yawDegreesForDirection3d is the exact inverse of the rendered forward',()=
  }
  assert.equal(yawDegreesForDirection3d(0,1),0);
  assert.equal(yawDegreesForDirection3d(1,0),-90);
- assert.equal(Math.abs(yawDegreesForDirection3d(0,-1)),180);
+ assert.equal(yawDegreesForDirection3d(0,-1),180,'canonical: -180 and 180 are one direction, reported as 180');
+ assert.ok(Object.is(yawDegreesForDirection3d(0,1),0),'canonical: never -0');
  assert.equal(yawDegreesForDirection3d(-1,0),90);
 });
 
@@ -83,7 +84,8 @@ test('playerFacing3d movement mode faces the movement, diagonals included',()=>{
 test('cinematics and Look At pose share the +Z convention in 3D, 2D unchanged',()=>{
  assert.equal(headingFromDirection(0,1),0);
  assert.equal(headingFromDirection(1,0),-90);
- assert.equal(Math.abs(headingFromDirection(0,-1)),180);
+ assert.equal(headingFromDirection(0,-1),180);
+ assert.ok(Object.is(headingFromDirection(0,1),0),'cinematics heading is never -0');
  const turret={id:1,x:0,y:0,w:20,h:20,depth3d:20,elevation3d:0,rotation:0};
  const east={id:2,x:100,y:0,w:20,h:20,depth3d:20,elevation3d:0};
  assert.equal(Math.round(lookAtPose(turret,{weight:1,rotationOffset:0},east,{mode:'3d'}).rotation),-90);

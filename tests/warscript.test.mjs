@@ -32,7 +32,7 @@ test('input and globals are refreshed each frame, scripts respect disable and sa
 });
 test('movement observes 2D collision and maps canonical metre coordinates in 3D',()=>{
  const e=object('Update(){ Move(1,0,0); }'),wall={id:2,x:64,y:0,w:20,h:64,type:'object',collision3d:true};new WarScriptRuntime().update(.02,context([e,wall]));assert.equal(e.x,32);
- const other=object('Start(){ transform.position = new Vector3(2,3,4); Rotate(0,90,0); }');new WarScriptRuntime().update(.02,{...context([other]),mode:'3d'});assert.equal(other.x,128);assert.equal(other.y,256);assert.equal(other.elevation3d,3);assert.equal(other.rotation,-90,'Unity euler Y +90 is stored as rotation -90 (renderer turns yaw clockwise, REALISTIC.FIX.FACING)');
+ const other=object('Start(){ transform.position = new Vector3(2,3,4); Rotate(0,90,0); }');new WarScriptRuntime().update(.02,{...context([other]),mode:'3d'});assert.equal(other.x,128);assert.equal(other.y,256);assert.equal(other.elevation3d,3);assert.equal(other.rotation,90,'historical WarScript Rotate(x,y,z) adds to the stored rotation (existing projects keep their behaviour, WL-COMPAT-001); the Unity frame is transform.Rotate / eulerAngles, where euler Y +90 is stored as -90');
 });
 test('public overrides are per object and enforce the declared types',()=>{
  const p=code('public float speed=2; private int count=3; Update(){ speed+=1; }');const first=createWarScriptInstance(p,{},{values:{speed:9,count:99}}),second=createWarScriptInstance(p,{});first.run('Update');assert.equal(first.fields.speed,10);assert.equal(second.fields.speed,2);assert.equal(first.fields.count,3);assert.throws(()=>createWarScriptInstance(p,{},{values:{speed:'bad'}}),/incompatible/);

@@ -83,7 +83,7 @@ export function entityPivot3d(o){
 // heading along (dx, dz) is Y = atan2(-dx, dz). The old gameplay formula
 // atan2(dx, -dz) assumed a -Z forward and drove +Z models backwards
 // (REALISTIC.FIX.FACING). The camera option is kept for API compatibility.
-export function headingFromDirection(dx,dz,{camera=false}={}){return Math.atan2(-dx,dz)*DEG}
+export function headingFromDirection(dx,dz,{camera=false}={}){const yaw=Math.atan2(-dx,dz)*DEG;return yaw===0?0:yaw<=-180?yaw+360:yaw}
 
 // Acceleration (optional): the object pulls away from rest and, on a one-shot
 // path, brakes to stop at the last point. Shared by Play and the Timeline preview.

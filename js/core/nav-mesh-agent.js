@@ -333,7 +333,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
   // Automatic retries keep the order's arrival facing (a new order from a script clears it).
-  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
+  if(!s.stopped&&s.failed&&s.destination&&cooldown===0&&Math.hypot(s.destination.x-p.x,s.destination.y-p.y)>Math.max(2,stop+1)){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
   // Corners reached this frame are passed.
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5)){
    // The destination itself (last corner) is reached exactly: the agent stops on it when the step is clear, rather
@@ -361,6 +361,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
   if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},index.obstacles(o,p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
+   if(s.facing!=null&&mode==='3d'&&c.updateRotation!==false&&remaining<=Math.max(stop,PX*.5)){const current=n(o.rotation),d=((s.facing-current)%360+540)%360-180,turn=Math.max(0,n(c.angularSpeed,120))*frame;o.rotation=Math.abs(d)<=turn?s.facing:current+Math.sign(d)*turn;continue}
    if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
   }
@@ -378,7 +379,10 @@ export function updateNavMeshAgents(entities,dt,mode){
    // +Z and the renderer turns yaw clockwise (rotation 90 faces -X), so the
    // heading is atan2(-vx, vy): atan2(vx, vy) mirrored the unit left/right
    // and sent it walking backwards whenever |vx| dominated (REALISTIC.FIX.FACING).
-   const want=yawDegreesForDirection3d(s.vx,s.vy),current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
+   // Final approach with an arrival facing: turn to the order's facing, not to the last diagonal
+   // creep towards the slot — otherwise a unit blocked/retrying beside its slot keeps the approach
+   // heading (68.6° in the formation test) instead of the facing it was ordered to hold.
+   const want=s.facing!=null&&remaining<=Math.max(stop,PX*.5)?s.facing:yawDegreesForDirection3d(s.vx,s.vy),current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
    o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
   }
   }finally{index.refresh(o)}

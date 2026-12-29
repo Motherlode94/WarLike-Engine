@@ -1028,11 +1028,13 @@ export function createUnityApi(env){
     if(m==='CanPlace'||m==='BlockedBy'){
      if(!isNative(a[0]))throw Error('Placement.'+m+' attend un GameObject (le modèle à placer).');
      const source=live(a[0]),probe={...source,id:-1,parentId:null};
-     setWorld(probe,vec(a[1]));if(a[2]!==undefined){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     setWorld(probe,vec(a[1]));if(a[2]!==undefined){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
      return m==='CanPlace'?!blocker:ref('GameObject',blocker);
     }
     // FP.06 Placement Ghost Preview: Preview(source, position[, rotationY[, grid[, allowed]]]) shows a ghost of
+    // rotationY is a Unity euler Y in the Unity frame: the stored rotation is its negation (the renderer
+    // turns yaw clockwise), exactly as eulerAngles.y reads it back — Preview(45) then eulerAngles.y is 45.
     // `source` standing on `position` (3D: its base on the point) (snapped on the grid / isometric diamond), green if it fits, red if blocked or not allowed by the
     // game; nothing is created — call it again as the pointer moves. Confirm() creates the copy exactly there after
     // checking the place again (null if blocked meanwhile, or shown red); Cancel() removes the preview.
@@ -1044,7 +1046,7 @@ export function createUnityApi(env){
      // brush places a sprite and as the overlap test reads its isometric diamond.
      const snapped=call('Placement.Snap',[a[1],grid]),sp=vec(snapped);
      if(three()){setWorld(probe,sp);probe.elevation3d=n(sp.y)}else{probe.x=sp.x*64-n(source.w,32)/2;probe.y=(unity()?-1:1)*sp.y*64-n(source.h,32)}
-     if(a[2]!==undefined&&a[2]!==null){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     if(a[2]!==undefined&&a[2]!==null){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const plan=previewPlacement('placement:'+self().id,list,source,probe,three()?'3d':'2d',{allowed:a[4]!==false,meta:{position:vec(snapped)}});
      return !!plan?.valid;
     }

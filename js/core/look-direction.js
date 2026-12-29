@@ -32,7 +32,11 @@ export function facingVector3d(actor){
 // producer of a heading (NavMesh, formation, player facing) must use this
 // sign; atan2(dx, dz) is the Unity formula and mirrors left/right here.
 export function yawDegreesForDirection3d(dx,dz){
- return Math.atan2(-(Number(dx)||0),Number(dz)||0)*180/Math.PI;
+ const yaw=Math.atan2(-(Number(dx)||0),Number(dz)||0)*180/Math.PI;
+ // Canonical representation: atan2(-0, +z) is -0 and atan2(-0, -z) is -180;
+ // both are the same rendered direction as 0 / 180, so every consumer
+ // (formation facing, ghosts, tests) sees one value per direction.
+ return yaw===0?0:yaw<=-180?yaw+360:yaw;
 }
 export function targetInFacingArc3d(actor,target,arcRadians=1.2){
  if(!actor||!target)return false;

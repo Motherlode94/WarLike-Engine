@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {defaultSky,skyEffects,setLegacyHazeDefault,legacyHazeEnabled,LEGACY_HAZE} from '../js/core/atmosphere.js';
 import {freshGameProject,restoreGameProject,gameProject,explicitFogDefaults} from '../js/core/game-project.js';
 import {defaultRenderSettings,renderSettingsFog} from '../js/core/render-settings.js';
+import {readDisplayPref,toolsState} from '../js/core/view-options.js';
 
 const skyObj=(sky={})=>({id:1,name:'Ciel',type:'object',sky:{...defaultSky(),...sky}});
 const oldSky={id:1,name:'Ciel',type:'object',sky:{enabled:true,hour:10,cycle:false,dayMinutes:24,sun:true,sunSize:1,moon:true,stars:true,glow:.6,eventName:''}};
@@ -50,13 +51,24 @@ test('scene preview toggle is editor-only: it never writes project or level fog'
  // Play/export read the authored settings, so toggling the preview cannot change them.
  const toolbar=readFileSync(new URL('../js/ui/scene-view-toolbar.js',import.meta.url),'utf8');
  const fogToggle=toolbar.match(/const fog=toggle\('sceneFogToggle'[\s\S]*?\},false\);/);
- if(fogToggle){
-  assert.doesNotMatch(fogToggle[0],/gameProject|saveProject|lighting|entities/);
-  assert.match(toolbar,/PREF_FOG='warlike\.sceneView\.fog3d\.v1'/);
-  // Unchecked by default; a stored local preference still wins (readPref fallback only).
-  assert.match(fogToggle[0],/\},false\);$/);
-  assert.match(toolbar,/readPref\(key,defaultOn\)/);
-  const viewOptions=readFileSync(new URL('../js/core/view-options.js',import.meta.url),'utf8');
-  assert.match(viewOptions,/sceneFog3d:false/);
- }
+ assert.ok(fogToggle,'Brouillard Scene toggle exists');
+ assert.doesNotMatch(fogToggle[0],/gameProject|saveProject|lighting|entities/);
+ assert.match(toolbar,/PREF_FOG='warlike\.sceneView\.fog3d\.v1'/);
+ // Unchecked by default (Hardi: fog is opt-in); a stored local preference still wins,
+ // because readPref only falls back when no preference was ever stored.
+ assert.match(fogToggle[0],/\},false\);$/);
+ assert.match(toolbar,/readPref\(key,defaultOn\)/);
+ const viewOptions=readFileSync(new URL('../js/core/view-options.js',import.meta.url),'utf8');
+ assert.match(viewOptions,/sceneFog3d:false/);
+});
+
+test('scene fog preference: absent is off, stored on/off are both kept',()=>{
+ // The three local-preference states Hardi asked for, with the fog default (false).
+ // Play/export never read this preference: the authored settings above are
+ // untouched in every case.
+ const withStored=(stored)=>readDisplayPref('warlike.sceneView.fog3d.v1',false,{getItem:()=>stored});
+ assert.equal(withStored(null),false,'no stored preference: unchecked');
+ assert.equal(withStored('true'),true,'stored enabled preference: kept');
+ assert.equal(withStored('false'),false,'stored disabled preference: kept');
+ assert.equal(toolsState.sceneFog3d,false,'preview state starts unchecked');
 });

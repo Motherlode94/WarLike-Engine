@@ -8,6 +8,30 @@ le menu Créer (« Rendu de la scène ») ou « Ajouter un composant ».
 Règle tenue partout : **une scène qui n'a aucun de ces composants est dessinée comme avant**, et un
 composant ajouté sans rien cocher ne change rien.
 
+## Brouillard : aucun par défaut dans un nouveau projet, activation volontaire
+
+Comme Unity (Lighting/Volumes + affichage Scène séparé), Unreal (acteur environnemental,
+masquable dans la vue de travail) et Godot (`WorldEnvironment`, désactivé par défaut) :
+les **paramètres environnementaux du niveau** et les **options de visualisation de
+l'éditeur** sont deux choses distinctes.
+
+| Source | Comportement |
+| --- | --- |
+| Nouveau projet / nouvelle scène | **Aucun brouillard** (`environmentDefaults:'explicit-fog-v1'` dans le projet) |
+| Lighting | Fog décoché par défaut ; cocher = activation volontaire du niveau |
+| Inspector (Sky) | Brume `Aucune` par défaut sur un Sky créé maintenant ; `Automatique` (brume d'origine) ou `Personnalisée` = choix explicite |
+| Weather | Brouillard météorologique, seulement si le temps le demande |
+| Volume | Fog localisé/global, décoché par défaut |
+| Barre d'outils Scène | Bouton **Brouillard** : prévisualisation éditeur uniquement, jamais écrit dans le projet ; Play et export ignorent ce bouton |
+| Play / export | Respectent les paramètres du niveau, rien d'autre |
+| Scripts | Facultatifs, jamais obligatoires pour obtenir ou couper le brouillard |
+
+Compatibilité : un projet existant, restauré sans le marqueur
+`environmentDefaults:'explicit-fog-v1'`, garde la brume historique implicite
+(sans Sky, ou Sky enregistré avant le champ Brume) : son rendu Play/export ne change
+pas et aucune scène n'est réécrite. Pour couper cette brume dans un ancien projet,
+ajouter un Sky et mettre Brume sur `Aucune`, ou cocher le Fog de Lighting à la place.
+
 ## Volume
 
 Calqué sur le Volume d'URP (Unity 6.6).
@@ -68,7 +92,7 @@ Champs ajoutés au **Sky** (tous neutres : un Sky enregistré avant les ignore e
 | Réglage | Effet |
 |---|---|
 | Rayons de lumière, intensité (0–3), longueur (part de l'écran) | Rayons du soleil à l'écran : le ciel clair autour du soleil, étiré vers lui ; troncs, feuillages, murs et trous des nuages les découpent. Caméras en perspective, soleil dans le champ ou juste au bord. Marchent même au niveau graphique sans post-traitement. |
-| Brume : Automatique / Personnalisée / Aucune ; densité, couleur, début (m), épaisseur en hauteur (m) | Automatique = la brume d'origine (22 m, gris-bleu). Personnalisée : densité × (0 = aucune), couleur, distance où elle commence, et amincissement en altitude (0 = partout). |
+| Brume : Aucune (défaut d'un Sky créé maintenant) / Automatique / Personnalisée ; densité, couleur, début (m), épaisseur en hauteur (m) | Automatique = la brume d'origine (22 m, gris-bleu), activation volontaire. Personnalisée : densité × (0 = aucune), couleur, distance où elle commence, et amincissement en altitude (0 = partout). |
 | Nuages dans le ciel, couverture sans Weather, taille, vitesse, ombres | Couche de nuages à 600 m dans le ciel 3D ; avec un Weather, la couverture suit la météo (dégagé → orage) et la dérive suit le vent. Leurs ombres passent sur le sol. Un Sky créé depuis le menu les a activés. |
 
 Champs ajoutés au **Weather** : **Température globale** (désactivée par défaut), **Température de base** (°C),

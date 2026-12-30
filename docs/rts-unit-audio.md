@@ -32,10 +32,19 @@ mixer). Aucun émetteur créé au Play.
   Défauts procéduraux (`switch`/`click`/`hurt`) **signalés** :
   ce sont des bips, pas de vraies voix. Remplacer par des
   voix enregistrées importées dès qu'elles existent, sans
-  toucher au code.
+  toucher au code : importer le fichier sur l'Audio Source de
+  l'unité, puis écrire `imported` ou le nom du fichier importé
+  dans le champ voix (ex. `voiceOrderClip = ordre.wav`).
+  `AudioSource.PlayOneShot` route alors vers le buffer importé
+  de l'entité (même spatialisation/mixer), sans repli sur un
+  bip catalogue si le buffer est absent.
 - **Bornes** : intervalle minimal entre tirs, plafond de
-  tirs par seconde, une voix à la fois par soldat avec
-  cooldown, volumes par catégorie clampés 0–1.
+  tirs par seconde, une voix à la fois par soldat, volumes
+  par catégorie clampés 0–1. La porte voix reste fermée
+  jusqu'à la fin de lecture : `max(voiceCooldown, durée
+  connue du clip via AudioSource.ClipDuration, voiceMinDuration)`
+  — un cooldown plus court que le clip ne superpose plus
+  deux répliques.
 - **Événements** : `NotifyFired`, `NotifyExplosion`,
   `NotifyOrder`, `NotifyContact`, `NotifyHurt`,
   `NotifyPanic`, `NotifyDown` — à appeler depuis combat,
@@ -49,8 +58,10 @@ mixer). Aucun émetteur créé au Play.
    s'atténue en éloignant la caméra.
 3. Rafale longue : pas de saturation (plafond/seconde).
 4. Ordres répétés : une réplique, puis silence du cooldown.
-5. Remplacer `voiceOrderClip` par un clip importé : la voix
-   change sans code.
+5. Importer une voix sur l'Audio Source, mettre
+   `voiceOrderClip = imported` (ou le nom du fichier) : la
+   voix importée joue, et les ordres répétés attendent la fin
+   du clip même avec un `voiceCooldown` court.
 
 ## Limites honnêtes
 

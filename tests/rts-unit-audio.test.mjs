@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {compileWarScript} from '../script-editor/warscript.js';
 import {WarScriptRuntime} from '../js/core/war-script-runtime.js';
+import {audioClips} from '../js/core/audio-sources.js';
+import {audio} from '../js/core/audio.js';
 const src=readFileSync(new URL(
   '../examples/gameplay/3d/rts/RTSUnitAudio.wls',import.meta.url),'utf8');
 const scene=JSON.parse(readFileSync(new URL(
@@ -39,7 +41,7 @@ test('compilation sans diagnostic, paramètres Inspector',()=>{
   for(const p of ['weaponType','shotClip','heavyShotClip',
     'explosionClip','voiceOrderClip','voiceContactClip',
     'voiceHurtClip','voicePanicClip','shotVolume','voiceVolume',
-    'maxShotsPerSecond','voiceCooldown'])
+    'maxShotsPerSecond','voiceCooldown','voiceMinDuration'])
     assert.match(src,new RegExp('public\\s+\\w+\\s+'+p+'\\b'),p);
 });
 
@@ -78,4 +80,61 @@ test('voix désactivées et volume nul : rien ne joue',()=>{
   assert.equal(call(a,'PlayShot'),false);
   assert.equal(fields(a).shotsPlayed,0);
   assert.equal(fields(a).voicesPlayed,0);
+});
+
+test('porte voix : fermée jusqu’à fin de lecture malgré cooldown court',()=>{
+  // Cooldown 0,2 s mais durée plancher 3 s : pas de superposition.
+  const a=ent('A',{voiceCooldown:0.2,voiceMinDuration:3});
+  run([a],0.1);
+  assert.equal(call(a,'PlayVoice','order'),true);
+  assert.equal(fields(a).voiceGateSeconds,3);
+  run([a],1,0.1);
+  assert.equal(call(a,'PlayVoice','contact'),false,
+    'clip encore en lecture, porte fermée');
+  run([a],2.2,0.1);
+  assert.equal(call(a,'PlayVoice','contact'),true,'après fin de lecture');
+});
+
+test('voix importée Inspector : routée vers le buffer importé, durée connue',()=>{
+  const started=[];
+  const node=()=>({connect(){},disconnect(){}});
+  const saved={context:audio.context,master:audio.master,
+    enabled:audio.enabled,ready:audio.ready};
+  audio.enabled=true;audio.ready=true;audio.master=node();
+  audio.context={state:'running',currentTime:0,
+    createBufferSource(){const s={buffer:null,playbackRate:{value:1},
+      connect(){},disconnect(){},start(){started.push(s)}};return s},
+    createGain:()=>({gain:{value:0},...node()}),
+    createStereoPanner:()=>({pan:{value:0},...node()})};
+  try{
+    // Assignée par nom de fichier importé dans l'Inspector.
+    const a=ent('A',{voiceOrderClip:'ordre.wav',
+      voiceCooldown:0.2,voiceMinDuration:0.1});
+    a.audioClip='imported';a.audioFileName='ordre.wav';
+    audioClips.set(a.id,{buffer:{duration:4},name:'ordre.wav'});
+    // Sans buffer importé : aucun repli sur un bip catalogue.
+    const b=ent('B',{voiceOrderClip:'imported',
+      voiceCooldown:0.2,voiceMinDuration:0.1});
+    b.audioClip='imported';b.audioFileName='absent.wav';
+    run([a,b],0.1);
+    assert.equal(call(b,'PlayVoice','order'),true);
+    assert.equal(started.length,0,'pas de buffer, rien ne joue');
+    assert.equal(call(a,'PlayVoice','order'),true);
+    assert.equal(started.length,1,'buffer importé joué via PlayOneShot');
+    assert.equal(started[0].buffer.duration,4);
+    assert.equal(fields(a).lastVoiceDuration,4,'durée connue du clip');
+    assert.equal(fields(a).voiceGateSeconds,4,
+      'porte = durée du clip, pas le cooldown de 0,2 s');
+    run([a,b],1,0.1);
+    assert.equal(call(a,'PlayVoice','order'),false,
+      'voix importée encore en lecture');
+    run([a,b],3.2,0.1);
+    // « imported » littéral route aussi vers le même buffer.
+    fields(a).voiceOrderClip='imported';
+    assert.equal(call(a,'PlayVoice','order'),true);
+    assert.equal(started.length,2);
+  }finally{
+    audioClips.clear();
+    Object.assign(audio,saved);
+  }
 });

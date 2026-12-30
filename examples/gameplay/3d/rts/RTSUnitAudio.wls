@@ -10,7 +10,10 @@
 // Clips : noms du catalogue existant par défaut (procéduraux
 // shot / explosion / hurt / impact). Remplacer dans
 // l'Inspector par n'importe quel clip du catalogue ou importé
-// (voix enregistrées comprises) sans toucher au code.
+// (voix enregistrées comprises) sans toucher au code : pour un
+// clip importé sur l'Audio Source de l'unité, écrire « imported »
+// ou le nom du fichier importé (ex. voiceOrderClip = ordre.wav),
+// PlayOneShot route alors vers le buffer importé de l'entité.
 // Aucune voix n'existe encore au catalogue : les voix par
 // défaut sont des bips procéduraux signalés, à remplacer par
 // de vraies voix quand elles seront enregistrées.
@@ -43,6 +46,8 @@ public class RTSUnitAudio : MonoBehaviour
     public string voiceDownClip = "hurt";
     [Range(0f, 1f)] public float voiceVolume = 0.9f;
     public float voiceCooldown = 2.5f;
+    [Tooltip("Durée minimale de fermeture de la porte voix si la durée du clip est inconnue (s).")]
+    [Min(0f)] public float voiceMinDuration = 1.2f;
     public bool voicesEnabled = true;
 
     [Header("State (published)")]
@@ -52,6 +57,8 @@ public class RTSUnitAudio : MonoBehaviour
     public int suppressedCount = 0;
     public string lastClip = "";
     public string lastVoice = "";
+    public float lastVoiceDuration = 0f;
+    public float voiceGateSeconds = 0f;
 
     private AudioSource source;
     private float shotTimer = 0f;
@@ -125,8 +132,11 @@ public class RTSUnitAudio : MonoBehaviour
         return Play(impactClip, shotVolume * 0.6f);
     }
 
-    // Voix d'unité : une à la fois par soldat, fenêtre de
-    // silence entre deux répliques (anti-spam d'ordres).
+    // Voix d'unité : une à la fois par soldat. La porte reste
+    // fermée jusqu'à la fin de lecture : max(cooldown, durée
+    // connue du clip via ClipDuration, voiceMinDuration si la
+    // durée est inconnue) — un cooldown court ne laisse plus
+    // deux PlayOneShot se superposer.
     public bool PlayVoice(string kind)
     {
         if (!voicesEnabled || voiceTimer > 0f)
@@ -143,9 +153,16 @@ public class RTSUnitAudio : MonoBehaviour
             clip = voicePanicClip;
         else if (kind == "down")
             clip = voiceDownClip;
+        AudioSource a = Source();
+        float known = (a != null) ? a.ClipDuration(clip) : 0f;
         if (!Play(clip, voiceVolume))
             return false;
-        voiceTimer = Mathf.Max(0f, voiceCooldown);
+        lastVoiceDuration = known;
+        voiceGateSeconds = Mathf.Max(0f, voiceCooldown);
+        voiceGateSeconds = Mathf.Max(voiceGateSeconds, known);
+        voiceGateSeconds = Mathf.Max(voiceGateSeconds,
+            Mathf.Max(0f, voiceMinDuration));
+        voiceTimer = voiceGateSeconds;
         voicesPlayed++;
         lastVoice = kind;
         return true;

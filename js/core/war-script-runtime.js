@@ -20,8 +20,8 @@ import {compileGDScript,compileWarScript,createWarScriptInstance,warScriptBuilti
 import {playParticleSystem,stopParticleSystem,emitParticles} from './particle-system.js';
 import {ScriptLifecycle} from './script-lifecycle.js';
 import {moveBody2d} from './physics-2d.js';
-import {playSound,syncAudioMixer,audioMixerDestination} from './audio.js';
-import {sourceSpatialMix} from './audio-sources.js';
+import {playSound,soundDuration,syncAudioMixer,audioMixerDestination} from './audio.js';
+import {sourceSpatialMix,playImportedOneShot,importedClipDuration} from './audio-sources.js';
 import {moveBody3d} from './collision-3d.js';
 import {callSaveScript,readPersistedField,writePersistedFields} from './script-api-save.js';
 import {createUnityApi,unityText,isNative,isEnum,isVector,enumFromNumber} from './script-api-unity.js';
@@ -321,7 +321,31 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(!Object.hasOwn(entity,'audioEnabled'))throw Error('Audio Source absent.');
    if(name==='Audio.Play'||name==='Audio.Stop'){if(args.length)throw Error('Aucun argument attendu.');entity.audioEnabled=name==='Audio.Play';return null;}
    // AudioSource.PlayOneShot([clip name], [volumeScale]): one more sound on top, the Audio Source keeps playing.
-   if(name==='Audio.PlayOneShot'){const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');syncAudioMixer(ctx.project?.audioMixerGroups);const mix=entity.audioSpatialModel==='world3d'||Number.isFinite(entity.audioSpatialBlend)?sourceSpatialMix(entity,{mode:ctx.mode,entities:ctx.entities}):{gain:1,pan:0};if(entity.audioMuted===true||mix.gain<=0||Number(entity.audioGain??1)<=0||scale<=0)return null;playSound(clip,{destination:audioMixerDestination(entity.audioMixerGroup),pan:mix.pan,gain:mix.gain*Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale)),cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});return null}
+   // Imported clips (« imported » or the imported file name, as assigned
+   // in the Inspector) play the entity's imported buffer through the
+   // same spatial/mixer path; catalogue names keep playSound.
+   // AudioSource.ClipDuration([clip name]): known length in seconds
+   // (imported buffer, recorded buffer, procedural tone), 0 unknown.
+   if(name==='Audio.PlayOneShot'||name==='Audio.ClipDuration'){
+    const clip=typeof args[0]==='string'&&args[0]?args[0]:entity.audioClip;
+    const imported=clip==='imported'||(!!entity.audioFileName&&clip===entity.audioFileName);
+    const pitch=Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1;
+    if(name==='Audio.ClipDuration'){
+     if(!clip)return 0;
+     const seconds=imported?importedClipDuration(entity):soundDuration(clip);
+     return seconds/Math.max(.05,Math.min(3,Math.abs(pitch)||1));
+    }
+    const scale=typeof args[0]==='number'?args[0]:typeof args[1]==='number'?args[1]:1;
+    if(!clip)throw Error('PlayOneShot : aucun clip (Audio Clip de l’Audio Source ou nom de son).');
+    syncAudioMixer(ctx.project?.audioMixerGroups);
+    const mix=entity.audioSpatialModel==='world3d'||Number.isFinite(entity.audioSpatialBlend)?sourceSpatialMix(entity,{mode:ctx.mode,entities:ctx.entities}):{gain:1,pan:0};
+    if(entity.audioMuted===true||mix.gain<=0||Number(entity.audioGain??1)<=0||scale<=0)return null;
+    const gain=mix.gain*Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale));
+    const destination=audioMixerDestination(entity.audioMixerGroup);
+    if(imported)playImportedOneShot(entity,{destination,pan:mix.pan,gain,pitch});
+    else playSound(clip,{destination,pan:mix.pan,gain,cooldown:0,pitch});
+    return null;
+   }
    if(args.length!==1)throw Error('Un argument attendu.');
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];delete entity.audioSpatialBlend;return null;}

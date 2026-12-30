@@ -98,6 +98,26 @@ export function placementBlockedBy(entities,candidate,{mode='3d',ignore=[],margi
  return null;
 }
 
+/**
+ * Puts a freshly instantiated 3D hierarchy at the pose its root was placed with (on a surface, say): the root
+ * takes the placed pose, and every other member — socket equipment included — is translated by the same delta,
+ * so its authored offset from the root is kept in world coordinates. Without this the children keep their raw
+ * prefab elevation (0 for Tactical Pack equipment) while the root stands on the surface, and the overlap test
+ * then rejects the whole variant against the platform under it. Returns the root, or null when it is absent.
+ * @param {SceneObject[]} entities @param {number} rootId @param {SceneObject} placed
+ */
+export function applyPlacedRootPose3d(entities,rootId,placed){
+ const root=entities.find(o=>o.id===rootId);if(!root||!placed)return root||null;
+ const dx=placed.x===undefined?0:n(placed.x)-n(root.x),dy=placed.y===undefined?0:n(placed.y)-n(root.y);
+ const dElevation=placed.elevation3d===undefined?0:n(placed.elevation3d)-n(root.elevation3d);
+ for(const o of entities){
+  if(o===root)continue;
+  o.x=n(o.x)+dx;o.y=n(o.y)+dy;o.elevation3d=n(o.elevation3d)+dElevation;
+ }
+ for(const key of ['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d'])if(placed[key]!==undefined)root[key]=placed[key];
+ return root;
+}
+
 /** The 2D footprint as a polygon (pixels): the custom one, else the object's rectangle. @param {SceneObject} o @returns {[number,number][]} */
 function outline2d(o){const c=footprintPolygon(o,'2d');if(c)return c;const r=footprint2d(o);return [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]]}
 /**

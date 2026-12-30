@@ -343,7 +343,7 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
     const gain=mix.gain*Math.max(0,Math.min(1,Number(entity.audioGain??1)))*Math.max(0,Math.min(1,scale));
     const destination=audioMixerDestination(entity.audioMixerGroup);
     if(imported)playImportedOneShot(entity,{destination,pan:mix.pan,gain,pitch});
-    else playSound(clip,{destination,pan:mix.pan,gain,cooldown:0,pitch});
+    else playSound(clip,{destination,pan:mix.pan,gain,cooldown:0,pitch:Number.isFinite(Number(entity.audioPitch))?Number(entity.audioPitch):1});
     return null;
    }
    if(args.length!==1)throw Error('Un argument attendu.');

@@ -204,3 +204,17 @@ test('compatibilité scène CENDRE_01 : scripts embarqués réels',()=>{
   assert.equal(audio(e).shotsPlayed,1);
   assert.equal(link(e).hurtVoices,1);
 });
+
+test('panique pendant une réplique : réessayée, pas avalée',()=>{
+  const a=ent('A',{},{voiceCooldown:0.1,voiceMinDuration:1});
+  const step=make([a]);
+  step.set(a,'RTSSoldierAI.wls','currentOrder',1);
+  step(0.05);
+  assert.equal(audio(a).lastVoice,'order');
+  step.set(a,'RTSUnitMorale.wls','morale',10);
+  step(0.3);
+  assert.equal(link(a).panicVoices,0,'porte voix encore fermée');
+  step(1);
+  assert.equal(link(a).panicVoices,1,'jouée dès la porte rouverte');
+  assert.equal(audio(a).lastVoice,'panic');
+});

@@ -4328,33 +4328,35 @@ warlikeOriginalModels3d.push(...[
 
 // BEGIN TACTICAL VARIANTS (composite prefabs, no new GLB)
 // Five character variants requested from the Modern Infantry Soldier base: the
-// same GLB, rig and clips, plus catalogue Tactical Weapons and simple
-// procedural props (beret, radio pack, antennae, NVG, tablet…) attached as
-// child entities. Every child carries a Bone Socket with a `carry` anchor on
-// a humanoid joint (spine/head/hips/…), so the equipment follows the body
-// even though the Tactical Pack rigs expose no Socket_Weapon bone. The
-// primary weapon keeps its authored second-hand grip, which guides the arms
-// when the rig's humanoid avatar resolves. Poses therefore stay the base
-// clips (Idle/Walk/Run/…); no new animation is claimed.
+// same GLB, rig and clips, plus catalogue Tactical Weapons only. No procedural
+// prop (cube/cylinder/cone/sphere) is attached: Hardi rejected those grey
+// prototype blocks as breaking the art direction, so equipment that has no
+// catalogue model is listed in `missingEquipment` and simply not shown,
+// rather than faked with a primitive. Every child carries a Bone Socket with
+// a `carry` anchor on a humanoid joint (spine/hips/shoulder), so the weapon
+// follows the body even though the Tactical Pack rigs expose no Socket_Weapon
+// bone. The primary weapon keeps its authored socket offset (the grip point
+// is its negation) and its authored second-hand grip, so both hands are
+// guided onto the weapon itself; overwriting that offset with [0,0,0] put
+// the holding hand on the middle of the weapon instead of its grip. Poses
+// therefore stay the base clips (Idle/Walk/Run/…); no new animation is claimed.
 {
  const base=warlikeOriginalModels3d.find(a=>a.id==='warlike-tactical-modern-infantry-soldier');
  const weapons=new Map(warlikeTacticalWeaponModels3d.map(w=>[w.taxonomy?.variant,w]));
  const clone=v=>JSON.parse(JSON.stringify(v));
- const socket=(joint,offset,rotationOffset=[0,0,0],bone='Socket_Carry')=>({enabled:true,targetId:null,bone,offset:[0,0,0],rotationOffset,followRotation:true,carry:{enabled:true,joint,offset}});
  const weapon=(key,variant,name,joint,offset,rotationOffset=[0,0,0],primary=false)=>{
   const source=weapons.get(variant);if(!source)throw Error('Arme tactique absente : '+variant);
   const data=clone(source.nativePrefab.components);data.x=0;data.y=0;data.elevation3d=0;data.rotation=0;data.collision3d=false;
   const authored=data.socket3d||{};
-  data.socket3d={...authored,...socket(joint,offset,rotationOffset,primary?'Socket_Weapon':'Socket_Carry')};
-  if(primary&&authored.secondHand)data.socket3d.secondHand=authored.secondHand;else delete data.socket3d.secondHand;
+  // Preserve the authored grip (`offset`) and, for the primary weapon, the
+  // authored second hand: only the anchor (bone + carry joint) is ours.
+  data.socket3d={...authored,enabled:true,targetId:null,bone:primary?'Socket_Weapon':'Socket_Carry',
+   rotationOffset,followRotation:true,carry:{enabled:true,joint,offset}};
+  if(!primary)delete data.socket3d.secondHand;
   return {key,parentKey:'root',name,data};
  };
- const prop=(key,name,shape,size,color,joint,offset,rotationOffset=[0,0,0])=>({key,parentKey:'root',name,data:{
-  type:'mesh3d',assetId:'primitive-'+shape,meshShape:shape,x:0,y:0,w:size[0]*64,h:size[1]*64,depth3d:size[2]*64,
-  elevation3d:0,rotation:0,color,colorCustomized:true,animationAuto:false,animationPreview:false,collision3d:false,
-  socket3d:socket(joint,offset,rotationOffset)}});
  const rifle=(key,variant,name)=>weapon(key,variant,name,'spine',[0.02,0.28,0.34],[0,0,0],true);
- const variant=(slug,name,nameFr,equipment,children,tint=null)=>{
+ const variant=(slug,name,nameFr,equipment,missingEquipment,children,tint=null)=>{
   const id='warlike-tactical-'+slug+'-soldier',file=slug.replaceAll('-','_')+'_soldier';
   const rootData=clone(base.nativePrefab.components);
   rootData.assetId=id;rootData.model3dId=id;
@@ -4364,73 +4366,45 @@ warlikeOriginalModels3d.push(...[
    components:clone(rootData),nodes,
    objectReferences:Object.fromEntries(children.map(c=>[c.key,{socket3d:'root'}])),
    validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true,composite:true,baseModelId:base.id}};
-  return {...clone(base),id,name,nameFr,variantOf:base.id,baseModelId:base.id,equipment,
+  return {...clone(base),id,name,nameFr,variantOf:base.id,baseModelId:base.id,equipment,missingEquipment,
    // The base GLB has its assault rifle welded into the single skinned
    // primitive (disconnected island of 1451 triangles, measured on the file):
    // strip it at load so only this variant's own weapon shows.
    stripMeshIslands:[1451],
    tags:[nameFr,...equipment],
    recipeUrl:'./assets/free/warlike/tactical-pack/recipes/'+file+'.json',
-   preparation:{...clone(base.preparation),composite:true,baseModelId:base.id,note:'Variante composite : même GLB que Modern Infantry Soldier, équipements en enfants du prefab.'},
+   preparation:{...clone(base.preparation),composite:true,baseModelId:base.id,note:'Variante composite : même GLB que Modern Infantry Soldier, armes du catalogue en enfants du prefab, aucun prop procédural.'},
    nativePrefab,nativePrefabUrl:'./assets/free/warlike/tactical-pack/prefabs/'+file+'.json'};
  };
  warlikeOriginalModels3d.push(
   variant('anti-air-manpads','Anti-Air MANPADS Specialist Soldier','Spécialiste antiaérien MANPADS',
-   ['Lance-missiles antiaérien T17 (épaule, tube long évasé)','Tube de rechange dans le dos','Viseur optique'],[
+   ['Lance-missiles antiaérien T17 (épaule, tube long évasé)'],
+   ['Tube MANPADS de rechange (dos)','Viseur optique MANPADS','Sac de rechargement'],[
    // Authored shoulder carry of the T17: long flared tube on the shoulder.
    weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[-0.06,0.076,0.23],[0,0,0],true),
-   prop('spare-tube','Tube MANPADS de rechange','cylinder',[0.14,1.15,0.14],'#4c5540','spine',[0.17,0.32,-0.30],[0,0,16]),
-   prop('spare-flare','Évasement du tube de rechange','cone',[0.22,0.24,0.22],'#3c4434','spine',[0.33,0.90,-0.30],[0,0,16]),
-   prop('sight','Viseur optique MANPADS','cube',[0.09,0.12,0.20],'#22261f','spine',[-0.14,0.52,0.28]),
-   prop('reload-pack','Sac de rechargement','cube',[0.36,0.42,0.18],'#55604a','spine',[-0.05,0.18,-0.32]),
   ]),
   variant('grenadier-breacher','Grenadier Breacher Soldier','Grenadier / Breacher',
-   ['Fusil d’assaut T1','Lance-grenades sous canon','Grenades 40 mm sur le torse','Fusil à pompe de brèche T13 dans le dos'],[
+   ['Fusil d’assaut T1','Fusil à pompe de brèche T13 dans le dos'],
+   ['Lance-grenades sous canon','Grenades 40 mm sur le torse','Charge de brèche'],[
    rifle('rifle','assault-rifle','Fusil d’assaut T1'),
-   prop('underbarrel','Lance-grenades sous canon','cylinder',[0.075,0.44,0.075],'#2e332b','spine',[0.02,0.15,0.50],[90,0,0]),
-   prop('grenade-40-1','Grenade 40 mm','cylinder',[0.05,0.12,0.05],'#6b6a3f','spine',[-0.15,0.10,0.27],[15,0,0]),
-   prop('grenade-40-2','Grenade 40 mm','cylinder',[0.05,0.12,0.05],'#6b6a3f','spine',[0,0.08,0.29],[15,0,0]),
-   prop('grenade-40-3','Grenade 40 mm','cylinder',[0.05,0.12,0.05],'#6b6a3f','spine',[0.15,0.10,0.27],[15,0,0]),
    weapon('breach-shotgun','pump-shotgun','Fusil à pompe de brèche T13','spine',[-0.10,0.30,-0.33],[72,0,24]),
-   prop('breach-charge','Charge de brèche','cube',[0.20,0.26,0.06],'#3a3f36','hips',[0.24,-0.06,0.10]),
   ]),
   variant('squad-leader','Squad Leader Soldier','Chef d’escouade',
-   ['Carabine T2','Béret','Casque headset avec micro','Antenne radio','Pistolet T12 au holster','Tablette tactique','Pointeur laser'],[
-   weapon('carbine','carbine','Carabine T2','spine',[0.05,0.18,0.33],[8,0,0],true),
-   prop('beret','Béret','cylinder',[0.25,0.055,0.25],'#27351f','head',[0.02,0.17,0],[0,0,9]),
-   prop('headset-left','Casque headset — écouteur','cube',[0.05,0.11,0.11],'#1d201c','head',[0.135,0.02,0]),
-   prop('headset-right','Casque headset — écouteur','cube',[0.05,0.11,0.11],'#1d201c','head',[-0.135,0.02,0]),
-   prop('headset-mic','Micro du headset','cylinder',[0.018,0.20,0.018],'#1d201c','head',[-0.10,-0.07,0.12],[65,0,35]),
-   prop('antenna','Antenne radio','cylinder',[0.014,0.85,0.014],'#20241f','spine',[-0.25,0.72,-0.26],[0,0,-7]),
-   prop('holster','Holster','cube',[0.09,0.24,0.13],'#33302a','hips',[-0.25,-0.10,0.03]),
+   ['Carabine T2','Pistolet T12 au holster'],
+   ['Béret','Casque headset avec micro','Antenne radio','Holster','Tablette tactique','Pointeur laser'],[
+   rifle('carbine','carbine','Carabine T2'),
    weapon('pistol','service-pistol','Pistolet T12','hips',[-0.25,0.03,0.04],[78,0,0]),
-   prop('tablet','Tablette tactique','cube',[0.21,0.27,0.025],'#141a20','spine',[0.24,0.02,0.31],[-14,-22,0]),
-   prop('laser','Pointeur laser','cylinder',[0.035,0.14,0.035],'#262a26','spine',[0.17,0.40,0.35],[90,0,0]),
-   prop('laser-tip','Émetteur laser','sphere',[0.045,0.045,0.045],'#b3231b','spine',[0.17,0.40,0.43]),
   ]),
   variant('radio-jtac-operator','Radio JTAC Operator Soldier','Opérateur radio / JTAC',
-   ['Carabine T2','Sac radio volumineux','Longue antenne fouet','Combiné sur l’épaule','Jumelles télémétriques'],[
+   ['Carabine T2'],
+   ['Sac radio','Longue antenne fouet','Combiné sur l’épaule','Jumelles télémétriques','Télémètre laser'],[
    rifle('carbine','carbine','Carabine T2'),
-   prop('radio-pack','Sac radio','cube',[0.44,0.58,0.24],'#47523e','spine',[0,0.26,-0.36]),
-   prop('radio-panel','Panneau radio','cube',[0.30,0.20,0.03],'#23281f','spine',[0,0.48,-0.50]),
-   prop('whip-antenna','Antenne fouet','cylinder',[0.014,1.30,0.014],'#1e221d','spine',[0.19,1.08,-0.38],[0,0,-6]),
-   prop('handset','Combiné radio','cube',[0.07,0.20,0.09],'#20241f','spine',[-0.27,0.50,0.04],[0,0,12]),
-   prop('handset-cord','Cordon du combiné','cylinder',[0.016,0.42,0.016],'#20241f','spine',[-0.24,0.24,-0.12],[35,0,18]),
-   prop('binocular-left','Jumelles télémétriques','cylinder',[0.065,0.17,0.065],'#252a24','spine',[0.075,0.16,0.31],[90,0,0]),
-   prop('binocular-right','Jumelles télémétriques','cylinder',[0.065,0.17,0.065],'#252a24','spine',[-0.075,0.16,0.31],[90,0,0]),
-   prop('rangefinder','Télémètre laser','cube',[0.13,0.09,0.18],'#2c332a','spine',[0.26,0.34,0.27]),
   ]),
   variant('commando','Commando Soldier','Commando',
-   ['Carabine T2 silencieuse','Tenue sombre','Lunettes de vision nocturne (NVG)','Charge C4 sur le gilet','Détonateur'],[
+   ['Carabine T2 silencieuse','Tenue sombre','Charge C4 sur le gilet','Couteau de combat'],
+   ['Lunettes de vision nocturne (NVG)','Détonateur'],[
    rifle('carbine','carbine-suppressed','Carabine T2 silencieuse'),
-   prop('dark-vest','Gilet tactique sombre','cube',[0.40,0.46,0.09],'#171a1c','spine',[0,0.20,0.25]),
-   prop('nvg-mount','Monture NVG','cube',[0.16,0.06,0.08],'#101214','head',[0,0.12,0.13]),
-   prop('nvg-left','Tube NVG','cylinder',[0.06,0.15,0.06],'#14171a','head',[0.07,0.04,0.23],[90,0,0]),
-   prop('nvg-right','Tube NVG','cylinder',[0.06,0.15,0.06],'#14171a','head',[-0.07,0.04,0.23],[90,0,0]),
-   prop('nvg-battery','Batterie NVG','cube',[0.14,0.10,0.07],'#14171a','head',[0,0.03,-0.17]),
    weapon('c4','satchel-charge','Charge C4','spine',[0,-0.02,0.33]),
-   prop('detonator','Détonateur','cube',[0.07,0.13,0.05],'#3d3325','spine',[0.22,-0.14,0.29],[0,0,-14]),
-   prop('detonator-antenna','Antenne du détonateur','cylinder',[0.010,0.22,0.010],'#1c1f22','spine',[0.25,-0.02,0.29],[0,0,-14]),
    weapon('knife','combat-knife','Couteau de combat','hips',[0.24,-0.04,0.08],[70,0,0]),
   ],'#2b3136'),
  );

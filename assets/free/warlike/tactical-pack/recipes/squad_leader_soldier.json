@@ -9,12 +9,7 @@
   "category": "Characters",
   "equipment": [
     "Carabine T2",
-    "Béret",
-    "Casque headset avec micro",
-    "Antenne radio",
-    "Pistolet T12 au holster",
-    "Tablette tactique",
-    "Pointeur laser"
+    "Pistolet T12 au holster"
   ],
   "children": [
     {
@@ -24,111 +19,9 @@
       "meshShape": "glb",
       "joint": "spine",
       "offset": [
-        0.05,
-        0.18,
-        0.33
-      ],
-      "rotationOffset": [
-        8,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "beret",
-      "name": "Béret",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "head",
-      "offset": [
         0.02,
-        0.17,
-        0
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        9
-      ]
-    },
-    {
-      "key": "headset-left",
-      "name": "Casque headset — écouteur",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "head",
-      "offset": [
-        0.135,
-        0.02,
-        0
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "headset-right",
-      "name": "Casque headset — écouteur",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "head",
-      "offset": [
-        -0.135,
-        0.02,
-        0
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "headset-mic",
-      "name": "Micro du headset",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "head",
-      "offset": [
-        -0.1,
-        -0.07,
-        0.12
-      ],
-      "rotationOffset": [
-        65,
-        0,
-        35
-      ]
-    },
-    {
-      "key": "antenna",
-      "name": "Antenne radio",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        -0.25,
-        0.72,
-        -0.26
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        -7
-      ]
-    },
-    {
-      "key": "holster",
-      "name": "Holster",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "hips",
-      "offset": [
-        -0.25,
-        -0.1,
-        0.03
+        0.28,
+        0.34
       ],
       "rotationOffset": [
         0,
@@ -149,57 +42,6 @@
       ],
       "rotationOffset": [
         78,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "tablet",
-      "name": "Tablette tactique",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        0.24,
-        0.02,
-        0.31
-      ],
-      "rotationOffset": [
-        -14,
-        -22,
-        0
-      ]
-    },
-    {
-      "key": "laser",
-      "name": "Pointeur laser",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.17,
-        0.4,
-        0.35
-      ],
-      "rotationOffset": [
-        90,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "laser-tip",
-      "name": "Émetteur laser",
-      "assetId": "primitive-sphere",
-      "meshShape": "sphere",
-      "joint": "spine",
-      "offset": [
-        0.17,
-        0.4,
-        0.43
-      ],
-      "rotationOffset": [
-        0,
         0,
         0
       ]
@@ -227,5 +69,13 @@
     "composite": true
   },
   "status": "composite_prefab_no_new_glb",
-  "model3dId": "warlike-tactical-squad-leader-soldier"
+  "model3dId": "warlike-tactical-squad-leader-soldier",
+  "missingEquipment": [
+    "Béret",
+    "Casque headset avec micro",
+    "Antenne radio",
+    "Holster",
+    "Tablette tactique",
+    "Pointeur laser"
+  ]
 }

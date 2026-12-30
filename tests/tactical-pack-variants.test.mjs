@@ -1,5 +1,6 @@
 // Five composite Tactical Pack characters built on Modern Infantry Soldier:
-// same GLB/rig/clips, distinct catalogue weapons and procedural props.
+// same GLB/rig/clips and catalogue weapons only — no procedural prop.
+// Equipment without a catalogue model is documented as missing, not faked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -38,38 +39,59 @@ test('the catalogue holds the 5 variants beside the 7 original characters, on th
   const recipe=readJson(v.recipeUrl);
   assert.equal(recipe.baseModelId,base.id);assert.equal(recipe.status,'composite_prefab_no_new_glb');
   assert.deepEqual(recipe.equipment,v.equipment);
+  assert.deepEqual(recipe.missingEquipment,v.missingEquipment,v.id+' missing equipment documented');
+  assert.ok(v.missingEquipment.length>0,v.id+' honestly lists what the catalogue lacks');
  }
 });
 
-test('each variant has distinct, recognisable equipment anchored to the body',()=>{
+test('each variant carries catalogue weapons only, no procedural prototype block',()=>{
+ // Regression (Hardi): the variants shipped grey primitive props (radio
+ // pack, beret, NVG, tablet…) that broke the art direction, and the primary
+ // weapon's authored grip offset was overwritten with [0,0,0], so the
+ // holding hand went to the middle of the weapon instead of its grip.
  const signatures=new Set();
  for(const v of variants){
   const children=v.nativePrefab.nodes.slice(1);
-  assert.ok(children.length>=4,v.id+' equipment children');
+  assert.ok(children.length>=1,v.id+' equipment children');
   assert.equal(children[0].data.assetId,want[v.id][1],v.id+' primary weapon first');
   assert.equal(children[0].data.socket3d.bone,'Socket_Weapon',v.id);
   assert.ok(children[0].data.socket3d.secondHand,v.id+' second hand guides the arms');
+  const authored=get3dAsset(want[v.id][1]).nativePrefab.components.socket3d;
+  assert.deepEqual(children[0].data.socket3d.offset,authored.offset,v.id+' authored grip offset preserved');
+  assert.deepEqual(children[0].data.socket3d.secondHand,authored.secondHand,v.id+' authored second hand preserved');
+  assert.ok(children[0].data.socket3d.offset.some(x=>x!==0),v.id+' grip is not the weapon centre');
   for(const child of children){
    assert.equal(child.parentKey,'root',v.id+'/'+child.key);
+   assert.equal(child.data.meshShape,'glb',v.id+'/'+child.key+' catalogue model, never a primitive');
+   assert.ok(!String(child.data.assetId).startsWith('primitive-'),v.id+'/'+child.key+' no prototype block');
+   assert.ok(get3dAsset(child.data.model3dId),v.id+'/'+child.key+' catalogue weapon');
    assert.ok(child.data.socket3d?.carry?.joint,v.id+'/'+child.key+' carry joint');
    assert.ok(child.data.socket3d.carry.offset.every(Number.isFinite),v.id+'/'+child.key+' offset');
-   if(child.data.model3dId)assert.ok(get3dAsset(child.data.model3dId),v.id+'/'+child.key+' catalogue weapon');
+   // Bounded, human-scale equipment (legacy units are 64 per metre).
+   for(const size of [child.data.w,child.data.h,child.data.depth3d])
+    assert.ok(size>0&&size/64<=1.6,v.id+'/'+child.key+' dimension '+size/64+' m');
+   if(child!==children[0]){
+    assert.equal(child.data.socket3d.bone,'Socket_Carry',v.id+'/'+child.key+' secondary gear does not take the weapon socket');
+    assert.equal(child.data.socket3d.secondHand,undefined,v.id+'/'+child.key+' secondary gear does not guide the arms');
+   }
   }
   signatures.add(children.map(c=>c.name).join('|'));
  }
- assert.equal(signatures.size,5,'five different silhouettes');
- const byId=id=>variants.find(v=>v.id===id).nativePrefab.nodes.map(n=>n.name).join(' ');
- assert.match(byId('warlike-tactical-anti-air-manpads-soldier'),/antiaérien T17/);
- assert.match(byId('warlike-tactical-grenadier-breacher-soldier'),/sous canon/);
- assert.match(byId('warlike-tactical-grenadier-breacher-soldier'),/pompe de brèche/);
- assert.match(byId('warlike-tactical-squad-leader-soldier'),/Béret/);
- assert.match(byId('warlike-tactical-squad-leader-soldier'),/Tablette/);
- assert.match(byId('warlike-tactical-radio-jtac-operator-soldier'),/Sac radio/);
- assert.match(byId('warlike-tactical-radio-jtac-operator-soldier'),/Antenne fouet/);
- assert.match(byId('warlike-tactical-radio-jtac-operator-soldier'),/Jumelles/);
- assert.match(byId('warlike-tactical-commando-soldier'),/NVG/);
- assert.match(byId('warlike-tactical-commando-soldier'),/C4/);
- const commando=variants.find(v=>v.id.endsWith('commando-soldier'));
+ assert.equal(signatures.size,5,'five different equipment sets');
+ const byId=id=>variants.find(v=>v.id===id);
+ const names=id=>byId(id).nativePrefab.nodes.map(n=>n.name).join(' ');
+ assert.match(names('warlike-tactical-anti-air-manpads-soldier'),/antiaérien T17/);
+ assert.match(names('warlike-tactical-grenadier-breacher-soldier'),/pompe de brèche/);
+ assert.match(names('warlike-tactical-squad-leader-soldier'),/Pistolet T12/);
+ assert.match(names('warlike-tactical-commando-soldier'),/C4/);
+ assert.match(names('warlike-tactical-commando-soldier'),/Couteau/);
+ // The rejected prototypes are gone from the scene and only documented.
+ for(const v of variants)
+  assert.doesNotMatch(v.nativePrefab.nodes.map(n=>n.name).join(' '),/Sac radio|Béret|NVG|Tablette|Antenne|Jumelles|Gilet/,v.id+' no prototype prop node');
+ assert.ok(byId('warlike-tactical-radio-jtac-operator-soldier').missingEquipment.some(e=>/Sac radio/.test(e)),'JTAC radio pack documented as missing');
+ assert.ok(byId('warlike-tactical-squad-leader-soldier').missingEquipment.some(e=>/Béret/.test(e)),'leader beret documented as missing');
+ assert.ok(byId('warlike-tactical-commando-soldier').missingEquipment.some(e=>/NVG/.test(e)),'commando NVG documented as missing');
+ const commando=byId('warlike-tactical-commando-soldier');
  assert.equal(commando.nativePrefab.components.colorCustomized,true,'dark outfit tint');
 });
 
@@ -95,33 +117,29 @@ test('placing a variant instantiates the whole hierarchy and exports its weapons
  assert.equal(single.entities.length,1);assert.equal(single.nextId,8);
 });
 
-test('anchor geometry: weapons clear the torso, back gear stays dorsal, head gear sits on the head',()=>{
+test('anchor geometry: weapon held by its grip, second hand apart, back gear dorsal',()=>{
  // Geometric sanity only (Hardi validates the look in Play): primary weapons
- // in front of the spine, dorsal equipment behind it, beret/NVG/antennae
- // above their joints so the silhouettes read at RTS distance.
+ // in front of the torso, the grip point (negated authored offset) and the
+ // second-hand point are two distinct hand positions along the weapon, and
+ // dorsal/hip gear stays where it belongs.
  const node=(v,key)=>v.nativePrefab.nodes.find(n=>n.key===key);
  const byId=Object.fromEntries(variants.map(v=>[v.id,v]));
  for(const v of variants){
-  const primary=v.nativePrefab.nodes[1],carry=primary.data.socket3d.carry;
-  assert.ok(carry.offset[2]>0.15,v.id+' primary weapon forward of the torso');
+  const primary=v.nativePrefab.nodes[1],socket=primary.data.socket3d;
+  assert.ok(socket.carry.offset[2]>0.15,v.id+' primary weapon forward of the torso');
+  const grip=socket.offset.map(x=>-x),second=socket.secondHand.position;
+  const apart=Math.hypot(...grip.map((x,i)=>x-second[i]));
+  assert.ok(apart>0.1&&apart<0.45,v.id+' two hands apart on the weapon ('+apart.toFixed(3)+' m)');
+  assert.ok(Math.abs(grip[2])<primary.data.depth3d/64,v.id+' grip along the weapon');
+  assert.ok(Math.abs(second[2])<primary.data.depth3d/64,v.id+' second hand along the weapon');
  }
- for(const [id,key] of [['warlike-tactical-radio-jtac-operator-soldier','radio-pack'],
-   ['warlike-tactical-anti-air-manpads-soldier','spare-tube'],
-   ['warlike-tactical-grenadier-breacher-soldier','breach-shotgun']]){
-  const n=node(byId[id],key),carry=n.data.socket3d.carry;
-  assert.ok(carry.offset[2]<-0.25,id+'/'+key+' dorsal, clear of the back');
- }
+ const grenadier=byId['warlike-tactical-grenadier-breacher-soldier'];
+ assert.ok(node(grenadier,'breach-shotgun').data.socket3d.carry.offset[2]<-0.25,'breach shotgun dorsal, clear of the back');
  const leader=byId['warlike-tactical-squad-leader-soldier'];
- assert.equal(node(leader,'beret').data.socket3d.carry.joint,'head');
- assert.ok(node(leader,'beret').data.socket3d.carry.offset[1]>0.1,'beret above the head joint');
- assert.ok(node(leader,'antenna').data.h/64>0.8,'leader antenna reads at RTS distance');
- const jtac=byId['warlike-tactical-radio-jtac-operator-soldier'];
- assert.ok(node(jtac,'whip-antenna').data.h/64>1.2,'JTAC whip antenna is the tallest silhouette');
+ assert.equal(node(leader,'pistol').data.socket3d.carry.joint,'hips','pistol on the hip');
  const commando=byId['warlike-tactical-commando-soldier'];
- for(const key of ['nvg-left','nvg-right']){
-  const carry=node(commando,key).data.socket3d.carry;
-  assert.equal(carry.joint,'head');assert.ok(carry.offset[2]>0.15,key+' in front of the face');
- }
+ assert.equal(node(commando,'knife').data.socket3d.carry.joint,'hips','knife on the hip');
+ assert.ok(node(commando,'c4').data.socket3d.carry.offset[2]>0.15,'C4 on the chest');
  // No prone clip exists on the base rig: dorsal clipping in prone cannot be
  // claimed until such a clip lands (documented for Hardi's Play validation).
  assert.ok(!base.animationClips.some(c=>/prone|crawl/i.test(c)));

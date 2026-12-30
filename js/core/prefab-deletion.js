@@ -1,5 +1,6 @@
 import {storedPrefabs,mutatePrefabLibrary} from './prefab-library.js';
 import {durableStorage} from './durable-storage.js';
+import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {assetKey} from './asset-user-folders.js';
 
 // Only placement links can be unpacked. An asset reference used to spawn an
@@ -50,8 +51,14 @@ export function planPrefabDeletion(keys,entities,project,storage=durableStorage)
   throw Error('Sélection périmée ou identifiants en double. Actualisez la bibliothèque.');
  checkDependents(entries,ids);checkDependents(project.prefabs||[],ids);
  const plan={removed,instances:0};
+ // Preview controllers restore their original objects, not the detached copies.
+ stopAnimationEditorPreviews(entities);
  plan.entities=unpackScene(entities,ids,plan);
- plan.scenes=(project.scenes||[]).map(s=>({...s,entities:unpackScene(s.entities,ids,s.id===project.activeSceneId?null:plan)}));
+ // The active snapshot can contain stale references. Refresh it without
+ // sharing mutable objects with the editor or counting its instances twice.
+ plan.scenes=(project.scenes||[]).map(s=>({...s,entities:
+  project.activeSceneId!=null&&s.id===project.activeSceneId
+   ?structuredClone(plan.entities):unpackScene(s.entities,ids,plan)}));
  plan.prefabs=(project.prefabs||[]).filter(p=>!ids.has(p.id));
  plan.items={...project.assetFolders?.items};
  for(const id of ids)delete plan.items[assetKey('project-prefabs',id)];

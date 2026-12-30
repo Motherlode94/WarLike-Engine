@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {AnimationPreview} from '../js/core/animation-clips.js';
 import {planPrefabDeletion,replayPrefabDeletes} from '../js/core/prefab-deletion.js';
 import {savePrefab,savePrefabVariant,savePrefabHierarchy,instantiatePrefabHierarchy,storedPrefabs,mutatePrefabLibrary} from '../js/core/prefab-library.js';
 import {collectProjectPrefabs} from '../js/core/project-prefabs.js';
@@ -72,4 +73,32 @@ test('unused prefab deletion and arbitrary history jumps preserve order',()=>{
  assert.deepEqual(storedPrefabs(store).map(p=>p.id),[a.id,b.id,c.id]);
  replayPrefabDeletes([first,second],false,store);
  assert.deepEqual(storedPrefabs(store).map(p=>p.id),[c.id]);
+});
+
+test('deletion restores the authored transform before detaching a previewed instance',()=>{
+ const store=memory(),p=make(store,1),owner={id:1,x:10,prefabSourceId:p.id};
+ const preview=new AnimationPreview({editor:true});
+ try{
+  preview.seek(owner,{duration:1,keys:[{time:1,x:150}]},1);
+  assert.equal(owner.x,150);
+  const plan=planPrefabDeletion([p.id],[owner],{},store);
+  assert.equal(owner.x,10);
+  assert.equal(preview.owner,null);
+  assert.equal(plan.entities[0].x,10);
+  assert.equal(plan.entities[0].prefabSourceId,undefined);
+ }finally{preview.stop()}
+});
+test('only the live active scene and saved inactive scenes determine script dependencies',()=>{
+ const store=memory(),p=make(store,1);
+ const linked={id:1,warScripts:[{values:{unit:{$prefab:p.id}}}]};
+ const live={id:1,warScripts:[{values:{unit:null}}]};
+ const project={activeSceneId:'main',scenes:[{id:'main',entities:[linked]},{id:'other',entities:[]}]};
+ const plan=planPrefabDeletion([p.id],[live],project,store);
+ assert.deepEqual(plan.scenes[0].entities,[live]);
+ assert.notEqual(plan.scenes[0].entities[0].warScripts,live.warScripts);
+ assert.equal(project.scenes[0].entities[0],linked);
+ project.scenes[0].entities=[];
+ assert.throws(()=>planPrefabDeletion([p.id],[linked],project,store),/script/);
+ project.scenes[1].entities=[linked];
+ assert.throws(()=>planPrefabDeletion([p.id],[live],project,store),/script/);
 });

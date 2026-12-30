@@ -14339,6 +14339,7 @@
     "js/core/look-direction.js",
     "js/core/marquee-select-3d.js",
     "js/core/math-kernel.js",
+    "js/core/military-clips.js",
     "js/core/model-articulation.js",
     "js/core/model-calibration-3d.js",
     "js/core/model-material-colors.js",

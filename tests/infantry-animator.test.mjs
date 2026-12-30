@@ -73,3 +73,33 @@ test('edges are directional and bypass intermediate states',()=>{
  assert.notEqual(animatorWire(a,c,[a,b,c]),animatorWire(a,c,[a,b,c],1));
  assert.doesNotMatch(animatorWire(a,a),/NaN|undefined/);
 });
+
+import {militaryClips,makeMilitaryClip} from '../js/core/military-clips.js';
+import {sampleRigPose} from '../js/core/gltf-animation.js';
+test('Tactical Pack specialist clips animate the soldier, close loops and clear the floor',()=>{
+ assert.equal(new Set(militaryClips.map(c=>c.name)).size,25);
+ const before=JSON.stringify(rig.nodes);
+ for(const {name,loop} of militaryClips){
+  const clip=makeMilitaryClip(rig,name);
+  assert.equal(clip.loop,loop);
+  const channels=clip.channels.map(({path,bone,keys,interpolation})=>{
+   const node=rig.nodes.findIndex(n=>n.name===bone);
+   assert.ok(node>=0);
+   if(loop)assert.deepEqual(keys[0].value,keys.at(-1).value,name);
+   for(const [i,k] of keys.entries()){
+    if(i)assert.ok(k.time>keys[i-1].time);
+    assert.ok(k.value.every(Number.isFinite));
+    if(path==='rotation')assert.ok(Math.abs(Math.hypot(...k.value)-1)<1e-6);
+   }
+   return {node,path,interpolation,components:path==='rotation'?4:3,times:keys.map(k=>k.time),values:keys.flatMap(k=>k.value)};
+  });
+  assert.ok(channels.some(c=>c.path==='rotation'&&new Set(c.values).size>3),name);
+  for(let i=0;i<=60;i++){
+   const {world}=sampleRigPose(rig,{...clip,channels},clip.duration*i/60,{loop:false});
+   for(const matrix of world.slice(1))assert.ok(matrix[13]>=0,name);
+  }
+ }
+ assert.equal(JSON.stringify(rig.nodes),before);
+ assert.throws(()=>makeMilitaryClip(rig,'Absent'));
+ assert.throws(()=>makeMilitaryClip({nodes:[]},'Radio'));
+});

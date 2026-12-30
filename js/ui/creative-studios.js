@@ -1,3 +1,4 @@
+import {militaryClips,makeMilitaryClip} from '../core/military-clips.js';
 import {infantrySet,canLinkInfantry,linkInfantry} from '../core/infantry-animator.js';
 import {loadAnimationLibrary} from '../core/animation-sets.js';
 import {animatorWire} from './animator-wires.js';
@@ -60,7 +61,7 @@ export function initCreativeStudios(){
     for(const name of available){const option=el('option','',name);option.value=name;selector.append(option)}
     body.append(selector);
     button(body,'Créer Animator depuis ce clip',()=>{
-     const name=selector.value,duration=durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
+     const name=selector.value,duration=o.animationRig?.clips?.find(c=>c.name===name)?.duration||durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
      o.animatorGraph={enabled:true,entry:'main',states:[{id:'main',name,clip:name,loop:true,speed:1,duration,x:110,y:170,events:[]}],transitions:[],layers:[],parameters:[]};
      selectedState='main';save('Créer Animator depuis le vrai clip '+name);renderAnimator()
     });
@@ -90,7 +91,7 @@ export function initCreativeStudios(){
   button(toolbar,'Ajouter un état',()=>{
    if(graph.states.length>=32)return;
    const clip=clipPicker.value,name=clip||'New State',id='state-'+Date.now().toString(36);
-   const duration=durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
+   const duration=o.animationRig?.clips?.find(c=>c.name===name)?.duration||durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
    graph.states.push({id,name,clip,...(!clip?{motionNone:true}:{}),...(scopeMachine?{machineId:scopeMachine.id}:{}),loop:true,speed:1,duration,x:60,y:60,events:[]});
    selectedState=id;save('Ajouter état Animator : '+name);renderAnimator()
   },state.playing);
@@ -136,12 +137,49 @@ export function initCreativeStudios(){
   // Same-model source clips only: no implicit retarget or cross-object transfer.
   const sourceRows=sourceAnimationLibrary({animations:profileClipCache.get(o.model3dId||o.assetId)||[]});
   const uniqueRows=sourceRows.filter(row=>sourceRows.filter(other=>other.name===row.name).length===1);
+  const modelId=o.model3dId||o.assetId;
+  if(workspace.mode==='3d'&&modelId){
+   const section=el('details','animation-model-library'),picker=el('select','military-picker'),status=el('p','creative-status');
+   section.open=true;section.append(el('summary','','Animations militaires'),picker,status);
+   picker.setAttribute('aria-label','Animation militaire du Tactical Pack');picker.style.maxWidth='100%';
+   status.setAttribute('role','status');
+   for(const {name,label} of militaryClips){
+    const option=el('option','',label);option.value=name;picker.append(option);
+   }
+   picker.value=militaryClips.find(c=>c.name===selectedState)?.name||militaryClips[0].name;
+   const insert=button(section,'Ajouter cette animation',async()=>{
+    if(!valid()||insert.disabled)return;
+    const name=picker.value;
+    insert.disabled=picker.disabled=true;
+    try{
+     const {rig}=await getModelGeometry(modelId);
+     if(!valid()||!section.isConnected)return;
+     const config=o.animationRig||defaultAnimationRig();
+     const existing=config.clips.find(c=>c.name===name);
+     if(existing||rig?.animations?.some(c=>c.name===name)||graph.states.some(s=>s.id===name||s.clip===name)){
+      throw Error(name+' existe déjà. Choisis ce clip dans Motion.');
+     }
+     if(config.clips.length>=32||graph.states.length>=32)throw Error('Limite de 32 clips ou états atteinte.');
+     const clip=makeMilitaryClip(rig,name);
+     const next={...config,enabled:true,clips:[...config.clips,clip]};
+     const positions=Array.from({length:42},(_,i)=>({x:24+(i%6)*222,y:24+Math.floor(i/6)*156}));
+     const point=positions.find(p=>p.y>24&&graph.states.every(s=>Math.abs(p.x-s.x)>=198||Math.abs(p.y-s.y)>=105));
+     if(!point)throw Error('Libère une place dans le graphe.');
+     const item={id:name,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,...point,events:[],...(scopeMachine?{machineId:scopeMachine.id}:{})};
+     const errors=[...inspectAnimationRig(next),...inspectAnimatorGraph({...graph,states:[...graph.states,item]},!selectedLayer)];
+     if(errors.length)throw Error(errors.join(' · '));
+     o.animationRig=next;graph.states.push(item);selectedState=name;selectedTransition=null;
+     save('Ajouter animation militaire · '+name);renderAnimator();
+    }catch(error){status.textContent=error.message}
+    finally{insert.disabled=picker.disabled=state.playing}
+   });
+   insert.className='military-add';library.append(section);
+  }
   const clipPanel=el('details','animation-model-library');clipPanel.append(el('summary','','Clips GLB · glisser vers Animator'));
   const search=el('input');search.type='search';search.placeholder='Rechercher un clip…';search.setAttribute('aria-label','Rechercher un clip Animator');
   const filter=el('select');filter.setAttribute('aria-label','Catégorie Animator');for(const category of animationCategories){const option=el('option','',category);option.value=category;filter.append(option);}
   const list=el('div','animation-model-clip-list'),feedback=el('p','creative-status');feedback.setAttribute('role','status');clipPanel.append(search,filter,list,feedback);library.append(clipPanel);
   const mime='application/x-warlike-animator-source-clip';
-  const modelId=o.model3dId||o.assetId;
   const addClip=(row,x=60,y=60)=>{
    if(state.playing||!isCurrentGraph()||graph.states.length>=32||!uniqueRows.includes(row))return false;
    let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
@@ -265,7 +303,7 @@ export function initCreativeStudios(){
    const entryTarget=point(scopeMachine?.entry??graph.entry);if(entryTarget){const line=document.createElementNS(svg.namespaceURI,'path');line.classList.add('animator-entry-wire');line.setAttribute('d',animatorWire(entryPoint,entryTarget,occupied));line.setAttribute('marker-end','url(#animator-entry-arrow)');svg.append(line)}
    for(const t of graph.transitions){const a=t.from==='*'?(t.scopeMachineId?(t.scopeMachineId===viewScope?any:point('@'+t.scopeMachineId)):any):point(t.from),b=point(t.to);if(!a||!b||(a===b&&t.from!==t.to)||a===parentPoint&&b===parentPoint)continue;const line=document.createElementNS(svg.namespaceURI,'path');const exit=t.exitMachineId&&exitPoints.get(t.exitMachineId);const segment=(from,to)=>animatorWire(from,to,occupied,Math.min(3,graph.transitions.slice(0,graph.transitions.indexOf(t)).filter(other=>other.from===t.from&&other.to===t.to).length));if(exit){const incoming=document.createElementNS(svg.namespaceURI,'path');incoming.setAttribute('d',segment(a,exit));incoming.setAttribute('marker-end','url(#animator-arrow)');incoming.setAttribute('aria-hidden','true');svg.append(incoming);}line.setAttribute('d',segment(exit||a,b));line.setAttribute('marker-end','url(#animator-arrow)');const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=(t.from==='*'?'Any State':a.name||t.from)+' → '+(b.name||t.to)+' · '+((t.conditions||[]).map(c=>c.parameter+(c.operator==='trigger'?'':(' '+c.operator+' '+c.value))).join(' et ')||(t.hasExitTime?'Temps de sortie':'Sans condition'));line.append(title);line.dataset.animatorTransition=String(graph.transitions.indexOf(t));line.setAttribute('role','button');line.setAttribute('aria-label','Transition '+(t.scopeMachineId?'Any State ('+t.scopeMachineId+')':t.from)+' vers '+t.to);line.setAttribute('tabindex','0');if(selectedTransition===t)line.classList.add('selected-transition');const choose=()=>{selectedTransition=t;selectedState=t.to.startsWith('@')?graph.states.find(s=>machineAncestors(graph,s.id).includes(t.to.slice(1)))?.id:t.to;renderAnimator()};line.onclick=choose;line.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};svg.append(line)}};
   for(const s of view.directStates){const node=el('button','animator-node'+(s.id===selectedState?' selected':'')+(s.id===(scopeMachine?.entry??graph.entry)?' entry-state':''));node.type='button';node.dataset.animatorState=s.id;node.style.left=(s.x||0)+'px';node.style.top=(s.y||0)+'px';node.append(el('strong','',s.name),el('small','',s.blend2d?.length?'Mélange 2D · '+(s.parameterX||'moveX')+' / '+(s.parameterY||'moveY'):s.blend?.length?'Mélange 1D · '+(s.parameter||'speed'):s.motionNone===true?'None':s.clip||'idle'));node.onclick=()=>{if(completeConnection(s.id))return;selectedTransition=null;selectedState=s.id;renderAnimator()};node.oncontextmenu=e=>{e.preventDefault();if(state.playing)return;world.querySelector('.animator-context-menu')?.remove();const menu=el('div','animator-context-menu');menu.style.left=(s.x||0)+20+'px';menu.style.top=(s.y||0)+35+'px';button(menu,'Make Transition',()=>{selectedState=s.id;selectedTransition=null;transitionSource=s.id;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true');menu.remove()});button(menu,'Set as Default State',()=>{if(scopeMachine)scopeMachine.entry=s.id;else graph.entry=s.id;selectedState=s.id;selectedTransition=null;save('État initial Animator');renderAnimator()});button(menu,'Cancel',()=>menu.remove(),false);world.append(menu)};node.onpointerdown=e=>{if(state.playing||transitionSource!==null||e.button!==0)return;const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth,start={x:e.clientX,y:e.clientY,left:s.x||0,top:s.y||0};node.setPointerCapture(e.pointerId);let moved=false;const move=event=>{const dx=(event.clientX-start.x)/scale,dy=(event.clientY-start.y)/scale;if(Math.hypot(dx,dy)>4)moved=true;s.x=Math.max(0,Math.min(1100,start.left+dx));s.y=Math.max(0,Math.min(1000,start.top+dy));node.style.left=s.x+'px';node.style.top=s.y+'px';wire()};const end=()=>{node.removeEventListener('pointermove',move);node.removeEventListener('pointerup',end);node.removeEventListener('pointercancel',end);if(moved)save('Déplacer état Animator')};node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end)};world.append(node)}wire();
-  const selected=graph.states.find(s=>s.id===selectedState)||view.directStates[0]||graph.states[0];if(!selected)return;selectedState=selected.id;details.append(el('h3','',selected.name));if(scoped&&!view.directStates.includes(selected))details.append(el('p','animator-layer-note','État sélectionné dans un autre niveau du graphe.'));field(details,'Nom de l’état',selected.name,v=>{selected.name=v;renderAnimator()},{type:'text'});const choices=[...new Set(['idle','walk','run','jump','fall','attack','fly','death',...clipsFor(o),...graph.states.map(s=>s.clip).filter(Boolean),...(o.animationRig?.clips||[]).map(c=>c.name)])];field(details,'Motion',selected.clip,v=>{selected.clip=v;if(v){delete selected.motionNone}else{selected.motionNone=true;delete selected.blend;delete selected.blend2d;}const duration=durationCache.get(o.model3dId||o.assetId)?.get(v);if(duration>0)selected.duration=Math.max(.05,duration);renderAnimator()},{type:'text',choices:[{value:'',label:'None (pose de repos)'},...choices]});check(details,'Boucle',selected.loop!==false,v=>selected.loop=v);field(details,'Vitesse du clip',selected.speed??1,v=>selected.speed=Math.max(.05,Math.min(4,v)),{min:.05,max:4});
+  const selected=graph.states.find(s=>s.id===selectedState)||view.directStates[0]||graph.states[0];if(!selected)return;selectedState=selected.id;details.append(el('h3','',selected.name));if(scoped&&!view.directStates.includes(selected))details.append(el('p','animator-layer-note','État sélectionné dans un autre niveau du graphe.'));field(details,'Nom de l’état',selected.name,v=>{selected.name=v;renderAnimator()},{type:'text'});const choices=[...new Set(['idle','walk','run','jump','fall','attack','fly','death',...clipsFor(o),...graph.states.map(s=>s.clip).filter(Boolean),...(o.animationRig?.clips||[]).map(c=>c.name)])];field(details,'Motion',selected.clip,v=>{selected.clip=v;if(v){delete selected.motionNone}else{selected.motionNone=true;delete selected.blend;delete selected.blend2d;}const duration=o.animationRig?.clips?.find(c=>c.name===v)?.duration??durationCache.get(o.model3dId||o.assetId)?.get(v);if(duration>0)selected.duration=Math.max(.05,duration);renderAnimator()},{type:'text',choices:[{value:'',label:'None (pose de repos)'},...choices]});check(details,'Boucle',selected.loop!==false,v=>selected.loop=v);field(details,'Vitesse du clip',selected.speed??1,v=>selected.speed=Math.max(.05,Math.min(4,v)),{min:.05,max:4});
   // Unity Animation State: Speed · Parameter (Multiplier), Motion Time · Parameter, Cycle Offset (· Parameter).
   {const names=['',...new Set([...(controller.parameters||[]).map(p=>p.name),'speed','moveX','moveY','vertical','airTime'])].map(name=>({value:name,label:name||'— aucun —'}));
    const parameter=(label,key)=>field(details,label,selected[key]||'',v=>{if(v)selected[key]=v;else delete selected[key]},{type:'text',choices:names});

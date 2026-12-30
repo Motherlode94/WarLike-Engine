@@ -92,3 +92,35 @@ test('placing a variant instantiates the whole hierarchy and exports its weapons
  const single=prefab3dHierarchy(base.id,7,0,0);
  assert.equal(single.entities.length,1);assert.equal(single.nextId,8);
 });
+
+test('anchor geometry: weapons clear the torso, back gear stays dorsal, head gear sits on the head',()=>{
+ // Geometric sanity only (Hardi validates the look in Play): primary weapons
+ // in front of the spine, dorsal equipment behind it, beret/NVG/antennae
+ // above their joints so the silhouettes read at RTS distance.
+ const node=(v,key)=>v.nativePrefab.nodes.find(n=>n.key===key);
+ const byId=Object.fromEntries(variants.map(v=>[v.id,v]));
+ for(const v of variants){
+  const primary=v.nativePrefab.nodes[1],carry=primary.data.socket3d.carry;
+  assert.ok(carry.offset[2]>0.15,v.id+' primary weapon forward of the torso');
+ }
+ for(const [id,key] of [['warlike-tactical-radio-jtac-operator-soldier','radio-pack'],
+   ['warlike-tactical-anti-air-manpads-soldier','spare-tube'],
+   ['warlike-tactical-grenadier-breacher-soldier','breach-shotgun']]){
+  const n=node(byId[id],key),carry=n.data.socket3d.carry;
+  assert.ok(carry.offset[2]<-0.25,id+'/'+key+' dorsal, clear of the back');
+ }
+ const leader=byId['warlike-tactical-squad-leader-soldier'];
+ assert.equal(node(leader,'beret').data.socket3d.carry.joint,'head');
+ assert.ok(node(leader,'beret').data.socket3d.carry.offset[1]>0.1,'beret above the head joint');
+ assert.ok(node(leader,'antenna').data.h/64>0.8,'leader antenna reads at RTS distance');
+ const jtac=byId['warlike-tactical-radio-jtac-operator-soldier'];
+ assert.ok(node(jtac,'whip-antenna').data.h/64>1.2,'JTAC whip antenna is the tallest silhouette');
+ const commando=byId['warlike-tactical-commando-soldier'];
+ for(const key of ['nvg-left','nvg-right']){
+  const carry=node(commando,key).data.socket3d.carry;
+  assert.equal(carry.joint,'head');assert.ok(carry.offset[2]>0.15,key+' in front of the face');
+ }
+ // No prone clip exists on the base rig: dorsal clipping in prone cannot be
+ // claimed until such a clip lands (documented for Hardi's Play validation).
+ assert.ok(!base.animationClips.some(c=>/prone|crawl/i.test(c)));
+});

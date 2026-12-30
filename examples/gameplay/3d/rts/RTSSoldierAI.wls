@@ -42,6 +42,7 @@ public class RTSSoldierAI : MonoBehaviour
     public int specialUses = 0;
     public float moralePercent = 100f;
     public float staminaPercent = 100f;
+    public float currentSpeed = 0f;
     private Vector3 slot;
     private NavMeshAgent agent;
     private Animator animator;
@@ -96,9 +97,10 @@ public class RTSSoldierAI : MonoBehaviour
         slot = destination;
         hasSlot = true;
         currentOrder = order;
+        currentSpeed = Mathf.Max(0.1f, squadSpeed);
         if (agent != null)
         {
-            agent.speed = Mathf.Max(0.1f, squadSpeed);
+            agent.speed = currentSpeed;
             agent.SetDestination(destination);
         }
         RTSUnitStamina stamina = GetComponent<RTSUnitStamina>();
@@ -108,6 +110,15 @@ public class RTSSoldierAI : MonoBehaviour
             stamina.SetCarrying(carryingWounded);
         }
         SetCrouched(order == 4);
+    }
+    // Rafraîchissement périodique par le manager : la fatigue
+    // évolue pendant le déplacement (épuisement ~10 s de sprint),
+    // agent.speed doit suivre sans nouvel ordre.
+    public void ApplySquadSpeed(float squadSpeed)
+    {
+        if (!hasSlot || surrendered || IsDowned()) return;
+        currentSpeed = Mathf.Max(0.1f, squadSpeed);
+        if (agent != null) agent.speed = currentSpeed;
     }
     public void StopAtSlot()
     {
@@ -181,6 +192,15 @@ public class RTSSoldierAI : MonoBehaviour
     {
         isLeader = true;
         specialty = "Chef";
+        // Synchroniser le composant : SpecialtyName() le préfère
+        // au champ de repli, la matrice de cibles et la capacité
+        // « rally » doivent voir le nouveau chef.
+        RTSUnitSpecialty spec = GetComponent<RTSUnitSpecialty>();
+        if (spec != null)
+        {
+            spec.specialty = "Chef";
+            spec.canRally = true;
+        }
         RTSUnitIdentity id = GetComponent<RTSUnitIdentity>();
         if (id != null) id.SetRole("Chef");
         ApplyLeaderProps();

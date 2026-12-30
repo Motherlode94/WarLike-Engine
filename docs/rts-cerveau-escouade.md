@@ -26,7 +26,10 @@ Membres = unités du tag `unitTag` avec même `squadKey`/faction et un
 
 Ancre + slots relatifs orientés vers la destination, coin en
 déplacement, ligne en défense. Vitesse de l'ancre bridée par le
-membre le plus lent (fatigue, portage de blessé).
+membre le plus lent (fatigue, portage de blessé) et **rafraîchie à
+chaque boucle de commandement** pendant les ordres de déplacement :
+l'épuisement en sprint (~10 s) re-bride `agent.speed` de toute
+l'escouade sans nouvel ordre (`currentSpeed` publié par soldat).
 
 ### Matrice de répartition des cibles (`AllocateTargets`)
 
@@ -42,9 +45,13 @@ membre le plus lent (fatigue, portage de blessé).
 
 - **Succession du chef** : chef à terre → soldat vivant le plus
   expérimenté promu, props béret + antenne activés, choc de moral
-  d'escouade (`leaderDownMoraleShock`, défaut 15).
+  d'escouade (`leaderDownMoraleShock`, défaut 15). La promotion
+  synchronise `RTSUnitSpecialty` (`Chef`, `canRally`) : matrice de
+  cibles et capacité `rally` voient le nouveau chef. Une escouade
+  sans chef désigné ne promeut personne d'office.
 - **Reddition** : plus de 60 % à terre/panique et ennemi à moins de
-  15 m → escouade `surrendered`, soldats capturables.
+  15 m du **centroïde des soldats** (pas du transform immobile du
+  manager) → escouade `surrendered`, soldats capturables.
 - **Civils escortés** : suivent l'arrière de la formation.
 - Moral global publié (`squadMoralePercent`) pour le HUD.
 

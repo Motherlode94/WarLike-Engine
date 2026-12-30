@@ -251,28 +251,54 @@ public class RTSSquadManager : MonoBehaviour
         aliveCount = 0;
         int downOrPanicking = 0;
         float moraleSum = 0f;
+        Vector3 centroid = new Vector3(0f, 0f, 0f);
         RTSSoldierAI leader = null;
         RTSSoldierAI bestSuccessor = null;
+        bool leaderDown = false;
         foreach (GameObject u in units)
         {
             if (!IsMember(u)) continue;
             RTSSoldierAI ai = u.GetComponent<RTSSoldierAI>();
             memberCount++;
+            centroid = centroid + u.transform.position;
             if (!ai.IsDowned()) aliveCount++;
             if (ai.IsDowned() || ai.IsPanicking()) downOrPanicking++;
             RTSUnitMorale m = u.GetComponent<RTSUnitMorale>();
             moraleSum += (m != null) ? m.moralePercent : 100f;
             if (ai.isLeader && !ai.IsDowned()) leader = ai;
+            if (ai.isLeader && ai.IsDowned()) leaderDown = true;
             if (!ai.IsDowned() && !ai.surrendered &&
                 (bestSuccessor == null || ai.experience > bestSuccessor.experience))
                 bestSuccessor = ai;
         }
-        if (memberCount > 0) squadMoralePercent = moraleSum / memberCount;
-        // Succession : chef à terre → plus expérimenté promu, props
-        // béret/antenne activés, choc de moral d'escouade.
-        if (leader == null && bestSuccessor != null && memberCount > 0)
+        if (memberCount > 0)
         {
-            bool hadLeader = lastLeaderName != "";
+            squadMoralePercent = moraleSum / memberCount;
+            centroid = centroid * (1f / memberCount);
+        }
+        // Vitesse d'escouade rafraîchie à chaque boucle : fatigue
+        // et épuisement changent pendant le déplacement, le membre
+        // le plus lent re-bride tout le monde sans nouvel ordre.
+        if (!surrendered && hasAnchor &&
+            (currentOrder == 1 || currentOrder == 2 || currentOrder == 3 ||
+             currentOrder == 7 || currentOrder == 8))
+        {
+            float speed = SquadSpeed(currentOrder == 2);
+            foreach (GameObject u in units)
+            {
+                if (!IsMember(u)) continue;
+                RTSSoldierAI ai = u.GetComponent<RTSSoldierAI>();
+                if (ai.AcceptsOrders()) ai.ApplySquadSpeed(speed);
+            }
+        }
+        // Succession : chef à terre → plus expérimenté promu, props
+        // béret/antenne activés, choc de moral d'escouade. Une
+        // escouade sans chef désigné ne promeut personne : un
+        // spécialiste ne doit pas perdre sa spécialité d'office.
+        if (leader == null && bestSuccessor != null && memberCount > 0 &&
+            (leaderDown || lastLeaderName != ""))
+        {
+            bool hadLeader = true;
             bestSuccessor.PromoteToLeader();
             leader = bestSuccessor;
             if (hadLeader)
@@ -291,7 +317,9 @@ public class RTSSquadManager : MonoBehaviour
             leaderName = leader.gameObject.name;
             lastLeaderName = leaderName;
         }
-        // Reddition : >60 % à terre/panique et ennemi proche.
+        // Reddition : >60 % à terre/panique et ennemi proche des
+        // soldats (centroïde de l'escouade), pas du transform du
+        // manager qui reste immobile là où il a été posé.
         if (!surrendered && memberCount > 0 &&
             downOrPanicking > memberCount * surrenderDownFraction)
         {
@@ -300,7 +328,7 @@ public class RTSSquadManager : MonoBehaviour
             {
                 RTSUnitIdentity eid = e.GetComponent<RTSUnitIdentity>();
                 if (eid == null || eid.factionId == factionId || !eid.alive) continue;
-                if (Vector3.Distance(transform.position, e.transform.position) <= surrenderEnemyRange)
+                if (Vector3.Distance(centroid, e.transform.position) <= surrenderEnemyRange)
                     enemyNear = true;
             }
             if (enemyNear)

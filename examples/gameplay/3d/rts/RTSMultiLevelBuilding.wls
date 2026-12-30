@@ -61,7 +61,12 @@ public class RTSMultiLevelBuilding : MonoBehaviour
     private GameObject[] occupants = new GameObject[40];
     private int[] occLevel = new int[40];
     private int[] occSlot = new int[40];
-    private int[] occState = new int[40]; // 1 entre, 2 posté, 3 sort
+    // 1 vers l'entrée, 4 entrée atteinte -> poste, 2 posté, 3 sort.
+    // L'état 4 enregistre explicitement l'arrivée à l'entrée :
+    // sans lui, un poste de rez-de-chaussée (y = 0) à plus de
+    // 2 unités de l'entrée faisait rebasculer la cible vers
+    // l'entrée indéfiniment (oscillation, jamais posté).
+    private int[] occState = new int[40];
     private float[] sectionHealth = new float[5];
     private bool[] levelDestroyed = new bool[5];
 
@@ -138,12 +143,14 @@ public class RTSMultiLevelBuilding : MonoBehaviour
     // Ordre d'occupation (joueur ou IA, mêmes règles).
     public bool EnterBuilding(GameObject unit, int level)
     {
-        if (unit == null) return Reject("unité absente");
+        // !unit couvre null et objet détruit (booléen implicite).
+        if (!unit) return Reject("unité absente");
         if (collapsed) return Reject("bâtiment effondré");
         if (level < 0 || level >= levelCount)
             return Reject("niveau invalide");
         if (levelDestroyed[level]) return Reject("niveau détruit");
         if (FindOccupant(unit) >= 0) return Reject("déjà dedans");
+        ReleaseDestroyedOccupants();
         int slot = FreeSlot(level);
         if (slot < 0) return Reject("niveau plein");
         for (int i = 0; i < 40; i++)
@@ -189,6 +196,7 @@ public class RTSMultiLevelBuilding : MonoBehaviour
     public void ApplyDamage(float amount, int level)
     {
         if (collapsed || amount <= 0f) return;
+        ReleaseDestroyedOccupants();
         if (level < 0 || level >= levelCount) level = 0;
         if (levelDestroyed[level]) return;
         sectionHealth[level] =
@@ -213,7 +221,7 @@ public class RTSMultiLevelBuilding : MonoBehaviour
         {
             if (occState[i] != 0 && occLevel[i] == level)
             {
-                if (occupants[i] != null)
+                if (occupants[i])
                     occupants[i].transform.position = entry;
                 occupants[i] = null;
                 occState[i] = 0;
@@ -233,28 +241,40 @@ public class RTSMultiLevelBuilding : MonoBehaviour
         return false;
     }
 
+    // Un occupant détruit pendant l'entrée, au poste ou pendant
+    // la sortie garde sa référence GameObject : == null reste
+    // faux, seul le booléen implicite Unity le détecte. Libérer
+    // sa réservation avant tout accès à son transform, sinon
+    // MissingReferenceException, script marqué failed et
+    // poste/occupantCount bloqués pour les autres occupants.
+    private void ReleaseDestroyedOccupants()
+    {
+        bool changed = false;
+        for (int i = 0; i < 40; i++)
+        {
+            if (occState[i] != 0 && !occupants[i])
+            {
+                occupants[i] = null;
+                occState[i] = 0;
+                occupantCount--;
+                changed = true;
+            }
+        }
+        if (changed) RefreshStatus();
+    }
+
     void Update()
     {
+        ReleaseDestroyedOccupants();
         float dt = Time.deltaTime;
         for (int i = 0; i < 40; i++)
         {
-            if (occState[i] == 0 || occupants[i] == null) continue;
+            if (occState[i] == 0 || occState[i] == 2) continue;
             Vector3 target;
-            if (occState[i] == 1)
-            {
-                // Entrée d'abord, puis montée au poste.
-                Vector3 entry = EntryPoint();
-                Vector3 pos = occupants[i].transform.position;
-                float dx = pos.x - entry.x;
-                float dz = pos.z - entry.z;
-                target = (dx * dx + dz * dz > 4f && pos.y < 0.5f)
-                    ? entry : SlotPosition(occLevel[i], occSlot[i]);
-            }
-            else if (occState[i] == 3)
-            {
+            if (occState[i] == 1 || occState[i] == 3)
                 target = EntryPoint();
-            }
-            else continue;
+            else // 4 : entrée atteinte, montée au poste.
+                target = SlotPosition(occLevel[i], occSlot[i]);
             Vector3 p = occupants[i].transform.position;
             Vector3 next = Vector3.MoveTowards(p, target, moveSpeed * dt);
             occupants[i].transform.position = next;
@@ -264,8 +284,9 @@ public class RTSMultiLevelBuilding : MonoBehaviour
             if (ddx * ddx + ddy * ddy + ddz * ddz
                 <= arrivalRadius * arrivalRadius)
             {
-                if (occState[i] == 1
-                    && target == SlotPosition(occLevel[i], occSlot[i]))
+                if (occState[i] == 1)
+                    occState[i] = 4;
+                else if (occState[i] == 4)
                     occState[i] = 2;
                 else if (occState[i] == 3)
                 {

@@ -34,6 +34,9 @@ Play, aucune création au lancement). Tout est Inspector :
   (effondré, niveau invalide/détruit/plein, déjà dedans).
   L'unité rejoint l'entrée puis son poste en façade du niveau.
 - `ExitBuilding(unit)` : retour au point d'entrée, poste libéré.
+- Occupant détruit pendant l'entrée, au poste ou pendant la
+  sortie : réservation libérée avant tout accès à son transform
+  (booléen implicite Unity), les autres occupants continuent.
 - `ApplyDamage(amount, level)` : santé de section du niveau ;
   à zéro, le niveau s'effondre, ses occupants sont éjectés à
   l'entrée (`ejectedCount`, `lastEjectDamage` publiés — dégâts à

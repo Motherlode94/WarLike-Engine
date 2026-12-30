@@ -171,6 +171,8 @@ public class RTSSoldierAI : MonoBehaviour
         if (s == "Medic" || s == "Medecin") return "heal";
         if (s == "AA" || s == "AntiAir") return "manpads";
         if (s == "AntiTank") return "rocket";
+        if (s == "MachineGunner") return "suppress";
+        if (s == "Sniper") return "precision";
         if (s == "Chef" || s == "SquadLeader") return "rally";
         return "";
     }

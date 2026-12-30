@@ -77,7 +77,7 @@ test('edges are directional and bypass intermediate states',()=>{
 import {militaryClips,makeMilitaryClip} from '../js/core/military-clips.js';
 import {sampleRigPose} from '../js/core/gltf-animation.js';
 test('Tactical Pack specialist clips animate the soldier, close loops and clear the floor',()=>{
- assert.equal(new Set(militaryClips.map(c=>c.name)).size,25);
+ assert.equal(new Set(militaryClips.map(c=>c.name)).size,36);
  const before=JSON.stringify(rig.nodes);
  for(const {name,loop} of militaryClips){
   const clip=makeMilitaryClip(rig,name);
@@ -102,4 +102,33 @@ test('Tactical Pack specialist clips animate the soldier, close loops and clear 
  assert.equal(JSON.stringify(rig.nodes),before);
  assert.throws(()=>makeMilitaryClip(rig,'Absent'));
  assert.throws(()=>makeMilitaryClip({nodes:[]},'Radio'));
+});
+
+test('injury and surrender transitions share exact endpoints with their loops',()=>{
+ const endpoint=(name,i)=>makeMilitaryClip(rig,name).channels.map(c=>c.keys.at(i).value);
+ for(const chain of [['FallWounded','Downed','RecoverWounded'],['RaiseHands','Surrender','LowerHands']]){
+  assert.deepEqual(endpoint(chain[0],-1),endpoint(chain[1],0));
+  assert.deepEqual(endpoint(chain[1],-1),endpoint(chain[2],0));
+ }
+});
+test('paired evacuation poses share timing and keep the carrier hands near the passenger knees',()=>{
+ const sample=(name)=>{
+  const clip=makeMilitaryClip(rig,name);
+  const channels=clip.channels.map(c=>({node:rig.nodes.findIndex(n=>n.name===c.bone),path:c.path,
+   interpolation:c.interpolation,components:c.path==='rotation'?4:3,times:c.keys.map(k=>k.time),values:c.keys.flatMap(k=>k.value)}));
+  return {...clip,channels};
+ };
+ for(const suffix of ['Idle','Walk']){
+  const a=sample('BackCarry'+suffix),b=sample('Carried'+suffix);
+  assert.equal(a.duration,b.duration);assert.ok(a.loop&&b.loop);
+  for(let i=0;i<30;i++){
+   const time=i*a.duration/30,carrier=sampleRigPose(rig,a,time),passenger=sampleRigPose(rig,b,time);
+   for(const side of ['L','R']){
+    const hand=carrier.world[rig.nodes.findIndex(n=>n.name==='Hand_'+side)];
+    const knee=passenger.world[rig.nodes.findIndex(n=>n.name==='LowerLeg_'+side)];
+    const gap=Math.hypot(hand[12]-knee[12],hand[13]-knee[13],hand[14]-knee[14]+.30);
+    assert.ok(gap<.15,suffix+' '+side+' '+gap);
+   }
+  }
+ }
 });

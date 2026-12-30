@@ -8,11 +8,7 @@
   "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
   "category": "Characters",
   "equipment": [
-    "Carabine T2",
-    "Sac radio volumineux",
-    "Longue antenne fouet",
-    "Combiné sur l’épaule",
-    "Jumelles télémétriques"
+    "Carabine T2"
   ],
   "children": [
     {
@@ -25,142 +21,6 @@
         0.02,
         0.28,
         0.34
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "radio-pack",
-      "name": "Sac radio",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        0,
-        0.26,
-        -0.36
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "radio-panel",
-      "name": "Panneau radio",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        0,
-        0.48,
-        -0.5
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "whip-antenna",
-      "name": "Antenne fouet",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.19,
-        1.08,
-        -0.38
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        -6
-      ]
-    },
-    {
-      "key": "handset",
-      "name": "Combiné radio",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        -0.27,
-        0.5,
-        0.04
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        12
-      ]
-    },
-    {
-      "key": "handset-cord",
-      "name": "Cordon du combiné",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        -0.24,
-        0.24,
-        -0.12
-      ],
-      "rotationOffset": [
-        35,
-        0,
-        18
-      ]
-    },
-    {
-      "key": "binocular-left",
-      "name": "Jumelles télémétriques",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.075,
-        0.16,
-        0.31
-      ],
-      "rotationOffset": [
-        90,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "binocular-right",
-      "name": "Jumelles télémétriques",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        -0.075,
-        0.16,
-        0.31
-      ],
-      "rotationOffset": [
-        90,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "rangefinder",
-      "name": "Télémètre laser",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        0.26,
-        0.34,
-        0.27
       ],
       "rotationOffset": [
         0,
@@ -191,5 +51,12 @@
     "composite": true
   },
   "status": "composite_prefab_no_new_glb",
-  "model3dId": "warlike-tactical-radio-jtac-operator-soldier"
+  "model3dId": "warlike-tactical-radio-jtac-operator-soldier",
+  "missingEquipment": [
+    "Sac radio",
+    "Longue antenne fouet",
+    "Combiné sur l’épaule",
+    "Jumelles télémétriques",
+    "Télémètre laser"
+  ]
 }

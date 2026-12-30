@@ -9,8 +9,6 @@
   "category": "Characters",
   "equipment": [
     "Fusil d’assaut T1",
-    "Lance-grenades sous canon",
-    "Grenades 40 mm sur le torse",
     "Fusil à pompe de brèche T13 dans le dos"
   ],
   "children": [
@@ -32,74 +30,6 @@
       ]
     },
     {
-      "key": "underbarrel",
-      "name": "Lance-grenades sous canon",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.02,
-        0.15,
-        0.5
-      ],
-      "rotationOffset": [
-        90,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "grenade-40-1",
-      "name": "Grenade 40 mm",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        -0.15,
-        0.1,
-        0.27
-      ],
-      "rotationOffset": [
-        15,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "grenade-40-2",
-      "name": "Grenade 40 mm",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0,
-        0.08,
-        0.29
-      ],
-      "rotationOffset": [
-        15,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "grenade-40-3",
-      "name": "Grenade 40 mm",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.15,
-        0.1,
-        0.27
-      ],
-      "rotationOffset": [
-        15,
-        0,
-        0
-      ]
-    },
-    {
       "key": "breach-shotgun",
       "name": "Fusil à pompe de brèche T13",
       "assetId": "warlike-tactical-weapon-pump-shotgun",
@@ -114,23 +44,6 @@
         72,
         0,
         24
-      ]
-    },
-    {
-      "key": "breach-charge",
-      "name": "Charge de brèche",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "hips",
-      "offset": [
-        0.24,
-        -0.06,
-        0.1
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
       ]
     }
   ],
@@ -156,5 +69,10 @@
     "composite": true
   },
   "status": "composite_prefab_no_new_glb",
-  "model3dId": "warlike-tactical-grenadier-breacher-soldier"
+  "model3dId": "warlike-tactical-grenadier-breacher-soldier",
+  "missingEquipment": [
+    "Lance-grenades sous canon",
+    "Grenades 40 mm sur le torse",
+    "Charge de brèche"
+  ]
 }

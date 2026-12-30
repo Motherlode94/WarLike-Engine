@@ -422,9 +422,9 @@
           "targetId": null,
           "bone": "Socket_Weapon",
           "offset": [
-            0,
-            0,
-            0
+            0.0088,
+            -0.0214,
+            0.131
           ],
           "rotationOffset": [
             0,
@@ -447,241 +447,6 @@
               0.02,
               0.28,
               0.34
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "dark-vest",
-      "parentKey": "root",
-      "name": "Gilet tactique sombre",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cube",
-        "meshShape": "cube",
-        "x": 0,
-        "y": 0,
-        "w": 25.6,
-        "h": 29.44,
-        "depth3d": 5.76,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#171a1c",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0,
-              0.2,
-              0.25
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "nvg-mount",
-      "parentKey": "root",
-      "name": "Monture NVG",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cube",
-        "meshShape": "cube",
-        "x": 0,
-        "y": 0,
-        "w": 10.24,
-        "h": 3.84,
-        "depth3d": 5.12,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#101214",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "head",
-            "offset": [
-              0,
-              0.12,
-              0.13
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "nvg-left",
-      "parentKey": "root",
-      "name": "Tube NVG",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 3.84,
-        "h": 9.6,
-        "depth3d": 3.84,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#14171a",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            90,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "head",
-            "offset": [
-              0.07,
-              0.04,
-              0.23
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "nvg-right",
-      "parentKey": "root",
-      "name": "Tube NVG",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 3.84,
-        "h": 9.6,
-        "depth3d": 3.84,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#14171a",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            90,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "head",
-            "offset": [
-              -0.07,
-              0.04,
-              0.23
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "nvg-battery",
-      "parentKey": "root",
-      "name": "Batterie NVG",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cube",
-        "meshShape": "cube",
-        "x": 0,
-        "y": 0,
-        "w": 8.96,
-        "h": 6.4,
-        "depth3d": 4.48,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#14171a",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "head",
-            "offset": [
-              0,
-              0.03,
-              -0.17
             ]
           }
         }
@@ -713,8 +478,8 @@
           "bone": "Socket_Carry",
           "offset": [
             0,
-            0,
-            0
+            0.0007,
+            0.0082
           ],
           "rotationOffset": [
             0,
@@ -729,100 +494,6 @@
               0,
               -0.02,
               0.33
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "detonator",
-      "parentKey": "root",
-      "name": "Détonateur",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cube",
-        "meshShape": "cube",
-        "x": 0,
-        "y": 0,
-        "w": 4.48,
-        "h": 8.32,
-        "depth3d": 3.2,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#3d3325",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            -14
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0.22,
-              -0.14,
-              0.29
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "detonator-antenna",
-      "parentKey": "root",
-      "name": "Antenne du détonateur",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 0.64,
-        "h": 14.08,
-        "depth3d": 0.64,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#1c1f22",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            -14
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0.25,
-              -0.02,
-              0.29
             ]
           }
         }
@@ -855,7 +526,7 @@
           "offset": [
             0,
             0,
-            0
+            0.0875
           ],
           "rotationOffset": [
             70,
@@ -880,28 +551,7 @@
     "carbine": {
       "socket3d": "root"
     },
-    "dark-vest": {
-      "socket3d": "root"
-    },
-    "nvg-mount": {
-      "socket3d": "root"
-    },
-    "nvg-left": {
-      "socket3d": "root"
-    },
-    "nvg-right": {
-      "socket3d": "root"
-    },
-    "nvg-battery": {
-      "socket3d": "root"
-    },
     "c4": {
-      "socket3d": "root"
-    },
-    "detonator": {
-      "socket3d": "root"
-    },
-    "detonator-antenna": {
       "socket3d": "root"
     },
     "knife": {

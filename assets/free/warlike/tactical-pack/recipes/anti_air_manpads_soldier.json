@@ -8,9 +8,7 @@
   "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
   "category": "Characters",
   "equipment": [
-    "Lance-missiles antiaérien T17 (épaule, tube long évasé)",
-    "Tube de rechange dans le dos",
-    "Viseur optique"
+    "Lance-missiles antiaérien T17 (épaule, tube long évasé)"
   ],
   "children": [
     {
@@ -23,74 +21,6 @@
         -0.06,
         0.076,
         0.23
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "spare-tube",
-      "name": "Tube MANPADS de rechange",
-      "assetId": "primitive-cylinder",
-      "meshShape": "cylinder",
-      "joint": "spine",
-      "offset": [
-        0.17,
-        0.32,
-        -0.3
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        16
-      ]
-    },
-    {
-      "key": "spare-flare",
-      "name": "Évasement du tube de rechange",
-      "assetId": "primitive-cone",
-      "meshShape": "cone",
-      "joint": "spine",
-      "offset": [
-        0.33,
-        0.9,
-        -0.3
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        16
-      ]
-    },
-    {
-      "key": "sight",
-      "name": "Viseur optique MANPADS",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        -0.14,
-        0.52,
-        0.28
-      ],
-      "rotationOffset": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "key": "reload-pack",
-      "name": "Sac de rechargement",
-      "assetId": "primitive-cube",
-      "meshShape": "cube",
-      "joint": "spine",
-      "offset": [
-        -0.05,
-        0.18,
-        -0.32
       ],
       "rotationOffset": [
         0,
@@ -121,5 +51,10 @@
     "composite": true
   },
   "status": "composite_prefab_no_new_glb",
-  "model3dId": "warlike-tactical-anti-air-manpads-soldier"
+  "model3dId": "warlike-tactical-anti-air-manpads-soldier",
+  "missingEquipment": [
+    "Tube MANPADS de rechange (dos)",
+    "Viseur optique MANPADS",
+    "Sac de rechargement"
+  ]
 }

@@ -420,9 +420,9 @@
           "targetId": null,
           "bone": "Socket_Weapon",
           "offset": [
-            0,
-            0,
-            0
+            0.0088,
+            -0.0214,
+            0.141
           ],
           "rotationOffset": [
             0,
@@ -445,194 +445,6 @@
               0.02,
               0.28,
               0.34
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "underbarrel",
-      "parentKey": "root",
-      "name": "Lance-grenades sous canon",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 4.8,
-        "h": 28.16,
-        "depth3d": 4.8,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#2e332b",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            90,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0.02,
-              0.15,
-              0.5
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "grenade-40-1",
-      "parentKey": "root",
-      "name": "Grenade 40 mm",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 3.2,
-        "h": 7.68,
-        "depth3d": 3.2,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#6b6a3f",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            15,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              -0.15,
-              0.1,
-              0.27
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "grenade-40-2",
-      "parentKey": "root",
-      "name": "Grenade 40 mm",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 3.2,
-        "h": 7.68,
-        "depth3d": 3.2,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#6b6a3f",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            15,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0,
-              0.08,
-              0.29
-            ]
-          }
-        }
-      }
-    },
-    {
-      "key": "grenade-40-3",
-      "parentKey": "root",
-      "name": "Grenade 40 mm",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cylinder",
-        "meshShape": "cylinder",
-        "x": 0,
-        "y": 0,
-        "w": 3.2,
-        "h": 7.68,
-        "depth3d": 3.2,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#6b6a3f",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            15,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "spine",
-            "offset": [
-              0.15,
-              0.1,
-              0.27
             ]
           }
         }
@@ -755,9 +567,9 @@
           "targetId": null,
           "bone": "Socket_Carry",
           "offset": [
-            0,
-            0,
-            0
+            -0.0083,
+            -0.0125,
+            0.1445
           ],
           "rotationOffset": [
             72,
@@ -776,75 +588,13 @@
           }
         }
       }
-    },
-    {
-      "key": "breach-charge",
-      "parentKey": "root",
-      "name": "Charge de brèche",
-      "data": {
-        "type": "mesh3d",
-        "assetId": "primitive-cube",
-        "meshShape": "cube",
-        "x": 0,
-        "y": 0,
-        "w": 12.8,
-        "h": 16.64,
-        "depth3d": 3.84,
-        "elevation3d": 0,
-        "rotation": 0,
-        "color": "#3a3f36",
-        "colorCustomized": true,
-        "animationAuto": false,
-        "animationPreview": false,
-        "collision3d": false,
-        "socket3d": {
-          "enabled": true,
-          "targetId": null,
-          "bone": "Socket_Carry",
-          "offset": [
-            0,
-            0,
-            0
-          ],
-          "rotationOffset": [
-            0,
-            0,
-            0
-          ],
-          "followRotation": true,
-          "carry": {
-            "enabled": true,
-            "joint": "hips",
-            "offset": [
-              0.24,
-              -0.06,
-              0.1
-            ]
-          }
-        }
-      }
     }
   ],
   "objectReferences": {
     "rifle": {
       "socket3d": "root"
     },
-    "underbarrel": {
-      "socket3d": "root"
-    },
-    "grenade-40-1": {
-      "socket3d": "root"
-    },
-    "grenade-40-2": {
-      "socket3d": "root"
-    },
-    "grenade-40-3": {
-      "socket3d": "root"
-    },
     "breach-shotgun": {
-      "socket3d": "root"
-    },
-    "breach-charge": {
       "socket3d": "root"
     }
   },

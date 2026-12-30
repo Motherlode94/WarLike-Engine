@@ -45,6 +45,44 @@ add('PanelInteract','Commando · interaction',1.9,[rest,{...low,left:guard,right
 add('EnterVehicle','Équipage · monter',1.8,mount);
 add('ExitVehicle','Équipage · descendre',1.8,[...mount].reverse());
 add('Drive','Équipage · conduite',3.2,[seat,{...seat,left:[-.23,.06,.79],right:[-.17,-.35,.8],turn:-6},seat,{...seat,left:[-.17,-.35,.8],right:[-.23,.06,.79],turn:6},seat],true);
+// Narrative clips are independent of health, morale and unit ownership.
+// End poses match the idle loops so a script can choose how long they last.
+const wounded={pitch:88,drop:.71,bend:-3,look:-12,turn:9,headYaw:56,
+ left:[.53,.61,.21],right:[.49,-.54,.18],legs:[0,12,-7,26]};
+const collapse=[rest,{...low,bend:28,look:21},kneel,{...work,look:28},descend,
+ {...down[5],look:-8,headYaw:32},wounded];
+add('FallWounded','Blessé · tomber au sol',1.25,collapse);
+add('Downed','Blessé · respiration au sol',3.4,[wounded,
+ {...wounded,bend:-5,look:-15,headYaw:52},wounded],true);
+add('RecoverWounded','Blessé · se relever avec effort',3.2,
+ [wounded,collapse[5],descend,work,kneel,{...kneel,bend:25},low,rest]);
+const handsUp={left:[.37,.85,.23],right:[.37,.85,.23],look:9};
+const raise=[rest,{left:[.53,.05,.62],right:[.53,.05,.62],look:5},handsUp];
+add('RaiseHands','Reddition · lever les mains',1.1,raise);
+add('Surrender','Reddition · mains en l’air',2.6,[handsUp,
+ {...handsUp,left:[.39,.82,.22],right:[.38,.83,.21],look:12,bend:2},handsUp],true);
+add('LowerHands','Reddition · baisser les mains',1.15,[...raise].reverse());
+add('GroundWork','Interaction · travail au sol',2.2,[work,
+ {...work,turn:7,right:[-.52,-.65,.53]},work,
+ {...work,turn:-7,left:[-.47,-.66,.58]},work],true);
+
+// Piggyback pair. Same facing, patient root 0.30 model metres behind the
+// carrier at ground height. Both clips share a clock. No object translation.
+const support={left:[.23,-.92,-.19],right:[.23,-.92,-.19],bend:19,look:-14};
+const passenger={left:[-.13,-.23,.9],right:[-.13,-.23,.9],bend:25,look:23,
+ headYaw:-24,legs:[-82,99,-82,99],spread:22,drop:-.18};
+const stride=[[-23,13,12,10],[0,0,-13,44],[12,10,-23,13],[-13,44,0,0],[-23,13,12,10]];
+for(const moving of [false,true]){
+ const period=moving?1.35:3;
+ const phases=moving?[0,1,0,-1,0]:[0,1,0];
+ const paired=(base,rider)=>phases.map((phase,i)=>({...base,
+  legs:!rider&&moving?stride[i]:base.legs,
+  drop:(base.drop||0)-(moving ? .022 : .005)*Math.abs(phase),
+  turn:phase*(moving?4:1),bend:base.bend+Math.abs(phase)*(moving?1:-1)
+ }));
+ add(moving?'BackCarryWalk':'BackCarryIdle',moving?'Porteur · marche avec blessé':'Porteur · arrêt avec blessé',period,paired(support,false),true);
+ add(moving?'CarriedWalk':'CarriedIdle',moving?'Transporté · sur le dos en marche':'Transporté · sur le dos à l’arrêt',period,paired(passenger,true),true);
+}
 export const militaryClips=rows.map(({frames,...info})=>info);
 
 const scale=(v,s)=>v.map(x=>x*s),sum=(a,b)=>a.map((x,i)=>x+b[i]);
@@ -75,12 +113,17 @@ function arm(nodes,pose,side,target){
  pose['UpperArm_'+side]=shoulder;
  pose['LowerArm_'+side]=align(lower,rotate(inverse(shoulder),sum(scale(dir,reach),scale(elbow,-1))));
 }
+// Compose a local pitch with yaw (head) or abduction (thighs).
+function coupled(pitch,other,index){
+ const [x,,,w]=axis(0,pitch),q=axis(index,other),v=q[index];
+ return index===1?[x*q[3],w*v,x*v,w*q[3]]:[x*q[3],-x*v,w*v,w*q[3]];
+}
 function frame(nodes,p){
- const pose={Hips:axis(0,p.pitch),Spine:axis(0,p.bend),Chest:axis(1,p.turn),Head:axis(0,p.look)};
+ const pose={Hips:axis(0,p.pitch),Spine:axis(0,p.bend),Chest:axis(1,p.turn),Head:coupled(p.look,p.headYaw,1)};
  const legs=p.legs||[0,0,0,0];
  for(const [side,i,target] of [['L',0,p.left],['R',2,p.right]]){
   arm(nodes,pose,side,target||ready);
-  pose['UpperLeg_'+side]=axis(0,legs[i]);
+  pose['UpperLeg_'+side]=coupled(legs[i],side==='L'?p.spread:-(p.spread||0),2);
   pose['LowerLeg_'+side]=axis(0,legs[i+1]);
   pose['Foot_'+side]=axis(0,Math.max(-45,Math.min(45,-legs[i]-legs[i+1])));
  }

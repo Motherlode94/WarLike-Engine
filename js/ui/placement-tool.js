@@ -16,7 +16,7 @@ import {readPrefabs,prefabMode} from '../core/prefab-library.js';
 import {instantiatePlacedPrefab} from '../core/editor-prefab-placement.js';
 import {moveHierarchyEntities} from '../core/editor-hierarchy-drop.js';
 import {placeEntityOnSurface3d,deleteEntitySubtrees} from '../core/scene-graph-v2.js';
-import {placementBrush,defaultPlacementBrush,placementVariation,spacingReached,placementBlockedBy,footprintOutline,placeAt2d,snapPoint3d,scaleObject,objectsInRadius} from '../core/placement.js';
+import {placementBrush,defaultPlacementBrush,placementVariation,spacingReached,placementBlockedBy,applyPlacedRootPose3d,footprintOutline,placeAt2d,snapPoint3d,scaleObject,objectsInRadius} from '../core/placement.js';
 import {showMarkers,clearMarkers} from '../core/ground-markers.js';
 
 const PREF='warlike.placement.brush.v1';
@@ -77,8 +77,10 @@ export function placementCandidate({point=null,hit=null},{entities=state.entitie
   placeEntityOnSurface3d(o,{...hit,point:snapPoint3d(hit.point,brush)},{alignNormal:brush.alignToNormal,smartContact:true,geometry});
   // Whole prefab hierarchy (composite character + equipment), not the bare root.
   made=prefab3dHierarchy(source.id,nextId,o.x,o.y);if(!made)return null;
-  const root=made.entities.find(e=>e.id===made.rootId);
-  for(const key of ['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d'])if(o[key]!==undefined)root[key]=o[key];
+  // The whole hierarchy stands on the surface, not only the root: socket equipment keeps its
+  // authored offset from the root instead of its raw prefab elevation (0), which made the
+  // avoid-overlap test reject tactical variants placed on a raised platform.
+  const root=applyPlacedRootPose3d(made.entities,made.rootId,o);
   root.name=(get3dAsset(source.id)?.name||'Objet')+' '+nextId;
  }
  if(!preview&&brush.avoidOverlap){
@@ -166,7 +168,7 @@ function preview(event){
   if(!event||event.shiftKey||placementTool.source?.kind!=='asset')return;
   const at=pointerTarget(event);if(!at)return;
   const made=placementCandidate(at,{preview:true});const o=made?.entities?.[0];if(!o)return;
-  const blocked=placementTool.brush.avoidOverlap&&placementBlockedBy(state.entities,o,{mode:'3d'});
+  const blocked=placementTool.brush.avoidOverlap&&made.entities.map(e=>placementBlockedBy(state.entities,e,{mode:'3d',ignore:made.entities.map(m=>m.id)})).find(Boolean);
   view3d.assetPlacementPreview={...o,_survivalPreview:true};status(blocked?'Occupé par « '+blocked.name+' »':'');
   // FP.07: its footprint on the ground (the area the overlap test checks), green or red.
   const outline=footprintOutline(o,'3d'),h=(Number(o.elevation3d)||0)*64;

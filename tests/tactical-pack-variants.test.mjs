@@ -41,6 +41,7 @@ test('the catalogue holds the 5 variants beside the 7 original characters, on th
   assert.deepEqual(recipe.equipment,v.equipment);
   assert.deepEqual(recipe.missingEquipment,v.missingEquipment,v.id+' missing equipment documented');
   assert.ok(v.missingEquipment.length>0,v.id+' honestly lists what the catalogue lacks');
+  assert.ok(recipe.children.every(c=>c.meshShape==='glb'&&!c.assetId.startsWith('primitive-')),v.id+' recipe has no prototype child');
  }
 });
 

@@ -1,4 +1,4 @@
-import {instantiatePrefab} from '../core/prefab-library.js';
+import {instantiatePrefab,instantiatePrefabHierarchy} from '../core/prefab-library.js';
 import {defaultCollider3d} from '../core/collider-3d.js';
 import {realModels3d,importedModels3d,model3dById} from './real-models-3d.js';
 // Native WarLike 3D Beta library: procedural mesh kits, not 2D sprites.
@@ -140,6 +140,17 @@ export function prefab3d(id,nextId=1,x=120,y=120){
  const size=dimensions3d(a),realId=defaultRealModelFor(a.id),real=realId&&model3dById(realId);return {id:nextId,name:a.name+' '+nextId,type:'mesh3d',assetId:a.id,
  x,y,w:size.w,h:size.h,depth3d:size.d,meshShape:real?'glb':a.shape,elevation3d:0,color:a.color||'#ffffff',rotation:0,animationAuto:false,animationPreview:false,
  collision3d:collision,...(collision?{collider3d:defaultCollider3d()}:{}),...(real?{model3dId:realId}:a.shape==='glb'?{model3dId:a.id}:{})};
+}
+// A catalogue model whose native prefab is hierarchical (a character with
+// equipment children, for example) instantiates as a whole hierarchy; every
+// other model keeps the single-object prefab3d result. Built-in templates
+// have no writable user-library source, so prefab links are dropped.
+export function prefab3dHierarchy(id,nextId=1,x=120,y=120){
+ const a=get3dAsset(id);if(!a)return null;
+ if(!a.nativePrefab?.nodes?.length){const object=prefab3d(id,nextId,x,y);return object?{entities:[object],nextId:nextId+1,rootId:nextId}:null}
+ const result=instantiatePrefabHierarchy(a.nativePrefab,nextId,x,y);
+ for(const entity of result.entities)for(const field of ['prefabSourceId','prefabOverrides','prefabLinks','prefabNodeKey','prefabInstanceRootId'])delete entity[field];
+ return result;
 }
 export function thumbnail3d(asset){
  const a=typeof asset==='string'?get3dAsset(asset):asset;if(!a)return '';

@@ -24,7 +24,7 @@ import {captureGameScene,sceneDefinition} from '../core/game-project.js';
 import {quaterniusModels3d} from '../assets/quaternius-game-assets.js';
 import {catalog,urlFor} from '../assets/catalog.js';
 import {freeSprites2d,freeModels3d,freeUiAssets,freeAudioAssets} from '../assets/free-game-assets.js';
-import {allAssets3d,prefab3d,url3d,get3dAsset} from '../assets/catalog-3d.js';
+import {allAssets3d,prefab3d,prefab3dHierarchy,url3d,get3dAsset} from '../assets/catalog-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {state,notify,replaceEntities} from '../core/state.js';
 import {addPrefab} from '../core/scene.js';
@@ -148,7 +148,7 @@ export function initVisualAssetPacks(){
  const button=(parent,label,action)=>{const b=element('button','',label);b.type='button';b.disabled=state.playing;b.onclick=action;parent.append(b);return b};
  const add=asset=>{
   if(state.playing)return;
-  if(workspace.mode==='3d'){const entity=prefab3d(asset.id,state.nextId,120+(state.nextId%8)*45,120+(state.nextId%5)*40);if(!entity)return;placeNewAssetOnSupport3d(entity);state.nextId++;state.entities.push(entity);state.selected=[entity.id];record('Ajouter '+asset.name);notify()}
+  if(workspace.mode==='3d'){const made=prefab3dHierarchy(asset.id,state.nextId,120+(state.nextId%8)*45,120+(state.nextId%5)*40);if(!made)return;const entity=made.entities.find(o=>o.id===made.rootId);placeNewAssetOnSupport3d(entity);state.nextId=made.nextId;state.entities.push(...made.entities);state.selected=[made.rootId];record('Ajouter '+asset.name);notify()}
   else addPrefab(asset.id);
  };
  const projectSignature=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,state.playing,(gameProject.scripts||[]).map(s=>[s.id,s.name,s.revision]),state.entities.filter(o=>o.sequence||o.sequences?.length).map(o=>[o.id,o.name,o.sequence?.name,o.sequence?.event,(o.sequences||[]).map(s=>[s.name,s.event])]),gameProject.scenes.map(s=>[s.id,s.name]),state.entities.filter(o=>o.csharpScript).map(o=>[o.id,o.name,o.csharpScript.name]),[...importedModels3d.keys()],readPrefabs().map(p=>[p.id,p.name,p.mode,p.components?.type])]);

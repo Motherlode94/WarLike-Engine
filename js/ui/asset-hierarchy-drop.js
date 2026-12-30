@@ -13,7 +13,7 @@ import {workspace} from '../core/workspaces.js';
 import {record} from '../core/history.js';
 import {gameProject} from '../core/game-project.js';
 import {getAsset} from '../assets/catalog.js';
-import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {get3dAsset,prefab3d,prefab3dHierarchy} from '../assets/catalog-3d.js';
 import {solidCollider2d} from '../core/physics-2d.js';
 import {defaultBoxCollider2d} from '../core/unity-physics-2d.js';
 import {placeAtCreationPivot} from '../core/editor-create-catalog.js';
@@ -55,14 +55,17 @@ export function entityFromLibraryAsset(assetId,id,mode){
 }
 // Adds the asset to the scene, optionally under a parent. Returns the new state or throws.
 export function dropAssetInHierarchy(entities,nextId,assetId,{mode,parentId=null,place=null}={}){
- const o=entityFromLibraryAsset(assetId,nextId,mode);
+ // A hierarchical catalogue prefab (character + equipment) drops as a whole.
+ const made=mode==='3d'?prefab3dHierarchy(assetId,nextId,120+(nextId%10)*25,120+(nextId%7)*25):null;
+ const o=made?made.entities.find(e=>e.id===made.rootId):entityFromLibraryAsset(assetId,nextId,mode);
  if(!o)throw Error('Asset absent ou incompatible avec un projet '+String(mode).toUpperCase()+'.');
+ if(made)o.name=get3dAsset(assetId).name;
 
  if(parentId!=null&&!entities.some(e=>e.id===parentId))throw Error('Parent de dépôt absent.');
  const taken=new Set(entities.map(e=>e.name));
  if(taken.has(o.name)){let i=1;while(taken.has(o.name+' ('+i+')'))i++;o.name+=' ('+i+')'}
  place?.(o);
- const plan=planEditorCreation(entities,nextId+1,[o],o.id);
+ const plan=planEditorCreation(entities,made?made.nextId:nextId+1,made?made.entities:[o],o.id);
  let next=plan.entities;
  if(parentId!=null)next=moveHierarchyEntities(next,[o.id],{targetId:parentId,placement:'inside',mode}).entities;
  return {...plan,entities:next,entity:o};

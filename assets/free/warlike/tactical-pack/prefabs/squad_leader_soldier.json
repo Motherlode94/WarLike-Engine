@@ -1,0 +1,1059 @@
+{
+  "id": "warlike-tactical-squad-leader-soldier-prefab",
+  "name": "Squad Leader Soldier",
+  "mode": "3d",
+  "version": 4,
+  "coordinateSpace": "legacy-world",
+  "rootKey": "root",
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-squad-leader-soldier",
+    "model3dId": "warlike-tactical-squad-leader-soldier",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 53.0191650390625,
+    "h": 115.19999694824219,
+    "depth3d": 48.29052734375,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#ffffff",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "capsule",
+      "width": 0.8284244537353516,
+      "height": 1.7999999523162842,
+      "depth": 0.7545394897460938,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "Idle",
+          "clip": "Idle",
+          "duration": 2,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-1",
+          "name": "Walk",
+          "clip": "Walk",
+          "duration": 1.2000000476837158,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-2",
+          "name": "Run",
+          "clip": "Run",
+          "duration": 0.800000011920929,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-3",
+          "name": "Sprint",
+          "clip": "Sprint",
+          "duration": 0.6499999761581421,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-4",
+          "name": "Crouch",
+          "clip": "Crouch",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-5",
+          "name": "CrouchWalk",
+          "clip": "CrouchWalk",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-6",
+          "name": "Jump",
+          "clip": "Jump",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-7",
+          "name": "TurnLeft",
+          "clip": "TurnLeft",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-8",
+          "name": "TurnRight",
+          "clip": "TurnRight",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 340,
+          "events": []
+        },
+        {
+          "id": "clip-9",
+          "name": "Interact",
+          "clip": "Interact",
+          "duration": 1.5,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 340,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    }
+  },
+  "nodes": [
+    {
+      "key": "root",
+      "parentKey": null,
+      "name": "Squad Leader Soldier",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-squad-leader-soldier",
+        "model3dId": "warlike-tactical-squad-leader-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 53.0191650390625,
+        "h": 115.19999694824219,
+        "depth3d": 48.29052734375,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.8284244537353516,
+          "height": 1.7999999523162842,
+          "depth": 0.7545394897460938,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        }
+      }
+    },
+    {
+      "key": "carbine",
+      "parentKey": "root",
+      "name": "Carabine T2",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-weapon-carbine",
+        "model3dId": "warlike-tactical-weapon-carbine",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 4.256,
+        "h": 19.79,
+        "depth3d": 46.592,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "state-Idle",
+          "states": [
+            {
+              "id": "state-Idle",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Fire",
+              "name": "Fire",
+              "clip": "Fire",
+              "duration": 0.12,
+              "loop": false,
+              "speed": 1,
+              "x": 320,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Reload",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.2,
+              "loop": false,
+              "speed": 1,
+              "x": 580,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [
+            {
+              "from": "state-Idle",
+              "to": "state-Fire",
+              "conditions": [
+                {
+                  "parameter": "fire",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Fire",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "state-Idle",
+              "to": "state-Reload",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Reload",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            }
+          ],
+          "layers": [],
+          "parameters": [
+            {
+              "name": "fire",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
+        },
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Weapon",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            8,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "secondHand": {
+            "enabled": true,
+            "position": [
+              -0.0088,
+              0.0434,
+              0.1455
+            ]
+          },
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              0.05,
+              0.18,
+              0.33
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "beret",
+      "parentKey": "root",
+      "name": "Béret",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cylinder",
+        "meshShape": "cylinder",
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 3.52,
+        "depth3d": 16,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#27351f",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            9
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "head",
+            "offset": [
+              0.02,
+              0.17,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "headset-left",
+      "parentKey": "root",
+      "name": "Casque headset — écouteur",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cube",
+        "meshShape": "cube",
+        "x": 0,
+        "y": 0,
+        "w": 3.2,
+        "h": 7.04,
+        "depth3d": 7.04,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#1d201c",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "head",
+            "offset": [
+              0.135,
+              0.02,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "headset-right",
+      "parentKey": "root",
+      "name": "Casque headset — écouteur",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cube",
+        "meshShape": "cube",
+        "x": 0,
+        "y": 0,
+        "w": 3.2,
+        "h": 7.04,
+        "depth3d": 7.04,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#1d201c",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "head",
+            "offset": [
+              -0.135,
+              0.02,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "headset-mic",
+      "parentKey": "root",
+      "name": "Micro du headset",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cylinder",
+        "meshShape": "cylinder",
+        "x": 0,
+        "y": 0,
+        "w": 1.152,
+        "h": 12.8,
+        "depth3d": 1.152,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#1d201c",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            65,
+            0,
+            35
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "head",
+            "offset": [
+              -0.1,
+              -0.07,
+              0.12
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "antenna",
+      "parentKey": "root",
+      "name": "Antenne radio",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cylinder",
+        "meshShape": "cylinder",
+        "x": 0,
+        "y": 0,
+        "w": 0.896,
+        "h": 54.4,
+        "depth3d": 0.896,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#20241f",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            -7
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              -0.25,
+              0.72,
+              -0.26
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "holster",
+      "parentKey": "root",
+      "name": "Holster",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cube",
+        "meshShape": "cube",
+        "x": 0,
+        "y": 0,
+        "w": 5.76,
+        "h": 15.36,
+        "depth3d": 8.32,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#33302a",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "hips",
+            "offset": [
+              -0.25,
+              -0.1,
+              0.03
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "pistol",
+      "parentKey": "root",
+      "name": "Pistolet T12",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-weapon-service-pistol",
+        "model3dId": "warlike-tactical-weapon-service-pistol",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 1.946,
+        "h": 11.136,
+        "depth3d": 12.032,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "state-Idle",
+          "states": [
+            {
+              "id": "state-Idle",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Fire",
+              "name": "Fire",
+              "clip": "Fire",
+              "duration": 0.12,
+              "loop": false,
+              "speed": 1,
+              "x": 320,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Reload",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.2,
+              "loop": false,
+              "speed": 1,
+              "x": 580,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [
+            {
+              "from": "state-Idle",
+              "to": "state-Fire",
+              "conditions": [
+                {
+                  "parameter": "fire",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Fire",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "state-Idle",
+              "to": "state-Reload",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Reload",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            }
+          ],
+          "layers": [],
+          "parameters": [
+            {
+              "name": "fire",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
+        },
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            78,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "hips",
+            "offset": [
+              -0.25,
+              0.03,
+              0.04
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "tablet",
+      "parentKey": "root",
+      "name": "Tablette tactique",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cube",
+        "meshShape": "cube",
+        "x": 0,
+        "y": 0,
+        "w": 13.44,
+        "h": 17.28,
+        "depth3d": 1.6,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#141a20",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            -14,
+            -22,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              0.24,
+              0.02,
+              0.31
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "laser",
+      "parentKey": "root",
+      "name": "Pointeur laser",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-cylinder",
+        "meshShape": "cylinder",
+        "x": 0,
+        "y": 0,
+        "w": 2.24,
+        "h": 8.96,
+        "depth3d": 2.24,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#262a26",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            90,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              0.17,
+              0.4,
+              0.35
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "laser-tip",
+      "parentKey": "root",
+      "name": "Émetteur laser",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "primitive-sphere",
+        "meshShape": "sphere",
+        "x": 0,
+        "y": 0,
+        "w": 2.88,
+        "h": 2.88,
+        "depth3d": 2.88,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#b3231b",
+        "colorCustomized": true,
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              0.17,
+              0.4,
+              0.43
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "objectReferences": {
+    "carbine": {
+      "socket3d": "root"
+    },
+    "beret": {
+      "socket3d": "root"
+    },
+    "headset-left": {
+      "socket3d": "root"
+    },
+    "headset-right": {
+      "socket3d": "root"
+    },
+    "headset-mic": {
+      "socket3d": "root"
+    },
+    "antenna": {
+      "socket3d": "root"
+    },
+    "holster": {
+      "socket3d": "root"
+    },
+    "pistol": {
+      "socket3d": "root"
+    },
+    "tablet": {
+      "socket3d": "root"
+    },
+    "laser": {
+      "socket3d": "root"
+    },
+    "laser-tip": {
+      "socket3d": "root"
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true,
+    "composite": true,
+    "baseModelId": "warlike-tactical-modern-infantry-soldier"
+  }
+}

@@ -71,7 +71,7 @@ export function runBench(units=50,frames=120){
       list.push(...copies);
     }
   }
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const soldiers=list.filter(e=>(e.tags||[]).includes('RTSUnit'));

@@ -15,6 +15,9 @@ const combatSource=readFileSync(new URL(
 const previewSource=readFileSync(new URL(
   '../examples/gameplay/3d/rts/RTSOrderPreview.wls',import.meta.url),'utf8');
 const scriptOf=(e,name)=>(e.warScripts||[]).find(s=>s.name===name);
+// Sources dédupliquées : une copie par script dans game.scripts, les attaches
+// la référencent par scriptId (warScriptSource du runtime). Résoudre comme lui.
+const resolvedSource=comp=>scene.workspaces['3d'].game.scripts.find(s=>s.id===comp.scriptId)?.source??comp.source;
 const units=entities.filter(e=>(e.tags||[]).includes('RTSUnit')&&e.enabled!==false);
 const factionOf=e=>scriptOf(e,'RTSUnitIdentity.wls').values.factionId??0;
 const player=units.filter(e=>factionOf(e)===0);
@@ -70,7 +73,7 @@ test('tir à vue : RTSUnitCombat sur les 14 unités, paramètres Inspector régl
     const combat=scriptOf(e,'RTSUnitCombat.wls');
     assert.ok(combat,e.name+' a RTSUnitCombat');
     assert.equal(combat.enabled,true);
-    assert.equal(combat.source,combatSource,'source embarquée = exemple du repo');
+    assert.equal(resolvedSource(combat),combatSource,'source embarquée = exemple du repo');
     assert.ok(combat.values.attackRange>0&&combat.values.fireInterval>0);
   }
   // Régression 2026-12-29 : joueur chaseTarget=false se figeait au
@@ -94,7 +97,7 @@ test('visualisation des ordres : RTSOrderPreview branché, ancien clic droit dé
   assert.equal(hosts.length,1);
   const preview=scriptOf(hosts[0],'RTSOrderPreview.wls');
   assert.equal(preview.enabled,true);
-  assert.equal(preview.source,previewSource);
+  assert.equal(resolvedSource(preview),previewSource);
   assert.ok(preview.values.formationShape&&preview.values.formationSpacing>0);
   for(const e of entities){
     const pointer=scriptOf(e,'RTSPointerOrders.wls');
@@ -198,7 +201,7 @@ function duel(obstacle,extra=[],steps=200,setup=null){
   const list=[a,b,...extra];
   if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-13*64,y:4.9*64,
     w:128,h:128,depth3d:128,elevation3d:2,collision3d:true,solid3d:true,rotation:0});
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const startA=[a.x,a.y],startB=[b.x,b.y];
@@ -342,7 +345,7 @@ test('HUD tactique dans la scène : visible avant Play, liaisons branchées, auc
   const controller=scriptOf(canvas,'RTSTacticalHudController.wls');
   assert.ok(controller,'contrôleur attaché au HUD');
   assert.equal(controller.enabled,true);
-  assert.equal(controller.source,hudControllerSource);
+  assert.equal(resolvedSource(controller),hudControllerSource);
   assert.equal(controller.values.groupOrders,
     entities.find(e=>e.name==='GroupOrderManager').id);
   assert.doesNotMatch(hudControllerSource,/CreateTactical/);
@@ -376,7 +379,7 @@ test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspec
   for(const [name,type,faction] of expected){
     const prod=productionOf(name);
     assert.ok(prod,name+' a RTSBuildingProduction');
-    assert.equal(prod.source,productionSource,name+' source = exemple repo');
+    assert.equal(resolvedSource(prod),productionSource,name+' source = exemple repo');
     assert.equal(prod.values.buildingType,type);
     assert.equal(prod.values.factionId,faction);
     assert.ok(prod.values.creditCost>0&&prod.values.productionTime>0&&
@@ -471,7 +474,7 @@ function produce(buildingName,buttonLabel,steps,setup=null,overrides=null){
     const target=list.find(e=>e.name===entityName);
     scriptOf(target,scriptName).values[field]=value;
   }
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const step=n=>{for(let i=0;i<n;i++){runtime.update(0.05,ctx);
@@ -614,7 +617,7 @@ test('avance comparable des deux camps sans ordre (régression 2026-12-29)',()=>
   const start=new Map(simUnits.map(e=>[e.id,[e.x/64,e.y/64]]));
   const prev=new Map(simUnits.map(e=>[e.id,[e.x,e.y]]));
   const travelled=new Map(simUnits.map(e=>[e.id,0]));
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   for(let i=0;i<200;i++){

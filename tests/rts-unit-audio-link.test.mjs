@@ -53,7 +53,7 @@ const fields=(e,name)=>e.warScripts.find(
 const link=e=>fields(e,'RTSUnitAudioLink.wls');
 const audio=e=>fields(e,'RTSUnitAudio.wls');
 const make=(list)=>{
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',
     globals:{},keys:new Set(),pressedKeys:new Set(),
     log(){},signal(){}};
   const rt=new WarScriptRuntime();
@@ -193,9 +193,9 @@ test('compatibilité scène CENDRE_01 : scripts embarqués réels',()=>{
   const e=structuredClone(unit);
   e.id=nextId++;e.parentId=null;e.children=[];e.enabled=true;
   e.audioEnabled=true;e.audioClip='shot';e.audioLoop=false;
-  e.warScripts.push(
-    {name:'RTSUnitAudio.wls',source:audioSrc,values:{}},
-    {name:'RTSUnitAudioLink.wls',source:linkSrc,values:{}});
+  // Attache scènes étape 2 : audio + lien déjà sur l'unité, ne pas doubler.
+  for(const [name,source] of [['RTSUnitAudio.wls',audioSrc],['RTSUnitAudioLink.wls',linkSrc]])
+    if(!e.warScripts.some(w=>w.name===name))e.warScripts.push({name,source,values:{}});
   const step=make([e]);
   step.set(e,'RTSUnitCombat.wls','shotsFired',fields(e,'RTSUnitCombat.wls').shotsFired+1);
   step.set(e,'RTSUnitHealth.wls','totalDamageReceived',fields(e,'RTSUnitHealth.wls').totalDamageReceived+8);

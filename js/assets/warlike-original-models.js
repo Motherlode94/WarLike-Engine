@@ -4365,6 +4365,10 @@ warlikeOriginalModels3d.push(...[
    objectReferences:Object.fromEntries(children.map(c=>[c.key,{socket3d:'root'}])),
    validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true,composite:true,baseModelId:base.id}};
   return {...clone(base),id,name,nameFr,variantOf:base.id,baseModelId:base.id,equipment,
+   // The base GLB has its assault rifle welded into the single skinned
+   // primitive (disconnected island of 1451 triangles, measured on the file):
+   // strip it at load so only this variant's own weapon shows.
+   stripMeshIslands:[1451],
    tags:[nameFr,...equipment],
    recipeUrl:'./assets/free/warlike/tactical-pack/recipes/'+file+'.json',
    preparation:{...clone(base.preparation),composite:true,baseModelId:base.id,note:'Variante composite : même GLB que Modern Infantry Soldier, équipements en enfants du prefab.'},

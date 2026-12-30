@@ -17,7 +17,7 @@
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
 import {remapEntityReferences} from './scene-instance.js';
 import {getAsset} from '../assets/catalog.js';
-import {prefab3d} from '../assets/catalog-3d.js';
+import {prefab3dHierarchy} from '../assets/catalog-3d.js';
 
 /** @typedef {import('../../types/scene-object').SceneObject} SceneObject */
 export const PREFAB_SCRIPT_CALLS=Object.freeze(['Instantiate','Destroy','Find','FindWithTag','CountWithTag','GameObject.Exists','GameObject.Name','GameObject.Position','GameObject.SetPosition','GameObject.SetActive','GameObject.Parent','GameObject.SetParent','Prefab.Preload','Prefab.Release']);
@@ -63,9 +63,13 @@ function resolveSource(entities,source,mode){
  if(typeof source!=='string'||!source||source.length>120)throw Error('Source attendue : identifiant, nom d’objet ou asset du catalogue.');
  const model=entities.find(o=>o.name===source&&!o._sequenceDestroyed&&!o._pooled&&!o._spawned);
  if(model)return {key:'name:'+source,model};
- const made=mode==='3d'?prefab3d(source,1,0,0):catalog2d(source);
- if(!made)throw Error('Aucun objet ni asset nommé « '+source+' ».');
- return {key:'asset:'+source,model:/** @type {SceneObject} */(made),fromCatalogue:true};
+ // Whole prefab hierarchy: a composite catalogue character keeps its
+ // equipment children (weapons, props), not just the bare root model.
+ const made=mode==='3d'?prefab3dHierarchy(source,1,0,0):null;
+ const single=mode==='3d'?null:catalog2d(source);
+ if(mode==='3d'?!made:!single)throw Error('Aucun objet ni asset nommé « '+source+' ».');
+ const tree=made?made.entities:[single];
+ return {key:'asset:'+source,model:/** @type {SceneObject} */(tree[0]),tree,fromCatalogue:true};
 }
 /** @param {string} id */
 function catalog2d(id){const asset=getAsset(id);if(!asset)return null;return {id:1,name:asset.name,type:'prefab',assetId:asset.id,x:0,y:0,w:asset.width,h:asset.height,color:'#6f9eaf',hp:asset.hp,animation:asset.kind==='effect'?'loop':'idle',animationSpeed:1}}
@@ -89,7 +93,7 @@ function freshCopy(copy){
 export function instantiateObject(ctx,source,{position,rotationY,parentId,fresh=false}={}){
  const entities=/** @type {SceneObject[]} */(ctx.entities),mode=ctx.mode==='3d'?'3d':'2d';
  if(++prefabRuntime.spawnedThisFrame>MAX_SPAWNS_PER_FRAME)throw Error(MAX_SPAWNS_PER_FRAME+' instanciations maximum par image.');
- const {key,model,fromCatalogue}=resolveSource(entities,source,mode);
+ const {key,model,tree:catalogueTree,fromCatalogue}=resolveSource(entities,source,mode);
  if(parentId!==undefined&&parentId!==0)liveObject(entities,parentId);
  let root;
  const pooled=fresh?undefined:prefabRuntime.pools.get(key)?.find(id=>byId(entities,id)?._pooled);
@@ -104,7 +108,7 @@ export function instantiateObject(ctx,source,{position,rotationY,parentId,fresh=
   setActiveSelf(root,true);root.visible=template.visible!==false;
   moveTree(entities,root,positionOf(template,mode),mode);
  }else{
-  const tree=fromCatalogue?[model]:subtree(entities,model);
+  const tree=fromCatalogue?catalogueTree:subtree(entities,model);
   if(entities.length+tree.length>MAX_SCENE_OBJECTS)throw Error('Limite de '+MAX_SCENE_OBJECTS+' objets atteinte.');
   let next=nextFreeId(entities);const ids=new Map(tree.map(o=>[o.id,next++]));
   const copies=tree.map(o=>{const copy=freshCopy(structuredClone(o));copy.id=/** @type {number} */(ids.get(o.id));copy.parentId=o===model?null:(ids.get(/** @type {number} */(o.parentId))??o.parentId??null);copy._spawned=true;if(o===model){copy.name=String(o.name||'Objet')+' (copie)';if(o.enabled===false)copy.enabled=true;if(o.visible===false&&!fromCatalogue)copy.visible=true}return Object.assign(remapEntityReferences(copy,/** @type {any} */(ids)),{id:copy.id,parentId:copy.parentId})});

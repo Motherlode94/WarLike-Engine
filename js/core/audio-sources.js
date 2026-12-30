@@ -119,6 +119,31 @@ export function updateAudioSources(now=performance.now()/1000){
  for(const id of [...last.keys()])if(!liveIds.has(id))last.delete(id);
  for(const id of [...dopplerState.keys()])if(!liveIds.has(id))dopplerState.delete(id);
 }
+/** Length (s) of the entity's imported clip, 0 when none is loaded. */
+export const importedClipDuration=o=>Number(audioClips.get(o?.id)?.buffer?.duration)||0;
+/**
+ * PlayOneShot for an imported clip: the buffer imported on this
+ * entity (Inspector « imported » / file name), through the same
+ * gain/pan/mixer destination as catalogue clips. Returns the
+ * clip length in seconds, 0 when nothing could play (no imported
+ * buffer or audio not running) — never a catalogue fallback tone.
+ */
+export function playImportedOneShot(o,{gain=1,pan=0,destination=null,pitch=1}={}){
+ const clip=audioClips.get(o?.id);
+ if(!clip?.buffer||!audio.enabled||!audio.context||audio.context.state!=='running')return 0;
+ const rate=Math.max(.05,Math.min(3,Math.abs(Number(pitch))||1));
+ const source=audio.context.createBufferSource(),level=audio.context.createGain();
+ source.buffer=clip.buffer;if(source.playbackRate)source.playbackRate.value=rate;
+ level.gain.value=Math.max(0,Math.min(1,Number(gain)||0));
+ let panner=null;
+ if(audio.context.createStereoPanner){panner=audio.context.createStereoPanner();panner.pan.value=Math.max(-1,Math.min(1,Number(pan)||0))}
+ source.connect(level);
+ const out=destination||audio.master;
+ if(panner){level.connect(panner);panner.connect(out)}else level.connect(out);
+ source.onended=()=>{source.disconnect();level.disconnect();panner?.disconnect()};
+ source.start();
+ return (Number(clip.buffer.duration)||0)/rate;
+}
 export function previewSound(o){unlockAudio();
  if(isProceduralLoop(o?.audioClip)&&audio.context){const s=audio.context.createBufferSource(),g=audio.context.createGain();s.buffer=proceduralLoopBuffer(audio.context,o.audioClip);s.loop=true;g.gain.value=.6;s.connect(g);g.connect(audio.master);s.start();s.stop(audio.context.currentTime+2.5);s.onended=()=>{s.disconnect();g.disconnect()};return true}if(o?.audioClip==='imported'){const clip=audioClips.get(o.id);if(!clip)return false;
  const s=audio.context.createBufferSource();s.buffer=clip.buffer;s.connect(audio.master);s.start();return true}

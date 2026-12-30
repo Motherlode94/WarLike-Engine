@@ -52,7 +52,17 @@ test('orientations initiales : chaque camp fait face à l’autre, sans compensa
     }
   }
   const gap=Math.hypot(pc[0]-ec[0],pc[1]-ec[1]);
-  assert.ok(gap<=24,'camps à portée de tir initiale ('+gap.toFixed(1)+' m)');
+  // Composition RTS (retour Hardi « trop proche ») : zone neutre entre
+  // les camps, hors détection au spawn, contact après avance.
+  assert.ok(gap>32&&gap<72,'zone neutre entre camps ('+gap.toFixed(1)+' m)');
+  const camera=entities.find(e=>e.name==='Main Camera');
+  assert.ok(camera.sceneCamera3d.strategy.zoom>=48,'caméra reculée');
+  assert.ok(camera.sceneCamera3d.strategy.zoomMax>=120,'zoom arrière large');
+  // Escouades dispersées, pas en paquet (captures de référence Hardi).
+  for(const list of [player,enemy])
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)
+      assert.ok(Math.hypot(worldPos(list[i])[0]-worldPos(list[j])[0],
+        worldPos(list[i])[1]-worldPos(list[j])[1])>4,'espacement escouade');
 });
 
 test('tir à vue : RTSUnitCombat sur les 14 unités, paramètres Inspector réglés dans la scène',()=>{
@@ -169,10 +179,22 @@ import {updateNavMeshAgents,setAgentDestination} from '../js/core/nav-mesh-agent
 // Sans obstacle, les deux tirent et la santé baisse ; un mur entre elles
 // bloque la ligne de vue et aucun tir ne part. L'orientation du regard
 // dépend de la convention #946 (fusionner #946 d'abord) : non assertée ici.
+// Déplace aussi les matrices persistantes (unités importées) : le
+// runtime reçoit un montage cohérent, pas seulement des coordonnées 2D.
+function placeFixture(e,x,y){
+  const dx=(x-e.x)/64,dz=(y-e.y)/64;
+  for(const key of ['worldMatrix3d','matrixReference3d','localMatrix3d']){
+    const m=e[key];if(m?.length===16){m[12]+=dx;m[14]+=dz;}
+  }
+  e.x=x;e.y=y;
+}
 function duel(obstacle,extra=[],steps=200,setup=null){
   const pick=name=>structuredClone(entities.find(e=>e.name===name));
   const a=pick('Soldat · RD Congo 1 · Fusilier');
   const b=pick('Ennemi · Hostile Commando 1 · Fusilier');
+  // Régression de comportement : positions du scénario de référence #967,
+  // indépendantes de la composition visuelle actuelle.
+  placeFixture(a,-139.83495935675901,313.1247052219824);placeFixture(b,-1547.834959356759,313.1247052219824);
   const list=[a,b,...extra];
   if(obstacle)list.push({id:9999,name:'Mur',type:'mesh3d',x:-13*64,y:4.9*64,
     w:128,h:128,depth3d:128,elevation3d:2,collision3d:true,solid3d:true,rotation:0});
@@ -236,10 +258,10 @@ test('décors de couvert dans la scène : équilibrés, colliders, spawns libres
     }
   }
   // Équilibre : chaque décor a son symétrique par rapport au centre
-  // entre les deux camps (x = -13 m).
+  // entre les deux camps (x = -32 m).
   const centers=covers.map(c=>[(c.x+c.w/2)/64,(c.y+c.depth3d/2)/64]);
   for(const [x,z] of centers)
-    assert.ok(centers.some(([mx,mz])=>Math.abs(mx-(-26-x))<0.6&&
+    assert.ok(centers.some(([mx,mz])=>Math.abs(mx-(-64-x))<0.6&&
       Math.abs(mz-z)<0.6),'symétrique pour le couvert en '+x+','+z);
   // Paramètres de repositionnement réglés dans la scène, deux camps.
   for(const e of units){
@@ -518,11 +540,14 @@ test('caserne ennemie : production IA automatique sur budget propre',()=>{
 });
 
 test('avance comparable des deux camps sans ordre (régression 2026-12-29)',()=>{
-  // Simulation réelle 7 contre 7 aux positions de la scène, couverts
+  // Simulation réelle 7 contre 7 aux positions de référence de #967, couverts
   // inclus, 10 s, aucun ordre joueur. Avant correctif : avance nette
   // moyenne joueur 2,5 m / ennemi 3,9 m, parcouru 4,1 m / 9,2 m.
   const list=[...units,...entities.filter(e=>(e.tags||[]).includes('Cover'))]
     .map(e=>structuredClone(e));
+  // Même montage que #967, sans changer les seuils de régression.
+  const positions={"258":[-139.83495935675901,313.1247052219824],"274":[-115.83495935675901,-156.1238820514139],"278":[-91.83495935675901,-602.1944340827492],"282":[-328.9977918979006,458.553021187032],"286":[-217.47762975434412,168.43301594217252],"290":[-318.8132800470595,-237.6359261270439],"294":[-115.83495935675901,615.8000351115502],"443":[-1547.834959356759,313.1247052219824],"449":[-1523.834959356759,615.8000351115502],"455":[-1499.834959356759,-602.1944340827492],"461":[-1736.9977918979007,458.553021187032],"467":[-1625.4776297543442,168.43301594217252],"473":[-1726.8132800470594,-237.6359261270439],"479":[-1523.834959356759,-156.1238820514139],"500":[-864,256],"501":[-864,-128],"502":[-864,-512],"503":[-544,128],"504":[-544,-320],"505":[-1184,128],"506":[-1184,-320],"507":[-691,653],"508":[-1075,653],"509":[-691,-755],"510":[-1075,-755]};
+  for(const e of list){assert.ok(positions[e.id],'fixture '+e.id);placeFixture(e,...positions[e.id]);}
   const simUnits=list.filter(e=>(e.tags||[]).includes('RTSUnit'));
   const start=new Map(simUnits.map(e=>[e.id,[e.x/64,e.y/64]]));
   const prev=new Map(simUnits.map(e=>[e.id,[e.x,e.y]]));

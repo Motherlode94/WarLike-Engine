@@ -321,7 +321,7 @@ test('HUD tactique dans la scène : visible avant Play, liaisons branchées, auc
   assert.equal(canvas.parentId,ui.id,'sous UI, dans la hiérarchie de la scène');
   const children=entities.filter(e=>e.parentId===canvas.id);
   assert.deepEqual(children.map(e=>e.name).sort(),
-    ['HUD Commandement','HUD Escouade','HUD Objectif']);
+    ['Cartes escouades','HUD Commandement','HUD Escouade','HUD Objectif']);
   const byName=name=>entities.find(e=>e.name===name);
   const bindings={};
   for(const e of entities)if(e.uiElement?.dataBinding)
@@ -367,7 +367,8 @@ test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspec
   assert.deepEqual(compiled.diagnostics,[],'RTSBuildingProduction compile');
   for(const param of ['buildingType','factionId','unitModel','spawnPoint',
     'rallyPoint','creditCost','supplyCost','productionTime','maxQueue',
-    'useOwnBudget','autoProduce','produceSignal','cancelSignal'])
+    'useOwnBudget','autoProduce','produceSignal','cancelSignal',
+    'produceSquad','squadKeyPrefix','squadNumberStart','squadCards'])
     assert.match(productionSource,new RegExp('public\\s+\\w+\\s+'+param+'\\b'),
       param+' exposé à l’Inspector');
   const expected=[['Caserne','Caserne',0],['Usine','Usine',0],
@@ -382,35 +383,60 @@ test('production : Caserne, Usine, Héliport et caserne ennemie branchés Inspec
       prod.values.maxQueue>=1,name+' coût/temps/file réglés');
     const model=entities.find(e=>e.id===prod.values.unitModel);
     assert.ok(model&&model.enabled===false,name+' modèle désactivé dans la scène');
-    assert.ok((model.tags||[]).includes('RTSUnit'),name+' modèle tagué RTSUnit');
-    // Source des unités produites : Realistic Assets uniquement
-    // (armes Tactical Weapons à part, via Socket_Weapon).
-    assert.match(model.assetId,/^warlike-meshy-/,
-      name+' modèle Realistic Assets ('+model.assetId+')');
     const building=entities.find(e=>e.name===name);
     assert.match(building.assetId,/^warlike-meshy-/,
       name+' bâtiment Realistic Assets');
-    assert.equal(model.navMeshAgent?.enabled,true,name+' modèle déplaçable');
+    if(prod.values.produceSquad){
+      // Caserne (deux factions) : modèle d'escouade RTSSquad, chaque
+      // membre Realistic Assets animé, arme Tactical Weapons socketée.
+      const squad=scriptOf(model,'RTSSquad.wls');
+      assert.ok(squad,name+' modèle d’escouade RTSSquad');
+      assert.ok(squad.values.targetSize>=5&&squad.values.targetSize<=6,
+        name+' escouade de 5-6 soldats');
+      for(let i=1;i<=squad.values.targetSize;i++){
+        const member=entities.find(e=>e.id===squad.values['memberModel'+i]);
+        assert.ok(member&&member.enabled===false,name+' membre '+i+' modèle désactivé');
+        assert.match(member.assetId,/^warlike-meshy-.*-animated$/,
+          name+' membre '+i+' Realistic Assets animé');
+        assert.equal(member.navMeshAgent?.enabled,true,name+' membre '+i+' déplaçable');
+        assert.ok(scriptOf(member,'RTSUnitCombat.wls'),name+' membre '+i+' combattant');
+        const weapon=entities.find(w=>w.parentId===member.id&&w.socket3d);
+        assert.ok(weapon&&weapon.assetId.includes('tactical-weapon'),
+          name+' membre '+i+' arme Tactical Weapons');
+        assert.equal(weapon.socket3d.targetId,member.id,
+          name+' membre '+i+' socket sur son porteur');
+      }
+    }else{
+      assert.ok((model.tags||[]).includes('RTSUnit'),name+' modèle tagué RTSUnit');
+      // Source des unités produites : Realistic Assets uniquement
+      // (armes Tactical Weapons à part, via Socket_Weapon).
+      assert.match(model.assetId,/^warlike-meshy-/,
+        name+' modèle Realistic Assets ('+model.assetId+')');
+      assert.equal(model.navMeshAgent?.enabled,true,name+' modèle déplaçable');
+    }
     for(const key of ['spawnPoint','rallyPoint'])
       assert.ok(entities.some(e=>e.id===prod.values[key]),
         name+' '+key+' présent dans la scène');
   }
-  // La recrue produite tire : le modèle porte RTSUnitCombat.
-  const recruitModel=entities.find(e=>e.id===productionOf('Caserne').values.unitModel);
-  assert.ok(scriptOf(recruitModel,'RTSUnitCombat.wls'),'modèle recrue armé et combattant');
-  const weapon=entities.find(w=>w.parentId===recruitModel.id&&w.socket3d);
-  assert.equal(weapon.socket3d.targetId,recruitModel.id,'arme socket sur le modèle');
+  // Économie IA alignée sur le joueur : même départ (2500 cr. /
+  // 500 munitions) et même revenu que le QG des communications
+  // (+25 cr./5 s = 5 cr./s), aucun avantage artificiel par défaut.
+  const enemyProd=productionOf('Caserne ennemie').values;
+  assert.equal(enemyProd.ownCredits,2500,'IA : crédits de départ = joueur');
+  assert.equal(enemyProd.ownSupplies,500,'IA : munitions de départ = joueur');
+  assert.equal(enemyProd.budgetIncomePerSecond,5,'IA : revenu = QG joueur');
   // Interface Canvas native : panneau + boutons produire/annuler par type.
   const panel=entities.find(e=>e.name==='Panneau Production');
   assert.ok(panel,'panneau Production dans le Canvas');
   const buttons=entities.filter(e=>e.parentId===panel.id&&
     e.uiElement?.kind==='button');
-  assert.equal(buttons.length,6,'produire + annuler pour les 3 types');
+  assert.equal(buttons.length,12,
+    '7 escouades infanterie + annulation + véhicule/hélicoptère et annulations');
   for(const b of buttons){
     assert.match(b.uiElement.eventName,/^hud:produce:/);
     assert.equal(b.uiElement.onClick?.length,1,b.name+' onClick natif');
-    assert.ok(['QueueProduction','CancelProduction'].includes(
-      b.uiElement.onClick[0].method));
+    assert.ok(['QueueProduction','CancelProduction','CancelSquadProduction']
+      .includes(b.uiElement.onClick[0].method));
   }
   // Sauvegarde/réouverture : réglages production et boutons inchangés.
   const reopened=JSON.parse(JSON.stringify(scene)).workspaces['3d'].entities;
@@ -429,6 +455,14 @@ function produce(buildingName,buttonLabel,steps,setup=null,overrides=null){
   const model=entities.find(e=>e.id===prod.unitModel);
   const ids=[259,building.id,prod.spawnPoint,prod.rallyPoint,model.id,
     ...entities.filter(e=>e.parentId===model.id).map(e=>e.id)];
+  // Mode escouade : modèles des membres (et leurs enfants) + pool de cartes.
+  const squadTemplate=scriptOf(model,'RTSSquad.wls');
+  if(squadTemplate)for(let i=1;i<=6;i++){
+    const memberId=squadTemplate.values['memberModel'+i];
+    if(!memberId)continue;
+    ids.push(memberId,...entities.filter(e=>e.parentId===memberId).map(e=>e.id));
+  }
+  if(prod.squadCards)ids.push(prod.squadCards);
   const button=buttonLabel?entities.find(e=>e.name==='Btn '+buttonLabel):null;
   if(button)ids.push(button.id);
   const list=[...new Set(ids)].map(id=>structuredClone(
@@ -456,8 +490,7 @@ function produce(buildingName,buttonLabel,steps,setup=null,overrides=null){
 }
 
 test('production réelle par type : file, progression, coût, ralliement',()=>{
-  const cases=[['Caserne','Recruter infanterie (100 cr.)',220,'Recrue 1',100],
-    ['Usine','Produire véhicule (300 cr.)',380,'4x4 tactique 1',300],
+  const cases=[['Usine','Produire véhicule (300 cr.)',380,'4x4 tactique 1',300],
     ['Héliport','Produire hélicoptère (500 cr.)',700,'Hélicoptère 1',500]];
   for(const [name,button,steps,unitName,cost] of cases){
     const r=produce(name,button,steps);
@@ -475,43 +508,70 @@ test('production réelle par type : file, progression, coût, ralliement',()=>{
     const dist=Math.hypot(unit.x/64-rally.x/64,unit.y/64-rally.y/64);
     assert.ok(dist<6,unitName+' rejointe au ralliement ('+dist.toFixed(1)+' m)');
   }
+  // Caserne : un ordre = une escouade complète de 6 soldats
+  // identifiés RDC-INF-02, carte HUD activée, ralliement en formation.
+  const squadRun=produce('Caserne','Escouade Fusiliers (400 cr.)',620);
+  const squadProd=squadRun.fields(squadRun.building,'RTSBuildingProduction.wls');
+  assert.equal(squadProd.produced,1,'une escouade produite');
+  assert.equal(squadRun.fields(squadRun.manager,'RTSGameManager.wls').credits,2100,
+    'coût escouade déduit (400 cr.)');
+  const members=squadRun.list.filter(e=>(e.tags||[]).includes('RTSUnit')&&
+    e.enabled!==false&&scriptOf(e,'RTSUnitIdentity.wls')?.runtime?.fields?.squadKey==='RDC-INF-02');
+  assert.equal(members.length,6,'6 soldats dans la nouvelle escouade');
+  assert.ok(members.every(e=>squadRun.fields(e,'RTSUnitIdentity.wls').factionId===0),
+    'membres faction joueur');
+  assert.ok(members.every(e=>squadRun.fields(e,'RTSUnitIdentity.wls').category==='Fusiliers'),
+    'catégorie posée sur chaque membre');
+  assert.equal(new Set(members.map(e=>
+    squadRun.fields(e,'RTSUnitIdentity.wls').role)).size>=2,true,'rôles distincts');
+  const anchor=squadRun.list.find(e=>e.name==='Escouade RDC-INF-02 · Fusiliers');
+  assert.ok(anchor,'ancre escouade produite');
+  assert.equal(squadRun.fields(anchor,'RTSSquad.wls').cardSlot,1,
+    'carte HUD allouée (emplacement 1, le 0 est RDC-INF-01)');
+  assert.match(String(squadRun.ctx.globals.squadCard1Label||''),/RDC-INF-02/,
+    'carte HUD publiée');
+  const rally=entities.find(e=>e.id===productionOf('Caserne').values.rallyPoint);
+  for(const m of members){
+    const dist=Math.hypot(m.x/64-rally.x/64,m.y/64-rally.y/64);
+    assert.ok(dist<8,m.name+' au ralliement ('+dist.toFixed(1)+' m)');
+  }
   // Progression publiée pendant la production.
-  const mid=produce('Caserne','Recruter infanterie (100 cr.)',0,
-    ({step,button})=>{emitUiEvent(button.id,'click');step(50);});
+  const mid=produce('Caserne','Escouade Fusiliers (400 cr.)',0,
+    ({step,button})=>{emitUiEvent(button.id,'click');step(200);});
   const progress=mid.fields(mid.building,'RTSBuildingProduction.wls').progress;
   assert.ok(progress>0.2&&progress<0.9,'progression en cours '+progress);
-  assert.ok(mid.ctx.globals.productionInfantryProgress>0,'progression HUD publiée');
-  assert.equal(mid.ctx.globals.productionInfantryQueue,1,'file HUD publiée');
+  assert.ok(mid.ctx.globals.productionSquadFusiliersProgress>0,'progression HUD publiée');
+  assert.equal(mid.ctx.globals.productionSquadFusiliersQueue,1,'file HUD publiée');
 });
 
 test('annulation et remboursement, refus si ressources insuffisantes',()=>{
   // File de 2, annulation d'un élément en attente : remboursement intégral.
-  const two=produce('Caserne','Recruter infanterie (100 cr.)',0,
+  const two=produce('Caserne','Escouade Fusiliers (400 cr.)',0,
     ({step,button,list})=>{
       emitUiEvent(button.id,'click');step(2);
       emitUiEvent(button.id,'click');step(2);
       const cancelBtn=structuredClone(entities.find(
-        e=>e.name==='Btn Annuler infanterie'));
+        e=>e.name==='Btn Annuler escouade'));
       list.push(cancelBtn);
       emitUiEvent(cancelBtn.id,'click');step(2);
     });
   assert.equal(two.fields(two.building,'RTSBuildingProduction.wls').queued,1,
     'un élément annulé, un reste en file');
-  assert.equal(two.fields(two.manager,'RTSGameManager.wls').credits,2400,
-    'remboursement intégral de l’élément en attente');
+  assert.equal(two.fields(two.manager,'RTSGameManager.wls').credits,2100,
+    'remboursement intégral de l’escouade en attente (400 cr.)');
   // Annulation de l'unité en cours : remboursement au prorata.
-  const current=produce('Caserne','Recruter infanterie (100 cr.)',0,
+  const current=produce('Caserne','Escouade Fusiliers (400 cr.)',0,
     ({step,button,list})=>{
-      emitUiEvent(button.id,'click');step(50); // ~50 % de 5 s
+      emitUiEvent(button.id,'click');step(200); // ~50 % de 20 s
       const cancelBtn=structuredClone(entities.find(
-        e=>e.name==='Btn Annuler infanterie'));
+        e=>e.name==='Btn Annuler escouade'));
       list.push(cancelBtn);
       emitUiEvent(cancelBtn.id,'click');step(2);
     });
   const credits=current.fields(current.manager,'RTSGameManager.wls').credits;
   assert.equal(current.fields(current.building,
     'RTSBuildingProduction.wls').queued,0,'production en cours annulée');
-  assert.ok(credits>2400&&credits<2500,
+  assert.ok(credits>2100&&credits<2500,
     'remboursement prorata ('+credits+' crédits)');
   // Refus si crédits insuffisants : rien en file, rien déduit.
   const poor=produce('Usine','Produire véhicule (300 cr.)',0,
@@ -525,18 +585,20 @@ test('annulation et remboursement, refus si ressources insuffisantes',()=>{
 
 test('caserne ennemie : production IA automatique sur budget propre',()=>{
   const r=produce('Caserne ennemie',null,0,({step})=>{
-    step(260); // demande à 1 s + 8 s de production + ralliement
+    step(700); // demande à 1 s + 22 s de production d'escouade + ralliement
   },[['Caserne ennemie','RTSBuildingProduction.wls','autoInterval',1]]);
   const prod=r.fields(r.building,'RTSBuildingProduction.wls');
-  assert.equal(prod.produced,1,'renfort ennemi produit automatiquement');
-  assert.ok(prod.ownCredits<300,'budget propre ennemi débité');
+  assert.equal(prod.produced,1,'escouade ennemie produite automatiquement');
+  assert.ok(prod.ownCredits<2500,'budget propre ennemi débité (aligné joueur)');
   assert.equal(r.fields(r.manager,'RTSGameManager.wls').credits,2500,
     'crédits du joueur intacts');
-  const unit=r.list.find(e=>e.name==='Renfort Hostile 1');
-  assert.ok(unit,'renfort ennemi apparu');
-  assert.equal(r.fields(unit,'RTSUnitIdentity.wls').factionId,1,
+  const foes=r.list.filter(e=>(e.tags||[]).includes('RTSUnit')&&e.enabled!==false&&
+    scriptOf(e,'RTSUnitIdentity.wls')?.runtime?.fields?.squadKey==='HOSTILE-INF-02');
+  assert.equal(foes.length,6,'escouade ennemie complète de 6 soldats');
+  assert.ok(foes.every(e=>r.fields(e,'RTSUnitIdentity.wls').factionId===1),
     'faction ennemie');
-  assert.ok(scriptOf(unit,'RTSUnitCombat.wls'),'renfort ennemi combattant');
+  assert.ok(foes.every(e=>scriptOf(e,'RTSUnitCombat.wls')),
+    'membres ennemis combattants');
 });
 
 test('avance comparable des deux camps sans ordre (régression 2026-12-29)',()=>{

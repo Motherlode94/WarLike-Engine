@@ -230,3 +230,16 @@ CENDRE_02 à faire après fusion de sa première tranche (#957).
 - Reste à valider en Play par Hardi après fusion de #946 : tir effectif
   des deux camps, blocage par un bâtiment, aperçu de formation au clic
   droit maintenu.
+
+## Armée RDC extensible (tranche 1)
+
+Les 7 soldats RDC existants forment l'escouade `RDC-INF-01` (Alpha),
+les 7 Hostile `HOSTILE-INF-01`, sans déplacement. La caserne produit
+des **escouades complètes** de 5-6 soldats par catégorie (Fusiliers,
+Assaut, Soutien, Antichar, Tireur d'élite, Grenadier, Éclaireur),
+clé numérotée sans limite (`RDC-SOU-01`, …), carte de sélection HUD
+activée dans le pool de 8 cartes en scène (clic = escouade entière).
+La caserne ennemie produit ses escouades sur économie alignée sur le
+joueur (2500 cr./500 mun., +5 cr./s). Modèle, coûts, palier 50
+mesuré et plan complet (bâtiments, IA, paliers 100-300) :
+`docs/rts-armee-extensible.md`. Test : `tests/rts-armee-rdc.test.mjs`.

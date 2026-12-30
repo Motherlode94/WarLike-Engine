@@ -260,3 +260,15 @@ refus eau profonde / pente / bâtiment sans départ, ordre joueur
 natif (aperçu confirmé) sans traînage au sol, paramètres Inspector
 capacité/altitude/vitesse, API sol `Navigation.GroundHeight` sur le
 terrain et la rivière réels.
+
+## Armée RDC extensible (tranche 1)
+
+Alpha et Bravo sont rattachées au modèle d'escouade générique :
+`RDC-INF-01` (Alpha, 6) et `RDC-INF-02` (Bravo, 5), ennemi
+`HOSTILE-INF-01` (7), `RDC-BLI-01` (4), `HOSTILE-BLI-01` (1)
+et `RDC-AIR-01` (1 hélicoptère joueur), sans suppression. Pool de 8
+cartes de sélection HUD en scène (clic = escouade entière, santé
+moyenne affichée). La production d'escouades par catégorie vit dans
+CENDRE_01 (caserne) ; le modèle est réutilisable ici. Détail et
+plan : `docs/rts-armee-extensible.md`, test
+`tests/rts-armee-rdc.test.mjs`.

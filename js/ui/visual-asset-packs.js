@@ -1,3 +1,4 @@
+import {deletePrefabs,addPrefabDeleteButton} from './prefab-delete.js';
 import {createAssetMultiSelect,assetItem,folderItem} from './asset-multi-select.js';
 import {applyScriptDeleteMany} from '../../script-editor/core.js';
 import {assetKey,parseAssetKey} from '../core/asset-user-folders.js';
@@ -121,14 +122,18 @@ export function initVisualAssetPacks(){
  const userFolders=createAssetUserFolders({choose:id=>{if(![...select.options].some(o=>o.value===id)){const o=element('option','',id);o.value=id;select.append(o)}select.value=id;search.value='';author.value='';category.value='';animatedInput.checked=false;page=1},currentPackId:()=>select.value,rerender:()=>{render();grid.scrollTop=0}});
  const selectionBar=element('div','asset-selection-bar');selectionBar.id='assetSelectionBar';selectionBar.hidden=true;selectionBar.setAttribute('role','toolbar');selectionBar.setAttribute('aria-label','Actions sur la sélection');grid.before(selectionBar);
  const selection=createAssetMultiSelect({folders,grid,bar:selectionBar,destinations:userFolders.destinations,file:(items,target)=>{if(userFolders.fileMany(items,target))selection.clear()},remove:items=>deleteSelection(items),say:userFolders.say});
- // Delete a selection: one question, then everything that can be deleted; library models, prefabs and the open scene stay.
  function deleteSelection({assets,folders:mine}){
+  const prefabs=assets.map(parseAssetKey).filter(key=>key?.packId==='project-prefabs');
+  if(prefabs.length){
+   if(mine.length||prefabs.length!==assets.length){userFolders.say('Sélectionnez les prefabs séparément des autres ressources.');return}
+   return deletePrefabs(prefabs.map(key=>key.assetId),selection,userFolders);
+  }
   if(state.playing)return;const kinds={scripts:[],documents:[],scenes:[],blueprints:[]};let kept=0;
   for(const key of assets){const parsed=parseAssetKey(key),asset=parsed&&PACKS.find(p=>p.id===parsed.packId)?.assets().find(a=>a.id===parsed.assetId);
    if(asset&&parsed.packId==='project-scripts'&&asset.scriptId)kinds.scripts.push(asset);else if(asset&&parsed.packId==='project-documents')kinds.documents.push(asset);
    else if(asset&&parsed.packId==='project-scenes'&&![gameProject.activeSceneId,gameProject.startupSceneId].includes(asset.sceneId))kinds.scenes.push(asset);else if(asset&&parsed.packId==='project-blueprints')kinds.blueprints.push(asset);else kept++}
   const lines=[[mine.length,'dossier(s) — leur contenu n’est pas supprimé'],[kinds.scripts.length,'script(s), aussi retirés des objets'],[kinds.scenes.length,'scène(s)'],[kinds.blueprints.length,'Blueprint(s)'],[kinds.documents.length,'document(s)']].filter(([n])=>n).map(([n,label])=>'• '+n+' '+label);
-  if(!lines.length){userFolders.say('Rien à supprimer : les ressources de la bibliothèque, les prefabs et la scène ouverte sont protégés.');return}
+  if(!lines.length){userFolders.say('Rien à supprimer : les ressources de la bibliothèque et la scène ouverte sont protégés.');return}
   if(!confirm('Supprimer ?\n'+lines.join('\n')+(kept?'\n\n'+kept+' ressource(s) protégée(s) resteront.':'')))return;
   try{
    if(kinds.scripts.length){const done=applyScriptDeleteMany(gameProject,kinds.scripts.map(a=>({id:a.scriptId,revision:gameProject.scripts.find(x=>x.id===a.scriptId)?.revision})),state.entities);if(!done.ok)throw Error(done.error)}
@@ -312,6 +317,7 @@ export function initVisualAssetPacks(){
    };
    const deleteAsset=()=>{
     if(state.playing)return;
+    if(cardPack.id==='project-prefabs')return deletePrefabs([asset.id],selection,userFolders);
     if(cardPack.id==='project-scripts'&&asset.scriptId){document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:asset.scriptId}}));return}
     if(cardPack.id==='project-scripts'&&asset.ownerId){const owner=state.entities.find(o=>o.id===asset.ownerId);if(!owner?.csharpScript||owner.csharpScript.scriptId)return;if(confirm('Supprimer le script '+asset.name+' ?')){delete owner.csharpScript;record('Supprimer '+asset.name);notify()}return}
     if(cardPack.id==='project-documents'){if(confirm('Supprimer '+asset.name+' ?'))removeProjectDocument(asset.docId);return}
@@ -324,7 +330,7 @@ export function initVisualAssetPacks(){
      if(confirm('Supprimer le Blueprint '+asset.name+' de cet objet ?')){if(asset.sequenceIndex===-1)delete owner.sequence;else owner.sequences.splice(asset.sequenceIndex,1);record('Supprimer '+asset.name);notify()}return
     }
    };
-   const deletable=['project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
+   const deletable=['project-prefabs','project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
    preview.dataset.projectAssetKind=cardPack.id;preview.dataset.projectAssetDeletable=String(deletable);
    preview.addEventListener('warlike:delete-asset',deleteAsset);
    preview.dataset.itemKey=assetItem(assetKey(cardPack.id,asset.id));
@@ -332,6 +338,7 @@ export function initVisualAssetPacks(){
    preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
    userFolders.bindCard(preview,cardPack.id,asset);selection.bindDrag(preview,preview.dataset.itemKey);
    card.append(preview);
+   if(cardPack.id==='project-prefabs')addPrefabDeleteButton(card,asset,button,deleteAsset);
    if(variants.length>1){const choice=element('select');choice.setAttribute('aria-label','État de '+master.name);choice.disabled=state.playing;for(const variant of variants){const option=element('option','',variant.label);option.value=variant.key;choice.append(option)}choice.value=variants.find(v=>v.asset===asset)?.key||'master';choice.onchange=()=>{stateSelection.set(master.id,choice.value);render()};card.append(choice)}
    if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · '+(asset.license||'Licence à vérifier')));
    if(cardPack.type==='audio')button(card,'Ajouter une Audio Source',()=>{if(state.playing)return;const object={id:state.nextId++,name:asset.name,type:'object',x:160,y:140,w:28,h:28,color:'#78aebf',collision3d:false,visible:false,audioEnabled:true,audioClip:asset.id,audioGain:.6,audioRange:18,audioInterval:3,audioLoop:false,audioSpatial:true};state.entities.push(object);state.selected=[object.id];record('Ajouter Audio Source Kenney');notify()});

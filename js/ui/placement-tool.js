@@ -9,7 +9,7 @@ import {record} from '../core/history.js';
 import {toWorld} from '../core/camera.js';
 import {view3d} from '../core/viewport-3d.js';
 import {getAsset,urlFor} from '../assets/catalog.js';
-import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {get3dAsset,prefab3d,prefab3dHierarchy} from '../assets/catalog-3d.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
 import {prefab2dEntity} from '../core/scene.js';
 import {readPrefabs,prefabMode} from '../core/prefab-library.js';
@@ -75,7 +75,11 @@ export function placementCandidate({point=null,hit=null},{entities=state.entitie
   o.rotation=variation.yaw;scaleObject(o,variation.scale);
   const geometry=view3d.placementGeometryFor?.(o);if(!geometry)return null;// the model is loading
   placeEntityOnSurface3d(o,{...hit,point:snapPoint3d(hit.point,brush)},{alignNormal:brush.alignToNormal,smartContact:true,geometry});
-  o.name=(get3dAsset(source.id)?.name||'Objet')+' '+nextId;made={entities:[o],rootId:o.id,nextId:nextId+1};
+  // Whole prefab hierarchy (composite character + equipment), not the bare root.
+  made=prefab3dHierarchy(source.id,nextId,o.x,o.y);if(!made)return null;
+  const root=made.entities.find(e=>e.id===made.rootId);
+  for(const key of ['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d'])if(o[key]!==undefined)root[key]=o[key];
+  root.name=(get3dAsset(source.id)?.name||'Objet')+' '+nextId;
  }
  if(!preview&&brush.avoidOverlap){
   const own=made.entities.map(o=>o.id);

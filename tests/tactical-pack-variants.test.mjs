@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {warlikeOriginalModels3d} from '../js/assets/warlike-original-models.js';
 import {prefab3dHierarchy,get3dAsset} from '../js/assets/catalog-3d.js';
 import {gameRuntimeModels} from '../js/core/game-build.js';
+import {parseGlb} from '../js/assets/real-models-3d.js';
 
 const pack=warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack');
 const base=pack.find(a=>a.id==='warlike-tactical-modern-infantry-soldier');
@@ -30,6 +31,7 @@ test('the catalogue holds the 5 variants beside the 7 original characters, on th
   assert.equal(v.sha256,base.sha256,v.id);
   assert.deepEqual(v.animationClips,base.animationClips,v.id+' keeps the base clips');
   assert.equal(v.nameFr,want[v.id][0],v.id);
+  assert.deepEqual(v.stripMeshIslands,[1451],v.id+' baked rifleman rifle stripped at load');
   assert.equal(v.category,'Characters');assert.equal(v.tacticalFamily,'Characters');
   // The native prefab file on disk is exactly the catalogue prefab.
   assert.deepEqual(readJson(v.nativePrefabUrl),v.nativePrefab,v.id+' prefab file');
@@ -123,4 +125,36 @@ test('anchor geometry: weapons clear the torso, back gear stays dorsal, head gea
  // No prone clip exists on the base rig: dorsal clipping in prone cannot be
  // claimed until such a clip lands (documented for Hardi's Play validation).
  assert.ok(!base.animationClips.some(c=>/prone|crawl/i.test(c)));
+});
+
+test('every editor placement path commits the whole hierarchy, never the bare root',()=>{
+ // Regression (Hardi, after #969): click/drag placement, canvas drop and the
+ // Inspector "add instance" button used prefab3d(), which returns only the
+ // root entity — the five variants landed as the bare Modern Infantry model
+ // with none of their weapons or props. All paths must go through
+ // prefab3dHierarchy so each variant keeps its own weapon.
+ const read=path=>readFileSync(new URL(path,root),'utf8');
+ const workspace=read('js/ui/workspace.js'),inspector=read('js/ui/inspector-assets.js');
+ assert.match(workspace,/function commitPlaced3d\(id,placed\)\{\s*const made=prefab3dHierarchy\(id,state\.nextId,placed\.x,placed\.y\)/);
+ assert.match(workspace,/commitPlaced3d\(placementAsset,result\.obj\)/,'click placement keeps equipment');
+ assert.match(workspace,/commitPlaced3d\(id,obj\)/,'canvas drop keeps equipment');
+ assert.doesNotMatch(workspace,/obj\.id=state\.nextId\+\+;obj\.name=get3dAsset\((?:placementAsset|id)\)\.name/,'no root-only commit left');
+ assert.match(inspector,/prefab3dHierarchy\(asset\.id,state\.nextId\)/,'inspector add keeps equipment');
+ assert.match(read('js/ui/placement-tool.js'),/made=prefab3dHierarchy\(source\.id,nextId,o\.x,o\.y\)/,'brush placement keeps equipment');
+ assert.match(read('js/core/script-api-prefab.js'),/prefab3dHierarchy\(source,1,0,0\)/,'runtime Instantiate keeps equipment');
+ assert.doesNotMatch(inspector,/\bprefab3d\(/,'inspector no longer places the bare root');
+ for(const v of variants){
+  const made=prefab3dHierarchy(v.id,500,0,0);
+  const weapons=made.entities.filter(e=>e.socket3d?.bone==='Socket_Weapon');
+  assert.deepEqual(weapons.map(e=>e.assetId),[want[v.id][1]],v.id+' exactly its own primary weapon, no rifleman weapon added');
+ }
+});
+
+test('the baked rifleman rifle is stripped from the variant geometry, base untouched',()=>{
+ const bytes=readFileSync(new URL(base.url.replace('./',''),root));
+ const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
+ const whole=parseGlb(buffer),stripped=parseGlb(buffer,{stripMeshIslands:[1451]});
+ assert.equal(whole.triangleCount-stripped.triangleCount,1451,'rifle island removed');
+ assert.ok(stripped.triangleCount>9000,'body kept');
+ assert.equal(parseGlb(buffer,{stripMeshIslands:[999999]}).triangleCount,whole.triangleCount,'no match = fail safe');
 });

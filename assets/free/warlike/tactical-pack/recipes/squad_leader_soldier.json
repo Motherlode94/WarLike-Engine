@@ -19,13 +19,13 @@
       "meshShape": "glb",
       "joint": "spine",
       "offset": [
-        0.02,
-        0.28,
-        0.34
+        -0.04,
+        0.15,
+        0.24
       ],
       "rotationOffset": [
         0,
-        0,
+        28,
         0
       ]
     },
@@ -36,9 +36,9 @@
       "meshShape": "glb",
       "joint": "hips",
       "offset": [
-        -0.25,
-        0.03,
-        0.04
+        -0.19,
+        -0.02,
+        0.02
       ],
       "rotationOffset": [
         78,

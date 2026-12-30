@@ -1,7 +1,11 @@
+import {militaryClips,makeMilitaryClip} from '../core/military-clips.js';
+import {infantrySet,canLinkInfantry,linkInfantry} from '../core/infantry-animator.js';
+import {loadAnimationLibrary} from '../core/animation-sets.js';
+import {animatorWire} from './animator-wires.js';
 import {nativeAnimationDragType} from '../core/native-animation-assets.js';
 import {dropNativeAnimationOnObject} from './project-animator-assets.js';
 import {defaultTransformMask} from '../core/animation-mask.js';
-import {defaultAnimationRig,inspectAnimationRig} from '../core/skeletal-animation.js';
+import {defaultAnimationRig,inspectAnimationRig,skeletalClips} from '../core/skeletal-animation.js';
 import {humanoidMasks,createHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
 import {machineAncestors,machineExitTargets,inspectMachineExit,animatorMachineView,animatorLayerGraph,createAnimatorLayerMachine,animatorLayerName,uniqueAnimatorLayerName} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator,renderBlendTree1d,createAnimatorDebuggerPanel} from './animator-advanced.js';
@@ -57,7 +61,7 @@ export function initCreativeStudios(){
     for(const name of available){const option=el('option','',name);option.value=name;selector.append(option)}
     body.append(selector);
     button(body,'Créer Animator depuis ce clip',()=>{
-     const name=selector.value,duration=durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
+     const name=selector.value,duration=o.animationRig?.clips?.find(c=>c.name===name)?.duration||durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
      o.animatorGraph={enabled:true,entry:'main',states:[{id:'main',name,clip:name,loop:true,speed:1,duration,x:110,y:170,events:[]}],transitions:[],layers:[],parameters:[]};
      selectedState='main';save('Créer Animator depuis le vrai clip '+name);renderAnimator()
     });
@@ -87,7 +91,7 @@ export function initCreativeStudios(){
   button(toolbar,'Ajouter un état',()=>{
    if(graph.states.length>=32)return;
    const clip=clipPicker.value,name=clip||'New State',id='state-'+Date.now().toString(36);
-   const duration=durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
+   const duration=o.animationRig?.clips?.find(c=>c.name===name)?.duration||durationCache.get(o.model3dId||o.assetId)?.get(name)||1;
    graph.states.push({id,name,clip,...(!clip?{motionNone:true}:{}),...(scopeMachine?{machineId:scopeMachine.id}:{}),loop:true,speed:1,duration,x:60,y:60,events:[]});
    selectedState=id;save('Ajouter état Animator : '+name);renderAnimator()
   },state.playing);
@@ -102,18 +106,80 @@ export function initCreativeStudios(){
   button(extended,'Squelette · Poses, courbes et IK',()=>document.dispatchEvent(new Event('warlike:skeleton-open')),false);
   button(extended,'GLB → Contrôleur personnage',()=>applyModelAnimator(o),state.playing||!!selectedLayer);
   advanced.append(extended);
+  if(!selectedLayer&&workspace.mode==='3d'&&canLinkInfantry(graph)){
+   const link=button(toolbar,'Relier · Infanterie au fusil',async()=>{
+    if(state.playing||!isCurrentGraph()||!canLinkInfantry(graph))return;
+    if(!window.confirm('Relier les 10 états, ajouter visée, tir, rechargement et impact, puis appliquer le jeu Fusil à cet objet ? Les états seront réorganisés. Ctrl + Z pour annuler.'))return;
+    const id=o.model3dId||o.assetId,revision=JSON.stringify(graph);
+    link.disabled=true;link.textContent='Adaptation des clips…';
+    try{
+     const [model]=await Promise.all([getModelGeometry(id),loadAnimationLibrary(infantrySet.library)]);
+     if(!link.isConnected||animator.hidden||state.playing||!isCurrentGraph()||id!==(o.model3dId||o.assetId)||revision!==JSON.stringify(graph))return;
+     if(!model.rig?.skins?.length)throw Error('Squelette humanoïde absent.');
+     const animationRig={...(o.animationRig||defaultAnimationRig()),enabled:true};
+     const staged={animationSet:{...infantrySet},animationRig};
+     const clips=skeletalClips(staged,model.rig);
+     if(staged._animationSetWarning)throw Error('Le jeu Fusil ne peut pas être adapté à ce squelette.');
+     const linked=linkInfantry(graph,clips);
+     Object.assign(o,staged,{animatorGraph:linked});
+     animatorTab='parameters';selectedTransition=null;
+     save('Relier les animations d’infanterie');renderAnimator();
+    }catch(error){window.alert('Animator · '+error.message)}
+    finally{link.disabled=state.playing;link.textContent='Relier · Infanterie au fusil'}
+   });
+   link.className='animator-link-infantry';
+   link.title='Marche, course et sprint selon la vitesse. Paramètres aim, crouch et déclencheurs d’action.';
+  }
+  if(!graph.transitions.length&&graph.states.length>1)toolbar.append(el('span','animator-no-links','Aucune transition'));
   body.append(toolbar);
   const mappingNote=el('p','creative-status');mappingNote.id='animatorModelMapping';mappingNote.textContent='Associe les clips réels du modèle à Repos, Marche, Course et actions. Les états absents seront signalés.';advanced.append(mappingNote);
   const layout=el('div','creative-layout animator-workbench'),board=el('div','animator-board'),world=el('div','animator-world'),details=el('aside','creative-details'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('animator-wires');world.append(svg);board.append(world);const sidebar=el('aside','animator-sidebar'),tabs=el('div','animator-sidebar-tabs'),library=el('div','animator-library-pane');sidebar.append(tabs);layout.append(sidebar,board,details);body.append(layout);
   // Same-model source clips only: no implicit retarget or cross-object transfer.
   const sourceRows=sourceAnimationLibrary({animations:profileClipCache.get(o.model3dId||o.assetId)||[]});
   const uniqueRows=sourceRows.filter(row=>sourceRows.filter(other=>other.name===row.name).length===1);
+  const modelId=o.model3dId||o.assetId;
+  if(workspace.mode==='3d'&&modelId){
+   const section=el('details','animation-model-library'),picker=el('select','military-picker'),status=el('p','creative-status');
+   section.open=true;section.append(el('summary','','Animations militaires'),picker,status);
+   picker.setAttribute('aria-label','Animation militaire du Tactical Pack');picker.style.maxWidth='100%';
+   status.setAttribute('role','status');
+   for(const {name,label} of militaryClips){
+    const option=el('option','',label);option.value=name;picker.append(option);
+   }
+   picker.value=militaryClips.find(c=>c.name===selectedState)?.name||militaryClips[0].name;
+   const insert=button(section,'Ajouter cette animation',async()=>{
+    if(!valid()||insert.disabled)return;
+    const name=picker.value;
+    insert.disabled=picker.disabled=true;
+    try{
+     const {rig}=await getModelGeometry(modelId);
+     if(!valid()||!section.isConnected)return;
+     const config=o.animationRig||defaultAnimationRig();
+     const existing=config.clips.find(c=>c.name===name);
+     if(existing||rig?.animations?.some(c=>c.name===name)||graph.states.some(s=>s.id===name||s.clip===name)){
+      throw Error(name+' existe déjà. Choisis ce clip dans Motion.');
+     }
+     if(config.clips.length>=32||graph.states.length>=32)throw Error('Limite de 32 clips ou états atteinte.');
+     const clip=makeMilitaryClip(rig,name);
+     const next={...config,enabled:true,clips:[...config.clips,clip]};
+     const positions=Array.from({length:42},(_,i)=>({x:24+(i%6)*222,y:24+Math.floor(i/6)*156}));
+     const point=positions.find(p=>p.y>24&&graph.states.every(s=>Math.abs(p.x-s.x)>=198||Math.abs(p.y-s.y)>=105));
+     if(!point)throw Error('Libère une place dans le graphe.');
+     const item={id:name,name,clip:name,loop:clip.loop,speed:1,duration:clip.duration,...point,events:[],...(scopeMachine?{machineId:scopeMachine.id}:{})};
+     const errors=[...inspectAnimationRig(next),...inspectAnimatorGraph({...graph,states:[...graph.states,item]},!selectedLayer)];
+     if(errors.length)throw Error(errors.join(' · '));
+     o.animationRig=next;graph.states.push(item);selectedState=name;selectedTransition=null;
+     save('Ajouter animation militaire · '+name);renderAnimator();
+    }catch(error){status.textContent=error.message}
+    finally{insert.disabled=picker.disabled=state.playing}
+   });
+   insert.className='military-add';library.append(section);
+  }
   const clipPanel=el('details','animation-model-library');clipPanel.append(el('summary','','Clips GLB · glisser vers Animator'));
   const search=el('input');search.type='search';search.placeholder='Rechercher un clip…';search.setAttribute('aria-label','Rechercher un clip Animator');
   const filter=el('select');filter.setAttribute('aria-label','Catégorie Animator');for(const category of animationCategories){const option=el('option','',category);option.value=category;filter.append(option);}
   const list=el('div','animation-model-clip-list'),feedback=el('p','creative-status');feedback.setAttribute('role','status');clipPanel.append(search,filter,list,feedback);library.append(clipPanel);
   const mime='application/x-warlike-animator-source-clip';
-  const modelId=o.model3dId||o.assetId;
   const addClip=(row,x=60,y=60)=>{
    if(state.playing||!isCurrentGraph()||graph.states.length>=32||!uniqueRows.includes(row))return false;
    let id='state-'+Date.now().toString(36),i=2;while(graph.states.some(s=>s.id===id))id='state-'+Date.now().toString(36)+'-'+i++;
@@ -217,21 +283,27 @@ export function initCreativeStudios(){
   };
   const occupied=view.directStates.map(s=>({x:s.x||0,y:s.y||0}));
   const freeSpecial=()=>{for(let y=16;y<1400;y+=120)for(let x=16;x<1400;x+=220){if(!occupied.some(p=>Math.abs(p.x-x)<205&&Math.abs(p.y-y)<105)){const p={x,y};occupied.push(p);return p}}return {x:16,y:1400}};
-  const any=freeSpecial(),entryPoint=freeSpecial();const source=el('div','animator-any','Any State');source.setAttribute('aria-label',scopeMachine?'Any State · '+scopeMachine.name:'Tous les états');source.style.left=any.x+'px';source.style.top=any.y+'px';world.append(source);
+  const reserve=(x,y)=>{
+   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||occupied.some(p=>Math.abs(p.x-x)<205&&Math.abs(p.y-y)<105))return null;
+   const p={x,y};occupied.push(p);return p;
+  };
+  const initial=view.directStates.find(s=>s.id===(scopeMachine?.entry??graph.entry));
+  const entryPoint=initial&&(reserve(initial.x-256,initial.y)||reserve(initial.x,initial.y-166)||reserve(initial.x,initial.y+166))||freeSpecial();
+  const any=(view.directStates.some(s=>s.id==='rifle-Aim')&&reserve(536,24))||freeSpecial();const source=el('div','animator-any','Any State');source.setAttribute('aria-label',scopeMachine?'Any State · '+scopeMachine.name:'Tous les états');source.style.left=any.x+'px';source.style.top=any.y+'px';world.append(source);
   source.setAttribute('role','button');source.tabIndex=0;
   const selectAny=()=>{if(state.playing)return;transitionSource='*';connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true')};
   source.onclick=selectAny;source.oncontextmenu=e=>{e.preventDefault();selectAny()};source.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectAny()}};
   const entryNode=el('div','animator-entry','Entry');entryNode.style.left=entryPoint.x+'px';entryNode.style.top=entryPoint.y+'px';world.append(entryNode);
-  const exitPoints=new Map();for(const m of scoped?(scopeMachine?[scopeMachine]:[]):graph.machines){if(!graph.transitions.some(t=>t.exitMachineId===m.id))continue;const pos=freeSpecial();exitPoints.set(m.id,pos);const node=el('div','animator-entry','Exit · '+m.name);node.style.left=pos.x+'px';node.style.top=pos.y+'px';node.setAttribute('aria-label','Exit de '+m.name);world.append(node);}
+  const exitPoints=new Map();for(const m of scoped?(scopeMachine?[scopeMachine]:[]):graph.machines){if(!graph.transitions.some(t=>t.exitMachineId===m.id))continue;const pos=freeSpecial();exitPoints.set(m.id,pos);const node=el('div','animator-entry animator-exit','Exit · '+m.name);node.style.left=pos.x+'px';node.style.top=pos.y+'px';node.setAttribute('aria-label','Exit de '+m.name);world.append(node);}
   const fit=()=>{const width=Math.max(350,...occupied.map(s=>s.x+220),...view.directStates.map(s=>(s.x||0)+220)),height=Math.max(240,...occupied.map(s=>s.y+120),...view.directStates.map(s=>(s.y||0)+120));world.style.width=width+'px';world.style.height=height+'px';svg.style.width=width+'px';svg.style.height=height+'px';world.style.zoom=String(Math.max(.32,Math.min(1,(board.clientWidth-18)/width,(board.clientHeight-18)/height)));board.scrollTo(0,0)};button(toolbar,'Cadrer le graphe',fit,false);button(toolbar,'100 %',()=>world.style.zoom='1',false);requestAnimationFrame(()=>{if(board.isConnected)fit()});
   const positions=new Map();if(scoped)for(const m of view.children)positions.set(m.id,freeSpecial());const parentPoint=scopeMachine?freeSpecial():null;if(parentPoint){const up=el('button','animator-entry','↑ Machine parente');up.type='button';up.style.left=parentPoint.x+'px';up.style.top=parentPoint.y+'px';up.onclick=()=>navigate(scopeMachine.parentId||'');world.append(up);}
   const machinePosition=id=>{if(scoped)return positions.get(id)||null;const states=graph.states.filter(s=>machineAncestors(graph,s.id).includes(id));return states.length?{x:Math.min(...states.map(s=>s.x||0))-15,y:Math.min(...states.map(s=>s.y||0))-30}:null};for(const machine of view.children){const pos=machinePosition(machine.id);if(!pos)continue;const label=el(scoped?'button':'div',scoped?'animator-node':'animator-machine-label','▱ '+machine.name);if(scoped)label.type='button';else{label.setAttribute('role','button');label.tabIndex=0;}label.style.left=pos.x+'px';label.style.top=pos.y+'px';label.setAttribute('aria-label','Ouvrir sous-machine '+machine.name);label.onclick=()=>{if(!completeConnection('@'+machine.id))navigate(machine.id);};label.onkeydown=e=>{if(!scoped&&(e.key==='Enter'||e.key===' ')){e.preventDefault();label.click();}};world.append(label);}
   const point=endpoint=>{const projected=view.project(endpoint);return projected==='$parent'?parentPoint:projected?.startsWith('@')?machinePosition(projected.slice(1)):view.directStates.find(s=>s.id===projected);};
   const wire=()=>{svg.replaceChildren();const defs=document.createElementNS(svg.namespaceURI,'defs');for(const [id,color] of [['animator-arrow','#b1becd'],['animator-entry-arrow','#e5b263']]){const marker=document.createElementNS(svg.namespaceURI,'marker');for(const [k,v] of Object.entries({id,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto'}))marker.setAttribute(k,v);const tip=document.createElementNS(svg.namespaceURI,'polygon');tip.setAttribute('points','0,0 10,5 0,10');tip.setAttribute('fill',color);marker.append(tip);defs.append(marker)}svg.append(defs);
-   const entryTarget=point(scopeMachine?.entry??graph.entry);if(entryTarget){const line=document.createElementNS(svg.namespaceURI,'path');line.classList.add('animator-entry-wire');line.setAttribute('d',`M ${entryPoint.x+190} ${entryPoint.y+45} L ${entryTarget.x||0} ${(entryTarget.y||0)+45}`);line.setAttribute('marker-end','url(#animator-entry-arrow)');svg.append(line)}
-   for(const t of graph.transitions){const a=t.from==='*'?(t.scopeMachineId?(t.scopeMachineId===viewScope?any:point('@'+t.scopeMachineId)):any):point(t.from),b=point(t.to);if(!a||!b||a===b||a===parentPoint&&b===parentPoint)continue;const line=document.createElementNS(svg.namespaceURI,'path');const exit=t.exitMachineId&&exitPoints.get(t.exitMachineId);const segment=(from,to)=>`M ${from.x+190} ${from.y+45} C ${from.x+250} ${from.y+45}, ${to.x-60} ${to.y+45}, ${to.x} ${to.y+45}`;if(exit){const incoming=document.createElementNS(svg.namespaceURI,'path');incoming.setAttribute('d',segment(a,exit));incoming.setAttribute('marker-end','url(#animator-arrow)');incoming.setAttribute('aria-hidden','true');svg.append(incoming);}line.setAttribute('d',segment(exit||a,b));line.setAttribute('marker-end','url(#animator-arrow)');line.dataset.animatorTransition=String(graph.transitions.indexOf(t));line.setAttribute('role','button');line.setAttribute('aria-label','Transition '+(t.scopeMachineId?'Any State ('+t.scopeMachineId+')':t.from)+' vers '+t.to);line.setAttribute('tabindex','0');if(selectedTransition===t)line.classList.add('selected-transition');const choose=()=>{selectedTransition=t;selectedState=t.to.startsWith('@')?graph.states.find(s=>machineAncestors(graph,s.id).includes(t.to.slice(1)))?.id:t.to;renderAnimator()};line.onclick=choose;line.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};svg.append(line)}};
+   const entryTarget=point(scopeMachine?.entry??graph.entry);if(entryTarget){const line=document.createElementNS(svg.namespaceURI,'path');line.classList.add('animator-entry-wire');line.setAttribute('d',animatorWire(entryPoint,entryTarget,occupied));line.setAttribute('marker-end','url(#animator-entry-arrow)');svg.append(line)}
+   for(const t of graph.transitions){const a=t.from==='*'?(t.scopeMachineId?(t.scopeMachineId===viewScope?any:point('@'+t.scopeMachineId)):any):point(t.from),b=point(t.to);if(!a||!b||(a===b&&t.from!==t.to)||a===parentPoint&&b===parentPoint)continue;const line=document.createElementNS(svg.namespaceURI,'path');const exit=t.exitMachineId&&exitPoints.get(t.exitMachineId);const segment=(from,to)=>animatorWire(from,to,occupied,Math.min(3,graph.transitions.slice(0,graph.transitions.indexOf(t)).filter(other=>other.from===t.from&&other.to===t.to).length));if(exit){const incoming=document.createElementNS(svg.namespaceURI,'path');incoming.setAttribute('d',segment(a,exit));incoming.setAttribute('marker-end','url(#animator-arrow)');incoming.setAttribute('aria-hidden','true');svg.append(incoming);}line.setAttribute('d',segment(exit||a,b));line.setAttribute('marker-end','url(#animator-arrow)');const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=(t.from==='*'?'Any State':a.name||t.from)+' → '+(b.name||t.to)+' · '+((t.conditions||[]).map(c=>c.parameter+(c.operator==='trigger'?'':(' '+c.operator+' '+c.value))).join(' et ')||(t.hasExitTime?'Temps de sortie':'Sans condition'));line.append(title);line.dataset.animatorTransition=String(graph.transitions.indexOf(t));line.setAttribute('role','button');line.setAttribute('aria-label','Transition '+(t.scopeMachineId?'Any State ('+t.scopeMachineId+')':t.from)+' vers '+t.to);line.setAttribute('tabindex','0');if(selectedTransition===t)line.classList.add('selected-transition');const choose=()=>{selectedTransition=t;selectedState=t.to.startsWith('@')?graph.states.find(s=>machineAncestors(graph,s.id).includes(t.to.slice(1)))?.id:t.to;renderAnimator()};line.onclick=choose;line.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};svg.append(line)}};
   for(const s of view.directStates){const node=el('button','animator-node'+(s.id===selectedState?' selected':'')+(s.id===(scopeMachine?.entry??graph.entry)?' entry-state':''));node.type='button';node.dataset.animatorState=s.id;node.style.left=(s.x||0)+'px';node.style.top=(s.y||0)+'px';node.append(el('strong','',s.name),el('small','',s.blend2d?.length?'Mélange 2D · '+(s.parameterX||'moveX')+' / '+(s.parameterY||'moveY'):s.blend?.length?'Mélange 1D · '+(s.parameter||'speed'):s.motionNone===true?'None':s.clip||'idle'));node.onclick=()=>{if(completeConnection(s.id))return;selectedTransition=null;selectedState=s.id;renderAnimator()};node.oncontextmenu=e=>{e.preventDefault();if(state.playing)return;world.querySelector('.animator-context-menu')?.remove();const menu=el('div','animator-context-menu');menu.style.left=(s.x||0)+20+'px';menu.style.top=(s.y||0)+35+'px';button(menu,'Make Transition',()=>{selectedState=s.id;selectedTransition=null;transitionSource=s.id;connect.textContent='Choisir la destination';connect.setAttribute('aria-pressed','true');menu.remove()});button(menu,'Set as Default State',()=>{if(scopeMachine)scopeMachine.entry=s.id;else graph.entry=s.id;selectedState=s.id;selectedTransition=null;save('État initial Animator');renderAnimator()});button(menu,'Cancel',()=>menu.remove(),false);world.append(menu)};node.onpointerdown=e=>{if(state.playing||transitionSource!==null||e.button!==0)return;const rect=world.getBoundingClientRect(),scale=rect.width/world.offsetWidth,start={x:e.clientX,y:e.clientY,left:s.x||0,top:s.y||0};node.setPointerCapture(e.pointerId);let moved=false;const move=event=>{const dx=(event.clientX-start.x)/scale,dy=(event.clientY-start.y)/scale;if(Math.hypot(dx,dy)>4)moved=true;s.x=Math.max(0,Math.min(1100,start.left+dx));s.y=Math.max(0,Math.min(1000,start.top+dy));node.style.left=s.x+'px';node.style.top=s.y+'px';wire()};const end=()=>{node.removeEventListener('pointermove',move);node.removeEventListener('pointerup',end);node.removeEventListener('pointercancel',end);if(moved)save('Déplacer état Animator')};node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end)};world.append(node)}wire();
-  const selected=graph.states.find(s=>s.id===selectedState)||view.directStates[0]||graph.states[0];if(!selected)return;selectedState=selected.id;details.append(el('h3','',selected.name));if(scoped&&!view.directStates.includes(selected))details.append(el('p','animator-layer-note','État sélectionné dans un autre niveau du graphe.'));field(details,'Nom de l’état',selected.name,v=>{selected.name=v;renderAnimator()},{type:'text'});const choices=[...new Set(['idle','walk','run','jump','fall','attack','fly','death',...clipsFor(o),...(o.animationRig?.clips||[]).map(c=>c.name)])];field(details,'Motion',selected.clip,v=>{selected.clip=v;if(v){delete selected.motionNone}else{selected.motionNone=true;delete selected.blend;delete selected.blend2d;}const duration=durationCache.get(o.model3dId||o.assetId)?.get(v);if(duration>0)selected.duration=Math.max(.05,duration);renderAnimator()},{type:'text',choices:[{value:'',label:'None (pose de repos)'},...choices]});check(details,'Boucle',selected.loop!==false,v=>selected.loop=v);field(details,'Vitesse du clip',selected.speed??1,v=>selected.speed=Math.max(.05,Math.min(4,v)),{min:.05,max:4});
+  const selected=graph.states.find(s=>s.id===selectedState)||view.directStates[0]||graph.states[0];if(!selected)return;selectedState=selected.id;details.append(el('h3','',selected.name));if(scoped&&!view.directStates.includes(selected))details.append(el('p','animator-layer-note','État sélectionné dans un autre niveau du graphe.'));field(details,'Nom de l’état',selected.name,v=>{selected.name=v;renderAnimator()},{type:'text'});const choices=[...new Set(['idle','walk','run','jump','fall','attack','fly','death',...clipsFor(o),...graph.states.map(s=>s.clip).filter(Boolean),...(o.animationRig?.clips||[]).map(c=>c.name)])];field(details,'Motion',selected.clip,v=>{selected.clip=v;if(v){delete selected.motionNone}else{selected.motionNone=true;delete selected.blend;delete selected.blend2d;}const duration=o.animationRig?.clips?.find(c=>c.name===v)?.duration??durationCache.get(o.model3dId||o.assetId)?.get(v);if(duration>0)selected.duration=Math.max(.05,duration);renderAnimator()},{type:'text',choices:[{value:'',label:'None (pose de repos)'},...choices]});check(details,'Boucle',selected.loop!==false,v=>selected.loop=v);field(details,'Vitesse du clip',selected.speed??1,v=>selected.speed=Math.max(.05,Math.min(4,v)),{min:.05,max:4});
   // Unity Animation State: Speed · Parameter (Multiplier), Motion Time · Parameter, Cycle Offset (· Parameter).
   {const names=['',...new Set([...(controller.parameters||[]).map(p=>p.name),'speed','moveX','moveY','vertical','airTime'])].map(name=>({value:name,label:name||'— aucun —'}));
    const parameter=(label,key)=>field(details,label,selected[key]||'',v=>{if(v)selected[key]=v;else delete selected[key]},{type:'text',choices:names});
@@ -259,6 +331,10 @@ field(details,'Durée de l’état · s',selected.duration??1,v=>selected.durati
   if(selected.id!==graph.entry&&!graph.machines.some(m=>m.entry===selected.id||m.entryTransitions?.some(t=>t.to===selected.id)))button(details,'Supprimer cet état',()=>{graph.states=graph.states.filter(s=>s!==selected);graph.transitions=graph.transitions.filter(t=>t.to!==selected.id&&t.from!==selected.id);selectedState=graph.entry;save('Supprimer état');renderAnimator()});
   renderAdvancedAnimator(details,graph,selected,{el,field,check,button,save,render:renderAnimator,clipChoices:choices,parameters:controller.parameters,previewOwner:o,previewMode:workspace.mode,previewValid:()=>isCurrentGraph()&&!state.playing});
   const parameters=el('details','animator-parameters');parameters.open=true;parameters.append(el('summary','','Paramètres Animator'));
+  if(graph.transitions.some(t=>t.conditions?.some(c=>c.parameter==='speed'))){
+   const speed=el('div','creative-card animator-live-speed','speed · vitesse automatique');
+   speed.title='Vitesse mesurée sur le déplacement de l’objet en m/s';parameters.append(speed);
+  }
   for(const parameter of controller.parameters){const row=el('div','creative-card'),value=o.animatorParameters?.[parameter.name]??parameter.default;row.append(el('strong','',parameter.name+' · '+parameter.type));if(parameter.type==='trigger')button(row,'Déclencher '+parameter.name,()=>{setAnimatorTrigger(o,parameter.name);notify()},false);else field(row,'Valeur '+parameter.name,value,v=>setAnimatorParameter(o,parameter.name,['bool'].includes(parameter.type)?v==='true':v),{type:['float','int'].includes(parameter.type)?'number':'text',choices:parameter.type==='bool'?['false','true']:undefined,step:parameter.type==='int'?1:'any',live:true});button(row,'Retirer le paramètre',()=>{controller.parameters=controller.parameters.filter(p=>p!==parameter);delete o.animatorParameters?.[parameter.name];save('Retirer paramètre Animator');renderAnimator()});parameters.append(row)}
   const entry=el('div','creative-card'),name=el('input'),type=el('select');name.placeholder='Nouveau paramètre';name.setAttribute('aria-label','Nom du nouveau paramètre Animator');name.maxLength=40;name.disabled=state.playing;for(const item of ['float','int','bool','trigger','string']){const option=el('option','',item);option.value=item;type.append(option)}type.setAttribute('aria-label','Type du nouveau paramètre Animator');type.disabled=state.playing;entry.append(name,type);button(entry,'Ajouter le paramètre',()=>{const key=name.value.trim();if(controller.parameters.length>=32||controller.parameters.some(p=>p.name===key)||!/^[-a-zA-Z0-9_]{1,40}$/.test(key)||['__proto__','constructor','prototype','speed','moveX','moveY','vertical','grounded','flight','dead','casting','attacking','action'].includes(key))return;const value=['bool','trigger'].includes(type.value)?false:type.value==='string'?'':0;controller.parameters.push({name:key,type:type.value,default:value});setAnimatorParameter(o,key,value);save('Ajouter paramètre Animator');renderAnimator()});parameters.append(entry);animatorDebugger=createAnimatorDebuggerPanel({el,button});const panes={parameters,layers:layerPane,clips:library,debug:animatorDebugger.element};const switchTab=key=>{animatorTab=key;for(const [k,pane] of Object.entries(panes))pane.hidden=k!==key;for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.tab===key))};for(const [key,label] of [['layers','Layers'],['parameters','Parameters'],['clips','Clips'],['debug','Debug']]){const tab=button(tabs,label,()=>switchTab(key),false);tab.dataset.tab=key;}sidebar.append(parameters,layerPane,library,animatorDebugger.element);switchTab(animatorTab);
   if(selectedTransition&&graph.transitions.includes(selectedTransition)){const card=transitions.querySelector('[data-transition-index="'+graph.transitions.indexOf(selectedTransition)+'"]');if(card){details.replaceChildren(el('h3','','Transition'),el('p','',selectedTransition.from+' → '+selectedTransition.to),card);const back=button(details,'Retour à l’état',()=>{selectedTransition=null;renderAnimator()},false);}}
@@ -286,5 +362,5 @@ field(details,'Durée de l’état · s',selected.duration??1,v=>selected.durati
  document.addEventListener('warlike:change',()=>{if(active()?.id!==ownerId||state.playing!==lastPlaying){lastPlaying=state.playing;ownerId=active()?.id??null;if(!animator.hidden)renderAnimator();if(!fx.hidden)renderFx()}});
  const menu=[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.includes('Animation'))?.querySelector('.studio-dropdown')||[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.trim()==='Window')?.querySelector('.studio-dropdown');
  if(menu)for(const [kind,label,id] of [['animator','Animator · Graphe et mélanges','openAnimatorGraph'],['fx','FX Studio · Courbes et traînées','openFxStudio']]){const b=button(menu,label,()=>{b.closest('details').open=false;open(kind)},false);b.id=id}
- let last=0;const frame=now=>{requestAnimationFrame(frame);if(now-last<150)return;last=now;const o=owner(),rootFrame=o?._animatorFrame,index=o?.animatorGraph?.layers?.indexOf(selectedLayer)??-1,current=selectedLayer?(index>=0?rootFrame?.layers?.[index]?.frame:null):rootFrame;if(!animator.hidden){animatorDebugger?.update(o,state.playing);for(const node of animator.querySelectorAll('[data-animator-state]'))node.classList.toggle('playing-state',node.dataset.animatorState===current?.stateId);const status=animator.querySelector('#animatorLiveStatus');const problems=o?.animatorGraph?inspectAnimatorGraph(o.animatorGraph):[];if(status)status.textContent=problems.join(' · ')||(!current?'Graphe valide · transitions évaluées dans l’ordre affiché.':current.name+' · '+Math.round((current.normalizedTime||0)*100)+' % · vitesse '+current.parameters.speed.toFixed(2)+' m/s · '+current.samples.map(s=>s.clip+' '+Math.round(s.weight*100)+' %').join(' / '))}const status=fx.querySelector('#fxLiveStatus');if(status)status.textContent=fxRuntime.particles.length+' particules · qualité '+fxRuntime.quality};requestAnimationFrame(frame);
+ let last=0;const frame=now=>{requestAnimationFrame(frame);if(now-last<150)return;last=now;const o=owner(),rootFrame=o?._animatorFrame,index=o?.animatorGraph?.layers?.indexOf(selectedLayer)??-1,current=selectedLayer?(index>=0?rootFrame?.layers?.[index]?.frame:null):rootFrame;if(!animator.hidden){animatorDebugger?.update(o,state.playing);const speed=animator.querySelector('.animator-live-speed');if(speed)speed.textContent='speed · '+(Number.isFinite(current?.parameters?.speed)?current.parameters.speed.toFixed(2)+' m/s':'automatique');for(const node of animator.querySelectorAll('[data-animator-state]'))node.classList.toggle('playing-state',node.dataset.animatorState===current?.stateId);const status=animator.querySelector('#animatorLiveStatus');const problems=o?.animatorGraph?inspectAnimatorGraph(o.animatorGraph):[];if(status)status.textContent=problems.join(' · ')||(!current?'Graphe valide · transitions évaluées dans l’ordre affiché.':current.name+' · '+Math.round((current.normalizedTime||0)*100)+' % · vitesse '+current.parameters.speed.toFixed(2)+' m/s · '+current.samples.map(s=>s.clip+' '+Math.round(s.weight*100)+' %').join(' / '))}const status=fx.querySelector('#fxLiveStatus');if(status)status.textContent=fxRuntime.particles.length+' particules · qualité '+fxRuntime.quality};requestAnimationFrame(frame);
 }

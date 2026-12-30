@@ -14,7 +14,7 @@ const geometry=asset=>{const b=readFileSync(new URL('../'+asset.url,import.meta.
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
 const lowest=(o,g)=>o.elevation3d+o.h/128+placementSupport3d(o,[0,1,0],g).minimum;
 
-test('all 23 actual models calibrate to explicit dimensions with proportional geometry and automatic colliders',()=>{
+test('all 28 catalogue models (23 GLBs + 5 composite variants) calibrate to explicit dimensions with proportional geometry and automatic colliders',()=>{
  for(const asset of models){
   const g=geometry(asset),source=prefab3d(asset.id,71,120,240);source.legacyUnknown={keep:true};source.rotation=37;
   const before=structuredClone(source),result=calibrateModelScene3d([source],71,g,{metres:8,enableCollider:true}),o=result.entities[0];

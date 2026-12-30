@@ -1,0 +1,212 @@
+{
+  "schema": "warlike.tactical.composite-variant-recipe.v1",
+  "id": "commando_soldier",
+  "name": "Commando Soldier",
+  "nameFr": "Commando",
+  "baseModelId": "warlike-tactical-modern-infantry-soldier",
+  "modelPath": "./assets/free/warlike/tactical-pack/modern-infantry-soldier.glb",
+  "sha256": "b3423e4d81f49a699f5585c4d6f337f41a2dd0d15c4bedd62abca7f8afdd500b",
+  "category": "Characters",
+  "equipment": [
+    "Carabine T2 silencieuse",
+    "Tenue sombre",
+    "Lunettes de vision nocturne (NVG)",
+    "Charge C4 sur le gilet",
+    "Détonateur"
+  ],
+  "children": [
+    {
+      "key": "carbine",
+      "name": "Carabine T2 silencieuse",
+      "assetId": "warlike-tactical-weapon-carbine-suppressed",
+      "meshShape": "glb",
+      "joint": "spine",
+      "offset": [
+        0.02,
+        0.28,
+        0.34
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "dark-vest",
+      "name": "Gilet tactique sombre",
+      "assetId": "primitive-cube",
+      "meshShape": "cube",
+      "joint": "spine",
+      "offset": [
+        0,
+        0.2,
+        0.25
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "nvg-mount",
+      "name": "Monture NVG",
+      "assetId": "primitive-cube",
+      "meshShape": "cube",
+      "joint": "head",
+      "offset": [
+        0,
+        0.12,
+        0.13
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "nvg-left",
+      "name": "Tube NVG",
+      "assetId": "primitive-cylinder",
+      "meshShape": "cylinder",
+      "joint": "head",
+      "offset": [
+        0.07,
+        0.04,
+        0.23
+      ],
+      "rotationOffset": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "nvg-right",
+      "name": "Tube NVG",
+      "assetId": "primitive-cylinder",
+      "meshShape": "cylinder",
+      "joint": "head",
+      "offset": [
+        -0.07,
+        0.04,
+        0.23
+      ],
+      "rotationOffset": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "nvg-battery",
+      "name": "Batterie NVG",
+      "assetId": "primitive-cube",
+      "meshShape": "cube",
+      "joint": "head",
+      "offset": [
+        0,
+        0.03,
+        -0.17
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "c4",
+      "name": "Charge C4",
+      "assetId": "warlike-tactical-weapon-satchel-charge",
+      "meshShape": "glb",
+      "joint": "spine",
+      "offset": [
+        0,
+        -0.02,
+        0.33
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "detonator",
+      "name": "Détonateur",
+      "assetId": "primitive-cube",
+      "meshShape": "cube",
+      "joint": "spine",
+      "offset": [
+        0.22,
+        -0.14,
+        0.29
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        -14
+      ]
+    },
+    {
+      "key": "detonator-antenna",
+      "name": "Antenne du détonateur",
+      "assetId": "primitive-cylinder",
+      "meshShape": "cylinder",
+      "joint": "spine",
+      "offset": [
+        0.25,
+        -0.02,
+        0.29
+      ],
+      "rotationOffset": [
+        0,
+        0,
+        -14
+      ]
+    },
+    {
+      "key": "knife",
+      "name": "Couteau de combat",
+      "assetId": "warlike-tactical-weapon-combat-knife",
+      "meshShape": "glb",
+      "joint": "hips",
+      "offset": [
+        0.24,
+        -0.04,
+        0.08
+      ],
+      "rotationOffset": [
+        70,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": {
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Crouch",
+      "CrouchWalk",
+      "Jump",
+      "TurnLeft",
+      "TurnRight",
+      "Interact"
+    ],
+    "note": "Mêmes clips que Modern Infantry Soldier ; aucun clip nouveau."
+  },
+  "validation": {
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true,
+    "composite": true
+  },
+  "status": "composite_prefab_no_new_glb",
+  "model3dId": "warlike-tactical-commando-soldier"
+}

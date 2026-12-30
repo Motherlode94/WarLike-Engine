@@ -23,7 +23,7 @@ import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {registerLocalModel,registerRemoteModel,realModels3d} from '../assets/real-models-3d.js';
 import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
-import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d,prefab3dHierarchy} from '../assets/catalog-3d.js';
 import {record} from '../core/history.js';
 import {spriteSocketPanel} from './sprite-socket-panel.js';
 import {remapSocketFrames2d} from '../core/sprite-socket-editor-2d.js';
@@ -198,11 +198,12 @@ const storedSize=Number(localStorage.getItem('warlike.assetSize'));if(storedSize
 function selectFolder(cat){select.value=cat;selectedAsset=null;assetPage=1;render()}
 function add3d(id,x,y,placement=null){
  if(state.playing||!get3dAsset(id))return null;
- const next=state.nextId,obj=prefab3d(id,next,x??120+((next+1)%8)*60,y??120+((next+1)%5)*60);
- if(!obj)return null;
+ const next=state.nextId,made=prefab3dHierarchy(id,next,x??120+((next+1)%8)*60,y??120+((next+1)%5)*60);
+ if(!made)return null;
+ const obj=made.entities.find(o=>o.id===made.rootId);
  if(placement){const geometry=view3d.placementGeometryFor?.(obj);if(!geometry){log('Modèle en chargement : réessaie le placement','warn');return null}placeEntityOnSurface3d(obj,placement.hit,{...placement.options,smartContact:true,geometry});}
  else placeNewAssetOnSupport3d(obj);
- state.nextId=next+1;state.entities.push(obj);state.selected=[obj.id];record('Ajouter mesh 3D '+obj.name);notify();return obj;
+ state.nextId=made.nextId;state.entities.push(...made.entities);state.selected=[obj.id];record('Ajouter mesh 3D '+obj.name);notify();return obj;
 }
 
 const prefabTools=document.createElement('details');prefabTools.className='asset-folder-import prefab-tools-collapsible';

@@ -181,7 +181,7 @@ export function resolveGlbTextureUrl(uri,baseUrl){
   return url.href;
  }catch{return null}
 }
-export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnly=false}={}){
+export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnly=false,stripMeshIslands=null}={}){
  if(buffer.byteLength>maxBytes)throw Error('GLB supérieur à 64 Mo');
  const v=new DataView(buffer);if(buffer.byteLength<20||v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==buffer.byteLength)throw Error('GLB 2.0 invalide');
  let offset=12,json=null,binary=null;
@@ -232,8 +232,21 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
    if(primitiveMode===4)for(let k=0;k+2<indices.length;k+=3)keep(indices[k],indices[k+1],indices[k+2]);
    else if(primitiveMode===5)for(let k=0;k+2<indices.length;k++){if(k%2)keep(indices[k+1],indices[k],indices[k+2]);else keep(indices[k],indices[k+1],indices[k+2])}
    else for(let k=1;k+1<indices.length;k++)keep(indices[0],indices[k],indices[k+1]);
-   const idxs=used===room?found:found.slice(0,used);
+   let idxs=used===room?found:found.slice(0,used);
    if(idxs.length%3)continue;
+   // Some catalogue variants reuse a base GLB whose baked-in prop (the Modern
+   // Infantry rifle, welded into the single skinned primitive) must not show:
+   // drop whole disconnected triangle islands, identified by their exact
+   // triangle count on this file. No match = geometry untouched (fail safe).
+   if(Array.isArray(stripMeshIslands)&&stripMeshIslands.length){
+    const weld=new Map(),parent=new Int32Array(pos.count);
+    for(let i=0;i<pos.count;i++){const key=Math.round(pos.data[i*3]*1e4)+','+Math.round(pos.data[i*3+1]*1e4)+','+Math.round(pos.data[i*3+2]*1e4);const first=weld.get(key);parent[i]=first===undefined?i:first;if(first===undefined)weld.set(key,i)}
+    const rootOf=i=>{let r=i;while(parent[r]!==r){parent[r]=parent[parent[r]];r=parent[r]}return r};
+    for(let t=0;t<idxs.length;t+=3){const a=rootOf(idxs[t]);for(const v of [idxs[t+1],idxs[t+2]]){const b=rootOf(v);if(b!==a)parent[b]=a}}
+    const sizes=new Map();for(let t=0;t<idxs.length;t+=3){const r=rootOf(idxs[t]);sizes.set(r,(sizes.get(r)||0)+1)}
+    const strip=new Set([...sizes].filter(([,n])=>stripMeshIslands.includes(n)).map(([r])=>r));
+    if(strip.size&&strip.size<sizes.size){const kept=[];for(let t=0;t<idxs.length;t+=3)if(!strip.has(rootOf(idxs[t])))kept.push(idxs[t],idxs[t+1],idxs[t+2]);idxs=new Uint32Array(kept)}
+   }
    const pbr=json.materials?.[primitive.material]?.pbrMetallicRoughness||{};
    const color=pbr.baseColorFactor||[1,1,1,1];
    const roughness=Math.max(.04,Math.min(1,Number(pbr.roughnessFactor??1)));
@@ -393,7 +406,7 @@ export async function getModelGeometry(id){
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
  const source=sharedAnimationSource(item,model3dById);
  const task=modelLoads(async()=>{
-  const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'};
+  const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles',stripMeshIslands:item.stripMeshIslands||null};
   if(item.file)return parseGlbAsync(await item.file.arrayBuffer(),options);
   return loadRemoteAsset(item.url,{kind:'GLB',maxBytes,decode:async blob=>parseGlbAsync(await blob.arrayBuffer(),options)});
  }).then(async geometry=>{

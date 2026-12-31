@@ -12,6 +12,7 @@ import {stopAnimationEditorPreviews} from './animation-clips.js';
 import {inspectorMetadata} from './inspector-model.js';
 import {normalizeMaterialColors} from './model-material-colors.js';
 import {canonicalScene,runtimeEntities} from './scene-contract.js';
+import {repairLegacySceneEntities} from './legacy-scene-repair.js';
 import {portableGaiaSceneEntity} from './gaia-scene-portability.js';
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
@@ -127,6 +128,7 @@ export async function importScene(file){if(state.playing)throw Error('Arrêter P
  // the Hub save does. Only registered IDs are accepted, never arbitrary keys.
  const {carryRegisteredComponents}=await import('./component-import.js');
  data.entities.forEach((/** @type {any} */source,/** @type {number} */index)=>carryRegisteredComponents(source,parsed[index]));
+ repairLegacySceneEntities(parsed);
  replaceEntities(parsed,'scene');import('../assets/real-models-3d.js').then(m=>m.prefetchSceneModels(parsed)).catch(()=>{});state.nextId=next;state.selected=parsed.length?[parsed[0].id]:[];setCamera(data.camera);if(data.workspaces)restoreWorkspaces(data,true);record('Importer scène');notify()}
 
 // Hierarchy > Set as first / last sibling: one undoable edit.

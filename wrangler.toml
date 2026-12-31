@@ -1,0 +1,7 @@
+# Cloudflare Pages: deploy only the assembled web output (dist/), never the
+# repository root — production 3D sources (Meshy_AI_* FBX/textures) live in
+# the repo archive and exceed the Pages 25 MiB per-file limit.
+# Dashboard build command: `npm run build` (scripts/build-web-output.mjs).
+name = "warlike-engine"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"

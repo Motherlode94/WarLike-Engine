@@ -1,0 +1,12 @@
+# Cloudflare Pages project configuration (source of truth once deployed).
+# The build command itself lives in the Pages dashboard
+# (Settings -> Builds & deployments): it must be `npm run build`, which
+# assembles dist/ without the production 3D sources (see
+# docs/source-assets-organization.md). Pages rejects [build] tables, so the
+# command cannot be declared here; this file only pins the output directory.
+# WARNING: if the WARLIKE_SAVES KV binding was configured in the dashboard
+# for functions/api/project.js, add it here ([[kv_namespaces]]) before the
+# production deployment, otherwise this file replaces the dashboard config.
+name = "warlike-engine"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-31"

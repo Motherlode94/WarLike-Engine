@@ -10,10 +10,9 @@ const walk=async dir=>{
  for(const entry of entries){
   if(entry.isSymbolicLink())continue;
   const name=dir+'/'+entry.name;
-  // Production sources are an archive, never web runtime files: Meshy
-  // source exports (Meshy_AI_* FBX + full-size textures) and source-imports
-  // stay out of the export; only optimized GLB/textures enter the catalog.
-  if(entry.isDirectory()&&!['node_modules','dist','.cache','source-imports','source-assets'].includes(entry.name)&&!/^Meshy_AI_/.test(entry.name))result.push(...await walk(name));
+  // Production sources (FBX, source textures) are an archive, never web
+  // runtime files: only optimized GLB/textures enter the catalog and export.
+  if(entry.isDirectory()&&!['node_modules','dist','.cache','source-imports','source-assets'].includes(entry.name))result.push(...await walk(name));
   else if(entry.isFile()&&/\.(html|js|mjs|wasm|css|svg|png|jpg|jpeg|webp|glb|json|md|txt|ogg|mp3|wav)$/i.test(name))result.push(name);
  }
  return result;

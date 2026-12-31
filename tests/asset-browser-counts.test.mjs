@@ -53,7 +53,11 @@ test('WarLike folders use canonical packs once and nest legacy subsets',()=>{
  assert.deepEqual(items.find(i=>i.label==='Tactical Pack').children.map(p=>p.id),['warlike-tactical-Ground']);
  assert.equal(groups.find(g=>g.id==='vehicles').items[0].label,'Voitures civiles');
  const sprites=[{id:'side',pack:'originals-kit2-side',packName:'WarLike Originals · Kit 2 · Profil',category:'Nature'},{id:'iso',pack:'originals-kit2-iso',packName:'WarLike Originals · Kit 2 · Isométrique',category:'Nature'}];
- assert.equal(warlikeFolderGroups(collectionPacks(sprites,'2d'))[0].items.length,2);
+ const spriteGroups=warlikeFolderGroups(collectionPacks(sprites,'2d'));
+ assert.equal(spriteGroups[0].items.length,1,'side/iso views share one collection folder');
+ assert.equal(spriteGroups[0].items[0].label,'Kit 2');
+ assert.deepEqual(spriteGroups[0].items[0].pack.assets().map(a=>a.id),['side','iso']);
+ assert.deepEqual(spriteGroups[0].items[0].children.map(p=>[p.id,p.label]),[['warlike-collection-2d-originals-kit2-side','Profil'],['warlike-collection-2d-originals-kit2-iso','Isométrique']]);
 });
 
 test('mixed category collections retain explicit VEH, weapons and infrastructure families in both modes',()=>{

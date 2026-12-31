@@ -4,6 +4,7 @@
   "version": "3.0.0-beta.12",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-web-output.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.progressive.json --noEmit",
     "build:types": "tsc -p tsconfig.build.json",
     "test:types": "npm run typecheck",

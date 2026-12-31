@@ -13,8 +13,28 @@ import {migrateSceneCameras3d} from './scene-camera-3d.js';
 import {sanitizeProjectPrefabs} from './project-prefabs.js';
 import {setReferenceProject} from './scene-instance.js';
 import {emptyAssetFolders,sanitizeAssetFolders} from './asset-user-folders.js';
+// Version only the placement data. Keep recovery data outside the editable
+// model so folder operations cannot discard or rewrite the original snapshot.
+const assetPlacementVersion=2;
+function restorePlacements(project){
+ const version=project.assetFoldersVersion===undefined?1:project.assetFoldersVersion;
+ if(version!==1&&version!==assetPlacementVersion)throw Error('Version de rangement des assets non prise en charge : '+version);
+ const raw=project.assetFolders;
+ if(raw===undefined&&version===1)return {assetFolders:emptyAssetFolders(),assetFoldersBackup:null};
+ const invalid=()=>{throw Error('Rangement des assets invalide. Projet initial conservé.')};
+ if(!Array.isArray(raw?.folders)||!raw.items||typeof raw.items!=='object'||Array.isArray(raw.items))invalid();
+ const model=sanitizeAssetFolders(raw);
+ // Do not commit a lossy normalization (dangling targets, cycles, limits).
+ if(model.folders.length!==raw.folders.length||model.folders.some((folder,i)=>{
+  const original=raw.folders[i];
+  return folder.id!==original.id||folder.name!==original.name||folder.parent!==(original.parent??null);
+ })||Object.keys(model.items).length!==Object.keys(raw.items).length)invalid();
+ const backup=version===1?{version:1,assetFolders:raw}:project.assetFoldersBackup??null;
+ return {assetFolders:model,assetFoldersBackup:structuredClone(backup)};
+}
+
 // Serializable game configuration, shared by the Hub, Blueprint and exported builds.
-export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],prefabs:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,environmentDefaults:'explicit-fog-v1',assetFolders:emptyAssetFolders()});
+export const freshGameProject=()=>({version:1,id:'untitled',title:'Mon jeu',genre:'sandbox',activeSceneId:'main',startupSceneId:'main',scenes:[],animatorControllers:[],nativeAnimationAssets:[],fontAssets:[],cursor:normalizeGameCursor(),audioMixerGroups:[],variables:[],functions:[],prefabs:[],scripts:[],runtimeBackend:'web',physics3d:'rapier',physics2d:'rapier',uiSkin:'kenney-blue',lighting:null,environmentDefaults:'explicit-fog-v1',assetFoldersVersion:assetPlacementVersion,assetFoldersBackup:null,assetFolders:emptyAssetFolders()});
 // Compatibility policy v1: only the historical project format may use implicit player
 // camera and sprite facing. New Hub projects explicitly select neutral v1.
 // Fog defaults follow the same split: a fresh project carries
@@ -72,7 +92,7 @@ export function restoreGameProject(value,{entities=null,genre=null}={}){
   next.fontAssets=Array.isArray(value.fontAssets)?clone(value.fontAssets):[];
   next.audioMixerGroups=normalizeAudioMixerGroups(value.audioMixerGroups);
   // User asset folders; absent in older projects = no folders.
-  next.assetFolders=sanitizeAssetFolders(value.assetFolders);
+  Object.assign(next,restorePlacements(value));
   // Prefabs carried by the project (project-prefabs.js); absent in older projects = none.
   next.prefabs=sanitizeProjectPrefabs(value.prefabs);
   next.cursor=normalizeGameCursor(value.cursor);

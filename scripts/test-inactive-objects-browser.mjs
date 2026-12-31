@@ -183,7 +183,10 @@ async function folders(page,T){
   await open('project-scripts');await card('C.wls').click();await card('D.wls').click({modifiers:['Control']});let asked=0;const count=()=>asked++;page.on('dialog',count);await page.keyboard.press('Delete');await frames(page);page.off('dialog',count);assert.equal(asked,1);assert.deepEqual(await scriptNames(),['A.wls','B.wls']);
   await open('project-scenes');await card('.*').click();await page.keyboard.press('Control+a');assert.ok(await run(page,`return (await ${L('core/game-project.js')}).gameProject.activeSceneId`))});
  await check(T+'clic droit sur le groupe : les actions portent sur tout le groupe',async()=>{
-  await open('project-scripts');await card('A.wls').click();await card('B.wls').click({modifiers:['Control']});await card('B.wls').click({button:'right'});assert.deepEqual(await pressed(),['A.wls','B.wls']);assert.ok(await page.locator('.unity-context-host .unity-menu-label',{hasText:'Supprimer les 2 éléments'}).isVisible());await page.keyboard.press('Escape')});
+  await open('project-scripts');await frames(page);
+  for(const name of ['A.wls','B.wls'])assert.equal(await card(name).count(),0,name+' was moved out of Scripts');
+  await page.locator('#visualPackFolders .user-folder',{hasText:'Cible'}).click();await frames(page);
+  await card('A.wls').click();await card('B.wls').click({modifiers:['Control']});await card('B.wls').click({button:'right'});assert.deepEqual(await pressed(),['A.wls','B.wls']);assert.ok(await page.locator('.unity-context-host .unity-menu-label',{hasText:'Supprimer les 2 éléments'}).isVisible());await page.keyboard.press('Escape')});
  await check(T+'dossiers et rangements conservés après rechargement',async()=>{
   const before=await tree(),id=await run(page,`const h=await ${L('core/project-hub.js')};h.saveProject();return h.hub.projectId`);await page.reload({waitUntil:'load'});await page.locator('body.reference-engine').waitFor();await run(page,`(await ${L('core/project-hub.js')}).openProject(arg)`,id);assert.deepEqual(await tree(),before)});
 }

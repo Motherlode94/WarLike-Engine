@@ -1,12 +1,12 @@
 import {state} from '../core/state.js';
 import {gameProject} from '../core/game-project.js';
 import {hub,saveProject} from '../core/project-hub.js';
-import {createFolder,renameFolder,deleteFolder,fileAsset,folderTree,folderCounts,sanitizeAssetFolders,findFolder,descendantIds,folderPath,keysInFolder,parseAssetKey,assetKey,isSystemFolder,systemFolders,moveItems,folderChildren} from '../core/asset-user-folders.js';
+import {createFolder,renameFolder,deleteFolder,fileAsset,folderTree,folderCounts,sanitizeAssetFolders,findFolder,descendantIds,folderPath,keysInFolder,parseAssetKey,assetKey,isSystemFolder,systemFolders,folderChildren,assetRootFolder,directAssetKeys,assetPlacementIdentity,assetPlacementIndex,moveAssetItems} from '../core/asset-user-folders.js';
 export const userFolderPackPrefix='user-folder-';
 export const folderItemType='application/x-warlike-folder-item';
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node};
 // "Mes dossiers": folders made by the author in the Project window. They are stored in the project
-// (gameProject.assetFolders) and hold references to assets of any kind; the assets themselves are never moved.
+// (gameProject.assetFolders). Moving changes the project-local location, never the source file on the server.
 export function createAssetUserFolders({choose,currentPackId,rerender}){
  const model=()=>sanitizeAssetFolders(gameProject.assetFolders);
  const tools=el('div','asset-user-folder-tools');tools.id='assetUserFolderTools';
@@ -22,26 +22,39 @@ export function createAssetUserFolders({choose,currentPackId,rerender}){
  const fileRow=el('label','asset-user-folder-file');fileRow.hidden=true;const fileText=el('span'),fileSelect=el('select');fileSelect.id='assetFolderFile';fileSelect.setAttribute('aria-label','Ranger l’asset sélectionné dans un dossier');fileRow.append(fileText,fileSelect);
  tools.append(bar,form);
  const notes=el('div','asset-user-folder-notes');notes.append(status,fileRow);
- let basePacks=[],mode=null,target=null,selected=null,confirming=false;
+ let basePacks=[],packTypes=new Map(),placed=new Map(),mode=null,target=null,selected=null,confirming=false;
+ const packType=id=>packTypes.get(id);
+ const identity=key=>assetPlacementIdentity(key,packType);
+ const nameOf=id=>id===assetRootFolder?'Assets':systemFolders[id]||folderPath(model(),id);
  const say=text=>{status.textContent=text||'';status.hidden=!text};
  const current=()=>{const id=currentPackId();return id?.startsWith(userFolderPackPrefix)&&findFolder(model(),id.slice(userFolderPackPrefix.length))?id.slice(userFolderPackPrefix.length):null};
  // Where a new sub-folder goes: the open folder, one of mine or one of the project's (Scènes, Scripts, Prefabs…).
  const place=()=>current()||(isSystemFolder(currentPackId())?currentPackId():null);
- const placeName=id=>systemFolders[id]||folderPath(model(),id);
+ const placeName=nameOf;
+ const openTarget=()=>current()||(isSystemFolder(currentPackId())||currentPackId()===assetRootFolder?currentPackId():null);
+ const availableSystems=()=>Object.entries(systemFolders).filter(([id])=>packTypes.has(id));
  const locked=()=>{if(state.playing){say('Arrête Play pour modifier les dossiers.');return true}return false};
  function resolve(keys){
   const wanted=new Map();for(const key of keys){const parsed=parseAssetKey(key);if(!parsed)continue;if(!wanted.has(parsed.packId))wanted.set(parsed.packId,new Set());wanted.get(parsed.packId).add(parsed.assetId)}
   const out=[];
   for(const [packId,ids] of wanted){const pack=basePacks.find(p=>p.id===packId);if(!pack)continue;for(const asset of pack.assets())if(asset&&ids.has(asset.id))out.push({...asset,__pack:pack})}
-  return out.sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr',{numeric:true}));
+  const unique=new Map();for(const a of out)unique.set(identity(assetKey(a.__pack.id,a.id)),a);
+  return [...unique.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr',{numeric:true}));
  }
  // Folders become virtual packs so that the Project window lists, filters and pages them like any other.
  function userPacks(packs){
-  basePacks=packs;const m=model();
-  return folderTree(m).map(({folder})=>({id:userFolderPackPrefix+folder.id,mode:'any',name:'Mes dossiers · '+folderPath(m,folder.id),type:'mixed',userFolderId:folder.id,assets:()=>resolve(keysInFolder(model(),folder.id))}));
+  basePacks=packs;packTypes=new Map(packs.map(p=>[p.id,p.type]));const m=model();placed=assetPlacementIndex(m,packType);
+  return [{id:assetRootFolder,mode:'any',name:'Assets',type:'mixed',assets:()=>resolve(directAssetKeys(model(),assetRootFolder))},...folderTree(m).map(({folder})=>({id:userFolderPackPrefix+folder.id,mode:'any',name:folderPath(m,folder.id),type:'mixed',userFolderId:folder.id,assets:()=>resolve(directAssetKeys(model(),folder.id))}))];
  }
+ // Views are separate from base packs used to resolve persistent references.
+ function sourceViews(){return basePacks.map(pack=>{
+  const unfiled=()=>pack.assets().filter(a=>!placed.has(identity(assetKey(pack.id,a.id))));
+  if(!isSystemFolder(pack.id))return {...pack,assets:unfiled};
+  const filed=resolve(directAssetKeys(model(),pack.id));
+  return {...pack,type:filed.some(a=>a.__pack.type!==pack.type)?'mixed':pack.type,assets:()=>[...unfiled().map(a=>({...a,__pack:pack})),...filed]};
+ })}
  const rows=()=>folderTree(model());
- const counts=()=>{const m=model(),out={};for(const {folder} of folderTree(m))out[folder.id]=resolve(keysInFolder(m,folder.id)).length;return out};
+ const counts=()=>{const m=model(),out={};for(const {folder} of folderTree(m))out[folder.id]=resolve(directAssetKeys(m,folder.id)).length;return out};
  function commit(next,after){
   gameProject.assetFolders=next;
   try{if(hub.projectId&&!state.playing)saveProject()}catch{}
@@ -73,51 +86,60 @@ export function createAssetUserFolders({choose,currentPackId,rerender}){
   commit(r.model,()=>choose('project-scenes'));say('Dossier supprimé ('+r.released+' asset(s) libéré(s)).');
  };
  function fileTo(packId,asset,folder){
-  if(locked())return;const r=fileAsset(model(),assetKey(packId,asset.id),folder);if(!r.ok){say(r.error);return}
-  commit(r.model);say(folder?asset.name+' rangé dans « '+folderPath(r.model,folder)+' ».':asset.name+' retiré de son dossier.');
+  if(locked())return;const r=moveAssetItems(model(),{assets:[assetKey(packId,asset.id)]},folder,packType);if(!r.ok){say(r.error);return}
+  commit(r.model);say(folder?asset.name+' rangé dans « '+placeName(folder)+' ».':asset.name+' revenu à son emplacement d’origine.');
  }
  fileSelect.onchange=()=>{if(selected)fileTo(selected.packId,selected.asset,fileSelect.value||null)};
  // Assets › Create › Folder, and the documents created from the same menu.
  document.addEventListener('warlike:create-asset-folder',()=>openForm(place()?'sub':'new'));
- document.addEventListener('warlike:file-created-asset',event=>{const folder=current();if(!folder||state.playing||!event.detail?.asset)return;event.preventDefault();fileTo(event.detail.packId,event.detail.asset,folder)});
+ document.addEventListener('warlike:file-created-asset',event=>{const folder=openTarget();if(!folder||state.playing||!event.detail?.asset)return;event.preventDefault();fileTo(event.detail.packId,event.detail.asset,folder)});
  document.addEventListener('warlike:inspect-asset',event=>{const d=event.detail;selected=d?.packId&&d?.asset?{packId:d.packId,asset:d.asset}:null;refresh()});
  // Called after each render of the Project window (the tree is rebuilt, the tools are kept).
  function refresh(){
   const m=model(),list=folderTree(m),folder=current();
   confirming=false;bDelete.textContent='✕';
   bRename.disabled=bDelete.disabled=!folder;bSub.disabled=!place();
-  fileRow.hidden=!selected||!list.length;
+  fileRow.hidden=!selected;
   if(selected){fileText.textContent='Ranger « '+selected.asset.name+' » dans :';
-   fileSelect.replaceChildren(...[['','— Aucun dossier —'],...list.map(({folder:f,depth})=>[f.id,' '.repeat(depth*2)+f.name])].map(([v,t])=>{const o=el('option','',t);o.value=v;o.textContent=t;return o}));
-   fileSelect.value=m.items[assetKey(selected.packId,selected.asset.id)]||''}
+   fileSelect.replaceChildren(...[['','— Emplacement d’origine —'],[assetRootFolder,'Assets'],...availableSystems(),...list.map(({folder:f,depth})=>[f.id,' '.repeat(depth*2)+f.name])].map(([v,t])=>{const o=el('option','',t);o.value=v;o.textContent=t;return o}));
+   fileSelect.value=m.items[assetKey(selected.packId,selected.asset.id)]||[...(placed.get(identity(assetKey(selected.packId,selected.asset.id)))||[])][0]||''}
  }
  // Several files and folders at once (asset-multi-select.js).
  function fileMany(items,folder){
-  if(locked())return false;const r=moveItems(model(),items,folder);if(!r.ok){say(r.error);return false}
+  if(locked())return false;const r=moveAssetItems(model(),items,folder,packType);if(!r.ok){say(r.error);return false}
   commit(r.model);const parts=[r.assets&&r.assets+' ressource'+(r.assets>1?'s':''),r.folders&&r.folders+' dossier'+(r.folders>1?'s':'')].filter(Boolean).join(' et ')||'Rien';
-  say(folder?parts+' dans « '+placeName(folder)+' ».'+(isSystemFolder(folder)&&items.assets.length?' Les fichiers se rangent dans un dossier à toi, pas directement ici.':''):parts+' à la racine d’Assets.');return true;
+  say(folder?parts+' déplacé(s) dans « '+placeName(folder)+' ».':parts+' revenu(s) à leur emplacement d’origine.');return true;
  }
  function deleteFolders(ids){let m=model();for(const id of ids){const r=deleteFolder(m,id);if(r.ok)m=r.model}const open=current();gameProject.assetFolders=m;try{if(hub.projectId&&!state.playing)saveProject()}catch{}if(open&&!findFolder(m,open))choose('project-scenes')}
  const draggedKey=event=>Array.from(event.dataTransfer?.types||[]).includes(folderItemType);
- return {tools,notes,userPacks,rows,counts,refresh,say,fileMany,deleteFolders,
+ function transfer(event,folder,selection){
+  const items=selection?.accepts(event)?selection.dropped(event):null;
+  if(items){if(fileMany(items,folder))selection.clear();return}
+  const parsed=parseAssetKey(event.dataTransfer.getData(folderItemType));if(!parsed)return;
+  const name=dragNames.get(event.dataTransfer.getData(folderItemType))||parsed.assetId;fileTo(parsed.packId,{id:parsed.assetId,name},folder);
+ }
+ return {tools,notes,userPacks,sourceViews,rows,counts,refresh,say,fileMany,deleteFolders,openTarget,
+  bindOpenFolder(grid,selection){
+   const takes=event=>!state.playing&&openTarget()&&(event.target===grid||event.target.closest?.('.free-asset-empty'))&&(selection.accepts(event)||draggedKey(event));
+   grid.addEventListener('dragover',event=>{if(takes(event)){event.preventDefault();event.dataTransfer.dropEffect='move'}});
+   grid.addEventListener('drop',event=>{if(takes(event)){event.preventDefault();event.stopPropagation();transfer(event,openTarget(),selection)}});
+  },
   name:id=>placeName(id),
-  children:packId=>{const m=model(),parent=packId?.startsWith(userFolderPackPrefix)?packId.slice(userFolderPackPrefix.length):isSystemFolder(packId)?packId:null;return parent?folderChildren(m,parent).slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true})):[]},
-  destinations:moving=>{const m=model(),inside=new Set(moving.flatMap(id=>descendantIds(m,id)));return [['root','Racine d’Assets'],...folderTree(m).filter(({folder})=>!inside.has(folder.id)).map(({folder})=>[folder.id,folderPath(m,folder.id)])]},
+  children:packId=>{const m=model(),parent=packId?.startsWith(userFolderPackPrefix)?packId.slice(userFolderPackPrefix.length):isSystemFolder(packId)?packId:null;return parent||packId===assetRootFolder?folderChildren(m,parent).slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true})):[]},
+  destinations:moving=>{const m=model(),inside=new Set(moving.flatMap(id=>descendantIds(m,id)));return [[assetRootFolder,'Racine d’Assets'],...availableSystems(),...folderTree(m).filter(({folder})=>!inside.has(folder.id)).map(({folder})=>[folder.id,folderPath(m,folder.id)])]},
   // A folder row accepts any asset card dropped on it.
   bindFolderRow(button,folderId,selection=null){
-   const takes=event=>!state.playing&&(selection?.accepts(event)||!isSystemFolder(folderId)&&draggedKey(event));
-   button.addEventListener('dragover',event=>{if(!takes(event))return;event.preventDefault();event.dataTransfer.dropEffect='copy';button.classList.add('drop-target')});
+   const takes=event=>!state.playing&&(selection?.accepts(event)||draggedKey(event));
+   button.addEventListener('dragover',event=>{if(!takes(event))return;event.preventDefault();event.dataTransfer.dropEffect='move';button.classList.add('drop-target')});
    button.addEventListener('dragleave',()=>button.classList.remove('drop-target'));
    button.addEventListener('drop',event=>{button.classList.remove('drop-target');if(!takes(event))return;event.preventDefault();
-    const items=selection?.accepts(event)?selection.dropped(event):null;
-    if(items&&items.assets.length+items.folders.length>1||items?.folders.length||isSystemFolder(folderId)){if(items&&fileMany(items,folderId))selection.clear();return}
-    const parsed=parseAssetKey(event.dataTransfer.getData(folderItemType));if(!parsed)return;const name=dragNames.get(event.dataTransfer.getData(folderItemType))||parsed.assetId;fileTo(parsed.packId,{id:parsed.assetId,name},folderId)});
+    event.stopPropagation();transfer(event,folderId,selection)});
   },
   // Every asset card can be dragged onto a folder; this does not replace the card's own drag behaviour.
   bindCard(preview,packId,asset){
    const key=assetKey(packId,asset.id);dragNames.set(key,asset.name);
    if(!state.playing&&!preview.draggable)preview.draggable=true;
-   preview.addEventListener('dragstart',event=>{if(state.playing)return;event.dataTransfer?.setData(folderItemType,key)});
+   preview.addEventListener('dragstart',event=>{if(state.playing)return;if(event.dataTransfer){event.dataTransfer.effectAllowed='copyMove';event.dataTransfer.setData(folderItemType,key)}});
   }};
 }
 const dragNames=new Map();

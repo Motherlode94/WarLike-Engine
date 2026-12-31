@@ -67,3 +67,29 @@ test('a folder can be created inside a project folder (Scripts, Prefabs…) and 
  assert.equal(createFolder(a.model,'unités','project-scripts').ok,false,'no duplicate');assert.ok(createFolder(a.model,'Unités').ok,'same name at the root');
  assert.equal(createFolder(emptyAssetFolders(),'X','project-inconnu').ok,false);
 });
+
+test('project-local placement v2 migrates once and keeps an independent v1 recovery copy',async()=>{
+ const {restoreGameProject,freshGameProject,gameProject}=await import('../js/core/game-project.js');
+ const old={id:'legacy',version:1,assetFolders:{folders:[{id:'a',name:'Art',parent:null}],items:{rock:'a'}}};
+ const original=structuredClone(old);
+ try{
+  assert.equal(freshGameProject().assetFoldersVersion,2);
+  const loaded=restoreGameProject(old);
+  assert.equal(loaded.assetFoldersVersion,2);
+  loaded.assetFolders.items.rock='project-root';
+  loaded.assetFolders.items['project-scripts::b']='project-scripts';
+  assert.deepEqual(old,original);
+  const saved=JSON.parse(JSON.stringify(loaded));
+  for(let i=0;i<2;i++){
+   restoreGameProject(JSON.parse(JSON.stringify(gameProject)));
+   assert.deepEqual(gameProject.assetFolders,saved.assetFolders);
+   assert.deepEqual(gameProject.assetFoldersBackup,{version:1,assetFolders:original.assetFolders});
+  }
+  const before=structuredClone(gameProject);
+  for(const bad of [{assetFoldersVersion:99},{assetFolders:{folders:[],items:{rock:'missing'}}},{assetFolders:{folders:null}}]){
+   assert.throws(()=>restoreGameProject({id:'invalid',...bad}),/assets/);
+   assert.deepEqual(gameProject,before);
+  }
+  assert.equal(restoreGameProject({id:'older'}).assetFoldersBackup,null);
+ }finally{restoreGameProject(freshGameProject())}
+});

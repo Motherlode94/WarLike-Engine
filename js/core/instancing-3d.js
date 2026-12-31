@@ -25,6 +25,40 @@ export function createInstanceBatches3d(){
  };
 }
 
+// Merge opaque GLB primitives that share one node and one material signature
+// into a single part (Godot-style import contract: fewer submissions, same
+// triangles). Different nodes never merge, so turrets, wheels and other
+// articulated pieces keep their own motion; skinned parts and MASK/BLEND
+// materials are excluded. Material name is part of the key so per-material
+// colour overrides keep working.
+export function mergeOpaqueParts3d(parts){
+ const out=[],byKey=new Map(),textureIds=new WeakMap();let nextTextureId=1;
+ const textureId=t=>{if(!t||typeof t!=='object')return 0;let id=textureIds.get(t);if(!id){id=nextTextureId++;textureIds.set(t,id)}return id};
+ const sameArray=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+ const concat=(a,b)=>{const r=new Float32Array(a.length+b.length);r.set(a);r.set(b,a.length);return r};
+ for(const part of parts||[]){
+  const motion=part.motion;
+  const mergeable=part.alphaMode==='OPAQUE'&&!motion?.joints&&part.vertices instanceof Float32Array;
+  if(!mergeable){out.push(part);continue}
+  const maps=part.materialMaps||{};
+  const key=[motion?motion.nodeIndex:'static',motion?motion.skinIndex??'':'',part.materialName??'',part.roughness,part.metallic,part.exportDefaultMetal?1:0,part.unlit?1:0,part.normalScale,part.occlusionStrength,part.alphaCutoff,(part.color||[]).join(','),(part.emissive||[]).join(','),part.vertexColors?1:0,part.texcoords?1:0,Object.keys(maps).sort().join(','),textureId(part.texture),Object.keys(maps).sort().map(k=>textureId(maps[k]?.texture)).join(',')].join('|');
+  let target=byKey.get(key);
+  if(target&&(target.texture!==part.texture||Object.keys(maps).some(k=>target.materialMaps?.[k]?.texture!==maps[k]?.texture||!!target.materialMaps?.[k]?.texcoords!==!!maps[k]?.texcoords)||!!target.motion?.normals!==!!motion?.normals))target=null;
+  if(!target){target={...part,materialMaps:{...maps}};byKey.set(key,target);out.push(target);continue}
+  target.vertices=concat(target.vertices,part.vertices);
+  if(part.vertexColors)target.vertexColors=concat(target.vertexColors,part.vertexColors);
+  if(part.texcoords)target.texcoords=concat(target.texcoords,part.texcoords);
+  for(const k of Object.keys(maps))if(maps[k]?.texcoords)target.materialMaps[k]={...target.materialMaps[k],texcoords:concat(target.materialMaps[k].texcoords,maps[k].texcoords)};
+  if(motion){
+   const offset=target.motion.positions.length/3;
+   const indices=new Uint32Array(target.motion.indices.length+motion.indices.length);
+   indices.set(target.motion.indices);for(let i=0;i<motion.indices.length;i++)indices[target.motion.indices.length+i]=motion.indices[i]+offset;
+   target.motion={...target.motion,indices,vertexIds:new Uint32Array([...new Set(indices)]),positions:concat(target.motion.positions,motion.positions),normals:target.motion.normals?concat(target.motion.normals,motion.normals):null};
+  }
+ }
+ return out;
+}
+
 // Lossless indexing of expanded animated GLB corners. Source vertex identity
 // guarantees the same deformation; attributes preserve UV seams and materials.
 export function indexedAnimatedCorners3d(part){
@@ -68,6 +102,26 @@ export function compatibleAnimatedLod3d(master,lod){
  if(!same(master.normalizationCenter,lod.normalizationCenter)||master.normalizationScale!==lod.normalizationScale||!same(master.normalizedSize,lod.normalizedSize))return false;
  if(!same(a.parents,b.parents)||!same(a.nodes,b.nodes)||!same(a.skins,b.skins))return false;
  return Number(lod.triangleCount)>0&&Number(lod.triangleCount)<Number(master.triangleCount);
+}
+
+// Catalog LODs (299 models, LOD1 59% / LOD2 27% of master triangles) carry
+// entry distances in metres. Same +/-10% hysteresis as the animated LOD
+// selector so a unit sitting on a threshold does not pop every frame.
+export function chooseCatalogLod3d(lods,distance,previous=0){
+ if(!Array.isArray(lods)||!Number.isFinite(distance)||distance<0)return 0;
+ const levels=lods.filter(l=>l&&Number.isFinite(l.level)&&Number.isFinite(l.distance)&&l.distance>0).sort((a,b)=>a.distance-b.distance);
+ let level=0;for(const l of levels)if(distance>=l.distance)level=l.level;
+ const prev=levels.find(l=>l.level===previous);
+ if(prev&&level<previous&&distance>=prev.distance*.9)return previous;
+ if(level>previous){const next=levels.find(l=>l.level===level);if(next&&distance<next.distance*1.1)return previous}
+ return level;
+}
+// Static/rigid LOD swap guard: same normalized space (tight tolerance, the
+// catalog tests allow 12% which would visibly jump) and fewer triangles.
+export function compatibleStaticLod3d(master,lod){
+ if(!master||!lod||!(Number(lod.triangleCount)>0)||!(Number(lod.triangleCount)<Number(master.triangleCount)))return false;
+ const close=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.02);
+ return close(master.normalizedSize,lod.normalizedSize)&&Math.abs((master.normalizationScale||0)-(lod.normalizationScale||0))<=Math.max(.02,(master.normalizationScale||0)*.02);
 }
 
 // Frame-local exact pose cache: geometry and clip identity are part of the key.
@@ -156,6 +210,8 @@ export function unusedModelBuffers3d(cache,entities,frame,grace=300){
   if(o.model3dId)active.add(o.model3dId);
   if(o.assetId)active.add(o.assetId);
   for(const level of Array.isArray(o.lodGroup?.animatedLevels)?o.lodGroup.animatedLevels:[])if(level?.modelId)active.add(level.modelId);
+  // Catalog LOD buffers of a referenced master stay resident with it.
+  for(const id of [o.model3dId,o.assetId])if(id){active.add(id+'-lod1');active.add(id+'-lod2')}
  }
  return [...cache].filter(([id,e])=>!active.has(id)&&Number.isFinite(e.lastUsedFrame)&&frame-e.lastUsedFrame>grace).map(([id])=>id);
 }

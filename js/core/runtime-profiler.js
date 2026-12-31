@@ -7,10 +7,10 @@ export function createRuntimeProfiler({now=()=>performance.now(),capacity=600}={
   start(){generation++;enabled=true;samples=[];previous=null;pending={};stack=[];current=null;serial=0},
   stop(){enabled=false;previous=null;generation++;pending={};stack=[];current=null},
   scope(name){if(!enabled)return ()=>{};const item={name,start:now(),children:0,generation};stack.push(item);return ()=>{if(item.generation!==generation)return;const elapsed=Math.max(0,now()-item.start);stack.pop();if(stack.length)stack.at(-1).children+=elapsed;const row=pending[name]??={calls:0,inclusiveMs:0,exclusiveMs:0};row.calls++;row.inclusiveMs+=elapsed;row.exclusiveMs+=Math.max(0,elapsed-item.children)}},
-  frame(timestamp,context={}){if(!enabled||!Number.isFinite(timestamp))return ()=>{};const frame={id:++serial,timestamp,frameMs:previous==null?null:Math.max(0,timestamp-previous),mode:context.mode||'2d',phase:context.phase||'playing',entities:context.entities||0,drawCalls:0,triangles:0,points:0,gpuMs:null,heapBytes:null};previous=timestamp;current=frame;const version=generation;
+  frame(timestamp,context={}){if(!enabled||!Number.isFinite(timestamp))return ()=>{};const frame={id:++serial,timestamp,frameMs:previous==null?null:Math.max(0,timestamp-previous),mode:context.mode||'2d',phase:context.phase||'playing',entities:context.entities||0,drawCalls:0,triangles:0,points:0,passes:{},gpuMs:null,heapBytes:null};previous=timestamp;current=frame;const version=generation;
    return ()=>{if(version!==generation)return;frame.stages=pending;pending={};frame.cpuMeasuredMs=Object.values(frame.stages).reduce((n,s)=>n+s.exclusiveMs,0);const memory=globalThis.performance?.memory;if(Number.isFinite(memory?.usedJSHeapSize))frame.heapBytes=memory.usedJSHeapSize;samples.push(frame);if(samples.length>capacity)samples.shift();current=null};
   },
-  draw(vertices,kind='triangles'){if(!enabled||!current)return;current.drawCalls++;if(kind==='triangles')current.triangles+=Math.floor(Math.max(0,vertices)/3);else if(kind==='points')current.points+=Math.max(0,vertices)},
+  draw(vertices,kind='triangles',pass='main'){if(!enabled||!current)return;current.drawCalls++;const row=current.passes[pass]??={drawCalls:0,triangles:0,points:0};row.drawCalls++;if(kind==='triangles'){const n=Math.floor(Math.max(0,vertices)/3);current.triangles+=n;row.triangles+=n}else if(kind==='points'){const n=Math.max(0,vertices);current.points+=n;row.points+=n}},
   get currentFrame(){return current},
   // Last completed frames, newest last (read-only copies of the ring; the live counter reads them).
   recent(count=60){return samples.slice(-Math.max(1,Math.floor(count)||1))},
@@ -22,7 +22,7 @@ export function createRuntimeProfiler({now=()=>performance.now(),capacity=600}={
 export const runtimeProfiler=createRuntimeProfiler();
 export const profileScope=(name,callback)=>{const end=runtimeProfiler.scope(name);try{return callback()}finally{end()}};
 export const profileStart=name=>runtimeProfiler.scope(name);
-export const profileDraw=(vertices,kind)=>runtimeProfiler.draw(vertices,kind);
+export const profileDraw=(vertices,kind,pass)=>runtimeProfiler.draw(vertices,kind,pass);
 export function createGpuProfiler(gl){
  const ext=gl.getExtension('EXT_disjoint_timer_query')||gl.getExtension('EXT_disjoint_timer_query_webgl2');
  if(!ext){runtimeProfiler.gpuStatus='unsupported';return {begin(){return ()=>{}}}}

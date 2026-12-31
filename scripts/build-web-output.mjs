@@ -15,14 +15,15 @@ const out=path.join(root,'dist');
 const LIMIT=25*1024*1024;
 // Directory names excluded at any depth: production sources, dependencies,
 // build output and tool caches.
-const excludedDirs=new Set(['.git','node_modules','dist','.wrangler','.validation-tools','.asset-cache','source-imports','source-assets']);
+const excludedDirs=new Set(['.git','node_modules','.wrangler','.validation-tools','.asset-cache','source-imports','source-assets']);
 // Top-level entries that are never served as static files: Pages Functions
 // (deployed separately from the repository root, their source must not be
 // copied into dist/), CI, tests and native/toolchain sources.
 const excludedTop=new Set(['.github','functions','tests','csharp','rust','unity','tools','types','wrangler.toml']);
 export function isWebFile(relative){
  const parts=relative.split('/');
- if(excludedTop.has(parts[0]))return false;
+ // Exclude only the root build output; native/dist contains shipped WASM.
+ if(parts[0]==='dist'||excludedTop.has(parts[0]))return false;
  if(parts.some(part=>excludedDirs.has(part)))return false;
  if(/\.fbx$/i.test(relative))return false;
  return true;

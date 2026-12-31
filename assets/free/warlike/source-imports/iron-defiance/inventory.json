@@ -1,0 +1,2812 @@
+{
+  "schema": "warlike.iron-defiance-source-import.v1",
+  "originCommit": "1ff4e20e98ae5b7d439a2835c51c9823f0c4bdfc",
+  "baseCommit": "89699286cc273c2f549ed28a5c87c4945b4d7ba7",
+  "root": "assets/free/warlike/",
+  "note": "Raw FBX and textures grouped as a source intake. Candidate matches are not verified duplicates. Existing GLB catalog entries remain authoritative. Creatures/mecha are separate from historical RTS content.",
+  "records": [
+    {
+      "name": "vehicle-crew",
+      "type": "characters/factions",
+      "sourceDirectory": "source-imports/iron-defiance/characters/factions/vehicle-crew",
+      "originalDirectory": "Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_20261116_texture_ff903814",
+      "fbx": "Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_20261116_texture.fbx",
+      "sourceSha": "c5d4011cc6f8fa1f6ea46cdef459c729094b5262",
+      "size": 4529244,
+      "referenceFbx": "realistic-assets/characters/factions/vehicle-crew/vehicle-crew.fbx",
+      "referenceFbxSha": "6d85d663b3d97a425343a3011123cc01255409e1",
+      "referenceGlb": "realistic-assets/characters/factions/vehicle-crew/vehicle-crew.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew",
+        "warlike-meshy-characters-factions-vehicle-crew-vehicle-crew-animated",
+        "warlike-tactical-vehicle-crew-driver-pilot-soldier"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-vehicle-crew-driver-pilot-soldier",
+          "url": "./assets/free/warlike/tactical-pack/vehicle-crew-driver-pilot-soldier.glb",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Run",
+            "Sprint",
+            "Crouch",
+            "CrouchWalk",
+            "Jump",
+            "TurnLeft",
+            "TurnRight",
+            "Interact"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_20261116_texture.fbx",
+          "sha": "c5d4011cc6f8fa1f6ea46cdef459c729094b5262",
+          "bytes": 4529244,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Vehicle_Crew_Driver_Pilot_Soldier_20261116_texture.png",
+          "sha": "b5f8eba2e69ed25bb6d834ecdbaef9a3d3f1a65f",
+          "bytes": 3967853,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "china-pla-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/china-pla-soldier",
+      "originalDirectory": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture_2547e116",
+      "fbx": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "ca7c0c66fc5933be69989299a3e8373e1c3331df",
+      "size": 10518972,
+      "referenceFbx": "realistic-assets/characters/nations/china-pla-soldier/china-pla-soldier.fbx",
+      "referenceFbxSha": "885096eac94ddef0853bd39d977d70daeb1bf9b1",
+      "referenceGlb": "realistic-assets/characters/nations/china-pla-soldier/china-pla-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier",
+        "warlike-meshy-characters-nations-china-pla-soldier-china-pla-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "ca7c0c66fc5933be69989299a3e8373e1c3331df",
+          "bytes": 10518972,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture.png",
+          "sha": "c622f2eccfdefcb493623dda05ebc7f5f74d8807",
+          "bytes": 4310178,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "ccc61669cd3c21c7f8041332a8feaef90da644cf",
+          "bytes": 12601,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "56c0fef8e9d18c08d4ad9fe7dc596be5d4e21202",
+          "bytes": 4945214,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Chinese_PLA_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "03c0135c0fd4695e40e707bf4abae773dae33210",
+          "bytes": 974580,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "drc-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/drc-soldier",
+      "originalDirectory": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture_539becd7",
+      "fbx": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "0cb112ee033f2253e96a7ee53ebbc57a22a82f6f",
+      "size": 9690556,
+      "referenceFbx": "realistic-assets/characters/nations/drc-soldier/drc-soldier.fbx",
+      "referenceFbxSha": "07c061307fc94439aa8c8e228d65f73872574ca6",
+      "referenceGlb": "realistic-assets/characters/nations/drc-soldier/drc-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-drc-soldier-drc-soldier",
+        "warlike-meshy-characters-nations-drc-soldier-drc-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "0cb112ee033f2253e96a7ee53ebbc57a22a82f6f",
+          "bytes": 9690556,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture.png",
+          "sha": "8d8f220cbe3dd2f7910c8d9f284e0d8ae1d26333",
+          "bytes": 3921007,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "e7854b11bde01ee6ac4f582ff8bce37a7d52956c",
+          "bytes": 15803,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "91924b4afe39b8ab14b919fadd082a76ed1cbc4b",
+          "bytes": 4515873,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_DRC_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "96e158a875344770b8dd38b1cb518319d54d2fc3",
+          "bytes": 969125,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "germany-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/germany-soldier",
+      "originalDirectory": "Meshy_AI_German_Soldier_T_Pose_20261210_texture_e97fce47",
+      "fbx": "Meshy_AI_German_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "d54219837e2820d19b8ee6d232d758d60a3373c9",
+      "size": 10577740,
+      "referenceFbx": "realistic-assets/characters/nations/germany-soldier/germany-soldier.fbx",
+      "referenceFbxSha": "04ce6e6ca9326d6330207528fbe053c78e32f021",
+      "referenceGlb": "realistic-assets/characters/nations/germany-soldier/germany-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-germany-soldier-germany-soldier",
+        "warlike-meshy-characters-nations-germany-soldier-germany-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_German_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "d54219837e2820d19b8ee6d232d758d60a3373c9",
+          "bytes": 10577740,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_German_Soldier_T_Pose_20261210_texture.png",
+          "sha": "dfab36fcb9420e95c99dcee14b187bbc94d1fa72",
+          "bytes": 4318931,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_German_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "317565f864a5f01e26de0772f0671f2171d349c4",
+          "bytes": 13308,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_German_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "2efcacd6a5b40626f3c66d82ea951ea31bc44ffe",
+          "bytes": 4971576,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_German_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "066100d777ae2db5817814549fd45e394cc680bb",
+          "bytes": 986592,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "iran-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/iran-soldier",
+      "originalDirectory": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture_fa2de9ed",
+      "fbx": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "d3dae969ed0648ed48b67e02d5b346f46eef9ae2",
+      "size": 10726620,
+      "referenceFbx": "realistic-assets/characters/nations/iran-soldier/iran-soldier.fbx",
+      "referenceFbxSha": "8c6003cc59a84e5877502c27d99cf3354629c66f",
+      "referenceGlb": "realistic-assets/characters/nations/iran-soldier/iran-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-iran-soldier-iran-soldier",
+        "warlike-meshy-characters-nations-iran-soldier-iran-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "d3dae969ed0648ed48b67e02d5b346f46eef9ae2",
+          "bytes": 10726620,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture.png",
+          "sha": "68b5f3e50e2402f4fee73f458ea5593c88e9f4e3",
+          "bytes": 4323678,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "ba7f71712c8ed3d76511c7402acc8dc0ac2e80a2",
+          "bytes": 57964,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "45b4868b8e66f069a9866ab61332f907255077ec",
+          "bytes": 5047050,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iranian_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "5ea2fbcb873020094fbff0cf32ed799d0cc2c543",
+          "bytes": 1010282,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "iraq-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/iraq-soldier",
+      "originalDirectory": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture_477c0c4a",
+      "fbx": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "d72c5d4ad44c3b50b1f3d87f12685d9c4f1bdeab",
+      "size": 9596348,
+      "referenceFbx": "realistic-assets/characters/nations/iraq-soldier/iraq-soldier.fbx",
+      "referenceFbxSha": "7f2bddad308132b15885b600e7df0e7fe8a08315",
+      "referenceGlb": "realistic-assets/characters/nations/iraq-soldier/iraq-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-iraq-soldier-iraq-soldier",
+        "warlike-meshy-characters-nations-iraq-soldier-iraq-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "d72c5d4ad44c3b50b1f3d87f12685d9c4f1bdeab",
+          "bytes": 9596348,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture.png",
+          "sha": "bd83593c8858aa9fb4c20c1e67f64855123460cd",
+          "bytes": 3774284,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "a3ca76880805ab8568558ab77e929fac595f8ac2",
+          "bytes": 15398,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "f5e7de673c5b4b86f46830ab9bae365b3fb28f81",
+          "bytes": 4579841,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Iraqi_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "449aa00dc087233d72a2f2c34c6a19c7a29cfab7",
+          "bytes": 924390,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "israel-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/israel-soldier",
+      "originalDirectory": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture_b8db3fb7",
+      "fbx": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "215ead26e7fd46b7b5679fc1173487afe0c003a6",
+      "size": 9832780,
+      "referenceFbx": "realistic-assets/characters/nations/israel-soldier/israel-soldier.fbx",
+      "referenceFbxSha": "341484aaddf33e05bce7561e8ec2c3708840498e",
+      "referenceGlb": "realistic-assets/characters/nations/israel-soldier/israel-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-israel-soldier-israel-soldier",
+        "warlike-meshy-characters-nations-israel-soldier-israel-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "215ead26e7fd46b7b5679fc1173487afe0c003a6",
+          "bytes": 9832780,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture.png",
+          "sha": "983667682bfe09e280b9a8c4117c15836b9255b0",
+          "bytes": 4083339,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "cd1d51a0cb9fb30d8057ec0b9529deb54d6bb2ee",
+          "bytes": 10788,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "1e1071e77b03392be61e45e13f5c930ef8a8aa82",
+          "bytes": 4547341,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Israeli_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "17c94871d7096c916f97e3b0a1ef78951272765b",
+          "bytes": 911731,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "japan-jsdf-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/japan-jsdf-soldier",
+      "originalDirectory": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture_71b29729",
+      "fbx": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "325f7735df0f81011073f01b7e3856a8da370037",
+      "size": 10387324,
+      "referenceFbx": "realistic-assets/characters/nations/japan-jsdf-soldier/japan-jsdf-soldier.fbx",
+      "referenceFbxSha": "2a7d8f52c31712b630531f5b394b6751bf2ad20e",
+      "referenceGlb": "realistic-assets/characters/nations/japan-jsdf-soldier/japan-jsdf-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier",
+        "warlike-meshy-characters-nations-japan-jsdf-soldier-japan-jsdf-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "325f7735df0f81011073f01b7e3856a8da370037",
+          "bytes": 10387324,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture.png",
+          "sha": "37c05c1d90cbdceb7b6df9c017aa16bb360b5f89",
+          "bytes": 4196407,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "8d59bd6727fbcb96cf0a9db68ed25ba5ac847e96",
+          "bytes": 11739,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "21435f0d804f1a9b46bf2e8b66f190589847a4fc",
+          "bytes": 4866159,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Japanese_JSDF_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "6319dd409d53e601d413897e1460d4b45217a08d",
+          "bytes": 1037417,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "russia-rifleman",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/russia-rifleman",
+      "originalDirectory": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture_34bdf215",
+      "fbx": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture.fbx",
+      "sourceSha": "d67bbbf580d864dcb1d965812cad5c9646c23add",
+      "size": 9797100,
+      "referenceFbx": "realistic-assets/characters/nations/russia-rifleman/russia-rifleman.fbx",
+      "referenceFbxSha": "ac16d4f97fbe8814d27270a7255a421c4f227b14",
+      "referenceGlb": "realistic-assets/characters/nations/russia-rifleman/russia-rifleman.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman",
+        "warlike-meshy-characters-nations-russia-rifleman-russia-rifleman-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture.fbx",
+          "sha": "d67bbbf580d864dcb1d965812cad5c9646c23add",
+          "bytes": 9797100,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture.png",
+          "sha": "49a8d86fc112d28449a38397daf0ad7d1fd95ece",
+          "bytes": 4143058,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture_metallic.png",
+          "sha": "e617119f43fe2e86b424d68cb2f6a237832c8fca",
+          "bytes": 11258,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture_normal.png",
+          "sha": "25395d191d67bf3013ffcdf08dea361c83bc59ff",
+          "bytes": 4512795,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Russian_Rifleman_T_Pose_Soldier_20261210_texture_roughness.png",
+          "sha": "0359749b25ab1dfa16d905ac2f55098d93cd98a3",
+          "bytes": 976071,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "ukraine-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/ukraine-soldier",
+      "originalDirectory": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture_b9f0f4b2",
+      "fbx": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "18b41b0eed71c05d122d8adee7f56a01b75bdf10",
+      "size": 9356316,
+      "referenceFbx": "realistic-assets/characters/nations/ukraine-soldier/ukraine-soldier.fbx",
+      "referenceFbxSha": "2579971d14bdf6e8fced8e08330b07659cda0cd7",
+      "referenceGlb": "realistic-assets/characters/nations/ukraine-soldier/ukraine-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier",
+        "warlike-meshy-characters-nations-ukraine-soldier-ukraine-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "18b41b0eed71c05d122d8adee7f56a01b75bdf10",
+          "bytes": 9356316,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture.png",
+          "sha": "ae321b36b6c1df7a08ca513ec5790db026767180",
+          "bytes": 3648757,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "cb65850a46d1f9219863671bff6c9a578f9e7c58",
+          "bytes": 13463,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "fc9b57dbf1d0b6221c77b438eb8cda097da38d03",
+          "bytes": 4467962,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Ukrainian_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "462df51bf3b4a48deea22384af9d0209fd59636d",
+          "bytes": 923167,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "usa-army-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/usa-army-soldier",
+      "originalDirectory": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture_59c63ddc",
+      "fbx": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "8a46468675957fab3ea552e1aec78d9a27769b6c",
+      "size": 10667564,
+      "referenceFbx": "realistic-assets/characters/nations/usa-army-soldier/usa-army-soldier.fbx",
+      "referenceFbxSha": "4e52ce88066d88d80956da3ef87422d90dc76bc0",
+      "referenceGlb": "realistic-assets/characters/nations/usa-army-soldier/usa-army-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier",
+        "warlike-meshy-characters-nations-usa-army-soldier-usa-army-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "8a46468675957fab3ea552e1aec78d9a27769b6c",
+          "bytes": 10667564,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture.png",
+          "sha": "3a9dfdc71f15cc5a995f3fe9a368289fddc68821",
+          "bytes": 4364057,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "bee2db90ef13110b06f4e0ecdf9d45731c3db97d",
+          "bytes": 13879,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "ec992db33104598cf0587a2b820abaa44f0a2178",
+          "bytes": 4970478,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Army_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "8f4b1f6792f28114216d808ab47daca6cf8742b8",
+          "bytes": 1035088,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "usa-soldier",
+      "type": "characters/nations",
+      "sourceDirectory": "source-imports/iron-defiance/characters/nations/usa-soldier",
+      "originalDirectory": "Meshy_AI_US_Soldier_T_Pose_20261210_texture_1ee63ba1",
+      "fbx": "Meshy_AI_US_Soldier_T_Pose_20261210_texture.fbx",
+      "sourceSha": "3befb6a07f8d616fbb5bbe61ab4f156dfe071736",
+      "size": 10131564,
+      "referenceFbx": "realistic-assets/characters/nations/usa-soldier/usa-soldier.fbx",
+      "referenceFbxSha": "9ae8c2ea556552006938dc73d0a4e7d4a3cf9882",
+      "referenceGlb": "realistic-assets/characters/nations/usa-soldier/usa-soldier.glb",
+      "catalogIds": [
+        "warlike-meshy-characters-nations-usa-soldier-usa-soldier",
+        "warlike-meshy-characters-nations-usa-soldier-usa-soldier-animated"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_US_Soldier_T_Pose_20261210_texture.fbx",
+          "sha": "3befb6a07f8d616fbb5bbe61ab4f156dfe071736",
+          "bytes": 10131564,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Soldier_T_Pose_20261210_texture.png",
+          "sha": "4f2b8e1d8ae0d9ce5ed564495db244b1dcf67c22",
+          "bytes": 4083159,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Soldier_T_Pose_20261210_texture_metallic.png",
+          "sha": "3029c4ca40c37fc0bf0f5855e8668efc937b2958",
+          "bytes": 14329,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Soldier_T_Pose_20261210_texture_normal.png",
+          "sha": "1fe47dc69e152fee1c88815a759484517dd95e41",
+          "bytes": 4780395,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_US_Soldier_T_Pose_20261210_texture_roughness.png",
+          "sha": "87d3da520889b7aa935b5741d718bf0e65e70b51",
+          "bytes": 968361,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "combat-engineer",
+      "type": "characters/specialists",
+      "sourceDirectory": "source-imports/iron-defiance/characters/specialists/combat-engineer",
+      "originalDirectory": "Meshy_AI_Mechanic_Combat_Engineer_Soldier_20261116_texture_17433a9a",
+      "fbx": "Meshy_AI_Mechanic_Combat_Engineer_Soldier_20261116_texture.fbx",
+      "sourceSha": "50f7bd93621b3c5fdf2df1347f64afb7da3eaa31",
+      "size": 4305772,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": "tactical-pack/mechanic-combat-engineer-soldier.glb",
+      "catalogIds": [
+        "warlike-tactical-mechanic-combat-engineer-soldier"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-mechanic-combat-engineer-soldier",
+          "url": "./assets/free/warlike/tactical-pack/mechanic-combat-engineer-soldier.glb",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Run",
+            "Sprint",
+            "Crouch",
+            "CrouchWalk",
+            "Jump",
+            "TurnLeft",
+            "TurnRight",
+            "Interact"
+          ]
+        }
+      ],
+      "classification": "candidate-tactical-pack",
+      "files": [
+        {
+          "name": "Meshy_AI_Mechanic_Combat_Engineer_Soldier_20261116_texture.fbx",
+          "sha": "50f7bd93621b3c5fdf2df1347f64afb7da3eaa31",
+          "bytes": 4305772,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Mechanic_Combat_Engineer_Soldier_20261116_texture.png",
+          "sha": "d995537f1f8d1b50c1ca7fec1b4b7cc3d434947d",
+          "bytes": 3724579,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "medic",
+      "type": "characters/specialists",
+      "sourceDirectory": "source-imports/iron-defiance/characters/specialists/medic",
+      "originalDirectory": "Meshy_AI_Medic_Soldier_20261116_texture_fb0bfd21",
+      "fbx": "Meshy_AI_Medic_Soldier_20261116_texture.fbx",
+      "sourceSha": "b5ff506c4353531ba46e20e7d241c46507ca02f4",
+      "size": 4658444,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": "tactical-pack/medic-soldier.glb",
+      "catalogIds": [
+        "warlike-tactical-medic-soldier"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-medic-soldier",
+          "url": "./assets/free/warlike/tactical-pack/medic-soldier.glb",
+          "clips": [
+            "Idle",
+            "Walk",
+            "Run",
+            "Sprint",
+            "Crouch",
+            "CrouchWalk",
+            "Jump",
+            "TurnLeft",
+            "TurnRight",
+            "Interact"
+          ]
+        }
+      ],
+      "classification": "candidate-tactical-pack",
+      "files": [
+        {
+          "name": "Meshy_AI_Medic_Soldier_20261116_texture.fbx",
+          "sha": "b5ff506c4353531ba46e20e7d241c46507ca02f4",
+          "bytes": 4658444,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Medic_Soldier_20261116_texture.png",
+          "sha": "a36a85c6246f78f868015eb261203385a7c67f6c",
+          "bytes": 4079751,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "shotgun-breacher",
+      "type": "characters/specialists",
+      "sourceDirectory": "source-imports/iron-defiance/characters/specialists/shotgun-breacher",
+      "originalDirectory": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture_b254513f",
+      "fbx": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture.fbx",
+      "sourceSha": "44c98991159920573804e9eace0e5ce151ae9fc2",
+      "size": 8064652,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture.fbx",
+          "sha": "44c98991159920573804e9eace0e5ce151ae9fc2",
+          "bytes": 8064652,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture.png",
+          "sha": "0289ec0c62fb16b0146f2eeeb797e11b3856a193",
+          "bytes": 2493785,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture_metallic.png",
+          "sha": "af4b5a07f86ae95ec620394f7e2d65ad21e01522",
+          "bytes": 32053,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture_normal.png",
+          "sha": "4811f055fd47b1420ca0ed750a397072d483ef48",
+          "bytes": 3759836,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Shotgun_Breacher_Soldier_20261204_texture_roughness.png",
+          "sha": "0d9639c35d50a8d97e1ee82aff453c5369347673",
+          "bytes": 825742,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "horror-monster",
+      "type": "creatures/horror",
+      "sourceDirectory": "source-imports/iron-defiance/creatures/horror/horror-monster",
+      "originalDirectory": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture_f28ab858",
+      "fbx": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture.fbx",
+      "sourceSha": "7f4558341922a99d1d574a76054c35bb2a98c5bb",
+      "size": 75124124,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture.fbx",
+          "sha": "7f4558341922a99d1d574a76054c35bb2a98c5bb",
+          "bytes": 75124124,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture.png",
+          "sha": "2e7814da3de021bd2e734402d7a83a02d44e7bc1",
+          "bytes": 26675306,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture_metallic.png",
+          "sha": "b4d6e0459aa3d445b3587e16a318adb0dc597a85",
+          "bytes": 39669,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture_normal.png",
+          "sha": "f6111039cd49311b625863cae5e7bc2c87012089",
+          "bytes": 24190370,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_horror_monster_creature_20261116_image-to-3d-texture_roughness.png",
+          "sha": "707d1fa613a992ce2f75ae6dd331ef62f1781c8e",
+          "bytes": 1594563,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "crawler-zombie",
+      "type": "creatures/zombies",
+      "sourceDirectory": "source-imports/iron-defiance/creatures/zombies/crawler-zombie",
+      "originalDirectory": "Meshy_AI_lowpoly_crawler_zombie_20261116_texture_bd1805c4",
+      "fbx": "Meshy_AI_lowpoly_crawler_zombie_20261116_texture.fbx",
+      "sourceSha": "1609ada5d79164cde89cc94164619b6b37b9ebba",
+      "size": 3995212,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_lowpoly_crawler_zombie_20261116_texture.fbx",
+          "sha": "1609ada5d79164cde89cc94164619b6b37b9ebba",
+          "bytes": 3995212,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_lowpoly_crawler_zombie_20261116_texture.png",
+          "sha": "5b27b46c36d198a3eb484377dbddfa61e5082edb",
+          "bytes": 3630919,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "mutant-brute-zombie",
+      "type": "creatures/zombies",
+      "sourceDirectory": "source-imports/iron-defiance/creatures/zombies/mutant-brute-zombie",
+      "originalDirectory": "Meshy_AI_lowpoly_mutant_brute_zombie_20261116_texture_018f99d3",
+      "fbx": "Meshy_AI_lowpoly_mutant_brute_zombie_20261116_texture.fbx",
+      "sourceSha": "82fd505c022d3ffec5771468d0c536ffafa50f96",
+      "size": 4284412,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_lowpoly_mutant_brute_zombie_20261116_texture.fbx",
+          "sha": "82fd505c022d3ffec5771468d0c536ffafa50f96",
+          "bytes": 4284412,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_lowpoly_mutant_brute_zombie_20261116_texture.png",
+          "sha": "2dbfbc28da90cfa6946be047a39398eca38f2d47",
+          "bytes": 3916285,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "walker-zombie",
+      "type": "creatures/zombies",
+      "sourceDirectory": "source-imports/iron-defiance/creatures/zombies/walker-zombie",
+      "originalDirectory": "Meshy_AI_lowpoly_zombie_walker_20261116_texture_4d8297d0",
+      "fbx": "Meshy_AI_lowpoly_zombie_walker_20261116_texture.fbx",
+      "sourceSha": "4050bd3d8300fe8df92a34a72b08578e729c1339",
+      "size": 3709372,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_lowpoly_zombie_walker_20261116_texture.fbx",
+          "sha": "4050bd3d8300fe8df92a34a72b08578e729c1339",
+          "bytes": 3709372,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_lowpoly_zombie_walker_20261116_texture.png",
+          "sha": "418f497fa8c6149c496609003e18a5aa4b1e2008",
+          "bytes": 3339098,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "ammo-logistics-station",
+      "type": "structures/logistics",
+      "sourceDirectory": "source-imports/iron-defiance/structures/logistics/ammo-logistics-station",
+      "originalDirectory": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture_69291eb1",
+      "fbx": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture.fbx",
+      "sourceSha": "7052263f85fe85abb34ff9d5034e2f6af808fe2d",
+      "size": 7017676,
+      "referenceFbx": "realistic-assets/structures/logistics/ammo-logistics-station/ammo-logistics-station.fbx",
+      "referenceFbxSha": "bbd453b027a08a05a4d7f460a376d1c7f2e7234d",
+      "referenceGlb": "realistic-assets/structures/logistics/ammo-logistics-station/ammo-logistics-station.glb",
+      "catalogIds": [
+        "warlike-meshy-structures-logistics-ammo-logistics-station-ammo-logistics-station"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture.fbx",
+          "sha": "7052263f85fe85abb34ff9d5034e2f6af808fe2d",
+          "bytes": 7017676,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture.png",
+          "sha": "d7de0418e8ecbfc1267fd957a4fa3f162d9f4040",
+          "bytes": 2529261,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture_metallic.png",
+          "sha": "05320835dfb2710508aa029082bd3644c45caa40",
+          "bytes": 56641,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture_normal.png",
+          "sha": "9608bf46038f02c409f5cc4985a41e4908c2ae2a",
+          "bytes": 3380459,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modular_Ammo_Logistics_Station_20261210_texture_roughness.png",
+          "sha": "3526d5836d7a8a4b2ebb30920882abc25d703531",
+          "bytes": 786786,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "a10-cas-attack-plane",
+      "type": "vehicles/aircraft",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/aircraft/a10-cas-attack-plane",
+      "originalDirectory": "Meshy_AI_CAS_Attack_Plane_A10_20261116_texture_a43ff392",
+      "fbx": "Meshy_AI_CAS_Attack_Plane_A10_20261116_texture.fbx",
+      "sourceSha": "352108e9b210144bf3d429688ee6078b80741e5c",
+      "size": 3974876,
+      "referenceFbx": "realistic-assets/vehicles/aircraft/a10-cas-attack-plane/a10-cas-attack-plane.fbx",
+      "referenceFbxSha": "356cf1a061789658095e4ef3e101beb41c79da48",
+      "referenceGlb": "realistic-assets/vehicles/aircraft/a10-cas-attack-plane/a10-cas-attack-plane.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-aircraft-a10-cas-attack-plane-a10-cas-attack-plane",
+        "warlike-tactical-cas-attack-plane-a10"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-cas-attack-plane-a10",
+          "url": "./assets/free/warlike/tactical-pack/cas-attack-plane-a10.glb",
+          "clips": [
+            "AirframeBankPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_CAS_Attack_Plane_A10_20261116_texture.fbx",
+          "sha": "352108e9b210144bf3d429688ee6078b80741e5c",
+          "bytes": 3974876,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_CAS_Attack_Plane_A10_20261116_texture.png",
+          "sha": "b8461884a7a21371f621ab4e72e1653ee88687ce",
+          "bytes": 3410666,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "heavy-air-superiority-fighter",
+      "type": "vehicles/aircraft",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/aircraft/heavy-air-superiority-fighter",
+      "originalDirectory": "Meshy_AI_Heavy_ASF_Fighter_Jet_R37M_20261116_texture_31834738",
+      "fbx": "Meshy_AI_Heavy_ASF_Fighter_Jet_R37M_20261116_texture.fbx",
+      "sourceSha": "359cf14b452bc1fecbcf1bd92a811b9c94148e39",
+      "size": 4001516,
+      "referenceFbx": "realistic-assets/vehicles/aircraft/heavy-air-superiority-fighter/heavy-air-superiority-fighter.fbx",
+      "referenceFbxSha": "7e4df9340d9d13e1c7a926d5e76aee2e91f2d45b",
+      "referenceGlb": "realistic-assets/vehicles/aircraft/heavy-air-superiority-fighter/heavy-air-superiority-fighter.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-aircraft-heavy-air-superiority-fighter-heavy-air-superiority-fighter",
+        "warlike-tactical-heavy-asf-fighter-jet-r37m"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-heavy-asf-fighter-jet-r37m",
+          "url": "./assets/free/warlike/tactical-pack/heavy-asf-fighter-jet-r37m.glb",
+          "clips": [
+            "AirframeBankPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Heavy_ASF_Fighter_Jet_R37M_20261116_texture.fbx",
+          "sha": "359cf14b452bc1fecbcf1bd92a811b9c94148e39",
+          "bytes": 4001516,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_ASF_Fighter_Jet_R37M_20261116_texture.png",
+          "sha": "9f5dca99669b7fa0245fd3665436506086b947db",
+          "bytes": 3434009,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "heavy-tactical-bomber",
+      "type": "vehicles/aircraft",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/aircraft/heavy-tactical-bomber",
+      "originalDirectory": "Meshy_AI_Heavy_Tactical_Bomber_Aircraft_20261116_texture_735d4e0a",
+      "fbx": "Meshy_AI_Heavy_Tactical_Bomber_Aircraft_20261116_texture.fbx",
+      "sourceSha": "710315ec888f64e6e52b9f9e19aa9f6daf7f4da2",
+      "size": 3936972,
+      "referenceFbx": "realistic-assets/vehicles/aircraft/heavy-tactical-bomber/heavy-tactical-bomber.fbx",
+      "referenceFbxSha": "1b4800962fd0384259891621d31ae9a97c59793c",
+      "referenceGlb": "realistic-assets/vehicles/aircraft/heavy-tactical-bomber/heavy-tactical-bomber.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-aircraft-heavy-tactical-bomber-heavy-tactical-bomber",
+        "warlike-tactical-heavy-tactical-bomber-aircraft"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-heavy-tactical-bomber-aircraft",
+          "url": "./assets/free/warlike/tactical-pack/heavy-tactical-bomber-aircraft.glb",
+          "clips": [
+            "AirframeBankPreview",
+            "LandingWheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Heavy_Tactical_Bomber_Aircraft_20261116_texture.fbx",
+          "sha": "710315ec888f64e6e52b9f9e19aa9f6daf7f4da2",
+          "bytes": 3936972,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Tactical_Bomber_Aircraft_20261116_texture.png",
+          "sha": "a956dcd05dcc6e77c2c4de6d261f3a4c1d33c4c4",
+          "bytes": 3369607,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "modern-fighter-jet",
+      "type": "vehicles/aircraft",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/aircraft/modern-fighter-jet",
+      "originalDirectory": "Meshy_AI_Modern_Fighter_Jet_20261116_texture_644b1e91",
+      "fbx": "Meshy_AI_Modern_Fighter_Jet_20261116_texture.fbx",
+      "sourceSha": "857f0145ce5962859050267887ac3d3967c3d122",
+      "size": 3326844,
+      "referenceFbx": "realistic-assets/vehicles/aircraft/modern-fighter-jet/modern-fighter-jet.fbx",
+      "referenceFbxSha": "b21b5d5eb7f77629fe4bad331ddf9cf948cd8002",
+      "referenceGlb": "realistic-assets/vehicles/aircraft/modern-fighter-jet/modern-fighter-jet.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-aircraft-modern-fighter-jet-modern-fighter-jet",
+        "warlike-tactical-modern-fighter-jet"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-modern-fighter-jet",
+          "url": "./assets/free/warlike/tactical-pack/modern-fighter-jet.glb",
+          "clips": [
+            "AirframeBankPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_Fighter_Jet_20261116_texture.fbx",
+          "sha": "857f0145ce5962859050267887ac3d3967c3d122",
+          "bytes": 3326844,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Fighter_Jet_20261116_texture.png",
+          "sha": "4ca22b7bb5ee7ba06e1878df74847ac1a9e6ff84",
+          "bytes": 2730362,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "su57-felon-fighter",
+      "type": "vehicles/aircraft",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/aircraft/su57-felon-fighter",
+      "originalDirectory": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture_f4227657",
+      "fbx": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "eb1d94dd5283de3282b3f25c3928314fda973ac5",
+      "size": 7002476,
+      "referenceFbx": "realistic-assets/vehicles/aircraft/su57-felon-fighter/su57-felon-fighter.fbx",
+      "referenceFbxSha": "13de51c8e5d5e3d227271cb2fc905f87c403b69b",
+      "referenceGlb": "realistic-assets/vehicles/aircraft/su57-felon-fighter/su57-felon-fighter.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-aircraft-su57-felon-fighter-su57-felon-fighter"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture.fbx",
+          "sha": "eb1d94dd5283de3282b3f25c3928314fda973ac5",
+          "bytes": 7002476,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture.png",
+          "sha": "1f41359ba1cb245618b2443cb97190f92e2c7544",
+          "bytes": 3071290,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture_metallic.png",
+          "sha": "ce080567d563e61a081ba57d3454877b14f31bbb",
+          "bytes": 31510,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture_normal.png",
+          "sha": "50779c768375253336528b79bb300ebf3d25a10a",
+          "bytes": 3016592,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Su_57_Felon_Fighter_Lowpoly_20261210_texture_roughness.png",
+          "sha": "ecedcfb35e2ba1d014774454dfda57c03bff01d0",
+          "bytes": 745367,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "mlrs-rocket-launcher",
+      "type": "vehicles/artillery",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/artillery/mlrs-rocket-launcher",
+      "originalDirectory": "Meshy_AI_MLRS_Rocket_Launcher_Vehicle_20261116_texture_b6435d50",
+      "fbx": "Meshy_AI_MLRS_Rocket_Launcher_Vehicle_20261116_texture.fbx",
+      "sourceSha": "42a4fa2014afcd8091040307f4efef7350e0dc8e",
+      "size": 3888620,
+      "referenceFbx": "realistic-assets/vehicles/artillery/mlrs-rocket-launcher/mlrs-rocket-launcher.fbx",
+      "referenceFbxSha": "6401d44b9aa9357e76aabb2d0da60c2929b6375b",
+      "referenceGlb": "realistic-assets/vehicles/artillery/mlrs-rocket-launcher/mlrs-rocket-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-artillery-mlrs-rocket-launcher-mlrs-rocket-launcher",
+        "warlike-tactical-mlrs-rocket-launcher-vehicle"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-mlrs-rocket-launcher-vehicle",
+          "url": "./assets/free/warlike/tactical-pack/mlrs-rocket-launcher-vehicle.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_MLRS_Rocket_Launcher_Vehicle_20261116_texture.fbx",
+          "sha": "42a4fa2014afcd8091040307f4efef7350e0dc8e",
+          "bytes": 3888620,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_MLRS_Rocket_Launcher_Vehicle_20261116_texture.png",
+          "sha": "c915f8913939274a771fbe4e244e1b1769122c49",
+          "bytes": 3327102,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "mobile-mortar-carrier",
+      "type": "vehicles/artillery",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/artillery/mobile-mortar-carrier",
+      "originalDirectory": "Meshy_AI_Mobile_Mortar_Carrier_20261116_texture_533439c0",
+      "fbx": "Meshy_AI_Mobile_Mortar_Carrier_20261116_texture.fbx",
+      "sourceSha": "27fba896f024515adfbc85d9fedb62ee90ebe276",
+      "size": 4162524,
+      "referenceFbx": "realistic-assets/vehicles/artillery/mobile-mortar-carrier/mobile-mortar-carrier.fbx",
+      "referenceFbxSha": "f868cb34760430e3bd36d618c39d2f647f161f49",
+      "referenceGlb": "realistic-assets/vehicles/artillery/mobile-mortar-carrier/mobile-mortar-carrier.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-artillery-mobile-mortar-carrier-mobile-mortar-carrier",
+        "warlike-tactical-mobile-mortar-carrier"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-mobile-mortar-carrier",
+          "url": "./assets/free/warlike/tactical-pack/mobile-mortar-carrier.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Mobile_Mortar_Carrier_20261116_texture.fbx",
+          "sha": "27fba896f024515adfbc85d9fedb62ee90ebe276",
+          "bytes": 4162524,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Mobile_Mortar_Carrier_20261116_texture.png",
+          "sha": "15e91236fded92e846cfb899ace387c75de4bd49",
+          "bytes": 3607841,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "mobile-sam-launcher",
+      "type": "vehicles/artillery",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/artillery/mobile-sam-launcher",
+      "originalDirectory": "Meshy_AI_Mobile_SAM_Launcher_Vehicle_20261116_texture_7aa78f1a",
+      "fbx": "Meshy_AI_Mobile_SAM_Launcher_Vehicle_20261116_texture.fbx",
+      "sourceSha": "0dfb7c9ca63919222af06f0d5f4fa24147879e33",
+      "size": 4515484,
+      "referenceFbx": "realistic-assets/vehicles/artillery/mobile-sam-launcher/mobile-sam-launcher.fbx",
+      "referenceFbxSha": "c19b87643d57b82fd8e98c136a95f27e56b7ef13",
+      "referenceGlb": "realistic-assets/vehicles/artillery/mobile-sam-launcher/mobile-sam-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-artillery-mobile-sam-launcher-mobile-sam-launcher",
+        "warlike-tactical-mobile-sam-launcher-vehicle"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-mobile-sam-launcher-vehicle",
+          "url": "./assets/free/warlike/tactical-pack/mobile-sam-launcher-vehicle.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Mobile_SAM_Launcher_Vehicle_20261116_texture.fbx",
+          "sha": "0dfb7c9ca63919222af06f0d5f4fa24147879e33",
+          "bytes": 4515484,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Mobile_SAM_Launcher_Vehicle_20261116_texture.png",
+          "sha": "695ef66a03d75a6cf0b20e960e5a04bd18853e96",
+          "bytes": 3952836,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "self-propelled-howitzer",
+      "type": "vehicles/artillery",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/artillery/self-propelled-howitzer",
+      "originalDirectory": "Meshy_AI_Modern_Self_Propelled_Howitzer_20261116_texture_7984221f",
+      "fbx": "Meshy_AI_Modern_Self_Propelled_Howitzer_20261116_texture.fbx",
+      "sourceSha": "70b7fa50fbd5e0288766e27c16455b7bd1315e62",
+      "size": 4053324,
+      "referenceFbx": "realistic-assets/vehicles/artillery/self-propelled-howitzer/self-propelled-howitzer.fbx",
+      "referenceFbxSha": "c4ebf09f7599003f3c992c53f371f7482baffcb6",
+      "referenceGlb": "realistic-assets/vehicles/artillery/self-propelled-howitzer/self-propelled-howitzer.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-artillery-self-propelled-howitzer-self-propelled-howitzer",
+        "warlike-tactical-modern-self-propelled-howitzer"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-modern-self-propelled-howitzer",
+          "url": "./assets/free/warlike/tactical-pack/modern-self-propelled-howitzer.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_Self_Propelled_Howitzer_20261116_texture.fbx",
+          "sha": "70b7fa50fbd5e0288766e27c16455b7bd1315e62",
+          "bytes": 4053324,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Self_Propelled_Howitzer_20261116_texture.png",
+          "sha": "131861ec6da8806b01bfc96b0ed48ef2ed9fe3b0",
+          "bytes": 3503698,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "combat-drone-uav",
+      "type": "vehicles/drones",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/drones/combat-drone-uav",
+      "originalDirectory": "Meshy_AI_Combat_Drone_UAV_20261116_texture_8b631c73",
+      "fbx": "Meshy_AI_Combat_Drone_UAV_20261116_texture.fbx",
+      "sourceSha": "5372990ffd38d94476049dd5da32ed97881051d8",
+      "size": 3403852,
+      "referenceFbx": "realistic-assets/vehicles/drones/combat-drone-uav/combat-drone-uav.fbx",
+      "referenceFbxSha": "490d55a25a5aa25f0a69c7edb51ae34a0d5dc440",
+      "referenceGlb": "realistic-assets/vehicles/drones/combat-drone-uav/combat-drone-uav.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-drones-combat-drone-uav-combat-drone-uav",
+        "warlike-tactical-combat-drone-uav"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-combat-drone-uav",
+          "url": "./assets/free/warlike/tactical-pack/combat-drone-uav.glb",
+          "clips": [
+            "AirframeBankPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Combat_Drone_UAV_20261116_texture.fbx",
+          "sha": "5372990ffd38d94476049dd5da32ed97881051d8",
+          "bytes": 3403852,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Combat_Drone_UAV_20261116_texture.png",
+          "sha": "39c6d633560557284065b3e104eacefc440f44d6",
+          "bytes": 2964028,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "apc-8x8-wheeled",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/apc-8x8-wheeled",
+      "originalDirectory": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture_0b934155",
+      "fbx": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "075051793e43f9f2c529407f8266d5c3acb0007e",
+      "size": 6731884,
+      "referenceFbx": "realistic-assets/vehicles/ground/apc-8x8-wheeled/apc-8x8-wheeled.fbx",
+      "referenceFbxSha": "7810aa738160fa80009cc288991839a39af5e567",
+      "referenceGlb": "realistic-assets/vehicles/ground/apc-8x8-wheeled/apc-8x8-wheeled.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-apc-8x8-wheeled-apc-8x8-wheeled"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture.fbx",
+          "sha": "075051793e43f9f2c529407f8266d5c3acb0007e",
+          "bytes": 6731884,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture.png",
+          "sha": "277b8bbe5126385a3f8e89d4ade056ef54efc6eb",
+          "bytes": 3080458,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture_metallic.png",
+          "sha": "8728561f3883d77746c72ee4a451ade1ef3640ad",
+          "bytes": 13991,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture_normal.png",
+          "sha": "6e576a9bb6645a180f3140ad55f6988d68c4b05d",
+          "bytes": 2630109,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_8x8_Wheeled_APC_Lowpoly_20261210_texture_roughness.png",
+          "sha": "8bc7c1dd9c6d8265bfe28e19e2705b1b6b81e838",
+          "bytes": 835702,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "centauro-tank-destroyer",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/centauro-tank-destroyer",
+      "originalDirectory": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture_2d495e41",
+      "fbx": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "83e3021ef5aec2138d57bca2013f34426c80e144",
+      "size": 5822700,
+      "referenceFbx": "realistic-assets/vehicles/ground/centauro-tank-destroyer/centauro-tank-destroyer.fbx",
+      "referenceFbxSha": "5cce7215a1523eb3fa9b0da219ab4fcc0e17898a",
+      "referenceGlb": "realistic-assets/vehicles/ground/centauro-tank-destroyer/centauro-tank-destroyer.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-centauro-tank-destroyer-centauro-tank-destroyer"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture.fbx",
+          "sha": "83e3021ef5aec2138d57bca2013f34426c80e144",
+          "bytes": 5822700,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture.png",
+          "sha": "6eddb426746712abed4d3dafd0ed2ba0ca769d04",
+          "bytes": 2063824,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture_metallic.png",
+          "sha": "9b39fe7ae13411308df9ce62855cc30f3e955f65",
+          "bytes": 19492,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture_normal.png",
+          "sha": "303fdde1f69288948acb4dd1b826556e821751da",
+          "bytes": 2443009,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Centauro_Tank_Destroyer_Lowpoly_20261210_texture_roughness.png",
+          "sha": "59f3f60306ed5e538dff92e010f91e3e118d3403",
+          "bytes": 809013,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "fuel-tanker-truck",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/fuel-tanker-truck",
+      "originalDirectory": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture_04f7734b",
+      "fbx": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture.fbx",
+      "sourceSha": "eb0e6dd34455832eb6f7c5a7dbf168a75c220067",
+      "size": 6839596,
+      "referenceFbx": "realistic-assets/vehicles/ground/fuel-tanker-truck/fuel-tanker-truck.fbx",
+      "referenceFbxSha": "3cb6c62fd85617399181345b68269ed87fee0e9f",
+      "referenceGlb": "realistic-assets/vehicles/ground/fuel-tanker-truck/fuel-tanker-truck.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-fuel-tanker-truck-fuel-tanker-truck"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture.fbx",
+          "sha": "eb0e6dd34455832eb6f7c5a7dbf168a75c220067",
+          "bytes": 6839596,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture.png",
+          "sha": "f131589730caba44b936568970ef9fc0721636b0",
+          "bytes": 2170131,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture_metallic.png",
+          "sha": "69e02d4366bf077306c6b98c9b7ee26279d08051",
+          "bytes": 15179,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture_normal.png",
+          "sha": "7b8f88937eb98a05e3124b3ea26e6c40d244e2f0",
+          "bytes": 3379896,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Fuel_Tanker_Logistics_Truck_20261210_texture_roughness.png",
+          "sha": "a4e696ebfe2bc45134614a3d8e22c61001f6b46f",
+          "bytes": 755832,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "light-recon-4x4",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/light-recon-4x4",
+      "originalDirectory": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture_205fc262",
+      "fbx": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture.fbx",
+      "sourceSha": "e76861b02f6daa69e7be449c1a80744bda0dd2af",
+      "size": 6214396,
+      "referenceFbx": "realistic-assets/vehicles/ground/light-recon-4x4/light-recon-4x4.fbx",
+      "referenceFbxSha": "ed9748ef47f5fb4c39d662deabbecc953224fbca",
+      "referenceGlb": "realistic-assets/vehicles/ground/light-recon-4x4/light-recon-4x4.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-light-recon-4x4-light-recon-4x4"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture.fbx",
+          "sha": "e76861b02f6daa69e7be449c1a80744bda0dd2af",
+          "bytes": 6214396,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture.png",
+          "sha": "3e7711caedbb2c575d893593411f1e4149babd2f",
+          "bytes": 1578972,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture_metallic.png",
+          "sha": "2b3117561179e64c0aadcce8e5ff6f634b759880",
+          "bytes": 16083,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture_normal.png",
+          "sha": "ece1975ad7a614a69d734be4d102d1f98d7e5463",
+          "bytes": 2881456,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Light_Recon_4x4_Vehicle_20261204_texture_roughness.png",
+          "sha": "97b797e0e37ca48c39aa80e159b67f8c65a4f9b3",
+          "bytes": 695378,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "light-tactical-4x4",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/light-tactical-4x4",
+      "originalDirectory": "Meshy_AI_Light_Tactical_4x4_Vehicle_20261116_texture_b9960c6d",
+      "fbx": "Meshy_AI_Light_Tactical_4x4_Vehicle_20261116_texture.fbx",
+      "sourceSha": "2806a29c4d3df250ad0626b3939175cc0a8c9f02",
+      "size": 4360700,
+      "referenceFbx": "realistic-assets/vehicles/ground/light-tactical-4x4/light-tactical-4x4.fbx",
+      "referenceFbxSha": "4925066274ee448fe234ef4ab9647e28bab674b7",
+      "referenceGlb": "realistic-assets/vehicles/ground/light-tactical-4x4/light-tactical-4x4.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-light-tactical-4x4-light-tactical-4x4",
+        "warlike-tactical-light-tactical-4x4-vehicle"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-light-tactical-4x4-vehicle",
+          "url": "./assets/free/warlike/tactical-pack/light-tactical-4x4-vehicle.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Light_Tactical_4x4_Vehicle_20261116_texture.fbx",
+          "sha": "2806a29c4d3df250ad0626b3939175cc0a8c9f02",
+          "bytes": 4360700,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Light_Tactical_4x4_Vehicle_20261116_texture.png",
+          "sha": "17f8c1a2e580f99590e9909f38ca6d625f928fda",
+          "bytes": 3798137,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "m2-bradley-ifv",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/m2-bradley-ifv",
+      "originalDirectory": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture_98541f28",
+      "fbx": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "149a0fc09be175d40676001a0cb268b68444e5fe",
+      "size": 5991148,
+      "referenceFbx": "realistic-assets/vehicles/ground/m2-bradley-ifv/m2-bradley-ifv.fbx",
+      "referenceFbxSha": "b6065ddf4edfaab78552e5c6723d899a43a75838",
+      "referenceGlb": "realistic-assets/vehicles/ground/m2-bradley-ifv/m2-bradley-ifv.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-m2-bradley-ifv-m2-bradley-ifv"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture.fbx",
+          "sha": "149a0fc09be175d40676001a0cb268b68444e5fe",
+          "bytes": 5991148,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture.png",
+          "sha": "79f0c7a60c628716c9cd9f544b10ae177ad9cdf5",
+          "bytes": 1935985,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture_metallic.png",
+          "sha": "5aaf579962fa330655cd547532b76a48556c382c",
+          "bytes": 260190,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture_normal.png",
+          "sha": "1e6a3d5c78da0ceaaf86a6ed83cdc466fc08cedf",
+          "bytes": 2582281,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_M2_Bradley_IFV_Lowpoly_20261210_texture_roughness.png",
+          "sha": "2650c018168bbc13e3743398c853a40e8ef9b316",
+          "bytes": 724125,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "main-battle-tank",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/main-battle-tank",
+      "originalDirectory": "Meshy_AI_Modern_Battle_Tank_20261116_texture_3cb5605b",
+      "fbx": "Meshy_AI_Modern_Battle_Tank_20261116_texture.fbx",
+      "sourceSha": "91551af36a617905d7a350aa005d9738c67fe90b",
+      "size": 4176140,
+      "referenceFbx": "realistic-assets/vehicles/ground/main-battle-tank/main-battle-tank.fbx",
+      "referenceFbxSha": "903cae8b501e13c5790cac10368a5f8db13c893e",
+      "referenceGlb": "realistic-assets/vehicles/ground/main-battle-tank/main-battle-tank.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-main-battle-tank-main-battle-tank",
+        "warlike-tactical-modern-battle-tank"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-modern-battle-tank",
+          "url": "./assets/free/warlike/tactical-pack/modern-battle-tank.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_Battle_Tank_20261116_texture.fbx",
+          "sha": "91551af36a617905d7a350aa005d9738c67fe90b",
+          "bytes": 4176140,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Battle_Tank_20261116_texture.png",
+          "sha": "bf829f7fe9fba89bcaf749c82b3b61e58136bab5",
+          "bytes": 3614235,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "modern-ifv",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/modern-ifv",
+      "originalDirectory": "Meshy_AI_Modern_IFV_Vehicle_20261116_texture_fdcaef31",
+      "fbx": "Meshy_AI_Modern_IFV_Vehicle_20261116_texture.fbx",
+      "sourceSha": "9abb5e7ca35882c285e84b84c314bc462683f222",
+      "size": 4128652,
+      "referenceFbx": "realistic-assets/vehicles/ground/modern-ifv/modern-ifv.fbx",
+      "referenceFbxSha": "114fcb7d7df48b2e6d6b46209eaf49e8f6e59f49",
+      "referenceGlb": "realistic-assets/vehicles/ground/modern-ifv/modern-ifv.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-modern-ifv-modern-ifv",
+        "warlike-tactical-modern-ifv-vehicle"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-modern-ifv-vehicle",
+          "url": "./assets/free/warlike/tactical-pack/modern-ifv-vehicle.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_IFV_Vehicle_20261116_texture.fbx",
+          "sha": "9abb5e7ca35882c285e84b84c314bc462683f222",
+          "bytes": 4128652,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_IFV_Vehicle_20261116_texture.png",
+          "sha": "0d5f72d4e843d7844d3365f0b395a6bf0c532982",
+          "bytes": 3565681,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "supply-cargo-truck",
+      "type": "vehicles/ground",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/ground/supply-cargo-truck",
+      "originalDirectory": "Meshy_AI_Military_Supply_Cargo_Truck_20261116_texture_16098c09",
+      "fbx": "Meshy_AI_Military_Supply_Cargo_Truck_20261116_texture.fbx",
+      "sourceSha": "c78d66b4e5b13147b4d2b445a7cf4faf12d463d3",
+      "size": 4293276,
+      "referenceFbx": "realistic-assets/vehicles/ground/supply-cargo-truck/supply-cargo-truck.fbx",
+      "referenceFbxSha": "f24dbf8bced305735c8f7aca9db3e48697f70b14",
+      "referenceGlb": "realistic-assets/vehicles/ground/supply-cargo-truck/supply-cargo-truck.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-ground-supply-cargo-truck-supply-cargo-truck",
+        "warlike-tactical-military-supply-cargo-truck"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-military-supply-cargo-truck",
+          "url": "./assets/free/warlike/tactical-pack/military-supply-cargo-truck.glb",
+          "clips": [
+            "WheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Military_Supply_Cargo_Truck_20261116_texture.fbx",
+          "sha": "c78d66b4e5b13147b4d2b445a7cf4faf12d463d3",
+          "bytes": 4293276,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Supply_Cargo_Truck_20261116_texture.png",
+          "sha": "350aec6882745a003da59f5763cf3c58d5d3773e",
+          "bytes": 3718518,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "attack-helicopter",
+      "type": "vehicles/helicopters",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/helicopters/attack-helicopter",
+      "originalDirectory": "Meshy_AI_Modern_Attack_Helicopter_20261116_texture_6b7960a3",
+      "fbx": "Meshy_AI_Modern_Attack_Helicopter_20261116_texture.fbx",
+      "sourceSha": "29178fb9efd7f8c9f4a194e946ca952ad02f1b8b",
+      "size": 4198620,
+      "referenceFbx": "realistic-assets/vehicles/helicopters/attack-helicopter/attack-helicopter.fbx",
+      "referenceFbxSha": "9a564a15e008aa5cd2b515b605f76ee6843922be",
+      "referenceGlb": "realistic-assets/vehicles/helicopters/attack-helicopter/attack-helicopter.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-helicopters-attack-helicopter-attack-helicopter",
+        "warlike-tactical-modern-attack-helicopter"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-modern-attack-helicopter",
+          "url": "./assets/free/warlike/tactical-pack/modern-attack-helicopter.glb",
+          "clips": [
+            "MainRotorSpinPreview",
+            "AirframeBankPreview",
+            "TailRotorSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_Attack_Helicopter_20261116_texture.fbx",
+          "sha": "29178fb9efd7f8c9f4a194e946ca952ad02f1b8b",
+          "bytes": 4198620,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Attack_Helicopter_20261116_texture.png",
+          "sha": "f1e51910b86bf1daf82dfd3f449875718db9d5fe",
+          "bytes": 3599608,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "transport-helicopter",
+      "type": "vehicles/helicopters",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/helicopters/transport-helicopter",
+      "originalDirectory": "Meshy_AI_Transport_Helicopter_20261116_texture_f843b2ae",
+      "fbx": "Meshy_AI_Transport_Helicopter_20261116_texture.fbx",
+      "sourceSha": "bf05fd5455f6f61c3b0687b2570ffa737fbfcfa2",
+      "size": 4222332,
+      "referenceFbx": "realistic-assets/vehicles/helicopters/transport-helicopter/transport-helicopter.fbx",
+      "referenceFbxSha": "ee19c52f86bd3ffca1422957e946ce389a05cdb0",
+      "referenceGlb": "realistic-assets/vehicles/helicopters/transport-helicopter/transport-helicopter.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-helicopters-transport-helicopter-transport-helicopter",
+        "warlike-tactical-transport-helicopter"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-transport-helicopter",
+          "url": "./assets/free/warlike/tactical-pack/transport-helicopter.glb",
+          "clips": [
+            "MainRotorSpinPreview",
+            "AirframeBankPreview",
+            "TailRotorSpinPreview",
+            "LandingWheelSpinPreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Transport_Helicopter_20261116_texture.fbx",
+          "sha": "bf05fd5455f6f61c3b0687b2570ffa737fbfcfa2",
+          "bytes": 4222332,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Transport_Helicopter_20261116_texture.png",
+          "sha": "6ad395b981a67a726f1bae0fda922d29707ebfdb",
+          "bytes": 3650137,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "heavy-military-logistics",
+      "type": "vehicles/logistics",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/logistics/heavy-military-logistics",
+      "originalDirectory": "Meshy_AI_Original_heavy_military_logistics_20261116_texture_ae8618b7",
+      "fbx": "Meshy_AI_Original_heavy_military_logistics_20261116_texture.fbx",
+      "sourceSha": "6bb7a8a12d69f804c9be81d884176aab3ed2de90",
+      "size": 5889996,
+      "referenceFbx": null,
+      "referenceFbxSha": null,
+      "referenceGlb": null,
+      "catalogIds": [],
+      "tacticalReferences": [],
+      "classification": "review-required",
+      "files": [
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture.fbx",
+          "sha": "6bb7a8a12d69f804c9be81d884176aab3ed2de90",
+          "bytes": 5889996,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture.png",
+          "sha": "699aee21aa0e3e342334bb9e25e1fdf8e6bb7a16",
+          "bytes": 6144763,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture_emission.png",
+          "sha": "aafccd2661e34e5a9a1df945485a036a51f13f50",
+          "bytes": 99026,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture_metallic.png",
+          "sha": "8ffba05b589e186946fb18cc1974df929aae00cd",
+          "bytes": 20821,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture_normal.png",
+          "sha": "5e41baad4439a1b209b599fdd3ad0a292817536b",
+          "bytes": 4010076,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Original_heavy_military_logistics_20261116_texture_roughness.png",
+          "sha": "e9c45a39274cf8fcd593da11f9962372df03e1e4",
+          "bytes": 1116231,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "bipedal-combat-mecha",
+      "type": "vehicles/mecha",
+      "sourceDirectory": "source-imports/iron-defiance/vehicles/mecha/bipedal-combat-mecha",
+      "originalDirectory": "Meshy_AI_Military_Combat_Bipedal_Mecha_20261116_texture_67d1f185",
+      "fbx": "Meshy_AI_Military_Combat_Bipedal_Mecha_20261116_texture.fbx",
+      "sourceSha": "c2b01635ade5c8005635ba8326709b5980ec98dc",
+      "size": 5044348,
+      "referenceFbx": "realistic-assets/vehicles/mecha/bipedal-combat-mecha/bipedal-combat-mecha.fbx",
+      "referenceFbxSha": "686aefc88e7392812b8a85c47cb1561bef2ef850",
+      "referenceGlb": "realistic-assets/vehicles/mecha/bipedal-combat-mecha/bipedal-combat-mecha.glb",
+      "catalogIds": [
+        "warlike-meshy-vehicles-mecha-bipedal-combat-mecha-bipedal-combat-mecha",
+        "warlike-tactical-military-combat-bipedal-mecha"
+      ],
+      "tacticalReferences": [
+        {
+          "id": "warlike-tactical-military-combat-bipedal-mecha",
+          "url": "./assets/free/warlike/tactical-pack/military-combat-bipedal-mecha.glb",
+          "clips": [
+            "MechanicalIdlePreview",
+            "MechanicalLegMotionPreview",
+            "MechanicalStridePreview"
+          ]
+        }
+      ],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Military_Combat_Bipedal_Mecha_20261116_texture.fbx",
+          "sha": "c2b01635ade5c8005635ba8326709b5980ec98dc",
+          "bytes": 5044348,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Combat_Bipedal_Mecha_20261116_texture.png",
+          "sha": "cc195928e8919c1c0c7be514b26997b235fc9348",
+          "bytes": 4459858,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "at4-rocket-launcher",
+      "type": "weapons/launchers",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/launchers/at4-rocket-launcher",
+      "originalDirectory": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture_73459fcb",
+      "fbx": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture.fbx",
+      "sourceSha": "748a7fb1454c49ffeac1c82cb8eda9ace71cd174",
+      "size": 7105660,
+      "referenceFbx": "realistic-assets/weapons/launchers/at4-rocket-launcher/at4-rocket-launcher.fbx",
+      "referenceFbxSha": "0070bf462203c468b8e114bc5556b665233d5dd6",
+      "referenceGlb": "realistic-assets/weapons/launchers/at4-rocket-launcher/at4-rocket-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-launchers-at4-rocket-launcher-at4-rocket-launcher"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture.fbx",
+          "sha": "748a7fb1454c49ffeac1c82cb8eda9ace71cd174",
+          "bytes": 7105660,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture.png",
+          "sha": "a431722da0d79ea0a3d3f14cf0bb6dd41550a08c",
+          "bytes": 3452081,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture_metallic.png",
+          "sha": "23f3d0ac2f9202f5fb77692faadd0c739e9d7e8b",
+          "bytes": 18718,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture_normal.png",
+          "sha": "b9509ec1f17f26b38fe0fa3181a5448983201ca0",
+          "bytes": 2651152,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_AT4_Rocket_Launcher_20261210_texture_roughness.png",
+          "sha": "5aa0b1f63b3511e5af687cca57293f851bfc708c",
+          "bytes": 624299,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "atgm-reinforced-tripod-launcher",
+      "type": "weapons/launchers",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/launchers/atgm-reinforced-tripod-launcher",
+      "originalDirectory": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture_4d8e87ee",
+      "fbx": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture.fbx",
+      "sourceSha": "0fbf5a3cfe7ee326a50770895b1f0dd4111b23c4",
+      "size": 7148268,
+      "referenceFbx": "realistic-assets/weapons/launchers/atgm-reinforced-tripod-launcher/atgm-reinforced-tripod-launcher.fbx",
+      "referenceFbxSha": "42f73b1f02f68b8af5000d610af909c4486c1280",
+      "referenceGlb": "realistic-assets/weapons/launchers/atgm-reinforced-tripod-launcher/atgm-reinforced-tripod-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-launchers-atgm-reinforced-tripod-launcher-atgm-reinforced-tripod-launcher"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture.fbx",
+          "sha": "0fbf5a3cfe7ee326a50770895b1f0dd4111b23c4",
+          "bytes": 7148268,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture.png",
+          "sha": "bf86accf833c8a471a3da1719578daa982b334e6",
+          "bytes": 3267812,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture_metallic.png",
+          "sha": "6ec7a2445a68ce6c0684e4f82644f71cae589398",
+          "bytes": 282348,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture_normal.png",
+          "sha": "56329035bdee3df180542ceffadc6fb2041f9882",
+          "bytes": 2623981,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_atgm_reinforced_tripod_launcher_lowpoly_20261210_texture_roughness.png",
+          "sha": "25a8f3a646307605b09047d155083b4b5c4d8480",
+          "bytes": 789752,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "javelin-missile-launcher",
+      "type": "weapons/launchers",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/launchers/javelin-missile-launcher",
+      "originalDirectory": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture_05decd4f",
+      "fbx": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture.fbx",
+      "sourceSha": "05113f23a17e9b9bbc7b52f11c93cc8448701c4e",
+      "size": 6100572,
+      "referenceFbx": "realistic-assets/weapons/launchers/javelin-missile-launcher/javelin-missile-launcher.fbx",
+      "referenceFbxSha": "a749270d086f2d27852dcf1fc404c3fa098f956e",
+      "referenceGlb": "realistic-assets/weapons/launchers/javelin-missile-launcher/javelin-missile-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-launchers-javelin-missile-launcher-javelin-missile-launcher"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture.fbx",
+          "sha": "05113f23a17e9b9bbc7b52f11c93cc8448701c4e",
+          "bytes": 6100572,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture.png",
+          "sha": "a0bf2591ef0121ae376c75df5b14758d6992f4fc",
+          "bytes": 2766616,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture_metallic.png",
+          "sha": "ddb4859f2fac892863fe5c2ed29c33f689e3bbd4",
+          "bytes": 134022,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture_normal.png",
+          "sha": "3ea76fbfafbaaca846d56a23c30f09246f9f0421",
+          "bytes": 2368177,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Javelin_Guided_Missile_Launcher_20261210_texture_roughness.png",
+          "sha": "3071af82b1d3b75471d1bcb14ce5f44bcf82acbb",
+          "bytes": 742278,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "manpads-missile-launcher",
+      "type": "weapons/launchers",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/launchers/manpads-missile-launcher",
+      "originalDirectory": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture_3af9951d",
+      "fbx": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "69fcd390ec3cb19d22c83daa5c21746b858e7006",
+      "size": 5093532,
+      "referenceFbx": "realistic-assets/weapons/launchers/manpads-missile-launcher/manpads-missile-launcher.fbx",
+      "referenceFbxSha": "bc1163f70633171c1819551e3e11404db0c511e2",
+      "referenceGlb": "realistic-assets/weapons/launchers/manpads-missile-launcher/manpads-missile-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-launchers-manpads-missile-launcher-manpads-missile-launcher"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture.fbx",
+          "sha": "69fcd390ec3cb19d22c83daa5c21746b858e7006",
+          "bytes": 5093532,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture.png",
+          "sha": "68634853a83b28c306a102976d6e8d405535c553",
+          "bytes": 2529652,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture_metallic.png",
+          "sha": "3208c29b81c425c6608ffe4a79a1b266d730e439",
+          "bytes": 10980,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture_normal.png",
+          "sha": "b77d2eb1d15633ee55cfffb571ab46dfb30d0a58",
+          "bytes": 1788219,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Manpads_Missile_Launcher_Lowpoly_20261210_texture_roughness.png",
+          "sha": "4faed773562f35fe99c9184af5687ad68912ab1b",
+          "bytes": 609582,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "rotary-grenade-launcher",
+      "type": "weapons/launchers",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/launchers/rotary-grenade-launcher",
+      "originalDirectory": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture_2ce80556",
+      "fbx": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "f670369fe621807d6d4ac79891749523068255cf",
+      "size": 5722268,
+      "referenceFbx": "realistic-assets/weapons/launchers/rotary-grenade-launcher/rotary-grenade-launcher.fbx",
+      "referenceFbxSha": "384956a705f9ae27a35a5056c5373a8e4f3fd947",
+      "referenceGlb": "realistic-assets/weapons/launchers/rotary-grenade-launcher/rotary-grenade-launcher.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-launchers-rotary-grenade-launcher-rotary-grenade-launcher"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture.fbx",
+          "sha": "f670369fe621807d6d4ac79891749523068255cf",
+          "bytes": 5722268,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture.png",
+          "sha": "103d2eba68a87c7faa68f25f298babd46e29e6a1",
+          "bytes": 2550540,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture_metallic.png",
+          "sha": "e2959e74081b4eaa265a2e9c915d9fe68251aa6f",
+          "bytes": 40778,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture_normal.png",
+          "sha": "5fa47ffb0065100840a62725b7952586e53c2150",
+          "bytes": 2204739,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Rotary_Grenade_Launcher_Lowpoly_20261210_texture_roughness.png",
+          "sha": "2f49fdf25daebf90e9e5e2beb0556b48f9bc46a6",
+          "bytes": 783446,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "drum-squad-machine-gun",
+      "type": "weapons/machine-guns",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/machine-guns/drum-squad-machine-gun",
+      "originalDirectory": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture_a0671bf7",
+      "fbx": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture.fbx",
+      "sourceSha": "f4350104ab417026f5be20986c73d239a340f1bf",
+      "size": 8473036,
+      "referenceFbx": "realistic-assets/weapons/machine-guns/drum-squad-machine-gun/drum-squad-machine-gun.fbx",
+      "referenceFbxSha": "c2abcd14eca83256ce172fceb20eae49b55cbb75",
+      "referenceGlb": "realistic-assets/weapons/machine-guns/drum-squad-machine-gun/drum-squad-machine-gun.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-machine-guns-drum-squad-machine-gun-drum-squad-machine-gun"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture.fbx",
+          "sha": "f4350104ab417026f5be20986c73d239a340f1bf",
+          "bytes": 8473036,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture.png",
+          "sha": "00b30c86c6c7f383fdd2d5b873c66e2e1d885913",
+          "bytes": 3402619,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture_metallic.png",
+          "sha": "3c682a0231d61593b430448cd2065b335e6c67b7",
+          "bytes": 242731,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture_normal.png",
+          "sha": "675de51f20919c38dfda404644d9f198a8044bdf",
+          "bytes": 3536601,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Drum_Squad_Machine_Gun_20261210_texture_roughness.png",
+          "sha": "87acc905680606ceecb35171428adc9decbbc0c5",
+          "bytes": 905156,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "heavy-50cal-tripod-mg",
+      "type": "weapons/machine-guns",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/machine-guns/heavy-50cal-tripod-mg",
+      "originalDirectory": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture_6073d4aa",
+      "fbx": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture.fbx",
+      "sourceSha": "b22ea16d86d02095a8ba4a5fccb0318b0f486265",
+      "size": 8787740,
+      "referenceFbx": "realistic-assets/weapons/machine-guns/heavy-50cal-tripod-mg/heavy-50cal-tripod-mg.fbx",
+      "referenceFbxSha": "2d9e264a7727efdf8e32a66ca4861d2680f462bd",
+      "referenceGlb": "realistic-assets/weapons/machine-guns/heavy-50cal-tripod-mg/heavy-50cal-tripod-mg.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-machine-guns-heavy-50cal-tripod-mg-heavy-50cal-tripod-mg"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture.fbx",
+          "sha": "b22ea16d86d02095a8ba4a5fccb0318b0f486265",
+          "bytes": 8787740,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture.png",
+          "sha": "20ac90043d658a82db89bfea4907d906d7bdd24b",
+          "bytes": 3133981,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture_metallic.png",
+          "sha": "35247430d759b8199de31b75294b117cdb80da34",
+          "bytes": 920695,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture_normal.png",
+          "sha": "3aaeefb4c635da7d8121f3dfb7a3a388c3644f35",
+          "bytes": 3542464,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_heavy_50cal_tripod_mg_lowpoly_20261210_texture_roughness.png",
+          "sha": "04d2bd8266155aab884ee4a48207f3ff55ba4d31",
+          "bytes": 897503,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "heavy-support-machine-gun",
+      "type": "weapons/machine-guns",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/machine-guns/heavy-support-machine-gun",
+      "originalDirectory": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture_3597f5f1",
+      "fbx": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture.fbx",
+      "sourceSha": "30fbf20714455760e4c53bafb826863639df3d12",
+      "size": 7897532,
+      "referenceFbx": "realistic-assets/weapons/machine-guns/heavy-support-machine-gun/heavy-support-machine-gun.fbx",
+      "referenceFbxSha": "6264dca20562fa879556ec2cb20b5c4a2f669f9b",
+      "referenceGlb": "realistic-assets/weapons/machine-guns/heavy-support-machine-gun/heavy-support-machine-gun.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-machine-guns-heavy-support-machine-gun-heavy-support-machine-gun"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture.fbx",
+          "sha": "30fbf20714455760e4c53bafb826863639df3d12",
+          "bytes": 7897532,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture.png",
+          "sha": "d2225c4969ae6cee0e48f942f56538cb1b5e8fba",
+          "bytes": 2892663,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture_metallic.png",
+          "sha": "e586e8e10c119ecf5fb5cdfeecffeb6908097370",
+          "bytes": 826226,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture_normal.png",
+          "sha": "1a32d6a59536a9fd2f1f05ce3e2b9779947e3c3d",
+          "bytes": 3154867,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Support_Machine_Gun_20261210_texture_roughness.png",
+          "sha": "951104377aab8d006ab1b03e464b1e5336fb13a8",
+          "bytes": 851072,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "infantry-mortar-81mm",
+      "type": "weapons/mortars",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/mortars/infantry-mortar-81mm",
+      "originalDirectory": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture_4f3408f7",
+      "fbx": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture.fbx",
+      "sourceSha": "1de5810170ed82e2c0f3906acad469516b4afd8e",
+      "size": 10370508,
+      "referenceFbx": "realistic-assets/weapons/mortars/infantry-mortar-81mm/infantry-mortar-81mm.fbx",
+      "referenceFbxSha": "2071cf7883b9991743897b7b52202d842551ed45",
+      "referenceGlb": "realistic-assets/weapons/mortars/infantry-mortar-81mm/infantry-mortar-81mm.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-mortars-infantry-mortar-81mm-infantry-mortar-81mm"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture.fbx",
+          "sha": "1de5810170ed82e2c0f3906acad469516b4afd8e",
+          "bytes": 10370508,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture.png",
+          "sha": "36499f80d618d415858c05c4184af3936bb70558",
+          "bytes": 3982312,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture_metallic.png",
+          "sha": "27ceb53b1d10748ff8d411c174b8bd6d7295d44d",
+          "bytes": 1083101,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture_normal.png",
+          "sha": "785111db1470e533f8d8b0446cafc21eb268fa94",
+          "bytes": 4123177,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_infantry_mortar_81mm_lowpoly_20261210_texture_roughness.png",
+          "sha": "3cb88109d5a1157a8a962ea945be96c38cf1402c",
+          "bytes": 1002588,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "military-service-pistol",
+      "type": "weapons/pistols",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/pistols/military-service-pistol",
+      "originalDirectory": "Meshy_AI_Military_Service_Pistol_20261210_texture_0ffe72a3",
+      "fbx": "Meshy_AI_Military_Service_Pistol_20261210_texture.fbx",
+      "sourceSha": "4ef9cffa69ac9dbaaf1dabef17044b8a95fc8fb7",
+      "size": 6817740,
+      "referenceFbx": "realistic-assets/weapons/pistols/military-service-pistol/military-service-pistol.fbx",
+      "referenceFbxSha": "430c93b93af7a89e81f0d2f1786186afad88c752",
+      "referenceGlb": "realistic-assets/weapons/pistols/military-service-pistol/military-service-pistol.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-pistols-military-service-pistol-military-service-pistol"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Military_Service_Pistol_20261210_texture.fbx",
+          "sha": "4ef9cffa69ac9dbaaf1dabef17044b8a95fc8fb7",
+          "bytes": 6817740,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Service_Pistol_20261210_texture.png",
+          "sha": "048f9e91e567b287cc903f59cd77b4f1f79403a0",
+          "bytes": 2807292,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Service_Pistol_20261210_texture_metallic.png",
+          "sha": "0a3f4132e997a3bb72da739cc1c0a5159f06858a",
+          "bytes": 8416,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Service_Pistol_20261210_texture_normal.png",
+          "sha": "61c2a205225a013ef53fd64846b93858b452b1a1",
+          "bytes": 2836815,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Military_Service_Pistol_20261210_texture_roughness.png",
+          "sha": "ec2186f710d559a640318a01b36321177a5e8100",
+          "bytes": 770838,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "ak12-tactical-rifle",
+      "type": "weapons/rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/rifles/ak12-tactical-rifle",
+      "originalDirectory": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture_42374eb5",
+      "fbx": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "32fa2da2f50befb95bb91721494c324d6be321fa",
+      "size": 5998428,
+      "referenceFbx": "realistic-assets/weapons/rifles/ak12-tactical-rifle/ak12-tactical-rifle.fbx",
+      "referenceFbxSha": "065e8a47f1d6d23cc1312e5f3676e604ec624d03",
+      "referenceGlb": "realistic-assets/weapons/rifles/ak12-tactical-rifle/ak12-tactical-rifle.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-rifles-ak12-tactical-rifle-ak12-tactical-rifle"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture.fbx",
+          "sha": "32fa2da2f50befb95bb91721494c324d6be321fa",
+          "bytes": 5998428,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture.png",
+          "sha": "3d8400916fd4ad436f14ff6d5adcece5e4daddb6",
+          "bytes": 2430236,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture_metallic.png",
+          "sha": "f0b3981f4b39e45410e467e562aacdf0e2262552",
+          "bytes": 108065,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture_normal.png",
+          "sha": "e5923b61a8099a876ebe890f0f4463587e5c17e0",
+          "bytes": 2424796,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Modern_Tactical_Rifle_AK12_Lowpoly_20261210_texture_roughness.png",
+          "sha": "f63eab6d1fa2418e3b313dacb9f59de25a88e41c",
+          "bytes": 760970,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "battle-rifle-762",
+      "type": "weapons/rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/rifles/battle-rifle-762",
+      "originalDirectory": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture_eb2e4931",
+      "fbx": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "12ee2b16746cdb705113b2678fc3204f12f1dc7c",
+      "size": 6793164,
+      "referenceFbx": "realistic-assets/weapons/rifles/battle-rifle-762/battle-rifle-762.fbx",
+      "referenceFbxSha": "07db879ffd988bc157a4019e3dffc65cbbd71e38",
+      "referenceGlb": "realistic-assets/weapons/rifles/battle-rifle-762/battle-rifle-762.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-rifles-battle-rifle-762-battle-rifle-762"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture.fbx",
+          "sha": "12ee2b16746cdb705113b2678fc3204f12f1dc7c",
+          "bytes": 6793164,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture.png",
+          "sha": "54cb0e46cdf27ea8de87a22b2d38c75138011a45",
+          "bytes": 2972248,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture_metallic.png",
+          "sha": "d6ff0917256f37971be8c1883fd8fcacb0176559",
+          "bytes": 48142,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture_normal.png",
+          "sha": "c2eeedac4125775372b2a622187d102e3efaa97d",
+          "bytes": 2864148,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_Battle_Rifle_762_Lowpoly_20261210_texture_roughness.png",
+          "sha": "e7d566563f8845e33f05b84d3bedb1affd40dd63",
+          "bytes": 761130,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "bullpup-assault-rifle",
+      "type": "weapons/rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/rifles/bullpup-assault-rifle",
+      "originalDirectory": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture_8cbf3cd2",
+      "fbx": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture.fbx",
+      "sourceSha": "e9cd586c4a9f83303bf0d38a39130693a85c7303",
+      "size": 7624764,
+      "referenceFbx": "realistic-assets/weapons/rifles/bullpup-assault-rifle/bullpup-assault-rifle.fbx",
+      "referenceFbxSha": "4b0f727a28a9a2f151d2b808ef7f31a5ea004304",
+      "referenceGlb": "realistic-assets/weapons/rifles/bullpup-assault-rifle/bullpup-assault-rifle.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-rifles-bullpup-assault-rifle-bullpup-assault-rifle"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture.fbx",
+          "sha": "e9cd586c4a9f83303bf0d38a39130693a85c7303",
+          "bytes": 7624764,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture.png",
+          "sha": "e6231ec82eaff0990f0801ffe72cf8bf1fab8472",
+          "bytes": 2825284,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture_metallic.png",
+          "sha": "7f9f0c6c95dff7973ad7c732b952d8b610a3e2cc",
+          "bytes": 497118,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture_normal.png",
+          "sha": "17ae0b0e1a7efa96c6a36d1f82c8ccd5aaa920ae",
+          "bytes": 3115529,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Bullpup_Assault_Rifle_20261210_texture_roughness.png",
+          "sha": "9fdb052055c4ce308ec3736cd85670f9efec84f5",
+          "bytes": 800543,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "cqb-compact-carbine",
+      "type": "weapons/rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/rifles/cqb-compact-carbine",
+      "originalDirectory": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture_e0835ed4",
+      "fbx": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "7f4513502358d241768adc9630fc378a23781762",
+      "size": 5430988,
+      "referenceFbx": "realistic-assets/weapons/rifles/cqb-compact-carbine/cqb-compact-carbine.fbx",
+      "referenceFbxSha": "f0141480f721352956e3d701841be397274f868b",
+      "referenceGlb": "realistic-assets/weapons/rifles/cqb-compact-carbine/cqb-compact-carbine.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-rifles-cqb-compact-carbine-cqb-compact-carbine"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture.fbx",
+          "sha": "7f4513502358d241768adc9630fc378a23781762",
+          "bytes": 5430988,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture.png",
+          "sha": "0ba3e19bb6d046eb78adb0b4ad9d42fe0ea88fd5",
+          "bytes": 2598463,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture_metallic.png",
+          "sha": "0a5983bc82b792447df6025162ac456a7d653228",
+          "bytes": 6825,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture_normal.png",
+          "sha": "05e19e074d7b84cf8cde69ada93141407ed18edd",
+          "bytes": 2159854,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Tactical_Carbine_CQB_Lowpoly_20261210_texture_roughness.png",
+          "sha": "67e0ee1a5e4914d8faad3e97fe86b5a9ef7741d8",
+          "bytes": 527606,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "tactical-assault-rifle",
+      "type": "weapons/rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/rifles/tactical-assault-rifle",
+      "originalDirectory": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture_faf2a3a6",
+      "fbx": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture.fbx",
+      "sourceSha": "efdbc2172b0caf11a03cf9168a7689c03f9f0276",
+      "size": 6860924,
+      "referenceFbx": "realistic-assets/weapons/rifles/tactical-assault-rifle/tactical-assault-rifle.fbx",
+      "referenceFbxSha": "4ce55d80ecf91c2dac1ac43e95d024634ab48fcc",
+      "referenceGlb": "realistic-assets/weapons/rifles/tactical-assault-rifle/tactical-assault-rifle.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-rifles-tactical-assault-rifle-tactical-assault-rifle"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture.fbx",
+          "sha": "efdbc2172b0caf11a03cf9168a7689c03f9f0276",
+          "bytes": 6860924,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture.png",
+          "sha": "7a3dd15e03bf0eb1122822067e7f02c77be8e016",
+          "bytes": 2626270,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture_metallic.png",
+          "sha": "bf3cad049bd5d95d89b8b9dd6daec5b4cdadc01b",
+          "bytes": 80651,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture_normal.png",
+          "sha": "4c842f4d88c78d23f32c525ca467833e50cb2867",
+          "bytes": 2959874,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Tactical_Assault_Rifle_20261210_texture_roughness.png",
+          "sha": "3a9b33c8852265526ba8893a9f1f522fe8eed67c",
+          "bytes": 798410,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "compact-smg-pdw",
+      "type": "weapons/smgs",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/smgs/compact-smg-pdw",
+      "originalDirectory": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture_a29cdc4f",
+      "fbx": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture.fbx",
+      "sourceSha": "e0616167b698e8bfd1cf82d50dfa89f4e193358c",
+      "size": 7222476,
+      "referenceFbx": "realistic-assets/weapons/smgs/compact-smg-pdw/compact-smg-pdw.fbx",
+      "referenceFbxSha": "dc429eb0da7c300740bbebac0e1bc187e2541802",
+      "referenceGlb": "realistic-assets/weapons/smgs/compact-smg-pdw/compact-smg-pdw.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-smgs-compact-smg-pdw-compact-smg-pdw"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture.fbx",
+          "sha": "e0616167b698e8bfd1cf82d50dfa89f4e193358c",
+          "bytes": 7222476,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture.png",
+          "sha": "c258a20394e66e8163c7deafd0d88d03ff141206",
+          "bytes": 2692216,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture_metallic.png",
+          "sha": "58722eef0d7bfbcb7aa1ce2c8fe4c7b29a714ffa",
+          "bytes": 13144,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture_normal.png",
+          "sha": "d026ff04f76a34e2428e612d38b7e156d24006e2",
+          "bytes": 3282249,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Compact_Submachine_Gun_PDW_20261210_texture_roughness.png",
+          "sha": "f87b0f8de0fa44d65a39ae49c097441697e1d072",
+          "bytes": 816072,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "anti-materiel-rifle-50cal",
+      "type": "weapons/sniper-rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/sniper-rifles/anti-materiel-rifle-50cal",
+      "originalDirectory": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture_40c48d56",
+      "fbx": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "d3b207594fc3d73ae3765f65a6729c747698e602",
+      "size": 6984028,
+      "referenceFbx": "realistic-assets/weapons/sniper-rifles/anti-materiel-rifle-50cal/anti-materiel-rifle-50cal.fbx",
+      "referenceFbxSha": "917cd260ee8ca69947b3d6c9eb0b005764db0ff3",
+      "referenceGlb": "realistic-assets/weapons/sniper-rifles/anti-materiel-rifle-50cal/anti-materiel-rifle-50cal.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-sniper-rifles-anti-materiel-rifle-50cal-anti-materiel-rifle-50cal"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture.fbx",
+          "sha": "d3b207594fc3d73ae3765f65a6729c747698e602",
+          "bytes": 6984028,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture.png",
+          "sha": "379a2184c49129409717cf24f2cecb66f06b569a",
+          "bytes": 2816814,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture_metallic.png",
+          "sha": "3d2885276318317c032e370ddbba4e74fbd2ac9a",
+          "bytes": 15900,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture_normal.png",
+          "sha": "bf977c84771ca2c276bd6e954e33bd8bec4c7ebb",
+          "bytes": 2949854,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Heavy_50cal_Anti_Materiel_Rifle_Lowpoly_20261210_texture_roughness.png",
+          "sha": "308aebaa3d4b5a49eb9af9eca97ad5dfe9fe1bc8",
+          "bytes": 826669,
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "name": "sniper-rifle",
+      "type": "weapons/sniper-rifles",
+      "sourceDirectory": "source-imports/iron-defiance/weapons/sniper-rifles/sniper-rifle",
+      "originalDirectory": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture_93120a78",
+      "fbx": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture.fbx",
+      "sourceSha": "354815cd5f17d2cc5df041d6366e6a1eb248d0d1",
+      "size": 7787516,
+      "referenceFbx": "realistic-assets/weapons/sniper-rifles/sniper-rifle/sniper-rifle.fbx",
+      "referenceFbxSha": "b50e9b71019d784e9729f9fbd21fef4c273979f0",
+      "referenceGlb": "realistic-assets/weapons/sniper-rifles/sniper-rifle/sniper-rifle.glb",
+      "catalogIds": [
+        "warlike-meshy-weapons-sniper-rifles-sniper-rifle-sniper-rifle"
+      ],
+      "tacticalReferences": [],
+      "classification": "candidate-same-size",
+      "files": [
+        {
+          "name": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture.fbx",
+          "sha": "354815cd5f17d2cc5df041d6366e6a1eb248d0d1",
+          "bytes": 7787516,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture.png",
+          "sha": "8ee292a67f46064afd2e1bf38cf667abf58600b0",
+          "bytes": 2842203,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture_metallic.png",
+          "sha": "793350e5f30f2c981d733d8dd7ae5a95b9b3e81a",
+          "bytes": 725465,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture_normal.png",
+          "sha": "fd3759c8dce4e5813578376ecfaa57a7b575d847",
+          "bytes": 3181494,
+          "mode": "100644"
+        },
+        {
+          "name": "Meshy_AI_Realistic_Sniper_Rifle_Lowpoly_20261210_texture_roughness.png",
+          "sha": "90316fdbc75dcb2748eb2216651184624cfabace",
+          "bytes": 781051,
+          "mode": "100644"
+        }
+      ]
+    }
+  ]
+}

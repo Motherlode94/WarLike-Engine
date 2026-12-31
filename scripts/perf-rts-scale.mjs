@@ -16,14 +16,14 @@ const median=a=>quantile(a,.5);
 // Seeded layout: two staggered walls with gaps plus scattered blocks, all
 // carved NavMesh obstacles between the start grid and the destinations.
 export function scaleScene(count){
- const units=Array.from({length:count},(_,i)=>({id:i+1,name:'Agent '+(i+1),type:'mesh3d',x:(i%10)*128,y:Math.floor(i/10)*128,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:defaultNavMeshAgent()}));
+ const units=Array.from({length:count},(_,i)=>({id:i+1,name:'Agent '+(i+1),type:'mesh3d',x:(i%10)*96,y:Math.floor(i/10)*96,w:32,h:64,depth3d:32,elevation3d:0,navMeshAgent:defaultNavMeshAgent()}));
  const obstacles=[];
  let id=100000;
  const wall=(x,gaps)=>{for(let y=-512;y<6144;y+=256){if(gaps.some(g=>Math.abs(y-g)<384))continue;obstacles.push({id:id++,name:'Wall',type:'mesh3d',x,y,w:64,h:256,depth3d:256,elevation3d:0,navMeshObstacle:{enabled:true,carve:true}})}};
- wall(1600,[1024,4096]);
- wall(3200,[2048,5120]);
+ wall(1200,[768,3072]);
+ wall(2200,[1536,3840]);
  let seed=1234567;const rand=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
- for(let i=0;i<120;i++)obstacles.push({id:id++,name:'Block',type:'mesh3d',x:512+Math.floor(rand()*40)*128,y:Math.floor(rand()*44)*128,w:96,h:96,depth3d:96,elevation3d:0,navMeshObstacle:{enabled:true,carve:true}});
+ for(let i=0;i<120;i++){const band=i%2?2400:1400;obstacles.push({id:id++,name:'Block',type:'mesh3d',x:band+Math.floor(rand()*7)*96,y:576+(i%6)*576+Math.floor(rand()*2)*96,w:96,h:96,depth3d:96,elevation3d:0,navMeshObstacle:{enabled:true,carve:true}})}
  return {units,entities:[...units,...obstacles],obstacleCount:obstacles.length};
 }
 
@@ -31,8 +31,8 @@ export function runScaleCase(count,{steps=600,dt=1/60}={}){
  const {units,entities,obstacleCount}=scaleScene(count);
  const starts=units.map(o=>agentPoint(o,'3d')),orders=[],orderTimes=[];
  for(let i=0;i<count;i+=50){
-  const group=units.slice(i,i+50),center={x:5200,y:Math.floor(i/50)*1000+256};
-  const t=performance.now();orders.push(...setGroupDestination(entities,group,center,'3d',{shape:'grid',spacing:128}));orderTimes.push(performance.now()-t);
+  const group=units.slice(i,i+50),center={x:3400,y:Math.floor(i/50)*768+192};
+  const t=performance.now();orders.push(...setGroupDestination(entities,group,center,'3d',{shape:'grid',spacing:96}));orderTimes.push(performance.now()-t);
  }
  const costs=[];let repaths=0;const lastPath=new Map(units.map(o=>[o,agentState(o)?.path]));
  for(let i=0;i<steps;i++){

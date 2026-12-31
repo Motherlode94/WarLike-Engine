@@ -1,0 +1,8 @@
+# Production 3D sources are archived in the repository, never deployed to
+# the web. Cloudflare Pages rejects any single file over 25 MiB (the horror
+# monster FBX is 71.64 MiB, its source texture 25.44 MiB); only optimized
+# GLB/textures from the catalog are served. See
+# docs/source-assets-organization.md.
+assets/free/warlike/source-imports/
+source-assets/
+**/*.fbx

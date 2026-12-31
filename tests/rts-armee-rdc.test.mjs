@@ -20,6 +20,9 @@ const scriptOf=(e,name)=>(e.warScripts||[]).find(s=>s.name===name);
 const repoScript=name=>readFileSync(new URL(
   '../examples/gameplay/3d/rts/'+name,import.meta.url),'utf8');
 const identity=e=>scriptOf(e,'RTSUnitIdentity.wls').values;
+// Sources dédupliquées dans game.scripts, attaches par scriptId : résoudre
+// comme warScriptSource du runtime.
+const resolvedSource=(scene,comp)=>scene.workspaces['3d'].game.scripts.find(s=>s.id===comp.scriptId)?.source??comp.source;
 const activeUnits=ents=>ents.filter(e=>(e.tags||[]).includes('RTSUnit')&&
   e.enabled!==false);
 const anchors=ents=>ents.filter(e=>(e.tags||[]).includes('RTSSquad'));
@@ -30,10 +33,10 @@ test('scripts escouade : compilation, Inspector, sources embarquées = repo',()=
     const source=repoScript(name);
     assert.deepEqual(compileWarScript(source).diagnostics,[],
       name+' compile sans diagnostic');
-    for(const ents of [ents01,ents02])
+    for(const [scene,ents] of [[c01,ents01],[c02,ents02]])
       for(const e of ents){
         const s=scriptOf(e,name);
-        if(s)assert.equal(s.source,source,e.name+' '+name+' source = repo');
+        if(s)assert.equal(resolvedSource(scene,s),source,e.name+' '+name+' source = repo');
       }
   }
   for(const param of ['squadKey','displayName','category','buildingType',
@@ -113,10 +116,12 @@ test('modèles d’escouades par catégorie : 5-6 soldats animés armés',()=>{
   }
   // Lignes de production par catégorie, clés numérotées sans limite.
   const lines=ents01.filter(e=>(e.tags||[]).includes('SquadProduction'));
-  assert.equal(lines.length,7,'une ligne par catégorie infanterie');
+  assert.equal(lines.length,19,'lignes production : 10 joueur + 9 ennemi (9 types preset + Éclaireur)');
+  assert.equal(lines.filter(e=>scriptOf(e,'RTSBuildingProduction.wls').values.factionId===0).length,10,'10 lignes joueur');
+  assert.equal(lines.filter(e=>scriptOf(e,'RTSBuildingProduction.wls').values.factionId===1).length,9,'9 lignes ennemi, mêmes types');
   const prefixes=lines.map(e=>
     scriptOf(e,'RTSBuildingProduction.wls').values.squadKeyPrefix);
-  assert.equal(new Set(prefixes).size,7,'préfixes de clé distincts');
+  assert.equal(new Set(prefixes).size,19,'préfixes de clé distincts');
   assert.ok(lines.every(e=>
     scriptOf(e,'RTSBuildingProduction.wls').values.produceSquad===true));
 });
@@ -147,7 +152,7 @@ test('cartes HUD Canvas : pool en scène, clic = sélection escouade',()=>{
     scriptOf(e,'RTSSquad.wls').values.squadKey==='RDC-INF-01');
   const list=[panel,card,alphaAnchor,...activeUnits(ents02)]
     .map(e=>structuredClone(e));
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:c02.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   for(let i=0;i<5;i++)runtime.update(0.05,ctx);
@@ -181,7 +186,7 @@ test('production catégorie Soutien : escouade complète numérotée',()=>{
   ids.push(button.id);
   const list=[...new Set(ids)].map(id=>structuredClone(
     ents01.find(e=>e.id===id)));
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:c01.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const step=n=>{for(let i=0;i<n;i++){runtime.update(0.05,ctx);

@@ -1,0 +1,124 @@
+# WarAI — mémoire, perception et décision (WARAI.02)
+
+Deuxième brique de WarAI, au-dessus du planificateur
+[WARAI.01](warai-cognitive-core.md) qui décide **quand** un agent réfléchit.
+Celle-ci décide **quoi retenir** et **quelle action choisir**. Elle ne contient
+aucune règle de jeu : les contacts observés, les scores d'utilité et
+l'application de l'action restent dans le code du projet. Même code pour
+toutes les factions : `factionId` n'est qu'une étiquette de filtrage, jamais
+un avantage.
+
+## État actuel
+
+| | |
+|---|---|
+| Blackboard, perception, décision par utilité (`js/core/warai-agent.js`) | Disponible, testé |
+| Branchement sur le planificateur WARAI.01 (`registerWarAIAgent`) | Disponible, testé |
+| Appel automatique pendant Play et dans les jeux exportés | **Pas encore** |
+| Composant dans l'Inspector | **Pas encore** |
+| Accès depuis WarScript, WarNode ou Blueprint | **Pas encore** |
+| Comportements prêts à l'emploi (patrouille, couvert, secours…) | **Pas encore** |
+
+Aujourd'hui, seul du code JavaScript qui importe le module peut l'utiliser,
+et il doit appeler `tick()` du planificateur lui-même. Aucun personnage ne
+devient « intelligent » en installant cette brique.
+
+## Les trois pièces
+
+### Blackboard — mémoire partagée
+
+Des faits datés, avec durée de vie et confiance. Un fait expiré disparaît :
+il ne devient jamais une vérité éternelle.
+
+```js
+import {createBlackboard} from '../js/core/warai-agent.js';
+
+const memoire = createBlackboard();
+memoire.set('objectif', 'pont', {nowMs: 1000, ttlMs: 30000, confidence: 0.8, source: 'chef'});
+memoire.get('objectif', 5000);   // 'pont'
+memoire.get('objectif', 31000);  // undefined : expiré
+```
+
+### Perception — dernière position connue, oubli progressif
+
+Chaque contact observé est retenu à sa dernière position connue. Sa confiance
+décroît linéairement de 1 à 0 sur `memoryMs` (8 s par défaut), puis le contact
+est oublié. WarAI ne voit pas à travers les murs : c'est le projet qui décide
+ce qui est observé et appelle `observe()`.
+
+```js
+import {createPerceptionMemory} from '../js/core/warai-agent.js';
+
+const perception = createPerceptionMemory({memoryMs: 8000});
+perception.observe({id: 'hostile-1', kind: 'infantry', factionId: 'hostile',
+  position: {x: 30, y: 0, z: 0}}, 0);
+perception.list(4000, {excludeFactionId: 'rdc'});
+// [{id: 'hostile-1', confidence: 0.5, ageMs: 4000, position: {x: 30, y: 0, z: 0}, …}]
+```
+
+### Décision par utilité — sans oscillation
+
+Chaque action reçoit un score entre 0 et 1, calculé par le projet. L'action
+en cours est conservée tant qu'une rivale ne la dépasse pas de `switchMargin`
+(0,08 par défaut) et au minimum `minHoldMs` : deux scores voisins ne font pas
+osciller l'agent à chaque réflexion. Une action désactivée est abandonnée
+aussitôt. À égalité, la première action déclarée gagne, jamais un hasard.
+
+```js
+import {createUtilityBrain} from '../js/core/warai-agent.js';
+
+const cerveau = createUtilityBrain({
+  switchMargin: 0.08,
+  minHoldMs: 1000,
+  actions: [
+    {id: 'patrouiller', score: 0.3},
+    {id: 'engager', score: ctx => ctx.contacts.length ? 0.9 : 0},
+    {id: 'fuir', score: 0.95, enabled: ctx => ctx.sante < 0.2}
+  ]
+});
+cerveau.decide({contacts: [], sante: 1}, 0); // {id: 'patrouiller', …}
+```
+
+## Branchement sur le planificateur
+
+`registerWarAIAgent` inscrit deux agents dans le noyau WARAI.01 : une phase
+perception prioritaire (10 Hz par défaut) qui nourrit la mémoire depuis le
+rappel `sense` du projet, puis une phase décision (5 Hz) qui choisit l'action,
+l'écrit dans le blackboard sous `warai.action` et l'applique via `apply`.
+Le planificateur garde la main sur le rythme et le budget de temps.
+
+```js
+import {createCognitiveCore} from '../js/core/cognitive-core.js';
+import {createUtilityBrain, registerWarAIAgent} from '../js/core/warai-agent.js';
+
+const noyau = createCognitiveCore({budgetMs: 4});
+const agent = registerWarAIAgent(noyau, {
+  id: 'escouade-alpha',
+  factionId: 'rdc',
+  sense: () => contactsVisibles(),          // fourni par le projet
+  brain: createUtilityBrain({actions: [/* … */]}),
+  apply: decision => donnerOrdre(decision.id) // fourni par le projet
+});
+
+// À chaque image, avec le temps écoulé en millisecondes.
+noyau.tick(16, {});
+agent.snapshot(); // contacts, faits, état du cerveau, dernière décision
+agent.unregister();
+```
+
+## À savoir
+
+- Les temps sont toujours fournis par l'appelant (`nowMs`, `elapsedMs`) :
+  le module ne lit aucune horloge, les décisions sont reproductibles en test.
+- Limites par défaut : 512 faits par blackboard, 256 contacts par perception.
+  Au-delà, une erreur explicite est levée plutôt qu'un oubli silencieux.
+- Si l'inscription de la phase décision échoue, la phase perception est
+  retirée : aucun agent orphelin ne reste dans le planificateur.
+
+Tests : `tests/warai-agent.test.mjs`.
+
+## Suite prévue
+
+WARAI.03 : composant Inspector et appel automatique pendant Play, pour que
+Hardi pose un agent WarAI sur une unité sans écrire de JavaScript. Ensuite
+seulement, les comportements prêts à l'emploi, un par un, validés en Play.

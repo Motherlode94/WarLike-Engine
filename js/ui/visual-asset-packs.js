@@ -248,9 +248,11 @@ export function initVisualAssetPacks(){
   folders.append(project);
   const library=section('library','Bibliothèque intégrée',true);
   if(workspace.mode==='2d')library.append(folderButton('slime-quest-scripts','Slime Quest · WarScript',()=>choose('slime-quest-scripts'),pack.id==='slime-quest-scripts',slimeQuestScripts.length));
-  // No « Modèles 3D » section here: its « Tous les modèles » and category
-  // folders repeated the WarLike collections above asset for asset. The
-  // category filter and the compact shortcuts keep that entry point.
+  // No « Modèles 3D » section here: its « Tous les modèles » folder repeated
+  // the WarLike collections above asset for asset. Category folders are
+  // filters, not duplicate collections, so they stay reachable in full view
+  // as well as in the compact shortcuts.
+  if(workspace.mode==='3d'){const categories=section('categories','Catégories',true);appendCategories(categories);library.append(categories)}
   for(const authorName of ['Kenney','Quaternius','KayKit']){const choices=packs.filter(p=>!p.id.startsWith('project-')&&p.name.startsWith(authorName)&&!['kenney-included-3d','quaternius-monsters-3d'].includes(p.id));if(!choices.length)continue;const group=section(authorName,authorName,choices.some(p=>p.id===pack.id));for(const p of choices)group.append(folderButton(p.id,p.name.replace(authorName+' · ',''),()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(group)}
   const other=packs.filter(p=>['legacy-2d','external-3d','prototype-3d'].includes(p.id));
   const tools=section('other','Prototypage et sources',false);for(const p of other)tools.append(folderButton(p.id,p.name,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(tools);folders.append(library);

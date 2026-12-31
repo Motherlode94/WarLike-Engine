@@ -36,5 +36,7 @@ test('asset browser preserves full default, compact preference and project creat
  assert.ok(!source.includes('if(!compact||count||pack.id===id||inside.length)'),'empty project roots remain visible in compact mode');
  assert.ok(source.includes('userFolders.bindFolderRow(system,id,selection);project.append(system)'),'system folders remain creation targets');
  assert.ok(!source.includes("section('models','Modèles 3D'"),'no duplicated Modèles 3D section');
+ assert.ok(source.includes("section('categories','Catégories',true)"),'category folders reachable in full view');
+ assert.ok(source.includes('appendCategories(categories)'),'full-view categories use the category filter folders');
  assert.ok(source.includes("asset.author==='WarLike'"),'WarLike packs not grouped twice');
 });

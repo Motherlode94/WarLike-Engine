@@ -456,6 +456,49 @@ export const assetColor=o=>{
  c==='Weapons'?[.9,.72,.42,1]:c==='VFX'?[.58,.43,.95,1]:rgba(o.color);
 };
 
+// PERF P0b — one GPU texture per external image URL (and wrap mode), shared
+// by every model that references it. The catalogue reuses a few hundred
+// texture files across thousands of references (one atlas alone serves
+// hundreds of models), so the old per-model upload duplicated the same image
+// once per model. A lease is taken synchronously in acquire(), before any
+// await, so models loading at the same time share a single upload. The
+// texture is deleted when the last lease is released — including a release
+// that lands while the upload is still in flight: the entry leaves the cache
+// at once and the late texture is deleted on arrival, never leaked and never
+// handed to a model that is already gone. Embedded images (no URL) never
+// enter this cache; they keep the per-model path.
+/**
+ * @param {{remove:(texture:any)=>void}} hooks remove deletes one GPU texture.
+ */
+export function createSharedTextureCache3d({remove}){
+ const entries=new Map();let uploads=0;
+ const keyFor=descriptor=>descriptor.url+'|'+(descriptor.wrapS||10497)+'|'+(descriptor.wrapT||10497);
+ const forget=entry=>{if(entries.get(entry.key)===entry)entries.delete(entry.key)};
+ const acquire=(descriptor,load)=>{
+  const key=keyFor(descriptor);let entry=entries.get(key);
+  if(!entry){
+   entry={key,texture:null,refs:0,bytes:0,promise:null};
+   entries.set(key,entry);
+   entry.promise=Promise.resolve().then(load).then(result=>{
+    if(!result?.texture){forget(entry);return null}
+    uploads++;entry.texture=result.texture;entry.bytes=result.bytes||0;
+    if(entry.refs<=0){forget(entry);remove(entry.texture);entry.texture=null;entry.bytes=0;return null}
+    return entry.texture;
+   },error=>{forget(entry);throw error});
+  }
+  entry.refs++;
+  return {entry,promise:entry.promise,released:false};
+ };
+ const release=lease=>{
+  const entry=lease?.entry;if(!entry||lease.released)return;lease.released=true;
+  if(--entry.refs>0)return;
+  forget(entry);
+  if(entry.texture){remove(entry.texture);entry.texture=null;entry.bytes=0}
+ };
+ const stats=()=>{let bytes=0,shared=0;for(const entry of entries.values()){bytes+=entry.bytes;if(entry.refs>1)shared++}return {uploads,shared,bytes,entries:entries.size}};
+ return {keyFor,acquire,release,stats};
+}
+
 /** Creates the WebGL renderer on vp.canvas. Returns false (with vp.failureApi) when WebGL or the shaders fail.
  * @param {import('./viewport-3d-shared.js').Viewport3dContext} vp
  */
@@ -627,13 +670,18 @@ export function createRenderer3d(vp){
   },0);
  };
  const queueTexture=(priority,run)=>new Promise((resolve,reject)=>{textureJobs.push({priority,run,resolve,reject});pumpTextures()});
+ // PERF P0b: external (URL) model textures are shared renderer-wide by URL
+ // and wrap mode; view3d.sharedTextures=false restores per-model uploads.
+ const sharedTextureCache=createSharedTextureCache3d({remove:texture=>gl.deleteTexture(texture)});
+ let textureUploads=0;
  const uploadTexture=(descriptor,image)=>{
   const texture=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
   const pot=value=>(value&(value-1))===0,repeat=pot(image.width)&&pot(image.height);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?descriptor.wrapS:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?descriptor.wrapT:gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return texture;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  textureUploads++;return texture;
  };
  const makeBuffer=(data,dynamic=false)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buffer:b,count:data.length/6}};
  // Native polygon models (native-models-3d.js), built once per shape, variant and body colour.
@@ -745,25 +793,31 @@ export function createRenderer3d(vp){
  const realGlbBuffers=vp.realGlbBuffers=new Map();let modelBuffersReclaimed=0;const animationStates=new WeakMap(),sharedPoseParts=new WeakSet();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Model allocations are driver-independent requested bytes, not a VRAM reading.
+ // textureBytes counts unique GPU bytes: per-model embedded/unshared
+ // textures plus each shared URL texture once, however many models use it.
+ // textureUploads is the cumulative model-texture upload count and
+ // sharedTextures the URL textures currently held by more than one model.
  view3d.modelGpuStats=()=>{let geometryBytes=0,textureBytes=0,staticBytesSaved=0,indexedParts=0,ready=0;
   for(const value of realGlbBuffers.values()){geometryBytes+=value.geometryBytes||0;textureBytes+=value.textureBytes||0;staticBytesSaved+=value.staticBytesSaved||0;indexedParts+=value.indexedParts||0;if(value.status==='ready')ready++}
-  return {models:realGlbBuffers.size,ready,geometryBytes,textureBytes,staticBytesSaved,indexedParts,reclaimed:modelBuffersReclaimed,poseUploadBytes};
+  const shared=sharedTextureCache.stats();textureBytes+=shared.bytes;
+  return {models:realGlbBuffers.size,ready,geometryBytes,textureBytes,textureUploads,sharedTextures:shared.shared,staticBytesSaved,indexedParts,reclaimed:modelBuffersReclaimed,poseUploadBytes};
  };
- // Free each shared texture exactly once, including assets removed mid-stream.
+ // Free each owned texture exactly once, including assets removed
+ // mid-stream. Shared URL textures are only released: the cache deletes
+ // them when the last model holding a lease goes away.
  const disposeModel=entry=>{
-  if(!entry)return;
-  const textures=new Set(entry.uploadedTextures||[]);
-  for(const {mesh} of entry.parts||[]){
+  if(!entry||entry.disposed)return;entry.disposed=true;
+  for(const {mesh} of entry.parts||[])
    for(const b of [mesh.buffer,mesh.indexBuffer,mesh.colorBuffer,mesh.uvBuffer,...(mesh.materialUVBuffers||[])])if(b)gl.deleteBuffer(b);
-   for(const t of [mesh.texture,...Object.values(mesh.materialMaps||{})])if(t)textures.add(t);
-  }
-  for(const texture of textures)gl.deleteTexture(texture);
+  for(const texture of entry.uploadedTextures||[])gl.deleteTexture(texture);
   entry.uploadedTextures?.clear();
+  for(const lease of entry.textureLeases||[])sharedTextureCache.release(lease);
+  if(entry.textureLeases)entry.textureLeases.length=0;
  };
  onModelForgotten(id=>{const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry)});
  const ensureModel=vp.ensureModel=id=>{
   const existing=realGlbBuffers.get(id);if(existing){existing.lastUsedFrame=nativeFrame;return}
-  const entry={lastUsedFrame:nativeFrame,geometryBytes:0,textureBytes:0,staticBytesSaved:0,indexedParts:0,status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set()};
+  const entry={lastUsedFrame:nativeFrame,geometryBytes:0,textureBytes:0,staticBytesSaved:0,indexedParts:0,status:'loading',textureStatus:'waiting',parts:[],geometry:null,normalizedSize:null,triangles:0,materialWarnings:[],texturesLoaded:0,texturesTotal:0,uploadedTextures:new Set(),textureLeases:[]};
   realGlbBuffers.set(id,entry);
   const alive=()=>realGlbBuffers.get(id)===entry&&!gl.isContextLost();
   getModelGeometry(id).then(async data=>{
@@ -799,19 +853,38 @@ export function createRenderer3d(vp){
    }
    Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
    // The mesh is already drawable with its material factors. UV buffers are
-   // ready before any texture becomes visible. Share uploads within this model.
+   // ready before any texture becomes visible. Uploads are shared within
+   // this model, and external (URL) textures across every model through the
+   // renderer cache (PERF P0b) unless view3d.sharedTextures=false. One lease
+   // per distinct URL per model, taken before any await; disposeModel
+   // releases it. The shared load deliberately ignores this model's
+   // liveness: another model may be waiting on the same texture, and the
+   // cache deletes it on arrival if every lease was released meanwhile.
    const shared=new Map();
    const textureFor=(descriptor,priority)=>{
-    if(!shared.has(descriptor))shared.set(descriptor,queueTexture(priority,async()=>{
-     if(!alive())return null;
-     const image=await getTextureImage(descriptor);
-     if(!alive())return null;
-     // Yield to the renderer before expensive texImage2D work.
-     await new Promise(resolve=>setTimeout(resolve,0));
-     if(!alive())return null;
-     const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);entry.textureBytes+=image.width*image.height*4;return texture;
-    }));
-    return shared.get(descriptor);
+    const share=!!descriptor.url&&view3d.sharedTextures!==false;
+    const localKey=share?sharedTextureCache.keyFor(descriptor):descriptor;
+    if(!shared.has(localKey)){
+     if(share){
+      const lease=sharedTextureCache.acquire(descriptor,()=>queueTexture(priority,async()=>{
+       const image=await getTextureImage(descriptor);
+       // Yield to the renderer before expensive texImage2D work.
+       await new Promise(resolve=>setTimeout(resolve,0));
+       return {texture:uploadTexture(descriptor,image),bytes:image.width*image.height*4};
+      }));
+      entry.textureLeases.push(lease);
+      shared.set(localKey,lease.promise);
+     }else shared.set(localKey,queueTexture(priority,async()=>{
+      if(!alive())return null;
+      const image=await getTextureImage(descriptor);
+      if(!alive())return null;
+      // Yield to the renderer before expensive texImage2D work.
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(!alive())return null;
+      const texture=uploadTexture(descriptor,image);entry.uploadedTextures.add(texture);entry.textureBytes+=image.width*image.height*4;return texture;
+     }));
+    }
+    return shared.get(localKey);
    };
    jobs.sort((a,b)=>Number(a.key!=='base')-Number(b.key!=='base'));
    await Promise.all(jobs.map(async({mesh,key,descriptor})=>{

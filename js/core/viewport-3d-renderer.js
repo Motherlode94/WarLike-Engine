@@ -479,7 +479,7 @@ export function createSharedTextureCache3d({remove}){
   if(!entry){
    entry={key,texture:null,refs:0,bytes:0,promise:null};
    entries.set(key,entry);
-   entry.promise=Promise.resolve().then(load).then(result=>{
+   entry.promise=Promise.resolve().then(load).then((/** @type {any} */ result)=>{
     if(!result?.texture){forget(entry);return null}
     uploads++;entry.texture=result.texture;entry.bytes=result.bytes||0;
     if(entry.refs<=0){forget(entry);remove(entry.texture);entry.texture=null;entry.bytes=0;return null}

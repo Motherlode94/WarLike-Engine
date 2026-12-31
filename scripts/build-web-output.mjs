@@ -1,19 +1,29 @@
 // Assemble the Cloudflare Pages output directory (dist/) with only web
 // files. Production 3D sources stay in the repository archive and are never
 // deployed: Pages rejects any single file over 25 MiB, and it does not read
-// .assetsignore — the output directory is the only exclusion lever.
-// Dashboard setting: build command `node scripts/build-web-output.mjs`,
-// build output directory `dist`.
+// .assetsignore (that is a Workers Assets mechanism) — the output directory
+// is the only exclusion lever.
+// Wiring: package.json "build" runs this script, wrangler.toml pins
+// pages_build_output_dir to ./dist, and the Pages dashboard build command
+// must be `npm run build` (Pages rejects [build] tables in wrangler.toml,
+// so the command cannot be declared in the repository).
 import {cp,mkdir,readdir,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 
 const root=path.resolve(import.meta.dirname,'..');
 const out=path.join(root,'dist');
 const LIMIT=25*1024*1024;
-const excluded=new Set(['.git','node_modules','dist','.wrangler','source-imports','source-assets']);
+// Directory names excluded at any depth: production sources, dependencies,
+// build output and tool caches.
+const excludedDirs=new Set(['.git','node_modules','dist','.wrangler','.validation-tools','.asset-cache','source-imports','source-assets']);
+// Top-level entries that are never served as static files: Pages Functions
+// (deployed separately from the repository root, their source must not be
+// copied into dist/), CI, tests and native/toolchain sources.
+const excludedTop=new Set(['.github','functions','tests','csharp','rust','unity','tools','types','wrangler.toml']);
 export function isWebFile(relative){
  const parts=relative.split('/');
- if(parts.some(part=>excluded.has(part)))return false;
+ if(excludedTop.has(parts[0]))return false;
+ if(parts.some(part=>excludedDirs.has(part)))return false;
  if(/\.fbx$/i.test(relative))return false;
  return true;
 }

@@ -1,0 +1,3 @@
+# Shared model catalog moderation (candidate)
+
+Owner-only actions persist in WarLike Server; deploy server migration 0021 before enabling the client. Built-in GLB model cards are filtered by stable catalog ID; project imports, prefabs, runtime references and files are not changed. The owner can show withdrawn cards and restore them. Connected clients refresh every 30 seconds and on focus. If the server is unreachable, the editor retains the last in-memory list, disables mutations, and reports the catalog as unsynchronized; an offline reload cannot enforce current server visibility. This is catalog presentation, not asset URL access control.

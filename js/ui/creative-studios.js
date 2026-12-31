@@ -6,20 +6,21 @@ import {nativeAnimationDragType} from '../core/native-animation-assets.js';
 import {dropNativeAnimationOnObject} from './project-animator-assets.js';
 import {defaultTransformMask} from '../core/animation-mask.js';
 import {defaultAnimationRig,inspectAnimationRig,skeletalClips} from '../core/skeletal-animation.js';
-import {humanoidMasks,createHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
+import {humanoidMasks,createHumanoidAvatar,inspectHumanoidAvatar,retargetHumanoidClip} from '../core/humanoid-avatar.js';
 import {machineAncestors,machineExitTargets,inspectMachineExit,animatorMachineView,animatorLayerGraph,createAnimatorLayerMachine,animatorLayerName,uniqueAnimatorLayerName} from '../core/animator-advanced.js';
 import {renderAdvancedAnimator,renderBlendTree1d,createAnimatorDebuggerPanel} from './animator-advanced.js';
 import {state,active,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
-import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,setAnimatorParameter,setAnimatorTrigger} from '../core/animator-graph.js';
+import {defaultAnimatorGraph,inspectAnimatorGraph,playAnimatorState,playAnimatorPreviewState,clearAnimatorPreview,setAnimatorParameter,setAnimatorPreviewParameter,setAnimatorTrigger} from '../core/animator-graph.js';
+import {animatorSetupSteps,diagnoseAnimator,skeletonCompatibility} from '../core/animator-setup.js';
 import {sourceAnimationLibrary,animationCategories,uniqueAnimationName} from '../core/animation-library.js';
 import {createCharacterAnimatorGraph} from '../core/animator-model-template.js';
 import {defaultFxEmitter,fxPresets,emitFx,fxRuntime,fxCenter} from '../core/fx-runtime.js';
 import {getModelGeometry,realModels3d,importedModels3d} from '../assets/real-models-3d.js';
 import {makeWindowResizable} from './resizable-window.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
-const clipCache=new Map(),boneCache=new Map(),durationCache=new Map(),profileClipCache=new Map();
+const clipCache=new Map(),boneCache=new Map(),durationCache=new Map(),profileClipCache=new Map(),rigCache=new Map();
 export function initCreativeStudios(){
  const panels={};let animatorDebugger=null;let lastPlaying=state.playing;let ownerId=null,selectedState='motion',animatorTab='parameters',selectedTransition=null,viewScope=null,viewOwner=null,viewController=null,selectedLayer=null;
  const owner=()=>state.entities.find(o=>o.id===ownerId)||active();
@@ -43,12 +44,52 @@ export function initCreativeStudios(){
    if(note)note.textContent=warnings.length?'Association GLB : '+warnings.join(' · '):'Association GLB : tous les clips reconnus sont liés à leurs états.';
   }catch(error){window.alert('Animator GLB : '+error.message)}
  };
- function loadClips(o){const id=o.model3dId||o.assetId;if(!id||clipCache.has(id))return;clipCache.set(id,[]);getModelGeometry(id).then(g=>{profileClipCache.set(id,g.rig?.animations||[]);clipCache.set(id,g.rig?.animations.map(c=>c.name)||[]);durationCache.set(id,new Map((g.rig?.animations||[]).map(c=>[c.name,c.duration])));boneCache.set(id,g.rig?.nodes.map(n=>n.name).filter(Boolean)||[]);if(!animator.hidden&&owner()===o)renderAnimator()}).catch(()=>{})}
+ function loadClips(o){const id=o.model3dId||o.assetId;if(!id||clipCache.has(id))return;clipCache.set(id,[]);getModelGeometry(id).then(g=>{profileClipCache.set(id,g.rig?.animations||[]);clipCache.set(id,g.rig?.animations.map(c=>c.name)||[]);durationCache.set(id,new Map((g.rig?.animations||[]).map(c=>[c.name,c.duration])));boneCache.set(id,g.rig?.nodes.map(n=>n.name).filter(Boolean)||[]);rigCache.set(id,g.rig||null);if(!animator.hidden&&owner()===o)renderAnimator()}).catch(()=>{})}
+ function renderSetupWizard(body,o,graph){
+  const id=o.model3dId||o.assetId,rig=rigCache.get(id)||null;
+  const clips=[...(profileClipCache.get(id)||[]),...(o.animationRig?.clips||[]),...(o.spriteAnimation2d?.clips||[])];
+  const bones=boneCache.get(id)||[],nodeNames=(rig?.nodes||[]).map(n=>n?.name||null);
+  const issues=graph?diagnoseAnimator({graph,clips,bones,nodeNames,mapping:o.animationMap||{}}):[];
+  const {steps,next}=animatorSetupSteps({owner:o,graph,clips,bones,issues});
+  const panel=el('details','animator-setup');panel.open=true;
+  const doneCount=steps.filter(step=>step.done).length;
+  panel.append(el('summary','','Assistant de configuration Animator · '+doneCount+'/'+steps.length+' étapes'));
+  const mode=state.playing?'▶ Play en cours : l’état actif du jeu est surligné en vert dans le graphe.':o.animatorPreview?'👁 Prévisualisation éditeur : le graphe joue dans la scène, sans lancer le jeu et sans toucher l’état de Play.':'⏸ Arrêté : ni Play ni prévisualisation. Lance la prévisualisation pour tester sans jouer.';
+  panel.append(el('p','animator-mode-badge '+(state.playing?'is-play':o.animatorPreview?'is-preview':'is-stopped'),mode));
+  const list=el('ol','animator-setup-steps');
+  for(const step of steps){
+   const item=el('li',step.done?'is-done':step.id===next?'is-next':'');
+   item.append(el('strong','',(step.done?'✓ ':'')+step.title),el('span','',step.detail));
+   list.append(item);
+  }
+  panel.append(list);
+  if(issues.length){
+   const box=el('div','animator-diagnostics');box.setAttribute('role','status');
+   box.append(el('strong','','Diagnostics · '+issues.filter(i=>i.severity==='error').length+' erreur(s), '+issues.filter(i=>i.severity==='warning').length+' avertissement(s)'));
+   const ul=el('ul');
+   for(const issue of issues.slice(0,12))ul.append(el('li','is-'+issue.severity,(issue.severity==='error'?'✗ ':'⚠ ')+issue.message));
+   if(issues.length>12)ul.append(el('li','','… et '+(issues.length-12)+' autre(s).'));
+   box.append(ul);panel.append(box);
+  }else if(graph&&clips.length){
+   panel.append(el('p','animator-diagnostics-ok','✓ Aucun clip ni os manquant détecté pour les états du graphe.'));
+  }
+  const actions=el('div','creative-toolbar');
+  if(!state.playing){
+   button(actions,o.animatorPreview?'Arrêter la prévisualisation éditeur':'Prévisualiser dans la scène (hors Play)',()=>{
+    o.animatorPreview=!o.animatorPreview;if(!o.animatorPreview)clearAnimatorPreview(o);save('Prévisualisation Animator');renderAnimator();
+   },false);
+  }
+  button(actions,'Squelette · os et poses',()=>document.dispatchEvent(new Event('warlike:skeleton-open')),false);
+  panel.append(actions);
+  body.append(panel);
+  return issues;
+ }
  function renderAnimator(){
   animatorDebugger=null;
   const {body,o}=heading(animator);if(!o)return;loadClips(o);
   if(!o.animatorGraph){
-   const zone=el('div','creative-card','Déposer un clip .anim ici pour créer Animator');zone.setAttribute('aria-label','Créer Animator par dépôt de clip natif');body.append(zone);
+   renderSetupWizard(body,o,null);
+   const zone=el('div','creative-card','Déposer un clip .anim ici pour créer Animator · ou glisse un clip natif depuis Project/Assets');zone.setAttribute('aria-label','Créer Animator par dépôt de clip natif');body.append(zone);
    zone.ondragover=e=>{if(!state.playing&&workspace.mode==='3d'&&Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType)){e.preventDefault();e.dataTransfer.dropEffect='copy';}};
    zone.ondrop=async e=>{if(state.playing||workspace.mode!=='3d'||!Array.from(e.dataTransfer?.types||[]).includes(nativeAnimationDragType))return;e.preventDefault();e.stopPropagation();
     try{const result=await dropNativeAnimationOnObject(o,e.dataTransfer.getData(nativeAnimationDragType),{addState:true,valid:()=>owner()===o&&!animator.hidden&&!o.animatorGraph});if(result){selectedState=result.state.id;renderAnimator();}}catch(error){window.alert(error.message);}
@@ -77,6 +118,7 @@ export function initCreativeStudios(){
   const switchLayer=layer=>{selectedLayer=layer;viewScope=null;selectedTransition=null;selectedState=(layer?animatorLayerGraph(layer):controller).states[0]?.id;animatorTab='layers';renderAnimator();};
   const isCurrentGraph=()=>owner()===o&&o.animatorGraph===controller&&selectedLayer===(layerIndex<0?null:controller.layers[layerIndex])&&graph===(selectedLayer?animatorLayerGraph(selectedLayer):controller);
   body.append(el('p','animator-layer-note','Graphe actif · '+layerTitle));
+  renderSetupWizard(body,o,controller);
   const view=animatorMachineView(graph,viewScope);viewScope=view.level;const scoped=viewScope!==null,scopeMachine=graph.machines.find(m=>m.id===viewScope);const toolbar=el('div','creative-toolbar animator-primary-toolbar');
   const navigate=scope=>{viewScope=scope;selectedTransition=null;const next=animatorMachineView(graph,scope);selectedState=(next.directStates[0]||graph.states.find(s=>scope&&machineAncestors(graph,s.id).includes(scope))||graph.states[0])?.id;renderAnimator();};
   if(graph.machines.length){const nav=el('div','creative-toolbar');nav.setAttribute('aria-label','Navigation des sous-machines Animator');button(nav,'Vue globale',()=>navigate(null),false);button(nav,layerTitle,()=>navigate(''),false);for(const m of view.chain)button(nav,m.name||m.id,()=>navigate(m.id),false);if(scopeMachine)button(nav,'↑ Machine parente',()=>navigate(scopeMachine.parentId||''),false);nav.append(el('span','',scoped?'Niveau : '+(scopeMachine?.name||layerTitle):'Tous les états'));body.append(nav);}
@@ -98,11 +140,11 @@ export function initCreativeStudios(){
   const advanced=el('details','animator-advanced-options');
   advanced.append(el('summary','','Options avancées · Avatar, aperçu et outils'));
   const extended=el('div','creative-toolbar');
-  check(extended,'Aperçu dans la scène',o.animatorPreview,v=>o.animatorPreview=v);
+  check(extended,'Prévisualisation éditeur dans la scène (hors Play)',o.animatorPreview,v=>{o.animatorPreview=v;if(!v)clearAnimatorPreview(o)});
   field(extended,'Animator · Speed (vitesse globale)',controller.speed??1,v=>{const value=Math.max(0,Math.min(10,v));if(value===1)delete controller.speed;else controller.speed=value},{min:0,max:10});
-  field(extended,'Vitesse simulée · aperçu',controller.previewSpeed??4.2,v=>controller.previewSpeed=Math.max(0,Math.min(12,v)),{min:0,max:12});
-  field(extended,'Vitesse locale X · aperçu',controller.previewX??0,v=>controller.previewX=Math.max(-12,Math.min(12,v)),{min:-12,max:12});
-  field(extended,'Vitesse locale Y · aperçu',controller.previewY??0,v=>controller.previewY=Math.max(-12,Math.min(12,v)),{min:-12,max:12});
+  field(extended,'Vitesse simulée · prévisualisation',controller.previewSpeed??4.2,v=>controller.previewSpeed=Math.max(0,Math.min(12,v)),{min:0,max:12});
+  field(extended,'Vitesse locale X · prévisualisation',controller.previewX??0,v=>controller.previewX=Math.max(-12,Math.min(12,v)),{min:-12,max:12});
+  field(extended,'Vitesse locale Y · prévisualisation',controller.previewY??0,v=>controller.previewY=Math.max(-12,Math.min(12,v)),{min:-12,max:12});
   button(extended,'Squelette · Poses, courbes et IK',()=>document.dispatchEvent(new Event('warlike:skeleton-open')),false);
   button(extended,'GLB → Contrôleur personnage',()=>applyModelAnimator(o),state.playing||!!selectedLayer);
   advanced.append(extended);
@@ -214,7 +256,7 @@ export function initCreativeStudios(){
    sourceSelect.value=previous||'';
   };drawSources();assetSearch.oninput=drawSources;
   transfer.append(assetSearch,sourceSelect,clipSelect,transferStatus);library.append(transfer,advanced);
-  let generation=0,sourceGeometry=null,busy=false;
+  let generation=0,sourceGeometry=null,busy=false,transferCompatible=false;
   const valid=()=>transfer.isConnected&&!animator.hidden&&!state.playing&&isCurrentGraph()&&(o.model3dId||o.assetId)===modelId;
   const applyTransfer=async(x=60,y=120)=>{
    if(!valid()||busy||!sourceGeometry||!clipSelect.value)return;
@@ -229,6 +271,8 @@ export function initCreativeStudios(){
     if(config.clips.length>=32||graph.states.length>=32)throw Error('Limite de 32 clips ou états atteinte.');
     const name=uniqueAnimationName([...config.clips,...(target.rig.animations||[])],clipName+' · humanoïde');
     const sourceAvatar=createHumanoidAvatar(source.rig),targetAvatar=o.animationRig?.avatar||createHumanoidAvatar(target.rig);
+    const humanoidErrors=[...inspectHumanoidAvatar(sourceAvatar,source.rig),...inspectHumanoidAvatar(targetAvatar,target.rig)];
+    if(humanoidErrors.length)throw Error('Transfert refusé, squelettes incompatibles : '+humanoidErrors.slice(0,4).join(' · '));
     const clip=retargetHumanoidClip(source.rig,target.rig,original[0],sourceAvatar,targetAvatar,{name,fps:Math.min(30,Math.floor(511/original[0].duration))});
     clip.loop=sourceAnimationLibrary({animations:original})[0]?.loop??false;
     const next={...config,clips:[...config.clips,clip]};
@@ -241,15 +285,19 @@ export function initCreativeStudios(){
   };
   const apply=button(transfer,'Transférer et ajouter au graphe',()=>applyTransfer(),true);
   sourceSelect.disabled=state.playing;clipSelect.disabled=true;
-  sourceSelect.onchange=async()=>{const request=++generation,id=sourceSelect.value;sourceGeometry=null;clipSelect.replaceChildren();clipSelect.disabled=apply.disabled=true;if(!id)return;
+  sourceSelect.onchange=async()=>{const request=++generation,id=sourceSelect.value;sourceGeometry=null;transferCompatible=false;clipSelect.replaceChildren();clipSelect.disabled=apply.disabled=true;if(!id)return;
    try{const g=await getModelGeometry(id);if(!valid()||request!==generation)return;if(!g.rig)throw Error('Squelette source absent.');
     sourceGeometry=g;for(const row of sourceAnimationLibrary(g.rig)){if(g.rig.animations.filter(c=>c.name===row.name).length!==1)continue;const option=el('option','',row.name);option.value=row.name;clipSelect.append(option);}
-    clipSelect.disabled=!clipSelect.value;apply.disabled=!clipSelect.value;transferStatus.textContent='Vérifier la pose transférée avant utilisation.';
+    clipSelect.disabled=!clipSelect.value;apply.disabled=!clipSelect.value;
+    const targetRig=rigCache.get(modelId),direct=targetRig?skeletonCompatibility(g.rig,targetRig):null;
+    const humanoidErrors=targetRig?[...inspectHumanoidAvatar(createHumanoidAvatar(g.rig),g.rig),...inspectHumanoidAvatar(o.animationRig?.avatar||createHumanoidAvatar(targetRig),targetRig)]:['Squelette cible pas encore chargé.'];
+    transferStatus.textContent=direct?.compatible?'✓ Squelettes directement compatibles ('+direct.animated+' os) : transfert simple, vérifie la pose avant utilisation.':humanoidErrors.length?'✗ Transfert refusé : squelettes incompatibles. '+humanoidErrors.slice(0,3).join(' · '):'✓ Squelettes humanoïdes compatibles : transfert par retargeting, vérifie la pose avant utilisation.';
+    transferCompatible=!humanoidErrors.length||!!direct?.compatible;if(!transferCompatible){apply.disabled=true;dragClip.disabled=true;}
    }catch(error){if(request===generation)transferStatus.textContent=error.message;}
   };
   const transferMime='application/x-warlike-retarget-clip';
   const dragClip=el('button','','Glisser le clip transféré vers le graphe');dragClip.type='button';dragClip.draggable=true;dragClip.disabled=true;transfer.append(dragClip);
-  const refreshDrag=()=>dragClip.disabled=!valid()||busy||!sourceGeometry||!clipSelect.value;
+  const refreshDrag=()=>{dragClip.disabled=!valid()||busy||!sourceGeometry||!clipSelect.value||!transferCompatible;if(!transferCompatible)apply.disabled=true;};
   clipSelect.addEventListener('change',refreshDrag);sourceSelect.addEventListener('change',refreshDrag);
   const originalLoad=sourceSelect.onchange;sourceSelect.onchange=async()=>{dragClip.disabled=true;await originalLoad();refreshDrag();};
   dragClip.onclick=()=>applyTransfer();
@@ -316,7 +364,7 @@ export function initCreativeStudios(){
    parameter('Mirror (paramètre · vrai ou non nul)','mirrorParameter');
    if(!selectedLayer)check(details,'Foot IK · poser les pieds sur le sol réel (personnage humanoïde 3D)',selected.footIK===true,v=>{if(v)selected.footIK=true;else delete selected.footIK});}
 field(details,'Durée de l’état · s',selected.duration??1,v=>selected.duration=Math.max(.05,v));
-  const playSelected=fade=>{if(!isCurrentGraph())return;if(!state.playing)o.animatorPreview=true;if(playAnimatorState(o,selected.id,selected.duration||1,{layer:layerIndex+1,fade}))notify()};button(details,state.playing?'Jouer cet état dans Play':'Tester cet état dans la scène',()=>playSelected(selectedLayer?0:null),false);if(selectedLayer){button(details,'CrossFade · 0,25 s',()=>playSelected(.25),false);details.append(el('p','animator-layer-note','Commande limitée à cette couche. Pour les clips .anim, importe d’abord le clip sur le modèle puis sélectionne sa Motion ici.'));}
+  const playSelected=fade=>{if(!isCurrentGraph())return;if(state.playing){if(playAnimatorState(o,selected.id,selected.duration||1,{layer:layerIndex+1,fade}))notify()}else{o.animatorPreview=true;if(playAnimatorPreviewState(o,selected.id,selected.duration||1,{layer:layerIndex+1,fade}))notify()}};button(details,state.playing?'Jouer cet état dans Play':'Prévisualiser cet état (éditeur, hors Play)',()=>playSelected(selectedLayer?0:null),false);if(selectedLayer){button(details,'CrossFade · 0,25 s',()=>playSelected(.25),false);details.append(el('p','animator-layer-note','Commande limitée à cette couche. Pour les clips .anim, importe d’abord le clip sur le modèle puis sélectionne sa Motion ici.'));}
   renderBlendTree1d(details,selected,{el,field,check,button,save,render:renderAnimator,clipChoices:choices,previewOwner:o,previewMode:workspace.mode,previewValid:()=>isCurrentGraph()&&!state.playing});
   const transitions=el('details');transitions.open=true;transitions.append(el('summary','','Transitions vers cet état'));for(const [index,t] of graph.transitions.entries()){if(t.to!==selected.id&&!machineAncestors(graph,selected.id).some(id=>t.to==='@'+id)&&!(t.exitMachineId&&t.from===selected.id))continue;const card=el('div','creative-card');card.dataset.transitionIndex=String(index);if(t.exitMachineId)card.append(el('strong','','Exit · '+(graph.machines.find(m=>m.id===t.exitMachineId)?.name||t.exitMachineId)));field(card,'Destination',t.to,v=>{const old=t.to;t.to=v;if(inspectMachineExit(graph,t).length)t.to=old;renderAnimator()},{choices:t.exitMachineId?machineExitTargets(graph,t.exitMachineId):[...graph.states.map(s=>({value:s.id,label:s.name})),...graph.machines.map(m=>({value:'@'+m.id,label:'▱ '+m.name}))]});field(card,'Depuis',t.from,v=>{const old=t.from;t.from=v;if(inspectMachineExit(graph,t).length)t.from=old;if(t.from!=='*')delete t.scopeMachineId;renderAnimator()},{choices:t.exitMachineId?graph.states.filter(s=>machineAncestors(graph,s.id).includes(t.exitMachineId)).map(s=>({value:s.id,label:s.name})): [{value:'*',label:'Tous les états'},...graph.states.map(s=>({value:s.id,label:s.name})),...graph.machines.map(m=>({value:'@'+m.id,label:'▱ '+m.name}))]});if(t.from==='*')field(card,'Portée Any State',t.scopeMachineId||'',v=>{if(v)t.scopeMachineId=v;else delete t.scopeMachineId;renderAnimator()},{choices:[{value:'',label:'Tout le graphe (historique)'},...graph.machines.map(m=>({value:m.id,label:'Sous-machine · '+(m.name||m.id)}))]});field(card,'Source d’interruption',t.interruptionSource||'current',v=>t.interruptionSource=v,{choices:[{value:'none',label:'Aucune'},{value:'current',label:'État source'},{value:'next',label:'État cible'},{value:'currentThenNext',label:'Source puis cible'},{value:'nextThenCurrent',label:'Cible puis source'}]});check(card,'Interruption selon la priorité',t.orderedInterruption,v=>t.orderedInterruption=v);field(card,'Fondu',t.blend??.18,v=>t.blend=Math.max(0,Math.min(3,v)));check(card,'Durée du fondu en secondes',t.fixedDuration!==false,v=>t.fixedDuration=v);check(card,'Attendre le temps de sortie',t.hasExitTime===true,v=>{t.hasExitTime=v;t.exitTime??=1;renderAnimator()});if(t.hasExitTime)field(card,'Temps de sortie normalisé',t.exitTime??1,v=>t.exitTime=Math.max(0,Math.min(100,v)),{min:0,max:100});field(card,'Décalage du clip cible 0–1',t.offset??0,v=>t.offset=Math.max(0,Math.min(1,v)),{min:0,max:1});for(const c of t.conditions){field(card,'Paramètre',c.parameter,v=>c.parameter=v,{choices:[...new Set(['speed','moveX','moveY','vertical','grounded','flight','dead','casting','attacking','action',...controller.parameters.map(p=>p.name),...Object.keys(o.animatorParameters||{}),c.parameter])]});field(card,'Comparaison',c.operator||'==',v=>{c.operator=v;renderAnimator()},{choices:['==','!=','>','>=','<','<=','trigger']});if(c.operator!=='trigger')field(card,'Valeur',c.value,v=>c.value=v,{type:'text'});button(card,'Retirer cette condition',()=>{t.conditions.splice(t.conditions.indexOf(c),1);save('Retirer condition Animator');renderAnimator()})}button(card,'Ajouter une condition',()=>{if(t.conditions.length<12)t.conditions.push({parameter:'speed',operator:'>',value:0});save('Condition Animator');renderAnimator()});button(card,'Priorité ↑',()=>{if(index>0){graph.transitions.splice(index,1);graph.transitions.splice(index-1,0,t);save('Priorité Animator');renderAnimator()}});button(card,'Supprimer la transition',()=>{graph.transitions.splice(index,1);save('Transition Animator');renderAnimator()});transitions.append(card)}button(transitions,'Nouvelle transition',()=>{if(graph.transitions.length>=96)return;graph.transitions.unshift({from:'*',to:selected.id,conditions:[{parameter:'action',operator:'==',value:selected.id}],blend:.18});save('Transition Animator');renderAnimator()});details.append(transitions);
   const events=el('details');events.append(el('summary','','Événements synchronisés'));for(const [i,event] of (selected.events||[]).entries()){const row=el('div','creative-card');field(row,'Instant normalisé 0–1',event.time,v=>event.time=Math.max(0,Math.min(1,v)));field(row,'Type d’événement',event.type,v=>event.type=v,{choices:['fx','signal','sound']});field(row,'Effet / signal / son',event.value,v=>event.value=v,{type:'text'});button(row,'Retirer cet événement',()=>{selected.events.splice(i,1);save('Événement Animator');renderAnimator()});events.append(row)}button(events,'Ajouter événement',()=>{selected.events??=[];if(selected.events.length<32)selected.events.push({time:.25,type:'fx',value:'energy',color:o.superhero?.color||'#64e9ff'});save('Événement Animator');renderAnimator()});details.append(events);
@@ -335,7 +383,7 @@ field(details,'Durée de l’état · s',selected.duration??1,v=>selected.durati
    const speed=el('div','creative-card animator-live-speed','speed · vitesse automatique');
    speed.title='Vitesse mesurée sur le déplacement de l’objet en m/s';parameters.append(speed);
   }
-  for(const parameter of controller.parameters){const row=el('div','creative-card'),value=o.animatorParameters?.[parameter.name]??parameter.default;row.append(el('strong','',parameter.name+' · '+parameter.type));if(parameter.type==='trigger')button(row,'Déclencher '+parameter.name,()=>{setAnimatorTrigger(o,parameter.name);notify()},false);else field(row,'Valeur '+parameter.name,value,v=>setAnimatorParameter(o,parameter.name,['bool'].includes(parameter.type)?v==='true':v),{type:['float','int'].includes(parameter.type)?'number':'text',choices:parameter.type==='bool'?['false','true']:undefined,step:parameter.type==='int'?1:'any',live:true});button(row,'Retirer le paramètre',()=>{controller.parameters=controller.parameters.filter(p=>p!==parameter);delete o.animatorParameters?.[parameter.name];save('Retirer paramètre Animator');renderAnimator()});parameters.append(row)}
+  for(const parameter of controller.parameters){const row=el('div','creative-card'),value=(state.playing?o.animatorParameters?.[parameter.name]:o._animatorPreviewParameters?.[parameter.name]??o.animatorParameters?.[parameter.name])??parameter.default;row.append(el('strong','',parameter.name+' · '+parameter.type));if(parameter.type==='trigger')button(row,'Déclencher '+parameter.name+(state.playing?' (Play)':' (prévisualisation)'),()=>{if(state.playing)setAnimatorTrigger(o,parameter.name);else{o.animatorPreview=true;setAnimatorPreviewParameter(o,parameter.name,true)}notify()},false);else field(row,'Valeur '+parameter.name+(state.playing?' · Play':' · prévisualisation'),value,v=>{const parsed=['bool'].includes(parameter.type)?v==='true':v;if(state.playing)setAnimatorParameter(o,parameter.name,parsed);else{o.animatorPreview=true;setAnimatorPreviewParameter(o,parameter.name,parsed)}},{type:['float','int'].includes(parameter.type)?'number':'text',choices:parameter.type==='bool'?['false','true']:undefined,step:parameter.type==='int'?1:'any',live:true});button(row,'Retirer le paramètre',()=>{controller.parameters=controller.parameters.filter(p=>p!==parameter);delete o.animatorParameters?.[parameter.name];save('Retirer paramètre Animator');renderAnimator()});parameters.append(row)}
   const entry=el('div','creative-card'),name=el('input'),type=el('select');name.placeholder='Nouveau paramètre';name.setAttribute('aria-label','Nom du nouveau paramètre Animator');name.maxLength=40;name.disabled=state.playing;for(const item of ['float','int','bool','trigger','string']){const option=el('option','',item);option.value=item;type.append(option)}type.setAttribute('aria-label','Type du nouveau paramètre Animator');type.disabled=state.playing;entry.append(name,type);button(entry,'Ajouter le paramètre',()=>{const key=name.value.trim();if(controller.parameters.length>=32||controller.parameters.some(p=>p.name===key)||!/^[-a-zA-Z0-9_]{1,40}$/.test(key)||['__proto__','constructor','prototype','speed','moveX','moveY','vertical','grounded','flight','dead','casting','attacking','action'].includes(key))return;const value=['bool','trigger'].includes(type.value)?false:type.value==='string'?'':0;controller.parameters.push({name:key,type:type.value,default:value});setAnimatorParameter(o,key,value);save('Ajouter paramètre Animator');renderAnimator()});parameters.append(entry);animatorDebugger=createAnimatorDebuggerPanel({el,button});const panes={parameters,layers:layerPane,clips:library,debug:animatorDebugger.element};const switchTab=key=>{animatorTab=key;for(const [k,pane] of Object.entries(panes))pane.hidden=k!==key;for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.tab===key))};for(const [key,label] of [['layers','Layers'],['parameters','Parameters'],['clips','Clips'],['debug','Debug']]){const tab=button(tabs,label,()=>switchTab(key),false);tab.dataset.tab=key;}sidebar.append(parameters,layerPane,library,animatorDebugger.element);switchTab(animatorTab);
   if(selectedTransition&&graph.transitions.includes(selectedTransition)){const card=transitions.querySelector('[data-transition-index="'+graph.transitions.indexOf(selectedTransition)+'"]');if(card){details.replaceChildren(el('h3','','Transition'),el('p','',selectedTransition.from+' → '+selectedTransition.to),card);const back=button(details,'Retour à l’état',()=>{selectedTransition=null;renderAnimator()},false);}}
   const status=el('p','creative-status');status.id='animatorLiveStatus';status.textContent=inspectAnimatorGraph(controller).join(' · ')||'Graphe valide · transitions évaluées dans l’ordre affiché.';body.append(status);
@@ -362,5 +410,5 @@ field(details,'Durée de l’état · s',selected.duration??1,v=>selected.durati
  document.addEventListener('warlike:change',()=>{if(active()?.id!==ownerId||state.playing!==lastPlaying){lastPlaying=state.playing;ownerId=active()?.id??null;if(!animator.hidden)renderAnimator();if(!fx.hidden)renderFx()}});
  const menu=[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.includes('Animation'))?.querySelector('.studio-dropdown')||[...document.querySelectorAll('#studioMenus>details')].find(d=>d.querySelector('summary')?.textContent.trim()==='Window')?.querySelector('.studio-dropdown');
  if(menu)for(const [kind,label,id] of [['animator','Animator · Graphe et mélanges','openAnimatorGraph'],['fx','FX Studio · Courbes et traînées','openFxStudio']]){const b=button(menu,label,()=>{b.closest('details').open=false;open(kind)},false);b.id=id}
- let last=0;const frame=now=>{requestAnimationFrame(frame);if(now-last<150)return;last=now;const o=owner(),rootFrame=o?._animatorFrame,index=o?.animatorGraph?.layers?.indexOf(selectedLayer)??-1,current=selectedLayer?(index>=0?rootFrame?.layers?.[index]?.frame:null):rootFrame;if(!animator.hidden){animatorDebugger?.update(o,state.playing);const speed=animator.querySelector('.animator-live-speed');if(speed)speed.textContent='speed · '+(Number.isFinite(current?.parameters?.speed)?current.parameters.speed.toFixed(2)+' m/s':'automatique');for(const node of animator.querySelectorAll('[data-animator-state]'))node.classList.toggle('playing-state',node.dataset.animatorState===current?.stateId);const status=animator.querySelector('#animatorLiveStatus');const problems=o?.animatorGraph?inspectAnimatorGraph(o.animatorGraph):[];if(status)status.textContent=problems.join(' · ')||(!current?'Graphe valide · transitions évaluées dans l’ordre affiché.':current.name+' · '+Math.round((current.normalizedTime||0)*100)+' % · vitesse '+current.parameters.speed.toFixed(2)+' m/s · '+current.samples.map(s=>s.clip+' '+Math.round(s.weight*100)+' %').join(' / '))}const status=fx.querySelector('#fxLiveStatus');if(status)status.textContent=fxRuntime.particles.length+' particules · qualité '+fxRuntime.quality};requestAnimationFrame(frame);
+ let last=0;const frame=now=>{requestAnimationFrame(frame);if(now-last<150)return;last=now;const o=owner(),rootFrame=state.playing?o?._animatorFrame:o?._animatorPreviewFrame,index=o?.animatorGraph?.layers?.indexOf(selectedLayer)??-1,current=selectedLayer?(index>=0?rootFrame?.layers?.[index]?.frame:null):rootFrame;if(!animator.hidden){animatorDebugger?.update(o,state.playing);const speed=animator.querySelector('.animator-live-speed');if(speed)speed.textContent='speed · '+(Number.isFinite(current?.parameters?.speed)?current.parameters.speed.toFixed(2)+' m/s':'automatique');for(const node of animator.querySelectorAll('[data-animator-state]')){const active=node.dataset.animatorState===current?.stateId;node.classList.toggle('playing-state',active&&state.playing);node.classList.toggle('preview-state',active&&!state.playing);node.setAttribute('aria-current',active?(state.playing?'État actif en Play':'État en prévisualisation éditeur'):'false')}const status=animator.querySelector('#animatorLiveStatus');const problems=o?.animatorGraph?inspectAnimatorGraph(o.animatorGraph):[];const modeLabel=state.playing?'▶ Play · état actif : ':o?.animatorPreview?'👁 Prévisualisation éditeur (hors Play) · état : ':'⏸ Arrêté · ';if(status)status.textContent=problems.join(' · ')||(!current?modeLabel+'graphe valide, aucun état en lecture.':modeLabel+current.name+' · '+Math.round((current.normalizedTime||0)*100)+' % · vitesse '+current.parameters.speed.toFixed(2)+' m/s · '+current.samples.map(s=>s.clip+' '+Math.round(s.weight*100)+' %').join(' / '))}const status=fx.querySelector('#fxLiveStatus');if(status)status.textContent=fxRuntime.particles.length+' particules · qualité '+fxRuntime.quality};requestAnimationFrame(frame);
 }

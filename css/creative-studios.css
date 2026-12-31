@@ -139,3 +139,22 @@
 #animatorGraphStudio .animator-wires path[data-animator-transition]:is(:focus-visible,:hover,.selected-transition){stroke:#7fccff;stroke-width:4}
 #animatorGraphStudio .animator-wires .animator-entry-wire{stroke-width:3}
 #animatorGraphStudio .animator-live-speed{font-variant-numeric:tabular-nums}
+
+/* Assistant de configuration Animator + séparation prévisualisation / Play */
+.animator-setup{background:#16232e;border:1px solid #3d5a6e;border-radius:5px;padding:8px 10px;margin:0 0 10px}
+.animator-setup>summary{font-weight:700;cursor:pointer;padding:4px 0}
+.animator-mode-badge{border-radius:4px;padding:7px 9px;font-weight:650;line-height:1.5}
+.animator-mode-badge.is-play{background:#123528;color:#9df0c8}
+.animator-mode-badge.is-preview{background:#17324a;color:#a8dcff}
+.animator-mode-badge.is-stopped{background:#2a2f36;color:#c8d2dc}
+.animator-setup-steps{margin:8px 0;padding-left:20px;line-height:1.55}
+.animator-setup-steps li{margin:5px 0;opacity:.75}
+.animator-setup-steps li.is-done{opacity:1;color:#9df0c8}
+.animator-setup-steps li.is-next{opacity:1;outline:1px solid #74cdda;border-radius:4px;padding:4px 7px}
+.animator-setup-steps span{display:block;font-size:11px;opacity:.9}
+.animator-diagnostics{background:#3a2118;border:1px solid #8a5a3a;border-radius:4px;padding:8px 10px;margin:8px 0;line-height:1.55}
+.animator-diagnostics ul{margin:6px 0;padding-left:18px}
+.animator-diagnostics li.is-error{color:#ffb59d}
+.animator-diagnostics li.is-warning{color:#ffe1a8}
+.animator-diagnostics-ok{color:#9df0c8;line-height:1.5}
+#animatorGraphStudio .animator-node.preview-state{outline:3px dashed #6ec3ff;outline-offset:3px}

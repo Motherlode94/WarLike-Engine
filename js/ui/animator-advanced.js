@@ -116,7 +116,7 @@ export function animatorDebugSnapshot(owner,playing=false){
  const graph=owner?.animatorGraph;
  if(!graph)return {mode:'no-controller',layers:[],parameters:[]};
  const mode=owner.enabled===false||owner.sequenceEnabled===false||owner._sequenceDestroyed||graph.enabled===false?'disabled':playing?'play':owner.animatorPreview?'preview':'idle';
- const frame=mode==='play'||mode==='preview'?owner._animatorFrame:null;
+ const frame=mode==='play'?owner._animatorFrame:mode==='preview'?owner._animatorPreviewFrame:null;
  const values=frame?.parameters||{},declared=Array.isArray(graph.parameters)?graph.parameters:[];
  const keys=[...new Set([...declared.map(p=>p.name),...Object.keys(values)])].sort();
  const parameters=keys.map(name=>{

@@ -46,8 +46,10 @@ export const visibleAssetRecords=records=>assetStateGroups(records).map(group=>g
 const warlikeCollectionFamilies=new Map([
  ...["warlike-civilian-vehicles","warlike-racing-vehicles","warlike-motorcycles","warlike-logistics-vehicles","warlike-construction-vehicles","warlike-agricultural-vehicles","warlike-emergency-vehicles","warlike-civil-aircraft","warlike-civil-ships","warlike-rail-expansion","warlike-military-expansion","warlike-scifi-vehicles","warlike-rail","warlike-airport","warlike-military-armor","warlike-turret-parts","warlike-military-land","warlike-military-aircraft","warlike-military-ships","warlike-military-drones","warlike-military-artillery"].map(key=>[key,'vehicles']),
  ['warlike-military-weapons','weapons'],['warlike-tactical-weapons','weapons'],['warlike-creatures-props','weapons'],
- ['warlike-military-structures','environment']
+ ['warlike-military-structures','environment'],['warlike-creatures-gear','creatures'],['realistic-assets','kits']
 ]);
+const viewSuffix=/-(side|top|iso)$/;
+const viewLabels={side:'Profil',top:'Dessus',iso:'Isométrique'};
 export function warlikeFolderGroups(packs){
  const groups=[
   {id:'kits',label:'Kits et collections générales',items:[]},
@@ -58,21 +60,37 @@ export function warlikeFolderGroups(packs){
   {id:'environment',label:'Nature et infrastructures',items:[]},
   {id:'other',label:'Autres collections',items:[]}
  ];
+ // One folder per collection: the side/top/iso renderings of the same assets
+ // are views nested inside their collection, not three sibling folders.
+ const collections=new Map();
  for(const pack of packs.filter(p=>p.id.startsWith('warlike-collection-'))){
   const records=visibleAssetRecords(pack.assets()),key=records[0]?.pack||'';
+  const base=key.replace(viewSuffix,''),view=key.match(viewSuffix)?.[1];
+  const groupKey=pack.mode+'/'+base;
+  if(!collections.has(groupKey))collections.set(groupKey,{base,mode:pack.mode,views:[]});
+  collections.get(groupKey).views.push({pack,records,key,view});
+ }
+ for(const {base,mode,views} of collections.values()){
+  const records=uniqueAssets(views.flatMap(v=>v.records)),key=base;
   const categories=new Set(records.map(a=>a.category));
   const only=(...values)=>categories.size>0&&[...categories].every(c=>values.includes(c));
   const kit=/^(modular-starter|originals-kit2|tactical-pack)(?:-|$)/.test(key);
-  const explicit=warlikeCollectionFamilies.get(key.replace(/-(side|top|iso)$/,''));
+  const explicit=warlikeCollectionFamilies.get(key);
   const family=explicit||(kit?'kits':only('Characters')?'characters':only('Vehicles')?'vehicles':only('Weapons')?'weapons':only('Monsters','Animals')?'creatures':only('Nature','Buildings')?'environment':'other');
-  const prefix=pack.mode==='3d'?(key==='originals-kit2'?'warlike-kit2-3d-':key==='tactical-pack'?'warlike-tactical-':null):null;
+  const prefix=mode==='3d'?(key==='originals-kit2'?'warlike-kit2-3d-':key==='tactical-pack'?'warlike-tactical-':null):null;
   const ids=new Set(records.map(a=>a.id));
-  const children=prefix?packs.filter(p=>{
+  const subsets=prefix?packs.filter(p=>{
    if(!p.id.startsWith(prefix)||p.id==='warlike-tactical-pack')return false;
    const subset=visibleAssetRecords(p.assets());
    return subset.length>0&&subset.every(a=>ids.has(a.id));
   }):[];
-  const label=pack.name.replace(/^WarLike(?: Originals)?(?:\s*[·–-]\s*|\s+)/i,'').replace(/^Véhicules terrestres(?=\s*·|$)/,key.startsWith('warlike-military-land')?'Véhicules terrestres militaires':'Véhicules terrestres');
+  const stripName=name=>name.replace(/^WarLike(?: Originals)?(?:\s*[·–-]\s*|\s+)/i,'').replace(/\s*·\s*(?:2D(?:\s*\([^)]*\))?|2\.5D isométrique|Profil|Dessus(?: orthographique)?|Isométrique(?: 2:1)?|Échantillons de matière \(profil\))$/i,'');
+  const label=stripName(views[0].pack.name).replace(/^Véhicules terrestres(?=\s*·|$)/,key.startsWith('warlike-military-land')?'Véhicules terrestres militaires':'Véhicules terrestres');
+  // A single-view collection keeps its historical pack untouched. Several
+  // views share one virtual union pack; every historical pack stays
+  // reachable as a child, so saved folder references keep resolving.
+  const pack=views.length===1?views[0].pack:{id:'warlike-collection-'+mode+'-'+base,mode,type:mode,name:'WarLike · '+label,assets:()=>records};
+  const children=views.length>1?views.map(v=>({...v.pack,label:viewLabels[v.view]||stripName(v.pack.name)})):subsets;
   groups.find(g=>g.id===family).items.push({pack,label,children});
  }
  for(const group of groups)group.items.sort((a,b)=>a.label.localeCompare(b.label,'fr')||a.pack.id.localeCompare(b.pack.id));

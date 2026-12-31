@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {collectionPacks,visibleAssetRecords,warlikeFolderGroups} from '../js/core/asset-browser.js';
+import {warlikeRegistryModels3d,warlikeRegistrySprites2d} from '../js/assets/warlike-collection-index.js';
+import {readFileSync} from 'node:fs';
+
+// Réorganisation des dossiers d'assets : présentation uniquement. Aucun
+// assetId, pack historique ou fichier ne change ; les vues 2D (profil,
+// dessus, isométrique) d'une même collection partagent un seul dossier.
+test('one folder per collection, every asset reachable exactly once, historical packs preserved',()=>{
+ for(const [records,mode,expectedItems] of [[warlikeRegistryModels3d,'3d',42],[warlikeRegistrySprites2d,'2d',26]]){
+  const packs=collectionPacks(records,mode);
+  const groups=warlikeFolderGroups(packs);
+  const items=groups.flatMap(g=>g.items);
+  assert.equal(items.length,expectedItems,mode+' collection folders');
+  const reachable=items.flatMap(i=>visibleAssetRecords(i.pack.assets()).map(a=>a.id));
+  const visible=visibleAssetRecords(records).map(a=>a.id);
+  assert.deepEqual([...reachable].sort(),[...visible].sort(),mode+' assets reachable once');
+  assert.equal(new Set(reachable).size,reachable.length,mode+' no asset listed twice');
+  // Every historical collection pack stays reachable, as the folder itself
+  // or as a view child, so saved user-folder references keep resolving.
+  const reachablePacks=new Set(items.flatMap(i=>[i.pack.id,...i.children.map(p=>p.id)]));
+  for(const pack of packs)assert.ok(reachablePacks.has(pack.id),'historical pack preserved: '+pack.id);
+  for(const item of items)for(const child of item.children){
+   const childIds=new Set(visibleAssetRecords(child.assets()).map(a=>a.id));
+   assert.ok([...childIds].every(id=>visibleAssetRecords(item.pack.assets()).some(a=>a.id===id)),child.id+' subset of '+item.pack.id);
+  }
+ }
+});
+test('asset browser opens compact and drops the duplicated library section',()=>{
+ const source=readFileSync(new URL('../js/ui/visual-asset-packs.js',import.meta.url),'utf8');
+ assert.ok(source.includes('let compact=browserPrefs.compact!==false'),'compact by default, saved choice respected');
+ assert.ok(!source.includes("section('models','Modèles 3D'"),'no duplicated Modèles 3D section');
+ assert.ok(source.includes("asset.author==='WarLike'"),'WarLike packs not grouped twice');
+});

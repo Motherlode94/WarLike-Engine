@@ -40,7 +40,9 @@ import {createAssetUserFolders,userFolderPackPrefix} from './asset-user-folders.
 const universal=()=>quaterniusModels3d.find(a=>a.id==='quaternius-ual1-mannequin');
 const includedModels=[...freeModels3d,...quaterniusModels3d,...kaykitModels3d,...warlikeRegistryModels3d];
 const categoryNames={Characters:'Personnages',Weapons:'Armes et munitions',Vehicles:'Véhicules',Monsters:'Monstres',Animals:'Animaux',Nature:'Nature',Buildings:'Bâtiments et modules',Food:'Nourriture',Props:'Accessoires'};
-const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
+// WarLike collections already have their canonical folder; grouping them again
+// here would list the same assets twice (e.g. Realistic Assets).
+const groupedPacks=new Map();for(const asset of includedModels){if(asset.collection==='WarLike Originals'||asset.author==='WarLike'||asset.author==='WarLike Originals')continue;const key=asset.author+' / '+asset.pack;if(!groupedPacks.has(key))groupedPacks.set(key,[]);groupedPacks.get(key).push(asset)}
 const packGroups=[...groupedPacks.values()];
 const PACKS=[
  {id:'warlike-all-3d',mode:'3d',name:'WarLike',type:'3d',assets:()=>warlikeOriginalModels3d},
@@ -102,9 +104,10 @@ export function initVisualAssetPacks(){
  const oldContent=[...parent.children],advanced=element('details','unity-project-advanced'),advancedTitle=element('summary','','Importer des fichiers et gérer mes prefabs');advanced.id='projectAdvancedFiles';advanced.append(advancedTitle,...oldContent);parent.append(root,advanced);advanced.addEventListener('toggle',()=>{root.hidden=advanced.open;if(!advanced.open)render()});
  let browserPrefs={};try{const saved=JSON.parse(localStorage.getItem('warlike.project-browser.v1')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))browserPrefs=saved}catch{}
  const folderFolds=browserPrefs.folds&&typeof browserPrefs.folds==='object'?browserPrefs.folds:{};
- // Every folder and collection is shown unless the user chose the compact view: an asset library that opens
- // with most of its folders hidden reads as assets gone missing. A saved choice (true or false) is kept as it is.
- let compact=browserPrefs.compact===true;
+ // Compact by default: the full tree repeats the same assets under families,
+ // collections, views and categories. A saved choice (true or false) is kept
+ // as it is; « Tous les dossiers » restores the complete tree in one click.
+ let compact=browserPrefs.compact!==false;
  const layout=element('button','');
  layout.id='visualPackFolderLayout';
  layout.style.cssText='display:block;width:calc(100% - 12px);margin:0 6px 5px;font-size:11px;min-height:24px';
@@ -235,7 +238,7 @@ export function initVisualAssetPacks(){
      const selected=item.pack.id===pack.id||item.children.some(p=>p.id===pack.id);
      const collection=section('warlike-pack-'+item.pack.id,item.label,selected);
      appendPack(collection,item.pack,'Tous les assets');
-     for(const p of item.children)appendPack(collection,p,p.name.split(' · ').at(-1));
+     for(const p of item.children)appendPack(collection,p,p.label||p.name.split(' · ').at(-1));
      sub.append(collection);
     }
     group.append(sub);
@@ -245,12 +248,9 @@ export function initVisualAssetPacks(){
   folders.append(project);
   const library=section('library','Bibliothèque intégrée',true);
   if(workspace.mode==='2d')library.append(folderButton('slime-quest-scripts','Slime Quest · WarScript',()=>choose('slime-quest-scripts'),pack.id==='slime-quest-scripts',slimeQuestScripts.length));
-  if(workspace.mode==='3d'){
-   const models=section('models','Modèles 3D',true);
-   models.append(folderButton('included-all-3d','Tous les modèles',()=>choose('included-all-3d'),pack.id==='included-all-3d'&&!category.value,visibleAssetRecords(includedModels).length));
-   appendCategories(models);
-   library.append(models);
-  }
+  // No « Modèles 3D » section here: its « Tous les modèles » and category
+  // folders repeated the WarLike collections above asset for asset. The
+  // category filter and the compact shortcuts keep that entry point.
   for(const authorName of ['Kenney','Quaternius','KayKit']){const choices=packs.filter(p=>!p.id.startsWith('project-')&&p.name.startsWith(authorName)&&!['kenney-included-3d','quaternius-monsters-3d'].includes(p.id));if(!choices.length)continue;const group=section(authorName,authorName,choices.some(p=>p.id===pack.id));for(const p of choices)group.append(folderButton(p.id,p.name.replace(authorName+' · ',''),()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(group)}
   const other=packs.filter(p=>['legacy-2d','external-3d','prototype-3d'].includes(p.id));
   const tools=section('other','Prototypage et sources',false);for(const p of other)tools.append(folderButton(p.id,p.name,()=>choose(p.id),pack.id===p.id,visiblePack(p).length));library.append(tools);folders.append(library);

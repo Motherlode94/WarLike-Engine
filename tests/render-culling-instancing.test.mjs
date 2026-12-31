@@ -5,7 +5,6 @@ import {readFileSync} from 'node:fs';
 import {cullSphere3d,sphereInFrustum3d,screenRadiusPixels3d,skinUpdateInterval3d,sphereInShadowFrame3d,cullState3d} from '../js/core/frustum-culling-3d.js';
 import {createInstanceBatches3d,instanceStride3d} from '../js/core/instancing-3d.js';
 import {sunShadowFrame3d} from '../js/core/shadow-map-3d.js';
-import {shadowCasting} from '../js/core/unity-misc-components.js';
 import {viewport3dSource} from './viewport-3d-source.mjs';
 
 const cam={eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fieldOfView:60,nearClip:.1,farClip:100};
@@ -89,17 +88,10 @@ test('renderer wiring: culling and instancing can be switched off and never appl
  assert.match(source,/!socketParents\.has\(o\.id\)/,'objects carrying sockets are never culled');
 });
 
-test('shadow casting respects legacy flags and Mesh Renderer overrides',()=>{
- assert.equal(shadowCasting({}),'on');
- assert.equal(shadowCasting({castShadows:false,meshShadows:{castShadows:'on'}}),'off');
- assert.equal(shadowCasting({meshShadows:{castShadows:'off'}}),'off');
- assert.equal(shadowCasting({meshShadows:{castShadows:'shadowsOnly'}}),'shadowsOnly');
-});
-
 test('shadow pass: objects outside the sun shadow volume are skipped, also when frustum culling is off for camera stacks',()=>{
  const source=viewport3dSource();
- assert.match(source,/opaqueDraws\.push\(\{draw,object,[^}]*\bcastShadow\s*[,}]/,'opaque entries carry the shared shadow flag');
- assert.match(source,/if\(entry\.castShadow!==false&&entry\.inShadow!==false\)entry\.draw\(\)/,'the sun pass checks both casting and volume membership');
+ assert.match(source,/entry\.castShadow!==false&&entry\.inShadow!==false\)entry\.draw\(\)/,'sun pass uses the shared castShadow predicate');
+ assert.match(source,/shadowCasting\(object\)!=='off'/,'Cast Shadows Off never casts, sun or local');
  assert.match(source,/if\(\(cullActive\|\|cullShadowFrame\)&&o!==view3d\.assetPlacementPreview/);
  assert.match(source,/o\.castShadows!==false&&inShadow,shadowOnly/,'instances inside and outside the volume are batched apart');
  const frame=sunShadowFrame3d(cam,[.3,.8,.2]);

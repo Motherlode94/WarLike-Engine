@@ -10,3 +10,8 @@
 name = "warlike-engine"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-31"
+
+# Required for Engine account sessions and cloud projects (production and preview).
+[[services]]
+binding = "WARLIKE_APP"
+service = "warlike-server-runtime"

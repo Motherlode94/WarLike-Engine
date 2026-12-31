@@ -30,9 +30,11 @@ test('one folder per collection, every asset reachable exactly once, historical 
   }
  }
 });
-test('asset browser opens compact and drops the duplicated library section',()=>{
+test('asset browser preserves full default, compact preference and project creation roots',()=>{
  const source=readFileSync(new URL('../js/ui/visual-asset-packs.js',import.meta.url),'utf8');
- assert.ok(source.includes('let compact=browserPrefs.compact!==false'),'compact by default, saved choice respected');
+ assert.ok(source.includes('let compact=browserPrefs.compact===true'),'full tree by default, saved choice respected');
+ assert.ok(!source.includes('if(!compact||count||pack.id===id||inside.length)'),'empty project roots remain visible in compact mode');
+ assert.ok(source.includes('userFolders.bindFolderRow(system,id,selection);project.append(system)'),'system folders remain creation targets');
  assert.ok(!source.includes("section('models','Modèles 3D'"),'no duplicated Modèles 3D section');
  assert.ok(source.includes("asset.author==='WarLike'"),'WarLike packs not grouped twice');
 });

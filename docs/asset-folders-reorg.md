@@ -23,9 +23,10 @@ fichier GLB/sprite et aucune scène ne changent. Les références sauvegardées
    Le dossier parent montre l'union des vues ; chaque pack historique reste
    atteignable comme sous-dossier, donc les références sauvegardées vers un
    pack de vue continuent de fonctionner.
-2. **Vue compacte par défaut** (projet, WarLike, catégories, dossiers
-   utilisateur) ; un choix sauvegardé est respecté, « Tous les dossiers »
-   restaure l'arbre complet en un clic.
+2. **Vue complète par défaut**, comme auparavant ; la vue compacte reste
+   disponible et le choix sauvegardé est respecté. Les dossiers système du
+   projet restent visibles même vides dans les deux vues afin de permettre
+   la création de scripts, documents et sous-dossiers.
 3. **Doublons retirés** : section « Modèles 3D » de la bibliothèque (le
    filtre catégorie et les raccourcis compacts gardent ce point d'entrée)
    et regroupement en double des packs WarLike dans la liste des packs.
@@ -41,6 +42,6 @@ fichier GLB/sprite et aucune scène ne changent. Les références sauvegardées
   atteignable exactement une fois par les dossiers, chaque pack historique
   préservé, chaque sous-dossier inclus dans son parent.
 - Recette navigateur à faire par Hardi : ouvrir Assets en 2D et 3D, vue
-  compacte par défaut, « Tous les dossiers », ouvrir une collection 2D
+  complète par défaut, bascule « Vue compacte » et retour « Tous les dossiers », ouvrir une collection 2D
   (ex. Automobile civile) puis ses vues Profil/Dessus/Isométrique, placer
   un asset de chaque vue.

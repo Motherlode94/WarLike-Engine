@@ -104,10 +104,9 @@ export function initVisualAssetPacks(){
  const oldContent=[...parent.children],advanced=element('details','unity-project-advanced'),advancedTitle=element('summary','','Importer des fichiers et gérer mes prefabs');advanced.id='projectAdvancedFiles';advanced.append(advancedTitle,...oldContent);parent.append(root,advanced);advanced.addEventListener('toggle',()=>{root.hidden=advanced.open;if(!advanced.open)render()});
  let browserPrefs={};try{const saved=JSON.parse(localStorage.getItem('warlike.project-browser.v1')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))browserPrefs=saved}catch{}
  const folderFolds=browserPrefs.folds&&typeof browserPrefs.folds==='object'?browserPrefs.folds:{};
- // Compact by default: the full tree repeats the same assets under families,
- // collections, views and categories. A saved choice (true or false) is kept
- // as it is; « Tous les dossiers » restores the complete tree in one click.
- let compact=browserPrefs.compact!==false;
+ // Keep the complete tree by default, as before. Compact remains opt-in and
+ // the saved choice is preserved; project creation roots stay accessible in both views.
+ let compact=browserPrefs.compact===true;
  const layout=element('button','');
  layout.id='visualPackFolderLayout';
  layout.style.cssText='display:block;width:calc(100% - 12px);margin:0 6px 5px;font-size:11px;min-height:24px';
@@ -188,7 +187,8 @@ export function initVisualAssetPacks(){
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack){
    const count=uniqueAssets(filePack.assets()).length;
    const inside=userFolders.rows().filter(row=>row.system===id);
-   if(!compact||count||pack.id===id||inside.length){const system=folderButton(id,label,()=>choose(id),pack.id===id,count);userFolders.bindFolderRow(system,id,selection);project.append(system)}
+   // Empty project folders are creation targets, not optional library shortcuts.
+   const system=folderButton(id,label,()=>choose(id),pack.id===id,count);userFolders.bindFolderRow(system,id,selection);project.append(system);
    for(const row of inside)project.append(userRow(row));
   }}
   for(const row of userFolders.rows().filter(row=>!row.system))project.append(userRow(row));

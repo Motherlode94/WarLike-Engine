@@ -25,6 +25,9 @@ const entities=scene.workspaces['3d'].entities;
 const byId=new Map(entities.map(e=>[e.id,e]));
 const byName=name=>entities.find(e=>e.name===name);
 const scriptOf=(e,name)=>(e.warScripts||[]).find(s=>s.name===name);
+// Sources dédupliquées : une copie par script dans game.scripts, les attaches
+// la référencent par scriptId (warScriptSource du runtime). Résoudre comme lui.
+const resolvedSource=comp=>scene.workspaces['3d'].game.scripts.find(s=>s.id===comp.scriptId)?.source??comp.source;
 const repoScript=name=>readFileSync(new URL(
   '../examples/gameplay/3d/rts/'+name,import.meta.url),'utf8');
 const units=entities.filter(e=>(e.tags||[]).includes('RTSUnit')&&e.enabled!==false);
@@ -217,7 +220,7 @@ test('scripts réutilisables : sources du repo, compilation, aucune création au
     const hosts=entities.filter(e=>scriptOf(e,name));
     assert.ok(hosts.length>=1,name+' attaché dans la scène');
     for(const host of hosts)
-      assert.equal(scriptOf(host,name).source,repoScript(name),name+' source = repo');
+      assert.equal(resolvedSource(scriptOf(host,name)),repoScript(name),name+' source = repo');
     assert.deepEqual(compileWarScript(repoScript(name)).diagnostics,[],name+' compile');
   }
   for(const name of ['RTSTacticalHudController.wls','RTSMissionController.wls','RTSUnitAmmoLink.wls','RTSVehicleController.wls',
@@ -255,7 +258,7 @@ test('scène cohérente et chargeable : copies synchronisées, ids, aucune donn�
 });
 
 function runRuntime(list,steps,dt=0.05){
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   for(let i=0;i<steps;i++)runtime.update(dt,ctx);
@@ -327,7 +330,7 @@ public class DriverTest : MonoBehaviour {
 }`} ]};
 }
 function runVehicle(list,steps,{keysAt={}}={}){
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   const track=new Map();
@@ -458,7 +461,7 @@ test('embarquement/débarquement : touches B/V, capacité, refus, état exact',(
   // déplacement ordonné par le pilote (action 2), débarquement auto à l'arrivée.
   const list=[apc,...kids,s1,s2,far,foe,jeep,driverScript(2,26,0)];
   const seen={};
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   for(let i=0;i<800;i++){
@@ -513,7 +516,7 @@ test('paramètres Inspector : vitesse et capacité réglées dans la scène sont
   const s1=place(structuredClone(alpha[0]),3,2);s1.elevation3d=0;
   const s2=place(structuredClone(alpha[1]),-3,3);s2.elevation3d=0;
   const list=[apc,...kids,s1,s2,driverScript(1,30,0)];
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();let maxSpeed=0;
   for(let i=0;i<400;i++){
@@ -548,7 +551,7 @@ function heliDriver(source){
       unityAxes:true,values:{},source}]};
 }
 function runHeli(list,steps,{keysAt={},onStep=null}={}){
-  const ctx={entities:list,project:{scripts:[]},mode:'3d',globals:{},
+  const ctx={entities:list,project:{scripts:scene.workspaces['3d'].game.scripts},mode:'3d',globals:{},
     keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),log(){},signal(){}};
   const runtime=new WarScriptRuntime();
   for(let i=0;i<steps;i++){

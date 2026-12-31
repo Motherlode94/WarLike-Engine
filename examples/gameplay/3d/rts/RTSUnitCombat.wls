@@ -58,6 +58,10 @@ public class RTSUnitCombat : MonoBehaviour
     public bool stopToFire = true;
     [Tooltip("Vitesse de rotation vers la cible (degrés/s).")]
     [Min(1f)] public float turnSpeed = 360f;
+    [Tooltip("PERF P0 : déplacement minimal de la destination de poursuite (m) pour rappeler SetDestination avant l'intervalle.")]
+    [Min(0f)] public float advanceMinMove = 1f;
+    [Tooltip("PERF P0 : intervalle minimal (s) entre deux SetDestination de poursuite à destination quasi immobile.")]
+    [Min(0f)] public float advanceMinInterval = 0.25f;
 
     [Header("Repositionnement sous le feu")]
     [Tooltip("Se déplacer latéralement / vers un couvert quand l'unité encaisse des dégâts, au lieu de rester statique.")]
@@ -109,6 +113,8 @@ public class RTSUnitCombat : MonoBehaviour
     private Vector3 repositionDestination;
     private Vector3 advanceDestination;
     private bool hasAdvanceDestination = false;
+    private float advanceTimer = 999f;
+    private bool advancePathAccepted = false;
     private Vector3 anchor;
     private Vector3 coverPoint;
     private bool hasAnchor = false;
@@ -129,6 +135,7 @@ public class RTSUnitCombat : MonoBehaviour
             return;
 
         fireTimer -= Time.deltaTime;
+        advanceTimer += Time.deltaTime;
         scanTimer -= Time.deltaTime;
         cooldownTimer -= Time.deltaTime;
         sinceDamage += Time.deltaTime;
@@ -313,11 +320,27 @@ public class RTSUnitCombat : MonoBehaviour
     // Avance autonome vers la portée préférée. La destination est
     // mémorisée pour la distinguer d'un ordre explicite du joueur :
     // sans cela, chaseTarget masquait les ordres natifs de formation.
+    //
+    // PERF P0 : SetDestination (recalcul de chemin) n'est rappelé que si
+    // la destination a bougé de plus de advanceMinMove, si
+    // advanceMinInterval s'est écoulé, ou s'il n'y a plus de chemin alors
+    // que le dernier envoi avait été accepté (chemin consommé ou effacé).
+    // Un envoi refusé (pas de chemin) n'est retenté qu'à l'intervalle,
+    // sinon une destination inatteignable relancerait un A* par frame.
+    // Avant : un SetDestination par frame et par unité en poursuite.
     private void AdvanceTo(Vector3 toTarget)
     {
-        advanceDestination = ChasePoint(toTarget);
+        Vector3 destination = ChasePoint(toTarget);
+        bool moved = !hasAdvanceDestination ||
+            Vector3.Distance(destination, advanceDestination) > advanceMinMove;
+        bool due = advanceTimer >= advanceMinInterval;
+        bool pathLost = !agent.hasPath && advancePathAccepted;
+        if (!moved && !due && !pathLost)
+            return;
+        advanceDestination = destination;
         hasAdvanceDestination = true;
-        agent.SetDestination(advanceDestination);
+        advanceTimer = 0f;
+        advancePathAccepted = agent.SetDestination(advanceDestination);
     }
 
     // Ordre explicite en cours : RTSUnitOrders.moving (MoveTo/formation)

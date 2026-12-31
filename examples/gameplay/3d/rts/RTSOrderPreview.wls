@@ -15,6 +15,14 @@
 // oriente la formation (drag-to-orient) : la direction du glissement
 // devient le facing d'arrivée.
 //
+// PERF P0 : pendant le maintien, le plan n'est recalculé que si le centre
+// a bougé (previewMinMove), si le forward a tourné
+// (previewMinTurnDegrees) ou si la sélection a changé, et au plus toutes
+// les previewMinInterval secondes. Avant, chaque frame replanifiait la
+// destination de groupe même pointeur immobile. Au relâchement, si le
+// pointeur a bougé depuis le plan montré, le dernier plan est forcé avant
+// confirmation : l'ordre confirmé reste exactement le plan montré.
+//
 // Les unités sélectionnées portent en plus un anneau de sélection au sol
 // (Markers.Rings), qui les suit. Tous les réglages sont des champs publics
 // modifiables dans l'Inspector ; aucune valeur n'est propre à une scène.
@@ -48,6 +56,14 @@ public class RTSOrderPreview : MonoBehaviour
     [Tooltip("Intervalle (s) de rafraîchissement des anneaux.")]
     [Min(0.05f)] public float ringRefreshInterval = 0.25f;
 
+    [Header("Performance (dirty-check)")]
+    [Tooltip("Déplacement minimal du centre (m) pour replanifier la preview pendant le maintien.")]
+    [Min(0f)] public float previewMinMove = 0.05f;
+    [Tooltip("Rotation minimale du forward (degrés) pour replanifier la preview pendant le maintien.")]
+    [Min(0f)] public float previewMinTurnDegrees = 1f;
+    [Tooltip("Intervalle minimal (s) entre deux replanifications pendant le maintien. Le relâchement force toujours le dernier plan si le pointeur a bougé.")]
+    [Min(0f)] public float previewMinInterval = 0.05f;
+
     [Header("État (lecture)")]
     public bool previewing = false;
     public int previewReachable = 0;
@@ -56,15 +72,25 @@ public class RTSOrderPreview : MonoBehaviour
     private bool dragging = false;
     private Vector3 pressPoint;
     private float ringTimer = 0f;
+    // Dernier plan effectivement montré (dirty-check PERF P0).
+    private bool hasPlannedPreview = false;
+    private Vector3 plannedCenter;
+    private Vector3 plannedForward;
+    private string plannedSelection = "";
+    private float previewTimer = 0f;
+    private Vector3 desiredCenter;
+    private Vector3 desiredForward;
 
     void Update()
     {
         UpdateSelectionRings();
+        previewTimer += Time.deltaTime;
 
         if (Input.GetKeyDown(KeyCode.Escape) && dragging)
         {
             dragging = false;
             previewing = false;
+            hasPlannedPreview = false;
             Navigation.CancelGroupDestination();
             return;
         }
@@ -76,7 +102,8 @@ public class RTSOrderPreview : MonoBehaviour
                 Vector3 point = groundPoint;
                 dragging = true;
                 pressPoint = point;
-                ShowPreview(point, Vector3.zero);
+                hasPlannedPreview = false;
+                ShowPreview(point, Vector3.zero, true);
             }
             return;
         }
@@ -88,28 +115,78 @@ public class RTSOrderPreview : MonoBehaviour
         {
             if (GroundPoint())
             {
-                Vector3 point = groundPoint;
-                Vector3 drag = point - pressPoint;
-                drag.y = 0f;
-                if (drag.magnitude >= dragOrientThreshold)
-                    ShowPreview(pressPoint, drag.normalized);
-                else
-                    ShowPreview(point, Vector3.zero);
+                DesiredPreview();
+                ShowPreview(desiredCenter, desiredForward, false);
             }
             return;
         }
 
         if (Input.GetMouseButtonUp(mouseButton))
         {
+            // Dernier plan forcé si le pointeur a bougé depuis le plan
+            // montré (même sous les seuils du dirty-check), puis
+            // confirmation d'exactement ce plan.
+            if (GroundPoint())
+            {
+                DesiredPreview();
+                ShowPreview(desiredCenter, desiredForward, true);
+            }
             dragging = false;
             previewing = false;
+            hasPlannedPreview = false;
             Navigation.ConfirmGroupDestination();
         }
     }
 
-    private void ShowPreview(Vector3 center, Vector3 forward)
+    // Centre/forward voulus au point sol courant : sous le seuil de
+    // glissement le centre suit le pointeur, au-delà le centre reste au
+    // point d'appui et le glissement oriente la formation.
+    private void DesiredPreview()
+    {
+        Vector3 point = groundPoint;
+        Vector3 drag = point - pressPoint;
+        drag.y = 0f;
+        if (drag.magnitude >= dragOrientThreshold)
+        {
+            desiredCenter = pressPoint;
+            desiredForward = drag.normalized;
+        }
+        else
+        {
+            desiredCenter = point;
+            desiredForward = Vector3.zero;
+        }
+    }
+
+    private void ShowPreview(Vector3 center, Vector3 forward, bool force)
     {
         GameObject[] selected = SelectedUnits();
+        if (hasPlannedPreview)
+        {
+            if (force)
+            {
+                // Relâchement : ne replanifier que si le pointeur (ou la
+                // sélection) a réellement bougé depuis le plan montré.
+                if (Vector3.Distance(center, plannedCenter) <= 0.0001f &&
+                    !ForwardChanged(forward, plannedForward, 0.01f) &&
+                    SelectionSignature(selected) == plannedSelection)
+                    return;
+            }
+            else
+            {
+                if (previewTimer < previewMinInterval)
+                    return;
+                if (Vector3.Distance(center, plannedCenter) <= previewMinMove &&
+                    !ForwardChanged(forward, plannedForward, previewMinTurnDegrees) &&
+                    SelectionSignature(selected) == plannedSelection)
+                    return;
+            }
+        }
+        plannedCenter = center;
+        plannedForward = forward;
+        plannedSelection = SelectionSignature(selected);
+        hasPlannedPreview = true;
+        previewTimer = 0f;
         if (selected.Length == 0)
         {
             previewing = false;
@@ -121,6 +198,27 @@ public class RTSOrderPreview : MonoBehaviour
         previewReachable = Navigation.PreviewGroupDestination(
             selected, center, formationShape, formationSpacing, forward);
         previewing = true;
+    }
+
+    // Signature de la sélection montrée : nombre + noms, dans l'ordre.
+    private string SelectionSignature(GameObject[] selected)
+    {
+        string signature = "" + selected.Length;
+        for (int i = 0; i < selected.Length; i++)
+            signature = signature + "|" + selected[i].name;
+        return signature;
+    }
+
+    private bool ForwardChanged(Vector3 a, Vector3 b, float minDegrees)
+    {
+        bool aZero = a.sqrMagnitude < 0.000001f;
+        bool bZero = b.sqrMagnitude < 0.000001f;
+        if (aZero != bZero)
+            return true;
+        if (aZero)
+            return false;
+        float dot = Vector3.Dot(a.normalized, b.normalized);
+        return dot < Mathf.Cos(minDegrees * Mathf.Deg2Rad);
     }
 
     private GameObject[] SelectedUnits()

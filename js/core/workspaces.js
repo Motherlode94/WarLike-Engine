@@ -3,6 +3,7 @@ import {genreForMode} from './game-genres.js';
 import {syncProjectPrefabs,installProjectPrefabs} from './project-prefabs.js';
 import {gameProject,restoreGameProject} from './game-project.js';
 import {migrateSceneCameras3d} from './scene-camera-3d.js';
+import {repairLegacySceneEntities} from './legacy-scene-repair.js';
 // Independent 2D/3D workspaces. Each keeps its own scene, selection and camera.
 // Switching cannot happen during Play; callers stop simulation before switching.
 import {state,notify,replaceEntities} from './state.js';
@@ -51,6 +52,8 @@ export function restoreWorkspaces(data,retainCurrent=false){
    const entities=clone(slot.entities);
    // Camera rotation convention v2 (Unity): idempotent, view-preserving.
    migrateSceneCameras3d(entities);
+   // Legacy HUD/selection states: idempotent, IDs and authored panels kept.
+   repairLegacySceneEntities(entities);
    next[key]={entities,selected:clone(selected),nextId:Math.max(nextId,Number.isSafeInteger(slot.nextId)?slot.nextId:1),camera:clone(camera),game:clone(slot.game||null)};
   }
  }catch{return false}

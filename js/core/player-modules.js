@@ -166,6 +166,7 @@ export const playerModules=[
   "js/core/iso-heights-2d.js",
   "js/core/isometric-2d.js",
   "js/core/lan-state.js",
+  "js/core/legacy-scene-repair.js",
   "js/core/light-2d.js",
   "js/core/lighting.js",
   "js/core/link-offers.js",

@@ -6,15 +6,17 @@ import {sequenceRuntime} from '../js/core/logic-sequences.js';
 
 const byName=(entities,name)=>entities.find(e=>e.name===name);
 
-test('preset layout: squad bottom-left, orders bottom-right, objective top-centre, centre clear (H2)',()=>{
- const entities=tacticalHudPreset({baseId:100});
+test('preset layout: minimap bottom-left, squad beside it, orders bottom-right, top panel on top edge, centre clear (H2)',()=>{
+ const entities=tacticalHudPreset({baseId:100,minimap:true});
  for(const [width,height] of [[1280,720],[1920,1080],[2560,1440],[3440,1440]]){
   const items=gameUiElements(entities,width,height);
   const rect=name=>items.find(i=>i.id===byName(entities,name).id).rect;
-  const squad=rect('HUD Escouade'),command=rect('HUD Commandement'),objective=rect('HUD Objectif');
+  const squad=rect('HUD Escouade'),command=rect('HUD Commandement'),objective=rect('HUD Top Panel'),minimap=rect('HUD Mini-carte');
   assert.ok(squad.x<width/3&&squad.y+squad.height>height*2/3,`${width}x${height} squad`);
   assert.ok(command.x+command.width>width*2/3&&command.y+command.height>height*2/3,`${width}x${height} orders`);
-  assert.ok(Math.abs(objective.x+objective.width/2-width/2)<2&&objective.y<height/4,`${width}x${height} objective`);
+  assert.ok(Math.abs(objective.x)<1&&Math.abs(objective.y)<1&&Math.abs(objective.width-width)<1,`${width}x${height} top panel spans Game View top`);
+  assert.ok(minimap.x<width/3&&minimap.y+minimap.height>height*2/3,`${width}x${height} minimap bottom-left`);
+  assert.ok(minimap.x+minimap.width<=squad.x,`${width}x${height} minimap does not cover squad`);
   for(const item of items){
    assert.ok(item.rect.x>=-1&&item.rect.y>=-1&&item.rect.x+item.rect.width<=width+1&&item.rect.y+item.rect.height<=height+1,`${width}x${height} ${item.id} inside`);
    const cx=item.rect.x+item.rect.width/2,cy=item.rect.y+item.rect.height/2;
@@ -156,4 +158,23 @@ test('alert queue is wired: Hud.Alert pushes, the binding reads, expiry clears',
  clearHudAlerts();
  assert.equal(gameUiBinding(alert,[]).text,'Message du projet');
  sequenceRuntime.globals={};
+});
+
+test('SelectionFrame is inactive at rest, appears only when activated, eye differs from active',()=>{
+ const entities=tacticalHudPreset({minimap:true});
+ const frame=byName(entities,'SelectionFrame'),canvas=entities[0];
+ assert.equal(frame.parentId,canvas.id);
+ assert.equal(frame.enabled,false,'inactive at rest, like Unity SetActive(false)');
+ assert.equal(frame.uiElement.interactable,false);
+ assert.ok(!gameUiElements(entities,1920,1080).some(i=>i.id===frame.id),'hidden at rest in Play');
+ delete frame.enabled;frame.uiRect={...frame.uiRect,anchoredPosition:[100,80],sizeDelta:[300,200]};
+ const shown=gameUiElements(entities,1920,1080).find(i=>i.id===frame.id);
+ assert.ok(shown&&shown.rect.width>0&&shown.rect.height>0,'visible while dragging once activated');
+ // Hierarchy eye hides in the editor only; Play ignores it. Actif
+ // (enabled:false) hides in both, which is the Unity distinction.
+ canvas.editorHidden=true;
+ assert.ok(!gameUiElements(entities,1920,1080,{editor:true}).some(i=>i.id===frame.id),'eye hides Canvas in editor');
+ assert.ok(gameUiElements(entities,1920,1080).some(i=>i.id===frame.id),'eye does not hide Canvas in Play');
+ delete canvas.editorHidden;canvas.enabled=false;
+ assert.ok(!gameUiElements(entities,1920,1080).some(i=>i.id===frame.id),'inactive Canvas hidden in Play');
 });

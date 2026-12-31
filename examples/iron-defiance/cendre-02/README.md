@@ -68,7 +68,7 @@ Inspector, la scène ne fait que les régler.
    unité, réglable), et la zone de ravitaillement au dépôt (sud de la
    base) remplit les chargeurs. Chargeur et réserve vides = tir à
    blanc jusqu'au ravitaillement.
-10. Mini-carte en bas à droite : Alpha, Bravo, les Blindés, l'hélicoptère et la zone objectif
+10. Mini-carte en bas à gauche : Alpha, Bravo, les Blindés, l'hélicoptère et la zone objectif
    (cibles explicites, les ennemis ne sont pas révélés).
 11. Points à valider en Play : relief et gué praticables, échelle de la
    base / héliport / village, décollage et pose de l'hélicoptère,
@@ -162,7 +162,7 @@ agressif / embuscade / défensif selon l'unité.
   faux 0 : sans sélection il affiche 0, avec sélection le chargeur réel.
 - HUD tactique Canvas statique sous `UI` (un seul, aucun doublon),
   sélection / santé / endurance / munitions / ordres / objectif /
-  alerte, mini-carte native à cibles explicites, cadre de sélection.
+  alerte dans le Top Panel ancré en haut, mini-carte native bas-gauche à cibles explicites, cadre de sélection inactif au repos sous le Canvas Overlay.
 - Caméra stratégie native (`mode: strategy`, contrôles activés, zoom
   6–110 m), sélection clic/rectangle, escouades touches 1–2, ordres de
   formation avec aperçu (`RTSOrderPreview`).

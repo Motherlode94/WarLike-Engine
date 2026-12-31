@@ -151,8 +151,7 @@ Décision de Hardi : le HUD va directement dans CENDRE_01, visible et
 modifiable dans la scène avant Play ; les scripts ne font que mettre à
 jour les informations. Les entités Canvas du preset moteur sont
 enregistrées dans `warlike-scene.json` (entité « HUD Tactique » sous UI,
-escouade bas-gauche, munitions/ordres bas-droite, objectif haut-centre,
-mini-carte en option non incluse) et éditables dans l'Inspector.
+escouade à droite de la mini-carte bas-gauche, munitions/ordres bas-droite, objectif sous la Barre du haut ancrée en haut, cadre de sélection inactif au repos) et éditables dans l'Inspector.
 `RTSTacticalHudController.wls` est attaché à ce Canvas (`groupOrders`
 réglé sur le manager d'ordres) : il publie `selectedId` et `ammo` à
 chaque image, écoute les boutons d'ordres (`hud:order:advance|hold|fallback`

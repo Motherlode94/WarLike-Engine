@@ -65,8 +65,9 @@ const key=(v,fallback)=>/^[a-zA-Z_][a-zA-Z0-9_.:-]{0,79}$/.test(String(v||''))?S
 
 /**
  * Build the tactical HUD as plain scene entities (Canvas + children).
- * Layout validated by the owner: squad bottom-left, ammo/orders
- * bottom-right, objective top-centre, centre kept clear, optional minimap.
+ * Layout validated by the owner: minimap bottom-left, squad beside it,
+ * ammo/orders bottom-right, top panel anchored to the top of the Game
+ * View, centre kept clear.
  * Panels and texts never take the pointer (H5); only order buttons do.
  * @param {object} [options] Inspector-style parameters, all optional.
  * @returns {object[]} entities ready to merge into a scene (ids from baseId).
@@ -116,8 +117,10 @@ export function tacticalHudPreset(options={}){
   {anchorMin:[0,1],anchorMax:[0,1],pivot:[0,1],anchoredPosition:position,sizeDelta:size},
   {kind:'progress',text:'{value}',color,backColor:colors.barBack,textColor:colors.text,fontSize:Math.max(12,fontSize-4),dataBinding:binding,dataKey:selectionKey,interactable:false});
 
- // Squad panel, bottom-left: selected name + health/stamina of the selection.
- const squad=panel('HUD Escouade',[0,0],[0,0],[margin,margin],[360,150]);
+ const minimapSize=o.minimap===true?num(o.minimapSize,240,96,640):0;
+ // Squad panel, bottom-left beside the minimap when present: selected
+ // name + health/stamina of the selection, never under the map.
+ const squad=panel('HUD Escouade',[0,0],[0,0],[margin+(minimapSize?minimapSize+16:0),margin],[360,150]);
  text(squad,'HUD Sélection',[16,-12],[328,34],labels.squad+' : {value}',{dataBinding:'selection',dataKey:selectionKey,dataNoneText:labels.none,fontStyle:'bold'});
  text(squad,'HUD Santé label',[16,-54],[104,30],labels.health,{textColor:colors.muted});
  bar(squad,'HUD Santé barre',[124,-54],[220,28],'selectedHealth',colors.health);
@@ -136,24 +139,41 @@ export function tacticalHudPreset(options={}){
    {kind:'button',text:order.label,color:colors.button,textColor:colors.buttonText,fontSize,eventName:order.eventName,interactable:true});
  });
 
- // Objective + alert, top-centre. The centre of the screen stays clear.
- const objective=panel('HUD Objectif',[.5,1],[.5,1],[0,-margin],[560,104]);
- text(objective,'HUD Objectif texte',[16,-12],[528,36],labels.objective+' : {value}',
-  {dataBinding:'objective',dataKey:objectiveKey,alignment:'middleCenter',fontStyle:'bold'});
- text(objective,'HUD Alerte',[16,-56],[528,36],'{value}',
-  {dataBinding:'alert',dataKey:alertKey,alignment:'middleCenter',textColor:colors.alert});
+ // Top Panel: stretched along the top edge of the Game View at every
+ // resolution. Objective and alert stay centred inside it; the centre
+ // of the screen stays clear.
+ const objective=add('HUD Top Panel',canvas.id,
+  {anchorMin:[0,1],anchorMax:[1,1],pivot:[.5,1],anchoredPosition:[0,0],sizeDelta:[0,104]},
+  {kind:'panel',color:colors.panel,opacity:colors.panelOpacity,interactable:false});
+ const topText=(name,y,value,extra={})=>add(name,objective.id,
+  {anchorMin:[.5,1],anchorMax:[.5,1],pivot:[.5,1],anchoredPosition:[0,y],sizeDelta:[528,36]},
+  {kind:'text',text:value,color:'transparent',textColor:colors.text,fontSize,alignment:'middleCenter',interactable:false,...extra});
+ topText('HUD Objectif texte',-12,labels.objective+' : {value}',
+  {dataBinding:'objective',dataKey:objectiveKey,fontStyle:'bold'});
+ topText('HUD Alerte',-56,'{value}',
+  {dataBinding:'alert',dataKey:alertKey,textColor:colors.alert});
 
- // Optional minimap, top-left, display-only unless the project opts in.
+ // Optional minimap, anchored bottom-left like Unity RTS HUDs,
+ // display-only unless the project opts in.
  if(o.minimap===true){
-  const size=num(o.minimapSize,240,96,640);
+  const size=minimapSize;
   add('HUD Mini-carte',canvas.id,
-   {anchorMin:[0,1],anchorMax:[0,1],pivot:[0,1],anchoredPosition:[margin,-margin],sizeDelta:[size,size]},
+   {anchorMin:[0,0],anchorMax:[0,0],pivot:[0,0],anchoredPosition:[margin,margin],sizeDelta:[size,size]},
    {kind:'minimap',color:colors.panel,opacity:colors.panelOpacity,interactable:false,
     mapPlane:o.minimapPlane==='xy'?'xy':'xz',
     mapMinX:num(o.mapMinX,-20,-1000000,1000000),mapMaxX:num(o.mapMaxX,20,-1000000,1000000),
     mapMinY:num(o.mapMinY,-20,-1000000,1000000),mapMaxY:num(o.mapMaxY,20,-1000000,1000000),
     mapTargets:typeof o.mapTargets==='string'?o.mapTargets.slice(0,2048):'',
     mapMarkerColor:colors.health,mapMarkerSize:6});
+ }
+ // SelectionFrame: authored in the scene, inactive at rest. The project
+ // selection script activates it only while dragging and sets its
+ // RectTransform from the pointer rectangle; it never takes the pointer.
+ if(o.selectionFrame!==false){
+  add('SelectionFrame',canvas.id,
+   {anchorMin:[0,0],anchorMax:[0,0],pivot:[0,0],anchoredPosition:[0,0],sizeDelta:[0,0]},
+   {kind:'image',color:colors.health,opacity:.22,interactable:false},
+   {enabled:false,canvasGroup:{enabled:true,alpha:1,interactable:false,blocksRaycasts:false,ignoreParentGroups:false}});
  }
  return entities;
 }

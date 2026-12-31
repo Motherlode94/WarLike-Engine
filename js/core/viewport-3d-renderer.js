@@ -1572,7 +1572,7 @@ view3d.lastViewport={width:w,height:h};
      // (Play only, editor stays master). Pose, sockets and hit geometry stay
      // on the master; an incompatible or unloaded LOD falls back silently.
      if(state.playing&&!ghost&&renderModel===cached&&o.lodGroup?.catalogLods!==false){
-      const asset=model3dById(id);
+      const asset=/** @type {any} */(model3dById(id));
       if(Array.isArray(asset?.lods)&&asset.lods.length){
        const scale=Math.max(.1,Number(o.lodGroup?.lodDistanceScale)||1);
        const distance=Math.hypot(position[0]-cam.eye[0],position[1]-cam.eye[1],position[2]-cam.eye[2])/scale;

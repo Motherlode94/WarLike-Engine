@@ -42,20 +42,40 @@ test('scènes cohérentes : copies synchronisées, ids uniques, taille maîtris�
 });
 
 test('sources synchronisées repo via registre, exceptions documentées',()=>{
-  const exceptions=new Set(['RTSUnitHealth.wls','RTSSquadManager .wls']);
+  // Exceptions volontaires, épinglées ci-dessous : la santé gameplay
+  // de scène, les ordres complets de scène (le fichier repo est le
+  // stub minimal PM.09, sans identité/posture : le synchroniser sur
+  // la scène casserait ordres et véhicules, et l'inverse casserait
+  // PM.09) et l'ancien manager de scène avec espace.
+  const exceptions=new Set(['RTSUnitHealth.wls','RTSUnitOrders.wls',
+    'RTSSquadManager .wls']);
   for(const [name,scene] of scenes){
     const registry=scene.workspaces['3d'].game.scripts;
+    const mismatches=[];
     for(const rec of registry){
       let repo=null;
       try{repo=repoScript(rec.name)}catch{}
+      if(repo&&rec.source!==repo)mismatches.push(rec.name);
       if(repo&&!exceptions.has(rec.name))
         assert.equal(rec.source,repo,name+' '+rec.name+' registre = repo');
     }
+    // Aucune divergence silencieuse : exactement les exceptions
+    // documentées divergent du repo, ni plus ni moins.
+    assert.deepEqual(mismatches.sort(),
+      ['RTSUnitHealth.wls','RTSUnitOrders.wls'],
+      name+' divergences registre/repo = exceptions documentées');
     // Santé gameplay scène : alias defeated synchronisé pour le cerveau.
     const health=registry.find(s=>s.name==='RTSUnitHealth.wls');
     assert.match(health.source,/public bool defeated/);
     assert.match(health.source,/defeated = true/);
     assert.match(health.source,/totalDamageReceived/);
+    // Ordres complets de scène (version 2.0) : identité, posture,
+    // déplacement forcé et état d'ordre, absents du stub repo.
+    const orders=registry.find(s=>s.name==='RTSUnitOrders.wls');
+    assert.match(orders.source,/public bool ForceMoveTo/);
+    assert.match(orders.source,/public bool CanReceiveOrders/);
+    assert.match(orders.source,/public bool moving = false/);
+    assert.match(orders.source,/RTSUnitOrders\.wls - Version 2\.0/);
     // Chaque attache résout vers une source non vide du registre.
     for(const e of entsOf(scene))for(const comp of e.warScripts||[])
       assert.ok(resolved(scene,comp).length>0,

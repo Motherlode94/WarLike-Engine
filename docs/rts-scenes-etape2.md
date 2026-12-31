@@ -27,12 +27,20 @@ Sans déduplication, l'attache complète pesait 7 910 632 o
 déjà rencontré à 5,09 Mo. Aucune source n'est tronquée : la copie
 unique du registre est synchronisée avec
 `examples/gameplay/3d/rts/` (vérifié par
-`tests/rts-scenes-etape2.test.mjs`), sauf deux exceptions :
+`tests/rts-scenes-etape2.test.mjs`), sauf trois exceptions :
 
 - `RTSUnitHealth.wls` : la version gameplay de scène (celle dont
   le combat dépend, `totalDamageReceived`/`dead`) est conservée,
   avec un alias `defeated` synchronisé dans `Die()` pour les
   lecteurs cerveau/HUD qui lisent le champ du stub repo.
+- `RTSUnitOrders.wls` : la version complète de scène (2.0,
+  identité/posture/`ForceMoveTo`/état d'ordre, dont dépendent
+  ordres et véhicules) est conservée. Le fichier repo reste le
+  stub minimal PM.09 (sélection + `MoveTo`/`StopOrder`, sans
+  identité) : synchroniser l'un sur l'autre casserait soit les
+  scènes, soit PM.09. Le test épingle la version de scène et
+  exige que les divergences registre/repo soient exactement les
+  exceptions documentées.
 - `RTSSquadManager .wls` (avec espace) : ancien manager de scène
   (duplication/statistiques), conservé tel quel. Le cerveau
   d'escouade repo `RTSSquadManager.wls` est attaché aux ancres

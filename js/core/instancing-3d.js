@@ -170,3 +170,30 @@ export function simpleSharedPoseSample3d(owner,options){
  const s=samples[0];
  return s?.clip&&!s.rest&&!s.mirror&&s.weight===1&&Number.isFinite(s.time)&&typeof s.loop==='boolean'?s:null;
 }
+
+// Still poses with held objects: only local, single-clip poses are eligible.
+// The caller excludes previews, playback and adaptive motion. Custom rigs
+// are deliberately excluded by simpleSharedPoseSample3d (world/script IK).
+// The clip object and geometry are identities; socket settings are values,
+// so independent copies can share the result without sharing scene IDs.
+export function createHeldRestPoseCache3d(limit=16){
+ const geometries=new WeakMap();
+ return {
+  get(geometry,owner,options,held,build){
+   const sample=simpleSharedPoseSample3d(owner,options);
+   if(!sample||!held.length)return null;
+   const key=JSON.stringify([sample.time,sample.loop,!!owner.animationSet,held.map(o=>{
+    const {bone,offset,rotationOffset,carry,secondHand}=o.socket3d;
+    return [bone,offset,rotationOffset,carry,secondHand];
+   })]);
+   let entries=geometries.get(geometry);
+   if(!entries){entries=[];geometries.set(geometry,entries)}
+   const index=entries.findIndex(e=>e.clip===sample.clip&&e.key===key);
+   if(index>=0){const [entry]=entries.splice(index,1);entries.push(entry);return entry.value}
+   const value=build();
+   entries.push({clip:sample.clip,key,value});
+   if(entries.length>limit)entries.shift();
+   return value;
+  }
+ };
+}

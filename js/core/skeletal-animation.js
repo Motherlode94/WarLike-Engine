@@ -232,12 +232,40 @@ function applyHeldHands(owner,rig,pose,entities){
  const socket=object.socket3d,anchor=heldAnchor(owner,rig,pose,object);if(!anchor)return pose;
  const avatar=avatarOf(owner,rig),carried=!!carryOf(object),m=anchor.matrix,turn=turned(socket.rotationOffset),place=v=>{const l=add(anchor.offset,rotate(turn,v));return [0,1,2].map(k=>m[k]*l[0]+m[4+k]*l[1]+m[8+k]*l[2]+m[12+k])};
  let side='left';for(let i=rig.nodes.findIndex(n=>n.name===socket.bone);i>=0;i=rig.parents[i])if(rig.nodes[i].name===avatar.bones.leftHand){side='right';break}
- const grip=place(vector(socket.offset)?rotate([-turn[0],-turn[1],-turn[2],turn[3]],mul(socket.offset,-1)):[0,0,0]),second=secondHandOf(object);let result=pose;
+ // The rendered grip is centre + R(rotationOffset) * (-offset), and place()
+ // already applies that rotation: un-rotating the offset here aimed the
+ // right hand centimetres away from the visible grip whenever the weapon
+ // was yawed across the body.
+ const grip=place(vector(socket.offset)?mul(socket.offset,-1):[0,0,0]),second=secondHandOf(object);let result=pose;
  // On the body, the holding hand comes to the grip: the point that is in the hand when the object is not carried.
  if(carried)result=reachObject(avatar,rig,result,side==='left'?'right':'left',grip,null,1,0);
  // Carried primary weapon: full trust, the left palm lands on the handguard
  // instead of hanging under it (partial weight left it floating in Play).
  if(second)result=reachObject(avatar,rig,result,side,place(second.position),grip,clamp(second.weight??1,0,1),carried?1.05:owner.animationSet?.72:.6);
+ if(carried&&result!==pose){
+  // Rigs without finger bones bake an open palm: reaching the grip point
+  // alone leaves fingers spread under the handguard (Hardi captures).
+  // Twist each hand bone around its forearm axis so the fingers wrap the
+  // held weapon — second hand over the handguard, grip hand around the
+  // grip. Carried weapons only: socket-bone weapons keep their authored
+  // hand pose and adaptive finger grip untouched.
+  const nodes=result.nodes.map(n=>({...n,rotation:n.rotation.slice()}));
+  let working=poseFromNodes(rig,nodes);
+  const twist=(handSide,degrees)=>{
+   const mid=rig.nodes.findIndex(n=>n.name===avatar.bones[handSide+'LowerArm']);
+   const tip=rig.nodes.findIndex(n=>n.name===avatar.bones[handSide+'Hand']);
+   if(mid<0||tip<0)return;
+   const axis=unit(sub(position(working,tip),position(working,mid)));
+   const world=quaternionMultiply(axisAngle(axis,degrees*Math.PI/180),working.rotations[tip]);
+   const parent=rig.parents[tip];
+   nodes[tip].rotation=qnorm(parent>=0?quaternionMultiply(inverse(working.rotations[parent]),world):world);
+   delete nodes[tip].matrix;working=poseFromNodes(rig,nodes);
+  };
+  const sign=side==='left'?1:-1;
+  twist(side,70*sign);
+  twist(side==='left'?'right':'left',-70*sign);
+  result=working;
+ }
  return result===pose?pose:{...result,diagnostics:pose.diagnostics||[]};
 }
 function reachObject(avatar,rig,pose,side,point,holder,strength,trust){

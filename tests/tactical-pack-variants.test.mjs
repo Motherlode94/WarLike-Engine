@@ -59,7 +59,11 @@ test('each variant carries catalogue weapons only, no procedural prototype block
   assert.ok(children[0].data.socket3d.secondHand,v.id+' second hand guides the arms');
   const authored=get3dAsset(want[v.id][1]).nativePrefab.components.socket3d;
   assert.deepEqual(children[0].data.socket3d.offset,authored.offset,v.id+' authored grip offset preserved');
-  assert.deepEqual(children[0].data.socket3d.secondHand,authored.secondHand,v.id+' authored second hand preserved');
+  // Second hand: same authored side/weight, position retargeted onto the
+  // visible handguard/grip unit of this variant's hold (the authored point
+  // sat above the handguard, palm floating under it in Play).
+  assert.equal(children[0].data.socket3d.secondHand.side,authored.secondHand.side,v.id+' second hand side');
+  assert.ok(children[0].data.socket3d.secondHand.position.every(Number.isFinite),v.id+' second hand position');
   assert.ok(children[0].data.socket3d.offset.some(x=>x!==0),v.id+' grip is not the weapon centre');
   for(const child of children){
    assert.equal(child.parentKey,'root',v.id+'/'+child.key);
@@ -127,7 +131,9 @@ test('anchor geometry: weapon held by its grip, second hand apart, back gear dor
  const byId=Object.fromEntries(variants.map(v=>[v.id,v]));
  for(const v of variants){
   const primary=v.nativePrefab.nodes[1],socket=primary.data.socket3d;
-  assert.ok(socket.carry.offset[2]>0.03,v.id+' primary weapon forward of its joint');
+  // Rifles sit forward of the spine; the MANPADS tube rests on the
+  // shoulder joint itself, extending both ways from its centre.
+  assert.ok(socket.carry.offset[2]>(socket.carry.joint==='rightUpperArm'?0:0.03),v.id+' primary weapon forward of its joint');
   const grip=socket.offset.map(x=>-x),second=socket.secondHand.position;
   const apart=Math.hypot(...grip.map((x,i)=>x-second[i]));
   assert.ok(apart>0.1&&apart<0.45,v.id+' two hands apart on the weapon ('+apart.toFixed(3)+' m)');
@@ -139,7 +145,10 @@ test('anchor geometry: weapon held by its grip, second hand apart, back gear dor
  // rifle centre close to the chest, yawed across it so grip and handguard
  // are both within arm reach; secondary gear against back/hip/chest.
  const joints={spine:[0.043,1.04,-0.007],hips:[-0.003,0.88,-0.058],rightUpperArm:[-0.193,1.39,-0.018]};
- const yaw=(v,deg)=>{const r=deg*Math.PI/180;return [v[0]*Math.cos(r)+v[2]*Math.sin(r),v[1],-v[0]*Math.sin(r)+v[2]*Math.cos(r)]};
+ // Renderer convention: positive rotation is a clockwise yaw, the weapon
+ // axis (+Z) becomes (-sin, 0, cos). The previous formula here used the
+ // opposite sign and validated a mirrored hold that never existed in Play.
+ const yaw=(v,deg)=>{const r=deg*Math.PI/180;return [v[0]*Math.cos(r)-v[2]*Math.sin(r),v[1],v[0]*Math.sin(r)+v[2]*Math.cos(r)]};
  for(const v of variants){
   const primary=v.nativePrefab.nodes[1],socket=primary.data.socket3d,carry=socket.carry;
   const centre=joints[carry.joint].map((x,i)=>x+carry.offset[i]);
@@ -148,6 +157,14 @@ test('anchor geometry: weapon held by its grip, second hand apart, back gear dor
   assert.ok(Math.hypot(grip[0]+0.143,grip[1]-1.15,grip[2]-0.182)<(carry.joint==='rightUpperArm'?0.34:0.22),v.id+' grip within right arm reach');
   assert.ok(Math.hypot(second[0]-0.187,second[1]-1.39,second[2]+0.018)<0.52,v.id+' handguard within left arm reach');
   assert.ok(centre[2]<0.30,v.id+' weapon centre not floating forward of the chest');
+  // Right-handed hold, not mirrored: muzzle toward the character's left
+  // (+X), grip on the right of the handguard point, centre at chest height
+  // (the old +28 yaw and waist-level centre read as a vertical carbine
+  // against the torso with the left hand in empty air).
+  const axis=yaw([0,0,1],socket.rotationOffset[1]);
+  assert.ok(axis[0]>0.05&&axis[2]>0.9,v.id+' muzzle forward-left, axis '+axis.map(x=>x.toFixed(2)));
+  assert.ok(grip[0]<second[0],v.id+' grip right of handguard');
+  assert.ok(centre[1]>1.24&&centre[1]<1.46,v.id+' centre at chest/shoulder height '+centre[1].toFixed(2));
  }
  const grenadier=byId['warlike-tactical-grenadier-breacher-soldier'];
  const shotgun=node(grenadier,'breach-shotgun').data.socket3d.carry.offset;
@@ -165,6 +182,14 @@ test('anchor geometry: weapon held by its grip, second hand apart, back gear dor
  const skeletal=readFileSync(new URL('js/core/skeletal-animation.js',root),'utf8');
  assert.match(skeletal,/held\.find\(o=>secondHandOf\(o\)\)\|\|held\.find\(guidesArms\)/,'primary weapon preferred for arm IK');
  assert.match(skeletal,/carried\?1\.05:/,'carried primary weapon: full second-hand trust');
+ // The IK grip target must be the rendered grip: place() already applies
+ // the rotationOffset, so the offset must not be un-rotated first.
+ assert.match(skeletal,/const grip=place\(vector\(socket\.offset\)\?mul\(socket\.offset,-1\):\[0,0,0\]\)/,'grip target is the rendered grip');
+ assert.doesNotMatch(skeletal,/rotate\(\[-turn\[0\]/,'no un-rotated grip target');
+ // Open-palm rigs: hands twist around the forearm so fingers wrap the
+ // carried weapon instead of spreading under the handguard.
+ assert.match(skeletal,/twist\(side,70\*sign\)/,'second hand wraps the handguard');
+ assert.match(skeletal,/if\(carried&&result!==pose\)/,'hand twist only for carried weapons');
  // No prone clip exists on the base rig: dorsal clipping in prone cannot be
  // claimed until such a clip lands (documented for Hardi's Play validation).
  assert.ok(!base.animationClips.some(c=>/prone|crawl/i.test(c)));

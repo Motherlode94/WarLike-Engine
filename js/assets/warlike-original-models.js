@@ -4355,10 +4355,15 @@ warlikeOriginalModels3d.push(...[
   if(!primary)delete data.socket3d.secondHand;
   return {key,parentKey:'root',name,data};
  };
- // Centre close to the chest and yawed across the body: grip at the right
- // hand, handguard within the left arm's reach (the old [0.02,0.28,0.34]
- // centre floated high/forward, so the left hand hung under the handguard).
- const rifle=(key,variant,name)=>weapon(key,variant,name,'spine',[-0.04,0.15,0.24],[0,28,0],true);
+ // Aimed across the chest, muzzle toward the character's left (+X): the
+ // renderer yaw is clockwise (axis = (-sin, 0, cos)), so the offset yaw is
+ // NEGATIVE. The old +28 pointed the muzzle to the character's right and
+ // put the grip on the left — a mirrored hold (Hardi captures, 2026-12-31).
+ // Centre at chest height (spine + 0.26) so the stock sits near the right
+ // shoulder, and the second hand targets the handguard itself (forward of
+ // the magazine, palm under it), not the authored point above it.
+ const rifle=(key,variant,name)=>{const w=weapon(key,variant,name,'spine',[-0.06,0.26,0.22],[0,-12,0],true);
+  w.data.socket3d.secondHand={...w.data.socket3d.secondHand,position:[-0.0088,0,0.19]};return w};
  const variant=(slug,name,nameFr,equipment,missingEquipment,children,tint=null)=>{
   const id='warlike-tactical-'+slug+'-soldier',file=slug.replaceAll('-','_')+'_soldier';
   const rootData=clone(base.nativePrefab.components);
@@ -4383,8 +4388,12 @@ warlikeOriginalModels3d.push(...[
   variant('anti-air-manpads','Anti-Air MANPADS Specialist Soldier','Spécialiste antiaérien MANPADS',
    ['Lance-missiles antiaérien T17 (épaule, tube long évasé)'],
    ['Tube MANPADS de rechange (dos)','Viseur optique MANPADS','Sac de rechargement'],[
-   // Authored shoulder carry of the T17: long flared tube on the shoulder.
-   weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[0,0.10,0.05],[0,10,0],true),
+   // Tube resting on the right shoulder, muzzle forward-left (negative
+   // yaw, same convention as the rifles): the old centre sat at face
+   // height with the hands under the grips. Second hand on the forward
+   // grip unit under the tube.
+   (()=>{const w=weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[-0.03,0.02,0.02],[0,-8,0],true);
+    w.data.socket3d.secondHand={...w.data.socket3d.secondHand,position:[0,-0.10,0.12]};return w})(),
   ]),
   variant('grenadier-breacher','Grenadier Breacher Soldier','Grenadier / Breacher',
    ['Fusil d’assaut T1','Fusil à pompe de brèche T13 dans le dos'],

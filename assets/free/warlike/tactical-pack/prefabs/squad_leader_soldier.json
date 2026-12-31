@@ -426,7 +426,7 @@
           ],
           "rotationOffset": [
             0,
-            0,
+            28,
             0
           ],
           "followRotation": true,
@@ -442,9 +442,9 @@
             "enabled": true,
             "joint": "spine",
             "offset": [
-              0.02,
-              0.28,
-              0.34
+              -0.04,
+              0.15,
+              0.24
             ]
           }
         }
@@ -581,9 +581,9 @@
             "enabled": true,
             "joint": "hips",
             "offset": [
-              -0.25,
-              0.03,
-              0.04
+              -0.19,
+              -0.02,
+              0.02
             ]
           }
         }

@@ -225,14 +225,19 @@ export function heldAnchor(owner,rig,pose,object){
  const matrix=pose.world?.[rig.nodes.findIndex(n=>n.name===socket.bone)];return matrix?{matrix,offset:vector(socket.offset)?socket.offset:[0,0,0]}:null;
 }
 function applyHeldHands(owner,rig,pose,entities){
- const object=(heldObjects?heldObjects.get(owner.id)||[]:entities.filter(o=>o.socket3d?.targetId===owner.id)).find(guidesArms);if(!object)return pose;
+ const held=heldObjects?heldObjects.get(owner.id)||[]:entities.filter(o=>o.socket3d?.targetId===owner.id);
+ // The primary weapon guides the arms, never secondary carried gear
+ // (C4, hip pistol, back shotgun) whatever the entity order is.
+ const object=held.find(o=>secondHandOf(o))||held.find(guidesArms);if(!object)return pose;
  const socket=object.socket3d,anchor=heldAnchor(owner,rig,pose,object);if(!anchor)return pose;
  const avatar=avatarOf(owner,rig),carried=!!carryOf(object),m=anchor.matrix,turn=turned(socket.rotationOffset),place=v=>{const l=add(anchor.offset,rotate(turn,v));return [0,1,2].map(k=>m[k]*l[0]+m[4+k]*l[1]+m[8+k]*l[2]+m[12+k])};
  let side='left';for(let i=rig.nodes.findIndex(n=>n.name===socket.bone);i>=0;i=rig.parents[i])if(rig.nodes[i].name===avatar.bones.leftHand){side='right';break}
  const grip=place(vector(socket.offset)?rotate([-turn[0],-turn[1],-turn[2],turn[3]],mul(socket.offset,-1)):[0,0,0]),second=secondHandOf(object);let result=pose;
  // On the body, the holding hand comes to the grip: the point that is in the hand when the object is not carried.
  if(carried)result=reachObject(avatar,rig,result,side==='left'?'right':'left',grip,null,1,0);
- if(second)result=reachObject(avatar,rig,result,side,place(second.position),grip,clamp(second.weight??1,0,1),carried?.85:owner.animationSet?.72:.6);
+ // Carried primary weapon: full trust, the left palm lands on the handguard
+ // instead of hanging under it (partial weight left it floating in Play).
+ if(second)result=reachObject(avatar,rig,result,side,place(second.position),grip,clamp(second.weight??1,0,1),carried?1.05:owner.animationSet?.72:.6);
  return result===pose?pose:{...result,diagnostics:pose.diagnostics||[]};
 }
 function reachObject(avatar,rig,pose,side,point,holder,strength,trust){

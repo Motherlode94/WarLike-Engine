@@ -186,6 +186,7 @@ export function initVisualAssetPacks(){
   select.replaceChildren(...shownPacks.map(p=>{const o=element('option','',p.name+' · '+visiblePack(p).length);o.value=p.id;return o}));select.value=shownPacks.some(p=>p.id===previous)?previous:(overview?.id||shownPacks[0].id);
   const pack=packs.find(p=>p.id===select.value),modelPack=pack.type==='3d';
   filters.hidden=!modelPack;
+  if(pack.userFolderId)results.dataset.prefabDropFolder=pack.userFolderId;else delete results.dataset.prefabDropFolder;
   const groups=new Map((['2d','3d'].includes(pack.type)?assetStateGroups(pack.assets()):[]).map(g=>[g.asset.id,g.variants]));
   const packAssets=visiblePack(pack),assets=filterAssetRecords(packAssets,{query:search.value,author:modelPack?author.value:'',category:modelPack?category.value:'',animated:modelPack&&animatedInput.checked,categoryNames}),result=paginateAssets(assets,{page,size:pageSize});page=result.page;
   previousPage.disabled=page===1;nextPage.disabled=page===result.pages;pageLabel.textContent='Page '+page+' / '+result.pages;pager.hidden=result.pages===1&&packAssets.length<=24;
@@ -202,7 +203,7 @@ export function initVisualAssetPacks(){
   const section=(id,label,open=false)=>{const group=element('details','project-folder-group'),heading=element('summary','',label);heading.dataset.folderId='group-'+id;group.open=folderFolds[id]??open;group.append(heading);group.addEventListener('toggle',()=>{if(!group.isConnected)return;folderFolds[id]=group.open;savePreferences()});return group};
   const project=compact?document.createDocumentFragment():section('project','Assets',true);
   // My folders: under the root of Assets, or under the project folder they were created in.
-  const folderCounts=userFolders.counts(),userRow=({folder,depth})=>{const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id,selection);selection.bindRow(row,folderItem(folder.id),()=>choose(id));return row};
+  const folderCounts=userFolders.counts(),userRow=({folder,depth})=>{const id=userFolderPackPrefix+folder.id,row=folderButton(id,folder.name,()=>choose(id),pack.id===id,folderCounts[folder.id]??0);row.classList.add('user-folder');row.dataset.userFolderId=folder.id;row.dataset.prefabDropFolder=folder.id;row.style.marginLeft=(depth*12)+'px';userFolders.bindFolderRow(row,folder.id,selection);selection.bindRow(row,folderItem(folder.id),()=>choose(id));return row};
   for(const [id,label] of [['project-scenes','Scènes'],['project-scripts','Scripts'],['project-blueprints','Blueprints'],['project-prefabs','Prefabs'],['project-documents','Documents'],['project-imports','Imports']]){const filePack=packs.find(p=>p.id===id);if(filePack){
    const count=uniqueAssets(filePack.assets()).length;
    const inside=userFolders.rows().filter(row=>row.system===id);
@@ -289,7 +290,7 @@ export function initVisualAssetPacks(){
   // The sub-folders of the open folder come first, as cards: a click selects one, a double-click opens it.
   if(page===1)for(const folder of inside){
    const open=()=>choose(userFolderPackPrefix+folder.id),card=element('article','free-asset-card'),preview=element('button','free-asset-preview asset-folder-preview');
-   preview.type='button';preview.dataset.itemKey=folderItem(folder.id);preview.dataset.folderCard=folder.id;preview.title=folder.name+' · double-clic pour ouvrir';preview.setAttribute('aria-label','Dossier '+folder.name);
+   preview.type='button';preview.dataset.itemKey=folderItem(folder.id);preview.dataset.folderCard=folder.id;card.dataset.prefabDropFolder=folder.id;preview.title=folder.name+' · double-clic pour ouvrir';preview.setAttribute('aria-label','Dossier '+folder.name);
    preview.append(element('span','free-file-icon','🗀'),element('strong','free-asset-name',folder.name));
    preview.onclick=event=>selection.click(event,preview);preview.ondblclick=open;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();open()}};
    userFolders.bindFolderRow(preview,folder.id,selection);selection.bindDrag(preview,folderItem(folder.id));card.append(preview);fragment.append(card);
@@ -397,3 +398,4 @@ export function initVisualAssetPacks(){
  document.addEventListener('warlike:workspace',()=>{if(mode!==workspace.mode)select.value='';mode=workspace.mode;search.value='';render()});document.addEventListener('warlike:change',()=>{if(mode!==workspace.mode){select.value='';mode=workspace.mode;search.value='';render()}else if(projectSignature()!==lastProjectSignature)render()});document.addEventListener('warlike:project',render);document.addEventListener('warlike:project-documents-changed',render);document.addEventListener('warlike:prefabs',render);window.addEventListener('storage',event=>{if(event.key==='warlike.prefabs.library.v1')render()});render();
  if(catalogOn){document.addEventListener('warlike:hub-auth',()=>{moderation.invalidate();showRetired=false;render();void refreshCatalog()});window.addEventListener('focus',()=>void refreshCatalog());setInterval(()=>{if(!document.hidden)void refreshCatalog()},30000);void refreshCatalog();}
 }
+

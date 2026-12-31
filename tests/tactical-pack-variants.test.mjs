@@ -127,20 +127,44 @@ test('anchor geometry: weapon held by its grip, second hand apart, back gear dor
  const byId=Object.fromEntries(variants.map(v=>[v.id,v]));
  for(const v of variants){
   const primary=v.nativePrefab.nodes[1],socket=primary.data.socket3d;
-  assert.ok(socket.carry.offset[2]>0.15,v.id+' primary weapon forward of the torso');
+  assert.ok(socket.carry.offset[2]>0.03,v.id+' primary weapon forward of its joint');
   const grip=socket.offset.map(x=>-x),second=socket.secondHand.position;
   const apart=Math.hypot(...grip.map((x,i)=>x-second[i]));
   assert.ok(apart>0.1&&apart<0.45,v.id+' two hands apart on the weapon ('+apart.toFixed(3)+' m)');
   assert.ok(Math.abs(grip[2])<primary.data.depth3d/64,v.id+' grip along the weapon');
   assert.ok(Math.abs(second[2])<primary.data.depth3d/64,v.id+' second hand along the weapon');
  }
+ // Regression (Hardi captures after #981): left hand floated under the
+ // handguard and the C4 hung in mid-air. Every anchor must touch the body:
+ // rifle centre close to the chest, yawed across it so grip and handguard
+ // are both within arm reach; secondary gear against back/hip/chest.
+ const joints={spine:[0.043,1.04,-0.007],hips:[-0.003,0.88,-0.058],rightUpperArm:[-0.193,1.39,-0.018]};
+ const yaw=(v,deg)=>{const r=deg*Math.PI/180;return [v[0]*Math.cos(r)+v[2]*Math.sin(r),v[1],-v[0]*Math.sin(r)+v[2]*Math.cos(r)]};
+ for(const v of variants){
+  const primary=v.nativePrefab.nodes[1],socket=primary.data.socket3d,carry=socket.carry;
+  const centre=joints[carry.joint].map((x,i)=>x+carry.offset[i]);
+  const grip=yaw(socket.offset.map(x=>-x),socket.rotationOffset[1]).map((x,i)=>x+centre[i]);
+  const second=yaw(socket.secondHand.position,socket.rotationOffset[1]).map((x,i)=>x+centre[i]);
+  assert.ok(Math.hypot(grip[0]+0.143,grip[1]-1.15,grip[2]-0.182)<(carry.joint==='rightUpperArm'?0.34:0.22),v.id+' grip within right arm reach');
+  assert.ok(Math.hypot(second[0]-0.187,second[1]-1.39,second[2]+0.018)<0.52,v.id+' handguard within left arm reach');
+  assert.ok(centre[2]<0.30,v.id+' weapon centre not floating forward of the chest');
+ }
  const grenadier=byId['warlike-tactical-grenadier-breacher-soldier'];
- assert.ok(node(grenadier,'breach-shotgun').data.socket3d.carry.offset[2]<-0.25,'breach shotgun dorsal, clear of the back');
+ const shotgun=node(grenadier,'breach-shotgun').data.socket3d.carry.offset;
+ assert.ok(shotgun[2]>-0.22&&shotgun[2]<-0.12,'breach shotgun against the back, not floating behind it');
  const leader=byId['warlike-tactical-squad-leader-soldier'];
  assert.equal(node(leader,'pistol').data.socket3d.carry.joint,'hips','pistol on the hip');
+ assert.ok(Math.abs(node(leader,'pistol').data.socket3d.carry.offset[0])<=0.20,'pistol against the hip');
  const commando=byId['warlike-tactical-commando-soldier'];
  assert.equal(node(commando,'knife').data.socket3d.carry.joint,'hips','knife on the hip');
- assert.ok(node(commando,'c4').data.socket3d.carry.offset[2]>0.15,'C4 on the chest');
+ assert.ok(Math.abs(node(commando,'knife').data.socket3d.carry.offset[0])<=0.20,'knife against the hip');
+ const c4=node(commando,'c4').data.socket3d.carry.offset;
+ assert.ok(c4[2]>=0.12&&c4[2]<=0.20,'C4 against the chest vest, not hanging in mid-air');
+ // The primary weapon guides the arms at full trust; secondary carried
+ // gear never steals the arm IK whatever the entity order.
+ const skeletal=readFileSync(new URL('js/core/skeletal-animation.js',root),'utf8');
+ assert.match(skeletal,/held\.find\(o=>secondHandOf\(o\)\)\|\|held\.find\(guidesArms\)/,'primary weapon preferred for arm IK');
+ assert.match(skeletal,/carried\?1\.05:/,'carried primary weapon: full second-hand trust');
  // No prone clip exists on the base rig: dorsal clipping in prone cannot be
  // claimed until such a clip lands (documented for Hardi's Play validation).
  assert.ok(!base.animationClips.some(c=>/prone|crawl/i.test(c)));

@@ -4355,7 +4355,10 @@ warlikeOriginalModels3d.push(...[
   if(!primary)delete data.socket3d.secondHand;
   return {key,parentKey:'root',name,data};
  };
- const rifle=(key,variant,name)=>weapon(key,variant,name,'spine',[0.02,0.28,0.34],[0,0,0],true);
+ // Centre close to the chest and yawed across the body: grip at the right
+ // hand, handguard within the left arm's reach (the old [0.02,0.28,0.34]
+ // centre floated high/forward, so the left hand hung under the handguard).
+ const rifle=(key,variant,name)=>weapon(key,variant,name,'spine',[-0.04,0.15,0.24],[0,28,0],true);
  const variant=(slug,name,nameFr,equipment,missingEquipment,children,tint=null)=>{
   const id='warlike-tactical-'+slug+'-soldier',file=slug.replaceAll('-','_')+'_soldier';
   const rootData=clone(base.nativePrefab.components);
@@ -4381,19 +4384,19 @@ warlikeOriginalModels3d.push(...[
    ['Lance-missiles antiaérien T17 (épaule, tube long évasé)'],
    ['Tube MANPADS de rechange (dos)','Viseur optique MANPADS','Sac de rechargement'],[
    // Authored shoulder carry of the T17: long flared tube on the shoulder.
-   weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[-0.06,0.076,0.23],[0,0,0],true),
+   weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[0,0.10,0.05],[0,10,0],true),
   ]),
   variant('grenadier-breacher','Grenadier Breacher Soldier','Grenadier / Breacher',
    ['Fusil d’assaut T1','Fusil à pompe de brèche T13 dans le dos'],
    ['Lance-grenades sous canon','Grenades 40 mm sur le torse','Charge de brèche'],[
    rifle('rifle','assault-rifle','Fusil d’assaut T1'),
-   weapon('breach-shotgun','pump-shotgun','Fusil à pompe de brèche T13','spine',[-0.10,0.30,-0.33],[72,0,24]),
+   weapon('breach-shotgun','pump-shotgun','Fusil à pompe de brèche T13','spine',[-0.06,0.22,-0.17],[72,0,24]),
   ]),
   variant('squad-leader','Squad Leader Soldier','Chef d’escouade',
    ['Carabine T2','Pistolet T12 au holster'],
    ['Béret','Casque headset avec micro','Antenne radio','Holster','Tablette tactique','Pointeur laser'],[
    rifle('carbine','carbine','Carabine T2'),
-   weapon('pistol','service-pistol','Pistolet T12','hips',[-0.25,0.03,0.04],[78,0,0]),
+   weapon('pistol','service-pistol','Pistolet T12','hips',[-0.19,-0.02,0.02],[78,0,0]),
   ]),
   variant('radio-jtac-operator','Radio JTAC Operator Soldier','Opérateur radio / JTAC',
    ['Carabine T2'],
@@ -4404,8 +4407,8 @@ warlikeOriginalModels3d.push(...[
    ['Carabine T2 silencieuse','Tenue sombre','Charge C4 sur le gilet','Couteau de combat'],
    ['Lunettes de vision nocturne (NVG)','Détonateur'],[
    rifle('carbine','carbine-suppressed','Carabine T2 silencieuse'),
-   weapon('c4','satchel-charge','Charge C4','spine',[0,-0.02,0.33]),
-   weapon('knife','combat-knife','Couteau de combat','hips',[0.24,-0.04,0.08],[70,0,0]),
+   weapon('c4','satchel-charge','Charge C4','spine',[0.05,0.08,0.15]),
+   weapon('knife','combat-knife','Couteau de combat','hips',[0.19,-0.03,0.03],[70,0,0]),
   ],'#2b3136'),
  );
 }

@@ -1,3 +1,5 @@
+import {createCatalogModeration,catalogVisible} from './catalog-moderation.js';
+import {requiresHubIdentity} from '../core/project-hub.js';
 import {deletePrefabs,addPrefabDeleteButton} from './prefab-delete.js';
 import {createAssetMultiSelect,assetItem,folderItem} from './asset-multi-select.js';
 import {applyScriptDeleteMany} from '../../script-editor/core.js';
@@ -148,7 +150,22 @@ export function initVisualAssetPacks(){
    selection.clear();render();userFolders.say('Supprimé : '+lines.map(l=>l.slice(2)).join(', ')+(kept?' · '+kept+' protégée(s)':'')+'.');
   }catch(error){userFolders.say('Suppression impossible : '+error.message)}
  }
- const visiblePack=p=>['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets());
+ const moderation=createCatalogModeration(),catalogOn=requiresHubIdentity();
+ const shared3d=new Set(PACKS.filter(p=>p.type==='3d'&&!p.id.startsWith('project-')&&!['external-3d','prototype-3d'].includes(p.id)).flatMap(p=>p.assets().filter(a=>a.shape==='glb').map(a=>a.id)));
+ let showRetired=false;
+ const retiredToggle=element('button','','Afficher les modèles retirés');retiredToggle.type='button';retiredToggle.hidden=true;toolbar.append(retiredToggle);
+ const catalogStatus=element('small');catalogStatus.hidden=!catalogOn;toolbar.append(catalogStatus);
+ const shared=(asset,p)=>shared3d.has(asset.id)&&!(asset.__pack||p).id.startsWith('project-');
+ const visiblePack=p=>catalogVisible(['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets()),moderation.retiredIds,showRetired&&moderation.canModerate,a=>shared(a,p));
+ const refreshCatalog=async()=>{if(!catalogOn)return;const changed=await moderation.refresh();if(!moderation.canModerate)showRetired=false;catalogStatus.textContent=moderation.ready?'':'Catalogue non synchronisé';if(changed)render()};
+ retiredToggle.onclick=()=>{if(!moderation.canModerate)return;showRetired=!showRetired;render()};
+ const moderate=async(master,variants)=>{
+  if(state.playing||!moderation.canModerate)return;
+  const ids=[...new Set([master.id,...variants.map(v=>v.asset.id)])],retired=!moderation.retiredIds.has(master.id);
+  if(!confirm((retired?'Retirer ':'Restaurer ')+master.name+' pour tous les comptes WarLike ? Les scènes existantes ne seront pas modifiées.'))return;
+  try{await moderation.change(ids,retired);selection.clear();render();userFolders.say(retired?'Modèle retiré du catalogue commun.':'Modèle restauré dans le catalogue commun.')}catch(error){userFolders.say(error.message);await refreshCatalog()}
+ };
+
  let expanded=false,mode=workspace.mode,observer=null,page=1,pageSize=48,lastProjectSignature='';
  const setExpanded=value=>{expanded=value;root.classList.toggle('warlike-asset-library-maximized',expanded);if(!expanded)for(const prop of ['left','top','right','bottom','width','height','min-width','min-height','max-width','max-height'])root.style.removeProperty(prop);expand.textContent=expanded?'Réduire':'Agrandir';expand.setAttribute('aria-pressed',String(expanded))};expand.onclick=()=>setExpanded(!expanded);root.addEventListener('keydown',event=>{if(event.key==='Escape'&&expanded){setExpanded(false);event.stopPropagation()}});
  makeWindowResizable(root,{enabled:()=>expanded,minWidth:400,minHeight:280,controls:false,storageKey:'warlike.window.bounds.asset-library',moveHandle:toolbar});
@@ -160,6 +177,7 @@ export function initVisualAssetPacks(){
  };
  const projectSignature=()=>JSON.stringify([gameProject.id,gameProject.activeSceneId,state.playing,(gameProject.scripts||[]).map(s=>[s.id,s.name,s.revision]),state.entities.filter(o=>o.sequence||o.sequences?.length).map(o=>[o.id,o.name,o.sequence?.name,o.sequence?.event,(o.sequences||[]).map(s=>[s.name,s.event])]),gameProject.scenes.map(s=>[s.id,s.name]),state.entities.filter(o=>o.csharpScript).map(o=>[o.id,o.name,o.csharpScript.name]),[...importedModels3d.keys()],readPrefabs().map(p=>[p.id,p.name,p.mode,p.components?.type])]);
  function render(){
+  retiredToggle.hidden=!moderation.canModerate;retiredToggle.textContent=showRetired?'Masquer les modèles retirés':'Afficher les modèles retirés';retiredToggle.setAttribute('aria-pressed',String(showRetired));
   observer?.disconnect();const basePacks=PACKS.filter(p=>p.mode===workspace.mode||p.mode==='any').sort((a,b)=>Number(a.id.startsWith('project-'))-Number(b.id.startsWith('project-'))),packs=[...basePacks,...userFolders.userPacks(basePacks)],previous=select.value;
   const warlikeGroups=warlikeFolderGroups(packs),overview=packs.find(p=>p.id==='warlike-registry-all-'+workspace.mode);
   const visibleWarlikeIds=new Set([overview?.id,...warlikeGroups.flatMap(g=>g.items.flatMap(item=>[item.pack.id,...item.children.map(p=>p.id)]))]);
@@ -193,7 +211,7 @@ export function initVisualAssetPacks(){
   }}
   for(const row of userFolders.rows().filter(row=>!row.system))project.append(userRow(row));
   const appendCategories=parent=>{
-    const included=visibleAssetRecords(includedModels);
+    const included=visiblePack(packs.find(p=>p.id==='included-all-3d'));
     for(const [value,label] of Object.entries(categoryNames)){
      const count=filterAssetRecords(included,{category:value}).length;
      const active=pack.id==='included-all-3d'&&category.value===value;
@@ -279,6 +297,7 @@ export function initVisualAssetPacks(){
    const cardPack=master.__pack||pack;
    const variants=groups.get(master.id)||[];
    const asset=variants.find(v=>v.key===stateSelection.get(master.id))?.asset||master;
+   const commonModel=shared(master,cardPack),retired=commonModel&&moderation.retiredIds.has(master.id);
    const card=element('article','free-asset-card'),preview=element('button','free-asset-preview');preview.type='button';preview.dataset.assetId=asset.id;preview.disabled=state.playing;preview.title='Sélectionner '+asset.name+' · double-clic pour ouvrir ou ajouter';
    if(['scene','script','blueprint','document'].includes(cardPack.type))preview.append(element('span','free-file-icon',cardPack.type==='scene'?'◫':cardPack.type==='blueprint'?'⬡':cardPack.type==='document'?'▤':'⌘'));
    else if(cardPack.type==='prefab'&&!asset.previewModelId)preview.append(element('span','free-file-icon','◇'));
@@ -303,7 +322,7 @@ export function initVisualAssetPacks(){
    if(modelPack)preview.append(element('small','free-asset-meta',(categoryNames[asset.category]||asset.category)+(asset.animationClips?.length?' · '+asset.animationClips.length+' animations':'')));
    if(asset.filename||asset.url)preview.append(element('small','free-asset-file',asset.filename||asset.url.split('/').pop()));
    const openAsset=async()=>{
-    if(state.playing)return;
+    if(state.playing||retired)return;
     if(cardPack.type==='scene'){captureGameScene(state.entities,state.camera,{name:sceneDefinition(gameProject.activeSceneId)?.name||'Scène principale'});const scene=sceneDefinition(asset.sceneId);if(scene){gameProject.activeSceneId=scene.id;replaceEntities(structuredClone(scene.entities),'visual-asset-packs');state.camera=structuredClone(scene.camera);state.selected=[];state.nextId=Math.max(0,...state.entities.map(o=>o.id))+1;record('Ouvrir la scène '+scene.name);notify();document.dispatchEvent(new Event('warlike:project'))}return}
     if(cardPack.id==='slime-quest-scripts'){try{let script=(gameProject.scripts||[]).find(s=>s.name===asset.name);if(!script){script=applyScriptSave(gameProject,{script:{id:newId(),name:asset.name,source:asset.exampleSource},baseRevision:0}).script;record('Importer '+asset.name);notify()}document.dispatchEvent(new CustomEvent('warlike:script-open',{detail:{scriptId:script.id}}));}catch(error){info.textContent=error.message}return}
     // A file of the project opens as a file: the objects that use it are neither selected nor changed.
@@ -319,6 +338,7 @@ export function initVisualAssetPacks(){
    };
    const deleteAsset=()=>{
     if(state.playing)return;
+    if(commonModel&&moderation.canModerate)return void moderate(master,variants);
     if(cardPack.id==='project-prefabs')return deletePrefabs([asset.id],selection,userFolders);
     if(cardPack.id==='project-scripts'&&asset.scriptId){document.dispatchEvent(new CustomEvent('warlike:script-delete',{detail:{scriptId:asset.scriptId}}));return}
     if(cardPack.id==='project-scripts'&&asset.ownerId){const owner=state.entities.find(o=>o.id===asset.ownerId);if(!owner?.csharpScript||owner.csharpScript.scriptId)return;if(confirm('Supprimer le script '+asset.name+' ?')){delete owner.csharpScript;record('Supprimer '+asset.name);notify()}return}
@@ -332,14 +352,16 @@ export function initVisualAssetPacks(){
      if(confirm('Supprimer le Blueprint '+asset.name+' de cet objet ?')){if(asset.sequenceIndex===-1)delete owner.sequence;else owner.sequences.splice(asset.sequenceIndex,1);record('Supprimer '+asset.name);notify()}return
     }
    };
-   const deletable=['project-prefabs','project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
+   const deletable=(commonModel&&moderation.canModerate)||['project-prefabs','project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
    preview.dataset.projectAssetKind=cardPack.id;preview.dataset.projectAssetDeletable=String(deletable);
    preview.addEventListener('warlike:delete-asset',deleteAsset);
    preview.dataset.itemKey=assetItem(assetKey(cardPack.id,asset.id));
    preview.onclick=event=>{if(selection.click(event,preview))return;document.dispatchEvent(new CustomEvent('warlike:inspect-asset',{detail:{id:asset.id,asset,kind:cardPack.type,packId:cardPack.id,open:openAsset}}))};
    preview.ondblclick=openAsset;preview.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();openAsset()}else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();event.stopPropagation();if(deletable)deleteAsset()}};
    userFolders.bindCard(preview,cardPack.id,asset);selection.bindDrag(preview,preview.dataset.itemKey);
+   if(retired){preview.draggable=false;preview.addEventListener('dragstart',event=>{event.preventDefault();event.stopImmediatePropagation()},{capture:true});preview.append(element('small','','Retiré du catalogue commun'));}
    card.append(preview);
+   if(commonModel&&moderation.canModerate)button(card,retired?'Restaurer pour tous':'Retirer pour tous',()=>moderate(master,variants));
    if(cardPack.id==='project-prefabs')addPrefabDeleteButton(card,asset,button,deleteAsset);
    if(variants.length>1){const choice=element('select');choice.setAttribute('aria-label','État de '+master.name);choice.disabled=state.playing;for(const variant of variants){const option=element('option','',variant.label);option.value=variant.key;choice.append(option)}choice.value=variants.find(v=>v.asset===asset)?.key||'master';choice.onchange=()=>{stateSelection.set(master.id,choice.value);render()};card.append(choice)}
    if(asset.author)preview.append(element('small','free-asset-meta',asset.author+' · '+(asset.license||'Licence à vérifier')));
@@ -372,4 +394,5 @@ export function initVisualAssetPacks(){
   status.textContent=count+' sprite(s) ajouté(s) et intégré(s) au projet'+(sheets?', dont '+sheets+' feuille(s) animée(s) WarLike ANIMATED':'')+'.'+(problems.length?' '+problems.join(' · '):'');input.value=''};
  document.querySelectorAll('[data-warlike-open-pack]').forEach(b=>b.addEventListener('click',()=>{const requested=b.dataset.warlikeOpenPack;if(workspace.mode!==requested){const switcher=document.getElementById(requested==='3d'?'workspace3d':'workspace2d');if(!switcher?.disabled)switcher?.click();if(workspace.mode!==requested){document.getElementById('hubOpen')?.click();return}}document.getElementById('projectTab')?.click();document.querySelectorAll('.studio-menubar details[open]').forEach(d=>d.open=false);search.value='';render();root.scrollIntoView({block:'nearest'});search.focus()}));
  document.addEventListener('warlike:workspace',()=>{if(mode!==workspace.mode)select.value='';mode=workspace.mode;search.value='';render()});document.addEventListener('warlike:change',()=>{if(mode!==workspace.mode){select.value='';mode=workspace.mode;search.value='';render()}else if(projectSignature()!==lastProjectSignature)render()});document.addEventListener('warlike:project',render);document.addEventListener('warlike:project-documents-changed',render);document.addEventListener('warlike:prefabs',render);window.addEventListener('storage',event=>{if(event.key==='warlike.prefabs.library.v1')render()});render();
+ if(catalogOn){document.addEventListener('warlike:hub-auth',()=>{moderation.invalidate();showRetired=false;render();void refreshCatalog()});window.addEventListener('focus',()=>void refreshCatalog());setInterval(()=>{if(!document.hidden)void refreshCatalog()},30000);void refreshCatalog();}
 }

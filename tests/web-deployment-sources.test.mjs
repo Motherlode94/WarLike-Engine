@@ -21,6 +21,8 @@ test('production sources are excluded from the web deployment and runtime manife
  // The served site keeps its entry points, headers and example scenes
  // (WARLIKE ONE reads examples/* and js/* cross-origin, see _headers).
  assert.equal(isWebFile('index.html'),true);
+ assert.equal(isWebFile('native/dist/warlike_pathfinding.wasm'),true);
+ assert.equal(isWebFile('dist/index.html'),false);
  assert.equal(isWebFile('play.html'),true);
  assert.equal(isWebFile('_headers'),true);
  assert.equal(isWebFile('examples/iron-defiance/cendre-01/warlike-scene.json'),true);
@@ -38,12 +40,13 @@ test('the dist build is wired through package.json and wrangler.toml',()=>{
  assert.ok(/^pages_build_output_dir = "\.\/dist"$/m.test(wrangler),'Pages serves dist/, not the repository root');
  assert.ok(!/^\[build\]/m.test(wrangler),'Pages rejects [build] tables; the build command lives in the dashboard');
 });
-test('no deployed web file exceeds the Cloudflare Pages 25 MiB limit',()=>{
+test('no deployed web file exceeds the Cloudflare Pages 25 MiB limit',async()=>{
+ const {isWebFile}=await import('../scripts/build-web-output.mjs');
  const offenders=[];
  const walk=dir=>{
   for(const entry of readdirSync(path.join(root,dir),{withFileTypes:true})){
-   if(entry.name==='source-imports'||entry.name==='source-assets'||entry.name==='node_modules')continue;
    const name=dir+'/'+entry.name;
+   if(!isWebFile(name))continue;
    if(entry.isDirectory())walk(name);
    else if(entry.isFile()&&statSync(path.join(root,name)).size>LIMIT)offenders.push(name);
   }

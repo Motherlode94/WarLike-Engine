@@ -8,10 +8,11 @@ import path from 'node:path';
 // only optimized GLB/textures from the catalog are served.
 const root=new URL('..',import.meta.url).pathname;
 const LIMIT=25*1024*1024;
-test('production sources are excluded from the web deployment and runtime manifest',()=>{
- const ignore=readFileSync(path.join(root,'.assetsignore'),'utf8');
- assert.ok(ignore.includes('assets/free/warlike/source-imports/'),'.assetsignore excludes source imports');
- assert.ok(ignore.includes('**/*.fbx'),'.assetsignore excludes FBX sources');
+test('production sources are excluded from the web deployment and runtime manifest',async()=>{
+ const {isWebFile}=await import('../scripts/build-web-output.mjs');
+ assert.equal(isWebFile('assets/free/warlike/source-imports/iron-defiance/creatures/horror/horror-monster/model.fbx'),false);
+ assert.equal(isWebFile('assets/free/warlike/source-imports/iron-defiance/creatures/horror/horror-monster/texture.png'),false);
+ assert.equal(isWebFile('assets/free/warlike/realistic-assets/characters/nations/drc-soldier/drc-soldier.glb'),true);
  const manifestScript=readFileSync(path.join(root,'scripts/build-runtime-manifest.mjs'),'utf8');
  assert.ok(manifestScript.includes("'source-imports'"),'runtime manifest walk skips source imports');
  const runtime=JSON.parse(readFileSync(path.join(root,'runtime-files.json'),'utf8')).files;

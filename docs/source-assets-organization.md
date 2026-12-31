@@ -10,9 +10,13 @@ source 25,44 Mio).
 
 1. **Archive de production** — `assets/free/warlike/source-imports/`
    (FBX, textures sources PNG, inventaire). Jamais déployée sur le Web :
-   exclue par `.assetsignore` (Cloudflare Pages) et par
-   `scripts/build-runtime-manifest.mjs` (export Web). Les noms d'origine
-   sont conservés pour garder les liens de textures internes au FBX.
+   exclue du répertoire de sortie par `scripts/build-web-output.mjs` et
+   de l'export par `scripts/build-runtime-manifest.mjs`. Cloudflare Pages
+   ne lit pas `.assetsignore` (c'est un mécanisme Workers) : le répertoire
+   de sortie propre est le seul levier d'exclusion. Réglage tableau de
+   bord Pages : commande de build `node scripts/build-web-output.mjs`,
+   répertoire de sortie `dist`. Les noms d'origine sont conservés pour
+   garder les liens de textures internes au FBX.
 2. **Conversion / optimisation** — à partir d'une source archivée :
    conversion en GLB, textures redimensionnées/compressées (cible
    navigateur, pas la résolution source), pivot au sol, orientation,

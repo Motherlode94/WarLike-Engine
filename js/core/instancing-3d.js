@@ -104,6 +104,26 @@ export function compatibleAnimatedLod3d(master,lod){
  return Number(lod.triangleCount)>0&&Number(lod.triangleCount)<Number(master.triangleCount);
 }
 
+// Catalog LODs (299 models, LOD1 59% / LOD2 27% of master triangles) carry
+// entry distances in metres. Same +/-10% hysteresis as the animated LOD
+// selector so a unit sitting on a threshold does not pop every frame.
+export function chooseCatalogLod3d(lods,distance,previous=0){
+ if(!Array.isArray(lods)||!Number.isFinite(distance)||distance<0)return 0;
+ const levels=lods.filter(l=>l&&Number.isFinite(l.level)&&Number.isFinite(l.distance)&&l.distance>0).sort((a,b)=>a.distance-b.distance);
+ let level=0;for(const l of levels)if(distance>=l.distance)level=l.level;
+ const prev=levels.find(l=>l.level===previous);
+ if(prev&&level<previous&&distance>=prev.distance*.9)return previous;
+ if(level>previous){const next=levels.find(l=>l.level===level);if(next&&distance<next.distance*1.1)return previous}
+ return level;
+}
+// Static/rigid LOD swap guard: same normalized space (tight tolerance, the
+// catalog tests allow 12% which would visibly jump) and fewer triangles.
+export function compatibleStaticLod3d(master,lod){
+ if(!master||!lod||!(Number(lod.triangleCount)>0)||!(Number(lod.triangleCount)<Number(master.triangleCount)))return false;
+ const close=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.02);
+ return close(master.normalizedSize,lod.normalizedSize)&&Math.abs((master.normalizationScale||0)-(lod.normalizationScale||0))<=Math.max(.02,(master.normalizationScale||0)*.02);
+}
+
 // Frame-local exact pose cache: geometry and clip identity are part of the key.
 // No quantization or cross-frame mutation; callers must treat results as read-only.
 export function createExactPoseCache3d(limit=128){
@@ -190,6 +210,8 @@ export function unusedModelBuffers3d(cache,entities,frame,grace=300){
   if(o.model3dId)active.add(o.model3dId);
   if(o.assetId)active.add(o.assetId);
   for(const level of Array.isArray(o.lodGroup?.animatedLevels)?o.lodGroup.animatedLevels:[])if(level?.modelId)active.add(level.modelId);
+  // Catalog LOD buffers of a referenced master stay resident with it.
+  for(const id of [o.model3dId,o.assetId])if(id){active.add(id+'-lod1');active.add(id+'-lod2')}
  }
  return [...cache].filter(([id,e])=>!active.has(id)&&Number.isFinite(e.lastUsedFrame)&&frame-e.lastUsedFrame>grace).map(([id])=>id);
 }

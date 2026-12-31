@@ -95,7 +95,7 @@ export function gameRuntimeFiles(files,data){
  };
  atlasRefs(data.project);
 
- for(const asset of gameRuntimeModels(data)){if(toolIds.has(asset.id)&&asset.thumbnailUrl?.startsWith('./assets/free/')){const preview=asset.thumbnailUrl.slice(2);toolPreviews.add(preview);toolPreviewDirs.add(preview.slice(0,preview.lastIndexOf('/')+1))}if(asset.url?.startsWith('./assets/free/'))usedModels.add(asset.url.slice(2));for(const texture of asset.textureFiles||[])usedModels.add(texture.replace(/^\.\//,''))}
+ for(const asset of gameRuntimeModels(data)){if(toolIds.has(asset.id)&&asset.thumbnailUrl?.startsWith('./assets/free/')){const preview=asset.thumbnailUrl.slice(2);toolPreviews.add(preview);toolPreviewDirs.add(preview.slice(0,preview.lastIndexOf('/')+1))}if(asset.url?.startsWith('./assets/free/'))usedModels.add(asset.url.slice(2));for(const lod of asset.lods||[])if(lod.url?.startsWith('./assets/free/'))usedModels.add(lod.url.slice(2));for(const texture of asset.textureFiles||[])usedModels.add(texture.replace(/^\.\//,''))}
  // JavaScript: the minified player bundle and the few files it loads beside it.
  const modules=new Set(playerBundleRuntimeFiles),styles=new Set(['style','studio-polish','blueprint-hub','creative-studios','runtime-player','runtime-profiler'].map(n=>'css/'+n+'.css'));
  return files.filter(name=>{

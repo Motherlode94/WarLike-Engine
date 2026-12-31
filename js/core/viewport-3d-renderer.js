@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw as profileDrawRaw,profileStart,runtimeProfiler} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,chooseCatalogLod3d,compatibleStaticLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -42,7 +42,7 @@ import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {get3dAsset} from '../assets/catalog-3d.js';
 import {getAsset} from '../assets/catalog.js';
-import {getModelGeometry,getTextureImage,onModelForgotten} from '../assets/real-models-3d.js';
+import {getModelGeometry,getTextureImage,onModelForgotten,model3dById} from '../assets/real-models-3d.js';
 import {glbVisualPlacement3d} from './glb-visual-transform-3d.js';
 import {graphicsProfile3d,isSoftwareRendererName,renderQuality,setSoftwareRenderer3d,viewportPixelSize,shadows3dEnabled,qualityRenderScale3d,levelPost3d,fogForView} from './render-quality.js';
 import {toolsState} from './view-options.js';
@@ -793,7 +793,7 @@ export function createRenderer3d(vp){
    return mesh.buffer;
   };
  };
- const realGlbBuffers=vp.realGlbBuffers=new Map();let modelBuffersReclaimed=0;const animationStates=new WeakMap(),sharedPoseParts=new WeakSet();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();
+ const realGlbBuffers=vp.realGlbBuffers=new Map();let modelBuffersReclaimed=0;const animationStates=new WeakMap(),sharedPoseParts=new WeakSet();/** Posed parts of each object this frame, borrowed by its FP.02 ghosts. */const ghostPoses=new WeakMap();const animatedHitVertices=vp.animatedHitVertices=new WeakMap();const animationModels=new WeakMap();const animatedLodChoices=new WeakMap();const animatedLodBuffers=new WeakMap();const catalogLodChoices=new WeakMap();
  view3d.modelDiagnostics=()=>[...realGlbBuffers].map(([id,value])=>({id,status:value.textureStatus==='streaming'?'loading':value.status,geometryReady:value.status==='ready',textureStatus:value.textureStatus||null,texturesLoaded:value.texturesLoaded||0,texturesTotal:value.texturesTotal||0,triangles:value.triangles||0,warnings:value.materialWarnings||[],message:value.message||null,maps:value.parts?.map(p=>Object.keys(p.mesh.materialMaps||{}))||[]}));
  // Model allocations are driver-independent requested bytes, not a VRAM reading.
  // textureBytes counts unique GPU bytes: per-model embedded/unshared
@@ -1090,7 +1090,7 @@ view3d.lastViewport={width:w,height:h};
   editorServices.syncFootprintGizmos(state.entities,state.selected,'3d',editorViewActive());
   // Draw opaque surfaces first, then alpha surfaces across ALL entities.
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
-  /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
+  /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,castShadow?:boolean,boundsSphere?:any,ghostShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
   const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
   const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
@@ -1568,6 +1568,28 @@ view3d.lastViewport={width:w,height:h};
        }
       }
      }else animatedLodChoices.delete(o);
+     // Catalog LODs: swap to the authored lower mesh past its entry distance
+     // (Play only, editor stays master). Pose, sockets and hit geometry stay
+     // on the master; an incompatible or unloaded LOD falls back silently.
+     if(state.playing&&!ghost&&renderModel===cached&&o.lodGroup?.catalogLods!==false){
+      const asset=model3dById(id);
+      if(Array.isArray(asset?.lods)&&asset.lods.length){
+       const scale=Math.max(.1,Number(o.lodGroup?.lodDistanceScale)||1);
+       const distance=Math.hypot(position[0]-cam.eye[0],position[1]-cam.eye[1],position[2]-cam.eye[2])/scale;
+       const level=chooseCatalogLod3d(asset.lods,distance,catalogLodChoices.get(o)||0);
+       catalogLodChoices.set(o,level);
+       if(level>0){
+        const lodId=id+'-lod'+level;ensureModel(lodId);const lower=realGlbBuffers.get(lodId);
+        if(lower?.status==='ready'&&lower.textureStatus==='complete'){
+         if(rig&&posed&&socketPose&&compatibleAnimatedLod3d(cached.geometry,lower.geometry)){
+          let track=animatedLodBuffers.get(o);
+          if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
+          renderModel=lower;renderPose=deformGlbParts(lower.geometry,socketPose,{buffers:track.buffers});
+         }else if(!posed&&compatibleStaticLod3d(cached.geometry,lower.geometry)){renderModel=lower;renderPose=null}
+        }
+       }
+      }
+     }
      for(const [partIndex,part] of renderModel.parts.entries()){
       const vertices=renderPose?.[partIndex]||(rig?renderModel.geometry.parts[partIndex].vertices:null);if(vertices&&!renderPose?.[partIndex])sharedPoseParts.add(vertices);
       // A colour set for this material name wins; otherwise the whole-model tint, otherwise the model's own colour.

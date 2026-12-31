@@ -10,7 +10,7 @@ export const defaultConfigurableJoint3d=()=>({enabled:true,connectedId:0,xMotion
 export const defaultNavMeshObstacle=()=>({enabled:true,carve:true,sizeX:0,sizeZ:0,centerX:0,centerZ:0});
 export const defaultNavMeshSurface=()=>({enabled:true,useObjectBounds:true,sizeX:0,sizeZ:0});
 export const defaultNavMeshLink=()=>({enabled:true,startX:0,startZ:0,endX:128,endZ:0,bidirectional:true,width:0});
-export const defaultLodGroup=()=>({enabled:true,cullScreenHeight:.01});
+export const defaultLodGroup=()=>({enabled:true,cullScreenHeight:.01,catalogLods:true,lodDistanceScale:1});
 export const defaultBillboard=()=>({enabled:true,mode:'cylindrical'});
 export const defaultWindZone=()=>({enabled:true,mode:'directional',radius:320,windMain:120,turbulence:40,pulseMagnitude:.5,pulseFrequency:.3});
 
@@ -22,7 +22,7 @@ export const miscComponentLabels=Object.freeze({
  navMeshObstacle:{enabled:'Actif',carve:'Carve · bloque le chemin des agents',sizeX:'Size X (0 = taille de l’objet)',sizeZ:'Size Z / Y au sol (0 = taille de l’objet)',centerX:'Center X',centerZ:'Center Z / Y au sol'},
  navMeshSurface:{enabled:'Actif',useObjectBounds:'Zone = taille de l’objet',sizeX:'Size X (si non)',sizeZ:'Size Z (si non)'},
  navMeshLink:{enabled:'Actif',startX:'Start X (relatif)',startZ:'Start Z / Y au sol',endX:'End X',endZ:'End Z / Y au sol',bidirectional:'Bidirectional',width:'Width'},
- lodGroup:{enabled:'Actif',cullScreenHeight:'Culled sous · part de l’écran (0,01 = 1 %)'},
+ lodGroup:{enabled:'Actif',cullScreenHeight:'Culled sous · part de l’écran (0,01 = 1 %)',catalogLods:'LOD catalogue selon distance',lodDistanceScale:'Échelle des distances LOD'},
  billboard:{enabled:'Actif',mode:'Mode'},
  windZone:{enabled:'Actif',mode:'Mode',radius:'Radius (sphérique)',windMain:'Main',turbulence:'Turbulence',pulseMagnitude:'Pulse Magnitude (0–1)',pulseFrequency:'Pulse Frequency · Hz'}
 });

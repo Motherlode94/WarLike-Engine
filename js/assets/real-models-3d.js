@@ -98,12 +98,22 @@ const bundledCatalogs=[
 ];
 let bundledLoad=null,bundledReady=false;
 const partialModels=new Set();
+// Catalog LOD files become hidden synthetic models (<id>-lod1/2) resolvable
+// by ensureModel, without polluting the library list (+598 entries). They
+// load on demand only; masters keep sockets, hit geometry and animation.
+const registerCatalogLods=asset=>{
+ for(const lod of Array.isArray(asset?.lods)?asset.lods:[]){
+  if(!lod||![1,2].includes(lod.level)||typeof lod.url!=='string'||!lod.url.startsWith('./assets/')||lod.url.includes('..'))continue;
+  const id=asset.id+'-lod'+lod.level;
+  if(!bundledModelLookup.has(id))bundledModelLookup.set(id,{id,shape:'glb',url:lod.url,category:asset.category,name:(asset.name||asset.id)+' LOD'+lod.level,lodOf:asset.id,lodLevel:lod.level});
+ }
+};
 const insertBundledModels=lists=>{
  if(bundledReady)return;
  // Entries registered one by one for a live game are replaced by the full libraries.
  if(partialModels.size){for(let i=realModels3d.length-1;i>=0;i--)if(partialModels.has(realModels3d[i]))realModels3d.splice(i,1);partialModels.clear()}
  realModels3d.splice(0,0,...lists.flat());
- bundledModelLookup.clear();for(const asset of realModels3d)bundledModelLookup.set(asset.id,asset);
+ bundledModelLookup.clear();for(const asset of realModels3d){bundledModelLookup.set(asset.id,asset);registerCatalogLods(asset)}
  bundledReady=true;
 };
 /** Loads the bundled model catalogs once. Resolves when realModels3d is complete. */
@@ -122,7 +132,7 @@ export function registerBundledModels(models=[]){
  for(const asset of models){
   if(!asset||typeof asset.id!=='string'||asset.shape!=='glb'||typeof asset.url!=='string'||!asset.url.startsWith('./assets/')||asset.url.includes('..'))continue;
   if(bundledModelLookup.has(asset.id))continue;
-  realModels3d.unshift(asset);partialModels.add(asset);bundledModelLookup.set(asset.id,asset);
+  realModels3d.unshift(asset);partialModels.add(asset);bundledModelLookup.set(asset.id,asset);registerCatalogLods(asset);
  }
 }
 if(!globalThis.__WARLIKE_RUNTIME__)await ensureBundledModels();

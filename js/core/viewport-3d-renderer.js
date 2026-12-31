@@ -23,7 +23,7 @@ import {ghostObjects,ghostShade} from './ghost-preview.js';
 import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
-import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
+import {createGpuProfiler,profileDraw as profileDrawRaw,profileStart,runtimeProfiler} from './runtime-profiler.js';
 import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
@@ -623,6 +623,9 @@ export function createRenderer3d(vp){
  const instanceAttributes=/** @type {[string,number,number][]} */([['aInstPosition',3,0],['aInstScale',3,12],['aInstRotation',4,24],['aInstColor',4,40]]).map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset}));
  const instancingReady=!!instancedArrays&&!!instancedUniform&&instanceAttributes.every(a=>a.location>=0);
  let shadowDrawing=false;
+ // Draw-call breakdown by pass: draw closures read the executing pass, not
+ // the submitting one, so replayed lists are attributed where they draw.
+ let currentPass='main-opaque';const profileDraw=(vertices,kind)=>profileDrawRaw(vertices,kind,currentPass);
  const drawInstances=(mesh,data,count,roughness,metallic,vertexBuffer=mesh.buffer)=>{
   if(!shadowDrawing){gl.uniform1f(u.roughness,roughness);gl.uniform1f(u.metallic,metallic)}bind(mesh,vertexBuffer,shadowDrawing);
   gl.uniform1i(viewModelUniform,0);gl.uniform1i(useAffineUniform,0);gl.uniform4fv(u.color,[1,1,1,1]);gl.uniform1i(instancedUniform,1);
@@ -1160,7 +1163,7 @@ view3d.lastViewport={width:w,height:h};
     const kind=scatterKinds[chunk.kind],distance=Math.hypot(chunk.center[0]-cam.eye[0],chunk.center[1]-cam.eye[2])-chunk.radius;
     if(distance>kind.draw*reach)continue;
     const mesh=scatterMeshBuffer(chunk.kind);drawn+=chunk.count;
-    opaqueDraws.push({draw:()=>drawInstanceBuffer(mesh,chunk.buffer,chunk.count,chunk.kind==='rock'?.85:.75,kind.sway,time,chunk.kind!=='rock'),object:kind.shadows?null:{castShadows:false},shadowOnly:false,inShadow:kind.shadows});
+    opaqueDraws.push({draw:()=>drawInstanceBuffer(mesh,chunk.buffer,chunk.count,chunk.kind==='rock'?.85:.75,kind.sway,time,chunk.kind!=='rock'),object:kind.shadows?null:{castShadows:false},shadowOnly:false,inShadow:kind.shadows,castShadow:!!kind.shadows,boundsSphere:{c:[chunk.center[0],0,chunk.center[1]],r:chunk.radius}});
    }
    view3d.lastScatterStats={total:cached.total,drawn,limited:cached.limited};
   };
@@ -1171,7 +1174,16 @@ view3d.lastViewport={width:w,height:h};
     let world=position;
     try{const m=object&&affineCorrection3d(object);if(m)world=[0,1,2].map(i=>m[i]*position[0]+m[i+4]*position[1]+m[i+8]*position[2]+m[i+12])}catch{}
     transparentDraws.push({depth:V.dot(V.sub(world,cam.eye),cam.forward),world,draw,object});
-   }else opaqueDraws.push({draw,object,shadowOnly,inShadow});
+   }else{
+    // One shadow predicate for both shadow passes: Mesh Renderer Cast
+    // Shadows Off and helpers never cast, whatever the sun volume says.
+    const castShadow=object?shadowCasting(object)!=='off'&&!((object.lightType||object.audioEnabled)&&!object.assetId&&!object.model3dId)&&!(object._ghost&&!object._ghost.castShadows):true;
+    let boundsSphere=null;
+    if(object&&object.id!==undefined&&!object.socket3d&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)){
+     try{const b=objectBounds3d(object);boundsSphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2*1.5+.5}}catch{}
+    }
+    opaqueDraws.push({draw,object,shadowOnly,inShadow,castShadow,boundsSphere});
+   }
   };
   // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
   // Objects that can still cast a shadow into view are kept for the shadow pass only.
@@ -1401,9 +1413,9 @@ view3d.lastViewport={width:w,height:h};
      if(lit)gl.uniform1i(u.shadowEnabled,1);
     },mesh.alphaMode==='BLEND'||!!fade,o)}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
-    if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,draw:()=>{
+    if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,castShadow:true,draw:()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
-     bind(mesh,vertexBuffer,shadowDrawing);model(p,scale,shade,angle,o);drawMeshTriangles3d(gl,mesh);
+     bind(mesh,vertexBuffer,shadowDrawing);model(p,scale,shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');drawMeshTriangles3d(gl,mesh);
     }});
    };
    // Unity Text Mesh: a textured quad at the object's position, turned with it.
@@ -1687,7 +1699,7 @@ view3d.lastViewport={width:w,height:h};
    for(const batch of instanceBatches.list()){
     if(batch.count<2){stats.singles+=batch.count;const wasShadowOnly=shadowOnly,wasInShadow=inShadow;shadowOnly=batch.shadowOnly;inShadow=batch.castShadows;for(const single of batch.singles)single();shadowOnly=wasShadowOnly;inShadow=wasInShadow;continue}
     stats.batches++;stats.instances+=batch.count;if(batch.vertices)stats.posedInstances+=batch.count;const data=batch.data();
-    opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic,poseBufferFor(batch.mesh,batch.vertices));if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly});
+    opaqueDraws.push({draw:()=>{const lit=batch.unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);drawInstances(batch.mesh,data,batch.count,batch.roughness,batch.metallic,poseBufferFor(batch.mesh,batch.vertices));if(lit)gl.uniform1i(u.shadowEnabled,1)},object:batch.castShadows?null:{castShadows:false},shadowOnly:batch.shadowOnly,castShadow:batch.castShadows});
    }
    view3d.lastInstanceStats={active:instancingActive,...stats};view3d.lastExactPoseStats=exactPoses.stats()}
   // Render all opaque geometry from the sun before drawing its lit version.
@@ -1711,7 +1723,7 @@ view3d.lastViewport={width:w,height:h};
    gl.uniform1f(u.shadowExtent,lightFrame.extent);
    gl.uniform1f(u.shadowNear,lightFrame.near);
    gl.uniform1f(u.shadowFar,lightFrame.far);u.sunFrame=lightFrame;
-   for(const entry of opaqueDraws)if(entry.object?.castShadows!==false&&entry.inShadow!==false)entry.draw();
+   currentPass='shadow-sun';for(const entry of opaqueDraws)if(entry.castShadow!==false&&entry.inShadow!==false)entry.draw();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    // Back to the live camera's Viewport Rect.
    gl.viewport(mainRect.x,mainRect.y,mainRect.width,mainRect.height);
@@ -1731,7 +1743,7 @@ view3d.lastViewport={width:w,height:h};
    // All material primitives of an object share the same bounds in this pass.
    // Preserve the original per-object visibility test, including unbounded entries.
    const shadowBounds=new Map();
-   const casters=opaqueDraws.filter(entry=>entry.object?.castShadows!==false&&!entry.object?.lightType).map(entry=>{
+   const casters=opaqueDraws.filter(entry=>entry.castShadow!==false&&!entry.object?.lightType).map(entry=>{
     const object=entry.object;let sphere=null;
     if(object&&object.id!==undefined){
      if(!shadowBounds.has(object)){
@@ -1743,7 +1755,12 @@ view3d.lastViewport={width:w,height:h};
     // Only rigid, root-level primitives have a guaranteed authored-box bound.
     // Animated, parented, custom and batched geometry keeps the existing path.
     const simple=object&&!object.assetId&&!object.model3dId&&!object.terrainHeightfield&&!object.terrainScatter3d&&!object.cloth&&!object.textMesh&&!object.textMeshPro&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)&&['cube','sphere','cylinder','capsule','cone'].includes(object.meshShape);
-    return {entry,sphere,faceSphere:simple?sphere:null};
+    // GLB vehicles/buildings get the same per-face culling as primitives,
+    // from the authored bounds sphere (with margin). Socket/parented/
+    // animated-character entries keep the conservative distance test only.
+    const category=object?getAsset(object.assetId)?.category:null;
+    const rigidGlb=object&&(object.model3dId||object.assetId)&&!object.socket3d&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)&&!object.terrainHeightfield&&!object.cloth&&category!=='Characters'&&category!=='Monsters';
+    return {entry,sphere:sphere||entry.boundsSphere||null,faceSphere:simple?sphere:rigidGlb?entry.boundsSphere||sphere:null};
    });
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,localShadowAtlas.framebuffer);
@@ -1751,7 +1768,7 @@ view3d.lastViewport={width:w,height:h};
    gl.depthMask(true);gl.disable(gl.BLEND);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    shadowDrawing=true;gl.uniform1i(u.shadowPass,1);gl.uniform1i(u.shadowEnabled,0);gl.uniform1i(u.shadowPerspective,1);gl.enable(gl.SCISSOR_TEST);
    const tile=localShadowAtlas.tile;
-   for(const view of views){
+   currentPass='shadow-local';for(const view of views){
     const x=(view.tile%LOCAL_SHADOW_COLUMNS)*tile,y=Math.floor(view.tile/LOCAL_SHADOW_COLUMNS)*tile;
     gl.viewport(x,y,tile,tile);gl.scissor(x,y,tile,tile);
     gl.uniform3fv(u.shadowEye,view.eye);gl.uniform3fv(u.shadowRight,view.right);gl.uniform3fv(u.shadowUp,view.up);gl.uniform3fv(u.shadowForward,view.forward);
@@ -1767,10 +1784,10 @@ view3d.lastViewport={width:w,height:h};
    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,localShadowAtlas.texture);gl.uniform1i(u.localShadowAtlas,8);
    gl.uniform1f(u.localShadowTexel,1/tile);gl.uniform1i(u.localShadows,1);gl.activeTexture(gl.TEXTURE0);
   }
-  for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
+  currentPass='main-opaque';for(const entry of opaqueDraws)if(!entry.shadowOnly)entry.draw();
   view3d.lastCullStats=cullStats;sweepTextMeshes();sweepTextPro();textProRenderer().beginFrame();
   transparentDraws.sort((a,b)=>b.depth-a.depth);
-  for(const entry of transparentDraws)entry.draw();
+  currentPass='main-transparent';for(const entry of transparentDraws)entry.draw();currentPass='main-opaque';
   // Under a river or lake: the veil with light ripples over the whole view.
   if(view3d.underwater&&waterPass)waterPass.underwater({tint:view3d.underwater.tint,time:now/1000,depth:view3d.underwater.depth,aspect:mainRect.width/Math.max(1,mainRect.height),ice:view3d.underwater.ice});
   gl.depthMask(true);gl.disable(gl.BLEND);
@@ -1794,7 +1811,7 @@ view3d.lastViewport={width:w,height:h};
      gl.uniform3fv(u.eye,pose.eye);gl.uniform3fv(u.forward,pose.forward);gl.uniform3fv(u.right,pose.right);gl.uniform3fv(u.up,pose.up);
      gl.uniform1f(u.aspect,rect.width/rect.height);setProjectionUniforms(gl,u,pose);
      gl.uniform3fv(u.flashPos,pose.eye);gl.uniform3fv(u.flashDir,pose.forward);
-     for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
+     currentPass='camera-stack';for(const entry of opaqueDraws)if(!entry.ghostShadow)entry.draw();
      const sorted=transparentDraws.map(entry=>({entry,d:V.dot(V.sub(entry.world,pose.eye),pose.forward)})).sort((a,b)=>b.d-a.d);
      for(const {entry} of sorted)entry.draw();
      gl.depthMask(true);gl.disable(gl.BLEND);
@@ -1835,7 +1852,7 @@ view3d.lastViewport={width:w,height:h};
      gl.useProgram(program);gl.uniform1i(u.shadowPass,0);cam=pose;
      gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.forward,cam.forward);gl.uniform3fv(u.right,cam.right);gl.uniform3fv(u.up,cam.up);
      gl.uniform1f(u.aspect,pw/ph);setProjectionUniforms(gl,u,cam);gl.uniform3fv(u.flashPos,cam.eye);gl.uniform3fv(u.flashDir,cam.forward);
-     for(const entry of opaqueDraws)if(!entry.shadowOnly&&!entry.ghostShadow)entry.draw();
+     currentPass='secondary';for(const entry of opaqueDraws)if(!entry.shadowOnly&&!entry.ghostShadow)entry.draw();
      const sorted=transparentDraws.filter(entry=>!entry.uiPlane).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
      for(const {entry} of sorted)entry.draw();
      gl.readPixels(0,0,pw,ph,gl.RGBA,gl.UNSIGNED_BYTE,secondaryTarget.bytes);
@@ -1902,7 +1919,7 @@ view3d.lastViewport={width:w,height:h};
       // and the active material shaders. Keep the existing shadow/IBL uniforms.
       const hidden=editorHiddenInactiveIds(state.entities);
        const gameGeometry=entry=>!entry.shadowOnly&&!entry.ghostShadow&&(!entry.object||!hidden.has(entry.object.id)&&!entry.object._ghost&&entry.object!==view3d.assetPlacementPreview&&!((entry.object.lightType||entry.object.audioEnabled)&&!entry.object.assetId&&!entry.object.model3dId));
-       for(const entry of opaqueDraws)if(gameGeometry(entry))entry.draw();
+       currentPass='preview';for(const entry of opaqueDraws)if(gameGeometry(entry))entry.draw();
        gl.depthMask(true);gl.disable(gl.BLEND);
        const sorted=transparentDraws.filter(entry=>!entry.uiPlane&&gameGeometry(entry)).map(entry=>({entry,d:V.dot(V.sub(entry.world,cam.eye),cam.forward)})).sort((a,b)=>b.d-a.d);
        for(const {entry} of sorted)entry.draw();
@@ -1938,6 +1955,8 @@ view3d.lastViewport={width:w,height:h};
     }
    }
   }
+  currentPass='main-opaque';
+  view3d.lastPassStats={passes:runtimeProfiler.currentFrame?structuredClone(runtimeProfiler.currentFrame.passes||{}):{},opaqueEntries:opaqueDraws.length,transparentEntries:transparentDraws.length,secondaryDue,cameraStack:cameraStack.length,localShadowViews:localTiles.filter(t=>t>=0).length};
   endGpuProfile();endRenderProfile();finishProfile();
   if(captureFrame){const resolve=captureFrame;captureFrame=null;try{resolve(canvas.toDataURL('image/png'))}catch{resolve(null)}}
  }

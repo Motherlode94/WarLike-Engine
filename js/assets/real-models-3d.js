@@ -4,6 +4,7 @@ import {packageGlb,imageResource} from './glb-package.js';
 import {packagedModels3d} from './imported-models-3d.js';
 import {readAnimationRig,normalMatrix3,transformNormal as applyNormal} from '../core/gltf-animation.js';
 import {partMaterialName} from '../core/model-material-colors.js';
+import {mergeOpaqueParts3d} from '../core/instancing-3d.js';
 import {bindSharedAnimationRig,sharedAnimationSource} from '../core/shared-animation-source.js';
 import {warlikeRegistryModels3d} from './warlike-collection-index.js';
 // WarLike static glTF 2.0 GLB mesh loader. No eval, scripts or external binary executables.
@@ -314,6 +315,9 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
  };
  for(const root of roots)walk(root,identity(),0);
  if(!parts.length||!usableTriangles)throw Error('Aucun triangle compatible dans ce GLB');
+ // One draw per node+material instead of one per primitive (vehicles carry
+ // dozens of opaque primitives); articulated nodes stay separate parts.
+ const mergedParts=mergeOpaqueParts3d(parts);parts.length=0;parts.push(...mergedParts);
  // Compute bounds in one pass without duplicating every position in JS arrays.
  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
  for(const part of parts)for(let j=0;j<part.vertices.length;j+=6)for(let k=0;k<3;k++){const v=part.vertices[j+k];if(!Number.isFinite(v))throw Error('Géométrie GLB non finie');min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)}

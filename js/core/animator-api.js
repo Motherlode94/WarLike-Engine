@@ -265,7 +265,7 @@ export function setAnimatorRootMotion(owner,on){
  * updated by hand leaves the pose to the rig's own clip, as before.
  * @param {any} owner
  */
-export const animatorDrivesPose=owner=>!!owner?.animatorGraph&&!!owner._animatorFrame&&(owner.animatorGraph.enabled!==false||owner._animatorDrivenByHand===true);
+export const animatorDrivesPose=(owner,frame=owner?._animatorFrame)=>!!owner?.animatorGraph&&!!frame&&(owner.animatorGraph.enabled!==false||owner._animatorDrivenByHand===true);
 const frameUse=new WeakMap();
 function useOf(owner){let u=frameUse.get(owner);if(!u||u.frame!==gameTime.frame){u={frame:gameTime.frame,auto:0,manual:false};frameUse.set(owner,u)}return u}
 function stepCounted(owner,dt,options){

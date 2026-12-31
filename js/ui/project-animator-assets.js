@@ -9,12 +9,21 @@ import {workspace} from '../core/workspaces.js';
 import {toWorld} from '../core/camera.js';
 import {view3d} from '../core/viewport-3d.js';
 import {
- animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,
+ animatorControllerAssets,createAnimatorControllerAsset,assignAnimatorControllerAsset,assignAnimatorControllerToMany,
  removeAnimatorControllerAsset,validateAnimatorControllerAsset,animatorControllerDiagnostics
 } from '../core/animator-controller-assets.js';
 
 export const animatorControllerDragType='application/x-warlike-animator-controller';
 
+export function applyAnimatorControllerToSelection(project,objects,controllerId,{confirmReplace=()=>false}={}){
+ const targets=[...new Set((objects||[]).filter(Boolean))];
+ if(!targets.length)throw Error('Sélectionne au moins un GameObject dans Hierarchy (Ctrl+clic pour plusieurs soldats).');
+ if(!animatorControllerAssets(project).some(a=>a.id===controllerId))throw Error('Animator Controller absent du projet actif.');
+ const result=assignAnimatorControllerToMany(project,targets,controllerId,{
+  confirmReplace:replacing=>confirmReplace(replacing,controllerId)
+ });
+ return result.assigned.length>0;
+}
 export function applyAnimatorControllerToObject(project,object,controllerId,{confirmReplace=()=>false}={}){
  if(!object||typeof controllerId!=='string'||!controllerId)throw Error('GameObject ou Controller manquant.');
  if(!animatorControllerAssets(project).some(a=>a.id===controllerId))throw Error('Animator Controller absent du projet actif.');
@@ -133,7 +142,7 @@ export function mountAnimatorControllerProjectAssets(host){
   section.hidden=!assets.length&&!issues.length;
   diagnostics.hidden=!issues.length;diagnostics.textContent='⚠ '+issues.length+' diagnostic(s)';
   diagnostics.title=issues.join('\n');diagnostics.onclick=()=>window.alert(issues.join('\n'));
-  summary.textContent=assets.length+' Controller(s) du projet · glisser sur un GameObject dans Scene, Hierarchy ou Inspector';
+  summary.textContent=assets.length+' Controller(s) du projet · glisser sur un GameObject, ou sélectionner plusieurs soldats (Ctrl+clic) puis cliquer le Controller pour l’assigner à tous';
   list.replaceChildren();
   for(const asset of assets){
    const row=document.createElement('div');row.className='warlike-project-animator-item';
@@ -147,12 +156,12 @@ export function mountAnimatorControllerProjectAssets(host){
    });
    handle.onclick=()=>{
     if(state.playing)return;
-    const object=state.entities.find(o=>o.id===state.selected.at(-1));
-    if(!object){window.alert('Sélectionne un GameObject dans Hierarchy.');return}
+    const objects=state.selected.map(id=>state.entities.find(o=>o.id===id)).filter(Boolean);
+    if(!objects.length){window.alert('Sélectionne un ou plusieurs GameObjects dans Hierarchy (Ctrl+clic pour plusieurs soldats).');return}
     try{
-     if(applyAnimatorControllerToObject(gameProject,object,asset.id,{
-      confirmReplace:()=>window.confirm('Remplacer le graphe Animator de « '+object.name+' » ? Les clips et l’Avatar seront conservés.')
-     })){record('Assigner Animator Controller');notify()}
+     if(applyAnimatorControllerToSelection(gameProject,objects,asset.id,{
+      confirmReplace:replacing=>window.confirm('Assigner « '+asset.name+' » à '+objects.length+' objet(s) ('+objects.map(o=>o.name).join(', ')+') ? Le graphe existant de '+replacing.length+' objet(s) sera remplacé, clips et Avatar conservés. Chaque objet reçoit sa propre copie du graphe.')
+     })){record('Assigner Animator Controller à '+objects.length+' objet(s)');notify()}
     }catch(error){window.alert('Animator Controller : '+error.message)}
    };
    const rename=document.createElement('button');rename.type='button';rename.textContent='Renommer';rename.disabled=state.playing;
@@ -214,6 +223,9 @@ export function mountAnimatorControllerProjectAssets(host){
    action(row,'Assigner',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),projectId=gameProject.id;if(!owner)throw Error('Sélectionne un GameObject.');
     const modelId=owner.model3dId||owner.assetId,g=await getModelGeometry(modelId);if(state.playing||gameProject.id!==projectId||!state.entities.includes(owner)||(owner.model3dId||owner.assetId)!==modelId)return;
     assignNativeAnimationAsset(gameProject,owner,asset.id,g.rig);record('Assigner clip natif');notify();});
+   action(row,'Créer un état Animator',async()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1));if(!owner)throw Error('Sélectionne un GameObject.');
+    const result=await dropNativeAnimationOnObject(owner,asset.id,{addState:true});
+    if(result)window.alert('État « '+result.state.name+' » créé dans l’Animator de « '+owner.name+' ». Ouvre le graphe Animator pour le relier.');});
    action(row,'Renommer',()=>{const name=window.prompt('Nom de la ressource',asset.clip.name);if(name===null)return;renameNativeAnimationAsset(gameProject,asset.id,name);record('Renommer animation native');notify();});
    action(row,'Supprimer',()=>{if(!window.confirm('Supprimer la ressource ? Les copies locales restent intactes.'))return;if(removeNativeAnimationAsset(gameProject,asset.id)){record('Supprimer animation native');notify();}});
    action(row,'Publier depuis sélection',()=>{const owner=state.entities.find(o=>o.id===state.selected.at(-1)),names=owner?.animationRig?.clips?.map(c=>c.name)||[];if(!names.length)throw Error('Aucun clip local.');const name=window.prompt('Clip source : '+names.join(' · '),names[0]);if(name===null||!window.confirm('Publier une nouvelle révision de la ressource ?'))return;updateNativeAnimationAsset(gameProject,asset.id,owner,name);record('Publier révision animation');notify();});

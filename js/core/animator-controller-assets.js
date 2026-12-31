@@ -68,6 +68,25 @@ export function assignAnimatorControllerAsset(project,object,id,{replace=true,sh
  if(shared)object.animatorControllerShared=true;else delete object.animatorControllerShared;
  return asset;
 }
+/**
+ * Assign one Controller to several GameObjects at once (multi-selected
+ * soldiers). Each object receives its own graph clone, so later edits on one
+ * soldier never leak into the others. Validation happens before any object
+ * is touched: a bad Controller or a refused replacement changes nothing.
+ */
+export function assignAnimatorControllerToMany(project,objects,id,{confirmReplace=null,shared=true}={}){
+ const asset=animatorControllerAssets(project).find(a=>a.id===id);
+ if(!asset)throw Error('Animator Controller introuvable dans ce projet.');
+ const errors=validateAnimatorControllerAsset(asset);
+ if(errors.length)throw Error('Controller invalide : '+errors.join('; '));
+ const targets=[...new Set((objects||[]).filter(Boolean))];
+ if(!targets.length)throw Error('Sélectionne au moins un GameObject.');
+ const replacing=targets.filter(o=>o.animatorGraph);
+ if(replacing.length&&confirmReplace&&!confirmReplace(replacing,asset))return {assigned:[],skipped:targets};
+ for(const object of targets)assignAnimatorControllerAsset(project,object,id,{shared});
+ return {assigned:targets,skipped:[]};
+}
+
 export function saveAnimatorControllerAsset(project,object,{id=object?.animatorControllerId,entities=[]}={}){
  const asset=animatorControllerAssets(project).find(a=>a.id===id);
  if(!asset)throw Error('Aucun Controller réutilisable associé au GameObject.');

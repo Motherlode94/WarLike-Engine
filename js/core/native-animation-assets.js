@@ -3,6 +3,7 @@ import {defaultAnimationRig,inspectAnimationRig,compileSkeletalClip} from './ske
 import {createHumanoidAvatar,retargetHumanoidClip} from './humanoid-avatar.js';
 import {inspectAnimatorGraph} from './animator-graph.js';
 import {uniqueAnimationName} from './animation-library.js';
+import {skeletonCompatibility,transferClipBetweenModels} from './animator-setup.js';
 const clone=v=>structuredClone(v);
 export const nativeAnimationSchema='warlike.animation.asset.v1';
 export function validateNativeAnimationAsset(a){
@@ -55,12 +56,20 @@ export function applyNativeAnimationDrop(project,owner,id,targetRig,{sourceRig=n
  if(modelId===asset.modelId){clip=clone(asset.clip);clip.name=name;}
  else{
   if(!sourceRig?.nodes||!targetRig.skins?.length)throw Error('Rig source ou skin cible absent.');
-  if(asset.clip.channels.some(c=>sourceRig.nodes.filter(n=>n.name===c.bone).length!==1))throw Error('Os source absent ou ambigu.');
-  const compiled=compileSkeletalClip(sourceRig,asset.clip);
-  clip=retargetHumanoidClip(sourceRig,targetRig,compiled,createHumanoidAvatar(sourceRig),config.avatar||createHumanoidAvatar(targetRig),{name,fps:Math.min(30,Math.floor(511/compiled.duration))});
+  const missingSource=[...new Set(asset.clip.channels.map(c=>c.bone).filter(bone=>sourceRig.nodes.filter(n=>n.name===bone).length!==1))];
+  if(missingSource.length)throw Error('Os source absent ou ambigu : '+missingSource.join(', ')+'. Transfert refusé.');
+  // Compatible skeletons (same or canonical bone names): direct transfer,
+  // keys preserved. Otherwise fall back to humanoid retargeting, which
+  // refuses explicitly when required humanoid bones are missing.
+  if(skeletonCompatibility(sourceRig,targetRig,asset.clip).compatible){
+   clip=transferClipBetweenModels(sourceRig,targetRig,asset.clip,{name});
+  }else{
+   const compiled=compileSkeletalClip(sourceRig,asset.clip);
+   clip=retargetHumanoidClip(sourceRig,targetRig,compiled,createHumanoidAvatar(sourceRig),config.avatar||createHumanoidAvatar(targetRig),{name,fps:Math.min(30,Math.floor(511/compiled.duration))});
+  }
   clip.loop=asset.clip.loop!==false;
  }
- if(clip.channels.some(c=>targetRig.nodes.filter(n=>n.name===c.bone).length!==1))throw Error('Os cible absent ou ambigu.');
+ const missingTarget=[...new Set(clip.channels.map(c=>c.bone).filter(bone=>targetRig.nodes.filter(n=>n.name===bone).length!==1))];if(missingTarget.length)throw Error('Os cible absent ou ambigu : '+missingTarget.join(', ')+'. Transfert refusé, rien n’a été copié.');
  const next={...config,enabled:true,clips:[...config.clips,clip]};
  const errors=inspectAnimationRig(next);if(errors.length)throw Error(errors.join(' · '));
  let graph=null,item=null;

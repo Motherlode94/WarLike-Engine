@@ -14202,6 +14202,7 @@
     "js/core/animator-controller-assets.js",
     "js/core/animator-graph.js",
     "js/core/animator-model-template.js",
+    "js/core/animator-setup.js",
     "js/core/annotations.js",
     "js/core/asset-browser.js",
     "js/core/asset-user-folders.js",

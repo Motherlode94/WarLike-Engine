@@ -15,8 +15,8 @@ export function renderAnimator3d(root,owner){
   const save=label=>{record('Animator 3D : '+label);notify()};
   body.append(el('p',clips.length+' clips originaux · squelette et poids du fichier GLB.'));
   const flag=(title,key,fallback)=>{const label=el('label'),input=el('input');label.className='logic-flag';input.type='checkbox';input.checked=owner[key]??fallback;input.disabled=state.playing;input.onchange=()=>{owner[key]=input.checked;save(title)};label.append(input,document.createTextNode(title));body.append(label)};
-  flag('Transitions automatiques selon le gameplay','animationAuto',true);flag('Prévisualiser dans la scène','animationPreview',false);flag('Lecture en boucle','animationLoop',true);
-  const label=el('label','Clip à prévisualiser'),select=el('select');select.setAttribute('aria-label','Animation 3D');select.disabled=state.playing;
+  flag('Transitions automatiques selon le gameplay','animationAuto',true);flag('Prévisualisation éditeur dans la scène (hors Play)','animationPreview',false);flag('Lecture en boucle','animationLoop',true);
+  const label=el('label','Clip de prévisualisation éditeur (ne change pas le Play)'),select=el('select');select.setAttribute('aria-label','Animation 3D');select.disabled=state.playing;
   for(const clip of clips){const option=el('option',clip.name+' · '+clip.duration.toFixed(2)+' s');option.value=clip.name;select.append(option)}select.value=owner.animation3dClip||resolveAnimationClip(clips,'idle')?.name||clips[0].name;
   select.onchange=()=>{owner.animation3dClip=select.value;owner.animationAuto=false;owner.animationPreview=true;save('Choisir le clip')};label.append(select);body.append(label);
   const speedLabel=el('label','Vitesse de lecture'),speed=el('input');speed.type='number';speed.min='.1';speed.max='4';speed.step='.1';speed.value=owner.animationSpeed||1;speed.disabled=state.playing;speed.onchange=()=>{owner.animationSpeed=Math.max(.1,Math.min(4,Number(speed.value)||1));save('Vitesse')};speedLabel.append(speed);body.append(speedLabel);

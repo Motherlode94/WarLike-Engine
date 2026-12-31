@@ -68,3 +68,7 @@ Le premier scénario accepte `WARLIKE_CHROMIUM`, le second `WARLIKE_CHROMIUM_EXE
 - Les fixtures historiques représentent des formats pris en charge ; elles ne certifient pas toutes les sauvegardes utilisateur.
 
 Le lot 04 reste en cours et aucune priorité structurelle globale n'est cochée automatiquement.
+
+## Complément du 18 décembre 2026 — poignées 2D, Collider et Inspector
+
+`scripts/test-gizmo-drag-browser.mjs` (`gizmo-drag-browser.yml`) ajoute ce que ce lot laissait ouvert : la matrice des poignées 2D (déplacer X, Y, libre ; tourner ; échelle) avec une caméra zoomée, et, en 2D comme en 3D, la concordance entre Transform, géométrie dessinée, Collider et Inspector après chaque glisser. Il a révélé un zéro négatif laissé par la rotation autour de X, corrigé dans `quaternionEuler3d`. Détail et suite dans `docs/manipulation-audit.md`.

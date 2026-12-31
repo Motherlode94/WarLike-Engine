@@ -1,3 +1,4 @@
+import {underInactiveParent} from './active-hierarchy.js';
 // WarLike rendering controls shared by the existing 2D/3D workspaces.
 const KEY='warlike.render.quality.v1';
 const defaults={lighting2d:true,ambient2d:.72,lightRadius2d:210,shadows2d:true,shadows3d:true,exposure3d:1.15,fog3d:.01,graphics3d:'auto',lowResolution3d:.75};
@@ -32,6 +33,12 @@ export function levelPost3d(post){return resolvedGraphicsLevel3d()==='low'&&post
 export function qualityRenderScale3d(){return resolvedGraphicsLevel3d()==='low'?renderQuality.lowResolution3d:1}
 const clamp=(v,a,b,d)=>Number.isFinite(Number(v))?Math.min(b,Math.max(a,Number(v))):d;
 export const renderQuality={...defaults};
+// A Scene view convenience, never a project/quality edit. The Game/exports
+// always use the authored fog and the historical atmospheric haze.
+export function fogForView(fog,sceneView,showSceneFog,legacyDensity=renderQuality.fog3d){
+ const suppressed=sceneView&&showSceneFog===false;
+ return {fog:suppressed?{...fog,blend:0}:fog,legacyDensity:suppressed?0:legacyDensity,hazeEnabled:!suppressed};
+}
 // Keep the 3D drawing buffer bounded on high-DPI and large screens while preserving aspect ratio.
 export function viewportPixelSize(width,height,devicePixelRatio=1,{maxRatio=2,maxPixels=2560*1440}={}){
  const w=Number(width),h=Number(height),ratio=Number(devicePixelRatio);
@@ -65,7 +72,7 @@ export function drawLighting2d(ctx,entities,camera,width,height){
  ctx.fillStyle='rgba(7,12,23,'+((1-renderQuality.ambient2d)*.76).toFixed(3)+')';ctx.fillRect(0,0,width,height);
  ctx.globalCompositeOperation='screen';
  for(const o of entities){
-  if(!o||o.enabled===false||o.lightEnabled===false||!['point','spot'].includes(o.lightType))continue;
+  if(!o||o.enabled===false||underInactiveParent(o,entities)||o.lightEnabled===false||!['point','spot'].includes(o.lightType))continue;
   const intensity=clamp(o.lightIntensity,0,10,1),radius=clamp(o.lightRange,1,120,10)*renderQuality.lightRadius2d/10;
   const x=(Number(o.x||0)+Number(o.w||0)/2)*camera.zoom+camera.x;
   const y=(Number(o.y||0)+Number(o.h||0)/2)*camera.zoom+camera.y;

@@ -5,6 +5,8 @@ import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {compileAttachedScript} from '../core/war-script-runtime.js';
 import {gameProject} from '../core/game-project.js';
+import {catalog,urlFor} from '../assets/catalog.js';
+import {canvasEditSize,applyPicture,filePicture} from './ui-canvas-view.js';
 const LIFECYCLE=new Set(['Awake','Start','Update','FixedUpdate','LateUpdate','OnEnable','OnDisable','OnDestroy']);
 /** Public methods a Button may call on an object's scripts (none or one simple parameter), like Unity's list. @param {any} target */
 function callableMethods(target){
@@ -42,6 +44,19 @@ function onClickList(body,entity){
  const add=document.createElement('button');add.type='button';add.textContent='＋ Ajouter';add.disabled=state.playing||list.length>=16;add.setAttribute('aria-label','Ajouter un appel On Click');
  add.onclick=()=>commit([...list,{targetId:0,method:'',argument:''}],'ajouter');box.append(add);body.append(box);
 }
+/** The picture of an element: chosen in the 2D Library — in 3D projects too — or brought from the computer. @param {HTMLElement} body @param {any} entity */
+function picturePicker(body,entity){
+ const box=document.createElement('details');box.className='warlike-picture-picker';const title=document.createElement('summary'),e=entity.uiElement,asset=e.sprite?catalog.find(a=>a.id===e.sprite):null;title.textContent='🖼 Choisir une image'+(asset?' · '+asset.name:e.texture?' · image importée':'');box.append(title);
+ const put=picture=>{if(state.playing||!applyPicture(entity,picture))return;record('Image de '+entity.name);notify()};
+ box.addEventListener('toggle',()=>{if(!box.open||box.childElementCount>1)return;
+  const search=document.createElement('input'),grid=document.createElement('div'),note=document.createElement('p');search.type='search';search.placeholder='Rechercher : button, panel, icon…';search.setAttribute('aria-label','Rechercher une image');search.style.width='100%';grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;max-height:230px;overflow:auto;margin:6px 0';note.className='inspector-note';
+  const fill=()=>{const words=search.value.toLowerCase().split(/\s+/).filter(Boolean),rank=a=>/^ui|interface|hud|button|panel|icon/i.test(a.id+' '+a.category)?0:1,found=catalog.filter(a=>{const t=(a.id+' '+a.name+' '+a.category).toLowerCase();return words.every(w=>t.includes(w))}).sort((a,b)=>rank(a)-rank(b)).slice(0,60);
+   grid.replaceChildren(...found.map(a=>{const b=document.createElement('button');b.type='button';b.title=a.name;b.disabled=state.playing;b.style.cssText='aspect-ratio:1;padding:3px;background:#20252b';const img=document.createElement('img');img.loading='lazy';img.alt=a.name;img.src=urlFor(a.id);img.style.cssText='width:100%;height:100%;object-fit:contain';b.append(img);b.onclick=()=>put({sprite:a.id,name:a.name});return b}));note.textContent=found.length?'':'Aucune image trouvée.'};
+  search.oninput=fill;box.append(search,grid,note);
+  if(['image','rawImage'].includes(e.kind)){const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif';file.disabled=state.playing;file.setAttribute('aria-label','Importer une image');file.onchange=async()=>{const list=state.entities;try{const picture=await filePicture(file.files?.[0]||null);if(state.entities===list)put(picture)}catch(error){note.textContent=String(error?.message||error)}};box.append(file)}
+  fill()});
+ body.append(box);
+}
 // Native UI authoring inspector. Stores component data on GameObjects rather
 // than a separate HTML UI builder. No event/script execution in editor.
 const panel=(root,title)=>{
@@ -57,7 +72,8 @@ export function uiRectPlacement(entity){
  if(!canvas||canvas===entity)return null;
  // The canvas is laid out at the size of the game view (Canvas Scaler), in canvas units.
  const view=globalThis.document?.getElementById?.('viewport'),ref=validateUiCanvas(canvas.uiCanvas).referenceResolution;
- const w=view?.clientWidth>0?view.clientWidth:ref[0],h=view?.clientHeight>0?view.clientHeight:ref[1];
+ // While the Canvas is edited flat, at the screen size chosen there.
+ const flat=canvasEditSize(),w=flat?flat[0]:view?.clientWidth>0?view.clientWidth:ref[0],h=flat?flat[1]:view?.clientHeight>0?view.clientHeight:ref[1];
  let item=null;try{item=uiLayoutTree(state.entities,w,h,{all:true}).find(i=>i.id===entity.id)}catch{}
  if(item){const k=1/(item.scale||1),sc=r=>({x:r.x*k,y:r.y*k,width:r.width*k,height:r.height*k});return {rect:sc(item.rect),parent:sc(item.parentRect),driven:item.driven}}
  // Inactive objects are not laid out: place them against the canvas.
@@ -121,7 +137,7 @@ export function renderUiComponentsInspector(root,entity){
   row.append(caption,select);body.append(row);
  };
  const pair=(body,component,key,label,low,high,step=1)=>{
-  const row=document.createElement('div');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;row.append(caption);
+  const row=document.createElement('div');row.className='property-row warlike-pair';const caption=document.createElement('span');caption.textContent=label;row.append(caption);
   const values=entity[component][key];
   for(let i=0;i<2;i++){
    const input=document.createElement('input');input.type='number';input.step=String(step);input.value=String(values[i]);input.disabled=state.playing;
@@ -152,13 +168,16 @@ export function renderUiComponentsInspector(root,entity){
   flag(body,'uiCanvas','scaleText','Canvas Scaler · mettre aussi le texte à l’échelle');
   flag(body,'uiCanvas','enabled','Canvas activé');
  }
- if(entity.uiRect){
+ if(entity.uiRect&&entity.uiCanvas&&entity.uiCanvas.renderMode!=='world'){const body=panel(root,'UI RectTransform');const note=document.createElement('p');note.className='inspector-note';note.textContent='Le Canvas occupe tout l’écran : sa taille suit le Canvas Scaler. Place ses enfants, pas lui.';body.append(note)}
+ else if(entity.uiRect){
   entity.uiRect=validateUiRect(entity.uiRect);
   const body=panel(root,'UI RectTransform');body.parentElement.open=true; // Unity shows the RectTransform first, unfolded
   rectTransformFields(body,entity,{save,disabled:state.playing});
-  pair(body,'uiRect','anchorMin','Anchor Min',0,1,.05);pair(body,'uiRect','anchorMax','Anchor Max',0,1,.05);
-  pair(body,'uiRect','pivot','Pivot',0,1,.05);pair(body,'uiRect','anchoredPosition','Position ancrée',-100000,100000);
-  pair(body,'uiRect','sizeDelta','Size Delta',-100000,100000);
+  // What the fields above already say in another way is folded.
+  const more=document.createElement('details'),title=document.createElement('summary');more.className='warlike-rect-more';title.textContent='Ancres et pivot (valeurs)';more.append(title);body.append(more);
+  pair(more,'uiRect','anchorMin','Anchor Min',0,1,.05);pair(more,'uiRect','anchorMax','Anchor Max',0,1,.05);
+  pair(more,'uiRect','pivot','Pivot',0,1,.05);pair(more,'uiRect','anchoredPosition','Position ancrée',-100000,100000);
+  pair(more,'uiRect','sizeDelta','Size Delta',-100000,100000);
   number(body,'uiRect','rotation','Rotation (°)',-360,360);
   flag(body,'uiRect','enabled','RectTransform activé');
  }
@@ -166,17 +185,26 @@ export function renderUiComponentsInspector(root,entity){
   entity.uiElement={...defaultUiElement(),...entity.uiElement};
   const body=panel(root,'UI Element');
   options(body,'uiElement','kind','Type',[['panel','Panel'],['text','Text'],['button','Button'],['progress','Barre de progression'],['image','Image'],['rawImage','Raw Image'],['minimap','Mini-map']]);
-  for(const [key,label] of [['dataKey','Clé objectif / chrono / variable'],['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic']]){
+  for(const [key,label] of [['text','Texte'],['color','Fond'],['textColor','Couleur du texte'],['eventName','Signal WarNode au clic'],['dataKey','Clé objectif / chrono / variable / sélection']]){
    const row=document.createElement('label');row.className='property-row';
    const caption=document.createElement('span');caption.textContent=label;
    const input=document.createElement('input');input.type='text';input.value=String(entity.uiElement[key]||'');input.maxLength=256;input.disabled=state.playing;input.setAttribute('aria-label',label);
-   input.onchange=()=>{const value=input.value.trim();if(['color','textColor'].includes(key)&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise.');input.reportValidity();return}input.setCustomValidity('');save('uiElement',key,value)};
-   row.append(caption,input);body.append(row);
+   input.onchange=()=>{const value=input.value.trim();if(['color','textColor'].includes(key)&&!/^#[0-9a-f]{6}$/i.test(value)){input.setCustomValidity('Couleur hexadécimale requise.');input.reportValidity();return}input.setCustomValidity('');
+    // A new Button keeps Unity's pale state colours for a white graphic only: once recoloured, they follow its colour.
+    const u=entity.uiElement;if(key==='color'&&u.kind==='button'&&u.highlightedColor==='#f5f5f5'&&u.pressedColor==='#c8c8c8'&&u.disabledColor==='#c8c8c8'&&!/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(value)){delete u.highlightedColor;delete u.pressedColor;delete u.disabledColor};save('uiElement',key,value)};
+   row.append(caption,input);
+   if(['color','textColor'].includes(key)){
+    // A colour is picked with the eyes; the code stays beside it for who has one to paste.
+    const both=document.createElement('span'),picker=document.createElement('input');both.style.cssText='display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px';picker.type='color';picker.value=/^#[0-9a-f]{6}$/i.test(input.value)?input.value:'#ffffff';picker.disabled=state.playing;picker.setAttribute('aria-label',label+' · choisir');picker.style.cssText='width:100%;height:28px;padding:2px';picker.oninput=()=>{input.value=picker.value};picker.onchange=()=>{input.value=picker.value;input.onchange()};input.replaceWith(both);both.append(picker,input)}
+   body.append(row);
   }
-  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['objective','Objectif'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
+  if(['image','rawImage','button','panel','minimap'].includes(entity.uiElement.kind))picturePicker(body,entity);
+  options(body,'uiElement','dataBinding','Valeur de jeu',[['none','Texte fixe'],['health','Santé'],['stamina','Endurance'],['selection','Sélection (nom)'],['selectedHealth','Sélection · Santé'],['selectedStamina','Sélection · Endurance'],['objective','Objectif'],['alert','Alerte HUD'],['timer','Chronomètre'],['variable','Variable Blueprint']]);
   number(body,'uiElement','dataMax','Maximum variable / chrono',.001,1000000000,.1);
   number(body,'uiElement','healthTargetId','ID cible · 0 = joueur',0,1000000000,1);
   flag(body,'uiElement','interactable','Interactable (Play)');
+  number(body,'uiElement','opacity','Opacité (0 à 1)',0,1,.05,1);
+  if(entity.uiElement.kind==='progress'){number(body,'uiElement','fillAmount','Valeur sans liaison (0 à 1)',0,1,.05,0);const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent='Fond de la barre';const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(entity.uiElement.backColor)?entity.uiElement.backColor:'#1e2630';input.disabled=state.playing;input.onchange=()=>save('uiElement','backColor',input.value);row.append(caption,input);body.append(row)}
   if(entity.uiElement.kind==='button')onClickList(body,entity);
   const kind=entity.uiElement.kind,text=(key,label,placeholder='')=>{
    const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent=label;

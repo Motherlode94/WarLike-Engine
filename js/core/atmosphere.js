@@ -7,6 +7,7 @@
 //             smooth transition. It dims the sun, greys the sky, thickens the fog, shows
 //             rain or snow, and flashes lightning in a storm.
 // Pure maths here; the 3D view, the precipitation overlay and the Blueprint runtime use it.
+import {underInactiveParent} from './active-hierarchy.js';
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max,fallback=min)=>Math.max(min,Math.min(max,n(value,fallback)));
 const on=c=>!!c&&typeof c==='object'&&c.enabled!==false;
@@ -16,10 +17,12 @@ const unit=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
 
 export const weatherTypes=Object.freeze(['clear','cloudy','rain','storm','snow','fog']);
-// New fields (rays, haze, clouds) are neutral: a Sky saved without them draws exactly as before.
+// New fields (rays, clouds) are neutral. Haze is opt-in: a Sky created now starts with none
+// (haze:'off'); 'auto'/'custom' are voluntary choices, and a Sky saved without the field
+// keeps the historical haze unless the project opted into explicit fog defaults (below).
 export const defaultSky=()=>({enabled:true,hour:14,cycle:false,dayMinutes:24,sun:true,sunSize:1,moon:true,stars:true,glow:.6,eventName:'',
  rays:false,rayIntensity:.6,rayLength:.6,
- haze:'auto',hazeDensity:1,hazeColor:'#3d576e',hazeStart:22,hazeHeight:0,
+ haze:'off',hazeDensity:1,hazeColor:'#3d576e',hazeStart:22,hazeHeight:0,
  clouds:false,cloudCover:.4,cloudScale:1,cloudSpeed:1,cloudShadows:true});
 export const defaultWeather=()=>({enabled:true,type:'clear',intensity:.6,windDirection:20,windStrength:.3,transition:4,lightning:true,auto:false,autoTypes:'clear ; cloudy ; rain',autoInterval:60,eventName:'',thunderEvent:'',
  // Global temperature (off: every river and lake keeps its own °C, as before).
@@ -31,7 +34,7 @@ export const atmosphereLabels=Object.freeze({
   clouds:'Nuages dans le ciel',cloudCover:'Nuages · couverture sans Weather (0–1)',cloudScale:'Nuages · taille',cloudSpeed:'Nuages · vitesse (× vent)',cloudShadows:'Nuages · ombres et rayons au sol'},
  weather:{enabled:'Actif',type:'Temps',intensity:'Intensité (0–1)',windDirection:'Vent · direction (degrés)',windStrength:'Vent · force (0–1)',transition:'Durée de transition (s)',lightning:'Éclairs pendant l’orage',auto:'Changer de temps tout seul',autoTypes:'Temps possibles « clear ; cloudy ; rain »',autoInterval:'Durée de chaque temps (s)',eventName:'Signal émis quand le temps change',thunderEvent:'Signal émis à chaque éclair',globalTemperature:'Température globale (pilote l’eau Gaia : glace, vapeur)',temperature:'Température de base (°C)',dayNightSwing:'Écart jour / nuit (°C)'}});
 export const atmosphereOptions=Object.freeze({weather:{type:[['clear','Dégagé'],['cloudy','Nuageux'],['rain','Pluie'],['storm','Orage'],['snow','Neige'],['fog','Brouillard']]},
- sky:{haze:[['auto','Automatique · celle d’origine'],['custom','Personnalisée · densité, couleur, hauteur'],['off','Aucune']]}});
+ sky:{haze:[['auto','Automatique · brume d’origine (activation volontaire)'],['custom','Personnalisée · densité, couleur, hauteur'],['off','Aucune']]}});
 const calm=()=>({cloud:0,rain:0,snow:0,fog:0,storm:0});
 // What a kind of weather asks for at a given intensity: cloud cover, rain, snow, fog, storm (each 0–1).
 export function weatherTargets(type,intensity=.6){
@@ -45,8 +48,8 @@ export function weatherTargets(type,intensity=.6){
   default:return calm();
  }
 }
-export const weatherOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.weather))||null;
-export const skyOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.sky))||null;
+export const weatherOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.weather)&&!underInactiveParent(o,entities))||null;
+export const skyOwner=entities=>entities.find(o=>o&&o.enabled!==false&&!o._sequenceDestroyed&&on(o.sky)&&!underInactiveParent(o,entities))||null;
 const typeList=text=>String(text??'').split(/[;,]+/).map(v=>v.trim()).filter(v=>weatherTypes.includes(v)).slice(0,12);
 // Asks for another weather (Blueprint, scripts): the change is smooth, over `transition` seconds.
 export function setWeather(o,type,intensity=null,transition=null){
@@ -87,7 +90,7 @@ export const sunPathAt=hour=>{const theta=((n(hour,12)-6)/24)*Math.PI*2;return u
 //   weather : the weather values, or null
 //   fog     : fog asked by the weather ({amount, color}), or null
 // Without Sky nor Weather, `solar` is returned as given: nothing changes.
-export function atmosphereFrame(entities,solar,hour,{playing=false,manualSun=false}={}){
+export function atmosphereFrame(entities,solar,hour,{playing=false,manualSun=false,legacyHaze=legacyHazeDefault}={}){
  const weather=weatherFrame(entities,playing),owner=skyOwner(entities);
  if(!weather&&!owner)return {solar,sky:null,weather:null,fog:null};
  let s=solar;const cloud=weather?.cloud||0,flash=weather?.flash||0;
@@ -104,18 +107,29 @@ export function atmosphereFrame(entities,solar,hour,{playing=false,manualSun=fal
    sunOn:c.sun!==false&&sunDirection[1]>-.06?(1-cloud)*(manualSun?1:Math.min(1,solar.intensity+.25)):0,sunCos:Math.cos(1.6*clamp(c.sunSize??1,.2,6,1)*Math.PI/180),glow:clamp(c.glow??.6,0,1,.6)*(1-cloud*.8),
    moonOn:c.moon!==false&&-path[1]>-.06?(1-cloud)*night:0,stars:c.stars!==false?night*(1-cloud):0};
  }
- return {solar:s,sky,weather,fog,effects:skyEffects(entities,weather)};
+ return {solar:s,sky,weather,fog,effects:skyEffects(entities,weather,{legacyHaze})};
 }
 const hex3=(value,fallback)=>{const m=/^#([0-9a-f]{6})$/i.exec(String(value||''));return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255):fallback};
 export const LEGACY_HAZE=Object.freeze({density:1,color:[.24,.34,.43],start:22,height:0});
+// Historical implicit haze (no Sky, or a Sky saved before the haze field): on for every
+// project that predates explicit fog defaults, so existing scenes keep their Play/export
+// look. A new project turns it off (game-project.js): fog then only comes from a voluntary
+// choice — Lighting fog, Sky haze 'auto'/'custom', Weather, or a Volume. Scripts stay optional.
+let legacyHazeDefault=true;
+export const setLegacyHazeDefault=value=>{legacyHazeDefault=value!==false;return legacyHazeDefault};
+export const legacyHazeEnabled=()=>legacyHazeDefault;
 // Rays, haze and clouds asked by the Sky (and the weather): what the renderer and the sky pass draw.
 //   rays   : null or {intensity, length (m)}
-//   haze   : {density, color, start (m), height (m, 0 = uniform)}; legacy values without a Sky
+//   haze   : {density, color, start (m), height (m, 0 = uniform)}; density 0 unless asked for
+//            (Sky 'auto'/'custom') or kept by a pre-existing project's historical default
 //   clouds : null or {cover, scale, speed, windDirection, windStrength, shadows, storm}
-export function skyEffects(entities,weather=null){
+export function skyEffects(entities,weather=null,{legacyHaze=legacyHazeDefault}={}){
  const owner=skyOwner(entities||[]),c=owner?.sky;
- const haze=!c||c.haze!=='custom'&&c.haze!=='off'?{...LEGACY_HAZE,color:[...LEGACY_HAZE.color]}:c.haze==='off'?{...LEGACY_HAZE,density:0,color:[...LEGACY_HAZE.color]}
-  :{density:clamp(c.hazeDensity,0,10,1),color:hex3(c.hazeColor,[...LEGACY_HAZE.color]),start:clamp(c.hazeStart,0,100000,22),height:clamp(c.hazeHeight,0,100000,0)};
+ // 'custom' = authored values, 'auto' = the historical haze asked for on purpose, 'off' = none.
+ // No Sky / no field / unknown value: historical haze only where the project still allows it.
+ const haze=c?.haze==='custom'?{density:clamp(c.hazeDensity,0,10,1),color:hex3(c.hazeColor,[...LEGACY_HAZE.color]),start:clamp(c.hazeStart,0,100000,22),height:clamp(c.hazeHeight,0,100000,0)}
+  :c?.haze==='auto'||legacyHaze&&c?.haze!=='off'?{...LEGACY_HAZE,color:[...LEGACY_HAZE.color]}
+  :{...LEGACY_HAZE,density:0,color:[...LEGACY_HAZE.color]};
  const rays=c&&c.rays===true&&clamp(c.rayIntensity,0,3,.6)>0?{intensity:clamp(c.rayIntensity,0,3,.6),length:clamp(c.rayLength,.05,1,.6)}:null;
  const cover=weather?clamp(weather.cloud,0,1,0):clamp(c?.cloudCover,0,1,.4);
  const clouds=c&&c.clouds===true?{cover,scale:clamp(c.cloudScale,.1,10,1),speed:clamp(c.cloudSpeed,0,20,1),windDirection:weather?n(weather.windDirection,20):20,windStrength:weather?clamp(weather.windStrength,0,1,.3):.3,shadows:c.cloudShadows!==false,storm:weather?clamp(weather.storm,0,1,0):0}:null;

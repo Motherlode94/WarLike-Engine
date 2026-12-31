@@ -1,12 +1,13 @@
 import {glbVisualScale3d} from './glb-visual-transform-3d.js';
 import {rotationQuaternion3d} from './collider-3d.js';
+import {remapEntityReferences} from './scene-instance.js';
 import {multiplyMatrix4Math,invertMatrix4Math} from './math-kernel.js';
 // WarLike Core V2 — independent, versioned scene graph. No browser dependency.
 const clone=value=>structuredClone(value);
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const vector=(input,defaultValue)=>Array.isArray(input)&&input.length===3&&input.every(finite)?[...input]:[...defaultValue];
 export function createScene(name='Untitled'){
- return {schema:'warlike.scene.v2',id:'scene-'+crypto.randomUUID(),name,objects:[]};
+ return {schema:'warlike.scene.v2',rotationOrder:ROTATION_ORDER_3D,id:'scene-'+crypto.randomUUID(),name,objects:[]};
 }
 export function createGameObject(name='GameObject',id=crypto.randomUUID()){
  return {id,name,parentId:null,active:true,components:[
@@ -23,7 +24,7 @@ export function addComponent(object,component){
  if(component.type==='Transform'&&object.components.some(c=>c.type==='Transform'))throw Error('Transform unique par GameObject');
  const entry=clone(component);object.components.push(entry);return entry;
 }
-// Column-major affine Matrix4 (metres, XYZ Euler degrees) for the canonical
+// Column-major affine Matrix4 (metres, Euler degrees composed Y · X · Z) for the canonical
 // scene graph. Matrix overrides preserve affine shear after Keep World reparent.
 export const identityMatrix4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 export function multiplyMatrix4(a,b){
@@ -32,10 +33,15 @@ export function multiplyMatrix4(a,b){
 export function invertMatrix4(input){
  try{return invertMatrix4Math(input)}catch{throw Error('Transform parent non inversible (échelle nulle ou matrice singulière)')}
 }
-export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[1,1,1]){
+// Rotation order of the three angles: Y · X · Z, the order of the renderer, the physics, the cameras and the scripts
+// (rotationQuaternion3d, Unity). Until MAN.02 the hierarchy alone composed X · Y · Z: the children of a parent turned
+// about two axes were drawn away from it. 'XYZ' only reads what was saved before (syncAffineReference3d, scenes
+// without `rotationOrder`).
+export const ROTATION_ORDER_3D='YXZ';
+export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[1,1,1],order=ROTATION_ORDER_3D){
  if(![position,rotation,scale].every(v=>Array.isArray(v)&&v.length===3&&v.every(finite)))throw Error('Transform TRS invalide');
  const [x,y,z]=rotation.map(v=>v*Math.PI/360),cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
- const qx=sx*cy*cz+cx*sy*sz,qy=cx*sy*cz-sx*cy*sz,qz=cx*cy*sz+sx*sy*cz,qw=cx*cy*cz-sx*sy*sz;
+ const s=order==='XYZ'?1:-1,qx=sx*cy*cz+cx*sy*sz,qy=cx*sy*cz-sx*cy*sz,qz=cx*cy*sz+s*sx*sy*cz,qw=cx*cy*cz-s*sx*sy*sz;
  const x2=qx*2,y2=qy*2,z2=qz*2,xx=qx*x2,xy=qx*y2,xz=qx*z2,yy=qy*y2,yz=qy*z2,zz=qz*z2,wx=qw*x2,wy=qw*y2,wz=qw*z2;
  return [
   (1-yy-zz)*scale[0],(xy+wz)*scale[0],(xz-wy)*scale[0],0,
@@ -44,36 +50,45 @@ export function composeTransformMatrix(position=[0,0,0],rotation=[0,0,0],scale=[
   ...position,1
  ];
 }
-export function decomposeTransformMatrix(m){
+export function decomposeTransformMatrix(m,order=ROTATION_ORDER_3D){
  if(!Array.isArray(m)||m.length!==16||!m.every(finite))throw Error('Matrice de transformation invalide');
  const position=[m[12],m[13],m[14]],scale=[Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])];
  if(scale.some(v=>v<1e-10))return null;
  const determinant=m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5]);
  if(determinant<0)scale[0]=-scale[0];
  const a=m.map((v,i)=>i<12?v/scale[Math.floor(i/4)]:v);
- const clamp=(v)=>Math.max(-1,Math.min(1,v));const y=Math.asin(clamp(a[8]));
- const x=Math.abs(a[8])<.9999999?Math.atan2(-a[9],a[10]):Math.atan2(a[6],a[5]);
- const z=Math.abs(a[8])<.9999999?Math.atan2(-a[4],a[0]):0;
- const rotation=[x,y,z].map(v=>v*180/Math.PI),reconstructed=composeTransformMatrix(position,rotation,scale);
+ let x,y,z;
+ if(order==='XYZ'){
+  const free=Math.abs(a[8])<.9999999;y=Math.asin(Math.max(-1,Math.min(1,a[8])));
+  x=free?Math.atan2(-a[9],a[10]):Math.atan2(a[6],a[5]);z=free?Math.atan2(-a[4],a[0]):0;
+ }else{
+  // Looking straight up or down (X = ±90°), Y and Z turn about the same axis: Z is given as 0.
+  const flat=Math.hypot(a[1],a[5]),free=flat>1e-7;x=Math.atan2(-a[9],flat);
+  y=free?Math.atan2(a[8],a[10]):Math.atan2(-a[2],a[0]);z=free?Math.atan2(a[1],a[5]):0;
+ }
+ // Rounded at 1e-11°: a quarter turn is given back as 90, not 89.99999999999999.
+ const rotation=[x,y,z].map(v=>Math.round(v*180/Math.PI*1e11)/1e11),reconstructed=composeTransformMatrix(position,rotation,scale,order);
  if(reconstructed.some((v,i)=>Math.abs(v-m[i])>1e-7*Math.max(1,Math.abs(m[i]))))return null;
  return {position,rotation,scale};
 }
-export const localTransformMatrix=object=>{
+/** Rotation order of a canonical scene; a scene saved before MAN.02 has no `rotationOrder`. */
+export const sceneRotationOrder3d=scene=>scene?.rotationOrder===ROTATION_ORDER_3D?ROTATION_ORDER_3D:'XYZ';
+export const localTransformMatrix=(object,order=ROTATION_ORDER_3D)=>{
  const t=object?.components?.find(c=>c.type==='Transform');
  if(!t)throw Error('Transform requis');
  if(t.matrix!==undefined){
   if(!Array.isArray(t.matrix)||t.matrix.length!==16||!t.matrix.every(finite))throw Error('Matrice affine invalide');
   return [...t.matrix];
  }
- return composeTransformMatrix(t.position,t.rotation,t.scale);
+ return composeTransformMatrix(t.position,t.rotation,t.scale,order);
 };
 export function worldTransformMatrices(scene){
  const errors=validateScene(scene);if(errors.length)throw Error(errors.join('; '));
- const byId=new Map(scene.objects.map(o=>[o.id,o])),cache=new Map();
+ const byId=new Map(scene.objects.map(o=>[o.id,o])),cache=new Map(),order=sceneRotationOrder3d(scene);
  const compute=id=>{
   if(cache.has(id))return cache.get(id);
   const o=byId.get(id);if(!o)throw Error('GameObject absent');
-  const local=localTransformMatrix(o),parent=o.parentId===null||o.parentId===undefined?null:compute(o.parentId);
+  const local=localTransformMatrix(o,order),parent=o.parentId===null||o.parentId===undefined?null:compute(o.parentId);
   const world=parent?multiplyMatrix4(parent,local):local;
   cache.set(id,world);return world;
  };
@@ -84,7 +99,7 @@ export function setLocalTransform(scene,id,{position,rotation,scale}){
  const object=scene.objects.find(o=>o.id===id);if(!object)throw Error('GameObject introuvable');
  const t=object.components.find(c=>c.type==='Transform');
  const next={position:position??t.position,rotation:rotation??t.rotation,scale:scale??t.scale};
- const m=composeTransformMatrix(next.position,next.rotation,next.scale);
+ const m=composeTransformMatrix(next.position,next.rotation,next.scale,sceneRotationOrder3d(scene));
  if(next.scale.some(v=>Math.abs(v)<1e-10))throw Error('Échelle nulle interdite');
  Object.assign(t,next);delete t.matrix;delete t.matrixMode;
  return m;
@@ -99,7 +114,7 @@ export function reparent(scene,id,parentId,{keepWorld=true}={}){
  if(keepWorld){
   const worlds=worldTransformMatrices(scene);
   local=parentId===null?[...worlds.get(id)]:multiplyMatrix4(invertMatrix4(worlds.get(parentId)),worlds.get(id));
-  const decomposition=decomposeTransformMatrix(local);
+  const decomposition=decomposeTransformMatrix(local,sceneRotationOrder3d(scene));
   const t=object.components.find(c=>c.type==='Transform');
   if(decomposition){Object.assign(t,decomposition);delete t.matrix;delete t.matrixMode}
   else{t.matrix=local;t.matrixMode='affine';t.position=[local[12],local[13],local[14]]}
@@ -193,27 +208,53 @@ export function deleteEntitySubtrees(entities,ids){
 }
 // Unity naming for duplicates: "Cube" -> "Cube (1)", "Cube (1)" -> "Cube (2)",
 // always the next number not already used by an object of the same base name.
-export function unityDuplicateName(name,taken){
+// `used` (one Map per batch) keeps the last number of each name: names are only added, the search never starts again.
+export function unityDuplicateName(name,taken,used=null){
  const base=String(name??'GameObject').replace(/\s\(\d+\)$/,'');
- let n=1;while(taken.has(base+' ('+n+')'))n++;
+ let n=used?.get(base)||1;while(taken.has(base+' ('+n+')'))n++;used?.set(base,n);
  return base+' ('+n+')';
 }
+/**
+ * What a copy of these objects is made of: the chosen roots (an object inside another chosen one is not a root), their
+ * children, and what is attached to them by a Bone or Sprite Socket (the weapon in a hand), wherever it is in the hierarchy.
+ */
+export function copiedObjects(entities,ids){
+ const {byId,children}=hierarchyIndex(entities),chosen=new Set(ids.filter(id=>byId.has(id)));
+ const roots=[...chosen].filter(id=>{const seen=new Set([id]);for(let p=byId.get(id).parentId;p!=null&&byId.has(p)&&!seen.has(p);p=byId.get(p).parentId){if(chosen.has(p))return false;seen.add(p)}return true});
+ const attached=new Map();for(const o of entities)for(const socket of [o.socket3d,o.socket2d])if(socket?.targetId!=null){if(!attached.has(socket.targetId))attached.set(socket.targetId,[]);attached.get(socket.targetId).push(o)}
+ const all=new Set(),todo=[...roots];while(todo.length){const id=todo.pop();if(all.has(id))continue;all.add(id);for(const list of [children.get(id),attached.get(id)])if(list)for(const o of list)todo.push(o.id)}
+ return {roots,all};
+}
+/** An independent copy: every reference to an object copied with it follows, any other reference (a Manager…) is kept. */
+export function relinkCopy(copy,idMap){
+ const {id,parentId}=copy,out=remapEntityReferences(copy,idMap);Object.assign(out,{id,parentId});
+ delete out.sceneObjectId; // identity of the original in the scene file: two objects cannot share it
+ // A copied prefab instance is an instance of its own; a piece copied out of an instance is no longer part of it.
+ if(copy.prefabInstanceRootId!=null||copy.prefabLinks){
+  const links=(copy.prefabLinks||[]).filter(l=>idMap.has(l.rootId)).map(l=>({...l,rootId:idMap.get(l.rootId)}));
+  if(links.length){const closest=links.at(-1);Object.assign(out,{prefabLinks:links,prefabSourceId:closest.prefabId,prefabNodeKey:closest.nodeKey,prefabInstanceRootId:closest.rootId})}
+  else if(idMap.has(copy.prefabInstanceRootId))out.prefabInstanceRootId=idMap.get(copy.prefabInstanceRootId);
+  else for(const field of ['prefabSourceId','prefabNodeKey','prefabInstanceRootId','prefabLinks','prefabOverrides'])delete out[field];
+ }
+ return out;
+}
 export function duplicateEntitySubtrees(entities,ids,nextId,{offset=24}={}){
- const byId=new Map(entities.map(o=>[o.id,o]));
- const roots=ids.filter(id=>byId.has(id)&&!ids.some(parent=>parent!==id&&descendants(entities,parent).has(id)));
- const all=new Set();for(const id of roots)for(const child of descendants(entities,id))all.add(child);
- const idMap=new Map();let serial=nextId;const taken=new Set(entities.map(o=>o.name));
+ const {roots:chosen,all}=copiedObjects(entities,ids),roots={includes:id=>top.has(id)},top=new Set(chosen);
+ const idMap=new Map(),used=new Map();let serial=nextId;for(const o of entities)if(o.id>=serial)serial=o.id+1;
+ const taken=new Set(entities.map(o=>o.name));
  for(const o of entities)if(all.has(o.id))idMap.set(o.id,serial++);
  const copies=entities.filter(o=>all.has(o.id)).map(o=>{
   const clone=structuredClone(o);
   clone.id=idMap.get(o.id);
   // Roots get Unity's numbered name; children keep their names, like Unity.
-  if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken);taken.add(clone.name)}
+  if(roots.includes(o.id)){clone.name=unityDuplicateName(o.name,taken,used);taken.add(clone.name)}
   clone.parentId=idMap.get(o.parentId)??(o.parentId??null);
+  // An object held by a character that is copied with it is held by the copy, not by the original.
+  for(const socket of [clone.socket3d,clone.socket2d])if(socket&&idMap.has(socket.targetId))socket.targetId=idMap.get(socket.targetId);
   if(roots.includes(o.id)){if(Number.isFinite(clone.x))clone.x+=offset;if(Number.isFinite(clone.y))clone.y+=offset;}
   return clone;
  });
- return {entities:[...entities,...copies],selected:roots.map(id=>idMap.get(id)),nextId:serial};
+ return {entities:[...entities,...copies.map(copy=>relinkCopy(copy,idMap))],selected:chosen.map(id=>idMap.get(id)),nextId:serial};
 }
 
 // WebGL affine bridge. Keep in canonical scene graph so packaged editor runtimes include it.
@@ -228,20 +269,34 @@ export const hasAffinePose=o=>finiteMatrix(o?.worldMatrix3d)&&finiteMatrix(o?.ma
 // compare both). Everything the hierarchy writes back is therefore normalised:
 // `v+0` turns -0 into 0 and changes nothing else.
 const positiveZeros=matrix=>{for(let i=0;i<matrix.length;i++)matrix[i]+=0;return matrix};
+// The renderer asks for these several times per object and per pass, and most objects do not move between two images:
+// the last result is kept with the numbers it came from (compared, not assumed), and shared frozen.
+/** @type {WeakMap<object,{world:number[],reference:number[],value:number[]}>} */
+const corrections=new WeakMap();
+const sameMatrix=(a,b)=>{for(let i=0;i<16;i++)if(a[i]!==b[i])return false;return true};
 export function affineCorrection3d(o){
+ const world=o?.worldMatrix3d,reference=o?.matrixReference3d;
+ const kept=o&&typeof o==='object'?corrections.get(o):null;
+ if(kept&&Array.isArray(world)&&Array.isArray(reference)&&world.length===16&&reference.length===16&&sameMatrix(world,kept.world)&&sameMatrix(reference,kept.reference))return kept.value;
  if(!hasAffinePose(o))return null;
- return multiplyMatrix4(o.worldMatrix3d,invertMatrix4(o.matrixReference3d));
+ const value=Object.freeze(multiplyMatrix4(world,invertMatrix4(reference)));
+ corrections.set(o,{world:[...world],reference:[...reference],value});return value;
 }
+/** @type {WeakMap<object,number[]>} */
+const normals=new WeakMap();
 export function normalMatrix3d(m){
+ const kept=m&&typeof m==='object'?normals.get(m):null;if(kept)return kept;
  if(!finiteMatrix(m))throw Error('Matrice affine invalide');
  const inv=invertMatrix4(m);
  // Column-major inverse-transpose of linear 3x3.
- return [inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ const normal=[inv[0],inv[4],inv[8],inv[1],inv[5],inv[9],inv[2],inv[6],inv[10]];
+ if(Object.isFrozen(m))normals.set(m,Object.freeze(normal));
+ return normal;
 }
-export function legacyReferenceMatrix3d(o){
+export function legacyReferenceMatrix3d(o,order=ROTATION_ORDER_3D){
  return positiveZeros(composeTransformMatrix([
   (Number(o.x)||0)/64,Number(o.elevation3d)||0,(Number(o.y)||0)/64
- ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1]));
+ ],[Number(o.rotationX3d)||0,-(Number(o.rotation)||0),Number(o.rotationZ3d)||0],[1,1,1],order));
 }
 // Moving the editor gizmo must not discard authored affine shear.
 // This updates the world matrix with an exact delta in the editor's world frame.
@@ -268,6 +323,27 @@ export function updateAffineEditorPose3d(o,previousWorld=o.worldMatrix3d,previou
  return true;
 }
 
+/**
+ * Bring the matrices of an object up to its x / y / elevation / rotation fields, written directly by the Inspector,
+ * scripts, physics or animation. Returns true when they were behind.
+ * Matrices saved before MAN.02 have their reference in the X · Y · Z order: they are converted once so that the object
+ * stays exactly where it was drawn (its correction, world · reference⁻¹, is the same before and after).
+ * The physics calls it before the hierarchy of the same frame: the move is kept in worldMoved3d until the hierarchy has
+ * turned it into a local matrix. Without it a child (a NavMeshAgent under a group) was put back in place every frame.
+ */
+const worldMoved3d=new WeakSet();
+export function syncAffineReference3d(o){
+ if(!hasAffinePose(o))return false;
+ const reference=legacyReferenceMatrix3d(o),behind=m=>m.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
+ if(!behind(reference))return false;
+ if(!behind(legacyReferenceMatrix3d(o,'XYZ'))){
+  o.worldMatrix3d=positiveZeros(multiplyMatrix4(affineCorrection3d(o),reference));o.matrixReference3d=reference;worldMoved3d.add(o);return true;
+ }
+ const moved=updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+ if(moved)worldMoved3d.add(o);
+ return moved;
+}
+
 // ---- Pivot frames (Unity's transform) --------------------------------------------------------------------------------
 // An object's world matrix is built at x/elevation/y with its rotation (legacyReferenceMatrix3d), while the renderer draws
 // it around its centre: x + w/2, elevation + h/2, y + depth/2, turning about that centre. Unity's transform is that pivot.
@@ -289,6 +365,19 @@ export function worldFromPivotFrame3d(f,o){const s=pivotShift3d(f,o),m=[...f];m[
 // Sync the legacy editor's world-space coordinates with canonical parent/child
 // matrices. A child's localMatrix3d is authoritative after its first attach.
 // Physics-driven dynamic children remain world-authoritative during Play.
+// What the last calculation left on each object. An object that differs was moved since, whoever moved it: script,
+// physics, agent, animation, JavaScript, Inspector. Only its branch has to be calculated again.
+const hierarchyPose=['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d','parentId','worldMatrix3d','matrixReference3d','localMatrix3d','localSpace3d'];
+/** @type {WeakMap<object,any[]>} */
+const calculatedPoses=new WeakMap();
+const keepHierarchyPose3d=o=>{let kept=calculatedPoses.get(o);if(!kept)calculatedPoses.set(o,kept=new Array(hierarchyPose.length));for(let i=0;i<hierarchyPose.length;i++)kept[i]=o[hierarchyPose[i]]};
+/** Was this object moved since the hierarchy was last calculated (or never calculated)? @param {any} o */
+export function movedSinceHierarchy3d(o){
+ const kept=calculatedPoses.get(o);if(!kept)return true;
+ for(let i=0;i<hierarchyPose.length;i++)if(o[hierarchyPose[i]]!==kept[i])return true;
+ return worldMoved3d.has(o);
+}
+const LOCAL_SPACE_3D='pivot-yxz';
 export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=false,worldOverrideIds=null}={}){
  if(!Array.isArray(entities))throw Error('Entités invalides');
  const byId=new Map(entities.map(o=>[o.id,o])),cache=new Map(),visiting=new Set();
@@ -302,8 +391,7 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const reference=legacyReferenceMatrix3d(o);
   // Inspector, scripts and legacy controllers may mutate x/y/rotation directly.
   // Convert those world-space edits into an affine delta before propagating.
-  const externalEdit=hasAffinePose(o)&&reference.some((v,i)=>Math.abs(v-o.matrixReference3d[i])>1e-8);
-  if(externalEdit)updateAffineEditorPose3d(o,[...o.worldMatrix3d],[...o.matrixReference3d]);
+  syncAffineReference3d(o);const externalEdit=worldMoved3d.delete(o);
   // Articulation Body links are simulated bodies too (the immovable root excepted).
   const articulated=!!o.articulationBody&&o.articulationBody.enabled!==false&&o.articulationBody.immovable!==true
    // A Wheel Collider object is placed by its vehicle (suspension, steering, spin).
@@ -311,12 +399,12 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
   const worldDriven=externalEdit||(physicsOwnsDynamics&&(o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic||articulated))||worldOverrideIds?.has(o.id);
   let world;
   if(parentWorld){
-   // Local matrix between the parent's and the child's pivot frames (localSpace3d: 'pivot'). A local matrix saved before
-   // (between corners, no marker) is computed again from the saved world pose: nothing moves, once (idempotent).
+   // Local matrix between the parent's and the child's pivot frames (LOCAL_SPACE_3D). A local matrix saved before
+   // (between corners, no marker; or 'pivot', parent turned in the X · Y · Z order) is computed again from the saved world pose: nothing moves, once (idempotent).
    const parentFrame=pivotFrame3d(parentWorld,parent);
-   if(worldDriven||!Array.isArray(o.localMatrix3d)||o.localSpace3d!=='pivot'){
+   if(worldDriven||!Array.isArray(o.localMatrix3d)||o.localSpace3d!==LOCAL_SPACE_3D){
     const absolute=hasAffinePose(o)?o.worldMatrix3d:reference;
-    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentFrame),pivotFrame3d(absolute,o)));o.localSpace3d='pivot';
+    o.localMatrix3d=positiveZeros(multiplyMatrix4(invertMatrix4(parentFrame),pivotFrame3d(absolute,o)));o.localSpace3d=LOCAL_SPACE_3D;
     world=positiveZeros([...absolute]);
    }else{
     if(o.localMatrix3d.length!==16||!o.localMatrix3d.every(finite))throw Error('Transformation locale de '+o.name+' invalide');
@@ -334,10 +422,26 @@ export function updateEditorEntityHierarchy3d(entities,{physicsOwnsDynamics=fals
    if(o.localSpace3d!==undefined)delete o.localSpace3d;
    world=hasAffinePose(o)?o.worldMatrix3d:reference;
   }
+  keepHierarchyPose3d(o);
   cache.set(id,world);visiting.delete(id);return world;
  };
  for(const o of entities)calculate(o.id);
  return cache;
+}
+
+// A newly authored child must have its legacy affine fields before history, save or Play
+// can observe it. Resolve only its ancestor chain, on copies: never rewrite siblings
+// or other authored objects, and do not wait for a renderer frame.
+export function initializeEditorChildHierarchy3d(entities,child){
+ if(child.parentId==null)return child;
+ const byId=new Map(entities.map(o=>[o.id,o])),chain=[child],seen=new Set([child.id]);
+ for(let id=child.parentId;id!=null;){
+  if(seen.has(id))throw Error('Cycle de parentage 3D');
+  const parent=byId.get(id);if(!parent)break;
+  seen.add(id);chain.push(structuredClone(parent));id=parent.parentId;
+ }
+ updateEditorEntityHierarchy3d(chain);
+ return child;
 }
 
 // Snap in world metres. Keep one quantization implementation for project-drop
@@ -472,6 +576,48 @@ export function snapSurfaceFeature3d(hit,mode='surface',{radius=.15}={}){
   }
  }
  return best?{...hit,point:[...best],snapKind:mode,snapDistance:bestDistance}:hit;
+}
+
+// ---- Snapping the move handle (MAN.05) ----
+/** The eight corners of the box an object is drawn in (its turn, then its hierarchy correction), in metres. */
+export function drawnBoxCorners3d(o,box){
+ const q=rotationQuaternion3d(o),c=affineCorrection3d(o),corners=[];
+ for(const i of [-.5,.5])for(const j of [-.5,.5])for(const k of [-.5,.5]){
+  const v=[i*box.w,j*box.h,k*box.d],t=[2*(q.y*v[2]-q.z*v[1]),2*(q.z*v[0]-q.x*v[2]),2*(q.x*v[1]-q.y*v[0])];
+  const p=[box.x+v[0]+q.w*t[0]+q.y*t[2]-q.z*t[1],box.y+v[1]+q.w*t[1]+q.z*t[0]-q.x*t[2],box.z+v[2]+q.w*t[2]+q.x*t[1]-q.y*t[0]];
+  corners.push(c?[0,1,2].map(r=>c[r]*p[0]+c[r+4]*p[1]+c[r+8]*p[2]+c[r+12]):p);
+ }
+ return corners;
+}
+// Corner numbers of drawnBoxCorners3d that differ by one side of the box.
+const BOX_EDGES_3D=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+/** Corner or edge of a native primitive near a hit on it; the hit itself when none is within `radius`. */
+export function boxSnapFeature3d(hit,corners,mode,{radius=.15}={}){
+ if(!hit||!['vertex','edge'].includes(mode)||corners?.length!==8)return hit;
+ let point=null,best=radius;
+ const keep=p=>{const d=Math.hypot(...p.map((v,i)=>v-hit.point[i]));if(d<best){best=d;point=p}};
+ if(mode==='vertex')corners.forEach(keep);
+ else for(const [a,b] of BOX_EDGES_3D){
+  const from=corners[a],side=corners[b].map((v,i)=>v-from[i]),length=side.reduce((s,v)=>s+v*v,0);if(length<1e-12)continue;
+  const t=Math.max(0,Math.min(1,side.reduce((s,v,i)=>s+v*(hit.point[i]-from[i]),0)/length));keep(from.map((v,i)=>v+side[i]*t));
+ }
+ return point?{...hit,point:[...point],snapKind:mode,snapDistance:best}:hit;
+}
+/**
+ * How far to move along `axis` (unit) so that the object meets what is under the pointer; null = follow the pointer.
+ * Surface: its corners come into contact with the plane, on the visible side. A surface parallel to the axis cannot be
+ * reached. Corner / edge: the corner of the object nearest to the pointer's move (`free`) comes level with it.
+ */
+export function axisSnapDistance3d(corners,axis,hit,mode,free=0){
+ if(!hit||!corners?.length)return null;
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ if(mode==='surface'){
+  const facing=Array.isArray(hit.normal)?dot(hit.normal,axis):0;if(Math.abs(facing)<.05)return null;
+  return (dot(hit.normal,hit.point)-Math.min(...corners.map(p=>dot(hit.normal,p))))/facing;
+ }
+ if(hit.snapKind!==mode)return null;
+ const level=dot(hit.point,axis),distances=corners.map(p=>level-dot(p,axis));
+ return distances.reduce((best,d)=>Math.abs(d-free)<Math.abs(best-free)?d:best);
 }
 
 /** Prevent Bone Socket and GameObject parenting loops before creating an attachment. */

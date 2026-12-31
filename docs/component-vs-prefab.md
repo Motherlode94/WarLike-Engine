@@ -41,3 +41,10 @@ Référence conceptuelle : [Unity 6.6, GameObjects / Components](https://docs.un
 4. Refaire la vérification dans le jeu Web exporté ; avertir explicitement des composants exclusivement .NET.
 5. Former ensuite un Prefab depuis l'objet configuré et contrôler les instances/overrides indépendamment.
 6. Refuser le statut « terminé » aux composants visibles sans comportement valide.
+
+## Prefabs du projet (décembre 2026)
+
+- Un prefab créé ou utilisé dans un projet est enregistré avec lui (`gameProject.prefabs`) et inclus dans le jeu exporté s'il est utilisé. À l'ouverture, les prefabs absents de la bibliothèque du navigateur y sont ajoutés.
+- Un champ de script objet (`public GameObject soldier;`, `public Unit unit;`) accepte un prefab : glisser-déposer ou liste « Prefabs » de l'Inspector. Valeur enregistrée : `{"$prefab":"<id>"}`.
+- `Instantiate(soldier)` crée une copie active ; ses scripts sont accessibles tout de suite par `GetComponent<T>()`. Le prefab lui-même ne joue pas, n'apparaît pas dans la Hiérarchie et disparaît au Stop.
+- Dans un prefab, un lien vers un de ses propres objets est enregistré `{"$node":"node-12"}` : chaque copie pointe sur ses propres objets, jamais sur ceux de l'original.

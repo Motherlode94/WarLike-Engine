@@ -63,12 +63,14 @@ try{
  const key=async combo=>{await page.locator('#canvas3d').focus().catch(()=>{});await page.keyboard.press(combo);await page.waitForTimeout(150)};
 
  // ---- 1. Creation: a hill, a road up its slope, one more point, a second road, a junction -------------------------
+ await tools.getByRole('button',{name:'Sculpture',exact:true}).click();
  const mode=tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'});
  await mode.selectOption('raise');
  const radius=tools.getByRole('spinbutton',{name:'Rayon de brosse en mètres'});await radius.fill('5');await radius.dispatchEvent('change');
  const hill=await screen([4,0,-4]);for(let i=0;i<8;i++){await page.mouse.click(hill.x,hill.y);await page.waitForTimeout(50)}
  await mode.selectOption('off');
  const top=await height(3,-4);assert.ok(top>2,'the brush raised a hill: '+top);
+ await tools.getByRole('button',{name:'Routes',exact:true}).click();
  await page.getByRole('button',{name:'＋ Route'}).click();
  const A=await onGaia(-6,-1),B=await onGaia(3,-4);await page.mouse.click(A.x,A.y);await page.mouse.click(B.x,B.y);
  let [first]=await roads();
@@ -81,8 +83,9 @@ try{
  // A second road across the first, then the junction.
  await inPage(page,`const {state,notify}=await ${L('core/state.js')};state.selected=[];notify()`);
  await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
+ await tools.getByRole('button',{name:'Routes',exact:true}).click();
  await page.getByRole('button',{name:'＋ Route'}).click();
- // Keep the near endpoint clear of the floating Gaia toolbar.
+ // The Gaia controls are in the Inspector, so neither point can hit them.
  await inPage(page,`const {view3d}=await ${L('core/viewport-3d-shared.js')};view3d.target=[0,0,0]`);await page.waitForTimeout(300);
  const D=await onGaia(-4,-9),E=await onGaia(-3,1);
  for(const point of [D,E])assert.ok(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id==='canvas3d',point),'road click must reach the canvas, not the floating Gaia toolbar');

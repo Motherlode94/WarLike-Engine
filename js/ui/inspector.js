@@ -1,7 +1,8 @@
+import {activeSelf,setActiveSelf,syncActiveHierarchy,underInactiveParent,eyeHiddenIds} from '../core/active-hierarchy.js';
 import {hasObjectMesh3d,hasObjectSprite2d} from '../core/object-visual.js';
 import {configureHumanoidTwoHandGrip,inspectAnimationRig} from '../core/skeletal-animation.js';
 import {renderModelCalibration} from './model-calibration-inspector.js';
-import {visiblePivot2d,setSpritePivot2d} from '../core/sprite-pivot-2d.js';
+import {visiblePivot2d,setSpritePivot2d,spritePivotUnit2d,keepSpritePoint2d} from '../core/sprite-pivot-2d.js';
 import {spriteFrameFor} from '../assets/catalog.js';
 import {normalizeSpriteMaterials2d,setSpriteMaterialColor2d} from '../core/sprite-animation-2d.js';
 import {usesRootMeshPivot3d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale,localInspectorPose,setLocalInspectorPose,snapshotPose2d,propagatePose2d} from '../core/local-transform-editor.js';
@@ -19,6 +20,7 @@ import {decorateInspectorComponents} from './inspector-components.js';
 import {inspectedObjects,inspectorContext} from './inspector-context.js';
 import {inspectorWindowHeader,inspectorDebug,renderInspectorDebug,renderMultipleInspector} from './inspector-window.js';
 import {renderInspectorPrefab} from './inspector-prefabs.js';
+import {renderHeldObjectInspector} from './held-object-inspector.js';
 import {inspectorNumber} from '../core/inspector-model.js';
 import {renderAssetInspector,inspectedAsset,initAssetInspection,assetInspectorLock} from './inspector-assets.js';
 import {renderBlueprintInstance} from './blueprint-variable-details.js';
@@ -27,7 +29,10 @@ import {renderSceneHierarchy} from './hierarchy-view.js';
 import {renderAnimator3d} from './animator-3d.js';
 import {renderEditorCameraInspector} from './editor-camera-inspector.js';
 import {renderGaiaRoadInspector} from './gaia-road-inspector.js';
+import {mountGaiaInspector} from '../core/gaia-nature-panel.js';
 import {renderUiComponentsInspector} from './ui-components-inspector.js';
+import {isUiObject} from './ui-canvas-view.js';
+import {renderWarTextMeshInspector} from './ui-text-tools.js';
 import {freeAudioAssets} from '../assets/free-game-assets.js';
 import {assetCredits} from './asset-credits.js';
 import {componentChoices,addObjectComponent,resetObjectComponent,removeObjectComponent,webDataComponentKinds,inspectorComponentRank,validateEditorProperty} from '../core/component-definitions.js';
@@ -276,7 +281,7 @@ function removedComponentCards(root,o){
   body.append(note,drop);
  });
 }
-function finishInspector(root,o,templates){removedComponentCards(root,o);renderWebScriptInspector(root,o,{component});renderWarScriptInspector(root,o,{component});if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});renderBlueprintInstance(root,o,component);if(o.animatorGraph)component(root,'Animator',body=>{
+function finishInspector(root,o,templates){removedComponentCards(root,o);renderWebScriptInspector(root,o,{component});renderWarScriptInspector(root,o,{component,live:entry=>liveInspectorFields.push(entry)});if(o.csharpScript)component(root,'Script C#',body=>{const reference=document.createElement('p');reference.textContent=o.csharpScript.name||'Script C#';const open=document.createElement('button');open.type='button';open.textContent='Ouvrir dans Script Studio';open.onclick=openCSharpEditor;const native=document.createElement('button');native.type='button';native.textContent='Utiliser Play C# natif';native.disabled=state.playing;native.onclick=()=>{gameProject.runtimeBackend='native';record('Play C# natif');notify()};const portable=document.createElement('button');portable.type='button';portable.textContent='Convertir et utiliser WarScript Web';portable.disabled=state.playing||o.csharpScript.enabled===false;const help=document.createElement('p');help.textContent='Conversion du sous-ensemble compatible, sans compilation .NET. Garde le C# original, le désactive sur cet objet et active sa copie WarScript pour Play et export Web. Les API incompatibles bloquent la conversion.';portable.onclick=()=>{if(state.playing)return;try{const result=createCSharpWebCopy(o,gameProject,state.entities);Object.assign(o,result.entity);Object.assign(gameProject,result.project);record('Créer la copie WarScript Web du C#');notify()}catch(error){globalThis.alert?.('Conversion impossible : '+error.message)}};body.append(reference,open,native,help,portable)});renderBlueprintInstance(root,o,component);if(o.animatorGraph)component(root,'Animator',body=>{
  const row=(name,value)=>{const item=document.createElement('div');item.className='inspector-animator-field';
   const label=document.createElement('span');label.textContent=name;
   const current=document.createElement('span');current.textContent=value;current.title=value;item.append(label,current);body.append(item)};
@@ -334,7 +339,7 @@ function finishInspector(root,o,templates){removedComponentCards(root,o);renderW
  rootMotion.append(toggle,document.createTextNode('Appliquer Root Motion'));body.append(rootMotion);
  const b=document.createElement('button');b.type='button';b.className='inspector-animator-open';b.textContent='Ouvrir Animator';
  b.onclick=()=>document.dispatchEvent(new CustomEvent('warlike:animator-open',{detail:{id:o.id}}));body.append(b);
-});renderUiComponentsInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
+});renderUiComponentsInspector(root,o);renderWarTextMeshInspector(root,o);renderEditorCameraInspector(root,o);renderGaiaRoadInspector(root,o);renderGenericComponents(root,o);finishComponentInspector(root,o,templates,nativeComponentCatalog,renderNativeComponents,openCSharpEditor);decorateInspectorComponents(root,o);enhanceInspectorDetails(root,o)}
 function renderObjectBehaviors(root,owner){
  const entries=[...(owner.sequence?[{index:-1,sequence:owner.sequence}]:[]),...(owner.sequences||[]).map((sequence,index)=>({index,sequence}))];
  for(const entry of entries){
@@ -355,6 +360,8 @@ export function renderHierarchy(){renderSceneHierarchy()}
 // object's sprite sheet. The point moves with the frame that is drawn, in Scene and in Play.
 function renderSpriteSocketInspector(root,object){
  if(workspace.mode!=='2d')return;
+ // SOCKET.CATALOG.01: no section on an object that has no socket; it is added from Add Component (Animation).
+ if(!object.socket2d)return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket2d);
  const heading=document.createElement('summary');heading.textContent='Sprite Socket 2D · Attachement animé';details.append(heading);
  const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet. Pour une Light 2D, mettez Rotation offset à 90 : la lumière éclaire le long de son axe haut.';details.append(help);
@@ -397,6 +404,8 @@ function renderSpriteSocketInspector(root,object){
 }
 function renderBoneSocketInspector(root,object){
  if(workspace.mode!=='3d')return;
+ // SOCKET.CATALOG.01: no section on an object that has no socket; it is added from Add Component (Animation).
+ if(!object.socket3d)return;
  const details=document.createElement('details');details.className='inspector-component';details.open=Boolean(object.socket3d);
  const heading=document.createElement('summary');heading.textContent='Bone Socket · Attachement animé';details.append(heading);
  const help=document.createElement('p');help.className='notice';help.textContent='Attache cet objet à un os ou à un socket Modeliser d’un personnage GLB riggé. Les positions sont actualisées depuis l’Animator pendant la lecture.';details.append(help);
@@ -430,11 +439,11 @@ function renderBoneSocketInspector(root,object){
    bone.append(new Option('Choisir un point de fixation',''));
    for(const node of nodes){if(!node?.name||counts.get(node.name)!==1)continue;const option=new Option(node.name,node.name);(imported.has(node.name)?socketsGroup:bonesGroup).append(option);}
    if(socketsGroup.children.length)bone.append(socketsGroup);if(bonesGroup.children.length)bone.append(bonesGroup);
-   bone.value=socket.bone||bone.options[0]?.value||'';
+   bone.value=nodes.some(node=>node?.name===socket.bone)?socket.bone:'';
    if(!bone.value&&bone.options.length)bone.selectedIndex=0;
   }catch(error){bone.replaceChildren();bone.append(new Option('Os indisponibles : '+error.message,''))}
  };
- source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}socket.targetId=id;socket.bone='';record('Bone Socket : personnage');notify()};
+ source.onchange=()=>{const id=source.value?Number(source.value):null;try{validateBoneSocketTarget3d(state.entities,object.id,id)}catch(error){window.alert(error.message);source.value=socket.targetId===null?'':String(socket.targetId);return}/* The fixing point is kept: a weapon made for Socket_Weapon goes there on any character that has it. */socket.targetId=id;record('Bone Socket : personnage');notify()};
  bone.onchange=()=>{socket.bone=bone.value;record('Bone Socket : os');notify()};
  const offsets=document.createElement('div');offsets.className='property-row';offsets.textContent='Offset (m)';
  for(const [i,axis] of ['X','Y','Z'].entries()){
@@ -456,6 +465,18 @@ function renderBoneSocketInspector(root,object){
   rotation.append(input);
  }
  details.append(rotation);
+ const option=(key,label,title,point,empty)=>{
+  const value=socket[key],on=!!value&&value.enabled!==false,line=document.createElement('label'),check=document.createElement('input');line.className='property-row';check.type='checkbox';check.checked=on;check.setAttribute('aria-label',label);
+  check.onchange=()=>{socket[key]={...empty,...socket[key],enabled:check.checked};record('Bone Socket : '+label);notify()};line.append(check,document.createTextNode(' '+label));details.append(line);if(!on)return;
+  const place=document.createElement('div');place.className='property-row';place.textContent=title;
+  for(const [i,axis] of ['X','Y','Z'].entries()){
+   const input=document.createElement('input');input.type='number';input.step='.01';input.value=String(value[point]?.[i]??0);input.style.width='30%';input.setAttribute('aria-label',label+' '+axis);
+   input.onchange=()=>{const number=Number(input.value);if(!Number.isFinite(number))return;value[point]=[0,1,2].map(k=>k===i?number:Number(value[point]?.[k])||0);record('Bone Socket : '+label+' '+axis);notify()};place.append(input);
+  }
+  details.append(place);
+ };
+ option('secondHand','Seconde main sur l’objet','Seconde main (m, depuis le centre)','position',{position:[0,0,0]});
+ option('carry','Porté à l’épaule','Depuis l’épaule (m)','offset',{joint:'rightUpperArm',offset:[-.045,.15,.1]});
  const remove=document.createElement('button');remove.type='button';remove.textContent='Retirer Bone Socket';remove.disabled=state.playing;
  remove.onclick=()=>{delete object.socket3d;record('Retirer Bone Socket');notify()};details.append(remove);root.append(details);
  void load();
@@ -715,14 +736,20 @@ function mountAuthoringAudit(root,object){
  scroll.append(heading,button,poseButton,avatarButton,transferGroup,gripGroup,results);
 }
 export function renderInspector(){initAssetInspection(renderInspector);const root=document.querySelector('#properties');const objects=inspectedObjects(),o=objects.at(-1),asset=inspectedAsset();const signature=inspectorContext()+':'+(asset?'asset:'+asset.id:objects.map(object=>object.id).join(','));
+// Gaia follows the actual single-object Inspector context, not a stale selection.
+if(asset||objects.length!==1||inspectorDebug()||workspace.mode!=='3d'||state.playing)mountGaiaInspector(null,null);
 // During Play the values stay editable: a field being typed in is not rebuilt under the cursor.
-if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveTransformFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){renderMultipleInspector(root,objects);return}
+if(state.playing&&root.dataset.inspection===signature&&root.contains(document.activeElement)&&document.activeElement?.matches?.('input,select,textarea'))return;liveInspectorFields.length=0;const scroll=root.dataset.inspection===signature?root.scrollTop:0;root.dataset.inspection=signature;root.replaceChildren();inspectorWindowHeader(root,asset?[asset]:objects,asset?assetInspectorLock():{});requestAnimationFrame(()=>{root.scrollTop=scroll});if(asset){if(inspectorDebug())renderInspectorDebug(root,[asset]);else renderAssetInspector(root,asset);return}if(!o){const empty=document.createElement('p');empty.className='inspector-empty';empty.textContent='Sélectionne un GameObject dans Hierarchy ou une ressource dans Project pour afficher ses propriétés.';root.append(empty);return}if(inspectorDebug()){renderInspectorDebug(root,objects);return}if(objects.length>1){if(workspace.mode==='3d')renderHeldObjectInspector(root,objects);renderMultipleInspector(root,objects);return}
 
 const header=document.createElement('div');header.className='inspector-object';
 const identity=document.createElement('div');identity.className='unity-object-identity';
 const icon=document.createElement('span');icon.className='unity-object-icon';icon.textContent=workspace.mode==='3d'?'◇':'▧';
-const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Afficher le rendu de cet objet en Play';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
-const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,visible,name);
+const activeToggle=document.createElement('input');activeToggle.type='checkbox';
+activeToggle.checked=activeSelf(o);
+activeToggle.setAttribute('aria-label','GameObject actif');
+activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
+activeToggle.onchange=()=>{setActiveSelf(o,activeToggle.checked);if(state.playing)syncActiveHierarchy(state.entities);record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
+const name=document.createElement('input');name.className='inspector-object-name';name.value=o.name;name.title='Nom du GameObject';name.setAttribute('aria-label','Nom du GameObject');name.onchange=()=>{o.name=name.value.trim()||o.name;record('Renommer GameObject');notify()};identity.append(icon,activeToggle,name);
 const meta=document.createElement('small');meta.className='unity-object-meta';meta.textContent=o.type+' · #'+o.id;
 const labels=document.createElement('div');labels.className='unity-object-labels';
 // Tags are the object's groups: several are allowed, separated by commas. Blueprints and WarScript can target a whole tag.
@@ -758,16 +785,35 @@ persistToggle.setAttribute('aria-label','Garder cet objet d’une scène à l’
 persistToggle.title='Persistant (autoload) : pendant le jeu, l’objet passe dans la scène suivante avec ses enfants, ses variables et ses scripts au lieu d’être détruit. Pour un score, une musique ou des règles de partie.';
 persistToggle.onchange=()=>{if(persistToggle.checked)o.persistAcrossScenes=true;else delete o.persistAcrossScenes;record((persistToggle.checked?'Rendre persistant : ':'Ne plus rendre persistant : ')+o.name);notify()};
 persistField.append(persistToggle,document.createTextNode('Persistant'));
-// Unity's active checkbox: the runtime `enabled` flag (gameObject.SetActive). Absent = active.
-const activeField=document.createElement('label');activeField.className='unity-object-static-field unity-object-active-field';
-const activeToggle=document.createElement('input');activeToggle.type='checkbox';
-activeToggle.checked=o.enabled!==false;
-activeToggle.setAttribute('aria-label','GameObject actif');
-activeToggle.title='Actif (SetActive) : même drapeau que gameObject.SetActive dans les scripts ; un objet inactif est ignoré par le jeu · Alt+Shift+A';
-activeToggle.onchange=()=>{if(activeToggle.checked)delete o.enabled;else o.enabled=false;record((activeToggle.checked?'Activer ':'Désactiver ')+o.name);notify()};
-activeField.append(activeToggle,document.createTextNode('Actif'));labels.append(activeField,staticField,persistField);
-header.append(identity,labels,meta);root.append(header);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
-component(root,'Transform',body=>{
+// Keep the legacy Play rendering flag independent of GameObject activation.
+const renderField=document.createElement('label');
+renderField.className='unity-object-static-field';
+const visible=document.createElement('input');visible.type='checkbox';visible.checked=o.visible!==false;visible.title='Rendu visuel en jeu uniquement. Les lumières, scripts et collisions restent actifs.';visible.setAttribute('aria-label','Afficher le rendu en Play');visible.onchange=()=>{o.visible=visible.checked;record('Rendu en jeu : '+o.name);notify()};
+renderField.append(visible,document.createTextNode('Rendu'));
+// The work-view eye is independent of GameObject activation and Play render.
+const sceneField=document.createElement('label');sceneField.className='unity-object-static-field';
+const sceneToggle=document.createElement('input');sceneToggle.type='checkbox';sceneToggle.checked=o.editorHidden===true;sceneToggle.disabled=state.playing;
+sceneToggle.title='Masquer cet objet, ses enfants et leurs effets dans la vue Scène uniquement (œil de la Hierarchy).';
+sceneToggle.setAttribute('aria-label','Masquer dans la vue Scène');
+sceneToggle.onchange=()=>{o.editorHidden=sceneToggle.checked;record('Visibilité de travail : '+o.name);notify()};
+sceneField.append(sceneToggle,document.createTextNode('Masquer scène'));
+labels.append(renderField,sceneField,staticField,persistField);
+header.append(identity);
+if(underInactiveParent(o,state.entities)){
+ const note=document.createElement('div');
+ note.className='inspector-parent-inactive';
+ note.textContent='Inactif dans la scène (parent désactivé)';
+ activeToggle.setAttribute('aria-description',note.textContent);
+ header.append(note);
+}
+if(eyeHiddenIds(state.entities).has(o.id)){
+ const note=document.createElement('div');note.className='inspector-parent-inactive';
+ note.textContent=o.editorHidden===true?'Masqué dans la vue Scène (œil ; activation et Play inchangés)':'Masqué dans la vue Scène (parent masqué)';
+ sceneToggle.setAttribute('aria-description',note.textContent);header.append(note);
+}
+header.append(labels,meta);root.append(header);if(workspace.mode==='3d'&&!state.playing)mountGaiaInspector(root,o);if(state.playing)playKeepBar(root,o);renderInspectorPrefab(root,o);
+// Unity: an object of the interface has a RectTransform instead of a Transform.
+if(!isUiObject(o))component(root,'Transform',body=>{
  const vector=(title,axes,io=null)=>{
   // Attached transforms are authored in bone space, not in the sampled world pose.
   const socket=workspace.mode==='3d'&&o.socket3d?.enabled!==false&&o.socket3d?.targetId!=null&&o.socket3d?.bone?o.socket3d:null;
@@ -781,8 +827,8 @@ component(root,'Transform',body=>{
   for(const [axis,key] of axes){
    const item=document.createElement('label');item.className='inspector-axis';
    const tag=document.createElement('span');tag.textContent=axis;tag.dataset.axis=axis;
-   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.setAttribute('aria-label',title+' '+axis);if(!io)liveTransformFields.push({input,read:()=>{const pose=(o.parentId!=null&&['Position','Rotation'].includes(title)||workspace.mode==='3d'&&title==='Position'&&usesRootMeshPivot3d(o))?localInspectorPose(state.entities,o,workspace.mode):null;return String(Number((((pose||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)))}});input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
-   input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(socketField){const index=['X','Y','Z'].indexOf(axis);const values=Array.isArray(socket[socketField])?[...socket[socketField]]:[0,0,0];values[index]=value;socket[socketField]=values;record('Transform Bone Socket '+title+' '+axis);notify();return}if(local){const pose=localInspectorPose(state.entities,o,workspace.mode);if(pose){pose[key]=value;setLocalInspectorPose(state.entities,o,workspace.mode,pose);if(workspace.mode==='3d')document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform local '+title+' '+axis);notify();return}}if(o[key]===value)return;if(workspace.mode==='3d'&&title==='Scale'){setHierarchySize3d(state.entities,o,{[key]:value},{keepRootPivot:true});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform Scale '+axis);notify();return}const before2d=snapshotPose2d(o);const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}else propagatePose2d(state.entities,o,before2d);record('Transform '+title+' '+axis);notify()};
+   const input=document.createElement('input');input.type='text';input.inputMode='decimal';const divisor=workspace.mode==='3d'&&!['elevation3d','rotation','rotationX3d','rotationZ3d'].includes(key)?64:1;input.value=io?io.value(key):String(Number((((local||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)));input.setAttribute('aria-label',title+' '+axis);liveInspectorFields.push({input,read:()=>{if(io)return io.value(key);const pose=(o.parentId!=null&&['Position','Rotation'].includes(title)||workspace.mode==='3d'&&title==='Position'&&usesRootMeshPivot3d(o))?localInspectorPose(state.entities,o,workspace.mode):null;return String(Number((((pose||o)[key]??(key==='depth3d'?o.w:0))/divisor).toFixed(3)))}});input.title=io?io.title(key):title==='Rotation'?'Degrés':workspace.mode==='3d'?'Mètres':'Unités de scène';
+   input.onchange=()=>{let value;try{value=io?io.parse(key,inspectorNumber(input.value)):inspectorNumber(input.value)*divisor;if(title==='Dimensions'&&value<=0)throw Error('La dimension doit être positive.');input.setCustomValidity('')}catch(error){input.setCustomValidity(error.message);input.reportValidity();return}if(socketField){const index=['X','Y','Z'].indexOf(axis);const values=Array.isArray(socket[socketField])?[...socket[socketField]]:[0,0,0];values[index]=value;socket[socketField]=values;record('Transform Bone Socket '+title+' '+axis);notify();return}if(local){const pose=localInspectorPose(state.entities,o,workspace.mode);if(pose){pose[key]=value;setLocalInspectorPose(state.entities,o,workspace.mode,pose);if(workspace.mode==='3d')document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform local '+title+' '+axis);notify();return}}if(o[key]===value)return;if(workspace.mode==='3d'&&title==='Scale'){setHierarchySize3d(state.entities,o,{[key]:value},{keepRootPivot:true});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}));record('Transform Scale '+axis);notify();return}const before2d=snapshotPose2d(o),start2d={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0};const previous=Array.isArray(o.worldMatrix3d)?[...o.worldMatrix3d]:null,reference=Array.isArray(o.matrixReference3d)?[...o.matrixReference3d]:null;o[key]=value;if(workspace.mode==='3d'){if(previous&&reference)updateAffineEditorPose3d(o,previous,reference);updateEditorEntityHierarchy3d(state.entities,{worldOverrideIds:new Set([o.id])});document.dispatchEvent(new CustomEvent('warlike:transform-committed',{detail:{ids:[o.id]}}))}else{if(title==='Scale'){const u=spritePivotUnit2d(o);keepSpritePoint2d(o,start2d,u.x,u.y)}propagatePose2d(state.entities,o,before2d)}record('Transform '+title+' '+axis);notify()};
    input.oninput=()=>input.setCustomValidity('');item.append(tag,input);group.append(item);
   }
   row.append(group);body.append(row);
@@ -795,9 +841,9 @@ component(root,'Transform',body=>{
  }
  // Unity shows Scale; sizes stay stored as before (w, h, depth3d), the Scale
  // is size ÷ reference size, and the real size is in each field's tooltip.
- const scaleNow=workspace.mode==='2d'?inspectorLocalScale(state.entities,o,workspace.mode):scaleOf(o,workspace.mode);
+ const scaleNow=()=>workspace.mode==='2d'?inspectorLocalScale(state.entities,o,workspace.mode):scaleOf(o,workspace.mode);
  vector('Scale',workspace.mode==='3d'?[['X','w'],['Y','h'],['Z','depth3d']]:[['X','w'],['Y','h']],{
-  value:key=>String(scaleNow[key]),
+  value:key=>String(scaleNow()[key]),
   title:key=>'Taille : '+(workspace.mode==='3d'?(sizeOf(o,key)/64).toFixed(3)+' m':Math.round(sizeOf(o,key))+' px'),
   parse:(key,scale)=>workspace.mode==='2d'?sizeForLocalScale(state.entities,o,workspace.mode,key,scale):sizeForScale(o,workspace.mode,key,scale)
  });
@@ -891,6 +937,7 @@ if(!o.collider3d&&o.collision3d!==false&&(o.assetId||!o.audioEnabled&&!o.lightTy
 });
 if(o.animatorGraph||o.animationRig||o.animationStudio)renderAnimator3d(root,o);
 if(hasObjectMesh3d(o))component(root,'Mesh Renderer · Matériau',body=>{const isGlb=!!o.model3dId||get3dAsset(o.assetId)?.shape==='glb';if(isGlb){const label=document.createElement('label'),check=document.createElement('input');label.className='logic-flag';check.type='checkbox';check.checked=o.colorCustomized===true;check.onchange=()=>{o.colorCustomized=check.checked;o.color??='#ffffff';record('Teinte personnalisée');notify()};label.append(check,document.createTextNode('Teinte personnalisée'));body.append(label)}if(!isGlb||o.colorCustomized)colorPalette(body,o,'color','Couleur du matériau');field(body,o,'materialRoughness','Rugosité 0–1');field(body,o,'materialMetallic','Métal 0–1');const hint=document.createElement('p');hint.textContent='Les GLB conservent leurs textures et couleurs. Une couleur personnalisée teinte le matériau ; une couleur par matériau ne change que ce matériau.';body.append(hint);const asset=get3dAsset(o.model3dId||o.assetId);if(asset?.author)body.append(assetCredits(asset));for(const [i,key] of ['materialRoughness','materialMetallic'].entries()){const input=body.querySelectorAll('.property-row input')[i];if(o[key]===undefined){input.value='';input.placeholder='Matériau du GLB'}input.addEventListener('change',()=>{if(!input.value.trim()){delete o[key];record('Matériau d’origine');notify()}})}if(isGlb)materialColorsEditor(body,o,get3dAsset(o.model3dId||o.assetId))});
+renderHeldObjectInspector(root,[o]);
 // Bone Socket (weapon, prop on a hand…): a 3D tool, it was only reached after the 3D branch had returned.
 renderBoneSocketInspector(root,o);
 const del3d=document.createElement('button');del3d.className='delete-object';del3d.textContent='Supprimer objet 3D';del3d.disabled=state.playing;del3d.onclick=()=>deleteInspectedObject(o);root.append(del3d);mountAuthoringAudit(root,o);finishInspector(root,o);
@@ -907,6 +954,8 @@ const del=document.createElement('button');del.className='delete-object';del.tex
 export function renderUI(){renderHierarchy();renderInspector()}
 // During Play the Transform fields follow the running game (what scripts, physics and animation move), without
 // rebuilding the Inspector: a field being edited keeps its text.
-const liveTransformFields=[];
-setInterval(()=>{if(!state.playing)return;for(const {input,read} of liveTransformFields){if(!input.isConnected||document.activeElement===input)continue;try{const value=read();if(input.value!==value)input.value=value}catch{}}},200);
+// Fields that show a value the game changes (Transform, script fields): read again five times a second during Play,
+// except the one being edited.
+const liveInspectorFields=[];
+setInterval(()=>{if(!state.playing)return;for(const {input,read} of liveInspectorFields){if(!input.isConnected||document.activeElement===input)continue;try{const value=read();if(input.type==='checkbox'){input.checked=!!value;continue}if(input.value!==String(value)){input.value=String(value);const shown=input.nextElementSibling;if(shown?.tagName==='OUTPUT')shown.textContent=String(value)}}catch{}}},200);
 document.addEventListener('warlike:change',renderUI);

@@ -66,7 +66,7 @@ Le même texte se lit dans Unity ; il s’exécute dans Play Web et dans le jeu 
 **Application** : `Application.Quit()` termine le Play dans l’éditeur (retour au menu dans le jeu exporté) ; `Application.builtInPause = false` retire la pause intégrée sur Échap, pour qu’un script gère lui-même Échap (remis à `true` à chaque Play/Stop). `PlayerPrefs.SetInt/GetInt/SetFloat/GetFloat/SetString/GetString/HasKey/DeleteKey/DeleteAll/Save` sont des alias de `Save.*`.
 
 
-**Scripts entre eux** : `GetComponent<PlayerHealth>().TakeDamage(10)`, lecture/écriture des champs `public`, `SendMessage("Méthode")`, champs `static` partagés (`GameManager.score`). Un champ `public PlayerHealth target;` ou `public GameObject prefab;` se règle dans l’Inspector avec la liste des objets de la scène.
+**Scripts entre eux** : `autreScript.enabled = false` met un autre script en veille et `= true` le réveille (OnDisable / OnEnable suivent), `GetComponent<PlayerHealth>().TakeDamage(10)`, lecture/écriture des champs `public`, `SendMessage("Méthode")`, champs `static` partagés (`GameManager.score`). Un champ `public PlayerHealth target;` ou `public GameObject prefab;` se règle dans l’Inspector avec la liste des objets de la scène.
 
 ## Repère Unity
 
@@ -78,7 +78,7 @@ Un composant WarScript créé maintenant utilise le repère Unity : `transform.p
 - `GameObject.CreatePrimitive` n’existe pas encore : dupliquer un objet de la scène avec `Instantiate`.
 - Les génériques sont « effacés » à l’exécution (comme en Java) : dans `Pool<T>`, une valeur de type `T` n’est pas vérifiée contre l’argument réel (`Pool<Bullet>` accepterait un autre objet). Pas de tuples (`(int a, int b)`), de motifs `and`/`or`, d’`?[ ]`, de propriétés dans une `interface`, ni de `foreach` sur un `Transform`. Un `bool` s’affiche `true`/`false` (Unity écrit `True`/`False`).
 - `>>=` n’existe pas (écrire `x = x >> 2`) ; une division entre deux `int` donne un nombre décimal, comme toujours en WarScript.
-- Chaque appel (Update, coroutine…) garde son budget de 4096 opérations.
+- Chaque appel (Update, coroutine…) garde son budget de 65 536 opérations.
 ## Exporter vers Unity
 
 Dans Script Studio, **WarScript → Unity** crée un fichier `.cs` à placer dans `Assets/` d’un projet Unity : la classe MonoBehaviour, ses attributs, coroutines, génériques et classes d’aide sont réécrits en C# Unity. L’ancienne API WarLike est traduite quand Unity a un équivalent exact (`Log` → `Debug.Log`, `Rotate(a)` → `transform.Rotate`, `transform.position.x += …` → nouveau `Vector3`, `Save.SetInt` → `PlayerPrefs.SetInt`, `Animator.SetTrigger` → `GetComponent<Animator>()…`). Les appels sans équivalent (`Events.*`, `Get`/`Set`/`Signal`, `Tags.*`…) sont signalés et rien n’est généré ; `[Persist]` et l’ancien repère donnent un avertissement. Les commentaires du script ne sont pas recopiés. WarLike ne compile pas ce fichier avec Unity : relis-le avant de l’utiliser.

@@ -19,9 +19,9 @@ test('a 500 m Gaia terrain keeps about 2 m of sculpt detail; older terrains keep
  assert.equal(initializeEditableTerrain(old).resolution,17,'a saved terrain is never resampled');
 });
 
-test('Scene View sees a whole 500 m map',()=>{
+test('Scene View sees a whole 2 km map',()=>{
  const view=viewport3dSource();
- assert.match(view,/export const EDITOR_MAX_RADIUS_3D=750;/);
+ assert.match(view,/export const EDITOR_MAX_RADIUS_3D=5000;/);
  // Wheel (game-flow), dolly (editor-camera, passed to editor-navigation-3d) and focus (shared) all use the one constant.
  assert.ok((view.match(/EDITOR_MAX_RADIUS_3D[)}]/g)||[]).length>=3,'wheel, dolly and focus share the limit');
  assert.match(read('js/core/viewport-3d-game-flow.js'),/EDITOR_MAX_RADIUS_3D\)/);
@@ -44,6 +44,6 @@ test('precision Scene zoom shares its limit across wheel, dolly and framing, wit
  assert.match(view,/applyNavigationMove3d\(drag,e\.clientX,e\.clientY,view3d,\{min:EDITOR_MIN_RADIUS_3D,max:EDITOR_MAX_RADIUS_3D\}\)/);
  assert.match(view,/editorViewActive\(\)\?EDITOR_MIN_RADIUS_3D:3/);
  assert.match(view,/\*1\.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D/);
- assert.match(view,/nearClip:editorNearClip3d\(view3d\.radius\)/);
+ assert.match(view,/nearClip:editorNearClip3d\(view\.radius\)/);
  assert.match(read('js/core/viewport-3d-picking.js'),/Number\.isFinite\(cam\.nearClip\)/);
 });

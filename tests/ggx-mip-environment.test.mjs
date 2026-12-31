@@ -29,3 +29,17 @@ test('GPU upload includes all six faces at every level and restores texture bind
  ibl.destroy();assert.equal(removed.length,2);
  assert.throws(()=>createEnvironmentIbl3d(gl,{sharpSize:7}),/Invalid/);
 });
+test('initial:false computes nothing at creation; the first update or HDRI fills every face, already configured',()=>{
+ const uploads=[],params=[],previous={name:'existing'};let bound=previous;
+ const gl={TEXTURE_CUBE_MAP:1,TEXTURE_BINDING_CUBE_MAP:2,TEXTURE_CUBE_MAP_POSITIVE_X:10,RGBA:20,UNSIGNED_BYTE:21,LINEAR:22,LINEAR_MIPMAP_LINEAR:23,TEXTURE_MIN_FILTER:30,TEXTURE_MAG_FILTER:31,TEXTURE_WRAP_S:32,TEXTURE_WRAP_T:33,CLAMP_TO_EDGE:34,
+  createTexture:()=>({}),deleteTexture(){},getParameter:()=>bound,bindTexture:(_,t)=>bound=t,texParameteri(_,name,value){params.push([bound,name,value])},texImage2D(...a){uploads.push(a)}};
+ const ibl=createEnvironmentIbl3d(gl,{sharpSize:8,diffuseSize:2,initial:false});
+ assert.equal(uploads.length,0,'no prefilter at creation');assert.equal(bound,previous);
+ assert.deepEqual(params.filter(p=>p[1]===30).map(p=>[p[0]===ibl.sharp?'sharp':'diffuse',p[2]]),[['sharp',23],['diffuse',22]],'filters set before any pixel');
+ assert.equal(params.filter(p=>p[1]===32||p[1]===33).every(p=>p[2]===34),true);
+ ibl.updateHdri({data:true},(_,face,size)=>new Uint8Array(size*size*4));
+ assert.equal(uploads.length,6*4+6,'an HDRI applied first fills all faces');
+ uploads.length=0;ibl.update({sunDirection:[0,1,0],sunColor:[1,1,1],sunIntensity:1});
+ assert.equal(uploads.length,6*4+6);assert.equal(bound,previous);
+ assert.equal(createEnvironmentIbl3d(gl,{sharpSize:8,diffuseSize:2})&&uploads.length,2*(6*4+6),'the default still prefilters at creation');
+});

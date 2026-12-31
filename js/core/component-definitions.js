@@ -19,6 +19,7 @@ import {defaultNavMeshAgent,navMeshAgentLabels} from './nav-mesh-agent.js';
 import {defaultInputActions} from './input-actions.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
 import * as uiKit from './ui-layout-components.js';
+import {defaultUiTextPro} from './ui-text-pro.js';
 import * as spriteKit from './sprite-2d-unity.js';
 import * as phys2d from './physics-2d-unity.js';
 import * as uphys2d from './unity-physics-2d.js';
@@ -52,6 +53,7 @@ export const webComponentDefinitions=[
  {id:'effector2d',name:'Zone de forces 2D',category:'Physique',description:'Ancienne zone de forces WarLike. Utilise Area Effector 2D.',modes:['2d'],legacy:true,create:defaultEffector2d},
  {id:'uiCanvas',name:'UI Canvas · Overlay',category:'Interface du jeu',description:'Racine de l’interface de jeu, échelle responsive. Panels, textes, boutons et barres de progression sont rendus en Play et dans l’export Web.',create:defaultUiCanvas},
  {id:'uiRect',name:'UI RectTransform',category:'Interface du jeu',description:'Ancres, pivot, taille et position d’un objet UI rattaché au Canvas.',create:defaultUiRect},
+ {id:'uiTextPro',name:'WarTextMesh · texte de l’interface',category:'Interface du jeu',description:'Texte net à toutes les tailles : dégradé, contour, ombre, lueur, souligné, espacement et texte riche. S’ajoute à un Text ou à un Button.',create:defaultUiTextPro},
  {id:'uiElement',name:'UI Element · Panel / Text / Button',category:'Interface du jeu',description:'Contrôle UI natif : texte, progression et signaux de bouton en Play et à l’export Web.',create:defaultUiElement},
  {id:'sceneCamera3d',name:'Camera · Scene (Main Camera)',category:'Caméra',description:'Caméra native de scène, priorités, projection perspective et modes fixe/suivi. Active en Game/Play et export.',modes:['3d'],create:defaultSceneCamera},
  {id:'camera2d',name:'Camera 2D · Scène',category:'Caméra',description:'Caméra orthographique 2D (comme Unity) : Size = demi-hauteur visible en unités du monde, identique quelle que soit la fenêtre ; suivi, décalage, zone morte, anticipation et limites du monde (comme Cinemachine).',modes:['2d'],
@@ -91,6 +93,12 @@ export const webComponentDefinitions=[
  {id:'constantForce',name:'Constant Force',category:'Physique',description:'Unity · Physics : force continue (monde et relative) appliquée au Rigidbody 3D dynamique à chaque frame.',modes:['3d'],fieldLabels:unityLabels.constantForce,create:defaultConstantForce},
  {id:'constantForce2d',name:'Constant Force 2D',category:'Physique',description:'Unity · Physics 2D : force continue appliquée au Rigidbody 2D dynamique ; Y positif pousse vers le haut.',modes:['2d'],fieldLabels:unityLabels.constantForce2d,create:defaultConstantForce2d},
  {id:'playableDirector',name:'Playable Director · Timeline',category:'Playables',description:'Unity · Playables : timeline avec piste de signaux (déclenche les Blueprints « À la réception d’un signal ») et piste d’activation d’objets.',fieldLabels:unityLabels.playableDirector,fieldOptions:{wrapMode:[['hold','Hold · reste sur la dernière image'],['loop','Loop · boucle'],['none','None · revient au début']]},create:defaultPlayableDirector},
+ // SOCKET.CATALOG.01 — the two attachments are ordinary components: added from Add Component, absent from an object
+ // that does not have one. Their data (`socket3d`, `socket2d`) and their dedicated Inspector sections are unchanged.
+ {id:'socket3d',name:'Bone Socket',category:'Animation',description:'Attache cet objet à un os ou à un socket d’un personnage GLB riggé : arme dans la main, casque sur la tête. La position suit l’Animator.',modes:['3d'],create:()=>({enabled:true,targetId:null,bone:'',offset:[0,0,0],followRotation:true})},
+ {id:'socket2d',name:'Sprite Socket 2D',category:'Animation',description:'Attache cet objet à un point animé (main, tête, buste…) de la feuille de sprites d’un autre objet.',modes:['2d'],create:()=>({enabled:true,targetId:null,socket:'',offset:[0,0],rotationOffset:0,followRotation:true}),
+  // A Light 2D shines along its up axis: attached to a hand it needs a quarter turn, as the Inspector always set it.
+  createFor:object=>({enabled:true,targetId:null,socket:'',offset:[0,0],rotationOffset:object?.light2d?90:0,followRotation:true})},
  {id:'splineAnimate',name:'Spline Animate',category:'Animation',description:'Unity · Splines : déplace l’objet le long d’un chemin de points (voitures, avions, hélicoptères, caméra sur rail) ; démarrage au signal, signal d’arrivée.',modes:['3d'],fieldLabels:cineLabels.splineAnimate,fieldOptions:cineOptions.splineAnimate,create:defaultSplineAnimate},
  {id:'timelineTrigger',name:'Timeline Trigger',category:'Playables',description:'Unity · Playables : lance un Playable Director quand le joueur (à pied ou au volant) entre dans la zone.',modes:['3d'],fieldLabels:cineLabels.timelineTrigger,fieldOptions:cineOptions.timelineTrigger,create:defaultTimelineTrigger},
  {id:'horizontalLayoutGroup',name:'Horizontal Layout Group',category:'Interface du jeu',description:'Unity · UI : Range les éléments UI enfants en ligne (padding, spacing, alignement, contrôle et expansion des tailles).',fieldLabels:uiKit.uiComponentLabels.horizontalLayoutGroup,fieldOptions:uiKit.uiComponentOptions.horizontalLayoutGroup,create:uiKit.defaultLayoutGroup},

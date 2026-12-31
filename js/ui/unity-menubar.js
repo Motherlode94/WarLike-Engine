@@ -2,6 +2,7 @@
 // Window, Help. Presentation layer only: every entry runs an existing editor
 // command (or clicks the original control, kept hidden so its listeners and
 // IDs survive). Entries whose command is unavailable are shown disabled.
+import {assetSelection} from './asset-multi-select.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
 import {workspace} from '../core/workspaces.js';
@@ -11,6 +12,8 @@ import {view3d,sceneCamera3d} from '../core/viewport-3d.js';
 import {cameraBasis3d} from '../core/scene-camera-3d.js';
 import {updateEditorEntityHierarchy3d,updateAffineEditorPose3d} from '../core/scene-graph-v2.js';
 import {componentChoices,addObjectComponent,hasObjectComponent} from '../core/component-definitions.js';
+import {canSeparateParts,separateModelParts} from '../core/model-articulation.js';
+import {realModels3d} from '../assets/real-models-3d.js';
 import {componentMenuPath} from './component-menu-tree.js';
 import {unityComponentCategory,unityComponentCategories,openComponentBrowser} from './component-browser.js';
 import {frameEditorSelection} from './desktop-interactions.js';
@@ -70,6 +73,16 @@ function createEmptyChild(){
  if(!createSceneItem('empty'))return;
  const child=state.entities.at(-1);
  if(parent&&child){try{centerOn(child,parent);reparentSelected(child.id,parent.id);state.selected=[child.id];notify()}catch(error){notice(error.message)}}
+}
+// Tanks, howitzers, armed boats…: the turret and the gun become children with their own Transform.
+const separable=()=>workspace.mode==='3d'&&!state.playing?selection().filter(o=>canSeparateParts(o,realModels3d)):[];
+function separateParts(){
+ const objects=separable();if(!objects.length)return;
+ const created=[];
+ try{for(const o of objects){const result=separateModelParts(o,state.entities,state.nextId,realModels3d);state.nextId=result.nextId;created.push(...result.created)}}
+ catch(error){notice(error.message)}
+ if(!created.length)return;
+ state.selected=created.filter(o=>objects.some(p=>p.id===o.parentId)).map(o=>o.id);record('Séparer les pièces mobiles');notify();
 }
 function makeParent(){
  const [parent,...children]=selection();
@@ -217,16 +230,17 @@ function componentMenuItems(){
 
 // ---- Assets > Create, in Unity's grouping ---------------------------------
 function projectDocument(type,label){
- return {label:label||projectCreateTypes[type]?.label||type,visible:()=>!!projectCreateTypes[type],run:()=>{try{createProjectDocument(type);revealProjectDocuments()}catch(error){notice('Création impossible : '+error.message)}}};
+ return {label:label||projectCreateTypes[type]?.label||type,visible:()=>!!projectCreateTypes[type],run:()=>{try{const doc=createProjectDocument(type),filed=new CustomEvent('warlike:file-created-asset',{cancelable:true,detail:{packId:'project-documents',asset:{id:'doc-'+doc.id,name:doc.name}}});if(document.dispatchEvent(filed))revealProjectDocuments();else byId('projectTab')?.click()}catch(error){notice('Création impossible : '+error.message)}}};
 }
-// Show the Project window on its Documents folder, where Unity would show the new asset.
+// A new document goes into the author's folder open in Project (asset-user-folders.js answers the event by cancelling
+// it); without one, Project shows its Documents folder.
 function revealProjectDocuments(){
  byId('projectTab')?.click();
  requestAnimationFrame(()=>document.querySelector('#projectPanel [data-folder-id="project-documents"]')?.click());
 }
 function projectCreateItems(){
  return [
-  projectDocument('folder'),
+  action('Dossier',()=>{byId('projectTab')?.click();document.dispatchEvent(new Event('warlike:create-asset-folder'))},editing,{title:'Nouveau dossier dans le dossier ouvert de Project'}),
   sep,
   proxy('Script','#openScriptStudio'),
   proxy('Blueprint','#openBlueprint'),
@@ -321,6 +335,7 @@ function menuSpec(){
    {...createItem('Créer un objet vide','empty'),key:'Ctrl+Shift+N',claims:['[data-studio-action="object"]','#quickCreateObject']},
    action('Créer un objet vide enfant',createEmptyChild,hasSelection,{key:'Alt+Shift+N'}),
    action('Créer un parent vide',createEmptyParent,hasSelection,{key:'Ctrl+Shift+G'}),
+   action('Séparer la tourelle et le canon',separateParts,()=>separable().length>0,{title:'Châssis, tourelle et canon deviennent des objets parent / enfant · modèles armés WarLike Originals'}),
    sep,
    sub('3D Object',[
     createItem('Cube','cube','3d'),createItem('Sphère','sphere','3d'),createItem('Capsule','capsule','3d'),createItem('Cylindre','cylinder','3d'),
@@ -358,9 +373,10 @@ function menuSpec(){
     sep,
     {...createItem('Panel','ui-panel'),enabled:()=>editing(),hint:''},
     {...createItem('Text','ui-text'),enabled:()=>editing()},
+    {...createItem('WarTextMesh','ui-text-pro'),enabled:()=>editing(),hint:'Texte avec dégradé, contour, ombre'},
     {...createItem('Image','ui-image'),enabled:()=>editing()},
     {...createItem('Button','ui-button'),enabled:()=>editing()},
-    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image'],['Mini-map','ui-minimap']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
+    ...[['Toggle','ui-toggle'],['Slider','ui-slider'],['Dropdown','ui-dropdown'],['Input Field','ui-input-field'],['Scroll View','ui-scroll-view'],['Scrollbar','ui-scrollbar'],['Raw Image','ui-raw-image'],['Progress Bar','ui-progress'],['Mini-map','ui-minimap']].map(([label,kind])=>({...createItem(label,kind),enabled:()=>editing()})),
     sep,
     createItem('Event System','event-system')
    ]),
@@ -370,7 +386,8 @@ function menuSpec(){
     createItem('Rig de caméra (joueur)','camera')
    ]),
    sep,
-   action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
+   action('Séparer la tourelle et le canon',separateParts,()=>separable().length>0,{title:'Châssis, tourelle et canon deviennent des objets parent / enfant · modèles armés WarLike Originals'}),
+  action('Rendre parent',makeParent,()=>hasSelection()&&state.selected.length>1),
    action('Retirer le parent',clearParent,canClearParent),
    sep,
    action('Activer / désactiver',toggleActiveState,hasSelection,{key:'Alt+Shift+A',checked:()=>hasSelection()&&selection().every(o=>o.enabled!==false),title:'Toggle Active State · même drapeau que gameObject.SetActive dans les scripts'}),
@@ -533,13 +550,20 @@ function renderItems(panel,items){
 function hideSubsIn(panel){
  for(const branch of panel.querySelectorAll(':scope>.unity-menu-branch.is-open')){branch.classList.remove('is-open');branch.firstElementChild.setAttribute('aria-expanded','false');hideSubsIn(branch.lastElementChild)}
 }
+// A submenu opened near the bottom of the window moves up; one taller than the window scrolls.
+function fitSubmenu(menu){
+ if(!menu)return;menu.style.top='';menu.style.maxHeight='';menu.style.overflowY='';
+ const zoom=Number.parseFloat(getComputedStyle(document.body).zoom)||1,room=innerHeight-8;let r=menu.getBoundingClientRect();
+ if(r.height>room){menu.style.maxHeight=room/zoom+'px';menu.style.overflowY='auto';r=menu.getBoundingClientRect()}
+ const over=r.bottom-(innerHeight-4);if(over>0)menu.style.top=(-5-over/zoom)+'px';
+}
 function showSub(branch,focusFirst=false){
  const panel=branch.parentElement;hideSubsIn(panel);
  branch.classList.add('is-open');branch.firstElementChild.setAttribute('aria-expanded','true');
  const child=branch.lastElementChild;child.classList.remove('flip-left');child.style.top='';
  const r=child.getBoundingClientRect();
  if(r.right>innerWidth-4)child.classList.add('flip-left');
- if(r.bottom>innerHeight-4)child.style.top=Math.max(-branch.offsetTop,innerHeight-4-r.bottom)+'px';
+ fitSubmenu(child);
  if(focusFirst)child.querySelector('.unity-menu-item')?.focus({preventScroll:true});
  openSub=branch;
 }
@@ -645,6 +669,17 @@ function installProjectContextMenu(){
  window.addEventListener('contextmenu',event=>{
   const panel=event.target.closest?.('#projectPanel');
   if(!panel||document.body.classList.contains('hub-open')||state.playing)return;
+  // On an item of a selection of several (or on a folder): actions on the whole selection.
+  const picked=event.target.closest('[data-item-key]'),several=assetSelection();
+  if(picked&&several&&(several.has(picked.dataset.itemKey)&&several.size>1||picked.dataset.folderCard)){
+   event.preventDefault();event.stopImmediatePropagation();if(!several.has(picked.dataset.itemKey))picked.click();
+   openUnityContextMenu(event.clientX,event.clientY,[
+    ...(picked.dataset.folderCard?[action('Ouvrir le dossier',()=>picked.dispatchEvent(new MouseEvent('dblclick',{bubbles:true})))]:[]),
+    action('Supprimer '+(several.size>1?'les '+several.size+' éléments':'le dossier'),()=>several.remove(),editing,{key:'Suppr'}),
+    action('Tout désélectionner',()=>several.clear(),()=>true,{key:'Échap'}),
+    sep,sub('Créer',projectCreateItems())
+   ],'Project / Sélection');return;
+  }
   const assetButton=event.target.closest('.free-asset-card')?.querySelector('.free-asset-preview[data-project-asset-kind]');
   if(assetButton&&assetButton.dataset.projectAssetKind!=='project-documents'){
    event.preventDefault();event.stopImmediatePropagation();

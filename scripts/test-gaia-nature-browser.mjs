@@ -1,5 +1,5 @@
 // Gaia nature in a real browser (Chromium):
-//  1. 3D project, Terrain selected: the « ⛰ Nature… » panel generates a valley relief (size and height typed in
+//  1. 3D project, Terrain selected: the Gaia Inspector generates a valley relief (size and height typed in
 //     the panel), paints the colours by slope and altitude, and fills trees. Undo brings the flat terrain back,
 //     Redo the valley.
 //  2. The Gaia tool « Végétation » paints grass with the mouse on the relief.
@@ -46,8 +46,8 @@ try{
  const tools=page.locator('.warlike-gaia-terrain-tools');await tools.waitFor({state:'visible'});
  // ---- 1. Relief, colours and trees from the panel ----------------------------------------------------
  const flat=await page.evaluate(terrainState);
- await tools.getByRole('button',{name:/Nature/}).click();
- const panel=page.locator('.warlike-gaia-nature-panel');await panel.waitFor({state:'visible'});
+ await tools.getByRole('button',{name:'Terrain',exact:true}).click();
+ const panel=tools;await panel.waitFor({state:'visible'});
  await panel.getByLabel('Type',{exact:true}).selectOption('valley');
  await panel.getByLabel('Taille (m)').fill('80');
  await panel.getByLabel('Hauteur max (m)').fill('24');
@@ -59,6 +59,7 @@ try{
  assert(valley.look?.enabled,'the nature look is on');
  assert.match(await panel.getByRole('status').textContent(),/Vallée.*80 m.*objet\(s\) reposé\(s\)/);
  checks.push('panel generates a valley of 80 m × 24 m, rock on '+valley.rock+' steep samples, objects kept on the ground');
+ await tools.getByRole('button',{name:'Végétation',exact:true}).click();
  await panel.getByLabel('Élément',{exact:true}).selectOption('tree');
  await panel.getByLabel('Densité (1 à 9)').fill('4');
  await panel.getByRole('button',{name:'Remplir tout le terrain'}).click();
@@ -76,7 +77,8 @@ try{
  assert.equal(redone.sum,valley.sum);assert.equal(redone.scatter,filled.scatter);
  checks.push('Undo / Redo of the relief and of the trees');
  // ---- 2. Grass painted with the mouse ------------------------------------------------------------------
- if(!await page.locator('.warlike-gaia-nature-panel').isVisible()){await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();await tools.getByRole('button',{name:/Nature/}).click()}
+ if(!await tools.isVisible())await page.getByRole('button',{name:'Sélectionner Terrain',exact:true}).click();
+ await tools.getByRole('button',{name:'Végétation',exact:true}).click();
  await panel.getByLabel('Élément',{exact:true}).selectOption('grass');
  await panel.getByLabel('Densité (1 à 9)').fill('7');
  await tools.getByRole('combobox',{name:'Outil de sculpture terrain 3D'}).selectOption('scatter');

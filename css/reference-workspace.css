@@ -47,7 +47,7 @@ body.reference-engine #blueprintDialog{position:fixed!important;left:0!important
 @media(max-width:850px){.reference-engine #blueprintContent.bp-studio-body{grid-template-columns:155px minmax(0,1fr)}.reference-engine .bp-graph-layout{grid-template-columns:minmax(0,1fr) 190px}.reference-engine .bp-tabs .bp-tab{padding:5px 7px!important}.reference-engine .bp-sidebar{padding:6px}.reference-engine .bp-graph-validation{max-width:145px}}
 @media(max-width:600px){.reference-engine #blueprintContent.bp-studio-body{grid-template-columns:125px minmax(0,1fr)}.reference-engine .bp-graph-layout{display:flex;flex-direction:column}.reference-engine .bp-canvas{flex:1;min-height:180px}.reference-engine .bp-node-inspector{max-height:150px;border-left:0;border-top:1px solid var(--bp-border)}.reference-engine #blueprintTarget{display:none}}
 
-body.reference-engine[data-workspace="3d"] .scene-tools .tools-left button[data-tool]:not([data-tool="rect"]),body.reference-engine[data-workspace="3d"] .scene-tools .tools-left .tool-option{display:inline-flex!important}
+body.reference-engine[data-workspace="3d"] .scene-tools .tools-left button[data-tool],body.reference-engine[data-workspace="3d"] .scene-tools .tools-left .tool-option{display:inline-flex!important}
 /* Unreal-style semantic headers; port locations are measured, never guessed. */
 body.reference-engine #blueprintDialog .bp-node-v2{border-radius:4px;background:#222426!important;border:1px solid #646a72;box-shadow:0 3px 10px #0005;overflow:visible}
 body.reference-engine #blueprintDialog .bp-node-v2 .bp-node-drag{border-radius:3px 3px 0 0;color:#f1f4f6;padding:8px 10px}

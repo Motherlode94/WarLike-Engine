@@ -15,6 +15,9 @@ const reserve=(name,bytes)=>{
  scratch.set(name,{ptr,bytes:capacity});return ptr;
 };
 export const nativeStatus=()=>loadState;
+// Priority 5: the C++ / WASM module is an accelerator. When the browser could not load it, say so once per Play
+// instead of leaving the only trace in the browser console; the game runs the same, on the JavaScript path.
+export const nativeFallbackIssue=()=>loadState==='fallback'?{severity:'warning',code:'NATIVE_WASM_FALLBACK',message:'Module natif C++ / WASM non chargé (native/dist/warlike_pathfinding.wasm) : chemins, gravité et rayons sont calculés en JavaScript. Même résultat, plus lent sur les grandes scènes.',entityId:null,target:'web'}:null;
 export const nativeDiagnostics=()=>({state:loadState,capabilities:{navigation:typeof native?._wl_find_path==='function',gravityBatch:typeof native?._wl_integrate_gravity_batch==='function',raycasts3d:typeof native?._wl_segment_aabb3d_batch==='function'},calls:{...calls},scratchBytes:[...scratch.values()].reduce((sum,buffer)=>sum+buffer.bytes,0)});
 export function initializeNative3d({wasmBinary}={}){
  if(loadPromise)return loadPromise;

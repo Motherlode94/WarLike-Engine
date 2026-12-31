@@ -1,0 +1,353 @@
+{
+  "base": "ddafa9a7fbd0bd9b3c6ee3498a877051d4e72094",
+  "models": [
+    {
+      "id": "free-prototype-kit-animal-bison",
+      "path": "./assets/free/kenney/prototype-kit/animal-bison.glb",
+      "bytes": 53436
+    },
+    {
+      "id": "free-prototype-kit-animal-dog",
+      "path": "./assets/free/kenney/prototype-kit/animal-dog.glb",
+      "bytes": 64868
+    },
+    {
+      "id": "free-prototype-kit-animal-horse",
+      "path": "./assets/free/kenney/prototype-kit/animal-horse.glb",
+      "bytes": 63984
+    },
+    {
+      "id": "free-prototype-kit-coin",
+      "path": "./assets/free/kenney/prototype-kit/coin.glb",
+      "bytes": 30872
+    },
+    {
+      "id": "free-prototype-kit-crate-color",
+      "path": "./assets/free/kenney/prototype-kit/crate-color.glb",
+      "bytes": 26828
+    },
+    {
+      "id": "free-prototype-kit-crate",
+      "path": "./assets/free/kenney/prototype-kit/crate.glb",
+      "bytes": 26808
+    },
+    {
+      "id": "free-prototype-kit-door-sliding-double-wide",
+      "path": "./assets/free/kenney/prototype-kit/door-sliding-double-wide.glb",
+      "bytes": 32312
+    },
+    {
+      "id": "free-prototype-kit-door-sliding-double",
+      "path": "./assets/free/kenney/prototype-kit/door-sliding-double.glb",
+      "bytes": 32308
+    },
+    {
+      "id": "free-prototype-kit-figurine-cube-detailed",
+      "path": "./assets/free/kenney/prototype-kit/figurine-cube-detailed.glb",
+      "bytes": 134696
+    },
+    {
+      "id": "free-prototype-kit-figurine-cube",
+      "path": "./assets/free/kenney/prototype-kit/figurine-cube.glb",
+      "bytes": 127496
+    },
+    {
+      "id": "free-prototype-kit-figurine-large",
+      "path": "./assets/free/kenney/prototype-kit/figurine-large.glb",
+      "bytes": 126664
+    },
+    {
+      "id": "free-prototype-kit-figurine",
+      "path": "./assets/free/kenney/prototype-kit/figurine.glb",
+      "bytes": 125600
+    },
+    {
+      "id": "free-prototype-kit-flag",
+      "path": "./assets/free/kenney/prototype-kit/flag.glb",
+      "bytes": 19392
+    },
+    {
+      "id": "free-prototype-kit-ladder-color",
+      "path": "./assets/free/kenney/prototype-kit/ladder-color.glb",
+      "bytes": 30304
+    },
+    {
+      "id": "free-prototype-kit-ladder-top",
+      "path": "./assets/free/kenney/prototype-kit/ladder-top.glb",
+      "bytes": 34004
+    },
+    {
+      "id": "free-prototype-kit-ladder",
+      "path": "./assets/free/kenney/prototype-kit/ladder.glb",
+      "bytes": 30284
+    },
+    {
+      "id": "free-prototype-kit-number-double-2",
+      "path": "./assets/free/kenney/prototype-kit/number-double-2.glb",
+      "bytes": 19420
+    },
+    {
+      "id": "free-prototype-kit-number-double-6",
+      "path": "./assets/free/kenney/prototype-kit/number-double-6.glb",
+      "bytes": 22880
+    },
+    {
+      "id": "free-prototype-kit-number-double-8",
+      "path": "./assets/free/kenney/prototype-kit/number-double-8.glb",
+      "bytes": 22168
+    },
+    {
+      "id": "free-prototype-kit-number-double-9",
+      "path": "./assets/free/kenney/prototype-kit/number-double-9.glb",
+      "bytes": 20280
+    },
+    {
+      "id": "free-prototype-kit-shape-cube-rounded",
+      "path": "./assets/free/kenney/prototype-kit/shape-cube-rounded.glb",
+      "bytes": 32584
+    },
+    {
+      "id": "free-prototype-kit-shape-hollow-cylinder-detailed",
+      "path": "./assets/free/kenney/prototype-kit/shape-hollow-cylinder-detailed.glb",
+      "bytes": 25428
+    },
+    {
+      "id": "free-prototype-kit-shape-hollow-cylinder-half-detailed",
+      "path": "./assets/free/kenney/prototype-kit/shape-hollow-cylinder-half-detailed.glb",
+      "bytes": 18188
+    },
+    {
+      "id": "free-prototype-kit-vehicle-convertible",
+      "path": "./assets/free/kenney/prototype-kit/vehicle-convertible.glb",
+      "bytes": 85288
+    },
+    {
+      "id": "free-prototype-kit-vehicle",
+      "path": "./assets/free/kenney/prototype-kit/vehicle.glb",
+      "bytes": 87212
+    },
+    {
+      "id": "warlike-original-guard-tower",
+      "path": "./assets/free/warlike/modular-starter/guard-tower.glb",
+      "bytes": 15548
+    },
+    {
+      "id": "warlike-original-radar-station",
+      "path": "./assets/free/warlike/modular-starter/radar-station.glb",
+      "bytes": 33672
+    },
+    {
+      "id": "warlike-original-tactical-checkpoint",
+      "path": "./assets/free/warlike/modular-starter/tactical-checkpoint.glb",
+      "bytes": 13044
+    },
+    {
+      "id": "warlike-kit2-pine-tree",
+      "path": "./assets/free/warlike/originals-kit2/pine-tree.glb",
+      "bytes": 19940
+    },
+    {
+      "id": "warlike-kit2-oak-tree",
+      "path": "./assets/free/warlike/originals-kit2/oak-tree.glb",
+      "bytes": 23316
+    },
+    {
+      "id": "warlike-kit2-bush",
+      "path": "./assets/free/warlike/originals-kit2/bush.glb",
+      "bytes": 15124
+    },
+    {
+      "id": "warlike-kit2-boulder",
+      "path": "./assets/free/warlike/originals-kit2/boulder.glb",
+      "bytes": 12648
+    },
+    {
+      "id": "warlike-kit2-fallen-log",
+      "path": "./assets/free/warlike/originals-kit2/fallen-log.glb",
+      "bytes": 16492
+    },
+    {
+      "id": "warlike-kit2-campfire",
+      "path": "./assets/free/warlike/originals-kit2/campfire.glb",
+      "bytes": 43488
+    },
+    {
+      "id": "warlike-kit2-survival-tent",
+      "path": "./assets/free/warlike/originals-kit2/survival-tent.glb",
+      "bytes": 31568
+    },
+    {
+      "id": "warlike-kit2-wooden-crate",
+      "path": "./assets/free/warlike/originals-kit2/wooden-crate.glb",
+      "bytes": 57808
+    },
+    {
+      "id": "warlike-kit2-lean-to-shelter",
+      "path": "./assets/free/warlike/originals-kit2/lean-to-shelter.glb",
+      "bytes": 36072
+    },
+    {
+      "id": "warlike-kit2-crafting-bench",
+      "path": "./assets/free/warlike/originals-kit2/crafting-bench.glb",
+      "bytes": 44352
+    },
+    {
+      "id": "warlike-kit2-stone-furnace",
+      "path": "./assets/free/warlike/originals-kit2/stone-furnace.glb",
+      "bytes": 54748
+    },
+    {
+      "id": "warlike-kit2-water-well-bucket",
+      "path": "./assets/free/warlike/originals-kit2/water-well-bucket.glb",
+      "bytes": 31076
+    },
+    {
+      "id": "warlike-kit2-log-pile",
+      "path": "./assets/free/warlike/originals-kit2/log-pile.glb",
+      "bytes": 29708
+    },
+    {
+      "id": "warlike-kit2-stone-pile",
+      "path": "./assets/free/warlike/originals-kit2/stone-pile.glb",
+      "bytes": 22420
+    },
+    {
+      "id": "warlike-kit2-berry-bush",
+      "path": "./assets/free/warlike/originals-kit2/berry-bush.glb",
+      "bytes": 25512
+    },
+    {
+      "id": "warlike-kit2-dead-tree",
+      "path": "./assets/free/warlike/originals-kit2/dead-tree.glb",
+      "bytes": 34516
+    },
+    {
+      "id": "warlike-kit2-mushroom-cluster",
+      "path": "./assets/free/warlike/originals-kit2/mushroom-cluster.glb",
+      "bytes": 31560
+    },
+    {
+      "id": "warlike-kit2-sleeping-bag",
+      "path": "./assets/free/warlike/originals-kit2/sleeping-bag.glb",
+      "bytes": 19728
+    },
+    {
+      "id": "warlike-kit2-stump-axe",
+      "path": "./assets/free/warlike/originals-kit2/stump-axe.glb",
+      "bytes": 37680
+    },
+    {
+      "id": "warlike-kit2-palisade-wall",
+      "path": "./assets/free/warlike/originals-kit2/palisade-wall.glb",
+      "bytes": 41036
+    },
+    {
+      "id": "warlike-kit2-treasure-chest",
+      "path": "./assets/free/warlike/originals-kit2/treasure-chest.glb",
+      "bytes": 51728
+    },
+    {
+      "id": "warlike-kit2-blacksmith-forge",
+      "path": "./assets/free/warlike/originals-kit2/blacksmith-forge.glb",
+      "bytes": 61548
+    },
+    {
+      "id": "warlike-kit2-tank",
+      "path": "./assets/free/warlike/originals-kit2/tank.glb",
+      "bytes": 564780
+    },
+    {
+      "id": "warlike-kit2-scout-jeep",
+      "path": "./assets/free/warlike/originals-kit2/scout-jeep.glb",
+      "bytes": 414504
+    },
+    {
+      "id": "warlike-kit2-military-truck",
+      "path": "./assets/free/warlike/originals-kit2/military-truck.glb",
+      "bytes": 655832
+    },
+    {
+      "id": "warlike-kit2-patrol-4x4",
+      "path": "./assets/free/warlike/originals-kit2/patrol-4x4.glb",
+      "bytes": 490964
+    },
+    {
+      "id": "warlike-kit2-rocket-launcher",
+      "path": "./assets/free/warlike/originals-kit2/rocket-launcher.glb",
+      "bytes": 598644
+    },
+    {
+      "id": "warlike-kit2-fuel-tanker",
+      "path": "./assets/free/warlike/originals-kit2/fuel-tanker.glb",
+      "bytes": 639152
+    }
+  ],
+  "bytes": 5461512,
+  "cases": [
+    {
+      "unique": 10,
+      "scheduled": 10,
+      "scheduleMs": 2.2000000000116415,
+      "coldMs": 892.5,
+      "rescheduled": 0,
+      "warmMs": 6.5,
+      "shared": true,
+      "valid": true,
+      "workerDecodes": 10,
+      "warmDecodes": 0,
+      "workers": 3,
+      "triangles": 2270,
+      "rejected": true,
+      "recovered": true
+    },
+    {
+      "unique": 25,
+      "scheduled": 25,
+      "scheduleMs": 1.8000000000174623,
+      "coldMs": 1021.8999999999942,
+      "rescheduled": 0,
+      "warmMs": 2.7000000000116415,
+      "shared": true,
+      "valid": true,
+      "workerDecodes": 25,
+      "warmDecodes": 0,
+      "workers": 3,
+      "triangles": 6030,
+      "rejected": true,
+      "recovered": true
+    },
+    {
+      "unique": 50,
+      "scheduled": 50,
+      "scheduleMs": 1.8000000000174623,
+      "coldMs": 1156.7000000000116,
+      "rescheduled": 0,
+      "warmMs": 2.7999999999883585,
+      "shared": true,
+      "valid": true,
+      "workerDecodes": 50,
+      "warmDecodes": 0,
+      "workers": 3,
+      "triangles": 17114,
+      "rejected": true,
+      "recovered": true
+    },
+    {
+      "unique": 56,
+      "scheduled": 56,
+      "scheduleMs": 1.7000000000116415,
+      "coldMs": 1697.7000000000116,
+      "rescheduled": 0,
+      "warmMs": 8.799999999988358,
+      "shared": true,
+      "valid": true,
+      "workerDecodes": 56,
+      "warmDecodes": 0,
+      "workers": 3,
+      "triangles": 70096,
+      "rejected": true,
+      "recovered": true
+    }
+  ],
+  "chromium": "158.0.8127.0"
+}

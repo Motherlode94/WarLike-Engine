@@ -1,4 +1,5 @@
 import './core/safe-storage.js'; // first: storage refused by the browser must not stop the game
+import {safeInit} from './core/safe-init.js';
 import {syncFootprintGizmos} from './core/footprint-gizmo.js';
 import {playView,setPlayView,setGamePreview} from './core/play-view.js';
 import {strategySettings3d,strategySettings2d} from './core/strategy-camera.js';
@@ -72,8 +73,18 @@ import {gaiaWorldPreviewMesh,drawGaiaWorldPreview} from './core/gaia-world-previ
 import {autoSave,recoverLocal,hasLocalSave,backupLocalSave,beginAutoSave,connectCloud} from './core/storage.js';
 import {zoomAt,resetCamera} from './core/camera.js';
 import {record,undo,redo,renderHistory} from './core/history.js';
-import {addEntity,addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
+import {addPrefab,addLight,addAudioEmitter,duplicateSelected,togglePlay,exportScene,importScene} from './core/scene.js';
 import {sceneCreateItems,createSceneItem} from './core/editor-create-catalog.js';
+import {view3d as sceneView3d,homeView3d} from './core/viewport-3d-shared.js';
+// SCENE.HOME.01: a project that opens shows its scene — framed, or the origin seen from close when it is empty — instead
+// of the place the previous project left the Scene view. Only the editor's own camera moves: nothing of the project changes.
+// Reopening the project that is already open (reload from storage, restore) leaves the view where the author put it.
+let homedProjectId=null;
+if(typeof window!=='undefined')window.addEventListener('warlike:hdri-project',event=>{const id=/** @type {CustomEvent} */(event).detail?.projectId??null;if(state.playing||(id!==null&&id===homedProjectId))return;homedProjectId=id;const home=homeView3d(state.entities);sceneView3d.target=home.target;sceneView3d.radius=home.radius});
+import {setNoCameraAction} from './core/game-camera-source.js';
+// ONBOARD.01: a first Play on a scene without a camera is a black screen. The Game view then offers to add one — after
+// stopping, because what is created during Play is undone by Stop.
+setNoCameraAction({hint:'Le jeu n’affiche une image que si la scène contient une caméra.',label:()=>state.playing?'■ Arrêter et ajouter une caméra':'＋ Ajouter une caméra',run(){if(state.playing)togglePlay();if(!state.playing)createSceneItem(workspace.mode==='3d'?'main-camera':'camera-2d')}});
 import {initTilemapEditor2d} from './ui/tilemap-editor-2d.js';
 import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
 import {installAnimatorControllerSceneDrop} from './ui/project-animator-assets.js';
@@ -82,6 +93,8 @@ import {attachInput} from './core/input.js';
 import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
 import {createUiRectTool,sceneUiVisible,setSceneUiVisible} from './ui/ui-rect-tool.js';
+import {createCanvasView} from './ui/ui-canvas-view.js';
+import {createTextBar} from './ui/ui-text-tools.js';
 import {toolsState as uiToolsState} from './core/view-options.js';
 import {workspace as uiWorkspace} from './core/workspaces.js';
 import {view3d as uiView3d} from './core/viewport-3d-shared.js';
@@ -92,7 +105,14 @@ const $=s=>document.querySelector(s),canvas=$('#canvas'),host=$('#viewport');
 // One gameplay overlay serves both 2D Canvas and 3D WebGL views.
 const gameUiOverlay=createGameUiOverlay(host,{onSignal:signal=>emitSequenceSignal(signal)});
 // Unity: the Canvas is visible in the Scene view while editing, and the Rect Tool (T) moves and resizes it.
-const uiRectTool=createUiRectTool(host,{entities:()=>state.entities,selected:()=>state.selected,select:id=>{state.selected=[id];notify()},changed:label=>{if(label)record(label);notify()},editing:()=>!state.playing,tool:()=>uiToolsState.tool,view:()=>({mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera})});
+// Picking in the view shows the row in the Hierarchy.
+const selectUi=ids=>{state.selected=ids;notify();if(ids.length)requestAnimationFrame(()=>document.querySelector('#objects [data-object-id="'+ids.at(-1)+'"]')?.scrollIntoView({block:'nearest'}))};
+const uiEditing=()=>!state.playing&&sceneUiVisible()&&!playView.preview;
+// The Canvas flat in the Scene view, in 2D and 3D: frame, zoom, pan, F, dropped pictures (js/ui/ui-canvas-view.js).
+const canvasView=createCanvasView(host,{entities:()=>state.entities,selected:()=>state.selected,select:selectUi,changed:label=>{if(label)record(label);notify()},editing:uiEditing,tool:()=>uiToolsState.tool,mode:()=>uiWorkspace.mode,nextId:()=>state.nextId++,refresh:updateUiFrame,say:text=>log(text,'warn')});
+const uiRectTool=createUiRectTool(host,{canvasView,entities:()=>state.entities,selected:()=>state.selected,select:id=>selectUi([id]),changed:label=>{if(label)record(label);notify()},editing:()=>!state.playing&&!playView.preview,tool:()=>uiToolsState.tool,view:()=>({mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera})});
+// The bar that shapes the selected text, above it.
+const textBar=createTextBar(host,{where:()=>{if(!canvasView.open||uiRectTool.dragging)return null;const i=canvasView.items?.().find(i=>i.id===state.selected.at(-1));if(!i)return null;const p=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>i.map(i.local.x+i.local.width*u,i.local.y+i.local.height*v)),x=Math.min(...p.map(q=>q.x)),y=Math.min(...p.map(q=>q.y));return {x,y,width:Math.max(...p.map(q=>q.x))-x,height:Math.max(...p.map(q=>q.y))-y}}});
 {const box=document.getElementById('sceneUiVisible');if(box){box.checked=sceneUiVisible();box.onchange=()=>setSceneUiVisible(box.checked)}}
 // Unity Video Player, Event Trigger and Physics Raycaster (Play only).
 const unityMedia=createUnityMediaRuntime(host,{emit:(signal,actorId)=>emitSequenceSignal(signal,actorId)});
@@ -158,13 +178,18 @@ document.addEventListener('warlike:change',clockText);
 setInterval(()=>{if(lighting.dayNight&&document.visibilityState==='visible'){const h=((lighting.hour%24)+24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);clock.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');hourInput.value=String(h);period.textContent=periodAt(h)}},500);
 clockText();
 let wasPlaying=false,lastClock=0;
+// Resolution changes update the frame, layout and handles together, even when the next animation frame is delayed.
+function updateUiFrame(){
+ canvasView.update();const flat=canvasView.open?canvasView.size():null;
+ gameUiOverlay.update(flat?canvasView.entities():state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:flat?flat[0]:host.clientWidth,height:flat?flat[1]:host.clientHeight,frame:canvasView.frame,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera,rasterized:true}});
+ uiRectTool.update();textBar.update();
+}
 function audioFrame(timestamp){
  requestAnimationFrame(audioFrame);
  if(wasPlaying&&!state.playing)stopSources();
  wasPlaying=state.playing;
  updateAudioSources(timestamp/1000);
- gameUiOverlay.update(state.entities,{playing:state.playing,edit:!state.playing&&sceneUiVisible(),width:host.clientWidth,height:host.clientHeight,view:{mode:uiWorkspace.mode,camera2d:state.camera,camera3d:uiView3d.lastCamera,rasterized:true}});
- uiRectTool.update();
+ updateUiFrame();
  unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
 }
@@ -367,9 +392,9 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')for(const other of transientMenus())other.open=false;
 });
-initDocking();
-initToolHandlePosition();
-initEditorShortcuts();
+safeInit('initDocking',()=>{initDocking();});
+safeInit('initToolHandlePosition',()=>{initToolHandlePosition();});
+safeInit('initEditorShortcuts',()=>{initEditorShortcuts();});
 // The primary toolbar favors creation over an extra visibility toggle.
 document.body.classList.add('warlike-compact-editor');
 const quickCreate=document.getElementById('studioQuickCreate');
@@ -399,11 +424,11 @@ quickCreate?.addEventListener('click',event=>{
  else if(!created&&['camera-2d','sprite-2d','platform-2d','physics-2d'].includes(kind))window.alert('Active la vue 2D avant de créer cet objet.');
  if(created)quickCreate.open=false;
 });
-mountProjectCreateBrowser();
-installAnimatorControllerSceneDrop();
+safeInit('mountProjectCreateBrowser',()=>{mountProjectCreateBrowser();});
+safeInit('installAnimatorControllerSceneDrop',()=>{installAnimatorControllerSceneDrop();});
 document.addEventListener('pointerdown',event=>{if(quickCreate?.open&&!quickCreate.contains(event.target))quickCreate.open=false});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&quickCreate?.open)quickCreate.open=false});
-document.getElementById('quickCreateObject')?.addEventListener('click',()=>addEntity('object'));
+document.getElementById('quickCreateObject')?.addEventListener('click',()=>createSceneItem('empty'));
 window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!isTypingTarget(document.activeElement)){e.preventDefault();duplicateSelected()}});
 
 document.getElementById('menuOpenBlueprint')?.addEventListener('click',()=>{
@@ -416,11 +441,11 @@ document.getElementById('menuAddComponent')?.addEventListener('click',()=>{
  openComponentBrowser();
  document.getElementById('menuAddComponent')?.closest('details')?.removeAttribute('open');
 });
-initStudioMenus();
-initPluginComponents();initCommunityManager();
-initEditorAppearance();
-initEditorPalette();
-initCursorSettings();
+safeInit('initStudioMenus',()=>{initStudioMenus();});
+safeInit('initPluginComponents+initCommunityManager',()=>{initPluginComponents();initCommunityManager();});
+safeInit('initEditorAppearance',()=>{initEditorAppearance();});
+safeInit('initEditorPalette',()=>{initEditorPalette();});
+safeInit('initCursorSettings',()=>{initCursorSettings();});
 
 // Focus layout: frequent actions live on the first row, advanced toolbar opens on demand.
 const primaryActions=document.getElementById('studioPrimaryActions');
@@ -447,33 +472,33 @@ if(primaryActions&&secondaryToolbar&&toolbarToggle){
  toolbarToggle.addEventListener('click',()=>setExpanded(!document.body.classList.contains('warlike-toolbar-expanded')));
 }
 
-initCSharpBridge();
-initScriptStudio();
+safeInit('initCSharpBridge',()=>{initCSharpBridge();});
+safeInit('initScriptStudio',()=>{initScriptStudio();});
 
-initExternalAssetLibrary();
+safeInit('initExternalAssetLibrary',()=>{initExternalAssetLibrary();});
 
 
 
-initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));
-initStudioPolish();
+safeInit('initGameFlowUi+initCinematicUi+initLinkOfferUi+initWeatherOverlay+initTimelineWindow',()=>{initGameFlowUi();initCinematicUi();initLinkOfferUi();initWeatherOverlay();initTimelineWindow(document.getElementById('timelineDockContent'));});
+safeInit('initStudioPolish',()=>{initStudioPolish();});
 // Bundled demo gallery retired: start in an editable clean scene.
-initAnnotationEditor();
-initResponsiveEditor();
+safeInit('initAnnotationEditor',()=>{initAnnotationEditor();});
+safeInit('initResponsiveEditor',()=>{initResponsiveEditor();});
 for(const event of ['warlike:annotation-open','warlike:annotation-close'])document.addEventListener(event,()=>{state.keys.clear();state.keyPresses?.clear()});
 
 
-initSimpleHub();
-initClipboardControls();
+safeInit('initSimpleHub',()=>{initSimpleHub();});
+safeInit('initClipboardControls',()=>{initClipboardControls();});
 
-initDesktopInteractions();
-
-
+safeInit('initDesktopInteractions',()=>{initDesktopInteractions();});
 
 
-initCreativeStudios();initSkeletalStudio();
+
+
+safeInit('initCreativeStudios+initSkeletalStudio',()=>{initCreativeStudios();initSkeletalStudio();});
 
 document.addEventListener('warlike:script-log',event=>log(event.detail.message,event.detail.level));
 
-initReferenceWorkspace();initSceneViewToolbar();initPlacementTool();
+safeInit('initReferenceWorkspace+initSceneViewToolbar+initPlacementTool',()=>{initReferenceWorkspace();initSceneViewToolbar();initPlacementTool();});
 
-initRuntimeProfilerUi();
+safeInit('initRuntimeProfilerUi',()=>{initRuntimeProfilerUi();});

@@ -34,3 +34,36 @@
 .quick-item{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:5px 8px;font-size:12px;color:#ccc;border-radius:3px;cursor:pointer}
 .quick-item:hover{background:#2a2d2e}.quick-item.active{background:#04395e;color:#fff}
 .quick-folder{color:#8b8b8b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick-none{padding:8px;font-size:12px;color:#8b8b8b}
+
+/* Adjustable explorer and scrollable tabs; small viewports keep a reachable file list. */
+.sidebar{width:min(var(--script-sidebar-width,230px),60vw);min-width:0;border-right:0;overflow:hidden}
+.sidebar-heading{flex:none;padding:7px 8px;gap:4px;flex-wrap:wrap}
+.explorer-actions{display:flex;gap:3px;margin-left:auto;max-width:100%}
+.explorer-actions button{font-size:10px;padding:4px 5px;white-space:nowrap;letter-spacing:0;border:1px solid #494949}
+.folder-name{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fileList{flex:1 1 0;min-height:44px;overflow:auto;overscroll-behavior:contain}
+.file-row{min-width:0;flex:none;padding-left:calc(10px + var(--tree-depth,0)*12px);min-height:28px}
+.file-row.folder-row{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;padding-right:6px;outline-offset:-1px}
+.file-row.folder-row:focus-visible{outline:1px solid var(--accent)}
+#sidebarDetails{flex:0 1 auto;min-height:0;max-height:min(45%,var(--script-details-height,260px));overflow:auto;overscroll-behavior:contain}
+#sidebarDetails .link-help,#sidebarDetails .key-help{display:block;flex:none;padding:0 9px 5px;border-top:1px solid #363636}
+#sidebarDetails summary{cursor:pointer;user-select:none;padding:7px 2px;color:#b8b8b8;font-size:10px;letter-spacing:.6px}
+#sidebarDetails summary:focus-visible{outline:1px solid var(--accent)}
+#sidebarDetails .link-help p{margin:5px 0;line-height:1.45}
+#sidebarDetails .key-help-content{display:flex;flex-direction:column;gap:5px;padding:4px 3px 8px;color:#9a9a9a}
+.studio-splitter{flex:none;position:relative;background:#303030;touch-action:none;user-select:none;z-index:2}
+.studio-splitter-horizontal{width:7px;cursor:col-resize}
+.studio-splitter-vertical{height:6px;cursor:row-resize}
+.studio-splitter:hover,.studio-splitter:focus-visible,.studio-splitter.dragging{background:var(--accent)}
+.sidebar-hidden #sidebarResize{display:none}
+.tab-strip{display:flex;align-items:stretch;flex:none;min-width:0;height:39px;background:#252526;border-bottom:1px solid #343434}
+.tab-strip .tabs{flex:1 1 0;min-width:0;position:relative;height:auto;overflow:auto hidden;scrollbar-width:thin}
+.tab-strip .tab{flex:0 0 auto;min-width:108px;max-width:230px;gap:6px;padding:5px 8px;overflow:hidden}
+.tab-strip .tab.active{padding-top:4px}
+.tab-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-strip .close-tab{flex:none;margin-left:4px;line-height:1.2;padding:2px 3px}
+.tab-strip .close-tab:hover{background:#ffffff18;color:#fff}
+.tab-nav{flex:none;width:24px;padding:0;border-radius:0;font-size:19px;color:#bfbfbf}
+#tabPicker{flex:0 1 140px;min-width:60px;max-width:140px;padding:3px 5px;margin:4px 5px 4px 0;font-size:11px;text-overflow:ellipsis}
+.breadcrumbs>#breadcrumb{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){body:not(.sidebar-hidden) .sidebar{display:flex}.sidebar{width:min(var(--script-sidebar-width,230px),50vw)}body.sidebar-hidden .sidebar{display:none}#tabPicker{max-width:85px}.tab-nav{width:20px}}

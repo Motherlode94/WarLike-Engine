@@ -7,6 +7,7 @@ import {capsuleVerts,quadVerts} from '../js/core/viewport-3d.js';
 import {get3dAsset,prefab3d} from '../js/assets/catalog-3d.js';
 import {colliderGeometry3d} from '../js/core/collider-3d.js';
 import {createSceneItem,sceneCreateItems} from '../js/core/editor-create-catalog.js';
+import {activeSelf,setActiveSelf,syncActiveHierarchy} from '../js/core/active-hierarchy.js';
 import {canonicalScene} from '../js/core/scene-contract.js';
 import {state} from '../js/core/state.js';
 import {workspace} from '../js/core/workspaces.js';
@@ -62,7 +63,18 @@ test('Toggle Active State uses the existing enabled flag and the scene contract'
  const menu=read('js/ui/unity-menubar.js'),inspector=read('js/ui/inspector.js'),hierarchy=read('js/ui/hierarchy-view.js');
  assert.match(menu,/function toggleActiveState\(\)/);assert.ok(menu.includes("'Alt+Shift+A'"));
  assert.match(menu,/if\(activate\)delete o\.enabled;else o\.enabled=false/,'active objects carry no extra field: old saves stay byte-identical');
- assert.match(inspector,/if\(activeToggle\.checked\)delete o\.enabled;else o\.enabled=false/);
+ assert.match(inspector,/activeToggle\.checked=activeSelf\(o\)/);
+ assert.match(inspector,/setActiveSelf\(o,activeToggle\.checked\)/);
+ assert.match(inspector,/if\(state\.playing\)syncActiveHierarchy\(state\.entities\)/);
+ const parent={id:1},child={id:2,parentId:1},branch=[parent,child];
+ setActiveSelf(parent,false);syncActiveHierarchy(branch);
+ assert.equal(activeSelf(child),true,'the checkbox reflects the local switch');
+ assert.equal(child.enabled,false,'the disabled parent suppresses the child');
+ setActiveSelf(child,false);syncActiveHierarchy(branch);
+ setActiveSelf(parent,true);syncActiveHierarchy(branch);
+ assert.equal(child.enabled,false,'the child stays disabled after its parent returns');
+ setActiveSelf(child,true);syncActiveHierarchy(branch);
+ assert.deepEqual(branch,[{id:1},{id:2,parentId:1}],'no activation fields leak into the restored scene');
  assert.match(hierarchy,/classList\.toggle\('is-inactive',object\.enabled===false\|\|inactiveByParent\.has\(object\.id\)\)/);
  assert.match(read('css/editor-hierarchy.css'),/\.is-inactive>/);
  // The canonical scene already maps this flag to GameObject.active.

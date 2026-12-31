@@ -68,8 +68,11 @@ try{
   const torch={id:state.nextId++,name:'Torch',type:'object',x:0,y:0,w:16,h:16,color:'#ffe080'};state.entities.push(torch);state.selected=[torch.id];notify()`,SHEET);
  assert.deepEqual(await inPage(page,`return state.entities[0].spriteAnimation2d.sockets`),{hand:HAND},'the imported sheet keeps its sockets');
  await page.waitForTimeout(300);
+ // SOCKET.CATALOG.01: an object without a socket shows no socket section; the component comes from Add Component.
  const panel=page.locator('details',{hasText:'Sprite Socket 2D · Attachement animé'}).first();
- await panel.evaluate(d=>{d.open=true});await panel.getByRole('button',{name:'+ Ajouter Sprite Socket 2D'}).click();
+ assert.equal(await panel.count(),0,'no Sprite Socket section before the component is added');
+ await inPage(page,`const [{addObjectComponent},{record}]=await Promise.all([import('/js/core/component-definitions.js'),import('/js/core/history.js')]);const torch=state.entities.find(o=>o.name==='Torch');if(!addObjectComponent(torch,'socket2d','2d'))throw Error('add');record('Ajouter Sprite Socket 2D');notify()`);
+ await panel.waitFor();await panel.evaluate(d=>{d.open=true});
  await page.locator('select[aria-label="GameObject animé du socket 2D"]').selectOption({label:'Hero'}).catch(async()=>page.locator('select[aria-label="GameObject animé du socket 2D"]').selectOption('1'));
  await page.locator('select[aria-label="Socket du sprite"]').selectOption('hand');await settle(page);
  let p=await pose(page);near(p.torch,expected(p.hero,HAND.idle[0]),'Editor, idle frame 0');

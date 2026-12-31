@@ -91,5 +91,10 @@ if __name__ == '__main__':
         # Standalone props of the collection (weapons/*.glb), seen from the side.
         props = os.path.join(DIR, 'weapons')
         for pid in sorted(f[:-4] for f in os.listdir(props) if f.endswith('.glb')) if os.path.isdir(props) and opt('--only') in (None, 'weapon-') else []:
-            im = render(posed(pid, 'rest', 0, props), 12, pitch=-78, size=256, frame=(-.82, .38, -.52, .68))
+            # Stood upright (its top is +Z in the hand frame) and framed on the weapon itself, so that a pistol
+            # and a launcher both fill their thumbnail.
+            up = lambda a: np.stack([a[..., 0], a[..., 2], -a[..., 1]], -1)
+            parts = [(up(q[0]), up(q[1]), np.clip(q[2] * 1.35 + .05, 0, 1)) for q in posed(pid, 'rest', 0, props)]
+            x = np.concatenate([q[0].reshape(-1, 3) for q in parts]); lo, hi = x.min(0), x.max(0); mid = (lo + hi) / 2; h = max((hi - lo)[:2]) * .56
+            im = render([(q[0] - mid, q[1], q[2]) for q in parts], 14, pitch=10, size=256, frame=(-h, h, -h, h))
             im.save(os.path.join(DIR, 'previews', 'weapon-' + pid + '.webp'), quality=88)

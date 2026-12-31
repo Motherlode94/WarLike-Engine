@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultPlacementBrush,placementBrush,snapValue,placementVariation,spacingReached,placementObstacle,placementBlockedBy,
- placeAt2d,snapPoint3d,scaleObject,objectsInRadius,footprint3d} from '../js/core/placement.js';
+ applyPlacedRootPose3d,placeAt2d,snapPoint3d,scaleObject,objectsInRadius,footprint3d} from '../js/core/placement.js';
 
 test('brush: defaults, validation, unknown fields dropped', () => {
  assert.deepEqual(placementBrush(null),defaultPlacementBrush());
@@ -45,6 +45,33 @@ test('3D overlap: turned footprints, side by side allowed, stacked heights separ
  assert.equal(placementBlockedBy([house],at(2,2),{ignore:[1]}),null);
  const f=footprint3d({x:0,y:0,w:128,depth3d:64,h:64,rotation:90});
  assert.ok(Math.abs(Math.abs(f.axes[0][1])-1)<1e-9,'90°: the width runs along Z');
+});
+
+test('brush hierarchy on a raised platform: socket equipment stands on the surface, real overlap still blocks', () => {
+ // Regression (Codex on #976): the brush gave only the root the surface elevation, so socket
+ // equipment kept elevation3d 0 and avoidOverlap rejected a tactical variant (MANPADS) placed
+ // on a 1 m platform — the equipment footprint overlapped the platform itself.
+ const platform={id:1,name:'Plateforme',x:0,y:0,w:256,h:64,depth3d:256,elevation3d:0};// 4 m × 4 m, 1 m high
+ const hierarchy=()=>[
+  {id:10,name:'MANPADS',x:96,y:96,w:53,h:115,depth3d:48,elevation3d:0,rotation:0},
+  {id:11,name:'Lanceur',parentId:10,x:96,y:96,w:6,h:21,depth3d:93,elevation3d:0,rotation:0,socket3d:{enabled:true,targetId:10,bone:'Socket_Weapon'}},
+  {id:12,name:'Tube de rechange',parentId:10,x:96,y:96,w:9,h:74,depth3d:9,elevation3d:.5,rotation:0,socket3d:{enabled:true,targetId:10,bone:'Socket_Carry'}},
+ ];
+ const blockedBy=(entities,made)=>made.map(o=>placementBlockedBy(entities,o,{mode:'3d',ignore:made.map(m=>m.id)})).find(Boolean)||null;
+ // On the platform top (surface elevation 1 m): nothing overlaps the platform any more, and
+ // each child keeps its authored offset above the root base.
+ const onPlatform=hierarchy();
+ const root=applyPlacedRootPose3d(onPlatform,10,{...onPlatform[0],elevation3d:1});
+ assert.equal(root.elevation3d,1);
+ assert.deepEqual(onPlatform.map(o=>o.elevation3d),[1,1,1.5],'children translated with the root, offsets kept');
+ assert.equal(blockedBy([platform],onPlatform),null,'variant accepted on the raised platform');
+ // A real obstacle standing on the platform still blocks the placement.
+ const wall={id:2,name:'Mur',x:64,y:64,w:128,h:128,depth3d:128,elevation3d:1};
+ assert.equal(blockedBy([platform,wall],onPlatform)?.id,2,'real overlap on the platform still blocked');
+ // At ground level the same hierarchy still overlaps the platform: anti-overlap is not weakened.
+ const onGround=hierarchy();
+ applyPlacedRootPose3d(onGround,10,{...onGround[0],elevation3d:0});
+ assert.equal(blockedBy([platform],onGround)?.id,1,'ground-level overlap with the platform still blocked');
 });
 
 test('2D: grid snap of the foot, overlap of rectangles, isometric diamonds', () => {

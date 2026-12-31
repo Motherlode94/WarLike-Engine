@@ -1,3 +1,4 @@
+import {underInactiveParent,eyeHiddenIds} from './active-hierarchy.js';
 import {applyAspectRatioFitter,applyContentSizeFitter,groupContentSize,layoutChildren,layoutGroupOf,layoutParticipant,preferredSize,inheritGroup,intersectRect,maskRectFor,scrollOffsetFor,uiControlKinds} from './ui-layout-components.js';
 // WarLike UI v0.1 — deterministic, dependency-free layout model inspired by
 // Unity uGUI RectTransform + Canvas Scaler. No arbitrary HTML or script execution.
@@ -60,6 +61,12 @@ export function resolveUiRect(rect,parent){
  const y=anchorY-r.anchoredPosition[1]-height*(1-r.pivot[1]);
  return {x,y,width,height,rotation:r.rotation};
 }
+// The Canvas frame, its toolbar and the actual layout must agree on which canvases are visible.
+const uiActive=e=>e.enabled!==false&&e.sequenceEnabled!==false&&!e._sequenceDestroyed;
+export function visibleUiCanvases(entities,{editor=false}={}){
+ const hidden=editor?eyeHiddenIds(entities):new Set();
+ return entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&uiActive(e)&&!underInactiveParent(e,entities)&&!hidden.has(e.id));
+}
 // all: also list RectTransforms that draw nothing (empty UI objects) and give each item its parent's
 // rectangle and the canvas scale, for the editor's Rect Tool.
 export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=1024,all=false,editor=false}={}){
@@ -67,20 +74,11 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
  const result=[],visiting=new Set();
  // An inactive GameObject (Actif unchecked, or switched off by a Blueprint
  // « Activer / désactiver l'objet ») draws nothing, and neither do its children, like in Unity.
- const active=e=>e.enabled!==false&&e.sequenceEnabled!==false&&!e._sequenceDestroyed;
- // Editor-only visibility is inherited, including nested canvases. Keep hidden
- // nodes in layout so hiding a sibling does not rearrange authored UI.
- const byId=editor?new Map(entities.map(e=>[e.id,e])):null;
- const hidden=entity=>{
-  if(!byId)return false;
-  const seen=new Set();
-  for(let e=entity;e&&!seen.has(e.id);e=byId.get(e.parentId)){
-   if(e.editorHidden===true)return true;
-   seen.add(e.id);
-  }
-  return false;
- };
- const canvasNodes=entities.filter(e=>e.uiCanvas?.enabled!==false&&e.uiCanvas&&active(e)&&!hidden(e));
+ const active=uiActive;
+ // Keep hidden children in layout so hiding a sibling does not rearrange authored UI.
+ const hiddenIds=editor?eyeHiddenIds(entities):new Set();
+ const hidden=entity=>hiddenIds.has(entity.id);
+ const canvasNodes=visibleUiCanvases(entities,{editor});
  if(!canvasNodes.length)return result;
  // Build a parent index once per layout pass, retaining original sibling order.
  // No persistent cache: in-place script changes remain visible on the next pass.
@@ -111,7 +109,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   const state=inheritGroup(inherited,entity);
   const control=Object.entries(uiControlKinds).find(([key])=>entity[key]&&entity[key].enabled!==false);
   const element=control?{...(entity.uiElement||{}),kind:control[1],control:entity[control[0]],componentKey:control[0]}:entity.uiElement;
-  if(!hidden(entity)&&(element?.kind&&element.kind!=='none'||all))result.push({...(all?{parentRect,driven,empty:!(element?.kind&&element.kind!=='none')}:{}),id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
+  if(!hidden(entity)&&(element?.kind&&element.kind!=='none'||all))result.push({...(all?{parentRect,driven,empty:!(element?.kind&&element.kind!=='none')}:{}),id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,...(entity.uiTextPro&&entity.uiTextPro.enabled!==false&&['text','button'].includes(element?.kind)?{textPro:entity.uiTextPro}:{}),rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
    ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false||entity.uiElement?.enabled===false?{hiddenGraphic:true}:{})});
   const placed=new Map(group?layoutChildren(group,rect,participants).map(r=>[r.id,r.rect]):[]);
   const childRects=children.map(child=>({child,rect:placed.get(child.id)||resolveUiRect(child.uiRect||{},rect)}));

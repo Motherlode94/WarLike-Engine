@@ -16,13 +16,15 @@ import {inspectBlueprintGame} from '../js/core/blueprint-validation.js';
 import {viewport3dSource} from './viewport-3d-source.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
-test('Scene view hides inactive objects and their children, except the selection',()=>{
+test('Scene view hides inactive objects and their children, including selected objects',()=>{
  const scene=[{id:1,enabled:false},{id:2,parentId:1},{id:3,parentId:2},{id:4},{id:5,enabled:false}];
  assert.deepEqual([...editorHiddenInactiveIds(scene)].sort(),[1,2,3,5]);
- assert.deepEqual([...editorHiddenInactiveIds(scene,[2,5])].sort(),[1,3],'selected objects stay visible');
+ assert.deepEqual([...editorHiddenInactiveIds(scene,[2,5])].sort(),[1,2,3,5],'selection must not reactivate an object or bypass its disabled parent');
  assert.equal(editorHiddenInactiveIds([{id:1},{id:2}]).size,0);
  const before=JSON.stringify(scene);editorHiddenInactiveIds(scene,[1]);assert.equal(JSON.stringify(scene),before,'scene data untouched');
- assert.match(viewport3dSource(),/!o\.editorHidden&&!inactiveHidden\.has\(o\.id\)/);
+ const renderer=viewport3dSource();
+ assert.match(renderer,/hiddenInView=sceneVisibility\?editorHiddenIds\(state\.entities\):editorHiddenInactiveIds\(state\.entities\)/);
+ assert.match(renderer,/const objects=\[\.\.\.state\.entities\]\.filter\(o=>!hiddenInView\.has\(o\.id\)&&/);
  assert.match(read('js/core/renderer.js'),/if\(inactiveHidden\?\.has\(o\.id\)\)continue;/);
 });
 

@@ -18,7 +18,7 @@ test('neutral by default: no Sky, or a Sky saved before this lot, draws as befor
  assert.deepEqual(skyEffects([old]),none);
  // A Weather saved before keeps every river and lake at its own temperature.
  assert.equal(environmentTemperature([{id:2,weather:{enabled:true,type:'snow',intensity:1}}],12),null);
- const d=defaultSky();assert.equal(d.rays,false);assert.equal(d.clouds,false);assert.equal(d.haze,'auto');assert.equal(defaultWeather().globalTemperature,false);
+ const d=defaultSky();assert.equal(d.rays,false);assert.equal(d.clouds,false);assert.equal(d.haze,'off','a Sky created now starts without haze: fog is opt-in');assert.equal(defaultWeather().globalTemperature,false);
 });
 
 test('Sky: rays, custom haze, clouds following the weather and the wind', () => {

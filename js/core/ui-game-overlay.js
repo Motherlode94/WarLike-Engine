@@ -13,6 +13,10 @@ import {sequenceRuntime} from './logic-sequences.js';
 import {safeKey,gameProject} from './game-project.js';
 import {controlValue,parseDropdownOptions,scrollBy,uiTextStyle,uiFontFamily,uiFontElement,selectableTint,selectableState,applyToggleChange,uiImageStyle,selectableSprite,rawImageUrl,navigateUi,navigationDirections,activeEventSystem,uiEffectStyle,uiSliceBorders,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers,uiMinimapClickPoint,uiMinimapBounds} from './ui-layout-components.js';
 import {urlFor} from '../assets/catalog.js';
+import {uiTextProPicture} from './ui-text-pro.js';
+// The tactical HUD preset ships with the overlay so exported games can build it.
+import {hudAlertText} from './ui-hud-preset.js';
+export {tacticalHudPreset,createHudAlertQueue,pushHudAlert,hudAlertText,clearHudAlerts,hudContrastRatio,HUD_CONTRAST_PRESET} from './ui-hud-preset.js';
 
 const color=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const safeSignal=/^[a-zA-Z][a-zA-Z0-9_.:-]{0,95}$/;
@@ -50,6 +54,15 @@ function syncSlicedGraphic(entry,url,e,r,scale){
  return true;
 }
 
+/** WarTextMesh: the text is a picture inside the element; the words stay readable by assistive tools. */
+function syncTextPro(entry,item,content,sharpness){
+ const el=entry.element,picture=uiTextProPicture(item,content,gameProject,sharpness);let s=entry.textPro;
+ if(!s){el.textContent='';const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;pointer-events:none;max-width:none';s=entry.textPro={canvas,source:null}}
+ if(el.getAttribute('aria-label')!==content)el.setAttribute('aria-label',content);
+ if(!picture){s.canvas.remove();s.source=null;return}
+ if(s.source!==picture.canvas){s.canvas.width=picture.canvas.width;s.canvas.height=picture.canvas.height;s.canvas.getContext('2d')?.drawImage(picture.canvas,0,0);s.source=picture.canvas}
+ Object.assign(s.canvas.style,{left:picture.x+'px',top:picture.y+'px',width:picture.width+'px',height:picture.height+'px'});if(s.canvas.parentNode!==el)el.append(s.canvas);
+}
 function syncRawCameraGraphic(entry,frame){
  if(!frame){entry.cameraGraphic?.canvas.remove();entry.cameraGraphic=null;return}
  let s=entry.cameraGraphic;if(!s){const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s=entry.cameraGraphic={canvas,version:-1}}
@@ -97,6 +110,8 @@ export function gameUiMinimapNavigate(item,x,y,entities,mode){
  strategyInput.inside=false;
  return true;
 }
+/** Opacity of one element (0 to 1), on top of its Canvas Groups. @param {any} e */
+export const uiOpacity=e=>e?.opacity===undefined||e.opacity===null||!Number.isFinite(Number(e.opacity))?1:Math.max(0,Math.min(1,Number(e.opacity)));
 export function gameUiSignal(node){
  const value=String(node?.element?.eventName||'').trim();
  return safeSignal.test(value)?value:'ui:click:'+String(node?.id??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);
@@ -112,7 +127,7 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  root.setAttribute('aria-label','Interface du jeu WarLike');
  root.style.cssText='position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden';
  root.hidden=true;host.append(root);
- const cursorStyle=document.createElement('style');cursorStyle.textContent='[data-warlike-game-cursor], [data-warlike-game-cursor] * {cursor:var(--warlike-game-cursor)!important}';root.append(cursorStyle);
+ const cursorStyle=document.createElement('style');cursorStyle.textContent='progress[data-bar]{appearance:none;-webkit-appearance:none;border:0;background:var(--bar-back)!important}progress[data-bar]::-webkit-progress-bar{background:var(--bar-back)}progress[data-bar]::-webkit-progress-value{background:var(--bar)}progress[data-bar]::-moz-progress-bar{background:var(--bar)}[data-warlike-game-cursor], [data-warlike-game-cursor] * {cursor:var(--warlike-game-cursor)!important}';root.append(cursorStyle);
  const syncCursor=playing=>{const css=gameCursorActive(playing)?gameCursorCss(gameCursor,urlFor):'';if(css){if(host.style.getPropertyValue('--warlike-game-cursor')!==css)host.style.setProperty('--warlike-game-cursor',css);host.setAttribute('data-warlike-game-cursor','')}else{host.removeAttribute('data-warlike-game-cursor');host.style.removeProperty('--warlike-game-cursor')}};
  const elements=new Map();let entitiesRef=[],viewMode=null;
  // Scroll Rect: the wheel scrolls the top-most Scroll Rect under the pointer,
@@ -238,7 +253,9 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
  };
  /** World Space canvases: one layer per canvas, placed with a perspective transform. @type {Map<number,HTMLElement>} */
  const worldLayers=new Map();
- const update=(entities,{playing=false,edit=false,width=host.clientWidth,height=host.clientHeight,view=null}={})=>{
+ const update=(entities,{playing=false,edit=false,width=host.clientWidth,height=host.clientHeight,view=null,frame=null}={})=>{
+  // Flat view of the editor: the same page at the chosen screen size, moved and zoomed as a whole.
+  {const key=frame&&!playing?[width,height,frame.x,frame.y,frame.zoom].join():'';if(root._frame!==key){root._frame=key;Object.assign(root.style,key?{inset:'auto',left:'0',top:'0',width:width+'px',height:height+'px',transformOrigin:'0 0',transform:`translate(${frame.x}px,${frame.y}px) scale(${frame.zoom})`,overflow:'visible'}:{inset:'0',left:'0',top:'0',width:'',height:'',transform:'',transformOrigin:'',overflow:'hidden'})}}
   syncCursor(playing&&Number.isFinite(width)&&Number.isFinite(height)&&width>0&&height>0);
   if(!playing&&!edit||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
    for(const entry of elements.values()){entry.hover?.set(false,false);entry.element._hoverEligible=false;setUiPointerState(entry.item.id,{hovered:false,pressed:false})}
@@ -271,11 +288,12 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
    element.style.left=rect.x+'px';element.style.top=rect.y+'px';
    element.style.width=rect.width+'px';element.style.height=rect.height+'px';
    element.style.transform=rect.rotation?'rotate('+rect.rotation+'deg)':'';
-   paint(element,'background',item.element.kind==='text'?'transparent':color(e.color,'#283e50'));
+   paint(element,'background',item.element.kind==='text'?color(e.backColor,'transparent'):color(e.color,'#283e50'));
    paint(element,'color',color(e.textColor,'#ffffff'));
    const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text).slice(0,1024):String(e.text||'').slice(0,1024);
-   if(e.kind==='progress'){element.max=bound?.max||1;element.value=bound?.value||0;element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
-   if(e.kind!=='minimap'&&!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content;
+   if(e.kind==='progress'){const own=!bound&&Number.isFinite(Number(e.fillAmount??NaN));element.max=bound?.max||1;element.value=bound?.value??(own?Math.max(0,Math.min(1,Number(e.fillAmount))):0);element.toggleAttribute('data-bar',e.fillAmount!==undefined);element.style.setProperty('--bar',color(e.color,'#48cba9'));element.style.setProperty('--bar-back',color(e.backColor,'#1e2630'));element.setAttribute('aria-label',content||'Progression');element.style.accentColor=color(e.color,'#48cba9');}
+   if(item.textPro)syncTextPro(entry,item,content,(globalThis.devicePixelRatio||1)*(frame?.zoom||1));
+   else{if(entry.textPro){entry.textPro.canvas.remove();entry.textPro=null}if(e.kind!=='minimap'&&!controlKinds.has(e.kind)&&element.textContent!==content)element.textContent=content}
    if(item.element.kind==='button'){
     element.disabled=e.interactable===false;
     element.style.opacity=e.interactable===false?'.55':'1';
@@ -304,9 +322,9 @@ export function createGameUiOverlay(host,{onSignal=()=>{}}={}){
     element._mapInteractive=interactive;
     element.style.pointerEvents=interactive?'auto':'none';element.style.cursor=interactive?'crosshair':'';
    }
-   if(controlKinds.has(item.element.kind))syncControl(element,item);
+   if(controlKinds.has(item.element.kind)){syncControl(element,item);element.style.fontSize=item.textScale&&item.textScale!==1?Math.round(1500*item.textScale)/100+'px':'15px'}
    // Canvas Group and masks (Mask / Rect Mask 2D / Scroll Rect viewport).
-   element.style.opacity=String((e.interactable===false&&item.element.kind==='button'&&!tint?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1));
+   element.style.opacity=String((e.interactable===false&&item.element.kind==='button'&&!tint?.55:1)*(Number.isFinite(item.alpha)?item.alpha:1)*uiOpacity(e));
    if(item.hiddenGraphic){paint(element,'background','transparent');paint(element,'color','transparent')}
    if(item.blocksRaycasts===false)element.style.pointerEvents='none';
    if(item.interactable===false&&'disabled' in element)element.disabled=true;
@@ -360,6 +378,32 @@ export function gameUiBinding(element,entities){
   return {value:typeof value==='number'?Math.max(0,Math.min(value,max)):0,max,text:String(value).slice(0,1024)};
  }
 
+ // Selection bindings (HUD H4): the project script that owns selection
+ // writes the selected entity id (number) into the named variable
+ // (Inspector "Clé", default selectedId). The HUD only reads it, every
+ // frame, so a selection change shows immediately; a dead, disabled,
+ // destroyed or missing unit reads as empty, never as a stale value, and
+ // the variable is cleared with the other globals on scene reload.
+ // Alert binding: the wired runtime queue (Hud.Alert / pushHudAlert)
+ // wins; a project script writing the named variable directly still works
+ // when the queue is empty. Expired alerts read as empty, never stale.
+ if(element.dataBinding==='alert'){
+  const queued=hudAlertText();
+  if(queued)return {value:1,max:1,text:queued};
+  const key=safeKey(element.dataKey)?element.dataKey:'alert';
+  const value=Object.hasOwn(sequenceRuntime.globals,key)?sequenceRuntime.globals[key]:null;
+  return {value:0,max:1,text:typeof value==='string'?value.slice(0,1024):''};
+ }
+ if(['selection','selectedHealth','selectedStamina'].includes(element.dataBinding)){
+  const none=element.dataBinding==='selection'&&typeof element.dataNoneText==='string'&&element.dataNoneText.trim()?element.dataNoneText.trim().slice(0,256):'—';
+  const empty={value:0,max:1,text:none},selectionKey=safeKey(element.dataKey)?element.dataKey:'selectedId';
+  const id=Object.hasOwn(sequenceRuntime.globals,selectionKey)?sequenceRuntime.globals[selectionKey]:null;
+  const actor=Number.isFinite(id)?entities.find(o=>o.id===id&&o.enabled!==false&&!o._sequenceDestroyed):null;
+  const hp=actor?.stats?.health??actor?.hp;
+  if(!actor||Number.isFinite(hp)&&hp<=0)return empty;
+  if(element.dataBinding==='selection')return {value:1,max:1,text:String(actor.name||('#'+actor.id)).slice(0,256)};
+  return gameUiBinding({...element,dataBinding:element.dataBinding==='selectedHealth'?'health':'stamina',healthTargetId:actor.id},entities);
+ }
  if(!['health','stamina'].includes(element.dataBinding))return null;
  const actor=element.healthTargetId?entities.find(o=>o.id===element.healthTargetId&&o.enabled!==false&&!o._sequenceDestroyed):scenePlayer(entities.filter(o=>o.enabled!==false&&!o._sequenceDestroyed));
  const health=element.dataBinding==='health',value=health?(actor?.stats?.health??actor?.hp):actor?.stats?.stamina;

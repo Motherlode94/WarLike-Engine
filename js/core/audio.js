@@ -88,6 +88,10 @@ export async function loadRecordedSound(name){
  const task=(async()=>{const url=new URL('../../'+asset.url.replace(/^\.\//,''),import.meta.url),response=await fetch(url);if(!response.ok)throw Error('Audio HTTP '+response.status);const buffer=await audio.context.decodeAudioData(await response.arrayBuffer());recordedBuffers.set(asset.id,buffer);return buffer})();recordedLoads.set(asset.id,task);
  try{return await task}finally{recordedLoads.delete(asset.id)}
 }
+// Known playback length (s) of a catalogue clip: recorded buffer
+// once loaded, procedural tone length, 0 when not known yet
+// (recorded clip still loading) so callers can fall back.
+export const soundDuration=name=>{const buffer=recordedSoundBuffer(name);if(buffer)return Number(buffer.duration)||0;if(recordedSoundAsset(name))return 0;return tones[name]?.[2]||0};
 export async function playRecordedSound(name,options={}){
  unlockAudio();if(!audio.enabled||!audio.context)return false;const buffer=await loadRecordedSound(name);if(!audio.enabled)return false;
  const source=audio.context.createBufferSource(),gain=audio.context.createGain();source.buffer=buffer;gain.gain.value=clamp(options.gain??.65,0,1);if(Number.isFinite(options.pitch)&&source.playbackRate)source.playbackRate.value=clamp(Math.abs(options.pitch),.05,3);source.connect(gain);

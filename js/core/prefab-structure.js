@@ -6,6 +6,7 @@ import {durableStorage} from './durable-storage.js';
 //     and of its variants — in line with the new structure,
 //   · restore removed children, unpack an instance.
 // Pure functions over the entity list; only applyPrefabStructure writes the library.
+import {scriptLinksToNodes,mapScriptNodes} from './prefab-script-links.js';
 import {readPrefabs,mutatePrefabLibrary,prefabObjectReferences,prefabReferenceSlots,prefabHierarchyFields} from './prefab-library.js';
 
 // The outermost prefab an object belongs to. Legacy instances carry no link list.
@@ -65,6 +66,7 @@ function addMissingNodes(prefab,root,entities,keys,nextId){
   }
  }
  // Declared references (joints, sockets, cameras, IK) point at objects of this instance.
+ for(const {entity} of created)mapScriptNodes(entity,key=>byKey.get(key)?.id??0);
  const references=created.length?prefabObjectReferences(prefab):{};
  for(const {entity,node} of created)for(const {path,value} of prefabReferenceSlots(entity)){
   const key=references[node.key]?.[path]??value.targetNodeKey,target=key&&byKey.get(key);
@@ -129,6 +131,7 @@ export function applyPrefabStructure(root,entities,nextId,storage=durableStorage
   const parent=byId.get(e.parentId),parentKey=keyOf.get(e.parentId),parentData=dataOf.get(parentKey)||nodeData(parentKey)||{};
   // Stored in prefab space: offset from the parent node, like every other child.
   data.x=(e.x||0)-(parent.x||0)+(parentData.x||0);data.y=(e.y||0)-(parent.y||0)+(parentData.y||0);
+  scriptLinksToNodes(data,id=>keyOf.get(id));
   for(const {path,value} of prefabReferenceSlots(data))if(value.targetId){
    const key=keyOf.get(Number(value.targetId));
    if(key){value.targetNodeKey=key;delete value.targetId}

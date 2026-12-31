@@ -5,9 +5,10 @@ import {portableModelBytes,portableModelDescriptor} from './portable-assets.js';
 import {loadProjectHdri} from './project-hdri-assets.js';
 import {portableRemoteModelBytes,portableRemoteModelDescriptor} from './portable-remote-models.js';
 import {stopAnimationEditorPreviews} from './animation-clips.js';
-import {inspectRuntimeCompatibility} from './runtime-capabilities.js';
+import {inspectRuntimeCompatibility,inspectLocalOnlyScripts} from './runtime-capabilities.js';
 import {canonicalScene} from './scene-contract.js';
 import {resolveGameGenre,genreCompatible} from './game-genres.js';
+import {syncProjectPrefabs} from './project-prefabs.js';
 import {gameProject,validEntities} from './game-project.js';
 import {inspectBlueprintGame} from './blueprint-validation.js';
 import {get3dAsset,prefab3d} from '../assets/catalog-3d.js';
@@ -33,7 +34,7 @@ export function prepareGameDefinition({entities,camera,mode='2d',project=gamePro
  stopAnimationEditorPreviews(entities);
  if(!['2d','3d'].includes(mode))throw Error('Type de projet invalide.');
  if(!validEntities(entities))throw Error('La scène active est invalide.');
- const definition=structuredClone(project),scene={id:definition.activeSceneId,name:definition.scenes.find(s=>s.id===definition.activeSceneId)?.name||'Scène principale',entities:structuredClone(entities),camera:structuredClone(camera||{x:0,y:0,zoom:1})};
+ const definition=structuredClone(project);syncProjectPrefabs(definition,entities,undefined,{keep:false});const scene={id:definition.activeSceneId,name:definition.scenes.find(s=>s.id===definition.activeSceneId)?.name||'Scène principale',entities:structuredClone(entities),camera:structuredClone(camera||{x:0,y:0,zoom:1})};
  definition.genre=resolveGameGenre(definition.genre,entities);if(!genreCompatible(definition.genre,mode))throw Error('Le type de jeu '+definition.genre+' est incompatible avec le projet '+mode.toUpperCase()+'.');
  const index=definition.scenes.findIndex(s=>s.id===scene.id);if(index<0)definition.scenes.push(scene);else definition.scenes[index]=scene;
  // Some legacy projects moved/renamed their only scene without updating the
@@ -49,7 +50,7 @@ export function prepareGameDefinition({entities,camera,mode='2d',project=gamePro
    throw Error('Scène de démarrage « '+definition.startupSceneId+' » absente. Choisis explicitement la scène à lancer parmi '+definition.scenes.map(s=>s.id).join(', ')+'.');
   }
  }
- const issues=[...exportWarnings,...definition.scenes.flatMap(s=>[...inspectBlueprintGame(s.entities,{project:definition,requirePlayer:false}),...inspectRuntimeCompatibility(s.entities,{target:'web',backend:definition.runtimeBackend,project:definition})].map(i=>({...i,message:s.name+' : '+i.message})))];
+ const issues=[...exportWarnings,...inspectLocalOnlyScripts(definition,definition.scenes.flatMap(s=>s.entities)),...definition.scenes.flatMap(s=>[...inspectBlueprintGame(s.entities,{project:definition,requirePlayer:false}),...inspectRuntimeCompatibility(s.entities,{target:'web',backend:definition.runtimeBackend,project:definition})].map(i=>({...i,message:s.name+' : '+i.message})))];
  for(const s of definition.scenes)for(const o of s.entities)if(mode==='3d'&&(o.model3dId||o.assetId)){
   const id=o.model3dId||o.assetId,asset=get3dAsset(id);
   if(!asset)issues.push({severity:'error',message:'Modèle introuvable : '+id});

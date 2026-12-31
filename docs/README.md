@@ -112,11 +112,15 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 
 ## Combat et IA
 
+- [warai-cognitive-core.md](warai-cognitive-core.md) — WarAI : planificateur d'agents (première brique, pas encore reliée au moteur)
 - [scene-atmosphere.md](scene-atmosphere.md) — Volume, Fog, Sky, Weather en 2D et en 3D
 - [browser-diagnostic.md](browser-diagnostic.md) — page `diagnostic.html` : ce que fait un navigateur et sa carte graphique
 
 ## Véhicules
 
+- [warlike-turret-separation.md](warlike-turret-separation.md) — séparer la tourelle et le canon, script de visée
+- [warlike-military-vehicles.md](warlike-military-vehicles.md) — chars, blindés et véhicules terrestres
+- [warlike-military.md](warlike-military.md) — soldats, rôles et armes par spécialité
 
 ## Ressources, import et export
 
@@ -127,6 +131,7 @@ Ce dossier contient plus de cent documents écrits au fil des versions. Cette pa
 - [library-transfer.md](library-transfer.md) — transfert depuis WarLike Library
 - [unity-asset-compatibility.md](unity-asset-compatibility.md) — assets compatibles Unity
 - [godot-import.md](godot-import.md), [godot-scene-lifecycle.md](godot-scene-lifecycle.md), [gdscript-compatibility.md](gdscript-compatibility.md), [gdscript-node-api.md](gdscript-node-api.md), [gdscript-parser.md](gdscript-parser.md) — interopérabilité Godot
+- [godot-gap-audit.md](godot-gap-audit.md) — relevé d'écarts WarLike + Godot embarqué : existant, partiel, manquant, et les cinq inconnues à lever
 
 ## Scènes de certification
 

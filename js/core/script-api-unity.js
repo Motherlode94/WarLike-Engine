@@ -3,7 +3,9 @@ import {gameCursor,setGameCursor} from './pointer-state.js';
 import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
-import {syncTransformHierarchy3d} from './transform-hierarchy.js';
+import {transformBefore3d,transformAfter3d,touchHierarchy3d,flushTouchedTransforms3d} from './transform-hierarchy.js';
+import {entityById} from './entity-lookup.js';
+import {setActiveSelf} from './active-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
 import {scriptHost} from './script-host.js';
@@ -14,16 +16,18 @@ import {setProceduralValue,getProceduralValue} from './procedural-runtime.js';
 import {isoStepAllowed2d} from './iso-heights-2d.js';
 import {cellCenter2d} from './gaia-2d-look.js';
 import {tileSolid2d} from './tilemap-2d.js';
-import {castRoundedBox,distanceToRoundedBox,roundedBox3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
+import {castRoundedBox,distanceToRoundedBox,queryRoundedBoxes3d,roundedBox2d,castSpheres,capsuleSpheres,castBox} from './physics-queries.js';
+import {COLLIDER_KEYS_3D,colliderComponentKey3d,implicitCollider3d,queryCollider3d,defaultCollider3d,colliderGeometry3d} from './collider-3d.js';
 import {scaleBase,sizeOf} from './transform-scale.js';
 import {snapshotPose2d,propagatePose2d,setHierarchySize3d,inspectorLocalScale,sizeForLocalScale} from './local-transform-editor.js';
 import {spritePivotUnit2d} from './sprite-pivot-2d.js';
 import {spriteTint2d,multiplySpriteColor2d} from './sprite-animation-2d.js';
 import {lightShadowType,lightShadowStrength} from './lighting.js';
-import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination} from './nav-mesh-agent.js';
+import {calculateAgentPath,agentState,setAgentDestination,remainingDistance,warpAgent,resetAgentPath,defaultNavMeshAgent,setGroupDestination,createEnvironmentQuery} from './nav-mesh-agent.js';
 import {previewGroupDestination,confirmGroupDestination,cancelGroupDestination,destinationPreview} from './destination-preview.js';
 import {previewPlacement,placementPreview,confirmPlacement,cancelPlacement} from './placement-preview.js';
 import {showMarkers,clearMarkers} from './ground-markers.js';
+import {pushHudAlert,clearHudAlerts} from './ui-hud-preset.js';
 // @ts-check
 import {uiLayoutTree} from './ui-canvas-layout.js';
 import {applyToggleChange} from './ui-layout-components.js';
@@ -83,7 +87,7 @@ export const UNITY_MEMBERS=Object.freeze({
  Vector2:{x:F,y:F,magnitude:F,sqrMagnitude:F,normalized:V2},
  Quaternion:{x:F,y:F,z:F,w:F,eulerAngles:V3,normalized:Q},
  Color:{r:F,g:F,b:F,a:F},
- GameObject:{name:S,tag:S,layer:I,activeSelf:B,activeInHierarchy:B,transform:T,gameObject:GO},
+ GameObject:{id:I,name:S,tag:S,layer:I,activeSelf:B,activeInHierarchy:B,transform:T,gameObject:GO},
  Transform:{...common,position:V3,localPosition:V3,eulerAngles:V3,localEulerAngles:V3,rotation:Q,localRotation:Q,localScale:V3,lossyScale:V3,forward:V3,right:V3,up:V3,parent:T,root:T,childCount:I},
  Rigidbody:{...common,velocity:V3,linearVelocity:V3,angularVelocity:V3,mass:F,useGravity:B,isKinematic:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V3,rotation:Q,freezeRotation:B},
  Rigidbody2D:{...common,velocity:V2,linearVelocity:V2,angularVelocity:F,mass:F,gravityScale:F,isKinematic:B,bodyType:'RigidbodyType2D',freezeRotation:B,drag:F,linearDamping:F,angularDrag:F,angularDamping:F,position:V2,rotation:F},
@@ -129,7 +133,7 @@ export const UNITY_METHODS=Object.freeze({
  Collider:{...comp,ClosestPoint:V3},Collider2D:{...comp,IsTouching:B,ClosestPoint:V2},
  Animator:{...comp,SetGripEnabled:'void',SetGripOffset:'void',SetGripRotation:'void',SetGripWeight:'void',SetGripRotationWeight:'void',SetFloat:'void',SetBool:'void',SetInteger:'void',SetTrigger:'void',ResetTrigger:'void',GetFloat:F,GetBool:B,GetInteger:I,Play:'void',PlayInFixedTime:'void',CrossFade:'void',CrossFadeInFixedTime:'void',GetCurrentAnimatorStateInfo:'AnimatorStateInfo',GetNextAnimatorStateInfo:'AnimatorStateInfo',GetAnimatorTransitionInfo:'AnimatorTransitionInfo',GetCurrentAnimatorClipInfo:'AnimatorClipInfo[]',GetNextAnimatorClipInfo:'AnimatorClipInfo[]',GetCurrentAnimatorClipInfoCount:I,GetNextAnimatorClipInfoCount:I,GetParameter:'AnimatorControllerParameter',Update:'void',SetIKPosition:'void',SetIKPositionWeight:'void',SetIKRotation:'void',SetIKRotationWeight:'void',GetIKPosition:V3,GetIKPositionWeight:F,GetIKRotation:'Quaternion',GetIKRotationWeight:F,SetIKHintPosition:'void',SetIKHintPositionWeight:'void',GetIKHintPosition:V3,GetIKHintPositionWeight:F,SetLookAtPosition:'void',SetLookAtWeight:'void',ApplyBuiltinRootMotion:'void',IsInTransition:B,HasState:B,GetLayerName:S,GetLayerIndex:I,GetLayerWeight:F,SetLayerWeight:'void',Rebind:'void'},
  AnimatorStateInfo:{IsName:B,IsTag:B},
- AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void'},
+ AudioSource:{...comp,Play:'void',Stop:'void',Pause:'void',UnPause:'void',PlayOneShot:'void',ClipDuration:F},
  NavMeshAgent:{...comp,CanReach:B,GetPathLength:F,SetDestination:B,ResetPath:'void',Warp:B,Move:'void',Stop:'void',Resume:'void'},
  Light:{...comp},Camera:{...comp,ScreenToWorldPoint:V3,WorldToScreenPoint:V3,ScreenPointToRay:'Ray'},SpriteRenderer:{...comp},ParticleSystem:{...comp,Play:'void',Stop:'void',Emit:'void',Clear:'void'},
  Collision:{GetContact:'ContactPoint'},Collision2D:{GetContact:'ContactPoint2D'},Scene:{GetRootGameObjects:'GameObject[]',IsValid:B},
@@ -155,8 +159,9 @@ export const UNITY_STATICS=Object.freeze({
  // WarLike: the sky and the weather of the scene (environment-controls.js: the same as Blueprint and the Inspector).
  Sky:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetHour:F,SetHour:'void',SetHazeColor:'void'}},
  Weather:{props:{},methods:{Get:F,Set:'void',SetEnabled:'void',IsEnabled:B,GetType:S,SetType:'void',Temperature:F}},
- Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3}},
+ Navigation:{props:{},methods:{SetGroupDestination:I,PreviewGroupDestination:I,ConfirmGroupDestination:I,CancelGroupDestination:'void',GetPreviewDestination:V3,GroundHeight:F,GroundSlope:F,WaterDepth:F}},
  Markers:{props:{},methods:{Rings:I,Clear:'void'}},
+ Hud:{props:{},methods:{Alert:B,ClearAlerts:'void'}},
  Placement:{props:{},methods:{Snap:V3,CanPlace:B,BlockedBy:GO,ObjectsInRadius:'GameObject[]',Preview:B,Confirm:GO,Cancel:'void',GetPreviewPosition:V3}},
  Procedural:{props:{},methods:{Set:F,Get:F}},
  IsoGrid:{props:{},methods:{WorldToCell:V2,CellToWorld:V2,IsWalkable:B,FindPath:'Vector2[]',Direction:S,DirectionIndex:I,Move:V2,HeightAt:F,CanStep:B}},
@@ -265,7 +270,7 @@ export function unityBinary(op,a,b){
 const sameObject=(/** @type {any} */a,/** @type {any} */b)=>a===b||!!a&&!!b&&a.$native===b.$native&&a.id===b.id&&a.script===b.script&&a.key===b.key;
 /** Unity's implicit bool: a destroyed object, a RaycastHit2D that hit nothing, null are false. @param {any} v @param {any[]} [entities] */
 export function unityTruthy(v,entities){
- if(isNative(v)){if(v.$native==='RaycastHit2D')return v.hit===true;if(typeof v.id==='number'&&entities){const e=entities.find(o=>o.id===v.id);return !!e&&!e._sequenceDestroyed}return true}
+ if(isNative(v)){if(v.$native==='RaycastHit2D')return v.hit===true;if(typeof v.id==='number'&&entities){const e=entityById(entities,v.id);return !!e&&!e._sequenceDestroyed}return true}
  return !!v;
 }
 /** Copies of value types (structs are copied on assignment). @param {string} type @param {any} value */
@@ -294,12 +299,12 @@ export function unityText(v){
 }
 
 // ---- Scene objects --------------------------------------------------------------------------------
-const COLLIDERS_3D=['boxCollider','sphereCollider','capsuleCollider','meshCollider','collider3d','characterController'];
+const COLLIDERS_3D=COLLIDER_KEYS_3D;
 const COLLIDERS_2D=['boxCollider2d','circleCollider2d','capsuleCollider2d','polygonCollider2d','edgeCollider2d','compositeCollider2d','customCollider2d','tilemapCollider2d','collider2d'];
 /** Which data a component type reads on an object (null: the type is always there). */
 const componentKeys=/** @type {Record<string,(o:any,three:boolean)=>string|null|false>} */({
  Transform:()=>null,GameObject:()=>null,Rigidbody:o=>o.rigidbody3d?'rigidbody3d':false,Rigidbody2D:o=>o.rigidbody2d?'rigidbody2d':false,CharacterController:o=>o.characterController?'characterController':false,
- Collider:o=>COLLIDERS_3D.find(k=>o[k])||false,BoxCollider:o=>o.boxCollider?'boxCollider':false,SphereCollider:o=>o.sphereCollider?'sphereCollider':false,CapsuleCollider:o=>o.capsuleCollider?'capsuleCollider':false,MeshCollider:o=>o.meshCollider?'meshCollider':false,
+ Collider:o=>colliderComponentKey3d(o),BoxCollider:o=>colliderComponentKey3d(o,'BoxCollider'),SphereCollider:o=>colliderComponentKey3d(o,'SphereCollider'),CapsuleCollider:o=>colliderComponentKey3d(o,'CapsuleCollider'),MeshCollider:o=>colliderComponentKey3d(o,'MeshCollider'),
  Collider2D:o=>COLLIDERS_2D.find(k=>o[k])||false,BoxCollider2D:o=>o.boxCollider2d?'boxCollider2d':o.collider2d&&(o.collider2d.shape||'box')==='box'?'collider2d':false,CircleCollider2D:o=>o.circleCollider2d?'circleCollider2d':o.collider2d?.shape==='circle'?'collider2d':false,
  CapsuleCollider2D:o=>o.capsuleCollider2d?'capsuleCollider2d':o.collider2d?.shape==='capsule'?'collider2d':false,PolygonCollider2D:o=>o.polygonCollider2d?'polygonCollider2d':false,EdgeCollider2D:o=>o.edgeCollider2d?'edgeCollider2d':false,
  Animator:o=>o.animatorGraph?'animatorGraph':false,NavMeshAgent:o=>o.navMeshAgent?'navMeshAgent':false,AudioSource:o=>Object.hasOwn(o,'audioEnabled')?'audioEnabled':false,Light:o=>o.lightType&&o.lightType!=='none'?'lightType':false,
@@ -317,14 +322,31 @@ const UI_EVENTS=/** @type {Record<string,string>} */({onClick:'click',onValueCha
 export const unityComponentKnown=(/** @type {string} */t)=>Object.hasOwn(componentKeys,t);
 /** Engine data added by AddComponent<T>(). */
 const addable=/** @type {Record<string,(o:any)=>void>} */({
- Rigidbody:o=>{o.rigidbody3d??={enabled:true,kinematic:false,lockRotations:false,ccd:true,mass:1,gravity:9.81,restitution:0,friction:.6,vx:0,vy:0,vz:0};if(!COLLIDERS_3D.some(k=>o[k]))o.boxCollider={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
+ Rigidbody:o=>{o.rigidbody3d??={enabled:true,kinematic:false,lockRotations:false,ccd:true,mass:1,gravity:9.81,restitution:0,friction:.6,vx:0,vy:0,vz:0};if(!colliderComponentKey3d(o))o.boxCollider={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
  Rigidbody2D:o=>{o.rigidbody2d??={enabled:true,bodyType:'dynamic',mass:1,gravity:980,gravityScale:1,restitution:0,friction:.8,vx:0,vy:0,linearDamping:0,angularDamping:.05,angularVelocity:0}},
- BoxCollider:o=>{o.boxCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
- SphereCollider:o=>{o.sphereCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,radius:0,friction:.6,bounciness:0};o.collision3d=true},
+ BoxCollider:o=>{if(!colliderComponentKey3d(o,'BoxCollider'))o.boxCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,sizeX:0,sizeY:0,sizeZ:0,friction:.6,bounciness:0};o.collision3d=true},
+ SphereCollider:o=>{if(!colliderComponentKey3d(o,'SphereCollider'))o.sphereCollider??={enabled:true,isTrigger:false,centerX:0,centerY:0,centerZ:0,radius:0,friction:.6,bounciness:0};o.collision3d=true},
  BoxCollider2D:o=>{o.boxCollider2d??={enabled:true,isTrigger:false,usedByEffector:false,usedByComposite:false,offsetX:0,offsetY:0,sizeX:0,sizeY:0,edgeRadius:0,layer:0,mask:4294967295};o.collision2d=true},
  CircleCollider2D:o=>{o.circleCollider2d??={enabled:true,isTrigger:false,usedByEffector:false,usedByComposite:false,offsetX:0,offsetY:0,radius:0,layer:0,mask:4294967295};o.collision2d=true}
 });
 
+// Ground sampling for scripts (Navigation.GroundHeight / GroundSlope / WaterDepth): the same Gaia
+// environment query navigation itself uses (heightfield height, slope, water depth at a world x/z,
+// metres), so a game script — a helicopter choosing a landing spot, say — reads the real ground
+// instead of guessing. Building the query profiles rivers, so it is cached per entity list and
+// rebuilt only when a terrain or water body appears, disappears, is edited (terrainRevision3d)
+// or moves. No scene values here: the answer comes from the scene's own terrain and water.
+const environmentQueries=new WeakMap();
+/** @param {any[]} entities */
+function environmentQuery(entities){
+ const signature=entities.length+'|'+entities.filter(o=>o&&(o.terrainHeightfield||o.gaiaRiver3d||o.gaiaLake3d))
+  .map(o=>o.id+':'+(Number(o.terrainRevision3d)||0)+':'+(Number(o.elevation3d)||0)+':'+(o.enabled===false?0:1)).join(',');
+ const cached=environmentQueries.get(entities);
+ if(cached&&cached.signature===signature)return cached.query;
+ const query=createEnvironmentQuery(entities);
+ environmentQueries.set(entities,{signature,query});
+ return query;
+}
 /**
  * The Unity API of one script. `env` gives the object, the frame context and the clock; `env.scripts`
  * (from the runtime) reaches the other scripts of the scene.
@@ -333,7 +355,7 @@ const addable=/** @type {Record<string,(o:any)=>void>} */({
 export function createUnityApi(env){
  const three=()=>env.ctx?.mode==='3d',unity=()=>env.component?.unityAxes===true;
  const entities=()=>/** @type {any[]} */(env.ctx?.entities||[]);
- const byId=(/** @type {number} */id)=>entities().find(o=>o.id===id);
+ const byId=(/** @type {number} */id)=>entityById(entities(),id);
  const live=(/** @type {any} */ref)=>{if(ref===null||ref===undefined)throw Error('NullReferenceException : la référence est null.');const o=byId(ref.id);if(!o||o._sequenceDestroyed)throw Error('MissingReferenceException : l’objet '+(ref.name||'#'+ref.id)+' a été détruit.');return o};
  const ref=(/** @type {string} */type,/** @type {any} */o)=>o?{$native:type,id:o.id,name:String(o.name||'')}:null;
  const self=()=>env.entity;
@@ -359,8 +381,12 @@ export function createUnityApi(env){
   // 2D has no hierarchy pass: children move with their parent, as in Unity.
   if(!three()){const dx=(p.x-before.x)*64,dy=(unity()?-(p.y-before.y):p.y-before.y)*64;for(const child of descendants(o)){child.x=n(child.x)+dx;child.y=n(child.y)+dy}}
  };
- const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
- const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
+ // 3D: the renderer turns yaw clockwise (rotationQuaternion3d negates Y), so
+ // the script-facing Unity euler Y is the negation of the stored rotation.
+ // Without this, transform.forward / LookRotation aimed in mirror
+ // left/right of the drawn model (REALISTIC.FIX.FACING).
+ const eulerOf=(/** @type {any} */o)=>three()?v3(n(o.rotationX3d),-n(o.rotation),n(o.rotationZ3d)):v3(0,0,unity()?-n(o.rotation):n(o.rotation));
+ const setEuler=(/** @type {any} */o,/** @type {Vec} */e)=>{if(three()){o.rotationX3d=e.x;o.rotation=-e.y;o.rotationZ3d=n(e.z)}else{const before=snapshotPose2d(o);o.rotation=unity()?-n(e.z):n(e.z);propagatePose2d(entities(),o,before)}};
  const rotationOf=(/** @type {any} */o)=>{const e=eulerOf(o);return euler(e.x,e.y,n(e.z))};
  const dirOf=(/** @type {any} */o,/** @type {Vec} */local)=>{if(three())return rotateVec(rotationOf(o),local);const a=n(eulerOf(o).z)*deg,c=Math.cos(a),s=Math.sin(a);return v3(local.x*c-local.y*s,local.x*s+local.y*c,0)};
  // ---- Velocities (m/s)
@@ -384,7 +410,6 @@ export function createUnityApi(env){
  const getComponent=(/** @type {any} */o,/** @type {string} */type)=>{if(!type)throw Error('GetComponent<T>() : précise le type entre < >.');return component(o,type)};
  const ownerOf=(/** @type {any} */target)=>{if(target===null||target===undefined)throw Error('NullReferenceException : la référence est null.');if(!isNative(target))throw Error('Objet Unity attendu.');return live(target)};
  // ---- Physics queries
- const solid3d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision3d!==false&&(COLLIDERS_3D.some(k=>o[k]&&o[k].enabled!==false)||o.type==='mesh3d'||o.solid3d===true);
  const box3=(/** @type {any} */o)=>{const x=n(o.x)/64,y=n(o.elevation3d),z=n(o.y)/64;return {min:v3(x,y,z),max:v3(x+n(o.w,32)/64,y+n(o.h,32)/64,z+n(o.depth3d??o.h,32)/64)}};
  const box2=(/** @type {any} */o)=>{const s={x:n(o.x),y:n(o.y),w:n(o.w,32),h:n(o.h,32)};if(unity())return {min:v3(s.x/64,-(s.y+s.h)/64,0),max:v3((s.x+s.w)/64,-s.y/64,0)};return {min:v3(s.x/64,s.y/64,0),max:v3((s.x+s.w)/64,(s.y+s.h)/64,0)}};
  const solid2d=(/** @type {any} */o)=>o.enabled!==false&&!o._sequenceDestroyed&&o.collision2d!==false&&(COLLIDERS_2D.some(k=>o[k]&&o[k].enabled!==false)||o.solid2d===true);
@@ -396,8 +421,10 @@ export function createUnityApi(env){
   return policy.value==='Collide';
  };
  const queryColliderAllowed=(/** @type {any} */o,/** @type {boolean} */two,/** @type {boolean} */triggers)=>{
-  if(!activeInHierarchy(o)||!(two?solid2d(o):solid3d(o)))return false;
-  const keys=two?COLLIDERS_2D:COLLIDERS_3D;
+  if(!activeInHierarchy(o))return false;
+  if(!two)return queryCollider3d(o,triggers);
+  if(!solid2d(o))return false;
+  const keys=COLLIDERS_2D;
   // Never let colliders from the other dimension decide whether a hit is a trigger.
   const declared=keys.filter(k=>o[k]&&typeof o[k]==='object');
   const enabled=declared.filter(k=>o[k].enabled!==false);
@@ -412,8 +439,8 @@ export function createUnityApi(env){
    if(o===self()&&!includeSelf||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
    // The collider's real shape (rotated box, sphere, capsule; rounded 2D boxes, circles, capsules), grown by the
    // swept sphere's radius (physics-queries.js): exact rays and sphere / circle casts with surface normals.
-   const shape=two?roundedBox2d(o,unity()):roundedBox3d(o);
-   const cast=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);
+   const shapes=two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,triggers);
+   const cast=shapes.reduce((best,shape)=>{const hit=castRoundedBox(v3(n(origin.x),n(origin.y),two?0:n(origin.z)),d,max,shape,inflate);return hit&&(!best||hit.distance<best.distance)?hit:best},/** @type {ReturnType<typeof castRoundedBox>} */(null));
    if(cast){const hit={o,distance:cast.distance,normal:two?v3(cast.normal.x,cast.normal.y,0):v3(cast.normal.x,cast.normal.y,cast.normal.z)};if(all)all.push({...hit,point:add(origin,scale(d,cast.distance))});if(!best||cast.distance<best.distance)best=hit}
   }
   if(all)all.sort((p,q)=>p.distance-q.distance);
@@ -432,8 +459,8 @@ export function createUnityApi(env){
   const hit=rayBoxes(origin,dir,max,two,mask,{triggers});return hit;
  }
  // Overlap queries (Unity: triggers included): an active object with an enabled collider, not destroyed.
- const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):solid3d(o)||COLLIDERS_3D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false));
- const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),two?roundedBox2d(o,unity()):roundedBox3d(o))<=r+1e-9);
+ const queryable=(/** @type {any} */o,/** @type {boolean} */two)=>!!o&&o.enabled!==false&&!o._sequenceDestroyed&&activeInHierarchy(o)&&(two?solid2d(o)||COLLIDERS_2D.some(k=>o[k]&&typeof o[k]==='object'&&o[k].enabled!==false):queryCollider3d(o,true));
+ const overlap=(/** @type {Vec} */c,/** @type {number} */r,/** @type {boolean} */two,/** @type {number} */mask)=>entities().filter(o=>queryable(o,two)&&layerAllowed(o,mask)&&(two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,true)).some(shape=>distanceToRoundedBox(v3(n(c.x),n(c.y),two?0:n(c.z)),shape)<=r+1e-9));
  // ---- Input
  const keyNames=(/** @type {any} */k)=>{
   if(isEnum(k)){const v=String(k.value);
@@ -563,9 +590,14 @@ export function createUnityApi(env){
  // ---- Members of values and objects
  // 3D hierarchy, as in Unity: a transform write marks it, the next read (or method) brings the children onto their
  // parents first — immediate for the script, one pass for many writes (transform-hierarchy.js).
- let hierarchyDirty=false;
- const inHierarchy=(/** @type {any} */o)=>!!o&&(o.parentId!==null&&o.parentId!==undefined||entities().some(e=>e.parentId===o.id));
- const flushHierarchy=()=>{if(hierarchyDirty&&three()){hierarchyDirty=false;syncTransformHierarchy3d(entities(),{playing:true})}};
+ // Reading or finding a component moves nothing: it is not noted.
+ const readOnlyCall=/^(?:(?:Try)?GetComponent|CompareTag$|GetInstanceID$|ToString$|Equals$|GetChild$|Find$)/;
+ /** Runs one write or call of a script, and notes the object it acted on when it moved. @template T @param {any} obj @param {()=>T} run @returns {T} */
+ const acting=(obj,run)=>{
+  if(!three()||!obj||typeof obj!=='object'||!obj.$native||obj.id===undefined)return run();
+  const list=entities(),before=transformBefore3d(list,obj.id);try{return run()}finally{transformAfter3d(list,before)}
+ };
+ const flushHierarchy=()=>{if(three())flushTouchedTransforms3d(entities())};
  // Unity's local space: rotation and scale of the parent (lossyScale), both ways.
  /** @returns {Vec} */
  const lossyOf=(/** @type {any} */o)=>get(ref('Transform',o),'lossyScale');
@@ -588,7 +620,7 @@ export function createUnityApi(env){
  /** Re-parents keeping the world pose (Unity's default): the 3D local matrix is computed again from the world. */
  const reparent=(/** @type {any} */o,/** @type {any} */p)=>{
   const old=o.parentId??null;if(p===o||p&&descendants(o).includes(p))throw Error('Un objet ne peut pas devenir l’enfant de lui-même ou de son descendant.');
-  flushHierarchy();o.parentId=p?p.id:null;delete o.localMatrix3d;hierarchyDirty=true;
+  flushHierarchy();o.parentId=p?p.id:null;delete o.localMatrix3d;touchHierarchy3d(entities());
   if((p?.id??null)!==old){
    for(const e of [o,...descendants(o)])env.scripts?.send?.(e.id,'OnTransformParentChanged',[]);
    for(const id of [old,p?.id??null])if(id!==null)env.scripts?.send?.(id,'OnTransformChildrenChanged',[]);
@@ -597,7 +629,7 @@ export function createUnityApi(env){
  /** @param {any} obj @param {string} name @returns {any} */
  function get(obj,name){
   if(obj===null||obj===undefined)throw Error('NullReferenceException : '+name+' sur une référence null.');
-  if(hierarchyDirty)flushHierarchy();
+  flushHierarchy();
   if(isQuaternion(obj)){if(name==='eulerAngles')return toEuler(obj);if(name==='normalized')return qnorm(obj);if('xyzw'.includes(name)&&name.length===1)return obj[name]}
   else if(isColor(obj)){if('rgba'.includes(name)&&name.length===1)return n(obj[name],1)}
   else if(isVector(obj)){if(name==='magnitude')return len(obj);if(name==='sqrMagnitude')return dot(obj,obj);if(name==='normalized')return same2(obj,normalize(obj));if(name==='x'||name==='y')return obj[name];if(name==='z'&&'z' in obj)return obj.z}
@@ -636,7 +668,7 @@ export function createUnityApi(env){
   {const v=uiGet(t,o,name,r);if(v!==undefined)return v}
   // Members every component and the GameObject share.
   if(name==='gameObject')return ref('GameObject',o);if(name==='transform')return ref('Transform',o);
-  if(name==='name')return String(o.name||'');if(name==='tag')return Array.isArray(o.tags)&&o.tags[0]||'Untagged';
+  if(name==='id')return o.id;if(name==='name')return String(o.name||'');if(name==='tag')return Array.isArray(o.tags)&&o.tags[0]||'Untagged';
   if(t==='Script')return env.scripts.getField(o.id,r.script,name);
   if(t==='GameObject'){
    if(name==='activeSelf')return o.enabled!==false;if(name==='activeInHierarchy')return activeInHierarchy(o);if(name==='layer')return Number.isInteger(o.layer)?o.layer:0;
@@ -652,7 +684,7 @@ export function createUnityApi(env){
    if(name==='root'){let p=o;while(p.parentId!=null&&byId(p.parentId))p=byId(p.parentId);return ref('Transform',p)}
    if(name==='childCount')return entities().filter(e=>e.parentId===o.id&&!e._sequenceDestroyed).length;
   }
-  if(name==='enabled'){const k=componentKeys[t]?.(o,three());if(t==='Script')return true;if(k==='audioEnabled')return o.audioEnabled!==false;if(k==='lightType')return o.lightEnabled!==false;return k?o[k]?.enabled!==false:true}
+  if(name==='enabled'){const k=r.key||componentKeys[t]?.(o,three());if(t.includes('Collider')&&!t.endsWith('2D')&&o.collision3d===false)return false;if(t==='Script')return true;if(k==='audioEnabled')return o.audioEnabled!==false;if(k==='lightType')return o.lightEnabled!==false;return k?o[k]?.enabled!==false:true}
   if(t==='Rigidbody'){const rb=rb3(o);
    if(name==='velocity'||name==='linearVelocity')return vel3(o);if(name==='mass')return n(rb.mass,1);if(name==='useGravity')return n(rb.gravity,9.81)!==0;if(name==='isKinematic')return rb.kinematic===true;
    if(name==='drag'||name==='linearDamping')return n(rb.linearDamping);if(name==='angularDrag'||name==='angularDamping')return n(rb.angularDamping,.05);if(name==='position')return worldOf(o);if(name==='rotation')return rotationOf(o);
@@ -691,8 +723,9 @@ export function createUnityApi(env){
  }
  const activeInHierarchy=(/** @type {any} */o)=>{let p=o;while(p){if(p.enabled===false)return false;p=p.parentId!=null?byId(p.parentId):null}return true};
  /** @param {any} obj @param {string} name @param {any} value */
- function set(obj,name,value){
-  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
+ function set(obj,name,value){return acting(obj,()=>writeMember(obj,name,value))}
+ /** @param {any} obj @param {string} name @param {any} value */
+ function writeMember(obj,name,value){
   if(isVector(obj)||isQuaternion(obj)||isColor(obj)){if(typeof value!=='number')throw Error(name+' : nombre attendu.');if(!(name in obj)&&!(name==='a'&&isColor(obj)))throw Error('Pas de membre '+name+'.');obj[name]=value;return}
   if(!isNative(obj))throw Error('Pas de membre '+name+' sur cette valeur.');
   const r=obj,t=r.$native,o=live(r);
@@ -707,13 +740,13 @@ export function createUnityApi(env){
    if(name==='localPosition'){const p=o.parentId!=null?byId(o.parentId):null;setWorld(o,p?toWorld(p,vec(value)):vec(value));return}
    if(name==='eulerAngles'||name==='localEulerAngles'){const p=name==='localEulerAngles'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,p?add(eulerOf(p),vec(value)):vec(value));return}
    if(name==='rotation'||name==='localRotation'){if(!isQuaternion(value))throw Error('Quaternion attendu.');const p=name==='localRotation'&&o.parentId!=null?byId(o.parentId):null;setEuler(o,toEuler(p?qmul(rotationOf(p),value):value));return}
-   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);hierarchyDirty=true;flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
+   if(name==='localScale'){const s=vec(value);if(!unity()){o.scaleX=s.x;o.scaleY=s.y;o.scaleZ=n(s.z,1);return}const mode=three()?'3d':'2d';const base=scaleBase(o,mode);if(s.x<=0||s.y<=0||(three()&&s.z<=0))throw Error('Échelle positive requise.');if(three()){/* Unity scales around the pivot: it stays where it was, the children follow (hierarchy). */flushHierarchy();const pivot=worldOf(o);setHierarchySize3d(entities(),o,{w:base.w*s.x,h:base.h*s.y,depth3d:base.depth3d*s.z});setWorld(o,pivot);touchHierarchy3d(entities());flushHierarchy()}else{const before=snapshotPose2d(o),pivot=spritePivotUnit2d(o);const w=sizeForLocalScale(entities(),o,mode,'w',s.x),h=sizeForLocalScale(entities(),o,mode,'h',s.y);Object.assign(o,{w,h,x:before.x-w*pivot.x,y:before.y-h*pivot.y});propagatePose2d(entities(),o,before)}return}
    if(name==='parent'){reparent(o,value===null?null:live(value));return}
    if(name==='forward'){setEuler(o,toEuler(lookRotation(vec(value))));return}
    if(name==='right'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(v.y,v.x)/deg));return}
    if(name==='up'&&!three()){const v=vec(value);setEuler(o,v3(0,0,Math.atan2(-v.x,v.y)/deg));return}
   }
-  if(name==='enabled'){if(typeof value!=='boolean')throw Error('enabled : booléen attendu.');const k=r.key||componentKeys[t]?.(o,three());if(k==='audioEnabled'){o.audioEnabled=value;return}if(k==='lightType'){o.lightEnabled=value;return}if(k&&o[k]&&typeof o[k]==='object'){o[k].enabled=value;return}throw Error(t+'.enabled n’est pas modifiable.')}
+  if(name==='enabled'){if(typeof value!=='boolean')throw Error('enabled : booléen attendu.');const k=r.key||componentKeys[t]?.(o,three());if(k==='audioEnabled'){o.audioEnabled=value;return}if(k==='lightType'){o.lightEnabled=value;return}if(k==='collider3d'&&!o[k]&&implicitCollider3d(o))o[k]={...defaultCollider3d(),shape:colliderGeometry3d(o).shape};if(k&&o[k]&&typeof o[k]==='object'){o[k].enabled=value;if(value&&COLLIDERS_3D.includes(k))o.collision3d=true;return}throw Error(t+'.enabled n’est pas modifiable.')}
   if(t==='Rigidbody'){const rb=rb3(o);
    if(name==='velocity'||name==='linearVelocity'){setVel3(o,vec(value));return}if(name==='mass'){rb.mass=Math.max(.0001,num(value));return}if(name==='useGravity'){rb.gravity=value===true?(rb._gravity??9.81):(rb._gravity=n(rb.gravity,9.81),0);return}
    if(name==='isKinematic'){rb.kinematic=value===true;return}if(name==='drag'||name==='linearDamping'){rb.linearDamping=Math.max(0,num(value));return}if(name==='angularDrag'||name==='angularDamping'){rb.angularDamping=Math.max(0,num(value));return}
@@ -726,7 +759,7 @@ export function createUnityApi(env){
    if(name==='freezeRotation'){rb.freezeRotation=value===true;return}if(name==='drag'||name==='linearDamping'){rb.linearDamping=Math.max(0,num(value));return}if(name==='angularDrag'||name==='angularDamping'){rb.angularDamping=Math.max(0,num(value));return}
    if(name==='position'){const v=vec(value,'Vector2');setWorld(o,v3(v.x,v.y,0));return}if(name==='rotation'){setEuler(o,v3(0,0,num(value)));return}}
   if(t==='CharacterController'){const c=o.characterController;if(!c)throw Error('CharacterController absent.');if(['height','radius','slopeLimit','stepOffset','skinWidth'].includes(name)){c[name]=Math.max(0,num(value));return}if(name==='center'){const v=vec(value);c.centerX=v.x;c.centerY=v.y;c.centerZ=n(v.z);return}}
-  if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
+  if(t.includes('Collider')&&name==='isTrigger'){const key=r.key||componentKeys[t]?.(o,three());if(key==='collider3d'&&!o[key]&&implicitCollider3d(o))o[key]={...defaultCollider3d(),shape:colliderGeometry3d(o).shape};if(!key||!o[key])throw Error(t+' absent.');o[key].isTrigger=value===true;return}
   if(t==='Animator'&&name==='speed'){o.animatorGraph.speed=clamp(num(value),0,10);return}
   if(t==='Animator'&&name==='applyRootMotion'){animatorApi.callAnimator(o,'SetApplyRootMotion',[value]);return}
   if(t==='Animator'&&name==='updateMode'){animatorApi.callAnimator(o,'SetUpdateMode',[value]);return}
@@ -742,10 +775,13 @@ export function createUnityApi(env){
   if(t==='SpriteRenderer'){if(name==='flipX'||name==='flipY'){o[name]=value===true;return}if(name==='color'){if(!isColor(value))throw Error('Color attendue.');o.spriteRenderer2d??={enabled:true};if(o.spriteDataUrl||o.assetId||o.type==='character')o.spriteRenderer2d.tint=toHex(value);else{o.color=toHex(value);o.spriteRenderer2d.tint='#ffffff'}o.spriteRenderer2d.opacity=clamp(n(value.a,1),0,1);return}if(name==='sortingOrder'){o.spriteRenderer2d??={enabled:true};o.spriteRenderer2d.sortingOrder=Math.trunc(num(value));return}}
   throw Error(t+'.'+name+' n’est pas modifiable.');
  }
- /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] */
+ /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] @returns {any} */
  function invoke(obj,name,args,generic,outs){
-  if(hierarchyDirty)flushHierarchy();
-  if(three()&&obj&&typeof obj==='object'&&obj.$native&&obj.id!==undefined){const target=entities().find(e=>e.id===obj.id);if(inHierarchy(target))hierarchyDirty=true}
+  flushHierarchy();
+  return readOnlyCall.test(name)?callMember(obj,name,args,generic,outs):acting(obj,()=>callMember(obj,name,args,generic,outs));
+ }
+ /** @param {any} obj @param {string} name @param {any[]} args @param {string} [generic] @param {any[]} [outs] @returns {any} */
+ function callMember(obj,name,args,generic,outs){
   if(isVector(obj)){if(name==='ToString')return unityText(obj);if(name==='Normalize'){const r=normalize(obj);obj.x=r.x;obj.y=r.y;if('z' in obj)obj.z=r.z;return null}if(name==='Set'){obj.x=num(args[0]);obj.y=num(args[1]);if('z' in obj)obj.z=n(args[2]);return null}if(name==='Equals')return unityBinary('==',obj,args[0])}
   if(isQuaternion(obj)||isColor(obj)){if(name==='ToString')return unityText(obj)}
   if(isEnum(obj)){if(name==='ToString')return unityText(obj);if(name==='HasFlag'){if(!isEnum(args[0])||args[0].$enum!==obj.$enum)throw Error('HasFlag attend un '+obj.$enum+'.');const f=enumNumber(args[0]);return (enumNumber(obj)&f)===f}if(name==='Equals')return isEnum(args[0])&&args[0].$enum===obj.$enum&&enumNumber(args[0])===enumNumber(obj)}
@@ -777,7 +813,7 @@ export function createUnityApi(env){
   if(t==='RectTransform'&&!['SetSizeWithCurrentAnchors'].includes(name))return invoke({...r,$native:'Transform'},name,args,generic,outs);
   {const v=uiInvoke(t,o,name,args);if(v!==undefined)return v}
   if(t==='GameObject'){
-   if(name==='SetActive'){if(typeof args[0]!=='boolean')throw Error('SetActive attend un booléen.');o.enabled=args[0];return null}
+   if(name==='SetActive'){if(typeof args[0]!=='boolean')throw Error('SetActive attend un booléen.');setActiveSelf(o,args[0]);return null}
    if(name==='AddComponent'){const add=addable[/** @type {string} */(generic)];if(!add)throw Error('AddComponent<'+generic+'>() : '+['Rigidbody','Rigidbody2D','BoxCollider','SphereCollider','BoxCollider2D','CircleCollider2D'].join(', ')+' seulement.');add(o);return component(o,/** @type {string} */(generic))}
   }
   if(t==='Transform'){
@@ -971,6 +1007,18 @@ export function createUnityApi(env){
     }
     if(m==='ConfirmGroupDestination')return confirmGroupDestination('nav-preview:'+self().id,entities()).filter(r=>r.accepted).length;
     if(m==='CancelGroupDestination'){cancelGroupDestination('nav-preview:'+self().id);return}
+    // GroundHeight(x, z) / GroundSlope(x, z) / WaterDepth(x, z): real Gaia ground at a world point
+    // (metres, degrees, metres of water over the ground). GroundHeight is -1000 where the scene has
+    // no heightfield (flat scene: the caller picks its own ground plane); slope and depth are 0 there.
+    if(m==='GroundHeight'||m==='GroundSlope'||m==='WaterDepth'){
+     if(!three())return m==='GroundHeight'?-1000:0;
+     const x=num(a[0]),z=num(a[1]);
+     if(!Number.isFinite(x)||!Number.isFinite(z))throw Error('Navigation.'+m+' attend x et z en mètres.');
+     const sample=environmentQuery(entities()).sample({x,z});
+     if(m==='GroundHeight')return sample.height===null?-1000:sample.height;
+     if(m==='GroundSlope')return sample.slopeDegrees===null?0:sample.slopeDegrees;
+     return sample.waterDepth===null?0:sample.waterDepth;
+    }
     if(m==='GetPreviewDestination'){
      const o=a[0]&&isNative(a[0])?byId(a[0].id):null,plan=destinationPreview('nav-preview:'+self().id),entry=o&&plan?.members.find(r=>r.id===o.id);
      if(!entry?.slot)return v3();
@@ -987,6 +1035,15 @@ export function createUnityApi(env){
      return showMarkers(key,targets.map((/** @type {any} */o)=>({type:'ring',at:o.id,radius:Math.max(12,Math.max(n(o.w,32),n(o.depth3d??o.h,32))*.45),color})));
     }
     if(m==='Clear'){clearMarkers(key);return}
+    break}
+   case 'Hud':{
+    // HUD alerts for project scripts: Alert(text) feeds the wired alert
+    // queue (bounded, deduplicated, expiring); ClearAlerts() empties it.
+    // The HUD itself lives in the scene (visible and editable before
+    // Play); scripts only refresh it — they write the selectedId/ammo
+    // variables and listen to the hud:order:* signals.
+    if(m==='Alert')return pushHudAlert(String(a[0]??''));
+    if(m==='ClearAlerts'){clearHudAlerts();return}
     break}
    case 'Placement':{
     // The rules of the editor's object brush, for games that place things while they run (building, decor…):
@@ -1011,11 +1068,13 @@ export function createUnityApi(env){
     if(m==='CanPlace'||m==='BlockedBy'){
      if(!isNative(a[0]))throw Error('Placement.'+m+' attend un GameObject (le modèle à placer).');
      const source=live(a[0]),probe={...source,id:-1,parentId:null};
-     setWorld(probe,vec(a[1]));if(a[2]!==undefined){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     setWorld(probe,vec(a[1]));if(a[2]!==undefined){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const blocker=placementBlockedBy(list.filter(o=>!o._sequenceDestroyed),probe,{mode:three()?'3d':'2d',ignore:[source.id]});
      return m==='CanPlace'?!blocker:ref('GameObject',blocker);
     }
     // FP.06 Placement Ghost Preview: Preview(source, position[, rotationY[, grid[, allowed]]]) shows a ghost of
+    // rotationY is a Unity euler Y in the Unity frame: the stored rotation is its negation (the renderer
+    // turns yaw clockwise), exactly as eulerAngles.y reads it back — Preview(45) then eulerAngles.y is 45.
     // `source` standing on `position` (3D: its base on the point) (snapped on the grid / isometric diamond), green if it fits, red if blocked or not allowed by the
     // game; nothing is created — call it again as the pointer moves. Confirm() creates the copy exactly there after
     // checking the place again (null if blocked meanwhile, or shown red); Cancel() removes the preview.
@@ -1027,7 +1086,7 @@ export function createUnityApi(env){
      // brush places a sprite and as the overlap test reads its isometric diamond.
      const snapped=call('Placement.Snap',[a[1],grid]),sp=vec(snapped);
      if(three()){setWorld(probe,sp);probe.elevation3d=n(sp.y)}else{probe.x=sp.x*64-n(source.w,32)/2;probe.y=(unity()?-1:1)*sp.y*64-n(source.h,32)}
-     if(a[2]!==undefined&&a[2]!==null){if(three())probe.rotation=num(a[2]);else probe.rotation=unity()?-num(a[2]):num(a[2])}
+     if(a[2]!==undefined&&a[2]!==null){probe.rotation=unity()?-num(a[2]):num(a[2])}
      const plan=previewPlacement('placement:'+self().id,list,source,probe,three()?'3d':'2d',{allowed:a[4]!==false,meta:{position:vec(snapped)}});
      return !!plan?.valid;
     }
@@ -1169,8 +1228,8 @@ export function createUnityApi(env){
      const hits=[],triggers=queryTriggers(a[i+2],two);
      for(const o of entities()){
       if(o===self()||!queryColliderAllowed(o,two,triggers)||!layerAllowed(o,mask))continue;
-      const target=two?roundedBox2d(o,unity()):roundedBox3d(o),limit=Math.min(max,1e6);
-      const hit=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);
+      const targets=two?[roundedBox2d(o,unity())]:queryRoundedBoxes3d(o,triggers),limit=Math.min(max,1e6);
+      const hit=targets.reduce((best,target)=>{const candidate=boxShape?castBox(boxShape.centre,boxShape.half,boxShape.q,d,limit,target):castSpheres(centres,radius,d,limit,target);return candidate&&(!best||candidate.distance<best.distance)?candidate:best},/** @type {ReturnType<typeof castRoundedBox>} */(null));
       if(hit)hits.push({o,distance:hit.distance,point:two?v2(hit.point.x,hit.point.y):v3(hit.point.x,hit.point.y,hit.point.z),normal:two?v2(hit.normal.x,hit.normal.y):v3(hit.normal.x,hit.normal.y,hit.normal.z)});
      }
      hits.sort((p,q)=>p.distance-q.distance);
@@ -1182,7 +1241,7 @@ export function createUnityApi(env){
      return !!first}
     if(m==='OverlapCapsule'||m==='CheckCapsule'){
      const p1=vec(a[0]),p2=vec(a[1]),r=Math.max(0,num(a[2])),mask=typeof a[3]==='number'?a[3]:undefined,samples=capsuleSpheres(p1,p2,Math.max(1e-3,r));
-     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&samples.some(c=>distanceToRoundedBox(c,roundedBox3d(o))<=r+1e-9))
+     const found=entities().filter(o=>queryable(o,false)&&layerAllowed(o,/** @type {number} */(mask))&&queryRoundedBoxes3d(o,true).some(shape=>samples.some(c=>distanceToRoundedBox(c,shape)<=r+1e-9)))
       .map(o=>component(o,'Collider')||{$native:'Collider',id:o.id,name:String(o.name||'')});
      if(m==='CheckCapsule')return found.length>0;return {$array:'Collider',items:found}}
     // Boxes (Physics.OverlapBox / CheckBox, Physics2D.OverlapBoxAll): centre and half extents (3D) or size (2D).
@@ -1328,7 +1387,7 @@ export function createUnityApi(env){
   if(target.$native==='Script'){env.scripts?.destroyScript?.(o,target.script);return null}
   const key=target.key||componentKeys[target.$native]?.(o,three());
   if(target.$native==='Transform')throw Error('Un Transform ne se détruit pas : détruis son gameObject.');
-  if(key&&key!=='audioEnabled'&&key!=='lightType')delete o[key];else if(key==='audioEnabled')delete o.audioEnabled;else if(key==='lightType')o.lightType='none';
+  if(key&&COLLIDERS_3D.includes(key)){delete o[key];if(!COLLIDERS_3D.some(k=>o[k]))o.collision3d=false;}else if(key&&key!=='audioEnabled'&&key!=='lightType')delete o[key];else if(key==='audioEnabled')delete o.audioEnabled;else if(key==='lightType')o.lightType='none';
   return null;
  }
  return {read,write,get,set,invoke,call,construct,
@@ -1344,6 +1403,8 @@ export function createUnityApi(env){
   },
   refOf:ref,worldOf,setWorld,
   /** A field set in the Inspector to an object id becomes a reference of the field's type. @param {string} type @param {any} value */
-  objectField(type,value){if(value===null||value===undefined||value===0)return null;if(isNative(value))return value;if(!Number.isSafeInteger(value))throw Error(type+' : identifiant d’objet attendu.');const o=byId(value);if(!o)return null;return type==='GameObject'||type==='Transform'?ref(type,o):component(o,type)}
+  objectField(type,value){if(value===null||value===undefined||value===0)return null;if(isNative(value))return value;
+   if(typeof value==='object'){if(typeof value.$prefab!=='string')return null;const asset=env.scripts?.prefab?.(value.$prefab);return asset?type==='GameObject'||type==='Transform'?ref(type,asset):component(asset,type):null}
+   if(!Number.isSafeInteger(value))throw Error(type+' : identifiant d’objet attendu.');const o=byId(value);if(!o)return null;return type==='GameObject'||type==='Transform'?ref(type,o):component(o,type)}
  };
 }

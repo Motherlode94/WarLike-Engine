@@ -2,12 +2,13 @@
 // Draws a canvas of the game UI into an image (Canvas 2D), so the 3D renderer can place it in the scene with
 // depth (World Space, and Screen Space - Camera in 3D) and the 2D renderer can sort it with the sprites.
 // The interactive DOM overlay stays above it, transparent, for clicks, focus and typing.
-import {uiLayoutTree} from './ui-canvas-layout.js';
+import {uiLayoutTree,visibleUiCanvases} from './ui-canvas-layout.js';
 import {uiTextStyle,uiFontFamily,uiFontVersion,uiFontElement,selectableTint,selectableState,selectableSprite,rawImageUrl,parseDropdownOptions,drawUiNineSlice,uiMinimapMarkers,drawUiMinimapMarkers} from './ui-layout-components.js';
 import {gameProject} from './game-project.js';
 import {uiPointerState} from './ui-events.js';
-import {gameUiBinding} from './ui-game-overlay.js';
+import {gameUiBinding,uiOpacity} from './ui-game-overlay.js';
 import {urlFor} from '../assets/catalog.js';
+import {uiTextProPicture} from './ui-text-pro.js';
 
 const hex=(/** @type {any} */v,/** @type {string} */fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
 const n=(/** @type {any} */v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -62,7 +63,7 @@ function fillClip(ctx,e,r){
 export function drawUiItems(ctx,items,entities){
  for(const item of items){
   const e=item.element||{},r=item.rect,kind=e.kind;if(!r||r.width<=0&&r.height<=0)continue;
-  ctx.save();ctx.globalAlpha*=clamp(n(item.alpha,1),0,1);
+  ctx.save();ctx.globalAlpha*=clamp(n(item.alpha,1),0,1)*uiOpacity(e);
   if(item.clip){ctx.beginPath();ctx.rect(item.clip.x,item.clip.y,item.clip.width,item.clip.height);ctx.clip()}
   if(r.rotation){const cx=r.x+r.width/2,cy=r.y+r.height/2;ctx.translate(cx,cy);ctx.rotate(r.rotation*Math.PI/180);ctx.translate(-cx,-cy)}
   const hidden=item.hiddenGraphic===true,c=e.control||{},disabled=item.interactable===false||c.interactable===false||e.interactable===false;
@@ -81,7 +82,7 @@ export function drawUiItems(ctx,items,entities){
     const img=e.sprite?image(urlFor(String(e.sprite))):null;if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height);
     drawUiMinimapMarkers(ctx,e,r,uiMinimapMarkers(e,entities));
    }else if(kind==='rawImage'){const img=image(rawImageUrl(e.texture));if(img)ctx.drawImage(img,r.x,r.y,r.width,r.height)}
-   else if(kind==='progress'){const bound=gameUiBinding(e,entities),max=n(bound?.max,1)||1,v=clamp(n(bound?.value)/max,0,1);ctx.fillStyle='#1e2630';ctx.fillRect(r.x,r.y,r.width,r.height);ctx.fillStyle=hex(e.color,'#48cba9');ctx.fillRect(r.x,r.y,r.width*v,r.height)}
+   else if(kind==='progress'){const bound=gameUiBinding(e,entities),max=n(bound?.max,1)||1,v=clamp(bound?n(bound.value)/max:n(e.fillAmount),0,1);ctx.fillStyle=hex(e.backColor,'#1e2630');ctx.fillRect(r.x,r.y,r.width,r.height);ctx.fillStyle=hex(e.color,'#48cba9');ctx.fillRect(r.x,r.y,r.width*v,r.height)}
    else if(kind!=='text'&&kind!=='scrollRect'){ctx.fillStyle=hex(e.color,'#283e50');ctx.fillRect(r.x,r.y,r.width,r.height)}
    // Controls (Toggle, Slider, Scrollbar, Dropdown, Input Field), drawn like their overlay widgets.
    ctx.globalAlpha*=disabled&&['toggle','slider','scrollbar','dropdown','inputField'].includes(kind)?.55:1;
@@ -101,7 +102,7 @@ export function drawUiItems(ctx,items,entities){
    if(kind==='dropdown'){const options=parseDropdownOptions(c.options),label=options[Math.trunc(n(c.value))]??'';drawText(ctx,{...e,kind:'text',alignment:'middleLeft'},{x:r.x+10,y:r.y,width:r.width-34,height:r.height},String(label),textColor);ctx.fillStyle=textColor;ctx.beginPath();const ax=r.x+r.width-18,ay=r.y+r.height/2;ctx.moveTo(ax-5,ay-3);ctx.lineTo(ax+5,ay-3);ctx.lineTo(ax,ay+3);ctx.fill()}
    if(kind==='inputField'){const text=String(c.text??''),shown=c.contentType==='password'?'•'.repeat(text.length):text;drawText(ctx,{...e,kind:'text',alignment:'middleLeft',overflow:'truncate'},{x:r.x+8,y:r.y,width:r.width-16,height:r.height},shown||String(c.placeholder??''),shown?textColor:'#9aa4ae')}
   }
-  if(!hidden&&textKinds.has(kind)){const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text):String(e.text||'');drawText(ctx,e,r,content.slice(0,1024),textColor)}
+  if(!hidden&&textKinds.has(kind)){const bound=gameUiBinding(e,entities),content=bound?String(e.text||'{value}').replaceAll('{value}',bound.text):String(e.text||'');if(kind==='text'&&hex(e.backColor,'')){ctx.fillStyle=e.backColor;ctx.fillRect(r.x,r.y,r.width,r.height)}const picture=item.textPro?uiTextProPicture(item,content.slice(0,1024),gameProject,2):null;if(picture)ctx.drawImage(picture.canvas,r.x+picture.x,r.y+picture.y,picture.width,picture.height);else drawText(ctx,e,r,content.slice(0,1024),textColor)}
   ctx.restore();
  }
 }
@@ -118,7 +119,7 @@ export function rasterizeUiCanvas(id,items,size,entities,{maxSide=2048}={}){
  if(!globalThis.document)return null;
  const [w,h]=size;if(!(w>0&&h>0))return null;
  const k=Math.min(2,maxSide/Math.max(w,h)),pw=Math.max(1,Math.round(w*k)),ph=Math.max(1,Math.round(h*k));
- const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.kind==='minimap'?uiMinimapMarkers(i.element,entities):null,i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
+ const signature=JSON.stringify([pw,ph,imageVersion,uiFontVersion(),gameProject.id,items.map(i=>[i.id,i.rect,i.element,i.textPro,i.sliceScale,i.alpha,i.clip,i.hiddenGraphic,i.interactable,uiPointerState(i.id),i.element?.kind==='minimap'?uiMinimapMarkers(i.element,entities):null,i.element?.dataBinding&&i.element.dataBinding!=='none'?gameUiBinding(i.element,entities):null])]);
  let entry=rasters.get(id);
  if(entry&&entry.signature===signature)return {canvas:entry.canvas,version:entry.version,width:w,height:h};
  const canvas=entry?.canvas||document.createElement('canvas');canvas.width=pw;canvas.height=ph;
@@ -135,7 +136,7 @@ export function pruneUiRasters(live){for(const id of rasters.keys())if(!live.has
  * @param {any[]} entities
  */
 export function worldCanvasRasters(entities,options={}){
- const worlds=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='world'&&e.enabled!==false&&!e._sequenceDestroyed);
+ const worlds=visibleUiCanvases(entities,options).filter(e=>e.uiCanvas.renderMode==='world');
  if(!worlds.length){if(rasters.size)pruneUiRasters(new Set());return []}
  let items=[];try{items=uiLayoutTree(entities,1,1,options)}catch{return []}
  const out=[];
@@ -151,7 +152,7 @@ export function worldCanvasRasters(entities,options={}){
  * @param {any[]} entities @param {number} width @param {number} height
  */
 export function cameraCanvasRasters(entities,width,height,options={}){
- const cams=entities.filter(e=>e.uiCanvas&&e.uiCanvas.enabled!==false&&e.uiCanvas.renderMode==='camera'&&e.enabled!==false&&!e._sequenceDestroyed);
+ const cams=visibleUiCanvases(entities,options).filter(e=>e.uiCanvas.renderMode==='camera');
  if(!cams.length||!(width>0&&height>0))return [];
  let items=[];try{items=uiLayoutTree(entities,width,height,options)}catch{return []}
  const out=[];

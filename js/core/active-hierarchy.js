@@ -53,12 +53,48 @@ export function setActiveSelf(entity,value){
  else{entity.enabled=false;delete entity._inactiveByParent}
 }
 
-// Editor Scene view (not Play): Unity does not draw inactive GameObjects. The
-// selected ones stay visible so they can still be placed and edited.
+// One object: does an inactive ancestor switch it off? For the few owners of a scene-wide effect (lights, sky,
+// weather, cameras, canvases), without walking the whole scene.
+export function underInactiveParent(entity,entities){
+ if(entity?.parentId==null||!Array.isArray(entities))return false;
+ const seen=new Set([entity.id]);let id=entity.parentId;
+ while(id!=null&&!seen.has(id)){
+  seen.add(id);const parent=entities.find(o=>o?.id===id);if(!parent)return false;
+  if(!activeSelf(parent))return true;id=parent.parentId;
+ }
+ return false;
+}
+
+// Selection keeps the Inspector available but never changes activation.
 const NONE=new Set();
-export function editorHiddenInactiveIds(entities,selected=[]){
+export function editorHiddenInactiveIds(entities){
  if(!Array.isArray(entities)||quiet(entities))return NONE;
- const inherited=inheritedInactiveIds(entities),chosen=new Set(selected),hidden=new Set();
- for(const o of entities)if(o&&(o.enabled===false||inherited.has(o.id))&&!chosen.has(o.id))hidden.add(o.id);
+ const hidden=inheritedInactiveIds(entities);
+ for(const o of entities)if(o?.enabled===false)hidden.add(o.id);
+ return hidden;
+}
+// Editor views: inactive objects, plus those hidden with the eye of the Hierarchy. Hiding a parent hides everything
+// below it. The game view ignores the eye; the small Scene camera thumbnail reuses Scene draw lists.
+export function editorHiddenIds(entities){
+ const inactive=editorHiddenInactiveIds(entities),eye=eyeHiddenIds(entities);
+ if(!eye.size)return inactive;if(!inactive.size)return eye;
+ return new Set([...inactive,...eye]);
+}
+// Render-only projection for scene-wide components (lighting, fog, probes, effects).
+// Keep IDs and inactive entries: removing the last directional light would bring
+// back the legacy global sun. Do not write to the saved entities or use the copies
+// for simulation/animation. The caller computes the hidden set for its own view.
+export function effectEntitiesForView(entities,hidden){
+ if(!hidden?.size)return entities;
+ return entities.map(o=>o&&hidden.has(o.id)&&o.enabled!==false?{...o,enabled:false}:o);
+}
+// Ownerless effects (e.g. transient game impacts) have no GameObject visibility.
+export const effectOwnerVisible=(effect,hidden)=>effect?.ownerId==null||!hidden?.has(effect.ownerId);
+export function eyeHiddenIds(entities){
+ if(!Array.isArray(entities)||!entities.some(o=>o?.editorHidden===true))return NONE;
+ const hidden=new Set(),children=new Map();
+ for(const o of entities)if(o?.parentId!=null){const list=children.get(o.parentId);if(list)list.push(o.id);else children.set(o.parentId,[o.id])}
+ const stack=entities.filter(o=>o?.editorHidden===true).map(o=>o.id),seen=new Set();
+ while(stack.length){const id=stack.pop();if(seen.has(id))continue;seen.add(id);hidden.add(id);stack.push(...children.get(id)||[])}
  return hidden;
 }

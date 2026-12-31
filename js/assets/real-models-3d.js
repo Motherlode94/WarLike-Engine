@@ -44,6 +44,10 @@ export const realModels3d=[...warlikeRegistryModels3d,
 ];
 export const importedModels3d=new Map(packagedModels3d.map(asset=>[asset.id,asset]));
 const modelCache=new Map();
+// Pose sampling must never start an asset download or retain an evicted mesh.
+const resolvedGeometry=new WeakMap();
+/** @param {string} id */
+export const loadedModelGeometry=id=>resolvedGeometry.get(modelCache.get(id));
 const maxBytes=MAX_IMPORTED_GLB_BYTES;
 export function registerLocalModel(file,{id=null,license='Fichier local, licence à vérifier'}={}){
  if(!file||!/.glb$/i.test(file.name))throw Error('Format requis : .glb (glTF binaire).');
@@ -177,7 +181,7 @@ export function resolveGlbTextureUrl(uri,baseUrl){
   return url.href;
  }catch{return null}
 }
-export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnly=false}={}){
+export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnly=false,stripMeshIslands=null}={}){
  if(buffer.byteLength>maxBytes)throw Error('GLB supérieur à 64 Mo');
  const v=new DataView(buffer);if(buffer.byteLength<20||v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==buffer.byteLength)throw Error('GLB 2.0 invalide');
  let offset=12,json=null,binary=null;
@@ -221,22 +225,28 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
    // Expand triangle strips/fans into triangles before assigning UVs,
    // normals, skinning indices and materials to every rendered vertex.
    // Alternate strip winding to preserve glTF-facing orientation.
-   const triangles=[];
-   if(primitiveMode===4){
-    for(let k=0;k+2<indices.length;k+=3)triangles.push([indices[k],indices[k+1],indices[k+2]]);
-   }else if(primitiveMode===5){
-    for(let k=0;k+2<indices.length;k++){
-     triangles.push(k%2?[indices[k+1],indices[k],indices[k+2]]:[indices[k],indices[k+1],indices[k+2]]);
-    }
-   }else{
-    for(let k=1;k+1<indices.length;k++)triangles.push([indices[0],indices[k],indices[k+1]]);
-   }
+   // Written straight into typed arrays: a model of 500 000 triangles must not become millions of small objects.
+   const room=primitiveMode===4?Math.floor(indices.length/3)*3:Math.max(0,indices.length-2)*3,found=new Uint32Array(room);let used=0;
    // Ignore malformed or degenerate triangles without removing valid faces.
-   const idxs=[];
-   for(const triangle of triangles){
-    if(triangle.every(i=>Number.isSafeInteger(i)&&i>=0&&i<pos.count)&&new Set(triangle).size===3)idxs.push(...triangle);
-   }
+   const keep=(a,b,c)=>{if(a===b||b===c||a===c)return;for(const i of [a,b,c])if(!Number.isSafeInteger(i)||i<0||i>=pos.count)return;found[used++]=a;found[used++]=b;found[used++]=c};
+   if(primitiveMode===4)for(let k=0;k+2<indices.length;k+=3)keep(indices[k],indices[k+1],indices[k+2]);
+   else if(primitiveMode===5)for(let k=0;k+2<indices.length;k++){if(k%2)keep(indices[k+1],indices[k],indices[k+2]);else keep(indices[k],indices[k+1],indices[k+2])}
+   else for(let k=1;k+1<indices.length;k++)keep(indices[0],indices[k],indices[k+1]);
+   let idxs=used===room?found:found.slice(0,used);
    if(idxs.length%3)continue;
+   // Some catalogue variants reuse a base GLB whose baked-in prop (the Modern
+   // Infantry rifle, welded into the single skinned primitive) must not show:
+   // drop whole disconnected triangle islands, identified by their exact
+   // triangle count on this file. No match = geometry untouched (fail safe).
+   if(Array.isArray(stripMeshIslands)&&stripMeshIslands.length){
+    const weld=new Map(),parent=new Int32Array(pos.count);
+    for(let i=0;i<pos.count;i++){const key=Math.round(pos.data[i*3]*1e4)+','+Math.round(pos.data[i*3+1]*1e4)+','+Math.round(pos.data[i*3+2]*1e4);const first=weld.get(key);parent[i]=first===undefined?i:first;if(first===undefined)weld.set(key,i)}
+    const rootOf=i=>{let r=i;while(parent[r]!==r){parent[r]=parent[parent[r]];r=parent[r]}return r};
+    for(let t=0;t<idxs.length;t+=3){const a=rootOf(idxs[t]);for(const v of [idxs[t+1],idxs[t+2]]){const b=rootOf(v);if(b!==a)parent[b]=a}}
+    const sizes=new Map();for(let t=0;t<idxs.length;t+=3){const r=rootOf(idxs[t]);sizes.set(r,(sizes.get(r)||0)+1)}
+    const strip=new Set([...sizes].filter(([,n])=>stripMeshIslands.includes(n)).map(([r])=>r));
+    if(strip.size&&strip.size<sizes.size){const kept=[];for(let t=0;t<idxs.length;t+=3)if(!strip.has(rootOf(idxs[t])))kept.push(idxs[t],idxs[t+1],idxs[t+2]);idxs=new Uint32Array(kept)}
+   }
    const pbr=json.materials?.[primitive.material]?.pbrMetallicRoughness||{};
    const color=pbr.baseColorFactor||[1,1,1,1];
    const roughness=Math.max(.04,Math.min(1,Number(pbr.roughnessFactor??1)));
@@ -265,12 +275,12 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
     }
     Object.assign(texture,{wrapS:sampler.wrapS||10497,wrapT:sampler.wrapT||10497});
     textureResources.set(textureKey,texture);
-    const texcoords=[];
+    const texcoords=new Float32Array(idxs.length*2);let filled=0;
     for(const vi of idxs){
      const u=uv.data[vi*2],v=uv.data[vi*2+1],scale=transform?.scale||[1,1],offset=transform?.offset||[0,0],angle=transform?.rotation||0;
-     const x=u*scale[0],y=v*scale[1];texcoords.push(offset[0]+Math.cos(angle)*x-Math.sin(angle)*y,offset[1]+Math.sin(angle)*x+Math.cos(angle)*y);
+     const x=u*scale[0],y=v*scale[1];texcoords[filled++]=offset[0]+Math.cos(angle)*x-Math.sin(angle)*y;texcoords[filled++]=offset[1]+Math.sin(angle)*x+Math.cos(angle)*y;
     }
-    return {texture,texcoords:new Float32Array(texcoords)};
+    return {texture,texcoords};
    };
    const baseTexture=readTexture(pbr.baseColorTexture,'de couleur');
    const materialMaps={};
@@ -278,7 +288,7 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
     const map=readTexture(info,label);if(map)materialMaps[key]=map;
    }
    for(const extension of Object.keys(material.extensions||{}))if(!supported.has(extension))materialWarnings.push('Matériau '+String(primitive.material??0)+' : extension '+extension+' non prise en charge.');
-   const vertices=[],vertexColors=[];
+   const vertices=new Float32Array(idxs.length*6),vertexColors=colors?new Float32Array(idxs.length*4):null;let at=0,tinted=0;
    for(let i=0;i<idxs.length;i+=3){const points=[];
     for(let j=0;j<3;j++){const vi=idxs[i+j];if(vi>=pos.count||vi<0)throw Error('Index GLB invalide');points.push(transform(m,pos.data.slice(vi*3,vi*3+3)))}
     if(!points.every(p=>p.every(value=>Number.isFinite(value)&&Number.isFinite(Math.fround(value)))))throw Error('Géométrie GLB non finie');
@@ -287,17 +297,17 @@ export function parseGlb(buffer,{baseUrl,allowStaticRig=false,animationSourceOnl
     const stored=points.map(p=>p.map(Math.fround)),edges=[delta(stored[1],stored[0]),delta(stored[2],stored[0])],edgeScale=Math.max(...edges.flat().map(Math.abs));
     if(edgeScale>0&&Number.isFinite(edgeScale)&&Math.hypot(...cross(...edges.map(e=>e.map(v=>v/edgeScale))))>1e-12)usableTriangles++;
     const len=Math.hypot(...normal)||1;const flat=normal.map(n=>n/len);
-    for(let j=0;j<3;j++){let n=flat;if(norm&&normalDeterminant!==0&&Number.isFinite(normalDeterminant)){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw);if(l>0&&Number.isFinite(l))n=raw.map(z=>z/l)}vertices.push(...points[j],...n);
-     if(colors){const offset=idxs[i+j]*colors.components;vertexColors.push(...colors.data.slice(offset,offset+3),colors.components===4?colors.data[offset+3]:1);}
+    for(let j=0;j<3;j++){let n=flat;if(norm&&normalDeterminant!==0&&Number.isFinite(normalDeterminant)){const raw=applyNormal(normalTransform,...norm.data.slice(idxs[i+j]*3,idxs[i+j]*3+3));const l=Math.hypot(...raw);if(l>0&&Number.isFinite(l))n=raw.map(z=>z/l)}for(const value of points[j])vertices[at++]=value;for(const value of n)vertices[at++]=value;
+     if(colors){const offset=idxs[i+j]*colors.components;for(let c=0;c<3;c++)vertexColors[tinted++]=colors.data[offset+c];vertexColors[tinted++]=colors.components===4?colors.data[offset+3]:1;}
 
     }
    }
-   const motion=rig?{nodeIndex:idx,skinIndex:node.skin,indices:new Uint32Array(idxs),vertexIds:new Uint32Array([...new Set(idxs)]),positions:new Float32Array(pos.data),normals:norm?new Float32Array(norm.data):null,...(node.skin!==undefined&&primitive.attributes.JOINTS_0!==undefined?{joints:new Uint16Array(accessor(primitive.attributes.JOINTS_0).data),weights:new Float32Array(accessor(primitive.attributes.WEIGHTS_0).data),influences:accessor(primitive.attributes.JOINTS_0).components}:{})}:null;
+   const motion=rig?{nodeIndex:idx,skinIndex:node.skin,indices:idxs,vertexIds:new Uint32Array([...new Set(idxs)]),positions:new Float32Array(pos.data),normals:norm?new Float32Array(norm.data):null,...(node.skin!==undefined&&primitive.attributes.JOINTS_0!==undefined?{joints:new Uint16Array(accessor(primitive.attributes.JOINTS_0).data),weights:new Float32Array(accessor(primitive.attributes.WEIGHTS_0).data),influences:accessor(primitive.attributes.JOINTS_0).components}:{})}:null;
    // A fully rough, fully metallic material without a metallic/roughness texture is an export default (Blender
    // glTF without a metal setting, Kenney kits…), not a real metal: such a surface would show no colour, only the
    // sky's reflection. The renderer draws it as the non-metal it was made as (graphics levels other than Classique).
    const exportDefaultMetal=metallic>=1&&roughness>=1&&!pbr.metallicRoughnessTexture;
-   if(vertices.length)parts.push({...(motion?{motion}:{}),vertices:new Float32Array(vertices),materialName:partMaterialName(material,primitive.material),color,roughness,metallic,...(exportDefaultMetal?{exportDefaultMetal:true}:{}),unlit:!!json.materials?.[primitive.material]?.extensions?.KHR_materials_unlit,emissive:(json.materials?.[primitive.material]?.emissiveFactor||[0,0,0]).map(v=>v*(json.materials?.[primitive.material]?.extensions?.KHR_materials_emissive_strength?.emissiveStrength??1)),...(colors?{vertexColors:new Float32Array(vertexColors)}:{}),...(baseTexture||{}),materialMaps,normalScale:Number(material.normalTexture?.scale??1),occlusionStrength:Math.max(0,Math.min(1,Number(material.occlusionTexture?.strength??1))),alphaMode:json.materials?.[primitive.material]?.alphaMode||'OPAQUE',alphaCutoff:json.materials?.[primitive.material]?.alphaCutoff??.5});
+   if(vertices.length)parts.push({...(motion?{motion}:{}),vertices,materialName:partMaterialName(material,primitive.material),color,roughness,metallic,...(exportDefaultMetal?{exportDefaultMetal:true}:{}),unlit:!!json.materials?.[primitive.material]?.extensions?.KHR_materials_unlit,emissive:(json.materials?.[primitive.material]?.emissiveFactor||[0,0,0]).map(v=>v*(json.materials?.[primitive.material]?.extensions?.KHR_materials_emissive_strength?.emissiveStrength??1)),...(colors?{vertexColors}:{}),...(baseTexture||{}),materialMaps,normalScale:Number(material.normalTexture?.scale??1),occlusionStrength:Math.max(0,Math.min(1,Number(material.occlusionTexture?.strength??1))),alphaMode:json.materials?.[primitive.material]?.alphaMode||'OPAQUE',alphaCutoff:json.materials?.[primitive.material]?.alphaCutoff??.5});
   }
   for(const child of node.children||[])walk(child,m,depth+1);
   visiting.delete(idx);
@@ -328,7 +338,9 @@ export function createAssetTaskQueue(limit=2){
  };
  return task=>new Promise((resolve,reject)=>{waiting.push({task,resolve,reject});drain()});
 }
-const modelLoads=createAssetTaskQueue(4),modelDecodes=createAssetTaskQueue(3);
+const modelLoads=createAssetTaskQueue(4),lightDecodes=createAssetTaskQueue(3),heavyDecodes=createAssetTaskQueue(1);
+// Large files are decoded one at a time: three at once could take more memory than a browser tab has.
+const HEAVY_BYTES=6*1024*1024;
 let workerUnavailable=false;
 // The worker imports this module in the editor, or the self-contained player
 // bundle in exported games. The bundle exposes the very same parser through
@@ -377,7 +389,7 @@ function decodeOnWorker(buffer,options,validateOnly){
 }
 /** Identical validation and geometry in the worker and synchronous fallback. */
 export function parseGlbAsync(buffer,{validateOnly=false,...options}={}){
- return modelDecodes(async()=>{
+ return (buffer.byteLength>HEAVY_BYTES?heavyDecodes:lightDecodes)(async()=>{
   if(buffer.byteLength>maxBytes)throw Error('GLB supérieur à 64 Mo');
   if(!workerUnavailable&&typeof Worker==='function'&&typeof Blob==='function'&&typeof URL.createObjectURL==='function'){
    const decoded=await decodeOnWorker(buffer,options,validateOnly);
@@ -394,7 +406,7 @@ export async function getModelGeometry(id){
  const item=model3dById(id);if(!item)throw Error('Modèle introuvable');
  const source=sharedAnimationSource(item,model3dById);
  const task=modelLoads(async()=>{
-  const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles'};
+  const options={baseUrl:item.url?new URL(item.url,new URL('../../',import.meta.url)).href:undefined,allowStaticRig:item.category==='Vehicles',stripMeshIslands:item.stripMeshIslands||null};
   if(item.file)return parseGlbAsync(await item.file.arrayBuffer(),options);
   return loadRemoteAsset(item.url,{kind:'GLB',maxBytes,decode:async blob=>parseGlbAsync(await blob.arrayBuffer(),options)});
  }).then(async geometry=>{
@@ -405,7 +417,7 @@ export async function getModelGeometry(id){
   return {...geometry,rig:bindSharedAnimationRig(donor.rig,geometry.rig)};
  });
  modelCache.set(id,task);
- try{return await task}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
+ try{const geometry=await task;resolvedGeometry.set(task,geometry);return geometry}catch(e){if(modelCache.get(id)===task)modelCache.delete(id);throw e}
 }
 
 /** Starts loading every distinct GLB a scene uses, in parallel and without waiting: the first frame no longer queues them one by one. */
@@ -419,12 +431,18 @@ export function prefetchSceneModels(entities){
 // Decode once per material image; the same image feeds WebGL and library previews.
 const textureImages=new WeakMap();
 const sharedTextureImages=new Map();
+// 2048 px is the largest side kept: a 4096 px image takes four times the memory for a detail that is not seen in a scene.
+export const TEXTURE_MAX_SIDE=2048;
+async function boundedImage(blob){
+ const image=await createImageBitmap(blob),k=TEXTURE_MAX_SIDE/Math.max(image.width,image.height);if(!(k<1))return image;
+ try{const small=await createImageBitmap(image,{resizeWidth:Math.max(1,Math.round(image.width*k)),resizeHeight:Math.max(1,Math.round(image.height*k)),resizeQuality:'high'});image.close?.();return small}catch{return image}
+}
 export async function getTextureImage(texture){
  if(!texture)return null;
  if(textureImages.has(texture))return textureImages.get(texture);
  const task=texture.url?(sharedTextureImages.get(texture.url)|| (async()=>{
-  return loadRemoteAsset(texture.url,{kind:'texture',maxBytes:8*1024*1024,decode:blob=>createImageBitmap(blob)});
- })()):createImageBitmap(new Blob([texture.bytes],{type:texture.mimeType}));
+  return loadRemoteAsset(texture.url,{kind:'texture',maxBytes:8*1024*1024,decode:blob=>boundedImage(blob)});
+ })()):boundedImage(new Blob([texture.bytes],{type:texture.mimeType}));
  if(texture.url){sharedTextureImages.set(texture.url,task);if(sharedTextureImages.size>256)sharedTextureImages.delete(sharedTextureImages.keys().next().value)}
  textureImages.set(texture,task);
  try{return await task}catch(error){textureImages.delete(texture);if(texture.url)sharedTextureImages.delete(texture.url);throw error}

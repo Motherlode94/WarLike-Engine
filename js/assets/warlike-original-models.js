@@ -1,3 +1,4 @@
+import {warlikeTacticalWeaponModels3d} from './warlike-tactical-weapons.js';
 // WarLike Originals · Modular Starter: original low-poly models created for the
 // WarLike Asset Store (CC0 1.0, see assets/free/warlike/modular-starter/LICENSE.txt).
 // Same GLB files as the store and as the WARLIKE ONE game.
@@ -4324,6 +4325,95 @@ warlikeOriginalModels3d.push(...[
   }
 ]);
 // END TP10 GENERATED
+
+// BEGIN TACTICAL VARIANTS (composite prefabs, no new GLB)
+// Five character variants requested from the Modern Infantry Soldier base: the
+// same GLB, rig and clips, plus catalogue Tactical Weapons only. No procedural
+// prop (cube/cylinder/cone/sphere) is attached: Hardi rejected those grey
+// prototype blocks as breaking the art direction, so equipment that has no
+// catalogue model is listed in `missingEquipment` and simply not shown,
+// rather than faked with a primitive. Every child carries a Bone Socket with
+// a `carry` anchor on a humanoid joint (spine/hips/shoulder), so the weapon
+// follows the body even though the Tactical Pack rigs expose no Socket_Weapon
+// bone. The primary weapon keeps its authored socket offset (the grip point
+// is its negation) and its authored second-hand grip, so both hands are
+// guided onto the weapon itself; overwriting that offset with [0,0,0] put
+// the holding hand on the middle of the weapon instead of its grip. Poses
+// therefore stay the base clips (Idle/Walk/Run/…); no new animation is claimed.
+{
+ const base=warlikeOriginalModels3d.find(a=>a.id==='warlike-tactical-modern-infantry-soldier');
+ const weapons=new Map(warlikeTacticalWeaponModels3d.map(w=>[w.taxonomy?.variant,w]));
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const weapon=(key,variant,name,joint,offset,rotationOffset=[0,0,0],primary=false)=>{
+  const source=weapons.get(variant);if(!source)throw Error('Arme tactique absente : '+variant);
+  const data=clone(source.nativePrefab.components);data.x=0;data.y=0;data.elevation3d=0;data.rotation=0;data.collision3d=false;
+  const authored=data.socket3d||{};
+  // Preserve the authored grip (`offset`) and, for the primary weapon, the
+  // authored second hand: only the anchor (bone + carry joint) is ours.
+  data.socket3d={...authored,enabled:true,targetId:null,bone:primary?'Socket_Weapon':'Socket_Carry',
+   rotationOffset,followRotation:true,carry:{enabled:true,joint,offset}};
+  if(!primary)delete data.socket3d.secondHand;
+  return {key,parentKey:'root',name,data};
+ };
+ // Centre close to the chest and yawed across the body: grip at the right
+ // hand, handguard within the left arm's reach (the old [0.02,0.28,0.34]
+ // centre floated high/forward, so the left hand hung under the handguard).
+ const rifle=(key,variant,name)=>weapon(key,variant,name,'spine',[-0.04,0.15,0.24],[0,28,0],true);
+ const variant=(slug,name,nameFr,equipment,missingEquipment,children,tint=null)=>{
+  const id='warlike-tactical-'+slug+'-soldier',file=slug.replaceAll('-','_')+'_soldier';
+  const rootData=clone(base.nativePrefab.components);
+  rootData.assetId=id;rootData.model3dId=id;
+  if(tint){rootData.color=tint;rootData.colorCustomized=true}
+  const nodes=[{key:'root',parentKey:null,name,data:rootData},...children];
+  const nativePrefab={id:id+'-prefab',name,mode:'3d',version:4,coordinateSpace:'legacy-world',rootKey:'root',
+   components:clone(rootData),nodes,
+   objectReferences:Object.fromEntries(children.map(c=>[c.key,{socket3d:'root'}])),
+   validation:{nativeFormat:true,visual:false,physics:false,scaleCalibrated:true,composite:true,baseModelId:base.id}};
+  return {...clone(base),id,name,nameFr,variantOf:base.id,baseModelId:base.id,equipment,missingEquipment,
+   // The base GLB has its assault rifle welded into the single skinned
+   // primitive (disconnected island of 1451 triangles, measured on the file):
+   // strip it at load so only this variant's own weapon shows.
+   stripMeshIslands:[1451],
+   tags:[nameFr,...equipment],
+   recipeUrl:'./assets/free/warlike/tactical-pack/recipes/'+file+'.json',
+   preparation:{...clone(base.preparation),composite:true,baseModelId:base.id,note:'Variante composite : même GLB que Modern Infantry Soldier, armes du catalogue en enfants du prefab, aucun prop procédural.'},
+   nativePrefab,nativePrefabUrl:'./assets/free/warlike/tactical-pack/prefabs/'+file+'.json'};
+ };
+ warlikeOriginalModels3d.push(
+  variant('anti-air-manpads','Anti-Air MANPADS Specialist Soldier','Spécialiste antiaérien MANPADS',
+   ['Lance-missiles antiaérien T17 (épaule, tube long évasé)'],
+   ['Tube MANPADS de rechange (dos)','Viseur optique MANPADS','Sac de rechargement'],[
+   // Authored shoulder carry of the T17: long flared tube on the shoulder.
+   weapon('manpads','anti-air-launcher','Lance-missiles antiaérien T17','rightUpperArm',[0,0.10,0.05],[0,10,0],true),
+  ]),
+  variant('grenadier-breacher','Grenadier Breacher Soldier','Grenadier / Breacher',
+   ['Fusil d’assaut T1','Fusil à pompe de brèche T13 dans le dos'],
+   ['Lance-grenades sous canon','Grenades 40 mm sur le torse','Charge de brèche'],[
+   rifle('rifle','assault-rifle','Fusil d’assaut T1'),
+   weapon('breach-shotgun','pump-shotgun','Fusil à pompe de brèche T13','spine',[-0.06,0.22,-0.17],[72,0,24]),
+  ]),
+  variant('squad-leader','Squad Leader Soldier','Chef d’escouade',
+   ['Carabine T2','Pistolet T12 au holster'],
+   ['Béret','Casque headset avec micro','Antenne radio','Holster','Tablette tactique','Pointeur laser'],[
+   rifle('carbine','carbine','Carabine T2'),
+   weapon('pistol','service-pistol','Pistolet T12','hips',[-0.19,-0.02,0.02],[78,0,0]),
+  ]),
+  variant('radio-jtac-operator','Radio JTAC Operator Soldier','Opérateur radio / JTAC',
+   ['Carabine T2'],
+   ['Sac radio','Longue antenne fouet','Combiné sur l’épaule','Jumelles télémétriques','Télémètre laser'],[
+   rifle('carbine','carbine','Carabine T2'),
+  ]),
+  variant('commando','Commando Soldier','Commando',
+   ['Carabine T2 silencieuse','Tenue sombre','Charge C4 sur le gilet','Couteau de combat'],
+   ['Lunettes de vision nocturne (NVG)','Détonateur'],[
+   rifle('carbine','carbine-suppressed','Carabine T2 silencieuse'),
+   weapon('c4','satchel-charge','Charge C4','spine',[0.05,0.08,0.15]),
+   weapon('knife','combat-knife','Couteau de combat','hips',[0.19,-0.03,0.03],[70,0,0]),
+  ],'#2b3136'),
+ );
+}
+// END TACTICAL VARIANTS
+
 
 // BEGIN KIT2 GENERATED (scripts/assets/build-warlike-originals.mjs)
 warlikeOriginalModels3d.push(...[

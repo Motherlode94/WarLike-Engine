@@ -119,7 +119,7 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 .inspector-component[data-component-drop="before"]{box-shadow:0 -2px 0 var(--editor-accent,#48cba9)}.inspector-component[data-component-drop="after"]{box-shadow:0 2px 0 var(--editor-accent,#48cba9)}.inspector-component.component-dragging{opacity:.55}
 /* User asset folders ("Mes dossiers"): the tools stay visible above the folder tree. */
 #warlikeVisualPacks .asset-user-folder-tools{position:sticky;top:-5px;z-index:2;padding:3px 6px 4px;margin:-5px 0 2px;background:var(--wl-theme-panel,#1f2833);border-bottom:1px solid var(--wl-theme-border)}
-#warlikeVisualPacks .asset-user-folder-bar{display:flex;gap:2px}
+#warlikeVisualPacks .asset-user-folder-bar{display:flex;flex-wrap:wrap;gap:2px}
 #warlikeVisualPacks #assetFolderNew{flex:2 1 auto}
 #warlikeVisualPacks .asset-user-folder-notes{padding:0 6px}
 #warlikeVisualPacks .asset-user-folder-bar button{flex:1 1 auto;min-width:0;padding:2px 5px;font-size:10px;line-height:15px;white-space:nowrap}
@@ -132,3 +132,15 @@ body.reference-engine:not(.hub-open) #projectPanel>.bottom-tabs button{min-heigh
 #warlikeVisualPacks .asset-user-folder-file{display:block;margin-top:4px;font-size:10px;color:#9fb2c4}
 #warlikeVisualPacks .asset-user-folder-file select{display:block;width:100%;margin-top:2px;font-size:11px}
 #warlikeVisualPacks #visualPackFolders .project-folder.drop-target{outline:1px dashed #a3ebd6;outline-offset:-1px;background:#2c5964!important}
+/* IMPORT.REACH.01 — « Importer » opens #projectAdvancedFiles, 700 px of content in a panel that shows 170 and did not
+   scroll: the import controls could not be reached. While it is open, the panel scrolls. */
+html body #projectPanel #projectContent:has(>#projectAdvancedFiles[open]){overflow-y:auto!important;scrollbar-width:thin}
+
+/* Several files and folders selected in Project */
+#warlikeVisualPacks .asset-selection-bar{display:flex;align-items:center;gap:6px;flex:none;padding:3px 6px;font-size:10px;background:var(--wl-editor-selected-bg,#375264);color:#eaf5ed}
+#warlikeVisualPacks .asset-selection-bar[hidden]{display:none}
+#warlikeVisualPacks .asset-selection-bar strong{flex:1 1 auto;min-width:0;white-space:nowrap}
+#warlikeVisualPacks .asset-selection-bar :is(button,select){min-height:22px;padding:2px 6px!important;font-size:10px;max-width:180px}
+#warlikeVisualPacks #visualPackFolders .project-folder.is-selected{background:var(--wl-editor-selected-bg,#375264)!important;outline:1px solid var(--editor-accent,#48cba9);outline-offset:-1px}
+#warlikeVisualPacks .asset-folder-preview .free-file-icon{font-size:34px;line-height:46px;color:#d9bd72}
+#warlikeVisualPacks .asset-folder-preview.drop-target{outline:1px dashed #a3ebd6;outline-offset:-1px;background:#2c5964!important}

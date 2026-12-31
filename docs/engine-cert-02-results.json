@@ -1,0 +1,304 @@
+{
+  "base": "ec48ae85841602c08d29f6b91a116ed655862eb0",
+  "navigation": {
+    "schema": "warlike.perf-rts.navigation.v1",
+    "version": "3.0.0-beta.11",
+    "steps": 600,
+    "dt": 0.016666666666666666,
+    "cases": [
+      {
+        "count": 20,
+        "accepted": 20,
+        "moved": 20,
+        "arrived": 4,
+        "invalid": 0,
+        "orderMs": {
+          "total": 14.287648999999988,
+          "p95": 14.287648999999988
+        },
+        "updateMs": {
+          "p50": 0.12212399999998524,
+          "p95": 0.6672760000000153,
+          "max": 13.894565999999998
+        },
+        "passed": true
+      },
+      {
+        "count": 50,
+        "accepted": 50,
+        "moved": 50,
+        "arrived": 9,
+        "invalid": 0,
+        "orderMs": {
+          "total": 19.34112700000003,
+          "p95": 19.34112700000003
+        },
+        "updateMs": {
+          "p50": 0.25837799999999334,
+          "p95": 1.4345180000000255,
+          "max": 13.316416000000004
+        },
+        "passed": true
+      },
+      {
+        "count": 100,
+        "accepted": 100,
+        "moved": 100,
+        "arrived": 19,
+        "invalid": 0,
+        "orderMs": {
+          "total": 14.305946000000063,
+          "p95": 7.359178000000043
+        },
+        "updateMs": {
+          "p50": 0.41410500000006323,
+          "p95": 1.453202000000033,
+          "max": 6.348465000000033
+        },
+        "passed": true
+      },
+      {
+        "count": 250,
+        "accepted": 250,
+        "moved": 250,
+        "arrived": 37,
+        "invalid": 0,
+        "orderMs": {
+          "total": 52.575635999999804,
+          "p95": 13.954246000000012
+        },
+        "updateMs": {
+          "p50": 1.4638960000002044,
+          "p95": 4.170156000000134,
+          "max": 14.454480000000103
+        },
+        "passed": true
+      },
+      {
+        "count": 500,
+        "accepted": 500,
+        "moved": 500,
+        "arrived": 36,
+        "invalid": 0,
+        "orderMs": {
+          "total": 135.13246300000037,
+          "p95": 18.504595000000336
+        },
+        "updateMs": {
+          "p50": 3.899992000000566,
+          "p95": 8.154544999999871,
+          "max": 18.04351399999996
+        },
+        "passed": true
+      },
+      {
+        "count": 1000,
+        "accepted": 1000,
+        "moved": 1000,
+        "arrived": 36,
+        "invalid": 0,
+        "orderMs": {
+          "total": 757.5923520000015,
+          "p95": 102.74185600000055
+        },
+        "updateMs": {
+          "p50": 13.882939000000079,
+          "p95": 27.821905000000697,
+          "max": 72.85755000000063
+        },
+        "passed": true
+      }
+    ],
+    "limitations": [
+      "Flat synthetic scene; no animation, vehicle dynamics or GPU rendering.",
+      "Native group planner limited to 128 members; workload uses groups of at most 50.",
+      "No claim of a single 1000-member formation."
+    ],
+    "passed": true
+  },
+  "environment": {
+    "schema": "warlike.perf-rts.environment.v1",
+    "version": "3.0.0-beta.11",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cases": [
+      {
+        "areaKm2": 1,
+        "tileCount": 1,
+        "tileSizeM": 1000,
+        "resolution": 129,
+        "heightSamples": 16641,
+        "buildings": 64,
+        "instances": 4404,
+        "chunks": 1723,
+        "instanceBytes": 246624,
+        "limitedTiles": 0,
+        "seamErrorM": 0,
+        "generationMs": 5.982032000000004,
+        "scatterMs": 30.807365000000004,
+        "memBefore": {
+          "rss": 45293568,
+          "heapTotal": 12914688,
+          "heapUsed": 9232944,
+          "external": 4003853,
+          "arrayBuffers": 146903
+        },
+        "memAfter": {
+          "rss": 57876480,
+          "heapTotal": 19992576,
+          "heapUsed": 11091032,
+          "external": 4483821,
+          "arrayBuffers": 626831
+        },
+        "passed": true
+      },
+      {
+        "areaKm2": 4,
+        "tileCount": 1,
+        "tileSizeM": 2000,
+        "resolution": 129,
+        "heightSamples": 16641,
+        "buildings": 64,
+        "instances": 6998,
+        "chunks": 4836,
+        "instanceBytes": 391888,
+        "limitedTiles": 1,
+        "seamErrorM": 0,
+        "generationMs": 3.5721419999999853,
+        "scatterMs": 34.22649999999999,
+        "memBefore": {
+          "rss": 57544704,
+          "heapTotal": 20398080,
+          "heapUsed": 12903224,
+          "external": 4484922,
+          "arrayBuffers": 626831
+        },
+        "memAfter": {
+          "rss": 73142272,
+          "heapTotal": 31010816,
+          "heapUsed": 15394336,
+          "external": 4965914,
+          "arrayBuffers": 1107823
+        },
+        "passed": true
+      },
+      {
+        "areaKm2": 16,
+        "tileCount": 4,
+        "tileSizeM": 2000,
+        "resolution": 129,
+        "heightSamples": 66564,
+        "buildings": 256,
+        "instances": 27772,
+        "chunks": 19251,
+        "instanceBytes": 1555232,
+        "limitedTiles": 4,
+        "seamErrorM": 0,
+        "generationMs": 14.364425000000011,
+        "scatterMs": 114.30177400000002,
+        "memBefore": {
+          "rss": 75931648,
+          "heapTotal": 32894976,
+          "heapUsed": 20444904,
+          "external": 5031450,
+          "arrayBuffers": 1173359
+        },
+        "memAfter": {
+          "rss": 114577408,
+          "heapTotal": 60928000,
+          "heapUsed": 39488304,
+          "external": 5936718,
+          "arrayBuffers": 2078627
+        },
+        "passed": true
+      },
+      {
+        "areaKm2": 64,
+        "tileCount": 16,
+        "tileSizeM": 2000,
+        "resolution": 129,
+        "heightSamples": 266256,
+        "buildings": 1024,
+        "instances": 111571,
+        "chunks": 77443,
+        "instanceBytes": 6247976,
+        "limitedTiles": 16,
+        "seamErrorM": 0,
+        "generationMs": 64.44694199999998,
+        "scatterMs": 350.739517,
+        "memBefore": {
+          "rss": 119201792,
+          "heapTotal": 102756352,
+          "heapUsed": 47140032,
+          "external": 5936718,
+          "arrayBuffers": 1816483
+        },
+        "memAfter": {
+          "rss": 287399936,
+          "heapTotal": 175304704,
+          "heapUsed": 62495184,
+          "external": 5937894,
+          "arrayBuffers": 2079803
+        },
+        "passed": true
+      }
+    ],
+    "limitations": [
+      "CPU generation and sampling only; no GPU, streaming or browser FPS certification.",
+      "Synthetic building footprints, not GLB models.",
+      "Fixed 129 samples per tile edge; spatial sampling differs across tile sizes.",
+      "Vegetation density is capped by existing Gaia rules."
+    ],
+    "passed": true
+  },
+  "staticGLB": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "chromium": "158.0.8127.0",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paths": [
+      "assets/free/kenney/platformer-kit/tree-pine-small.glb",
+      "assets/free/kenney/retro-urban-kit/truck-green.glb"
+    ],
+    "cases": [
+      {
+        "n": 100,
+        "heapDeltaBytes": 27076,
+        "triangles": 12600,
+        "prepMedianMs": 0.20000000001164153,
+        "syncMedianMs": 5.099999999976717,
+        "syncP95Ms": 8.899999999965075
+      },
+      {
+        "n": 500,
+        "heapDeltaBytes": 65332,
+        "triangles": 63000,
+        "prepMedianMs": 0.40000000002328306,
+        "syncMedianMs": 17.29999999998836,
+        "syncP95Ms": 20.79999999998836
+      },
+      {
+        "n": 1000,
+        "heapDeltaBytes": 162648,
+        "triangles": 126000,
+        "prepMedianMs": 0.7000000000116415,
+        "syncMedianMs": 33.79999999998836,
+        "syncP95Ms": 52.90000000002328
+      },
+      {
+        "n": 5000,
+        "heapDeltaBytes": 786572,
+        "triangles": 630000,
+        "prepMedianMs": 2.2000000000116415,
+        "syncMedianMs": 169,
+        "syncP95Ms": 198.5
+      },
+      {
+        "n": 10000,
+        "heapDeltaBytes": 1560040,
+        "triangles": 1260000,
+        "prepMedianMs": 7.2000000000116415,
+        "syncMedianMs": 349.5,
+        "syncP95Ms": 421.19999999995343
+      }
+    ]
+  }
+}

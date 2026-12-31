@@ -160,7 +160,10 @@ try{
    // so the alignment is also checked on the laid-out text: upper left of its box.
    const style=await node(ui.label).evaluate(e=>{const c=getComputedStyle(e),range=document.createRange();range.selectNodeContents(e);const box=e.getBoundingClientRect(),text=range.getBoundingClientRect();
     return {font:[c.fontSize,c.fontStyle,c.textAlign],align:c.alignItems,top:Math.round(text.top-box.top-parseFloat(c.paddingTop)-parseFloat(c.borderTopWidth)),left:Math.round(text.left-box.left-parseFloat(c.paddingLeft)-parseFloat(c.borderLeftWidth)),room:Math.round(box.height-text.height)}});
-   assert.deepEqual(style.font,['28px','italic','left'],'Text font size, style and alignment');
+   // A new Canvas scales its text with the screen (Canvas Scaler), like Unity: 28 canvas pixels at the size of this view.
+   const canvasScale=await page.evaluate(async id=>{const load=m=>globalThis.__WARLIKE_IMPORT__?globalThis.__WARLIKE_IMPORT__('/js/core/'+m):import('/js/core/'+m),{state}=await load('state.js'),{uiCanvasScale}=await load('ui-canvas-layout.js'),c=state.entities.find(o=>o.id===id).uiCanvas,v=document.getElementById('viewport');return c.scaleText?uiCanvasScale(c,v.clientWidth,v.clientHeight):1},canvas.id);
+   assert.ok(Math.abs(parseFloat(style.font[0])-28*canvasScale)<.5,'Text font size follows the Canvas Scaler: '+style.font[0]+' at scale '+canvasScale);
+   assert.deepEqual(style.font.slice(1),['italic','left'],'Text style and alignment');
    assert.ok(['flex-start','flow-start','start'].includes(style.align),'Text vertical alignment « upper »: '+style.align);
    assert.ok(style.room>4&&Math.abs(style.top)<=1&&Math.abs(style.left)<=1,'the text is laid out at the upper left of its box: '+JSON.stringify(style));
    const rgb=()=>node(ui.button).evaluate(e=>getComputedStyle(e).backgroundColor);

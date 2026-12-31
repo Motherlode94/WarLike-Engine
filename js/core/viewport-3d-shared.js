@@ -7,12 +7,14 @@ import {getAsset} from '../assets/catalog.js';
 import {lanActor} from './lan-state.js';
 import {state} from './state.js';
 import {glbAuthoredDimensions3d} from './glb-visual-transform-3d.js';
+import {drawnBoxCorners3d} from './scene-graph-v2.js';
 export const record=(...args)=>editorServices.record(...args);
-// Scene View zoom-out limit in metres: a 500 m map fits on screen.
-export const EDITOR_MAX_RADIUS_3D=750;
+// Scene View zoom-out limit in metres: a 2 km map fits on screen.
+export const EDITOR_MAX_RADIUS_3D=5000;
 export const EDITOR_MIN_RADIUS_3D=.05;
-// Near plane follows precision zoom, but keeps the normal depth precision at scene scale.
-export const editorNearClip3d=radius=>Math.max(.002,Math.min(.1,radius*.1));
+// Near plane follows precision zoom, keeps the normal depth precision at scene scale and moves away with a very
+// distant view (a thousandth of it), where 10 cm would leave no depth precision.
+export const editorNearClip3d=radius=>Math.max(.002,Math.min(.1,radius*.1),radius*.001);
 export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d'}));
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -33,10 +35,23 @@ export const objectBounds3d=o=>{
 };
 export const sceneCamera3d=(target,yaw,pitch,radius)=>{
  const eye=[target[0]+radius*Math.cos(pitch)*Math.sin(yaw),target[1]+radius*Math.sin(pitch),target[2]+radius*Math.cos(pitch)*Math.cos(yaw)];
- const forward=V.norm(V.sub(target,eye)),right=V.norm(V.cross(forward,[0,1,0])),up=V.norm(V.cross(right,forward));
+ // Straight down or up, the view keeps its yaw: the world's up no longer gives a right side.
+ const forward=V.norm(V.sub(target,eye)),side=V.cross(forward,[0,1,0]),right=Math.hypot(...side)>1e-6?V.norm(side):[Math.cos(yaw),0,-Math.sin(yaw)],up=V.norm(V.cross(right,forward));
  return {eye,forward,right,up};
 };
 export const isOrtho=cam=>cam?.projection==='orthographic';
+const EDITOR_LENS=Math.tan(Math.PI/6);// half the 60° field of view of the Scene view
+/** Distance at which a perspective view shows things at the size `cam` shows them (pointer tolerances). */
+export const viewScaleDistance3d=(cam,distance)=>isOrtho(cam)?Math.max(.01,Number(cam.orthographicSize)||5)/EDITOR_LENS:distance;
+/**
+ * The camera of the Scene view. Orthographic (view.orthographic): what is at the target keeps its size on screen, and
+ * nothing is cut in front of the eye — an orthographic view has no viewpoint, its near plane is behind the eye.
+ */
+export function editorCameraPose3d(view){
+ const pose=sceneCamera3d(view.target,view.yaw,view.pitch,view.radius),reach=Math.max(300,view.radius*4);
+ return view.orthographic?{...pose,projection:'orthographic',orthographicSize:view.radius*EDITOR_LENS,nearClip:-reach,farClip:reach}
+  :{...pose,nearClip:editorNearClip3d(view.radius),farClip:reach};
+}
 
 /**
  * State shared by the parts of one 3D viewport (renderer, game flow, picking, editor camera).
@@ -56,13 +71,34 @@ export function createViewport3dContext(canvas,host,buttons){
   updateGizmos:()=>{},renderSceneCameraMarkers:()=>{},
   focusScene:()=>focusScene3d(),sync:()=>{},change:()=>false};
 }
+/**
+ * SCENE.HOME.01 — where the Scene view looks when there is nothing to frame: the world origin, close enough for a
+ * 1 m object created there to be plainly visible (as a new Godot scene does).
+ */
+export const EDITOR_HOME_3D=Object.freeze({target:Object.freeze([0,0,0]),radius:10});
+/** The farthest the view goes by itself when a project opens: a whole terrain is not a useful first image. */
+export const EDITOR_HOME_MAX_RADIUS_3D=60;
+/**
+ * Pure: the Scene view for a scene that has just been opened — its content framed whatever the selection, or the home
+ * view when it has nothing to show. Cameras and directional lights do not count: they are not what the author looks at.
+ * @param {any[]} entities @param {(o:any)=>{x:number,y:number,z:number,w:number,h:number,d:number}} bounds
+ * @returns {{target:number[],radius:number}}
+ */
+export function homeView3d(entities,bounds=objectBounds3d){
+ const visual=(Array.isArray(entities)?entities:[]).filter(o=>o&&o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
+ let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
+ for(const o of visual){const b=bounds(o);if(![b.x,b.y,b.z,b.w,b.h,b.d].every(Number.isFinite))continue;minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
+ if(!Number.isFinite(minx))return {target:[...EDITOR_HOME_3D.target],radius:EDITOR_HOME_3D.radius};
+ return {target:[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2],radius:clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,3,EDITOR_HOME_MAX_RADIUS_3D)};
+}
 /** Frames the selection (or the whole scene) in view3d. */
 export function focusScene3d(){
  const visualEntities=state.entities.filter(o=>o.enabled!==false&&!o.sceneCamera3d&&o.lightType!=='directional');
  const arr=state.selected.length?state.entities.filter(o=>state.selected.includes(o.id)):(visualEntities.length?visualEntities:state.entities);
- if(!arr.length){view3d.target=[9,0,6];view3d.radius=25;return}
+ if(!arr.length){view3d.target=[...EDITOR_HOME_3D.target];view3d.radius=EDITOR_HOME_3D.radius;return}
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity,miny=Infinity,maxy=-Infinity;
- for(const o of arr){const b=objectBounds3d(o);minx=Math.min(minx,b.x-b.w/2);maxx=Math.max(maxx,b.x+b.w/2);minz=Math.min(minz,b.z-b.d/2);maxz=Math.max(maxz,b.z+b.d/2);miny=Math.min(miny,b.y-b.h/2);maxy=Math.max(maxy,b.y+b.h/2)}
+ // The box around what is drawn: turned objects and children of a scaled parent included.
+ for(const o of arr)for(const [x,y,z] of drawnBoxCorners3d(o,objectBounds3d(o))){minx=Math.min(minx,x);maxx=Math.max(maxx,x);minz=Math.min(minz,z);maxz=Math.max(maxz,z);miny=Math.min(miny,y);maxy=Math.max(maxy,y)}
  view3d.target=[(minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2];view3d.radius=clamp(Math.max(maxx-minx,maxy-miny,maxz-minz)*1.8,EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D);
 }
 /**

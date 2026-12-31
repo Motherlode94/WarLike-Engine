@@ -3,10 +3,9 @@
 import {view3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
 import {state,notify} from '../core/state.js';
-import {toolsState} from '../core/view-options.js';
+import {toolsState,readDisplayPref as readPref} from '../core/view-options.js';
 
-const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1';
-const readPref=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true'}catch{return fallback}};
+const PREF_GIZMOS='warlike.sceneView.gizmos.v1',PREF_GRID='warlike.sceneView.grid.v1',PREF_REST_POSE='warlike.sceneView.restPose.v1',PREF_ORTHO='warlike.sceneView.orthographic.v1',PREF_FOG='warlike.sceneView.fog3d.v1';
 const writePref=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const ns='http://www.w3.org/2000/svg';
 const svg=(tag,attrs={})=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node};
@@ -22,7 +21,7 @@ export function orbitBasis(yaw,pitch){
 export const AXIS_VIEWS={
  '+x':{yaw:Math.PI/2,pitch:0},'-x':{yaw:-Math.PI/2,pitch:0},
  '+z':{yaw:0,pitch:0},'-z':{yaw:Math.PI,pitch:0},
- '+y':{yaw:0,pitch:1.48},'-y':{yaw:0,pitch:-1.48}
+ '+y':{yaw:0,pitch:Math.PI/2},'-y':{yaw:0,pitch:-Math.PI/2}
 };
 const AXES=[['x',[1,0,0],'#e8615a'],['y',[0,1,0],'#7fd36b'],['z',[0,0,1],'#5a9cf0']];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -31,9 +30,9 @@ export function initSceneViewToolbar(){
  const viewport=document.getElementById('viewport'),actions=document.querySelector('.scene-actions');
  if(!viewport||!actions||document.getElementById('sceneOrientationGizmo'))return;
  // Gizmos / Grid toggles in the Scene header, before the Affichage menu.
- const toggle=(id,label,title,key,apply)=>{
+ const toggle=(id,label,title,key,apply,defaultOn=true)=>{
   const button=document.createElement('button');button.type='button';button.id=id;button.className='scene-view-toggle';button.textContent=label;button.title=title;
-  let on=readPref(key,true);const sync=()=>{button.setAttribute('aria-pressed',String(on));apply(on)};
+  let on=readPref(key,defaultOn);const sync=()=>{button.setAttribute('aria-pressed',String(on));apply(on)};
   button.onclick=()=>{on=!on;writePref(key,on);sync()};sync();return button;
  };
  const gizmos=toggle('sceneGizmosToggle','Gizmos','Afficher les icônes et le cadre des caméras dans la vue Scène (les poignées de transformation restent)',PREF_GIZMOS,on=>{document.body.classList.toggle('scene-gizmos-hidden',!on);toolsState.gizmos=on});
@@ -44,7 +43,8 @@ export function initSceneViewToolbar(){
  // Animated characters shown in the Scene in the pose the game starts with (frame 0 of their entry animation),
  // so a weapon placed on a hand outside Play sits where it will be in Play. Off: the model's bind pose.
  const pose=toggle('sceneRestPoseToggle','Pose','Montrer les personnages animés dans leur pose de départ du jeu (image 0 de l’animation d’entrée) au lieu de la pose de liaison du modèle',PREF_REST_POSE,on=>{const changed=view3d.editorRestPose!==on;view3d.editorRestPose=on;if(changed)notify()});
- const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);
+ const fog=toggle('sceneFogToggle','Brouillard','Afficher le brouillard et la brume dans la vue Scène 3D uniquement. Ne modifie pas le jeu ni le projet.',PREF_FOG,on=>{const changed=toolsState.sceneFog3d!==on;toolsState.sceneFog3d=on;if(changed)notify()},false);
+ const menu=actions.querySelector('.reference-scene-menu');actions.insertBefore(gizmos,menu||null);actions.insertBefore(grid,menu||null);actions.insertBefore(pose,menu||null);actions.insertBefore(fog,menu||null);
 
  // Orientation gizmo, top right under the Placement menu.
  const size=72,c=size/2,len=24;
@@ -58,10 +58,14 @@ export function initSceneViewToolbar(){
   group.append(title,line,head,text);group.addEventListener('click',()=>{const v=AXIS_VIEWS[id];view3d.followPlayer=false;view3d.yaw=v.yaw;view3d.pitch=v.pitch});
   parts.push({vector:vector.map(n=>n*sign),line,head,text,group});layer.append(group);
  }
+ // Perspective / orthographic (Unity: the text under the scene gizmo). A display preference, like the grid.
+ const projection=document.createElement('button');projection.type='button';projection.id='sceneProjectionToggle';projection.className='scene-projection-toggle';projection.title='Vue Scène en perspective ou orthographique (les distances ne raccourcissent pas) · seulement dans l’éditeur';
+ const showProjection=on=>{view3d.orthographic=on;projection.textContent=on?'Ortho':'Persp';projection.setAttribute('aria-pressed',String(on));projection.setAttribute('aria-label','Projection de la vue Scène : '+(on?'orthographique':'perspective'))};
+ projection.addEventListener('click',()=>{showProjection(!view3d.orthographic);writePref(PREF_ORTHO,view3d.orthographic);notify()});showProjection(readPref(PREF_ORTHO,false));host.append(projection);
  viewport.append(host);
  let last='';
  const frame=()=>{
-  const visible=workspace.mode==='3d'&&!state.playing;host.hidden=!visible;
+  const visible=workspace.mode==='3d'&&!state.playing;host.hidden=!visible;fog.hidden=workspace.mode!=='3d';
   if(visible){
    const key=view3d.yaw.toFixed(3)+','+view3d.pitch.toFixed(3);
    if(key!==last){

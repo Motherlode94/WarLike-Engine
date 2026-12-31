@@ -13,6 +13,7 @@ import {solidCollider2d,colliderRect2d} from './physics-2d.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
 import {scatterInstances,scatterColliders} from './gaia-scatter.js';
 import {spritePivot2d} from './sprite-pivot-2d.js';
+import {yawDegreesForDirection3d} from './look-direction.js';
 
 const PX=64;
 const n=(/** @type {any} */v,/** @type {number} */d=0)=>Number.isFinite(Number(v))?Number(v):d;
@@ -247,24 +248,34 @@ export function navScatterObstacles(entities){
  }
  return rects;
 }
+/** Snapshot for a synchronous batch of orders only. No scene mutations may
+ * occur between queries. Terrain weights, water, links and scatter are shared.
+ * @param {any[]} entities @param {string} mode
+ */
+function createOrderSnapshot(entities,mode){
+ const terrains=mode==='3d'?navTerrains(entities):[];
+ const water=mode==='3d'?createWaterQuery(entities):null;
+ return {terrains,water,scatterSnapshot:mode==='3d'?navScatterObstacles(entities):null,
+  weighted:terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0])),links:navLinks(entities)};
+}
 /**
  * NavMeshAgent.SetDestination: finds a path (A*, straightened) from the agent to `target` (scene pixels).
  * Returns false when no path exists (the agent then stops, like Unity's partial path to nowhere).
  */
-/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null}} [options] */
-export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null}={}){
+/** @param {any[]} entities @param {any} o @param {{x:number,y:number}} target @param {string} mode @param {{ignore?:Set<any>|null,scatterSnapshot?:ReturnType<typeof navScatterObstacles>|null,snapshot?:ReturnType<typeof createOrderSnapshot>|null,blockers?:ReturnType<typeof navObstacles>|null}} [options] */
+export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSnapshot=null,snapshot=null,blockers=null}={}){
  const c=o.navMeshAgent||defaultNavMeshAgent(),start=agentPoint(o,mode),radius=Math.max(0,n(c.radius,.5))*PX;
  // ignore: moving bodies left out of the route (a group order: its members leave together and never block each other).
- const obstacles=[...navObstacles(entities,o,mode,scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
- const terrains=mode==='3d'?navTerrains(entities):[],slope=n(o.characterController?.slopeLimit,45);
- const water=mode==='3d'?createWaterQuery(entities):null;
+ const obstacles=blockers??[...navObstacles(entities,o,mode,snapshot?.scatterSnapshot??scatterSnapshot),...navDynamicObstacles(entities,o,mode,ignore)],options={cellSize:Math.max(16,Math.min(64,radius*2||32)),padding:radius*.8,maxNodes:4000};
+ const terrains=snapshot?.terrains??(mode==='3d'?navTerrains(entities):[]),slope=n(o.characterController?.slopeLimit,45);
+ const water=snapshot?snapshot.water:mode==='3d'?createWaterQuery(entities):null;
  const find=(/** @type {{x:number,y:number}} */a,/** @type {{x:number,y:number}} */b)=>{
   const path=findEnginePath(a,b,obstacles,options);if(!terrains.length&&!water?.count&&(mode!=='3d'||navTravelMode(c)==='land'))return path;
   const allowed=(/** @type {{x:number,y:number}} */from,/** @type {{x:number,y:number}} */to)=>mode!=='3d'||navMediumSegment(water,terrains,from,to,radius,slope,c);
   let previous=a,valid=path.length>0;
   for(const point of path){if(!allowed(previous,point)){valid=false;break}previous=point}
   // Keep the native fast path for uniform flat travel. Weighted terrain needs JS A*.
-  const weighted=terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
+  const weighted=snapshot?.weighted??terrains.some(t=>Array.isArray(t.terrainHeightfield.paint)&&t.terrainHeightfield.paint.some((/** @type {string} */layer)=>Object.prototype.hasOwnProperty.call(navSurfaceSpeed,layer)&&navSurfaceSpeed[layer]<1)||t.terrainHeightfield.heights.some((/** @type {number} */h)=>h!==t.terrainHeightfield.heights[0]));
   if(valid&&!weighted)return path;
   // A terrain-aware A* explores alternative edges instead of rejecting the planar route.
   // Native pathfinding currently accepts rectangles only, so use the shared JS search for this fallback.
@@ -274,7 +285,7 @@ export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSn
   return total(alternative)<total(path)?alternative:path;
  };
  let path=Math.hypot(target.x-start.x,target.y-start.y)<1?[]:find(start,target);
- if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
+ if(!path?.length&&Math.hypot(target.x-start.x,target.y-start.y)>=1){const links=snapshot?.links??navLinks(entities);path=links.length?routeThroughLinks(start,target,links,find)||[]:[]}
  const points=path||[];let length=0,previous=start;
  for(const point of points){length+=Math.hypot(point.x-previous.x,point.y-previous.y);previous=point}
  return {success:points.length>0||Math.hypot(target.x-start.x,target.y-start.y)<1,points,length:length/PX};
@@ -283,6 +294,19 @@ export function calculateAgentPath(entities,o,target,mode,{ignore=null,scatterSn
 export function setAgentDestination(entities,o,target,mode,options={}){
  const result=calculateAgentPath(entities,o,target,mode,options),s=agentState(o);
  s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;return result.success;
+}
+/** Multiple independent destinations, in input order. No group exemption:
+ * each agent still sees every other obstacle. The batch writes only order
+ * state, not transforms or terrain; a later batch always takes a new snapshot.
+ * @param {any[]} entities @param {{agent:any,target:{x:number,y:number}}[]} orders @param {string} mode
+ */
+export function setAgentDestinations(entities,orders,mode){
+ const snapshot=createOrderSnapshot(entities,mode);
+ return orders.map(({agent,target})=>{
+  const result=calculateAgentPath(entities,agent,target,mode,{snapshot}),s=agentState(agent);
+  s.destination={x:target.x,y:target.y};s.path=result.points;s.failed=!result.success;s.facing=null;
+  return result.success;
+ });
 }
 /** Remaining distance along the path, in metres. */
 /** @param {any} o @param {string} mode */
@@ -309,7 +333,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   const speed=swim?Math.max(0,n(c.swimSpeed,2))*PX:baseSpeed*navTravelFactor(surfaces,p,look);
   const cooldown=Math.max(0,(retryDelay.get(o)||0)-frame);retryDelay.set(o,cooldown);
   // Automatic retries keep the order's arrival facing (a new order from a script clears it).
-  if(!s.stopped&&s.failed&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
+  if(!s.stopped&&s.failed&&s.destination&&cooldown===0&&Math.hypot(s.destination.x-p.x,s.destination.y-p.y)>Math.max(2,stop+1)){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
   // Corners reached this frame are passed.
   while(s.path.length&&Math.hypot(s.path[0].x-p.x,s.path[0].y-p.y)<Math.max(2,speed*frame*.5)){
    // The destination itself (last corner) is reached exactly: the agent stops on it when the step is clear, rather
@@ -337,6 +361,7 @@ export function updateNavMeshAgents(entities,dt,mode){
   // agent on the very path it was given, and the retry planned that path again — two agents could lock forever.
   if(!navDynamicClear(p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},index.obstacles(o,p,{x:p.x+s.vx*frame,y:p.y+s.vy*frame},Math.max(0,n(c.radius,.5))*PX*.8),Math.max(0,n(c.radius,.5))*PX*.8)){
    s.vx=0;s.vy=0;
+   if(s.facing!=null&&mode==='3d'&&c.updateRotation!==false&&remaining<=Math.max(stop,PX*.5)){const current=n(o.rotation),d=((s.facing-current)%360+540)%360-180,turn=Math.max(0,n(c.angularSpeed,120))*frame;o.rotation=Math.abs(d)<=turn?s.facing:current+Math.sign(d)*turn;continue}
    if(!s.stopped&&s.destination&&cooldown===0){retryDelay.set(o,.5);const facing=s.facing;setAgentDestination(entities,o,s.destination,mode);s.facing=facing}
    continue;
   }
@@ -350,8 +375,14 @@ export function updateNavMeshAgents(entities,dt,mode){
   }
   moveAgent(o,s.vx*frame,s.vy*frame);
   if(c.updateRotation!==false&&mode==='3d'){
-   // Turn towards the walking direction at Angular Speed (Unity: forward = +Z, yaw = eulerAngles.y).
-   const want=Math.atan2(s.vx,s.vy)*180/Math.PI,current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
+   // Turn towards the walking direction at Angular Speed. Models face local
+   // +Z and the renderer turns yaw clockwise (rotation 90 faces -X), so the
+   // heading is atan2(-vx, vy): atan2(vx, vy) mirrored the unit left/right
+   // and sent it walking backwards whenever |vx| dominated (REALISTIC.FIX.FACING).
+   // Final approach with an arrival facing: turn to the order's facing, not to the last diagonal
+   // creep towards the slot — otherwise a unit blocked/retrying beside its slot keeps the approach
+   // heading (68.6° in the formation test) instead of the facing it was ordered to hold.
+   const want=s.facing!=null&&remaining<=Math.max(stop,PX*.5)?s.facing:yawDegreesForDirection3d(s.vx,s.vy),current=n(o.rotation);let d=((want-current)%360+540)%360-180;const turn=Math.max(0,n(c.angularSpeed,120))*frame;
    o.rotation=Math.abs(d)<=turn?want:current+Math.sign(d)*turn;
   }
   }finally{index.refresh(o)}
@@ -379,7 +410,7 @@ export function formationSlots(count,center,forward,shape='grid',spacing=96){
  return slots;
 }
 /** The ground, water and terrains a group check reads (built once per plan or confirmation). @param {any[]} entities @param {string} mode */
-function placeEnvironment(entities,mode){const three=mode==='3d';return {three,terrains:three?navTerrains(entities):[],water:three?createWaterQuery(entities):null,environment:three?createEnvironmentQuery(entities):null,scatterSnapshot:three?navScatterObstacles(entities):null}}
+function placeEnvironment(entities,mode){const three=mode==='3d',snapshot=createOrderSnapshot(entities,mode);return {three,...snapshot,snapshot,environment:three?createEnvironmentQuery(entities):null}}
 /** Where an agent would stand at a point (metres): ground, water it swims on or ice it walks on, + Base Offset.
  * null on flat scenes without a heightfield: navigation keeps the agent's own height there.
  * @param {ReturnType<typeof placeEnvironment>} env @param {any} o @param {{x:number,y:number}} q */
@@ -408,9 +439,32 @@ export function checkGroupPlace(entities,o,slot,mode,{together=null,env=placeEnv
   if(!navMediumSegment(env.water,env.terrains,slot,slot,radius,slope,c)||(swim===null&&!wet?.phase.frozen&&sample?.slopeDegrees!=null&&sample.slopeDegrees>slope))return {ok:false,reason:'surface'};
  }
  // A path that really ends at the place (finite, last point on it).
- const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,scatterSnapshot:env.scatterSnapshot}),last=r.points.at(-1)??p;
+ const r=calculateAgentPath(entities,o,slot,mode,{ignore:together,snapshot:env.snapshot,blockers}),last=r.points.at(-1)??p;
  if(!r.success||!Number.isFinite(r.length)||!r.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y))||Math.hypot(last.x-slot.x,last.y-slot.y)>=1)return {ok:false,reason:'unreachable'};
  return {ok:true,route:r,elevation:surfaceAt(env,o,slot)};
+}
+
+/** Minimum-total-distance member→slot assignment (Hungarian algorithm, O(n³), n ≤ 128).
+ * @param {{x:number,y:number}[]} points @param {{x:number,y:number}[]} slots
+ * @returns {({x:number,y:number}|null)[]} the slot for each point, in order */
+function optimalSlots(points,slots){
+ const n=points.length;if(!n||slots.length!==n)return points.map(()=>null);
+ // Distance plus a quadratic term: equal-total assignments then prefer balanced legs and
+ // preserved lanes (the rear unit does not take the front slot through its neighbour).
+ const cost=points.map(p=>slots.map(s=>{const d=Math.hypot(s.x-p.x,s.y-p.y);return d+d*d/10000}));
+ const u=new Array(n+1).fill(0),v=new Array(n+1).fill(0),match=new Array(n+1).fill(0),way=new Array(n+1).fill(0);
+ for(let i=1;i<=n;i++){
+  match[0]=i;let j0=0;const minv=new Array(n+1).fill(Infinity),used=new Array(n+1).fill(false);
+  do{used[j0]=true;const i0=match[j0];let delta=Infinity,j1=0;
+   for(let j=1;j<=n;j++){if(used[j])continue;const cur=cost[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<delta){delta=minv[j];j1=j}}
+   for(let j=0;j<=n;j++){if(used[j]){u[match[j]]+=delta;v[j]-=delta}else minv[j]-=delta}
+   j0=j1;
+  }while(match[j0]);
+  do{const j1=way[j0];match[j0]=match[j1];j0=j1}while(j0);
+ }
+ const result=new Array(n).fill(null);
+ for(let j=1;j<=n;j++)if(match[j])result[match[j]-1]=slots[j-1];
+ return result;
 }
 /**
  * FP.01 — Formation Preview: where a group order would send each member, without giving it. Same assignment as
@@ -444,8 +498,14 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  const slots=formationSlots(group.length,center,wanted,shape,spacing);
  if(slots.some(q=>!Number.isFinite(q.x)||!Number.isFinite(q.y)))return empty;
  const env=placeEnvironment(entities,mode),free=new Set(slots),planned=[];
- for(const o of group){
-  const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+ // Global assignment first (Hungarian, total travel distance): greedy nearest-first in member
+ // order crosses lanes — unit 2 takes the slot across unit 1's lane, they block each other and
+ // a 10 m formation order takes ~17 s of wandering instead of ~3 s (facing formation test,
+ // final rotation 68.6° mid-detour). The optimal slot is tried first; refusal falls back to
+ // the nearest free slots as before, so occupied/unreachable handling is unchanged.
+ const optimal=optimalSlots(group.map(o=>agentPoint(o,mode)),slots);
+ for(const [index,o] of group.entries()){
+  const p=agentPoint(o,mode),ordered=[...free].sort((a,b)=>(a===optimal[index]?-1:b===optimal[index]?1:Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)));
   /** @type {{slotIndex:number,reason:'occupied'|'surface'|'unreachable'}[]} */const attempts=[];
   let assigned=null,route=null,elevation=null;
   for(const slot of ordered.slice(0,maxAttempts)){
@@ -459,7 +519,7 @@ export function planGroupDestination(entities,members,center,mode,options={}){
  }
  // Refused members are shown where they would have stood: the slots nobody could take, in order, on their ground.
  const left=[...free];for(const m of planned)if(!m.slot){const q=left.shift();if(q){m.slot={x:q.x,y:q.y};m.slotIndex=slots.indexOf(q);m.elevation=surfaceAt(env,group.find(o=>o.id===m.id),q)}}
- return {center:{x:center.x,y:center.y},forward,facing:Math.atan2(forward.x,forward.y)*180/Math.PI,shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
+ return {center:{x:center.x,y:center.y},forward,facing:yawDegreesForDirection3d(forward.x,forward.y),shape,spacing,excluded,slots:slots.map(q=>({x:q.x,y:q.y})),members:planned};
 }
 /** Assign distinct reachable slots greedily, trying alternative slots when navigation fails.
  * All agents retain their individual travel profile, obstacle handling and terrain costs.

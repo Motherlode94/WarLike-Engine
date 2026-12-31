@@ -9,7 +9,7 @@ import {prefab3d} from '../js/assets/catalog-3d.js';
 const root=path.resolve(import.meta.dirname,'..'),output=path.join(root,'.validation-tools/tactical-pack');
 await mkdir(output,{recursive:true});
 const installed=warlikeOriginalModels3d.filter(a=>a.pack==='tactical-pack');
-assert.equal(installed.length,23,'Import real pack locally before running');
+assert.equal(installed.length,28,'Import real pack locally before running (23 GLBs + 5 composite variants)');
 const {server,origin}=await serve(root),report={status:'FAIL',checks:[],errors:[]};let browser,exportedServer;
 try{
  browser=await launch();
@@ -32,7 +32,7 @@ try{
  assert.equal(await page.locator('#visualPackSelect').inputValue(),'warlike-all-3d');
  assert.equal(await page.locator('#visualPackItems .free-asset-card').count(),warlikeOriginalModels3d.length);
  assert.equal(await folder.locator('small').textContent(),String(warlikeOriginalModels3d.length));
- report.checks.push('WarLike folder, count and cards include 23 Tactical Pack assets in a legacy-format project');
+ report.checks.push('WarLike folder, count and cards include 28 Tactical Pack assets (23 GLBs + 5 composite variants) in a legacy-format project');
  const id='warlike-tactical-modern-infantry-soldier',card=page.locator('#visualPackItems [data-asset-id="'+id+'"]');
  await card.scrollIntoViewIfNeeded();
  await page.waitForFunction(id=>{const img=document.querySelector('#visualPackItems [data-asset-id="'+id+'"] img');return img?.complete&&img.naturalWidth>0&&img.src.startsWith('data:image/png')},id,{timeout:60000});
@@ -69,7 +69,7 @@ try{
   },installed.slice(offset,offset+3).map(a=>a.id));
   thumbnails.push(...rows);await previewContext.close();
  }
- assert.equal(thumbnails.length,23);report.checks.push('23 native thumbnails rendered from actual GLB geometry');
+ assert.equal(thumbnails.length,28);report.checks.push('28 native thumbnails rendered from actual GLB geometry (variants share the Modern Infantry GLB)');
  const galleryContext=await browser.newContext({viewport:{width:1440,height:1000}}),gallery=await galleryContext.newPage();
  await gallery.setContent('<!doctype html><title>Tactical Pack actual geometry</title>');
  await gallery.evaluate(rows=>{document.body.style.cssText='background:#141c25;color:#ddd;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font:12px sans-serif';for(const row of rows){const figure=document.createElement('figure'),img=new Image(),label=document.createElement('figcaption');img.src=row.data;img.width=160;label.textContent=row.id.replace('warlike-tactical-','');figure.style.margin='0';figure.append(img,label);document.body.append(figure)}},thumbnails);

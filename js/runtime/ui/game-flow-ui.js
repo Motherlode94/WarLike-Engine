@@ -15,6 +15,9 @@ export function initGameFlowUi(){
  const ownId=()=>state.entities.find(o=>o._netPeerId===lanState.peerId)?.id;
  const canAnswer=d=>!lanState.connected||d.actorId==null||d.actorId===ownId();
  const answer=(index,d=gameSession.dialogue)=>{if(!d||!gameIsRunning()||!canAnswer(d))return;state.keys.clear();state.keyPresses?.clear();if(isLanGuest()){if(pendingDialogue===d.id||lanCommands.length>=8)return;lanCommands.push({type:'dialogue',dialogueId:d.id,index});pendingDialogue=d.id}else chooseSequenceDialogue(index,{id:d.id,actorId:lanState.connected?ownId():null});signature=''};
+ // Priority 5: the room window is an optional module that answers « warlike:lan-open » by cancelling it. A game
+ // without it (a static Web host has no relay either) says so in the menu instead of a button that does nothing.
+ const openLanRoom=()=>{const request=new Event('warlike:lan-open',{cancelable:true});if(document.dispatchEvent(request))gameSession.notice='Coop locale indisponible : ce jeu Web n’embarque pas la fenêtre de salon, et la coop demande un relais lancé sur le PC de l’hôte. Les parties à un joueur ne sont pas concernées.'};
  const start=()=>{if(isLanGuest())return;if(state.playing)togglePlay();togglePlay();state.keys.clear()};
  function draw(){
   const build=globalThis.__WARLIKE_BUILD__===true,active=state.playing,isLife=state.entities.some(o=>o.lifeSim?.enabled);root.dataset.uiSkin=gameProject.uiSkin||'classic';
@@ -48,7 +51,7 @@ export function initGameFlowUi(){
    else action(menu,phase==='menu'?'Jouer':'Recommencer',start,'bp-primary');
    if(active&&!isLanGuest()&&['paused','lost'].includes(phase)&&gameSession.checkpoint)action(menu,'Reprendre au checkpoint',()=>{queueCheckpointRestore();state.keys.clear();state.keyPresses?.clear();setGamePhase('playing')},'bp-secondary');
    if(!isLanGuest()){const load=action(menu,'Continuer la sauvegarde',()=>{if(!state.playing)start();queueLoadGame(context(),isLife?'life':'quick');setGamePhase('playing')},'bp-secondary');load.disabled=!hasGameSlot(context(),isLife?'life':'quick');}
-   if(!active&&build&&!isLife)action(menu,'Coop locale · Héberger / Rejoindre',()=>document.dispatchEvent(new Event('warlike:lan-open')),'bp-secondary');
+   if(!active&&build&&!isLife)action(menu,'Coop locale · Héberger / Rejoindre',openLanRoom,'bp-secondary');
    if(active&&!isLanGuest())action(menu,build?'Retour au menu':'Retour à l’éditeur',()=>togglePlay(),'bp-text-button');
    if(gameSession.notice&&phase==='menu')menu.append(element('small','',gameSession.notice));const credits=element('a','game-asset-credit',isLife?'Sprites : Kenney · Tiny Town / Tiny Dungeon · CC0':'Ressources : Kenney · CC0');credits.href=isLife?'https://kenney.nl/assets/tiny-town':'https://kenney.nl/assets';credits.target='_blank';credits.rel='noopener noreferrer';menu.append(credits);const quaternius=element('a','game-asset-credit','Modèles et animations : Quaternius · CC0');quaternius.href='https://quaternius.com/';quaternius.target='_blank';quaternius.rel='noopener noreferrer';if(!isLife)menu.append(quaternius);veil.append(menu);root.append(veil);
   }

@@ -1,17 +1,16 @@
 # Règles permanentes de développement — WarLike Engine
 
-## Règle WL-GODOT-001 : délégation progressive de Scene et Game à Godot (13 décembre 2026)
+## Règle WL-GODOT-001 : Godot est une référence d'ergonomie, jamais une dépendance (révisée le 26 décembre 2026)
 
-Godot devient le backend cible réel de Scene View et Game View (2D/3D), et non une simple inspiration visuelle. La parité Unity n'est plus un objectif architectural pour ces deux vues. Les API historiques de style Unity restent des contrats de compatibilité tant que des projets les utilisent.
+**WarLike Engine reste un moteur indépendant.** La rédaction du 13 décembre 2026, qui faisait de Godot le backend de Scene View et de Game View, est annulée par le propriétaire.
 
-- WarLike conserve le Hub, l'authentification, les assets, le document de scène canonique, l'interface d'édition, l'historique, WarScript et WarNode.
-- Godot doit prendre en charge le scene tree projeté, les transformations, le rendu, les caméras, les collisions, la physique, la navigation et les animations via un bridge versionné. WarLike garde les outils d'authoring et délègue leurs opérations spatiales au backend.
-- Un seul propriétaire de la simulation et des transformations runtime à la fois : aucun double tick ni double moteur physique pour une même scène. Scene et Game sont des instances isolées du document ; Stop restaure exactement l'état d'édition.
-- Le backend historique reste disponible et maintenu pour les corrections P0 jusqu'à certification du remplacement. Aucun changement de backend automatique pour les projets existants ; activation expérimentale explicite, retour réversible, sans perte de données.
-- Ne pas réimplémenter de nouveaux systèmes Unity dans Scene/Game lorsqu'une capacité Godot couvre le besoin. Les corrections de stabilité du backend historique restent autorisées.
-- Avant intégration, prouver dans un navigateur réel la faisabilité d'un runtime Godot WebAssembly embarqué et pilotable, sans présumer que l'éditeur Godot natif ou le C# natif sont disponibles sur le Web. Tester le bridge WarScript/WarNode, l'export et les limites de plateforme.
-- Aucun gameplay spécifique dans le bridge. WL-COMPAT-001, WL-SCOPE-001, WL-ENGINE-001, WL-PR-005 et WL-PR-006 restent applicables.
-- Aucune déclaration de migration achevée sans preuves navigateur 2D et 3D, Play/Stop, sauvegarde, réouverture et export ; voir ARCHITECTURE.md.
+- WarLike garde son moteur graphique, sa physique, son runtime, ses GameObjects, ses composants, sa Hierarchy, son Inspector, son gestionnaire d'assets, sa sérialisation, WarScript et WarNode.
+- **Aucune dépendance au runtime Godot** : pas de binaire Godot embarqué, pas de bridge vers un scene tree Godot, pas d'hébergement de son WebAssembly, pas de conversion des projets ou des assets vers ses formats.
+- Godot sert de référence pour améliorer ce qui existe : construction et manipulation des scènes 2D et 3D, navigation dans les viewports, outils de placement et de transformation, édition des collisions et des TileMaps, fluidité et fiabilité du Play Mode, synchronisation entre l'éditeur et la simulation.
+- **Améliorer l'existant plutôt que le remplacer.** Avant tout développement : relever ce que WarLike fait déjà, puis l'écart avec la référence ([docs/godot-gap-audit.md](docs/godot-gap-audit.md)).
+- L'import de scènes Godot (`js/core/godot-scene-import.js`) et la prise en charge de GDScript dans WarScript sont des fonctions d'import et de scripting de WarLike : elles ne chargent aucun code de Godot et ne sont pas concernées.
+- Le prototype `godot/prototype-01` (PR #887) et la branche `godot/02-hosting-proof` sont suspendus et ne sont pas à fusionner.
+- WL-COMPAT-001, WL-SCOPE-001, WL-ENGINE-001, WL-PR-005 et WL-PR-006 restent applicables.
 
 ## Règle obligatoire WL-COMPAT-001 : rétrocompatibilité des projets et de l’interface
 

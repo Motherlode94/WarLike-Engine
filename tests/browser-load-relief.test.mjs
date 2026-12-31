@@ -100,5 +100,8 @@ test('undo history: oldest steps are dropped beyond the memory budget, never the
  assert.equal(trimHistory(entries,450),6);assert.deepEqual(entries.map(e=>e.label),['s6','s7','s8','s9']);
  assert.equal(trimHistory(entries,1),2);assert.deepEqual(entries.map(e=>e.label),['s8','s9'],'the current step and the one before stay, whatever their size');
  assert.ok(HISTORY_BUDGET_CHARS>=8_000_000);
- assert.match(read('js/core/history.js'),/entries\.push\(\{label,snapshot\}\);if\(entries\.length>limit\)entries\.shift\(\);trimHistory\(entries\);history\(\)\.cursor=entries\.length-1/);
+ const prefabs=[{snapshot:'a',librarySize:100},{snapshot:'b'},{snapshot:'c'},{snapshot:'d'}];
+ assert.equal(trimHistory(prefabs,4),1,'count removed prefabs and release their cost on eviction');
+ assert.deepEqual(prefabs.map(e=>e.snapshot),['b','c','d']);
+ assert.match(read('js/core/history.js'),/entries\.push\(\{label,snapshot,removedPrefabs,librarySize:removedPrefabs\?JSON\.stringify\(removedPrefabs\)\.length:0\}\);if\(entries\.length>limit\)entries\.shift\(\);trimHistory\(entries\);history\(\)\.cursor=entries\.length-1/);
 });

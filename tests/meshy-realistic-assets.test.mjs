@@ -10,10 +10,10 @@ import {collectionPacks} from '../js/core/asset-browser.js';
 
 const root=new URL('../',import.meta.url);
 test('Meshy realistic GLBs are distinct, registered and accessible in their collection',()=>{
- assert.equal(models.length,109);
- assert.equal(new Set(models.map(a=>a.id)).size,109);
- assert.equal(new Set(models.map(a=>a.url)).size,109);
- assert.equal(models.filter(a=>a.sourceVariant==='animated').length,1);
+ assert.equal(models.length,125);
+ assert.equal(new Set(models.map(a=>a.id)).size,125);
+ assert.equal(new Set(models.map(a=>a.url)).size,125);
+ assert.equal(models.filter(a=>a.sourceVariant==='animated').length,17);
  assert.equal(models.filter(a=>a.sourceFormat==='fbx').length,75);
  assert.equal(models.filter(a=>a.sourceVariant==='rigged').length,10);
  for(const a of models){
@@ -43,7 +43,9 @@ test('all registered Meshy paths have real GLB v2 files and are included in the 
 
 test('Meshy placement preserves source proportions for every model',()=>{
  for(const a of models){
-  const bounds=glbBounds(fileURLToPath(new URL(a.url,root)));
+  // The sizes are measured on the source; its lighter copy stands within 1 % of them.
+  const bounds=glbBounds(fileURLToPath(new URL(a.sourceUrl||a.url,root)));
+  if(a.sourceUrl){const light=glbBounds(fileURLToPath(new URL(a.url,root)));for(let i=0;i<3;i++)assert.ok(Math.abs(light[i]-bounds[i])<=Math.max(...bounds)*.01,a.id+' lighter copy, axis '+i+': '+light[i]+' / '+bounds[i])}
   assert.ok(bounds.every(v=>Number.isFinite(v)&&v>0),a.id);
   const ratio=bounds.map(v=>v/Math.max(...bounds));
   assert.equal(a.normalizedSize.length,3,a.id);
@@ -125,13 +127,13 @@ test('MESHY.CERT.02 every record declares its orientation as metadata',()=>{
   else{assert.ok(Object.hasOwn(yaw,o.forward),a.id);assert.equal(o.yawToForwardZ,yaw[o.forward],a.id);}
   if(a.category==='Characters')assert.equal(o.forward,'+Z',a.id);
  }
- assert.deepEqual(count,{confirmed:82,provisional:18,neutral:9});
+ assert.deepEqual(count,{confirmed:98,provisional:18,neutral:9});
 });
 
 test('every Realistic Assets model has a 192 × 192 thumbnail packed in the collection atlas',async()=>{
  const dir='assets/free/warlike/realistic-assets/previews/';
  const index=JSON.parse(await readFile(new URL(dir+'atlas.json',root),'utf8'));
- assert.equal(models.length,109);
+ assert.equal(models.length,125);
  assert.deepEqual(index.sheets,['atlas-0.webp','atlas-1.webp']);
  assert.equal(Object.keys(index.items).length,models.length,'one picture per model, none left over');
  const cells=new Set();

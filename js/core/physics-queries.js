@@ -7,7 +7,8 @@
 // grown by a radius R. Box: R = 0. Sphere: core 0, R = radius. Capsule: core along its axis, R = radius.
 // A sphere of radius s swept along a ray hits the collider where the ray hits the same primitive grown by s
 // (Minkowski sum), so sphere casts are exact. Normals are the surface normals at the contact.
-import {colliderGeometry3d,colliderPosition3d,rotationQuaternion3d} from './collider-3d.js';
+import {colliderGeometry3d,colliderPosition3d,rotationQuaternion3d,queryCollider3d} from './collider-3d.js';
+import {unityColliderShapes3d} from './unity-physics-3d.js';
 import {colliderShape2d} from './collider-shapes-2d.js';
 
 /** @typedef {{x:number,y:number,z:number}} Vec3 */
@@ -31,6 +32,26 @@ export function roundedBox3d(o){
  if(g.shape==='sphere')return {center,q,half:v(),radius:g.radius};
  if(g.shape==='capsule')return {center,q,half:v(0,g.halfHeight,0),radius:g.radius};
  return {center,q,half:v(g.w/2,g.h/2,g.d/2),radius:0};
+}
+/** Enabled 3D query primitives, matching the engine's collider descriptors.
+ * Mesh/terrain/affine queries retain the existing oriented-box approximation;
+ * Unity primitive components use their actual authored dimensions and centres.
+ * @param {any} o @param {boolean} triggers @returns {RoundedBox[]}
+ */
+export function queryRoundedBoxes3d(o,triggers=false){
+ if(!queryCollider3d(o,triggers))return [];
+ if(o.characterController&&o.characterController.enabled!==false)return [roundedBox3d(o)];
+ const shapes=unityColliderShapes3d(o);
+ if(!shapes.length)return [roundedBox3d(o)];
+ const p=colliderPosition3d(o),q=rotationQuaternion3d(o);
+ return shapes.filter(s=>triggers||!s.isTrigger).map(s=>{
+  if(s.kind==='mesh')return roundedBox3d(o);
+  const center=add(v(p.x,p.y,p.z),rotate(q,s.center));
+  if(s.kind==='box')return {center,q,half:s.half,radius:0};
+  if(s.kind==='sphere')return {center,q,half:v(),radius:s.radius};
+  const h=s.halfHeight;
+  return {center,q,half:v(s.direction==='x'?h:0,s.direction==='y'?h:0,s.direction==='z'?h:0),radius:s.radius};
+ });
 }
 /**
  * The 2D collider of an object as a rounded rectangle (z = 0), in the script frame: metres, y up when the

@@ -1,0 +1,30 @@
+name: Gizmo drags, Transform, geometry, Collider and hierarchy (browser)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  gizmo-drag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: bash .github/scripts/install-chromium.sh
+      - run: npm run build:runtime
+      - name: Drag the move, rotate and scale handles with the mouse — 2D and 3D, parent, child and grandchild, Ctrl+Z / Ctrl+Y, save and reopen
+        run: node scripts/test-gizmo-drag-browser.mjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gizmo-drag-browser
+          path: .validation-tools/gizmo-drag/
+          if-no-files-found: warn

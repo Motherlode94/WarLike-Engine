@@ -52,17 +52,29 @@ test('the weapon stays in the hands to fight, goes on the back to interact, carr
  assert.deepEqual(warlikeMilitaryWeaponClips.slung,['Interact','Carry','Climb']);
  for(const entry of soldiers.filter(e=>e.weapon)){const g=await load(entry);
   for(const name of ['Prop_Weapon','Socket_Weapon','Socket_Sling'])assert.ok(g.rig.nodes.some(n=>n.name===name),entry.id+' '+name);
-  assert.ok(props.some(p=>p.id===entry.weapon.prop),entry.id+' has a matching weapon prop');
-  const hand=(c,p)=>boneAt(g,clipOf(g,c),p,'mixamorig:RightHand'),weapon=(c,p)=>boneAt(g,clipOf(g,c),p,'Prop_Weapon'),spine=(c,p)=>boneAt(g,clipOf(g,c),p,'mixamorig:Spine2');
+  assert.ok(props.some(p=>p.id===entry.weapon.prop),entry.id+' has a matching weapon prop');const holstered=entry.weapon.carry==='holster';
+  const hand=(c,p)=>boneAt(g,clipOf(g,c),p,'mixamorig:RightHand'),weapon=(c,p)=>boneAt(g,clipOf(g,c),p,'Prop_Weapon'),spine=(c,p)=>boneAt(g,clipOf(g,c),p,holstered?'mixamorig:RightUpLeg':'mixamorig:Spine2');
   for(const c of warlikeMilitaryWeaponClips.inHand)for(const p of [0,.5,1])assert.ok(dist(hand(c,p),weapon(c,p))<1e-3,entry.id+' '+c+' weapon in the hand');
   for(const c of warlikeMilitaryWeaponClips.slung)for(const p of [0,.5,1]){const w=weapon(c,p),s=spine(c,p);
-   assert.ok(dist(w,hand(c,p))>.12,entry.id+' '+c+' hand is free');assert.ok(dist(w,s)<.75,entry.id+' '+c+' weapon follows the back ('+dist(w,s).toFixed(2)+')')}
+   assert.ok(dist(w,hand(c,p))>(holstered?.08:.12),entry.id+' '+c+' hand is free');assert.ok(dist(w,s)<.75,entry.id+' '+c+' weapon follows the back ('+dist(w,s).toFixed(2)+')')}
   // Death: in the hand at first, then on the ground, away from the hand, and it stays there.
   assert.ok(dist(hand('Death',0),weapon('Death',0))<1e-3,entry.id+' death starts armed');
   const end=weapon('Death',1);assert.ok(end[1]<.25,entry.id+' weapon on the ground ('+end[1].toFixed(2)+')');assert.ok(dist(end,weapon('Death',.7))<.02,entry.id+' weapon rests');
   // Sling puts it on the back, Unsling brings it back.
-  assert.ok(dist(weapon('Sling',0),hand('Sling',0))<1e-3);assert.ok(dist(weapon('Sling',1),hand('Sling',1))>.12);assert.ok(dist(weapon('Unsling',1),hand('Unsling',1))<1e-3);
+  assert.ok(dist(weapon('Sling',0),hand('Sling',0))<1e-3);assert.ok(dist(weapon('Sling',1),hand('Sling',1))>(holstered?.08:.12));assert.ok(dist(weapon('Unsling',1),hand('Unsling',1))<1e-3);
  }
+});
+
+test('every speciality carries its own weapon: inside an army, no two roles share a model',async()=>{
+ for(const army of ARMIES){const mine=soldiers.filter(e=>e.taxonomy.faction===army.id&&e.taxonomy.variant===warlikeMilitaryPalettes[army.id].home);
+  assert.equal(mine.length,ROLES.length);assert.ok(mine.every(e=>e.weapon),army.id+' everybody is armed');
+  assert.equal(new Set(mine.map(e=>e.weapon.prop)).size,ROLES.length,army.id+' has sixteen different weapons');}
+ const kind=role=>[...new Set(soldiers.filter(e=>e.taxonomy.role===role).map(e=>e.weapon.kind))];
+ assert.deepEqual(kind('marksman'),['sniper-rifle']);assert.deepEqual(kind('support'),['machine-gun']);assert.deepEqual(kind('engineer'),['shotgun']);assert.deepEqual(kind('antiair'),['missile-launcher']);assert.deepEqual(kind('officer'),['pistol']);
+ // Aiming, the barrel (-X of the weapon bone) points straight ahead and the left hand is on the weapon.
+ for(const entry of soldiers.filter(e=>e.taxonomy.variant===warlikeMilitaryPalettes[e.taxonomy.faction].home)){const g=await load(entry),clip=clipOf(g,'Aim'),pose=sampleRigPose(g.rig,clip,0,{loop:false}),m=pose.world[g.rig.nodes.findIndex(n=>n.name==='Prop_Weapon')];
+  assert.ok(-m[2]/Math.hypot(m[0],m[1],m[2])>.94,entry.id+' aims forward');
+  assert.ok(dist(boneAt(g,clip,0,'mixamorig:LeftHand'),boneAt(g,clip,0,'mixamorig:RightHand'))<.6,entry.id+' left hand near the weapon');}
 });
 
 test('Interact starts and ends with the arms down (no T-pose frame), for soldiers and for the shared characters',async()=>{
@@ -90,8 +102,8 @@ test('uniform palettes: Camo1..Camo4 exist on every camouflaged soldier and each
 });
 
 test('weapon props are static, light, in metres, with the grip at the origin (they attach to Socket_RightHand)',async()=>{
- for(const entry of props){const g=await load(entry);assert.ok(!g.rig?.animations?.length,entry.id);assert.ok(entry.triangles<1000,entry.id);
-  const longest=g.normalizationScale;assert.ok(longest>.7&&longest<1.3,entry.id+' length '+longest);
+ for(const entry of props){const g=await load(entry);assert.ok(!g.rig?.animations?.length,entry.id);assert.ok(entry.triangles<2000,entry.id);
+  const longest=g.normalizationScale;const [min,max]=/pistol|revolver/.test(entry.taxonomy.role)?[.12,.55]:/launcher/.test(entry.taxonomy.role)?[1,1.7]:[.5,1.5];assert.ok(longest>min&&longest<max,entry.id+' length '+longest);
   assert.equal(entry.attach.socket,'Socket_RightHand');
-  const c=g.normalizationCenter;assert.ok(Math.abs(c[0])<.35&&Math.abs(c[1])<.1&&Math.abs(c[2])<.15,entry.id+' origin near the grip');}
+  const c=g.normalizationCenter;assert.ok(Math.abs(c[0])<.42&&Math.abs(c[1])<.1&&Math.abs(c[2])<.15,entry.id+' origin near the grip');}
 });

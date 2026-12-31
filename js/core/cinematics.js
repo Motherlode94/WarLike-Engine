@@ -9,17 +9,18 @@ import {parseShakeTrack,shakeAt,parseSubtitleTrack,subtitleAt} from './director-
 const n=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,n(value,min)));
 const DEG=180/Math.PI;
-// Nose-up for a -Z-forward object is a positive X rotation (checked in the renderer).
-const PITCH_SIGN=1;
+// Nose-up for a +Z-forward object is a negative X rotation (positive X
+// lowers the +Z axis in the renderer).
+const PITCH_SIGN=-1;
 
-export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true,startAtNearest:false,yieldDistance:0,yieldSignal:'',acceleration:0});
+export const defaultSplineAnimate=()=>({enabled:true,points:'0,0 ; 10,0 ; 10,10',speed:8,loopMode:'once',alignToPath:true,headingOffset:0,bank:0,playOnAwake:true,startSignal:'',completeSignal:'',smooth:true,startAtNearest:false,yieldDistance:0,yieldSignal:'',acceleration:0});
 export const defaultTimelineTrigger=()=>({enabled:true,directorId:0,radius:6,target:'playerOrVehicle',once:true,signal:''});
-export const defaultVehiclePursuit=()=>({enabled:true,targetId:0,startSignal:'',stopSignal:'',maxSpeed:18,acceleration:9,turnRate:110,followDistance:6,altitude:0,avoidObstacles:true,contactDistance:3,contactSignal:''});
+export const defaultVehiclePursuit=()=>({enabled:true,targetId:0,startSignal:'',stopSignal:'',maxSpeed:18,acceleration:9,turnRate:110,followDistance:6,altitude:0,avoidObstacles:true,contactDistance:3,contactSignal:'',headingOffset:0});
 
 export const cinematicComponentLabels=Object.freeze({
- splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)',startAtNearest:'Démarrer au point du chemin le plus proche de l’objet',yieldDistance:'Céder le passage · distance de freinage en m (0 = jamais)',yieldSignal:'Signal envoyé en freinant devant le joueur (klaxon)',acceleration:'Accélération et freinage · m/s² (0 = vitesse constante)'},
+ splineAnimate:{enabled:'Actif',points:'Points · « x,z[,hauteur] ; … » en mètres',speed:'Vitesse · m/s',loopMode:'Fin : once, loop ou pingPong',alignToPath:'Orienter selon le chemin',headingOffset:'Décalage de cap · degrés (180 si le modèle regarde vers -Z)',bank:'Inclinaison en virage · degrés (avions)',playOnAwake:'Lecture au démarrage (Play On Awake)',startSignal:'Démarrer au signal (vide = au démarrage)',completeSignal:'Signal envoyé à l’arrivée',smooth:'Courbe lissée (Catmull-Rom)',startAtNearest:'Démarrer au point du chemin le plus proche de l’objet',yieldDistance:'Céder le passage · distance de freinage en m (0 = jamais)',yieldSignal:'Signal envoyé en freinant devant le joueur (klaxon)',acceleration:'Accélération et freinage · m/s² (0 = vitesse constante)'},
  timelineTrigger:{enabled:'Actif',directorId:'Playable Director · ID objet',radius:'Rayon · m',target:'Déclencheur : player, vehicle ou playerOrVehicle',once:'Une seule fois',signal:'Signal envoyé à l’entrée'},
- vehiclePursuit:{enabled:'Actif',targetId:'Cible · ID objet (0 = joueur ou son véhicule)',startSignal:'Démarrer au signal (vide = au démarrage)',stopSignal:'Abandonner au signal',maxSpeed:'Vitesse max · m/s',acceleration:'Accélération · m/s²',turnRate:'Braquage · degrés/s',followDistance:'Distance de poursuite · m',altitude:'Altitude au-dessus de la cible · m (0 = au sol)',avoidObstacles:'Contourner les obstacles',contactDistance:'Distance de contact · m',contactSignal:'Signal envoyé au contact'}
+ vehiclePursuit:{enabled:'Actif',targetId:'Cible · ID objet (0 = joueur ou son véhicule)',startSignal:'Démarrer au signal (vide = au démarrage)',stopSignal:'Abandonner au signal',maxSpeed:'Vitesse max · m/s',acceleration:'Accélération · m/s²',turnRate:'Braquage · degrés/s',followDistance:'Distance de poursuite · m',altitude:'Altitude au-dessus de la cible · m (0 = au sol)',avoidObstacles:'Contourner les obstacles',contactDistance:'Distance de contact · m',contactSignal:'Signal envoyé au contact',headingOffset:'Décalage de cap · degrés (180 si le modèle regarde vers -Z)'}
 });
 export const cinematicComponentOptions=Object.freeze({
  splineAnimate:{loopMode:[['once','Once · s’arrête à la fin'],['loop','Loop · recommence'],['pingPong','Ping-pong · aller-retour']]},
@@ -77,10 +78,12 @@ export function entityPivot3d(o){
  if(isCamera(o))return [n(o.x)/64,n(o.elevation3d),n(o.y)/64];
  return [(n(o.x)+n(o.w)/2)/64,n(o.elevation3d),(n(o.y)+n(o.depth3d,n(o.h))/2)/64];
 }
-// Cameras follow Unity (local +Z forward: Y = atan2(-dx, dz)). Gameplay objects
-// (vehicles, aircraft, characters, nav agents) face -Z at rotation 0 and turn
-// clockwise, like the arcade and Rapier drivers: Y = atan2(dx, -dz).
-export function headingFromDirection(dx,dz,{camera=false}={}){return camera?Math.atan2(-dx,dz)*DEG:Math.atan2(dx,-dz)*DEG}
+// One convention for cameras and gameplay objects alike: models face local
+// +Z and the renderer turns yaw clockwise (rotation 90 faces -X), so the
+// heading along (dx, dz) is Y = atan2(-dx, dz). The old gameplay formula
+// atan2(dx, -dz) assumed a -Z forward and drove +Z models backwards
+// (REALISTIC.FIX.FACING). The camera option is kept for API compatibility.
+export function headingFromDirection(dx,dz,{camera=false}={}){const yaw=Math.atan2(-dx,dz)*DEG;return yaw===0?0:yaw<=-180?yaw+360:yaw}
 
 // Acceleration (optional): the object pulls away from rest and, on a one-shot
 // path, brakes to stop at the last point. Shared by Play and the Timeline preview.
@@ -181,7 +184,7 @@ function place(o,c,s,dt,previous=s.distance){
  // Vertical segments (take-off, landing): keep the heading and fly level.
  if(Math.hypot(dx,dz)<Math.max(1e-6,Math.abs(dy)*.5)){if(!isCamera(o))o.rotationX3d=0;return}
  const heading=headingFromDirection(dx,dz,{camera:isCamera(o)}),pitch=clamp(Math.atan2(dy,Math.hypot(dx,dz))*DEG*PITCH_SIGN,-15,15);
- s.heading=heading;o.rotation=heading;
+ s.heading=heading;o.rotation=heading+n(c.headingOffset);
  if(!isCamera(o))o.rotationX3d=pitch;
  // Bank into turns: compare the heading here with the heading ~0.8 s ahead
  // (the sampled path is a polyline, so per-frame deltas are not curvature).
@@ -234,7 +237,7 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
   if(dist>1e-3){
    dx/=dist;dz/=dist;
    if(c.avoidObstacles!==false&&n(c.altitude)<=0){
-    const look=6+st.speed*.6,fx=Math.sin(n(o.rotation)*Math.PI/180),fz=-Math.cos(n(o.rotation)*Math.PI/180);
+    const look=6+st.speed*.6,travel=(n(o.rotation)-n(c.headingOffset))*Math.PI/180,fx=-Math.sin(travel),fz=Math.cos(travel);
     for(const e of ctx.entities||[]){
      if(e===o||e===target||e===ctx.player||!solidObstacle(e))continue;
      const r=Math.max(n(e.w),n(e.depth3d,n(e.h)))/128;if(r<=0||r>14)continue;
@@ -245,7 +248,7 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
      dx+=fz*sign*push*-1;dz+=-fx*sign*push*-1;
     }
    }
-   desired=headingFromDirection(dx,dz);
+   desired=headingFromDirection(dx,dz)+n(c.headingOffset);
   }
   const follow=Math.max(0,n(c.followDistance,6));
   // Arrive at the follow distance: the fastest speed that can still brake in time.
@@ -260,8 +263,8 @@ function updatePursuit(o,c,dt,ctx,signals,emit,vehicleOf){
  const accel=Math.max(.1,n(c.acceleration,9))*(goalSpeed<st.speed?2:1)*dt;
  st.speed+=clamp(goalSpeed-st.speed,-accel,accel);
  if(st.speed<=1e-3){st.speed=0;return}
- const r=n(o.rotation)*Math.PI/180;
- setEntityPivot3d(o,[self[0]+Math.sin(r)*st.speed*dt,n(o.elevation3d),self[2]-Math.cos(r)*st.speed*dt]);
+ const r=(n(o.rotation)-n(c.headingOffset))*Math.PI/180;
+ setEntityPivot3d(o,[self[0]-Math.sin(r)*st.speed*dt,n(o.elevation3d),self[2]+Math.cos(r)*st.speed*dt]);
  if(n(c.altitude)>0){o.rotationZ3d=clamp(-delta*.5,-25,25);o.rotationX3d=clamp(-st.speed*.4,-12,0)}
 }
 

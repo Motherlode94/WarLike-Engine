@@ -52,6 +52,14 @@ export async function saveLinkedFile(doc){
 // historical form keeps the historical axes wherever it is attached.
 const unityStyle=source=>/\bclass\s+[A-Za-z_]\w*\s*:\s*MonoBehaviour\b/.test(String(source||''));
 function attachScript(entity,saved){if(!entity)return;if(!['javascript','typescript'].includes(saved.language)&&entity.webScripts)entity.webScripts=entity.webScripts.filter(c=>c.scriptId!==saved.id);if(saved.language!=='csharp'&&entity.csharpScript?.scriptId===saved.id)delete entity.csharpScript;if(!['warscript','gdscript'].includes(saved.language)&&entity.warScripts)entity.warScripts=entity.warScripts.filter(c=>c.scriptId!==saved.id);entity.scripts=[...new Set([...(entity.scripts||[]),saved.id])];if(['javascript','typescript'].includes(saved.language)){entity.webScripts??=[];let component=entity.webScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{}};entity.webScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source,language:saved.language,compiledSource:saved.compiledSource,compiledFrom:saved.compiledFrom});delete component.runtime;}if(['warscript','gdscript'].includes(saved.language)){entity.warScripts??=[];let component=entity.warScripts.find(c=>c.scriptId===saved.id);if(!component){component={scriptId:saved.id,enabled:true,values:{},...(unityStyle(saved.source)?{unityAxes:true}:{})};entity.warScripts.push(component)}Object.assign(component,{name:saved.name,source:saved.source});delete component.runtime;}if(saved.language==='csharp')entity.csharpScript={...entity.csharpScript,name:saved.name.replace(/\.cs$/i,''),source:saved.source,scriptId:saved.id}}
+const carries=(entity,id)=>!!entity&&(entity.scripts?.includes(id)||entity.warScripts?.some(c=>c?.scriptId===id)||entity.webScripts?.some(c=>c?.scriptId===id)||entity.csharpScript?.scriptId===id);
+/** The objects that already use a script, in the open scene and in the others. */
+export const scriptCarriers=(project,id,entities=[])=>[...new Set([...entities,...(project.scenes||[]).flatMap(s=>s.entities||[])])].filter(o=>carries(o,id));
+/**
+ * Editing a script is editing the file of the project: the objects that use it receive the new source, and no object
+ * receives a script it did not have. Attaching is a separate, explicit action.
+ */
+export function refreshAttachedScript(project,saved,entities=[]){const list=scriptCarriers(project,saved.id,entities);for(const o of list)attachScript(o,saved);return list}
 export function applyScriptSave(project,payload,entity=null){
  const prior=project.scripts?.find(s=>s.id===payload.script?.id);
  const incoming=validateScript({...payload.script,folder:payload.script?.folder??prior?.folder,revision:payload.baseRevision});
@@ -207,4 +215,43 @@ export function quickOpenMatches(docs,query,limit=50){
   if(rank>=0)ranked.push({rank,full,item:{id:d.id,name:d.name,folder:d.folder||''}});
  }
  return ranked.sort((a,b)=>a.rank-b.rank||a.full.localeCompare(b.full)).slice(0,limit).map(r=>r.item);
+}
+
+// Explorer-only metadata: legacy scripts keep the existing folder field and IDs.
+// Explicit empty folders and layout preferences are independent of project data.
+export function scriptExplorerFolders(docs,explicit=[]){
+ const folders=new Set(['']);
+ for(const path of [...explicit,...docs.map(d=>d.folder||'')]){
+  let valid;try{valid=scriptFolder(path)}catch{continue}
+  while(valid){folders.add(valid);const at=valid.lastIndexOf('/');valid=at<0?'':valid.slice(0,at)}
+ }
+ return [...folders].sort((a,b)=>a.localeCompare(b));
+}
+export function scriptExplorerRows(docs,explicit=[],collapsed=new Set()){
+ const folders=scriptExplorerFolders(docs,explicit),items=new Map(folders.map(f=>[f,[]])),children=new Map(folders.map(f=>[f,[]]));
+ for(const f of folders)if(f){const at=f.lastIndexOf('/');children.get(at<0?'':f.slice(0,at)).push(f)}
+ for(const d of docs)items.get(d.folder||'')?.push(d);
+ const rows=[];
+ function visit(folder,depth){
+  const count=docs.filter(d=>(d.folder||'')===folder||!folder||(d.folder||'').startsWith(folder+'/')).length;
+  rows.push({kind:'folder',folder,depth,count});
+  if(collapsed.has(folder))return;
+  for(const d of items.get(folder).sort((a,b)=>a.name.localeCompare(b.name)))rows.push({kind:'file',folder,depth:depth+1,doc:d});
+  for(const child of children.get(folder))visit(child,depth+1);
+ }
+ visit('',0);return rows;
+}
+export function scriptExplorerPreferences(value){
+ const v=value?.version===1?value:{};
+ const folders=Array.isArray(v.folders)?[...new Set(v.folders.flatMap(path=>{try{const f=scriptFolder(path);return f?[f]:[]}catch{return []}}))].slice(0,1000):[];
+ const bounded=(n,fallback,min,max)=>typeof n==='number'&&Number.isFinite(n)?Math.round(Math.max(min,Math.min(max,n))):fallback;
+ return {version:1,folders,width:bounded(v.width,230,140,600),detailsHeight:bounded(v.detailsHeight,260,64,600),linkedOpen:v.linkedOpen===true,keysOpen:v.keysOpen===true,hidden:v.hidden===true};
+}
+export function validateExplorerMoves(docs,moves){
+ const destinations=new Map(moves.map(({doc,folder})=>[doc.id,scriptFolder(folder)])),seen=new Map();
+ for(const d of docs){const folder=destinations.get(d.id)??d.folder??'',key=folder+'\0'+d.name.toLowerCase();
+  if(seen.has(key)&&(destinations.has(d.id)||destinations.has(seen.get(key))))throw Error('Un script porte déjà ce nom dans le dossier « '+(folder||'Scripts')+' ».');
+  seen.set(key,d.id);
+ }
+ return destinations;
 }

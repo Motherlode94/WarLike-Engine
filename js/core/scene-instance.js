@@ -23,7 +23,7 @@ export const MAX_LIVE_ENTITIES=10000;
 /** Fields whose value is the id of another entity: the editor paste's list, plus the references of joints (`connectedId`),
  *  Blueprint actions (`otherId`), Timeline triggers (`directorId`) and the navigation agent (`waterEntityId`). The paste
  *  and the scene loader share this list, so an object means the same thing wherever it is copied. */
-export const ENTITY_REFERENCE_KEYS=Object.freeze(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId','connectedId','otherId','directorId','waterEntityId']);
+export const ENTITY_REFERENCE_KEYS=Object.freeze(['targetId','entityId','actorId','ownerId','sourceId','parentId','weaponOwner','vehicleId','followTargetId','aiTargetId','linkedEntityId','connectedId','otherId','directorId','waterEntityId','groupId','firstSelectedId','healthTargetId','visualId','cameraId']);
 /** Blueprint actions whose `value` is the id of an entity (« ID de l'objet modèle »). */
 export const VALUE_IS_ENTITY_ACTIONS=Object.freeze(['spawnObject']);
 const valueActions=new Set(VALUE_IS_ENTITY_ACTIONS);
@@ -40,6 +40,30 @@ export const createSceneSet=()=>/** @type {SceneSet} */({instances:[],nextId:1,o
 /** @param {string} sceneId @param {number} n */
 export const sceneInstanceKey=(sceneId,n)=>String(sceneId)+'#'+n;
 
+/** Names of the fields of an attached script that hold an object (script-references.js: the script itself says so). @type {(component:any)=>Set<string>} */
+let scriptReferenceFields=()=>new Set();
+/** The open project, where the text of the scripts is (given by game-project.js). @type {()=>any} */
+let referenceProject=()=>null;
+/** @param {()=>any} get */
+export const setReferenceProject=get=>{referenceProject=get};
+export const currentReferenceProject=()=>referenceProject();
+/** @param {any} component @returns {Set<string>} */
+export const scriptLinkFields=component=>scriptReferenceFields(component);
+/** @param {(component:any)=>Set<string>} find */
+export const setScriptReferenceFields=find=>{scriptReferenceFields=find};
+/** The Inspector values of a script: object fields follow the copy, numbers stay numbers. @param {any} component @param {Map<number,number>} map */
+function remapScript(component,map){
+ const out=remapEntityReferences(component,map),values=component.values;if(!values||typeof values!=='object'||Array.isArray(values))return out;
+ // A field is what its type says, whatever its name (`int targetId` is a number): start again from the authored values.
+ const fields=scriptReferenceFields(component);out.values={...values};
+ for(const [name,value] of Object.entries(values)){
+  if(unsafe.has(name)){delete out.values[name];continue}
+  if(!fields.has(name)){if(value&&typeof value==='object')out.values[name]=remapEntityReferences(value,map);continue}
+  if(typeof value==='number')out.values[name]=map.get(value)??value;
+  else if(value&&typeof value==='object')out.values[name]={...structuredClone(value),...(map.has(value.id)?{id:map.get(value.id)}:{})};
+ }
+ return out;
+}
 /** Deep copy of `value` where every entity reference found in `map` is replaced. Runtime (`_`) fields are left alone.
  *  @param {any} value @param {Map<number,number>} map @returns {any} */
 export function remapEntityReferences(value,map){
@@ -52,6 +76,7 @@ export function remapEntityReferences(value,map){
   else if(refKeys.has(key)&&typeof item==='number'&&map.has(item))out[key]=map.get(item);
   else if(key==='value'&&typeof item==='number'&&valueActions.has(value.type)&&map.has(item))out[key]=map.get(item);
   else if(key==='signal'&&value.event==='directorStopped'&&Number(item)>0&&map.has(Number(item)))out[key]=typeof item==='string'?String(map.get(Number(item))):map.get(Number(item));
+  else if(key==='warScripts'&&Array.isArray(item))out[key]=item.map(c=>c&&typeof c==='object'?remapScript(c,map):c);
   else if(refArrayKeys.has(key)&&Array.isArray(item))out[key]=item.map(id=>typeof id==='number'&&map.has(id)?map.get(id):id);
   else out[key]=remapEntityReferences(item,map);
  }

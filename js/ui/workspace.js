@@ -1,3 +1,4 @@
+import {addProjectPrefab} from '../core/project-prefabs.js';
 import {placeNewAssetOnSupport3d} from '../core/viewport-3d-picking.js';
 import {setThumbnailSrc} from '../assets/thumbnail-atlas.js';
 import {durableStorage} from '../core/durable-storage.js';
@@ -11,7 +12,7 @@ import {assetInProjectFolder,projectAssetFolders} from '../core/project-asset-fo
 import {gameProject} from '../core/game-project.js';
 import {assetCredits} from './asset-credits.js';
 import {bindPanelSplitter,projectPanelRange} from './resizable-window.js';
-import {prefabsForMode,readPrefabs,savePrefab,instantiatePrefabHierarchy,applyPrefabChanges,updatePrefab} from '../core/prefab-library.js';
+import {prefabsForMode,readPrefabs,savePrefab,savePrefabHierarchy,instantiatePrefabHierarchy,applyPrefabChanges,updatePrefab} from '../core/prefab-library.js';
 import {hub,sanitizeAssetPack} from '../core/project-hub.js';
 import {persistLocalModel,clearLocalModels} from '../core/local-asset-library.js';
 import {addCommunityModels3d} from '../assets/community-models-3d.js';
@@ -22,7 +23,7 @@ import {assignModelThumbnail} from './real-model-thumbnail.js';
 import {registerLocalModel,registerRemoteModel,realModels3d} from '../assets/real-models-3d.js';
 import {view3d,sceneCamera3d,groundHit3d} from '../core/viewport-3d.js';
 import {workspace} from '../core/workspaces.js';
-import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d} from '../assets/catalog-3d.js';
+import {assets3d,allAssets3d,categories3d,url3d,get3dAsset,prefab3d,prefab3dHierarchy} from '../assets/catalog-3d.js';
 import {record} from '../core/history.js';
 import {spriteSocketPanel} from './sprite-socket-panel.js';
 import {remapSocketFrames2d} from '../core/sprite-socket-editor-2d.js';
@@ -197,13 +198,25 @@ const storedSize=Number(localStorage.getItem('warlike.assetSize'));if(storedSize
 function selectFolder(cat){select.value=cat;selectedAsset=null;assetPage=1;render()}
 function add3d(id,x,y,placement=null){
  if(state.playing||!get3dAsset(id))return null;
- const next=state.nextId,obj=prefab3d(id,next,x??120+((next+1)%8)*60,y??120+((next+1)%5)*60);
- if(!obj)return null;
+ const next=state.nextId,made=prefab3dHierarchy(id,next,x??120+((next+1)%8)*60,y??120+((next+1)%5)*60);
+ if(!made)return null;
+ const obj=made.entities.find(o=>o.id===made.rootId);
  if(placement){const geometry=view3d.placementGeometryFor?.(obj);if(!geometry){log('Modèle en chargement : réessaie le placement','warn');return null}placeEntityOnSurface3d(obj,placement.hit,{...placement.options,smartContact:true,geometry});}
  else placeNewAssetOnSupport3d(obj);
- state.nextId=next+1;state.entities.push(obj);state.selected=[obj.id];record('Ajouter mesh 3D '+obj.name);notify();return obj;
+ state.nextId=made.nextId;state.entities.push(...made.entities);state.selected=[obj.id];record('Ajouter mesh 3D '+obj.name);notify();return obj;
 }
 
+// A placed catalogue model keeps its whole prefab hierarchy (a composite
+// character and its equipment children, for example): the placement preview
+// only carries the root transform, so committing it alone would drop every
+// child (weapons, props) and leave the bare base model in the scene.
+function commitPlaced3d(id,placed){
+ const made=prefab3dHierarchy(id,state.nextId,placed.x,placed.y);if(!made)return null;
+ const root=made.entities.find(o=>o.id===made.rootId);
+ for(const key of ['x','y','elevation3d','rotation','rotationX3d','rotationZ3d','w','h','depth3d','scale3d','surfaceNormal3d','alignToSurface3d'])if(placed[key]!==undefined)root[key]=placed[key];
+ root.name=get3dAsset(id).name+' '+root.id;
+ state.nextId=made.nextId;state.entities.push(...made.entities);state.selected=[root.id];return root;
+}
 const prefabTools=document.createElement('details');prefabTools.className='asset-folder-import prefab-tools-collapsible';
 const prefabTitle=document.createElement('summary');prefabTitle.textContent='◇ Mes prefabs réutilisables';
 const prefabSelect=document.createElement('select');prefabSelect.setAttribute('aria-label','Prefabs enregistrés');
@@ -212,7 +225,7 @@ const prefabAdd=document.createElement('button');prefabAdd.type='button';prefabA
 const prefabApply=document.createElement('button');prefabApply.type='button';prefabApply.textContent='Appliquer les modifications';
 const prefabInfo=document.createElement('small');prefabInfo.textContent='Modèles de scène réutilisables conservés dans le navigateur.';
 const refreshPrefabList=()=>{const previous=prefabSelect.value,list=prefabsForMode(readPrefabs(),workspace.mode);prefabSelect.replaceChildren(...list.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;return o}));if(list.some(p=>p.id===previous))prefabSelect.value=previous};
-prefabSave.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));if(!entity){prefabInfo.textContent='Sélectionne un objet avant de créer un prefab.';return}try{const p=savePrefab(entity,durableStorage,{mode:workspace.mode});refreshPrefabList();prefabSelect.value=p.id;prefabInfo.textContent='Prefab créé : '+p.name}catch(error){prefabInfo.textContent=error.message}};
+prefabSave.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));if(!entity){prefabInfo.textContent='Sélectionne un objet avant de créer un prefab.';return}try{const p=addProjectPrefab(gameProject,state.entities.some(o=>o.parentId===entity.id)?savePrefabHierarchy(entity,state.entities,durableStorage,{mode:workspace.mode}):savePrefab(entity,durableStorage,{mode:workspace.mode}));refreshPrefabList();prefabSelect.value=p.id;prefabInfo.textContent='Prefab créé : '+p.name}catch(error){prefabInfo.textContent=error.message}};
 prefabAdd.onclick=()=>{if(state.playing)return;const p=prefabsForMode(readPrefabs(),workspace.mode).find(p=>p.id===prefabSelect.value);if(!p)return;let result;try{result=instantiatePrefabHierarchy(p,state.nextId,120+(state.nextId%7)*40,120+(state.nextId%5)*40)}catch(error){prefabInfo.textContent=error.message;return}state.entities.push(...result.entities);state.nextId=result.nextId;state.selected=[result.rootId];record('Instancier prefab '+p.name);notify()};
 prefabApply.onclick=()=>{if(state.playing)return;const entity=state.entities.find(o=>o.id===state.selected.at(-1));const p=readPrefabs().find(p=>p.id===entity?.prefabSourceId);if(!p){prefabInfo.textContent='Sélectionne une instance de prefab.';return}try{if(p.nodes)replaceEntities(applyInspectorPrefab(p,entity,state.entities),'workspace');else{const result=applyPrefabChanges(p,entity,state.entities);updatePrefab(result.prefab);replaceEntities(result.instances,'workspace');}record('Appliquer prefab '+p.name);notify();prefabInfo.textContent='Modifications appliquées aux instances liées.'}catch(error){prefabInfo.textContent=error.message}};
 prefabTools.append(prefabTitle,prefabSelect,prefabSave,prefabAdd,prefabApply,prefabInfo);
@@ -476,7 +489,7 @@ canvas.addEventListener('drop',e=>{
 const canvas3d=$('#canvas3d');
 canvas3d.addEventListener('pointermove',e=>{lastPlacementPointer=e;if(placementAsset)previewPlacement(e)});
 canvas3d.addEventListener('pointerleave',()=>{view3d.assetPlacementPreview=null;lastPlacementPointer=null});
-canvas3d.addEventListener('pointerdown',e=>{if(!placementAsset||state.playing||workspace.mode!=='3d'||e.button!==0||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();const result=previewPlacement(e);if(!result)return;const obj=result.obj;obj.id=state.nextId++;obj.name=get3dAsset(placementAsset).name+' '+obj.id;state.entities.push(obj);state.selected=[obj.id];clearPlacement();record('Placer mesh 3D '+obj.name);notify()},true);
+canvas3d.addEventListener('pointerdown',e=>{if(!placementAsset||state.playing||workspace.mode!=='3d'||e.button!==0||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();const result=previewPlacement(e);if(!result)return;const obj=commitPlaced3d(placementAsset,result.obj);if(!obj)return;clearPlacement();record('Placer mesh 3D '+obj.name);notify()},true);
 
 canvas3d.addEventListener('dragover',e=>{if(workspace.mode==='3d'&&assetDrag(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';canvas3d.classList.add('editor-asset-drop-target');lastPlacementPointer=e;if(placementAsset)previewPlacement(e)}});canvas3d.addEventListener('dragleave',()=>{canvas3d.classList.remove('editor-asset-drop-target');view3d.assetPlacementPreview=null;lastPlacementPointer=null});document.addEventListener('dragend',()=>{clearPlacement();canvas.classList.remove('editor-asset-drop-target');canvas3d.classList.remove('editor-asset-drop-target')});
 canvas3d.addEventListener('drop',async e=>{
@@ -503,8 +516,7 @@ canvas3d.addEventListener('drop',async e=>{
   }
   if(epoch!==pendingAssetDrop||state.playing||workspace.mode!=='3d'||gameProject.id!==projectId||gameProject.activeSceneId!==sceneId||state.entities!==entities){if(status)status.textContent='Placement annulé';return}
   placeEntityOnSurface3d(obj,hit,{...options,smartContact:true,geometry});
-  obj.id=state.nextId++;obj.name=get3dAsset(id).name+' '+obj.id;
-  state.entities.push(obj);state.selected=[obj.id];record('Placer mesh 3D '+obj.name);notify();
+  const root=commitPlaced3d(id,obj);if(!root)return;record('Placer mesh 3D '+root.name);notify();
   if(status)status.textContent='Modèle déposé : '+get3dAsset(id).name;
   log('Prefab 3D déposé : '+id);
  }catch(error){if(epoch===pendingAssetDrop){if(status)status.textContent='Placement refusé : '+error.message;log('Placement impossible : '+error.message,'error')}}

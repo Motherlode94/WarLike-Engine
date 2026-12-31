@@ -1,0 +1,569 @@
+{
+  "id": "warlike-tactical-commando-soldier-prefab",
+  "name": "Commando Soldier",
+  "mode": "3d",
+  "version": 4,
+  "coordinateSpace": "legacy-world",
+  "rootKey": "root",
+  "components": {
+    "type": "mesh3d",
+    "assetId": "warlike-tactical-commando-soldier",
+    "model3dId": "warlike-tactical-commando-soldier",
+    "meshShape": "glb",
+    "x": 0,
+    "y": 0,
+    "w": 53.0191650390625,
+    "h": 115.19999694824219,
+    "depth3d": 48.29052734375,
+    "elevation3d": 0,
+    "rotation": 0,
+    "color": "#2b3136",
+    "animationAuto": false,
+    "animationPreview": false,
+    "collision3d": false,
+    "collider3d": {
+      "enabled": false,
+      "shape": "capsule",
+      "width": 0.8284244537353516,
+      "height": 1.7999999523162842,
+      "depth": 0.7545394897460938,
+      "offsetX": 0,
+      "offsetY": 0,
+      "offsetZ": 0
+    },
+    "animatorGraph": {
+      "enabled": true,
+      "entry": "clip-0",
+      "states": [
+        {
+          "id": "clip-0",
+          "name": "Idle",
+          "clip": "Idle",
+          "duration": 2,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-1",
+          "name": "Walk",
+          "clip": "Walk",
+          "duration": 1.2000000476837158,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-2",
+          "name": "Run",
+          "clip": "Run",
+          "duration": 0.800000011920929,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-3",
+          "name": "Sprint",
+          "clip": "Sprint",
+          "duration": 0.6499999761581421,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 60,
+          "events": []
+        },
+        {
+          "id": "clip-4",
+          "name": "Crouch",
+          "clip": "Crouch",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-5",
+          "name": "CrouchWalk",
+          "clip": "CrouchWalk",
+          "duration": 1.399999976158142,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-6",
+          "name": "Jump",
+          "clip": "Jump",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 540,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-7",
+          "name": "TurnLeft",
+          "clip": "TurnLeft",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 780,
+          "y": 200,
+          "events": []
+        },
+        {
+          "id": "clip-8",
+          "name": "TurnRight",
+          "clip": "TurnRight",
+          "duration": 1,
+          "loop": true,
+          "speed": 1,
+          "x": 60,
+          "y": 340,
+          "events": []
+        },
+        {
+          "id": "clip-9",
+          "name": "Interact",
+          "clip": "Interact",
+          "duration": 1.5,
+          "loop": true,
+          "speed": 1,
+          "x": 300,
+          "y": 340,
+          "events": []
+        }
+      ],
+      "transitions": [],
+      "layers": [],
+      "parameters": []
+    },
+    "colorCustomized": true
+  },
+  "nodes": [
+    {
+      "key": "root",
+      "parentKey": null,
+      "name": "Commando Soldier",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-commando-soldier",
+        "model3dId": "warlike-tactical-commando-soldier",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 53.0191650390625,
+        "h": 115.19999694824219,
+        "depth3d": 48.29052734375,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#2b3136",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "collider3d": {
+          "enabled": false,
+          "shape": "capsule",
+          "width": 0.8284244537353516,
+          "height": 1.7999999523162842,
+          "depth": 0.7545394897460938,
+          "offsetX": 0,
+          "offsetY": 0,
+          "offsetZ": 0
+        },
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "clip-0",
+          "states": [
+            {
+              "id": "clip-0",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 2,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-1",
+              "name": "Walk",
+              "clip": "Walk",
+              "duration": 1.2000000476837158,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-2",
+              "name": "Run",
+              "clip": "Run",
+              "duration": 0.800000011920929,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-3",
+              "name": "Sprint",
+              "clip": "Sprint",
+              "duration": 0.6499999761581421,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "clip-4",
+              "name": "Crouch",
+              "clip": "Crouch",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-5",
+              "name": "CrouchWalk",
+              "clip": "CrouchWalk",
+              "duration": 1.399999976158142,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-6",
+              "name": "Jump",
+              "clip": "Jump",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 540,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-7",
+              "name": "TurnLeft",
+              "clip": "TurnLeft",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 780,
+              "y": 200,
+              "events": []
+            },
+            {
+              "id": "clip-8",
+              "name": "TurnRight",
+              "clip": "TurnRight",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 340,
+              "events": []
+            },
+            {
+              "id": "clip-9",
+              "name": "Interact",
+              "clip": "Interact",
+              "duration": 1.5,
+              "loop": true,
+              "speed": 1,
+              "x": 300,
+              "y": 340,
+              "events": []
+            }
+          ],
+          "transitions": [],
+          "layers": [],
+          "parameters": []
+        },
+        "colorCustomized": true
+      }
+    },
+    {
+      "key": "carbine",
+      "parentKey": "root",
+      "name": "Carabine T2 silencieuse",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-weapon-carbine-suppressed",
+        "model3dId": "warlike-tactical-weapon-carbine-suppressed",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 4.256,
+        "h": 19.79,
+        "depth3d": 53.632,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "animatorGraph": {
+          "enabled": true,
+          "entry": "state-Idle",
+          "states": [
+            {
+              "id": "state-Idle",
+              "name": "Idle",
+              "clip": "Idle",
+              "duration": 1,
+              "loop": true,
+              "speed": 1,
+              "x": 60,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Fire",
+              "name": "Fire",
+              "clip": "Fire",
+              "duration": 0.12,
+              "loop": false,
+              "speed": 1,
+              "x": 320,
+              "y": 60,
+              "events": []
+            },
+            {
+              "id": "state-Reload",
+              "name": "Reload",
+              "clip": "Reload",
+              "duration": 2.2,
+              "loop": false,
+              "speed": 1,
+              "x": 580,
+              "y": 60,
+              "events": []
+            }
+          ],
+          "transitions": [
+            {
+              "from": "state-Idle",
+              "to": "state-Fire",
+              "conditions": [
+                {
+                  "parameter": "fire",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Fire",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            },
+            {
+              "from": "state-Idle",
+              "to": "state-Reload",
+              "conditions": [
+                {
+                  "parameter": "reload",
+                  "operator": "trigger"
+                }
+              ],
+              "blend": 0.02
+            },
+            {
+              "from": "state-Reload",
+              "to": "state-Idle",
+              "conditions": [],
+              "blend": 0.02,
+              "hasExitTime": true,
+              "exitTime": 1
+            }
+          ],
+          "layers": [],
+          "parameters": [
+            {
+              "name": "fire",
+              "type": "trigger",
+              "default": false
+            },
+            {
+              "name": "reload",
+              "type": "trigger",
+              "default": false
+            }
+          ]
+        },
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Weapon",
+          "offset": [
+            0.0088,
+            -0.0214,
+            0.131
+          ],
+          "rotationOffset": [
+            0,
+            28,
+            0
+          ],
+          "followRotation": true,
+          "secondHand": {
+            "enabled": true,
+            "position": [
+              -0.0088,
+              0.0434,
+              0.095
+            ]
+          },
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              -0.04,
+              0.15,
+              0.24
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "c4",
+      "parentKey": "root",
+      "name": "Charge C4",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-weapon-satchel-charge",
+        "model3dId": "warlike-tactical-weapon-satchel-charge",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 9.856,
+        "h": 7.767,
+        "depth3d": 3.424,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0.0007,
+            0.0082
+          ],
+          "rotationOffset": [
+            0,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "spine",
+            "offset": [
+              0.05,
+              0.08,
+              0.15
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key": "knife",
+      "parentKey": "root",
+      "name": "Couteau de combat",
+      "data": {
+        "type": "mesh3d",
+        "assetId": "warlike-tactical-weapon-combat-knife",
+        "model3dId": "warlike-tactical-weapon-combat-knife",
+        "meshShape": "glb",
+        "x": 0,
+        "y": 0,
+        "w": 1.638,
+        "h": 3.328,
+        "depth3d": 18.88,
+        "elevation3d": 0,
+        "rotation": 0,
+        "color": "#ffffff",
+        "animationAuto": false,
+        "animationPreview": false,
+        "collision3d": false,
+        "socket3d": {
+          "enabled": true,
+          "targetId": null,
+          "bone": "Socket_Carry",
+          "offset": [
+            0,
+            0,
+            0.0875
+          ],
+          "rotationOffset": [
+            70,
+            0,
+            0
+          ],
+          "followRotation": true,
+          "carry": {
+            "enabled": true,
+            "joint": "hips",
+            "offset": [
+              0.19,
+              -0.03,
+              0.03
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "objectReferences": {
+    "carbine": {
+      "socket3d": "root"
+    },
+    "c4": {
+      "socket3d": "root"
+    },
+    "knife": {
+      "socket3d": "root"
+    }
+  },
+  "validation": {
+    "nativeFormat": true,
+    "visual": false,
+    "physics": false,
+    "scaleCalibrated": true,
+    "composite": true,
+    "baseModelId": "warlike-tactical-modern-infantry-soldier"
+  }
+}

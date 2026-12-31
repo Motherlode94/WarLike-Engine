@@ -4,6 +4,8 @@ import {toolsState} from './view-options.js';
 // `entities` come in selection order: the last one is the active object (Unity's Selection.activeObject).
 // Pivot: the active object's sprite pivot. Center: the centre of the box around the drawn selection.
 export const gizmoCenter=(entities,mode=toolsState.handlePosition)=>{
+ // The interface is moved by the Rect Tool: its scene position means nothing.
+ entities=entities.filter(o=>!(o.uiCanvas?o.uiCanvas.renderMode!=='world':o.uiRect));
  if(!entities.length)return null;
  if(mode==='center'){const b=entities.map(spriteBounds2d),x=Math.min(...b.map(r=>r.x)),y=Math.min(...b.map(r=>r.y));return {x:(x+Math.max(...b.map(r=>r.x+r.w)))/2,y:(y+Math.max(...b.map(r=>r.y+r.h)))/2}}
  return spritePivot2d(entities[entities.length-1]);

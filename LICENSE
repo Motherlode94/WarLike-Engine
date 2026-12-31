@@ -1,0 +1,50 @@
+MIT License
+
+Copyright (c) 2026 Hardi (WarLike)
+
+WarLike Engine is created and owned by Hardi. Copyright in the original
+WarLike Engine code and original WarLike content remains with Hardi,
+regardless of modifications, contributions, forks, or derivative works.
+Use of the software under this license requires keeping the copyright
+notice above and this permission notice as attribution to Hardi / WarLike.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Scope and third-party content
+
+This MIT License applies to the WarLike Engine code and to original WarLike
+content owned by Hardi, except where a file or directory states otherwise.
+
+It does not relicense third-party or separately licensed content included in
+this repository. In particular:
+
+- Assets under `assets/free/kenney/` (Kenney) and `assets/free/quaternius/`
+  (Quaternius) remain under their own licenses (CC0 1.0 Universal as noted in
+  their `LICENSE.md` files and source notices).
+- The WarLike Tactical Pack under `assets/free/warlike/tactical-pack/` is
+  rights-reserved (`LicenseRef-WarLike-Tactical-Pack-Reserved`, see its
+  `LICENSE.md`); no MIT, CC0, or other free license is granted to its models,
+  textures, rigs, animations, or prefabs by their inclusion in this repository.
+- Any other file or directory carrying its own license or notice keeps that
+  license or notice, which prevails for that content.
+
+The WarLike name and branding remain the property of Hardi. This license does
+not grant trademark rights.

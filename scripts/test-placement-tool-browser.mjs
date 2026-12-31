@@ -56,7 +56,10 @@ try{
 
  // ---- 3D ------------------------------------------------------------------------------------------------------------
  await run(page,`const [{createProject},{state,notify},{createCleanStarterScene3d}]=await Promise.all([L('core/project-hub.js'),L('core/state.js'),L('core/clean-starter-scene.js')]);
-  createProject('Placement 3D','3d');state.entities=createCleanStarterScene3d();state.nextId=Math.max(...state.entities.map(o=>o.id))+1;state.selected=[];notify()`);
+  createProject('Placement 3D','3d');
+  // The strokes below are measured in pixels: they assume the Scene view this test was written with, not the home view of an empty project (SCENE.HOME.01).
+  {const {view3d}=await L('core/viewport-3d-shared.js');view3d.target=[9,0,6];view3d.radius=25}
+  state.entities=createCleanStarterScene3d();state.nextId=Math.max(...state.entities.map(o=>o.id))+1;state.selected=[];notify()`);
  if(await page.locator('#hubOverlay').isVisible())await page.locator('#hubClose').click();
  await page.locator('#sceneObjectBrushToggle').click();
  assert.equal(await page.locator('#placementPanel').isVisible(),true,'the panel opens');

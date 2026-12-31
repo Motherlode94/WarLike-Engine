@@ -959,6 +959,10 @@ body:not(.hub-open) :is(.panel,.topbar,.studio-menubar) :is(small,.muted,.hint){
 body:not(.hub-open) :is(.workspace,.studio-menubar,header.topbar,.warlike-status-footer){font-size:var(--warlike-palette-fontSize,12px);font-weight:var(--warlike-palette-fontWeight,500)}
 body:not(.hub-open) .warlike-status-footer{background-color:var(--warlike-palette-footer,#171d25)!important;border-top-color:var(--warlike-palette-border,#455363)!important}
 body:not(.hub-open) :is(#canvas,.canvas-wrap,.scene-viewport){background-color:var(--warlike-palette-scene,#121923)}
+/* PARITY.01 — a 2D game whose camera draws no background shows the colour behind the canvas. In an exported game that is
+   #121923; in the editor the palette variable above made it the editor's own grey, so Play did not look like the export.
+   While the game runs, the canvas has the game's colour, whatever the editor theme. */
+body.studio-is-playing:not(.hub-open) #canvas{background-color:#121923}
 
 /* Compact professional editor command strip: menus stay in row one, actions in row two */
 body:not(.hub-open) .studio-menubar{display:flex;align-items:center;gap:6px;padding-inline:12px;overflow:visible}

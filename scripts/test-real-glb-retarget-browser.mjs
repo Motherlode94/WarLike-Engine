@@ -278,8 +278,20 @@ try{
   exportedContext=await browser.newContext({viewport:{width:1440,height:960}});
   const player=await exportedContext.newPage();player.on('pageerror',e=>report.errors.push(e.message));
   await player.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===game.origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort()});
+  // Preserve startup evidence if the exported runtime does not expose its menu.
+  // This is still a real offline launch; the test does not bypass the menu or
+  // accept an absent button as a success.
+  const startup={httpErrors:[],failedRequests:[],consoleErrors:[]};report.exportStartup=startup;
+  player.on('response',response=>{if(response.status()>=400&&startup.httpErrors.length<30)startup.httpErrors.push({url:response.url(),status:response.status()})});
+  player.on('requestfailed',request=>{if(startup.failedRequests.length<30)startup.failedRequests.push({url:request.url(),error:request.failure()?.errorText})});
+  player.on('console',message=>{if(message.type()==='error'&&startup.consoleErrors.length<30)startup.consoleErrors.push(message.text())});
   await player.goto(game.origin+'/',{waitUntil:'domcontentloaded'});
-  await player.getByRole('button',{name:'Jouer',exact:true}).click();
+  try{await player.getByRole('button',{name:'Jouer',exact:true}).click({timeout:60000})}
+  catch(error){
+   startup.page=await player.evaluate(()=>({title:document.title,ready:document.readyState,body:document.body?.innerText?.slice(0,2000),scripts:[...document.scripts].map(script=>script.getAttribute('src')).filter(Boolean),buttons:[...document.querySelectorAll('button')].map(button=>({text:button.innerText,label:button.getAttribute('aria-label'),hidden:button.hidden,disabled:button.disabled})).slice(0,20)})).catch(e=>({error:e.message}));
+   await player.screenshot({path:path.join(out,'exported-startup-failed.png'),timeout:5000}).catch(()=>{});
+   throw error;
+  }
   const snapshot=async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const {runtimeSession}=await globalThis.__WARLIKE_IMPORT__('js/core/runtime-session.js');const actor=state.entities.find(o=>o.id===4);return {phase:runtimeSession.phase,error:runtimeSession.error,frame:runtimeSession.frame,playing:state.playing,clip:actor?.animationRig?.activeClip,clips:actor?.animationRig?.clips?.map(c=>c.name),avatar:actor?.animationRig?.avatar?.schema,grip:actor?.animationRig?.ik?.find(g=>g.anchorBone)}};
   const first=await until(player, new Function('return ('+snapshot.toString()+')().then(s=>{if(s.error)throw Error(s.error);return s.playing&&s.phase==="ready"&&s.grip?.weight===.65&&s.grip?.rotationWeight===.4?s:null})'),null,{timeout:120000});
   const nativeRuntime=await player.evaluate(async()=>{const {state}=await globalThis.__WARLIKE_IMPORT__('js/core/state.js');const o=state.entities.find(o=>o.name==='MC27 Native target');return {clips:o?.animationRig?.clips?.map(c=>c.name),graph:o?.animatorGraph};});

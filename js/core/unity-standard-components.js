@@ -51,8 +51,11 @@ const modeOf=(entity,ctx)=>ctx?.mode==='3d'||entity?.type==='mesh3d'?'3d':'2d';
 const depthOf=(o,mode)=>mode==='3d'?n(o.depth3d,n(o.h,32)):n(o.h,32);
 const centerOf=(o,mode)=>({x:n(o.x)+n(o.w,32)/2,y:n(o.y)+depthOf(o,mode)/2,z:n(o.elevation3d)});
 const placeCenter=(o,mode,c)=>{o.x=c.x-n(o.w,32)/2;o.y=c.y-depthOf(o,mode)/2;if(mode==='3d')o.elevation3d=c.z};
-// Rotation 0 faces -Y (up on screen / -Z in 3D), positive is clockwise: the
-// convention of the navigation agent and animal controller.
+// 2D: rotation 0 faces -Y (up on screen), positive is clockwise. 3D: models
+// face local +Z and the renderer turns yaw clockwise (rotation 90 faces -X),
+// so a 3D heading along (dx, dy=ground Z) is atan2(-dx, dy) — the old
+// atan2(dx, -dy) assumed a -Z forward and aimed +Z models backwards
+// (REALISTIC.FIX.FACING). The 2D formulas below are unchanged.
 const rotate=(x,y,deg)=>{const c=Math.cos(deg*RAD),s=Math.sin(deg*RAD);return {x:x*c-y*s,y:x*s+y*c}};
 const wrapAngle=deg=>((n(deg)+180)%360+360)%360-180;
 const lerpAngle=(a,b,t)=>a+wrapAngle(b-a)*t;
@@ -104,7 +107,8 @@ function lookAtConstraint(o,c,source,mode,dt){
   o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
   return;
  }
- o.rotation=step(n(o.rotation),lerpAngle(s.rest,Math.atan2(dx,-dy)/RAD+n(c.rotationOffset),weight));
+ const yaw=mode==='3d'?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
+ o.rotation=step(n(o.rotation),lerpAngle(s.rest,yaw+n(c.rotationOffset),weight));
 }
 // Stateless Look At pose (Timeline preview in Edit mode): rest = current pose.
 export function lookAtPose(o,c,source,{mode='3d'}={}){
@@ -115,13 +119,17 @@ export function lookAtPose(o,c,source,{mode='3d'}={}){
   const yaw=Math.atan2(-dx,dy)/RAD+n(c?.rotationOffset),pitch=Math.atan2(-(to.z-from.z)*64,Math.hypot(dx,dy))/RAD;
   return {rotation:lerpAngle(n(o.rotation),yaw,weight),rotationX3d:lerpAngle(n(o.rotationX3d),pitch,weight)};
  }
- return {rotation:lerpAngle(n(o.rotation),Math.atan2(dx,-dy)/RAD+n(c?.rotationOffset),weight)};
+ const yaw=mode==='3d'?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
+ return {rotation:lerpAngle(n(o.rotation),yaw+n(c?.rotationOffset),weight)};
 }
 const AIM_YAW={forward:0,right:-90,back:180,left:90};
+// In 3D the rendered local axes are forward +Z / right +X under a clockwise
+// yaw, so aiming the right axis adds +90 (not -90) to the forward heading.
+const AIM_YAW_3D={forward:0,right:90,back:180,left:-90};
 // Aim Constraint: unlike Look At, any horizontal local axis can be aimed, yaw
 // and pitch can be frozen separately, and 3D objects pitch toward the target
-// (rotationX3d). Objects face local -Z, so a positive pitch raises their
-// Forward axis; the 3D Camera faces +Z and pitches the other way.
+// (rotationX3d). Objects face local +Z, so a positive pitch lowers their
+// Forward axis; aiming up needs a negative rotationX3d.
 function aimConstraint(o,c,source,mode,dt){
  const s=stateOf(o,'aimConstraint'),from=centerOf(o,mode),to=centerOf(source,mode),dx=to.x-from.x,dy=to.y-from.y,flat=Math.hypot(dx,dy);
  if(s.rest==null){s.rest=n(o.rotation);s.restPitch=n(o.rotationX3d)}
@@ -129,12 +137,13 @@ function aimConstraint(o,c,source,mode,dt){
  const step=(current,goal)=>{const delta=wrapAngle(goal-current);return limit>0?current+Math.sign(delta)*Math.min(Math.abs(delta),limit*dt):goal};
  const axis=Object.hasOwn(AIM_YAW,c.aimAxis)?c.aimAxis:'forward';
  if(c.affectYaw!==false&&flat>=1e-6){
-  const facing=mode==='3d'&&o.sceneCamera3d?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
-  o.rotation=step(n(o.rotation),lerpAngle(s.rest,facing+AIM_YAW[axis]+n(c.rotationOffset),weight));
+  const facing=mode==='3d'?Math.atan2(-dx,dy)/RAD:Math.atan2(dx,-dy)/RAD;
+  const axisYaw=mode==='3d'?AIM_YAW_3D[axis]:AIM_YAW[axis];
+  o.rotation=step(n(o.rotation),lerpAngle(s.rest,facing+axisYaw+n(c.rotationOffset),weight));
  }
  if(mode==='3d'&&c.affectPitch!==false&&(axis==='forward'||axis==='back')){
   const dz=(to.z-from.z)*64;if(flat<1e-6&&Math.abs(dz)<1e-6)return;
-  const pitch=Math.atan2(dz,flat)/RAD*(axis==='back'?-1:1)*(o.sceneCamera3d?-1:1);
+  const pitch=Math.atan2(dz,flat)/RAD*(axis==='back'?1:-1);
   o.rotationX3d=step(n(o.rotationX3d),lerpAngle(s.restPitch,pitch,weight));
  }
 }
@@ -154,14 +163,18 @@ function parentConstraint(o,c,source,mode){
  if(c.affectRotation!==false)o.rotation=lerpAngle(s.rest.rotation,srcRot+s.local.rotation+n(c.rotationOffset),w);
 }
 
-function relativeVector(o,forward,right){
- const f=rotate(0,-1,n(o.rotation)),r=rotate(1,0,n(o.rotation));
+function relativeVector(o,forward,right,mode='2d'){
+ // 3D rendered axes: forward (+Z local) is (-sin, cos), right (+X local) is
+ // (cos, sin) in (x, ground Z). 2D keeps its sprite convention (-Y up).
+ const th=n(o.rotation)*RAD;
+ const f=mode==='3d'?{x:-Math.sin(th),y:Math.cos(th)}:rotate(0,-1,n(o.rotation));
+ const r=mode==='3d'?{x:Math.cos(th),y:Math.sin(th)}:rotate(1,0,n(o.rotation));
  return {x:f.x*forward+r.x*right,y:f.y*forward+r.y*right};
 }
 // 3D rigidbody: vx/vz are scene units per second (64 = 1 m), vy is m/s.
 function constantForce3d(o,c,dt){
  const rb=o.rigidbody3d;if(!rb||rb.enabled===false||rb.kinematic)return false;
- const mass=c.ignoreMass?1:Math.max(.001,n(rb.mass,1)),rel=relativeVector(o,n(c.relativeForward),n(c.relativeRight));
+ const mass=c.ignoreMass?1:Math.max(.001,n(rb.mass,1)),rel=relativeVector(o,n(c.relativeForward),n(c.relativeRight),'3d');
  rb.vx=n(rb.vx)+(n(c.forceX)+rel.x)/mass*64*dt;
  rb.vz=n(rb.vz)+(n(c.forceZ)+rel.y)/mass*64*dt;
  rb.vy=n(rb.vy)+n(c.forceY)/mass*dt;

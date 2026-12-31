@@ -47,18 +47,27 @@ test('an already dispatched project response is discarded on session invalidatio
  assert.equal(h.api.read().verified,false);
 });
 
-test('hosted account guard isolates project metadata and preserves legacy backups',()=>{
+test('local projects stay listed without an account; an account only hides the projects of another account',()=>{
  const source=readFileSync(new URL('../js/core/project-hub.js',import.meta.url),'utf8');
  const start=source.indexOf('export function requiresHubIdentity'),end=source.indexOf('const uniqueId=',start);
- const rows=[{id:'a',ownerId:'WL-ALICE'},{id:'b',ownerId:'WL-BOB'},{id:'legacy'}],writes=[];
- const context={location:{origin:'https://warlike-engine.pages.dev'},URL,Event,document:{dispatchEvent(){}},hub:{projectId:null},safeRead:()=>structuredClone(rows),INDEX:'index',durableStorage:{setItem(key,v){writes.push([key,v]);rows.splice(0,rows.length,...JSON.parse(v))}}};
+ const rows=[{id:'a',ownerId:'WL-ALICE'},{id:'b',ownerId:'WL-BOB'},{id:'legacy'}],writes=[];let reloads=0;
+ const context={location:{origin:'https://warlike-engine.pages.dev',reload(){reloads++}},URL,Event,document:{dispatchEvent(){}},hub:{projectId:null},safeRead:()=>structuredClone(rows),INDEX:'index',durableStorage:{setItem(key,v){writes.push([key,v]);rows.splice(0,rows.length,...JSON.parse(v))}}};
  vm.createContext(context);
  vm.runInContext(source.slice(start,end).replace(/\bexport /g,'')+';globalThis.guard={setHubIdentity,hasHubIdentity,indexed,requireOwned,unownedProjectCount,recoverUnownedProjects};',context);
- const g=context.guard;
- assert.equal(g.hasHubIdentity(),false);assert.equal(g.indexed().length,0);assert.throws(()=>g.requireOwned('a'));
- g.setHubIdentity('WL-ALICE');assert.equal(g.indexed().map(p=>p.id).join(','),'a');assert.throws(()=>g.requireOwned('b'));
- assert.equal(g.unownedProjectCount(),1);assert.equal(g.recoverUnownedProjects(),1);assert.equal(g.indexed().map(p=>p.id).join(','),'a,legacy');
+ const g=context.guard,ids=()=>g.indexed().map(p=>p.id).join(',');
+ // No session: nothing is hidden, nothing is refused.
+ assert.equal(g.hasHubIdentity(),false);assert.equal(ids(),'a,b,legacy');g.requireOwned('a');g.requireOwned('legacy');
+ assert.throws(()=>g.recoverUnownedProjects(),/Connecte-toi/,'attaching projects to an account still needs the account');
+ // Signed in: own and unassigned projects; another account's project is not listed.
+ g.setHubIdentity('WL-ALICE');assert.equal(ids(),'a,legacy');assert.throws(()=>g.requireOwned('b'));
+ assert.equal(g.unownedProjectCount(),1);assert.equal(g.recoverUnownedProjects(),1);assert.equal(ids(),'a,legacy');
  assert.equal(writes.length,1);assert.equal(writes[0][0],'index');assert.equal(rows.find(p=>p.id==='b').ownerId,'WL-BOB');
- g.setHubIdentity(null);assert.equal(g.indexed().length,0);assert.throws(()=>g.recoverUnownedProjects());
- g.setHubIdentity('WL-BOB');assert.equal(g.indexed().map(p=>p.id).join(','),'b');assert.throws(()=>g.requireOwned('legacy'));
+ // The session expires while Alice's project is open: the project stays, the editor is not reloaded.
+ context.hub.projectId='a';assert.equal(g.setHubIdentity(null),true);assert.equal(reloads,0);assert.equal(ids(),'a,b,legacy');
+ // Another account signs in on top of Alice's open project: that one is dropped, by a reload.
+ assert.equal(g.setHubIdentity('WL-BOB'),false);assert.equal(reloads,1);
+ context.hub.projectId=null;g.setHubIdentity('WL-BOB');assert.equal(ids(),'b');assert.throws(()=>g.requireOwned('legacy'),'recovered by Alice');
+ // Signing in on an unassigned or own project keeps it open.
+ rows.push({id:'free'});g.setHubIdentity(null);context.hub.projectId='free';assert.equal(g.setHubIdentity('WL-BOB'),true);assert.equal(reloads,1);
 });
+

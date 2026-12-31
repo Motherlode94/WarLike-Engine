@@ -109,3 +109,33 @@
 #animatorGraphStudio .animator-context-menu button{text-align:left}
 #animatorGraphStudio #animatorLiveStatus{flex:none;padding:3px 6px;margin:0;font-size:11px}
 @media(max-width:700px){#animatorGraphStudio .creative-body:has(.animator-workbench){overflow:auto}#animatorGraphStudio .animator-workbench{grid-template-columns:minmax(0,1fr);overflow:visible;flex:none}#animatorGraphStudio .animator-board{min-height:280px;height:40vh}#animatorGraphStudio .animator-sidebar,#animatorGraphStudio .creative-details{max-height:240px}}
+
+/* Animator chrome follows the editor palette. The graph keeps its own contrast. */
+#animatorGraphStudio .creative-body{
+ background:var(--wl-theme-panel,#282b30);color:var(--wl-theme-text,#e8eef5);
+}
+#animatorGraphStudio :is(.creative-owner,.animator-layer-note,.creative-toolbar,.creative-field,.creative-check,.creative-field>span){
+ color:inherit;opacity:1;
+}
+#animatorGraphStudio :is(.creative-owner,.animator-layer-note){margin:0;line-height:1.55}
+#animatorGraphStudio .animator-primary-toolbar{gap:6px 10px;align-items:center;flex-wrap:wrap}
+#animatorGraphStudio .animator-primary-toolbar :is(.creative-field,.creative-check){display:flex;align-items:center;margin:0;gap:6px;white-space:nowrap}
+#animatorGraphStudio .animator-primary-toolbar select{max-width:170px;width:auto;min-width:80px}
+#animatorGraphStudio .animator-sidebar-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#animatorGraphStudio .animator-sidebar-tabs button{white-space:normal;overflow-wrap:anywhere;line-height:1.25;height:auto;min-height:28px}
+#animatorGraphStudio .animator-sidebar .creative-card button{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere}
+#animatorGraphStudio .animator-link-infantry{background:#146253;color:#fff;border-color:#288774}
+#animatorGraphStudio .animator-no-links{padding:4px 8px;border-radius:4px;color:#ffdfa0;background:#49371b;font-weight:600}
+#animatorGraphStudio .animator-board{background-color:#1b2028;background-image:linear-gradient(#8396b010 1px,transparent 1px),linear-gradient(90deg,#8396b010 1px,transparent 1px);background-size:20px 20px}
+#animatorGraphStudio .animator-node{box-sizing:border-box;align-items:center;text-align:center;border-radius:6px}
+#animatorGraphStudio .animator-node :is(strong,small){color:inherit;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#animatorGraphStudio .animator-node.entry-state{background:#ffb44c;color:#291c0b;border:2px solid #ffd393}
+#animatorGraphStudio .animator-node.selected{outline:2px solid #82caff;outline-offset:2px}
+#animatorGraphStudio .animator-node.playing-state{outline:3px solid #5ae6a8;outline-offset:3px}
+#animatorGraphStudio .animator-any{background:#126960;color:white;border-color:#51cabb}
+#animatorGraphStudio .animator-entry{background:#20603a;color:white}
+#animatorGraphStudio .animator-exit{background:#922d38;border-color:#e58287}
+#animatorGraphStudio .animator-wires path{stroke-linejoin:round;opacity:.96}
+#animatorGraphStudio .animator-wires path[data-animator-transition]:is(:focus-visible,:hover,.selected-transition){stroke:#7fccff;stroke-width:4}
+#animatorGraphStudio .animator-wires .animator-entry-wire{stroke-width:3}
+#animatorGraphStudio .animator-live-speed{font-variant-numeric:tabular-nums}

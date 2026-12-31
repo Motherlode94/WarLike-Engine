@@ -354,3 +354,20 @@ body.reference-engine:not(.hub-open) #projectPanel .asset-grid{
 body.hierarchy-floating{--dock-left-track:0px;--dock-left-splitter:0px}
 body.inspector-floating{--dock-right-track:0px;--dock-right-splitter:0px}
 body.scene-maximized{--dock-left-track:0px;--dock-left-splitter:0px;--dock-right-track:0px;--dock-right-splitter:0px}
+
+/* Fallback of the « Affichage » scene options when the reference layout has not been applied (for
+   example after a start-up error): the menu stays a closed drop-down panel instead of spilling its
+   time, speed, period and zoom controls into the toolbar. The reference-engine rules above still win. */
+.scene-view-options{position:relative;flex:0 0 auto}
+.scene-view-options:not([open])>.scene-view-options-menu{display:none}
+.scene-view-options[open]>.scene-view-options-menu{
+ position:absolute;z-index:300;right:0;top:calc(100% + 4px);
+ width:min(310px,calc(100vw - 28px));max-height:min(65vh,480px);overflow:auto;
+ display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:11px;
+ border:1px solid var(--wl-theme-border,var(--wl-border,#56616e));border-radius:5px;
+ background:var(--wl-theme-panel,var(--wl-surface,#262b32));color:var(--wl-theme-fg,var(--wl-fg,#eef1f6));box-shadow:0 12px 30px #0009;
+}
+.scene-view-options-menu .lighting-control{width:100%;display:flex;align-items:center;gap:8px}
+#warlikeStartupWarning{position:fixed;z-index:100000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+ max-width:min(760px,calc(100vw - 24px));padding:10px 14px;border-radius:8px;border:1px solid #b9504a;background:#2b1715;color:#ffe3df;box-shadow:0 12px 30px #0009;font:13px system-ui,sans-serif}
+#warlikeStartupWarning button{border:1px solid #b9504a;background:#3a201d;color:inherit;border-radius:5px;padding:4px 10px;cursor:pointer}

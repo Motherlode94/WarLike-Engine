@@ -4,32 +4,17 @@
 
 Pour l'état actuel du code, module par module : [guide du moteur](docs/engine-guide.md) et [guide de l'éditeur](docs/editor-guide.md). Tous les documents sont classés dans l'[index](docs/README.md).
 
-## Architecture cible : WarLike + Godot
+## Architecture : un moteur indépendant, Godot comme référence d'ergonomie
 
-WarLike conserve le document canonique versionné et l'interface d'authoring. Un bridge transforme ce document en scene tree Godot ; le runtime Godot embarqué fournit le rendu et la simulation. Scene et Game disposent de contextes distincts ; Play clone l'état d'édition et Stop ne réécrit pas le document. Toute modification d'authoring passe par les commandes WarLike et leur historique.
+Décision du propriétaire, 26 décembre 2026. WarLike Engine garde son moteur graphique, sa physique, son runtime, ses GameObjects, ses composants, sa Hierarchy, son Inspector, son gestionnaire d'assets, sa sérialisation, WarScript et WarNode. **Aucun runtime Godot n'est embarqué et aucune dépendance à Godot n'est introduite** (WL-GODOT-001 révisée).
 
-Le bridge doit conserver les identifiants, les références d'assets, les transformations locales et mondiales, les unités et conventions d'axes historiques. Les conversions doivent être explicites et testées, en particulier parent/enfant, pivots, échelles et rotations. Les événements runtime sont transmis aux scripts via un contrat versionné ; aucun double tick ou double propriétaire du Transform.
+Godot sert de référence pour améliorer l'existant dans six domaines : construction et manipulation des scènes 2D et 3D ; navigation dans les viewports ; placement et transformation ; édition des collisions et des TileMaps ; fluidité et fiabilité du Play Mode ; synchronisation entre l'éditeur et la simulation. Le relevé de ce qui existe et des écarts est dans [docs/godot-gap-audit.md](docs/godot-gap-audit.md) ; il prolonge [docs/manipulation-audit.md](docs/manipulation-audit.md) et [docs/engine-certification-roadmap.md](docs/engine-certification-roadmap.md).
 
-Le prototype Web doit établir la viabilité du moteur Godot embarqué, pas supposer que l'éditeur natif est intégrable tel quel. Vérifier WebAssembly, WebGL, exigences d'isolation éventuelles, communication JS/Godot, hébergement, import GLB et export. WarScript et WarNode restent des API WarLike ; leurs anciens scripts ne sont pas assimilés à du C# Godot natif.
+### Lots abandonnés (traçabilité)
 
-### Lots de transition (non certifiés)
+Entre le 13 et le 26 décembre 2026, ce document décrivait une délégation de Scene et de Game à un runtime Godot embarqué, en lots GODOT.00 à GODOT.11 (règles, prototype Web, bridge, Scene View, Game View, hiérarchie, GLB, physique, Animator, scripts, migration, certification). **Aucun de ces lots n'a été intégré au moteur.** Seul un prototype isolé a existé, hors de `js/` : PR #887 (`godot/prototype-01`) et branche `godot/02-hosting-proof`, suspendus, non fusionnés.
 
-| Lot | Livrable et critère de sortie |
-| --- | --- |
-| GODOT.00 | Règles et architecture ; aucune migration de code |
-| GODOT.01 | Prototype Godot Web isolé, scène 2D et 3D visibles dans un navigateur, version et licence épinglées |
-| GODOT.02 | Bridge versionné : création, suppression, lecture, Transform, événements, erreurs, identifiants stables |
-| GODOT.03 | Scene View : sélection, picking, gizmos, caméra et Undo via le bridge |
-| GODOT.04 | Game View : Play/Stop isolé, input et export Web avec le même backend |
-| GODOT.05 | Hiérarchie et Transform : pivots, rotations, échelles, reparentage, absence de saut |
-| GODOT.06 | GLB, textures, matériaux, budgets mémoire et chargement progressif |
-| GODOT.07 | Navigation, physique et collisions : un seul propriétaire de la simulation |
-| GODOT.08 | Animator, squelettes et Bone Socket : pose et attachement local cohérents |
-| GODOT.09 | Adaptateurs WarScript/WarNode, cycle de vie et diagnostics des API non supportées |
-| GODOT.10 | Migration réversible et compatibilité des projets anciens, import/export sans perte |
-| GODOT.11 | Certification sur projets 2D/3D et Iron Defiance fourni par le propriétaire, tests de charge et preuves navigateur |
-
-Le passage de chaque lot nécessite des preuves reproductibles. Ne pas supprimer le backend historique ni basculer les projets par défaut avant certification et décision du propriétaire. La limite des PR et les corrections P0 restent en vigueur. Les priorités structurelles ci-dessous décrivent les preuves du backend historique ; leur état ne constitue pas une certification du backend Godot.
+Les priorités structurelles ci-dessous décrivent le moteur WarLike, qui est le seul backend.
 
 ## Frontière entre les modules
 
@@ -58,9 +43,10 @@ La réorganisation future éventuelle en `packages/runtime`, `packages/editor` e
 
 Une priorité est cochée quand les tests navigateur qui la valident existent, tournent en CI (workflow indiqué) et couvrent tout son énoncé. Chaque case non cochée dit ce qui manque. Le gel WL-SCOPE-001 est levé quand les six sont cochées ; `tests/structural-priorities.test.mjs` vérifie ce format et les fichiers cités.
 
-- [ ] **1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.**
-  - Couvert : `tests/scene-graph-transforms.test.mjs`, `tests/local-transform-editor.test.mjs`, `tests/transform-selection-roots.test.mjs` ; en navigateur, `scripts/test-editor-shortcuts-browser.mjs` (déplacement au clavier, les enfants suivent, Ctrl+Z), lancé par aucun workflow.
-  - Manque : un test navigateur en CI qui fait glisser les gizmos (déplacer, tourner, échelle) en 2D et en 3D et vérifie Transform, géométrie, Collider et enfants, puis Ctrl+Z.
+- [x] **1. Corriger le mouvement des gizmos et le lien Transform / géométrie / Collider / hiérarchie.**
+  - `scripts/test-gizmo-drag-browser.mjs` (`gizmo-drag-browser.yml`), à la souris, en 2D (caméra zoomée et décalée) et en 3D (caméra inclinée) : un parent, son enfant et son petit-enfant ; déplacer sur chaque axe, tourner, mettre à l'échelle. Après chaque glisser : la poignée a suivi le pointeur, seul l'axe tiré a changé, Transform, géométrie dessinée et Collider concordent, les enfants ont suivi (rigidement, ou mis à l'échelle), l'Inspector affiche la valeur, un seul pas d'historique, Ctrl+Z et Ctrl+Y exacts ; en 3D aussi avec un parent tourné et des poignées Local ; puis sauvegarde, rechargement et réouverture.
+  - Aussi : `scripts/test-gizmos-transform-browser.mjs` (`gizmos-transform-browser.yml`) pour la matrice 3D complète (deux côtés de la scène, sélection multiple en Local, aimantation 0,5 m, annulation en cours de glisser, Play/Stop, export Web) et `scripts/test-selection-manipulation-browser.mjs` (`selection-manipulation-browser.yml`) ; `tests/scene-graph-transforms.test.mjs`, `tests/local-transform-editor.test.mjs`, `tests/transform-selection-roots.test.mjs`, `tests/quaternion-euler-negative-zero.test.mjs` ; `scripts/test-editor-shortcuts-browser.mjs` (déplacement au clavier), lancé par aucun workflow.
+  - Hors de ces preuves, suivis dans `docs/manipulation-audit.md` : poignée Center, rotations locales composées, aimantation aux surfaces et aux angles, gizmos sur des modèles GLB importés, vues orthographiques, échelles négatives, reparentage.
 - [x] **2. Unifier document de scène, Play/Stop, Inspector, historique et sérialisation.**
   - `scripts/test-scene-history-play-browser.mjs` (`scene-history-play-browser.yml`), en 2D et en 3D : une valeur saisie dans l'Inspector fait un pas d'historique ; Ctrl+Z, Ctrl+Shift+Z et Ctrl+Y l'annulent et la rétablissent ; Play fait tomber l'objet, Stop rend exactement la scène modifiée avec le même historique et Ctrl+Z annule toujours la saisie ; sauvegardé, rechargé et rouvert, le projet contient la scène modifiée.
   - Aussi : `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`) et `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`), `scripts/test-scene-view-in-play-browser.mjs` (`scene-view-in-play-browser.yml`), `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`), `tests/play-edit-isolation.test.mjs`.
@@ -68,9 +54,10 @@ Une priorité est cochée quand les tests navigateur qui la valident existent, t
   - `tests/player-runtime-boundary.test.mjs` ; `npm run build:runtime` refuse un lecteur qui franchit `js/core/player-boundary.js` ; en navigateur, `scripts/test-runtime-acceptance-browser.mjs` (`engine-integrity.yml`) joue un export qui ne contient pas `js/editor.js`.
 - [x] **4. Renforcer le rendu des GLB, Animator, physique et WarNode contre les vrais projets.**
   - `scripts/test-real-project-3d-browser.mjs` (`real-project-3d-browser.yml`), `scripts/test-real-project-imported-glb-browser.mjs` (`real-project-imported-glb-browser.yml`), `scripts/test-real-project-2d-browser.mjs` (`real-project-2d-browser.yml`).
-- [ ] **5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.**
-  - Couvert : `scripts/test-web-diagnostics-browser.mjs` (`web-diagnostics-browser.yml`) pour Play refusé et les WarScript qui appellent .NET ; `scripts/test-csharp-web-conversion-browser.mjs` (`csharp-web-conversion-browser.yml`) pour le C# natif.
-  - Manque : aucun test navigateur ne montre le diagnostic des autres fonctions locales non exportables (outils Python, modules C++ / WASM natifs, LAN) quand un projet les utilise et qu'on joue ou exporte pour le Web.
+- [x] **5. Fournir des diagnostics clairs pour les fonctions non exportables, notamment C# natif.**
+  - `scripts/test-web-diagnostics-browser.mjs` (`web-diagnostics-browser.yml`) pour Play refusé et les WarScript qui appellent .NET ; `scripts/test-csharp-web-conversion-browser.mjs` (`csharp-web-conversion-browser.yml`) pour le C# natif.
+  - `scripts/test-local-only-diagnostics-browser.mjs` (`local-only-diagnostics-browser.yml`) pour les autres fonctions locales : un script Python ou C / C++ du projet est un avertissement de la Console (lié à l'objet qui le liste) et de « Projet & export », sans bloquer Play ni l'export ; le module C++ / WASM que le navigateur ne charge pas est annoncé, Play continue en JavaScript ; dans le jeu exporté, « Coop locale » explique pourquoi aucun salon ne s'ouvre. `tests/local-only-diagnostics.test.mjs`.
+  - Hors de ces preuves : la coop LAN elle-même. La fenêtre de salon n'est plus dans le code ; `scripts/test-lan-coop-browser.mjs` n'est lancé par aucun workflow et ne peut plus passer.
 - [x] **6. Conserver les anciens projets et appliquer les règles de `AGENTS.md`.**
   - `scripts/test-legacy-scene-reopen-browser.mjs` et `scripts/test-removed-components-browser.mjs` (`legacy-project-validation.yml`, 2D et 3D), `scripts/test-authoring-integrity-browser.mjs` (`engine-integrity.yml`, anciens et nouveaux projets 2D et 3D), `tests/legacy-editor-layout-migration.test.mjs`. La règle reste à appliquer à chaque PR.
 
@@ -86,6 +73,7 @@ Tant que les six priorités ci-dessus ne sont pas toutes cochées, **aucun nouve
 - **Vrais projets (priorité 4)** : des projets montés avec les outils du moteur, joués dans l'éditeur, arrêtés, sauvegardés, rechargés, rouverts puis exportés et rejoués dans Chromium : 3D avec GLB animé du catalogue, Animator généré, Rigidbody, WarNode et Character Controller + WarScript (`scripts/test-real-project-3d-browser.mjs`) ; 3D avec le GLB importé par l'utilisateur, IndexedDB et le bouton d'export de l'éditeur (`scripts/test-real-project-imported-glb-browser.mjs`) ; 2D avec sprite animé, Animator 2D, Rigidbody 2D, WarScript et déclencheur WarNode (`scripts/test-real-project-2d-browser.mjs`).
 - **Diagnostics Web (priorité 5, premier lot)** : quand Play est refusé, chaque problème bloquant devient une ligne d'erreur de la Console (plus de boîte d'alerte limitée au premier) ; une ligne qui concerne un objet le sélectionne au clic, de même que les problèmes de « Projet & export ». Un WarScript qui nomme une API .NET (`System.IO.File…`) est une erreur avec sa ligne ; une classe qu'aucun script du projet ne définit est un avertissement, visible aussi pendant Play (`tests/web-script-diagnostics.test.mjs`, `scripts/test-web-diagnostics-browser.mjs`).
 - **C# natif et jeu Web (priorité 5)** : un script C# sur un objet bloque Play Web et l'export avec une raison et une issue. Dans l'éditeur, le diagnostic dit si « Convertir et utiliser WarScript Web » (Inspector › Script C#) fonctionne ou quelle ligne l'empêche. Le C# façon Unity (`using UnityEngine;`) est vérifié par le compilateur WarScript lui-même ; le dialecte `WarLike.Runtime` garde ses règles. Le convertisseur reste hors du lecteur (`editorServices.csharpConversionHint`). Tests : `tests/csharp-web-diagnostics.test.mjs`, `scripts/test-csharp-web-conversion-browser.mjs`.
+- **Fonctions locales (priorité 5, fin)** : `inspectLocalOnlyScripts` (`js/core/runtime-capabilities.js`) signale les scripts Python, C et C++ du projet à Play Web, dans « Projet & export » et dans les problèmes de l'export ; `nativeFallbackIssue` (`js/core/native-3d.js`) signale le repli JavaScript du module C++ / WASM ; le bouton « Coop locale » du jeu exporté affiche un avis quand aucune fenêtre de salon ne répond à `warlike:lan-open`.
 - **Typage** : `// @ts-check` sur `state.js`, `scene.js`, `physics-*.js`, `war-script-runtime.js` et `script-api-*.js` (mode strict, `tsconfig.json`) ; `viewport-3d-renderer.js` est vérifié en mode progressif (`tsconfig.progressive.json` : types et propriétés, sans `noImplicitAny` ni `strictNullChecks`, environ 300 points restants avant le mode strict). `npm run typecheck` lance les deux. Ajouter un fichier à la liste `include` de `tsconfig.json` lorsqu'il passe sans erreur.
 
 ## Validation

@@ -22,7 +22,7 @@ const featuredKinds=new Set(['boxCollider2d','rigidbody2d','collider3d','rigidbo
 const nativePrimaryKinds=new Set(['Rigidbody']);
 const nativeCategories=Object.freeze({Rigidbody:'Physics'});
 const unityCategories=Object.freeze({
- Animation:['animatorGraph','spriteAnimation2d','splineAnimate'],
+ Animation:['animatorGraph','spriteAnimation2d','splineAnimate','socket3d','socket2d'],
  Audio:['audio','audioListener','audioReverbZone','audioLowPassFilter','audioHighPassFilter','audioEchoFilter','audioDistortionFilter','audioReverbFilter','audioChorusFilter'],
  Constraints:['positionConstraint','rotationConstraint','scaleConstraint','lookAtConstraint','aimConstraint','parentConstraint'],
  Playables:['playableDirector','timelineTrigger'],

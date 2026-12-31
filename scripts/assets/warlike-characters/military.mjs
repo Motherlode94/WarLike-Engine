@@ -4,6 +4,8 @@
 // A role is a loadout on top of the kit. Everything is fictional video-game equipment.
 import {V} from './mesh.mjs';
 import {headFrac} from './builder.mjs';
+import {Vehicle} from '../warlike-vehicles/kit.mjs';
+import {WEAPONS as MODELS,WEAPON_MATERIALS} from '../warlike-vehicles/weapons.mjs';
 const HALF=Math.PI/2,PI=Math.PI;
 const metal=(color,roughness=.5,metallic=.4)=>({color,metallic,roughness});
 
@@ -30,39 +32,17 @@ function units(c){const fem=c.sk.base==='female';
  return {fem,Y,A:t=>fem?t*.9034:t,L:t=>fem?t*.923:t,sx:fem?.9:1,hf:f=>headFrac(c,f),head:c.W({Head:1}),
   back:(y,grow=0)=>c.point('torso',Y(y),-HALF,grow)[2],front:(y,grow=0)=>c.point('torso',Y(y),HALF,grow)[2]}}
 
-// ---------------------------------------------------------------- Long guns (right hand, pistol grip)
-// Same layout as the rifle of characters.mjs, so the two-handed holds of rifle-grip.mjs fit: butt at
-// x=+.24, grip at -.07, handguard from -.29 to -.47 (hand frame: fingers -X, palm -Y, thumb +Z).
-export function gun(c,style,{suppressed=false}={}){
- // The gun is skinned to Prop_Weapon (a bone resting on the right hand) so clips can sling or drop it.
- const h=c.sk.pos('RightHand'),w=c.sk.byShort.Prop_Weapon?{Prop_Weapon:1}:c.W({RightHand:1}),G='Weapon',R=(x,y,z)=>[h[0]+x,h[1]+y,h[2]+z],y=-.035;
- const B=(m,x,z,size,o={})=>c.box(G,m,R(x,y+(o.dy||0),z),size,w,{bevel:o.bevel??.22,rotate:o.rotate});
- const T=(m,x0,x1,z,r,o={})=>c.tube(G,m,R(x0,y+(o.dy||0),z),R(x1,y+(o.dy||0),z),r,o.r1??r,w,{sides:o.sides??6});
- c.box(G,'Gun',R(-.072,-.04,.005),[.032,.032,.11],w,{bevel:.25,rotate:[0,-14,0]});
- let muzzle=-.66,barrel=.011;
- if(style==='ak'){B('Gun',-.12,.085,[.36,.046,.066]);B('GunFurniture',-.38,.08,[.17,.05,.058],{bevel:.3});B('GunFurniture',.14,.068,[.2,.04,.082],{bevel:.25});
-  B('Gun',-.2,.022,[.05,.03,.09],{rotate:[0,-14,0]});B('Gun',-.228,-.045,[.046,.03,.075],{rotate:[0,-34,0]});
-  T('Gun',-.3,-.52,.118,.009);B('Gun',-.6,.115,[.018,.014,.04]);B('Gun',-.2,.124,[.05,.02,.016])}
- if(style==='bullpup'){B('Gun',.03,.085,[.46,.05,.085]);B('GunFurniture',.252,.08,[.03,.052,.1],{bevel:.3});B('Gun',.09,.012,[.05,.032,.11],{rotate:[0,-8,0]});
-  B('GunFurniture',-.33,.082,[.26,.05,.064],{bevel:.3});B('Gun',-.14,.158,[.24,.018,.018],{bevel:.3});for(const x of [-.04,-.24])B('Gun',x,.138,[.02,.018,.04]);muzzle=-.6}
- if(style==='carbine'||style==='dmr'){B('Gun',-.12,.088,[.34,.046,.07]);B('GunFurniture',-.38,.088,[.2,.05,.056],{bevel:.18});B('Gun',-.27,.128,[.44,.02,.012],{bevel:.3});
-  B('Gun',-.2,.008,[.05,.03,style==='dmr'?.085:.12],{rotate:[0,-6,0]});
-  if(style==='carbine'){T('Gun',.04,.2,.09,.014);B('GunFurniture',.218,.072,[.05,.04,.1],{bevel:.3});B('Gun',-.14,.156,[.07,.034,.042],{bevel:.3});c.tube(G,'Lens',R(-.176,y,.158),R(-.18,y,.158),.014,.014,w,{sides:6})}
-  else{B('GunFurniture',.14,.07,[.2,.042,.085],{bevel:.25});B('GunFurniture',.13,.122,[.1,.03,.03],{bevel:.4});T('Gun',-.02,-.3,.162,.021,{sides:8});T('Gun',-.3,-.34,.162,.027,{sides:8});c.tube(G,'Lens',R(-.34,y,.162),R(-.345,y,.162),.025,.025,w,{sides:8});
-   for(const x of [-.08,-.24])B('Gun',x,.14,[.022,.02,.022]);for(const s of [-1,1])c.tube(G,'Gun',R(-.5,y+s*.014,.07),R(-.34,y+s*.026,.058),.006,.006,w,{sides:4});muzzle=-.86}}
- if(style==='lmg'){B('Gun',-.12,.085,[.36,.066,.085]);B('Gun',-.15,-.01,[.12,.075,.1],{dy:-.02});B('Gun',-.17,.14,[.16,.05,.02],{bevel:.3});B('GunFurniture',-.38,.082,[.18,.062,.066],{bevel:.3});
-  B('GunFurniture',.14,.07,[.2,.042,.09],{bevel:.25});T('Gun',-.22,-.3,.165,.008);for(const s of [-1,1])c.tube(G,'Gun',R(-.52,y+s*.012,.065),R(-.35,y+s*.032,.05),.007,.007,w,{sides:4});muzzle=-.76;barrel=.016}
- T('Gun',-.47,muzzle,.092,barrel);T('Gun',muzzle+.02,muzzle-.025,.092,barrel+.007);
- if(suppressed)T('Gun',muzzle+.06,muzzle-.11,.092,.022,{sides:8});
-}
-// A shoulder-fired tube slung across the back (fictional, non functional): anti-tank or anti-air.
-function launcher(c,u,kind){const w=c.W({Spine2:.6,Spine1:.4}),z=u.back(1.3,.05)-.12,at=kind==='at';
- const a=[-.2*u.sx,u.Y(.98),z],b=[.26*u.sx,u.Y(1.5)+(at?.16:.34),z],d=V.norm(V.sub(b,a)),P=t=>V.add(a,V.mul(V.sub(b,a),t));
- c.tube('Gear','Launcher',a,b,at?.046:.04,at?.046:.04,w,{sides:10});
- c.tube('Gear','LauncherDark',V.sub(a,V.mul(d,.05)),a,at?.07:.045,at?.05:.045,w,{sides:10});c.tube('Gear','LauncherDark',b,V.add(b,V.mul(d,at?.07:.03)),at?.05:.045,at?.062:.05,w,{sides:10});
- c.box('Gear','LauncherDark',V.add(P(.42),[0,0,-.06]),[.05,.09,.05],w,{bevel:.25,rotate:[0,0,-40]});c.box('Gear','LauncherDark',V.add(P(.6),[0,0,-.065]),[.045,.06,.07],w,{bevel:.3,rotate:[0,0,-40]});
- if(!at){c.tube('Gear','LauncherDark',V.add(P(.72),[0,-.03,-.07]),V.add(P(.72),[0,.03,-.07]),.03,.03,w,{sides:8});c.box('Gear','Lens',V.add(P(.82),[0,0,-.06]),[.07,.05,.012],w,{bevel:.3,rotate:[0,0,-40]})}
- for(const t of [.2,.8])c.tube('Gear','Webbing',V.sub(P(t),V.mul(d,.012)),V.add(P(t),V.mul(d,.012)),at?.05:.044,at?.05:.044,w,{sides:10});
+// ---------------------------------------------------------------- Weapons
+// Every weapon is a model of warlike-vehicles/weapons.mjs (lot WPN.01), skinned to Prop_Weapon, a bone resting on the
+// right hand, so clips can sling, holster or drop it. Weapon frame (muzzle +Z, top +Y, origin at the palm) → hand frame
+// (muzzle -X, top +Z). Gun, GunMetal and GunFurniture (recoloured per army) are the soldiers' weapon materials.
+const WEAPON_MATERIAL={Paint1:'GunFurniture',Paint2:'GunMetal',Steel:'GunMetal',Brass:'GunMetal',Glass:'Lens',Light:'Lens'};
+export function gun(c,id){
+ const wp=WEAPONS.find(x=>x.id===id);if(!wp)throw Error('arme inconnue : '+id);const base=MODELS.find(x=>x.id===wp.model);
+ const h=c.sk.pos('RightHand'),w=c.sk.byShort.Prop_Weapon?{Prop_Weapon:1}:c.W({RightHand:1});
+ const spec={...base,held:true,suppressed:!!wp.suppressed,materials:{...WEAPON_MATERIALS,...(base.materials||{})}},v=new Vehicle(spec,{detail:.55});spec.build(v);
+ const P=p=>[h[0]-p[2]-.08,h[1]-.035-p[0],h[2]+p[1]+.02],N=n=>[-n[2],-n[0],n[1]];
+ for(const g of v.m.groups.values()){if(!g.indices.length)continue;const out=c.mesh.group('Weapon',WEAPON_MATERIAL[g.material]||'Gun'),map=g.positions.map((p,k)=>c.mesh.vertex(out,P(p),N(g.normals[k]),w));for(const k of g.indices)out.indices.push(map[k])}
 }
 
 // ---------------------------------------------------------------- Headgear
@@ -143,7 +123,7 @@ function legGear(c,u,army,{pads=army.pads,holster=false,gsuit=false}={}){const {
   if(gsuit)for(const t of [.4,.66,.8])c.band('leg'+s,u.L(t),.05,.012,'Gear','Webbing');
   c.box('Top','Insignia',V.add(c.point('arm'+s,u.A(.3),0,.006),[0,0,0]),[.055,.008,.05],c.weights('arm'+s,u.A(.3)),{bevel:.3});}
  c.band('torso',u.Y(.99),.035,.012,'Gear','Webbing');c.box('Gear','Steel',c.point('torso',u.Y(.99),HALF,.014),[.045,.032,.012],W({Hips:1}),{bevel:.3});
- if(holster){const p=c.point('legRight',u.L(.74),0,.012),w=c.weights('legRight',u.L(.74));c.box('Gear','Webbing',p,[.035,.14,.075],w,{bevel:.25});c.box('Gear','Gun',V.add(p,[-.004,.085,-.012]),[.026,.05,.04],w,{bevel:.3,rotate:[18,0,0]});
+ if(holster){const p=c.point('legRight',u.L(.74),0,.012),w=c.weights('legRight',u.L(.74));c.box('Gear','Webbing',p,[.035,.14,.075],w,{bevel:.25});if(holster!=='empty')c.box('Gear','Gun',V.add(p,[-.004,.085,-.012]),[.026,.05,.04],w,{bevel:.3,rotate:[18,0,0]});
   c.band('legRight',u.L(.74),.02,.012,'Gear','Webbing');c.band('legRight',u.L(.66),.02,.012,'Gear','Webbing')}
 }
 const binoculars=(c,u)=>{const z=u.front(1.26,.05),w=c.W({Spine2:.6,Spine1:.4});for(const x of [-1,1]){c.tube('Gear','Gun',[x*.028,u.Y(1.3),z+.012],[x*.03,u.Y(1.2),z+.022],.02,.026,w,{sides:8});c.tube('Gear','Lens',[x*.03,u.Y(1.2),z+.022],[x*.03,u.Y(1.196),z+.0225],.022,.022,w,{sides:8})}
@@ -192,23 +172,25 @@ export const ARMIES=[
 ];
 
 // ---------------------------------------------------------------- Roles (loadouts)
+// gun: the weapon of the speciality (one model per army rifle family when it differs), hold: how it is held
+// (weapon-holds.mjs, 'rifle' by default), carry: where it goes when the hands are busy (pistols: the holster).
 export const ROLES=[
- {id:'rifleman',name:'Fantassin',head:'helmet',vest:true,pack:'kit',gun:'std'},
- {id:'light',name:'Infanterie légère',head:'soft',vest:'rig',pack:'small',gun:'std',sleeves:.5,pads:{knee:false,elbow:false},extra:['beltPouches']},
- {id:'heavy',name:'Infanterie lourde',head:'helmet',vest:'heavy',pack:'none',gun:'lmg',extra:['mandible','beltPouches'],pads:{knee:true,elbow:true}},
- {id:'officer',name:'Officier',head:'soft',vest:'rig',pack:'none',gun:null,holster:true,extra:['binoculars','rank']},
- {id:'commander',name:'Commandant',head:'command',vest:false,pack:'none',gun:null,holster:true,extra:['coat','rank','gold']},
- {id:'scout',name:'Éclaireur',head:'boonie',vest:'rig',pack:'radio',gun:'std',extra:['binoculars','scarf'],sleeves:.5},
- {id:'marksman',name:'Tireur de précision',head:'ghillie',vest:'rig',pack:'none',gun:'dmr',extra:['facepaint']},
- {id:'support',name:'Soutien · Mitrailleur',head:'helmet',vest:true,pack:'ruck',gun:'lmg',extra:['beltPouches']},
- {id:'medic',name:'Infirmier militaire',head:'helmet',vest:true,pack:'medic',gun:null,holster:true,extra:['armband']},
- {id:'engineer',name:'Sapeur · Ingénieur',head:'helmet',vest:true,pack:'engineer',gun:'std',extra:['goggles','beltPouches'],pads:{knee:true,elbow:true}},
- {id:'special',name:'Forces spéciales',head:'special',vest:'slim',pack:'none',gun:'short',holster:true,extra:['balaclava'],pads:{knee:true,elbow:true}},
- {id:'crew',name:'Équipage de blindé',head:'crew',vest:false,pack:'none',gun:null,holster:true,suit:'Coverall',extra:['yoke']},
- {id:'pilot',name:'Pilote',head:'pilot',vest:'survival',pack:'none',gun:null,holster:true,suit:'FlightSuit',extra:['gsuit']},
- {id:'antitank',name:'Antichar',head:'helmet',vest:true,pack:'small',gun:'std',extra:['launcherAT']},
- {id:'antiair',name:'Antiaérien',head:'helmet',vest:true,pack:'radio',gun:null,holster:true,extra:['launcherAA']},
- {id:'logistics',name:'Logistique',head:'soft',vest:false,pack:'frame',gun:null,extra:['yoke','workGloves'],sleeves:.5,pads:{knee:false,elbow:false}},
+ {id:'rifleman',name:'Fantassin',head:'helmet',vest:true,pack:'kit',gun:{ak:'assault-rifle-k',bullpup:'assault-rifle-b',carbine:'carbine-m'}},
+ {id:'light',name:'Infanterie légère',head:'soft',vest:'rig',pack:'small',gun:'smg-tactical',hold:'smg',sleeves:.5,pads:{knee:false,elbow:false},extra:['beltPouches']},
+ {id:'heavy',name:'Infanterie lourde',head:'helmet',vest:'heavy',pack:'none',gun:'heavy-machine-gun',hold:'hip',extra:['mandible','beltPouches'],pads:{knee:true,elbow:true}},
+ {id:'officer',name:'Officier',head:'soft',vest:'rig',pack:'none',gun:'pistol-service',hold:'pistol',holster:true,extra:['binoculars','rank']},
+ {id:'commander',name:'Commandant',head:'command',vest:false,pack:'none',gun:'revolver',hold:'pistol',holster:true,extra:['coat','rank','gold']},
+ {id:'scout',name:'Éclaireur',head:'boonie',vest:'rig',pack:'radio',gun:'marksman-rifle',extra:['binoculars','scarf'],sleeves:.5},
+ {id:'marksman',name:'Tireur de précision',head:'ghillie',vest:'rig',pack:'none',gun:'sniper-rifle',extra:['facepaint']},
+ {id:'support',name:'Soutien · Mitrailleur',head:'helmet',vest:true,pack:'ruck',gun:'light-machine-gun',extra:['beltPouches']},
+ {id:'medic',name:'Infirmier militaire',head:'helmet',vest:true,pack:'medic',gun:'smg-compact',hold:'smg',holster:true,extra:['armband']},
+ {id:'engineer',name:'Sapeur · Ingénieur',head:'helmet',vest:true,pack:'engineer',gun:'shotgun-pump',extra:['goggles','beltPouches'],pads:{knee:true,elbow:true}},
+ {id:'special',name:'Forces spéciales',head:'special',vest:'slim',pack:'none',gun:{ak:'carbine-m-suppressed',bullpup:'assault-rifle-b-suppressed',carbine:'carbine-m-suppressed'},holster:true,extra:['balaclava'],pads:{knee:true,elbow:true}},
+ {id:'crew',name:'Équipage de blindé',head:'crew',vest:false,pack:'none',gun:'machine-pistol',hold:'pistol',carry:'back',suit:'Coverall',extra:['yoke']},
+ {id:'pilot',name:'Pilote',head:'pilot',vest:'survival',pack:'none',gun:'pistol-compact',hold:'pistol',holster:true,suit:'FlightSuit',extra:['gsuit']},
+ {id:'antitank',name:'Antichar',head:'helmet',vest:true,pack:'small',gun:{ak:'rocket-launcher',bullpup:'launcher-guided',carbine:'launcher-guided'},hold:'shoulder',holster:true},
+ {id:'antiair',name:'Antiaérien',head:'helmet',vest:true,pack:'radio',gun:'launcher-antiair',hold:'shoulder',holster:true},
+ {id:'logistics',name:'Logistique',head:'soft',vest:false,pack:'frame',gun:'battle-rifle',extra:['yoke','workGloves'],sleeves:.5,pads:{knee:false,elbow:false}},
 ];
 
 function soldier(army,role,env,index){
@@ -216,14 +198,14 @@ function soldier(army,role,env,index){
  const winter=env==='winter',sleeves=winter?.665:(role.sleeves??army.sleeves),gloves=winter||army.gloves||has('workGloves')||!!role.suit,masked=has('balaclava');
  const skin=SKIN[army.skins[index%army.skins.length]],suit=role.suit;
  const id=army.id+'-'+role.id+(env===army.home?'':'-'+env);
- const gunStyle=role.gun==='std'?army.gun:role.gun==='short'?(army.gun==='ak'?'carbine':army.gun):role.gun;
+ const weapon=typeof role.gun==='string'?role.gun:role.gun[army.gun],hold=role.hold||'rifle',carry=role.carry||(hold==='pistol'?'holster':'back');
  const materials={Skin:skin,Camo1:pal[0],Camo2:pal[1],Camo3:pal[2],Camo4:pal[3],Vest:mix(pal[1],army.webbing,.5),Helmet:mix(pal[0],'#30352c',.35),Webbing:army.webbing,Pouch:mix(pal[0],army.webbing,.6),Pack:mix(pal[1],army.webbing,.35),
   Pad:mix(army.webbing,'#1c1d1c',.5),Boots:winter?'#4a4038':army.id==='coalition'?'#a08860':'#2e2823',Sole:'#191817',Gloves:winter?'#d9dcd8':has('workGloves')?'#b08d57':'#2f302c',Insignia:army.insignia,
-  Gun:metal('#2c2e31',.55,.35),GunFurniture:army.furniture,Lens:{color:'#2f6f8f',roughness:.2,metallic:.3},Steel:metal('#8b9096',.45,.6),Wood:'#7a5a36',Leather:'#4a3222',Gold:metal('#d9a72e',.35,.6),
-  Mask:'#23262a',Scarf:mix(pal[2],'#8a7a55',.4),Radio:mix(pal[1],'#2c3a2c',.5),MedBag:mix(pal[0],'#7a7f6a',.3),MedBand:'#f1efe8',MedCross:'#1f8a4c',Launcher:mix(pal[1],'#3c4a34',.6),LauncherDark:'#2a2d2b',
+  Gun:metal('#2c2e31',.55,.35),GunMetal:metal('#4b5056',.45,.5),GunFurniture:WEAPONS.find(x=>x.id===weapon).furniture??army.furniture,Lens:{color:'#2f6f8f',roughness:.2,metallic:.3},Steel:metal('#8b9096',.45,.6),Wood:'#7a5a36',Leather:'#4a3222',Gold:metal('#d9a72e',.35,.6),
+  Mask:'#23262a',Scarf:mix(pal[2],'#8a7a55',.4),Radio:mix(pal[1],'#2c3a2c',.5),MedBag:mix(pal[0],'#7a7f6a',.3),MedBand:'#f1efe8',MedCross:'#1f8a4c',
   Visor:{color:'#1b2a33',roughness:.15,metallic:.4},Coverall:mix(pal[1],'#2f3a33',.6),FlightSuit:mix('#5d6a4a',army.tint,.3),Coat:mix(pal[1],'#3a3f33',.5),Crate:'#7a6a44',Jerrycan:mix('#4a5a3a',army.tint,.4),Paint:mix(pal[1],'#1f251a',.5)};
- const spec={id,name:army.name+' · '+role.name+(env===army.home?'':' ('+ENVIRONMENT_NAMES[env]+')'),base:fem?'female':'male',theme:'military',grip:role.gun?'rifle':null,weaponBone:!!role.gun,weapon:role.gun?gunStyle+(role.gun==='short'?'-suppressed':''):null,
-  slingDepth:({none:.05,small:.13,assault:.16,ruck:.2,radio:.15,medic:.18,engineer:.16,frame:.2})[role.pack==='kit'?army.packs:role.pack]+(has('launcherAT')?.1:0),face:masked?'eyes':undefined,
+ const spec={id,name:army.name+' · '+role.name+(env===army.home?'':' ('+ENVIRONMENT_NAMES[env]+')'),base:fem?'female':'male',theme:'military',grip:'rifle',weaponBone:true,weapon,hold,carry,
+  slingDepth:({none:.05,small:.13,assault:.16,ruck:.2,radio:.15,medic:.18,engineer:.16,frame:.2})[role.pack==='kit'?army.packs:role.pack]+(hold==='shoulder'?.05:0),face:masked?'eyes':undefined,
   eyes:['#4a3524','#3b2a1c','#3b4a5a','#3f5a2e','#2b1d14'][index%5],lips:mix(skin,'#8a4a3a',.45),materials,
   hair:{style:fem?(role.head==='helmet'||role.head==='special'||role.head==='crew'||role.head==='pilot'||role.head==='ghillie'?'crop':'ponytail'):'crop',color:HAIR[(index*3+army.id.length)%HAIR.length],...(!fem&&!masked&&index%5===2&&army.id!=='jade'&&army.id!=='akatsu'?{beard:.008}:{})},
   military:{army:army.id,armyName:army.name,inspiration:army.from,role:role.id,roleName:role.name,environment:env,home:env===army.home,palettes:Object.fromEntries(Object.keys(ENVIRONMENTS).map(e=>[e,Object.fromEntries(palette(army,e).map((c,i)=>['Camo'+(i+1),c]))]))},
@@ -235,7 +217,7 @@ function soldier(army,role,env,index){
   dress(c){const u=units(c),{W}=c,pads=winter?{knee:army.pads.knee,elbow:false}:role.pads??army.pads,clothAt=suit||cam;
    // Cuffs, collar, trouser blousing.
    c.band('neck',u.Y(1.487),.035,.013,'Top',suit||'Camo1');for(const s of ['Left','Right']){c.band('arm'+s,u.A(sleeves-.02),sleeves<.6?.05:.04,sleeves<.6?.013:.007,'Top',suit||'Camo1');c.band('leg'+s,u.L(army.bootTop+.13),.06,.008,suit?'Top':'Bottom',suit||'Camo1')}
-   legGear(c,u,army,{pads,holster:role.holster,gsuit:has('gsuit')});
+   legGear(c,u,army,{pads,holster:role.holster&&(carry==='holster'?'empty':true),gsuit:has('gsuit')});
    if(army.tape)for(const s of ['Left','Right'])c.band('arm'+s,u.A(.38),.03,.009,'Gear','Insignia');
    // Body armour and webbing.
    const kit=army.vest;
@@ -264,27 +246,40 @@ function soldier(army,role,env,index){
    else if(role.head==='special'){balaclava(c,u);helmet(c,u,{rim:{front:.72,side:.62,back:.6,ear:.16},grow:.028,rails:true,shroud:true,nvg:true,earcups:true},'Helmet')}
    else if(role.head==='crew'){helmet(c,u,{rim:{front:.7,side:.42,back:.4},grow:.026,ridges:true,earcups:true,chinstrap:true},'Mask');c.band('head',u.hf(.72),.03,.032,'Hat','Lens',{arc:[HALF-.6,HALF+.6],sides:6})}
    else if(role.head==='pilot')pilotHelmet(c,u);
-   // Pack, launcher, weapon.
+   // Pack, weapon.
    pack(c,u,role.pack==='kit'?army.packs:role.pack,cam);
-   if(has('launcherAT'))launcher(c,u,'at');if(has('launcherAA'))launcher(c,u,'aa');
-   if(role.gun)gun(c,gunStyle,{suppressed:role.gun==='short'});
+   gun(c,weapon);
   }};
  if(army.soft==='beret')materials.Beret=army.softColor;
  return spec;
 }
+// The same weapons as standalone props (origin at the palm, like Socket_RightHand and Socket_Weapon): a game
+// hides the soldier's Weapon mesh and spawns one of these when a weapon must really leave its owner.
+// model: its model in warlike-vehicles/weapons.mjs; furniture: colour of the stock and handguard when the army does not set it.
+export const WEAPONS=[
+ {id:'assault-rifle-k',name:'Fusil d\'assaut K (crosse bois)',kind:'assault-rifle',prop:'#6b4426'},
+ {id:'assault-rifle-b',name:'Fusil d\'assaut B (bullpup)',kind:'assault-rifle',prop:'#2c2e31'},
+ {id:'assault-rifle-b-suppressed',name:'Fusil d\'assaut B silencieux',kind:'assault-rifle',model:'assault-rifle-b',prop:'#2c2e31',suppressed:true},
+ {id:'carbine-m',name:'Carabine M (rail et viseur)',kind:'carbine',prop:'#4d4a3a'},
+ {id:'carbine-m-suppressed',name:'Carabine M silencieuse',kind:'carbine',prop:'#2c2e31'},
+ {id:'marksman-rifle',name:'Fusil de précision',kind:'marksman-rifle',prop:'#4a4d3a'},
+ {id:'light-machine-gun',name:'Mitrailleuse légère',kind:'machine-gun',prop:'#3a3d40'},
+ {id:'heavy-machine-gun',name:'Mitrailleuse lourde',kind:'machine-gun',prop:'#3a3d40'},
+ {id:'sniper-rifle',name:'Fusil de tireur d\'élite à verrou',kind:'sniper-rifle',prop:'#4f5a3a'},
+ {id:'battle-rifle',name:'Fusil de combat',kind:'battle-rifle',prop:'#4f5a3a'},
+ {id:'shotgun-pump',name:'Fusil à pompe',kind:'shotgun',prop:'#6b4426'},
+ {id:'smg-tactical',name:'Pistolet-mitrailleur silencieux',kind:'smg',prop:'#2c2e31'},
+ {id:'smg-compact',name:'Pistolet-mitrailleur compact',kind:'smg',prop:'#2c2e31'},
+ {id:'machine-pistol',name:'Pistolet automatique à crosse',kind:'machine-pistol',prop:'#2c2e31',furniture:'#2c2e31'},
+ {id:'pistol-service',name:'Pistolet de service',kind:'pistol',prop:'#2c2e31',furniture:'#2c2e31'},
+ {id:'pistol-compact',name:'Pistolet compact',kind:'pistol',prop:'#2c2e31',furniture:'#2c2e31'},
+ {id:'revolver',name:'Revolver',kind:'revolver',prop:'#6b4426',furniture:'#6b4426'},
+ {id:'rocket-launcher',name:'Lance-roquettes',kind:'rocket-launcher',prop:'#6b4426'},
+ {id:'launcher-guided',name:'Lance-missiles antichar',kind:'missile-launcher',prop:'#4f5a3a',furniture:'#4f5a3a'},
+ {id:'launcher-antiair',name:'Lance-missiles antiaérien',kind:'missile-launcher',prop:'#4f5a3a',furniture:'#4f5a3a'},
+].map(w=>({model:w.id,...w}));
+
 // Every army × every role in the army's home camouflage, plus the rifleman in the three other environments.
 export const MILITARY=ARMIES.flatMap((army,a)=>[
  ...ROLES.map((role,r)=>soldier(army,role,army.home,a*5+r)),
  ...Object.keys(ENVIRONMENTS).filter(e=>e!==army.home).map((env,i)=>soldier(army,ROLES[0],env,a*5+i+1))]);
-
-// The same long guns as standalone props (origin at the palm, like Socket_RightHand and Socket_Weapon): a game
-// hides the soldier's Weapon mesh and spawns one of these when a weapon must really leave its owner.
-export const WEAPONS=[
- {id:'assault-rifle-k',name:'Fusil d\'assaut K (crosse bois)',style:'ak',furniture:'#6b4426'},
- {id:'assault-rifle-b',name:'Fusil d\'assaut B (bullpup)',style:'bullpup',furniture:'#2c2e31'},
- {id:'assault-rifle-b-suppressed',name:'Fusil d\'assaut B silencieux',style:'bullpup',furniture:'#2c2e31',suppressed:true},
- {id:'carbine-m',name:'Carabine M (rail et viseur)',style:'carbine',furniture:'#4d4a3a'},
- {id:'carbine-m-suppressed',name:'Carabine M silencieuse',style:'carbine',furniture:'#2c2e31',suppressed:true},
- {id:'marksman-rifle',name:'Fusil de précision',style:'dmr',furniture:'#4a4d3a'},
- {id:'light-machine-gun',name:'Mitrailleuse légère',style:'lmg',furniture:'#3a3d40'},
-];

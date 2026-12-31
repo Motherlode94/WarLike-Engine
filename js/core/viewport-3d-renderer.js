@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw,profileStart} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d} from './instancing-3d.js';
+import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -699,7 +699,7 @@ export function createRenderer3d(vp){
  const POSE_UPLOAD_BUDGET=32*1024*1024;
  const poseUploadPool=new Map();let poseUploadBytes=0,poseUploadFrame=0;
  // Resting poses of the Scene view, kept between images (one per model and clip); dropped with the model.
- const restPoses=new WeakMap(),restCompactPoses=new WeakMap();
+ const restPoses=new WeakMap(),restCompactPoses=new WeakMap(),immutableRestParts=new WeakSet(),heldRestPoses=createHeldRestPoseCache3d();
  const restingPose=(geometry,sample,build)=>{
   let clips=restPoses.get(geometry);if(!clips)restPoses.set(geometry,clips=new Map());
   const kept=clips.get(sample.clip);if(kept&&kept.time===sample.time&&kept.loop===sample.loop)return kept.shared;
@@ -719,17 +719,21 @@ export function createRenderer3d(vp){
    let buffer=uploaded.get(vertices);
    if(buffer)return buffer;
    const size=vertices.byteLength;
-   let slots=poseUploadPool.get(size),slot=slots?.find(s=>s.frame!==poseUploadFrame);
+   const immutable=immutableRestParts.has(vertices);
+   let slots=poseUploadPool.get(size),slot=(immutable?slots?.find(s=>s.frame!==poseUploadFrame&&s.restVertices===vertices):null)||slots?.find(s=>s.frame!==poseUploadFrame);
    if(!slot&&size>0&&poseUploadBytes+size<=POSE_UPLOAD_BUDGET){
     buffer=gl.createBuffer();
     if(buffer){
      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,size,gl.DYNAMIC_DRAW);
-     slot={buffer,frame:0};if(!slots){slots=[];poseUploadPool.set(size,slots)}slots.push(slot);poseUploadBytes+=size;
+     slot={buffer,frame:0,restVertices:null};if(!slots){slots=[];poseUploadPool.set(size,slots)}slots.push(slot);poseUploadBytes+=size;
     }
    }
    if(slot){
     slot.frame=poseUploadFrame;buffer=slot.buffer;
-    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+    if(!immutable||slot.restVertices!==vertices){
+     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
+    }
+    slot.restVertices=immutable?vertices:null;
     uploaded.set(vertices,buffer);return buffer;
    }
    // Overflow: the shared buffer can contain another object's pose, so always
@@ -1012,7 +1016,7 @@ view3d.lastViewport={width:w,height:h};
   // Camera-space depth (not radial distance) keeps side-on surfaces ordered.
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
-  const uploadPose=beginPoseUploads(),compactPoses=state.playing?new WeakMap():restCompactPoses,exactPoses=createExactPoseCache3d();
+  const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
   const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
   const sharedSimplePose=(owner,geometry,options)=>{
    if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip||usesAdaptiveMotion(owner,options))return null;
@@ -1020,12 +1024,13 @@ view3d.lastViewport={width:w,height:h};
    const build=()=>{const pose=sampleRigPose(geometry.rig,null,0,options);return {pose,vertices:deformGlbParts(geometry,pose)}};
    // Outside Play a character stands still: its pose is computed once, not for every image of the Scene view.
    const shared=state.playing?exactPoses.get(geometry,sample.clip,sample.time,sample.loop,null,1,build):restingPose(geometry,sample,build);
-   markSharedPose(shared.vertices);return shared;
+   markSharedPose(shared.vertices);if(!state.playing)for(const part of shared.vertices||[])if(part)immutableRestParts.add(part);return shared;
   };
   const poseBufferFor=(mesh,vertices)=>{
    if(!vertices||!mesh.indexCorners)return uploadPose(mesh,vertices);
-   let compact=compactPoses.get(vertices);
-   if(!compact){compact=compactAnimatedStream3d(vertices,mesh.indexCorners,6);compactPoses.set(vertices,compact)}
+   const immutable=immutableRestParts.has(vertices),cache=immutable?restCompactPoses:compactPoses;
+   let compact=cache.get(vertices);
+   if(!compact){compact=compactAnimatedStream3d(vertices,mesh.indexCorners,6);cache.set(vertices,compact);if(immutable)immutableRestParts.add(compact)}
    return uploadPose(mesh,compact);
   };
   /** @type {any[]} */
@@ -1387,7 +1392,20 @@ view3d.lastViewport={width:w,height:h};
      // as it does on the first frame of the game, so a weapon on a hand socket sits where it will in Play.
      if(!ghost&&!posed&&rig&&!state.playing&&view3d.editorRestPose!==false&&(rig.animations.length||o.animationRig?.clips?.length)&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)){
       const rest=editorRestPoseOptions(o,rig);
-      if(rest){let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}const shared=holds(o)?null:sharedSimplePose(o,cached.geometry,rest);if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})}
+      if(rest){
+       let track=animationStates.get(o);if(!track||!track.rest){track={rest:true,buffers:[]};animationStates.set(o,track)}
+       let shared=holds(o)?null:sharedSimplePose(o,cached.geometry,rest);
+       // The held object's grip is local to the skeleton. Still copies with
+       // the same clip and grip can share immutable deformed vertices and bones.
+       if(!shared&&holds(o)&&!skeletalFrame(o)?.clip&&!usesAdaptiveMotion(o,rest)){
+        shared=heldRestPoses.get(cached.geometry,o,rest,(socketChildren.get(o.id)||[]).filter(guidesArms),()=>{
+         const pose=sampleForSockets(o,cached.geometry,rest,state.entities);
+         return {pose,vertices:deformGlbParts(cached.geometry,pose)};
+        });
+        if(shared){markSharedPose(shared.vertices);for(const part of shared.vertices||[])if(part)immutableRestParts.add(part)}
+       }
+       if(shared){posed=shared.vertices;socketPose=shared.pose}else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,rest,state.entities),{buffers:track.buffers})
+      }
      }else if(animationStates.get(o)?.rest)animationStates.delete(o);
      if(!ghost&&rig&&(hasSkeletalPreview(o)||skeletalFrame(o)?.clip&&!animatorDrivesPose(o))){let track=animationStates.get(o);if(!track){track={buffers:[]};animationStates.set(o,track)}posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,{},state.entities),{buffers:track.buffers})}
      // A ghost shows its source's pose of this frame ('current') or the model's bind pose ('rest').

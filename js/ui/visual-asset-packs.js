@@ -1,4 +1,4 @@
-import {createCatalogModeration,catalogVisible} from './catalog-moderation.js';
+import {createCatalogModeration,catalogVisible,catalogFamilies,familyRetired} from './catalog-moderation.js';
 import {requiresHubIdentity} from '../core/project-hub.js';
 import {deletePrefabs,addPrefabDeleteButton} from './prefab-delete.js';
 import {createAssetMultiSelect,assetItem,folderItem} from './asset-multi-select.js';
@@ -151,17 +151,18 @@ export function initVisualAssetPacks(){
   }catch(error){userFolders.say('Suppression impossible : '+error.message)}
  }
  const moderation=createCatalogModeration(),catalogOn=requiresHubIdentity();
- const shared3d=new Set(PACKS.filter(p=>p.type==='3d'&&!p.id.startsWith('project-')&&!['external-3d','prototype-3d'].includes(p.id)).flatMap(p=>p.assets().filter(a=>a.shape==='glb').map(a=>a.id)));
+ const sharedRecords=PACKS.filter(p=>p.type==='3d'&&!p.id.startsWith('project-')&&!['external-3d','prototype-3d'].includes(p.id)).flatMap(p=>p.assets().filter(a=>a.shape==='glb'));
+ const shared3d=new Set(sharedRecords.map(a=>a.id)),familyOf=catalogFamilies(sharedRecords);
  let showRetired=false;
  const retiredToggle=element('button','','Afficher les modèles retirés');retiredToggle.type='button';retiredToggle.hidden=true;toolbar.append(retiredToggle);
  const catalogStatus=element('small');catalogStatus.hidden=!catalogOn;toolbar.append(catalogStatus);
  const shared=(asset,p)=>shared3d.has(asset.id)&&!(asset.__pack||p).id.startsWith('project-');
- const visiblePack=p=>catalogVisible(['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets()),moderation.retiredIds,showRetired&&moderation.canModerate,a=>shared(a,p));
+ const visiblePack=p=>catalogVisible(['2d','3d'].includes(p.type)?visibleAssetRecords(p.assets()):uniqueAssets(p.assets()),moderation.retiredIds,showRetired&&moderation.canModerate,a=>shared(a,p),familyOf);
  const refreshCatalog=async()=>{if(!catalogOn)return;const changed=await moderation.refresh();if(!moderation.canModerate)showRetired=false;catalogStatus.textContent=moderation.ready?'':'Catalogue non synchronisé';if(changed)render()};
  retiredToggle.onclick=()=>{if(!moderation.canModerate)return;showRetired=!showRetired;render()};
  const moderate=async(master,variants)=>{
   if(state.playing||!moderation.canModerate)return;
-  const ids=[...new Set([master.id,...variants.map(v=>v.asset.id)])],retired=!moderation.retiredIds.has(master.id);
+  const ids=familyOf(master.id),retired=!familyRetired(master,moderation.retiredIds,familyOf);
   if(!confirm((retired?'Retirer ':'Restaurer ')+master.name+' pour tous les comptes WarLike ? Les scènes existantes ne seront pas modifiées.'))return;
   try{await moderation.change(ids,retired);selection.clear();render();userFolders.say(retired?'Modèle retiré du catalogue commun.':'Modèle restauré dans le catalogue commun.')}catch(error){userFolders.say(error.message);await refreshCatalog()}
  };
@@ -297,7 +298,7 @@ export function initVisualAssetPacks(){
    const cardPack=master.__pack||pack;
    const variants=groups.get(master.id)||[];
    const asset=variants.find(v=>v.key===stateSelection.get(master.id))?.asset||master;
-   const commonModel=shared(master,cardPack),retired=commonModel&&moderation.retiredIds.has(master.id);
+   const commonModel=shared(master,cardPack),retired=commonModel&&familyRetired(master,moderation.retiredIds,familyOf);
    const card=element('article','free-asset-card'),preview=element('button','free-asset-preview');preview.type='button';preview.dataset.assetId=asset.id;preview.disabled=state.playing;preview.title='Sélectionner '+asset.name+' · double-clic pour ouvrir ou ajouter';
    if(['scene','script','blueprint','document'].includes(cardPack.type))preview.append(element('span','free-file-icon',cardPack.type==='scene'?'◫':cardPack.type==='blueprint'?'⬡':cardPack.type==='document'?'▤':'⌘'));
    else if(cardPack.type==='prefab'&&!asset.previewModelId)preview.append(element('span','free-file-icon','◇'));
@@ -352,7 +353,7 @@ export function initVisualAssetPacks(){
      if(confirm('Supprimer le Blueprint '+asset.name+' de cet objet ?')){if(asset.sequenceIndex===-1)delete owner.sequence;else owner.sequences.splice(asset.sequenceIndex,1);record('Supprimer '+asset.name);notify()}return
     }
    };
-   const deletable=(commonModel&&moderation.canModerate)||['project-prefabs','project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
+   const deletable=['project-prefabs','project-scripts','project-documents','project-scenes','project-blueprints'].includes(cardPack.id);
    preview.dataset.projectAssetKind=cardPack.id;preview.dataset.projectAssetDeletable=String(deletable);
    preview.addEventListener('warlike:delete-asset',deleteAsset);
    preview.dataset.itemKey=assetItem(assetKey(cardPack.id,asset.id));

@@ -1,7 +1,18 @@
+import {assetStateGroups} from '../core/asset-browser.js';
 // Global visibility is an editor-only policy, never a runtime asset deletion.
 export const isRetired=(asset,retiredIds)=>retiredIds.has(asset.id);
-export function catalogVisible(records,retiredIds,showRetired=false,isShared=()=>true){
- return records.filter(asset=>!isShared(asset)||showRetired||!isRetired(asset,retiredIds));
+// Resolve canonical families once from the complete shared source, never from a folder subset.
+export function catalogFamilies(records){
+ const index=new Map();
+ for(const {asset,variants} of assetStateGroups(records)){
+  const ids=[...new Set([asset.id,...variants.map(v=>v.asset.id)])];
+  for(const id of ids)index.set(id,ids);
+ }
+ return id=>index.get(id)||[id];
+}
+export const familyRetired=(asset,retiredIds,familyOf=id=>[id])=>familyOf(asset.id).some(id=>retiredIds.has(id));
+export function catalogVisible(records,retiredIds,showRetired=false,isShared=()=>true,familyOf=id=>[id]){
+ return records.filter(asset=>!isShared(asset)||showRetired||!familyRetired(asset,retiredIds,familyOf));
 }
 // The server decides permissions; the account header binds each action to the verified session.
 export function createCatalogModeration(fetcher=globalThis.fetch){

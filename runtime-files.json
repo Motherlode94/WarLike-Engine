@@ -14559,6 +14559,7 @@
     "js/ui/blueprint-graph-menu.js",
     "js/ui/blueprint-variable-details.js",
     "js/ui/blueprint-workspace.js",
+    "js/ui/catalog-moderation.js",
     "js/ui/clipboard-controls.js",
     "js/ui/community-manager.js",
     "js/ui/component-browser.js",

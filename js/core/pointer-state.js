@@ -17,6 +17,12 @@ export const unityMouseButton=b=>b===1?2:b===2?1:b;
 export function setPointerSceneOnly(test){showsSceneOnly=test}
 /** @param {HTMLElement} canvas */
 export function bindPointerState(canvas){
+ // Screen.width/height must follow a Game View resize immediately, even
+ // before the next pointer move: Canvas Scaler, selection rectangles and
+ // WorldToScreenPoint all read these dimensions every frame.
+ const syncSize=()=>{const rect=canvas.getBoundingClientRect();pointerState.screenWidth=canvas.clientWidth||rect.width||pointerState.screenWidth;pointerState.screenHeight=canvas.clientHeight||rect.height||pointerState.screenHeight};
+ syncSize();
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncSize).observe(canvas);
  const place=(/** @type {PointerEvent} */e)=>{const rect=canvas.getBoundingClientRect(),w=canvas.clientWidth||rect.width||1,h=canvas.clientHeight||rect.height||1;
   pointerState.screenWidth=w;pointerState.screenHeight=h;pointerState.screenX=(e.clientX-rect.left)*w/(rect.width||1);pointerState.screenY=(e.clientY-rect.top)*h/(rect.height||1)};
  canvas.addEventListener('pointermove',e=>{if(scenePlayView())return;if(showsSceneOnly())return;place(e);pointerState.dx+=(Number(e.movementX)||0)*.1;pointerState.dy-=(Number(e.movementY)||0)*.1});

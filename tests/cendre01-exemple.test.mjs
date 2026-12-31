@@ -324,7 +324,7 @@ test('HUD tactique dans la scène : visible avant Play, liaisons branchées, auc
   assert.equal(canvas.parentId,ui.id,'sous UI, dans la hiérarchie de la scène');
   const children=entities.filter(e=>e.parentId===canvas.id);
   assert.deepEqual(children.map(e=>e.name).sort(),
-    ['Cartes escouades','HUD Commandement','HUD Escouade','HUD Objectif']);
+    ['Cadre de selection','Cartes escouades','HUD Commandement','HUD Escouade','HUD Objectif']);
   const byName=name=>entities.find(e=>e.name===name);
   const bindings={};
   for(const e of entities)if(e.uiElement?.dataBinding)

@@ -141,7 +141,7 @@
 #animatorGraphStudio .animator-live-speed{font-variant-numeric:tabular-nums}
 
 /* Assistant de configuration Animator + séparation prévisualisation / Play */
-.animator-setup{background:#16232e;border:1px solid #3d5a6e;border-radius:5px;padding:8px 10px;margin:0 0 10px}
+.animator-setup{background:#16232e;border:1px solid #3d5a6e;border-radius:5px;padding:8px 10px;margin:0 0 6px;flex:none;max-height:168px;overflow:auto;overscroll-behavior:contain}
 .animator-setup>summary{font-weight:700;cursor:pointer;padding:4px 0}
 .animator-mode-badge{border-radius:4px;padding:7px 9px;font-weight:650;line-height:1.5}
 .animator-mode-badge.is-play{background:#123528;color:#9df0c8}

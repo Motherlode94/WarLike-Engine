@@ -150,3 +150,31 @@ test('P2 native clip drop uses direct transfer on compatible models and refuses 
   /LeftArm/);
  assert.equal(owner2.animatorGraph,undefined,'refusal must not create a partial graph');
 });
+
+test('P0 preview trigger is consumed in the preview store only (Any State self-transition advances)',()=>{
+ resetAnimators();
+ const g=graph();
+ g.transitions=[{from:'*',to:'shoot',canTransitionToSelf:true,conditions:[{parameter:'fire',operator:'trigger',value:true}],blend:.1}];
+ const owner={x:0,y:0,animatorGraph:g,animatorParameters:{fire:true}};
+ setAnimatorPreviewParameter(owner,'fire',true);
+ let frame;
+ for(let i=0;i<4;i++)frame=stepAnimator(owner,.1,{preview:true});
+ assert.equal(frame.stateId,'shoot');
+ assert.ok(frame.stateTime>.35,'preview advances instead of restarting every tick: '+frame.stateTime);
+ assert.equal(owner._animatorPreviewParameters.fire,false,'consumed in preview store');
+ assert.equal(owner.animatorParameters.fire,true,'Play trigger untouched');
+ assert.equal(owner._animatorFrame,undefined,'no Play frame written by preview');
+});
+
+test('P2 same bone names with a different rest pose are not direct-transfer compatible',()=>{
+ const source=rigOf(['Hips','LeftArm']);
+ const differentRest=rigOf(['Hips','LeftArm']);
+ differentRest.nodes[1].translation=[0,.45,0];
+ const check=skeletonCompatibility(source,differentRest,clip('Wave',['LeftArm']));
+ assert.equal(check.compatible,false);
+ assert.deepEqual(check.restMismatch,['LeftArm']);
+ assert.match(check.reason,/pose de repos différente.*LeftArm/);
+ assert.throws(()=>transferClipBetweenModels(source,differentRest,clip('Wave',['LeftArm'])),/pose de repos différente.*refusé/s);
+ const sameRest=rigOf(['mixamorig:Hips','mixamorig:LeftArm']);
+ assert.equal(skeletonCompatibility(source,sameRest,clip('Wave',['LeftArm'])).compatible,true);
+});

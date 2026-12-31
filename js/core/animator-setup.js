@@ -140,7 +140,8 @@ export function addClipState(graph,clipName,{duration=1,loop=true,x=60,y=60,mach
 
 /**
  * Are two skeletons directly compatible for a clip? Every animated bone must
- * map to exactly one target bone (exact or canonical exporter name).
+ * map to exactly one target bone (exact or canonical exporter name) with the
+ * same hierarchy and rest transforms; otherwise retargeting is required.
  */
 export function skeletonCompatibility(sourceRig,targetRig,clip=null){
  const sourceBones=(sourceRig?.nodes||[]).map(n=>n?.name).filter(Boolean);
@@ -161,10 +162,33 @@ export function skeletonCompatibility(sourceRig,targetRig,clip=null){
   if((targetCounts.get(normalizeBoneName(bone))||0)>1)ambiguous.push(bone);
   else missing.push(bone);
  }
- const compatible=animated.length>0&&!missing.length&&!ambiguous.length;
- return {compatible,map,missing,ambiguous,animated:animated.length,
-  reason:compatible?'Squelettes compatibles : '+animated.length+' os animé(s) correspondent.':
-   'Squelettes incompatibles : '+(missing.length?'os sans correspondance : '+missing.join(', ')+'. ':'')+(ambiguous.length?'os ambigus : '+ambiguous.join(', ')+'.':'')};
+ // Direct key copy is only safe when the rest pose also matches: same
+ // hierarchy and same local rest transforms for every animated bone.
+ // Otherwise the caller must retarget (humanoid) instead of overwriting
+ // the target's authored proportions with source translations/rotations.
+ const restMismatch=[];
+ if(!missing.length&&!ambiguous.length){
+  const sourceIndex=new Map((sourceRig.nodes||[]).map((n,i)=>[n?.name,i]));
+  const targetIndex=new Map((targetRig.nodes||[]).map((n,i)=>[n?.name,i]));
+  const vec=(v,fallback)=>[0,1,2].map(i=>Number.isFinite(v?.[i])?v[i]:fallback[i]);
+  const quat=v=>[0,1,2,3].map(i=>Number.isFinite(v?.[i])?v[i]:[0,0,0,1][i]);
+  const close=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=1e-4);
+  const parentName=(rig,index)=>{const parent=rig.parents?.[index];return Number.isInteger(parent)&&parent>=0?normalizeBoneName(rig.nodes[parent]?.name||''):'';};
+  for(const bone of animated){
+   const si=sourceIndex.get(bone),ti=targetIndex.get(map[bone]);
+   if(si===undefined||ti===undefined)continue;
+   const sn=sourceRig.nodes[si],tn=targetRig.nodes[ti];
+   const sameRest=parentName(sourceRig,si)===parentName(targetRig,ti)
+    &&close(vec(sn.translation,[0,0,0]),vec(tn.translation,[0,0,0]))
+    &&close(vec(sn.scale,[1,1,1]),vec(tn.scale,[1,1,1]))
+    &&(close(quat(sn.rotation),quat(tn.rotation))||close(quat(sn.rotation),quat(tn.rotation).map(v=>-v)));
+   if(!sameRest)restMismatch.push(bone);
+  }
+ }
+ const compatible=animated.length>0&&!missing.length&&!ambiguous.length&&!restMismatch.length;
+ return {compatible,map,missing,ambiguous,restMismatch,animated:animated.length,
+  reason:compatible?'Squelettes compatibles : '+animated.length+' os animé(s) correspondent, pose de repos identique.':
+   'Squelettes incompatibles pour un transfert direct : '+(missing.length?'os sans correspondance : '+missing.join(', ')+'. ':'')+(ambiguous.length?'os ambigus : '+ambiguous.join(', ')+'. ':'')+(restMismatch.length?'pose de repos différente (retargeting requis) : '+restMismatch.join(', ')+'.':'')};
 }
 
 /**

@@ -89,7 +89,8 @@ export const animatorStateMirrored=(state,parameters={})=>{if(!state)return fals
 export const spriteFlipX2d=o=>!!o?.flipX!==(o?._animatorFrame?.mirror===true);
 // Editor preview and Play are separate evaluations: separate tracks, separate
 // frames (_animatorPreviewFrame vs _animatorFrame), separate forced states and
-// preview never consumes triggers or fires gameplay events. Previewing a state
+// preview consumes triggers only in its own parameter store and never fires
+// gameplay events or touches the Play parameter store. Previewing a state
 // in the Scene view must not move, consume or reset what Play will run.
 let tracks=new WeakMap(),layerTracks=new WeakMap(),previewTracks=new WeakMap(),previewLayerTracks=new WeakMap();
 export function resetAnimators(){tracks=new WeakMap();layerTracks=new WeakMap();previewTracks=new WeakMap();previewLayerTracks=new WeakMap()}
@@ -154,7 +155,9 @@ function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEv
   track.transition={from:track.id,index:graph.transitions.indexOf(transition),interruptionSource:transition?.interruptionSource??'current',orderedInterruption:transition?.orderedInterruption===true};
   track.previous={state:current,time:track.time,parameters:track.parameters||p,composite,footIK:track.footIK||0};track.id=next;current=graph.states.find(s=>s.id===next);
   track.time=forcing?(forced.offset||0)*durationOf(current):clamp(n(transition?.offset),0,1)*durationOf(current);track.blend=0;track.duration=clamp(n(forcing?forced.fade??transition?.blend:transition?.blend,.18),0,3)*(!forcing&&transition?.fixedDuration===false?durationOf(track.previous.state):1);track.serial++;
-  if(forcing)forced.restart=false;else if(!preview)for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
+  if(forcing)forced.restart=false;
+  else if(preview){owner._animatorPreviewParameters??={};for(const c of transition?.conditions||[])if(c.operator==='trigger')owner._animatorPreviewParameters[c.parameter]=false;}
+  else for(const c of transition?.conditions||[])if(c.operator==='trigger'){owner.animatorParameters??={};owner.animatorParameters[c.parameter]=false;}
   // State exit, in the same naming as the state and machine signals: the state left, then the state entered.
   emit({type:'signal',value:signalPrefix+track.previous.state.id+':exit'},owner);
   emit({type:'signal',value:signalPrefix+next+':enter'},owner);
@@ -186,10 +189,13 @@ export function stepAnimator(owner,dt,{mode='3d',preview=false,parameters={},onE
   const own=layerMachine(layer);if(!own)continue;keep.add(layer);
   const child=layerTrackOwner(owner,layer,preview);
   if(layer.enabled===false||own.enabled===false){frame.layers[i].frame=null;continue;}
-  child.animatorParameters={...frame.parameters};
+  child.animatorParameters={...frame.parameters};child._animatorPreviewParameters={};
   const sampled=stepSingleAnimator(child,dt,{mode,preview,parameters:{},clockScale:frame.speed*(own===layer?1:n(layer.speed,1)),signalPrefix:'animation:layer:'+(i+1)+':',onEvent:event=>onEvent(event,owner)});
   frame.layers[i].frame=sampled;
-  if(!preview)for(const key of Object.keys(frame.parameters))if(frame.parameters[key]===true&&child.animatorParameters[key]===false){owner.animatorParameters??={};owner.animatorParameters[key]=false;}
+  for(const key of Object.keys(frame.parameters))if(frame.parameters[key]===true&&(child.animatorParameters[key]===false||child._animatorPreviewParameters?.[key]===false)){
+   if(preview){owner._animatorPreviewParameters??={};owner._animatorPreviewParameters[key]=false;}
+   else{owner.animatorParameters??={};owner.animatorParameters[key]=false;}
+  }
  }
  for(const layer of store.children.keys())if(!keep.has(layer))store.children.delete(layer);
  return frame;

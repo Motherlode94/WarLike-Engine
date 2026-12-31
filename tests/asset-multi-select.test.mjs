@@ -12,11 +12,11 @@ test('click, Ctrl and Shift, as in a file explorer',()=>{
  assert.deepEqual([...clickSelection(new Set(),'f:a',order,{range:true,anchor:'gone'}).selected],['f:a'],'no anchor: one item');
  assert.deepEqual(splitItems([folderItem('a'),assetItem('p::1')]),{assets:['p::1'],folders:['a']});
 });
-test('moveItems: all or nothing; a folder takes its sub-folders; files are not filed directly in a project folder',()=>{
+test('moveItems: all or nothing; a folder takes its sub-folders; files move directly into a project folder',()=>{
  let m=emptyAssetFolders();const add=(name,parent=null)=>{const r=createFolder(m,name,parent);assert.ok(r.ok,r.error);m=r.model;return r.id};
  const a=add('A'),b=add('B',a),c=add('C'),d=add('D');
  const r=moveItems(m,{assets:['p::1','p::2'],folders:[a,b,d]},c);assert.ok(r.ok);assert.equal(r.folders,2,'B moves with A');assert.equal(folderPath(r.model,b),'C / A / B');assert.deepEqual(r.model.items,{'p::1':c,'p::2':c});
  const before=JSON.stringify(m);assert.equal(moveItems(m,{assets:['p::1'],folders:[d,a]},b).ok,false,'A cannot go into its own sub-folder');assert.equal(JSON.stringify(m),before);
- const s=moveItems(m,{assets:['p::1'],folders:[a]},'project-scripts');assert.ok(s.ok);assert.equal(folderPath(s.model,b),'Scripts / A / B');assert.deepEqual(s.model.items,{});
+ const s=moveItems(m,{assets:['p::1'],folders:[a]},'project-scripts');assert.ok(s.ok);assert.equal(folderPath(s.model,b),'Scripts / A / B');assert.deepEqual(s.model.items,{'p::1':'project-scripts'});
  assert.deepEqual(moveItems(r.model,{assets:['p::1'],folders:[a]},null).model.items,{'p::2':c},'the root releases a file');
 });

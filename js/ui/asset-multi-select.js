@@ -35,7 +35,7 @@ export function createAssetMultiSelect({folders,grid,bar,destinations,file,remov
   const text=document.createElement('strong');text.textContent=count+' sélectionné'+(count>1?'s':'')+(mine.length&&assets.length?' ('+mine.length+' dossier'+(mine.length>1?'s':'')+')':'');
   const where=document.createElement('select');where.id='assetSelectionTarget';where.setAttribute('aria-label','Ranger la sélection dans un dossier');
   for(const [value,label] of [['','Ranger dans…'],...destinations(mine)]){const o=document.createElement('option');o.value=value;o.textContent=label;where.append(o)}
-  where.onchange=()=>{if(where.value)file(splitItems(selected),where.value==='root'?null:where.value)};
+  where.onchange=()=>{if(where.value)file(splitItems(selected),where.value)};
   const button=(id,label,title,run)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.title=title;b.onclick=run;return b};
   const erase=button('assetSelectionDelete','Supprimer','Supprimer la sélection (Suppr)',()=>remove(splitItems(selected))),none=button('assetSelectionClear','✕','Tout désélectionner (Échap)',clear);
   where.disabled=erase.disabled=state.playing;bar.replaceChildren(text,where,erase,none);
@@ -54,7 +54,7 @@ export function createAssetMultiSelect({folders,grid,bar,destinations,file,remov
   bindDrag(node,key){
    if(!state.playing&&!node.draggable)node.draggable=true;
    // Dragging a selected item takes the whole selection; another item is dragged alone.
-   node.addEventListener('dragstart',event=>{if(state.playing)return;event.dataTransfer?.setData(folderItemsType,JSON.stringify(selected.has(key)?[...selected]:[key]))});
+   node.addEventListener('dragstart',event=>{if(state.playing)return;if(event.dataTransfer){event.dataTransfer.effectAllowed='copyMove';event.dataTransfer.setData(folderItemsType,JSON.stringify(selected.has(key)?[...selected]:[key]))}});
   },
   accepts:event=>!state.playing&&Array.from(event.dataTransfer?.types||[]).includes(folderItemsType),
   dropped(event){try{const keys=JSON.parse(event.dataTransfer.getData(folderItemsType));return Array.isArray(keys)?splitItems(keys.filter(k=>typeof k==='string'&&/^[af]:./.test(k))):null}catch{return null}},

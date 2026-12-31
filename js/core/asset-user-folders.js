@@ -1,12 +1,14 @@
 // User asset folders: collections of catalog assets chosen by the author, stored in the project
-// (gameProject.assetFolders). The catalog itself stays virtual and is never modified; an asset
-// keeps its original category and may additionally be filed in one user folder.
+// (gameProject.assetFolders). The shared catalog is never modified; an explicitly placed
+// asset has one project-local location, rather than a copy in its original category.
 // Model: {folders:[{id,name,parent:string|null}],items:{assetKey:folderId}} where assetKey = packId + '::' + assetId
 // (the Project pack the asset is listed in, then its id). Pure functions only.
 // A folder's parent is another user folder, null (the root of Assets) or one of the project's own folders below.
 // An editor that does not know the latter shows such a folder at the root: nothing is lost.
 export const systemFolders=Object.freeze({'project-scenes':'Scènes','project-scripts':'Scripts','project-blueprints':'Blueprints','project-prefabs':'Prefabs','project-documents':'Documents','project-imports':'Imports'});
 export const isSystemFolder=id=>typeof id==='string'&&Object.hasOwn(systemFolders,id);
+export const assetRootFolder='project-root';
+const reservedFolder=id=>id===assetRootFolder||isSystemFolder(id);
 export const assetKey=(packId,assetId)=>packId+'::'+assetId;
 export function parseAssetKey(key){const at=typeof key==='string'?key.indexOf('::'):-1;return at>0?{packId:key.slice(0,at),assetId:key.slice(at+2)}:null}
 export const userFolderPrefix='user:';
@@ -25,7 +27,7 @@ export function sanitizeAssetFolders(value){
  const seen=new Set(),names=new Map();
  for(const raw of value.folders){
   if(out.folders.length>=maxUserFolders)break;
-  if(!raw||!safeId(raw.id)||isSystemFolder(raw.id)||seen.has(raw.id))continue;
+  if(!raw||!safeId(raw.id)||reservedFolder(raw.id)||seen.has(raw.id))continue;
   const name=cleanFolderName(raw.name);if(!name)continue;
   seen.add(raw.id);out.folders.push({id:raw.id,name,parent:safeId(raw.parent)?raw.parent:null});
  }
@@ -36,7 +38,7 @@ export function sanitizeAssetFolders(value){
  for(const f of out.folders){const key=(f.parent||'')+'|'+f.name.toLowerCase();if(names.has(key)){let n=2,next;do next=f.name.slice(0,maxFolderName-5)+' ('+n++ +')';while(names.has((f.parent||'')+'|'+next.toLowerCase()));f.name=next}names.set((f.parent||'')+'|'+f.name.toLowerCase(),1)}
  if(value.items&&typeof value.items==='object'){
   let count=0;
-  for(const [asset,folder] of Object.entries(value.items)){if(count>=maxFiledAssets)break;if(safeAsset(asset)&&ids.has(folder)){out.items[asset]=folder;count++}}
+  for(const [asset,folder] of Object.entries(value.items)){if(count>=maxFiledAssets)break;if(safeAsset(asset)&&(ids.has(folder)||reservedFolder(folder))){out.items[asset]=folder;count++}}
  }
  return out;
 }
@@ -87,7 +89,7 @@ export function moveFolder(model,id,parent){
 // folder=null releases the asset (it is then only found through its catalog category).
 export function fileAsset(model,assetId,folder){
  if(!safeAsset(assetId))return fail('Asset invalide.');
- if(folder&&!findFolder(model,folder))return fail('Dossier introuvable.');
+ if(folder&&!reservedFolder(folder)&&!findFolder(model,folder))return fail('Dossier introuvable.');
  if(!folder&&!(assetId in model.items))return {ok:true,model};
  if(folder&&model.items[assetId]===folder)return {ok:true,model};
  if(folder&&!(assetId in model.items)&&Object.keys(model.items).length>=maxFiledAssets)return fail('Limite d’assets rangés atteinte.');
@@ -95,15 +97,15 @@ export function fileAsset(model,assetId,folder){
 }
 /**
  * File several assets and move several folders at once: all of them or none. A folder below another selected one
- * moves with it. `target`: a user folder, a project folder (folders only) or null (the root; assets leave their folder).
+ * moves with it. `target`: user/system folder, assetRootFolder (Assets), or null (release to original location).
  */
 export function moveItems(model,{assets=[],folders=[]},target=null){
- if(target&&!isSystemFolder(target)&&!findFolder(model,target))return fail('Dossier cible introuvable.');
+ if(target&&!reservedFolder(target)&&!findFolder(model,target))return fail('Dossier cible introuvable.');
  const tops=folders.filter(id=>findFolder(model,id)&&!folders.some(other=>other!==id&&descendantIds(model,other).includes(id)));
  let next=model;
- for(const id of tops){const r=moveFolder(next,id,target);if(!r.ok)return r;next=r.model}
- if(!isSystemFolder(target))for(const key of assets){const r=fileAsset(next,key,target);if(!r.ok)return r;next=r.model}
- return {ok:true,model:next,folders:tops.length,assets:isSystemFolder(target)?0:assets.length};
+ for(const id of tops){const r=moveFolder(next,id,target===assetRootFolder?null:target);if(!r.ok)return r;next=r.model}
+ for(const key of assets){const r=fileAsset(next,key,target);if(!r.ok)return r;next=r.model}
+ return {ok:true,model:next,folders:tops.length,assets:assets.length};
 }
 export const assetFolderId=(model,assetId)=>model.items[assetId]||null;
 // Assets inside a folder include those of its sub-folders (like opening a folder tree).
@@ -136,4 +138,32 @@ export function prefabFolderDropSource(root,prefabs){
  if(!link||link.rootId!==root.id)return {ok:true,prefab:null};
  const prefab=prefabs.find(p=>p.id===link.prefabId);
  return prefab?{ok:true,prefab}:fail('Source du prefab absente : '+root.name);
+}
+
+// The direct contents of a directory are distinct from the recursive folder
+// utilities retained for legacy callers. Opening a parent does not show its
+// children's files as duplicates.
+export function directAssetKeys(model,folderId){return Object.entries(model.items).filter(([,folder])=>folder===folderId).map(([key])=>key)}
+// The same library record can appear in collections and aggregate catalog views.
+// Project-owned files keep their source namespace; 2D and 3D remain distinct.
+export function assetPlacementIdentity(key,packType){
+ const parsed=parseAssetKey(key);if(!parsed||parsed.packId.startsWith('project-'))return key;
+ const type=packType(parsed.packId);return type?'library:'+type+'::'+parsed.assetId:key;
+}
+export function assetPlacementIndex(model,packType){
+ const placed=new Map();
+ for(const [key,folder] of Object.entries(model.items)){
+  const identity=assetPlacementIdentity(key,packType);
+  if(!placed.has(identity))placed.set(identity,new Set());
+  placed.get(identity).add(folder);
+ }
+ return placed;
+}
+// Explicit moves consolidate aliases of the selected record, without changing
+// any unrelated legacy assignments. The transaction remains all-or-nothing.
+export function moveAssetItems(model,items,target,packType){
+ const assets=[...new Map((items.assets||[]).map(key=>[assetPlacementIdentity(key,packType),key])).values()];
+ const selected=new Set(assets.map(key=>assetPlacementIdentity(key,packType)));
+ const next={folders:model.folders,items:Object.fromEntries(Object.entries(model.items).filter(([key])=>!selected.has(assetPlacementIdentity(key,packType))))};
+ return moveItems(next,{assets,folders:items.folders||[]},target);
 }

@@ -57,3 +57,5 @@ conservés). Refuser la confirmation ne modifie rien.
   dont la géométrie n'est pas encore chargée affiche l'étape 1 incomplète.
 - La validation visuelle (pose, mains, ancrages) reste la recette Play de
   Hardi : aucun diagnostic ne remplace l'œil sur chaque variante.
+
+> Note : la prévisualisation ne modifie ni la scène sauvegardée ni les paramètres de Play.

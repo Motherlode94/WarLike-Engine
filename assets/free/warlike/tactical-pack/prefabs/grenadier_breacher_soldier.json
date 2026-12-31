@@ -426,7 +426,7 @@
           ],
           "rotationOffset": [
             0,
-            28,
+            -12,
             0
           ],
           "followRotation": true,
@@ -434,17 +434,17 @@
             "enabled": true,
             "position": [
               -0.0088,
-              0.0434,
-              0.112
+              0,
+              0.19
             ]
           },
           "carry": {
             "enabled": true,
             "joint": "spine",
             "offset": [
-              -0.04,
-              0.15,
-              0.24
+              -0.06,
+              0.26,
+              0.22
             ]
           }
         }

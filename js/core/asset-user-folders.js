@@ -114,3 +114,26 @@ export function folderCounts(model,assetIds){const direct={};for(const id of ass
 export function folderTree(model){const out=[],walk=(parent,depth,system)=>{for(const f of folderChildren(model,parent).slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}))){out.push({folder:f,depth,system});walk(f.id,depth+1,system)}};walk(null,0,null);for(const id of Object.keys(systemFolders))walk(id,1,id);return out}
 // Asset keys filed in a folder, sub-folders included.
 export function keysInFolder(model,folderId){const ids=new Set(descendantIds(model,folderId));return Object.entries(model.items).filter(([,folder])=>ids.has(folder)).map(([key])=>key)}
+
+// Hierarchy -> Project: store references to the new prefabs in the requested user folder.
+export function planPrefabFolderDrop(value,folder,count){
+ const model=sanitizeAssetFolders(value);
+ if(!folder)return {ok:true,model};
+ if(!findFolder(model,folder))return fail('Dossier cible introuvable.');
+ if(Object.keys(model.items).length+count>maxFiledAssets)return fail('Limite d’assets rangés atteinte.');
+ return {ok:true,model};
+}
+export function fileCreatedPrefabs(value,folder,prefabs){
+ const model=sanitizeAssetFolders(value),keys=[...new Set(prefabs.map(p=>assetKey('project-prefabs',p.id)))];
+ const plan=planPrefabFolderDrop(model,folder,keys.filter(key=>!Object.hasOwn(model.items,key)).length);if(!plan.ok||!folder)return plan;
+ return moveItems(plan.model,{assets:keys},folder);
+}
+
+
+// Existing instance roots are filed by reference, not cloned or modified.
+export function prefabFolderDropSource(root,prefabs){
+ const link=root?.prefabLinks?.[0]||(root?.prefabSourceId?{prefabId:root.prefabSourceId,rootId:root.prefabInstanceRootId??root.id}:null);
+ if(!link||link.rootId!==root.id)return {ok:true,prefab:null};
+ const prefab=prefabs.find(p=>p.id===link.prefabId);
+ return prefab?{ok:true,prefab}:fail('Source du prefab absente : '+root.name);
+}

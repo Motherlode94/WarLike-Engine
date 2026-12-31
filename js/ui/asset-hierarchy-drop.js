@@ -24,6 +24,7 @@ import {applyMaterialToEntity} from '../core/inspector-order.js';
 import {readPrefabs,prefabMode,makePrefabHierarchy,updatePrefab} from '../core/prefab-library.js';
 import {resolveAnimatorSceneTarget} from './project-animator-assets.js';
 import {inspectedObjects} from './inspector-context.js';
+import {planPrefabFolderDrop,fileCreatedPrefabs,folderPath,prefabFolderDropSource,assetKey,sanitizeAssetFolders} from '../core/asset-user-folders.js';
 
 export const assetDragType='application/x-warlike-asset',objectDragType='application/x-warlike-object',materialDragType='application/x-warlike-material';
 // Unity: dragging a GameObject onto an existing prefab asset replaces that asset
@@ -85,6 +86,7 @@ export function installAssetHierarchyDrops(){
  const hierarchy=event=>has(event,assetDragType)?event.target.closest?.('#objects'):null;
  // The Project window minus the Hierarchy-bound content: a prefab is an asset.
  const project=event=>has(event,objectDragType)?event.target.closest?.('#projectPanel'):null;
+ const folderTarget=event=>event.target.closest?.('[data-prefab-drop-folder]');
  // Material → object under the pointer (Hierarchy row, Scene view) or the inspected object.
  const materialTarget=event=>{
   if(!has(event,materialDragType))return null;
@@ -101,7 +103,7 @@ export function installAssetHierarchyDrops(){
   const list=hierarchy(event),panel=list?null:project(event);
   if(!list&&!panel)return;
   clear();event.preventDefault();event.dataTransfer.dropEffect='copy';
-  (list?event.target.closest('.unity-hierarchy-row')||list:panel).classList.add('editor-asset-drop-target');
+  (list?event.target.closest('.unity-hierarchy-row')||list:folderTarget(event)||panel).classList.add('editor-asset-drop-target');
  });
  document.addEventListener('drop',event=>{
   const material=materialTarget(event);
@@ -137,12 +139,25 @@ export function installAssetHierarchyDrops(){
     const replaced=replacePrefabWith(picker.value,roots[0],state.entities,{mode:workspace.mode});
     state.selected=[roots[0].id];record('Remplacer le prefab '+replaced.name);notify();status('Prefab remplacé : '+replaced.name);return;
    }
-   const names=roots.map(root=>createLinkedPrefab(root).name);
-   state.selected=roots.map(o=>o.id);record('Créer '+names.length+' prefab(s) par glisser-déposer');notify();
-   status('Prefab créé : '+names.join(', '));
+   const folder=folderTarget(event)?.dataset.prefabDropFolder||null;
+   const library=folder?readPrefabs():[],sources=roots.map(root=>folder?prefabFolderDropSource(root,library):{ok:true,prefab:null});
+   const invalid=sources.find(s=>!s.ok);if(invalid)throw Error(invalid.error);
+   const model=sanitizeAssetFolders(gameProject.assetFolders);
+   const existingKeys=[...new Set(sources.filter(s=>s.prefab).map(s=>assetKey('project-prefabs',s.prefab.id)))];
+   const needed=sources.filter(s=>!s.prefab).length+existingKeys.filter(key=>!Object.hasOwn(model.items,key)).length;
+   const plan=planPrefabFolderDrop(model,folder,needed);if(!plan.ok)throw Error(plan.error);
+   const prefabs=roots.map((root,i)=>sources[i].prefab||createLinkedPrefab(root));
+   if(folder){
+    const filed=fileCreatedPrefabs(plan.model,folder,prefabs);if(!filed.ok)throw Error(filed.error);
+    gameProject.assetFolders=filed.model;
+   }
+   const names=prefabs.map(p=>p.name);
+   state.selected=roots.map(o=>o.id);record((folder?'Ranger ou créer ':'Créer ')+names.length+' prefab(s) par glisser-déposer');notify();
+   status((folder?'Prefab(s) rangé(s) : ':'Prefab créé : ')+names.join(', ')+(folder?' dans '+folderPath(gameProject.assetFolders,folder):''));
   }catch(error){status('Dépôt refusé : '+error.message)}
  });
  document.addEventListener('dragend',clear);
  document.addEventListener('dragleave',event=>{if(!event.relatedTarget)clear()});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')clear()});
 }
+

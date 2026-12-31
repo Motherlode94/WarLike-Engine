@@ -91,3 +91,24 @@ test('portrait Canvas uses new viewport, not a stale 1024 x 768 layout',()=>{
  assert.ok(Math.abs(portrait.x+60)<1e-8);assert.ok(Math.abs(portrait.width-1200)<1e-8);
  assert.deepEqual(uiLayoutTree(arr,1080,1920)[0].rect,portrait);
 });
+
+test('one corrupt Canvas/RectTransform does not take down the whole HUD layout',()=>{
+ // Legacy save / script / imported scene: inverted anchors, out-of-range pivot, tiny reference
+ // resolution, unknown render mode. Layout repairs a copy; authored data stays untouched and
+ // the strict validators still reject these values for authoring.
+ const badRect={anchorMin:[.8,1.4],anchorMax:[.2,-.5],pivot:[2,.5],anchoredPosition:[0,0],sizeDelta:[200,60]};
+ const entities=[
+  {id:1,uiCanvas:{...defaultUiCanvas(),referenceResolution:[10,10],renderMode:'hologram'}},
+  {id:2,parentId:1,uiRect:defaultUiRect(),uiElement:{kind:'text',text:'ok'}},
+  {id:3,parentId:1,uiRect:badRect,uiElement:{kind:'text',text:'corrupt'}},
+  {id:4,uiCanvas:defaultUiCanvas()},
+  {id:5,parentId:4,uiRect:defaultUiRect(),uiElement:{kind:'panel'}}
+ ];
+ const items=uiLayoutTree(entities,1920,1080);
+ assert.deepEqual(items.map(x=>x.id).sort(),[2,3,5]);
+ for(const item of items)assert.ok([item.rect.x,item.rect.y,item.rect.width,item.rect.height].every(Number.isFinite));
+ assert.deepEqual(badRect.anchorMin,[.8,1.4]);
+ assert.deepEqual(entities[0].uiCanvas.referenceResolution,[10,10]);
+ assert.throws(()=>validateUiRect(badRect));
+ assert.throws(()=>validateUiCanvas(entities[0].uiCanvas));
+});

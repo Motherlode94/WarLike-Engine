@@ -41,8 +41,27 @@ export function validateUiRect(value={}){
  rect.enabled=rect.enabled!==false;
  return rect;
 }
+// Reading a saved scene must never let one corrupt Canvas/RectTransform (legacy save, script,
+// imported scene) take down the whole HUD, the Scene View Rect Tool or the Inspector: layout and
+// display repair a copy deterministically (clamp, swap inverted anchors, fall back to defaults)
+// without mutating the authored data. validateUiCanvas/validateUiRect stay strict for authoring.
+export function repairUiCanvas(value){
+ const canvas=value&&typeof value==='object'&&!Array.isArray(value)?{...value}:{};
+ if(!['overlay','camera','world'].includes(canvas.renderMode))canvas.renderMode='overlay';
+ if(!['constantPixelSize','scaleWithScreenSize'].includes(canvas.scaleMode))canvas.scaleMode='scaleWithScreenSize';
+ canvas.referenceResolution=vector(canvas.referenceResolution,[1920,1080]).map(n=>clamp(n,64,16384));
+ return validateUiCanvas(canvas);
+}
+export function repairUiRect(value){
+ const rect=value&&typeof value==='object'&&!Array.isArray(value)?{...value}:{};
+ for(const key of ['anchorMin','anchorMax','pivot'])rect[key]=vector(rect[key],defaultUiRect()[key]).map(n=>clamp(n,0,1));
+ for(let i=0;i<2;i++)if(rect.anchorMin[i]>rect.anchorMax[i])[rect.anchorMin[i],rect.anchorMax[i]]=[rect.anchorMax[i],rect.anchorMin[i]];
+ rect.anchoredPosition=vector(rect.anchoredPosition,[0,0]).map(n=>clamp(n,-100000,100000));
+ rect.sizeDelta=vector(rect.sizeDelta,[200,60]).map(n=>clamp(n,-100000,100000));
+ return validateUiRect(rect);
+}
 export function uiCanvasScale(canvas,width,height){
- const c=validateUiCanvas(canvas);
+ const c=repairUiCanvas(canvas);
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Viewport UI invalide');
  if(c.scaleMode==='constantPixelSize')return 1;
  const [rw,rh]=c.referenceResolution;
@@ -51,7 +70,7 @@ export function uiCanvasScale(canvas,width,height){
 }
 // Coordinates use top-left origin on screen and Unity-style Y-up anchoredPosition.
 export function resolveUiRect(rect,parent){
- const r=validateUiRect(rect);
+ const r=repairUiRect(rect);
  if(!parent||![parent.x,parent.y,parent.width,parent.height].every(Number.isFinite))throw Error('Parent RectTransform invalide');
  const min=[parent.x+parent.width*r.anchorMin[0],parent.y+parent.height*(1-r.anchorMax[1])];
  const extent=[parent.width*(r.anchorMax[0]-r.anchorMin[0]),parent.height*(r.anchorMax[1]-r.anchorMin[1])];
@@ -95,7 +114,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   if(depth>32||result.length>=maxNodes||visiting.has(entity.id))return;
   if(entity.uiRect?.enabled===false)return;
   visiting.add(entity.id);
-  const ownRect=validateUiRect(entity.uiRect||{});
+  const ownRect=repairUiRect(entity.uiRect||{});
   let rect=override||resolveUiRect(entity.uiRect||{},parentRect);
   rect=applyAspectRatioFitter(entity,rect,parentRect);
   const children=childrenOf(entity.id),group=layoutGroupOf(entity);
@@ -109,7 +128,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   const state=inheritGroup(inherited,entity);
   const control=Object.entries(uiControlKinds).find(([key])=>entity[key]&&entity[key].enabled!==false);
   const element=control?{...(entity.uiElement||{}),kind:control[1],control:entity[control[0]],componentKey:control[0]}:entity.uiElement;
-  if(!hidden(entity)&&(element?.kind&&element.kind!=='none'||all))result.push({...(all?{parentRect,driven,empty:!(element?.kind&&element.kind!=='none')}:{}),id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,...(entity.uiTextPro&&entity.uiTextPro.enabled!==false&&['text','button'].includes(element?.kind)?{textPro:entity.uiTextPro}:{}),rect,element,sortOrder:validateUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
+  if(!hidden(entity)&&(element?.kind&&element.kind!=='none'||all))result.push({...(all?{parentRect,driven,empty:!(element?.kind&&element.kind!=='none')}:{}),id:entity.id,canvasId:canvas.id,textScale:canvas.uiCanvas.scaleText===true?uiCanvasScale(canvas.uiCanvas,viewportWidth,viewportHeight):1,parentId:entity.parentId??null,...(entity.uiTextPro&&entity.uiTextPro.enabled!==false&&['text','button'].includes(element?.kind)?{textPro:entity.uiTextPro}:{}),rect,element,sortOrder:repairUiCanvas(canvas.uiCanvas).sortOrder,depth,alpha:state.alpha,interactable:state.interactable,blocksRaycasts:state.blocksRaycasts,clip:inherited.clip||null,
    ...(entity.uiMask&&entity.uiMask.enabled!==false&&entity.uiMask.showMaskGraphic===false||entity.uiElement?.enabled===false?{hiddenGraphic:true}:{})});
   const placed=new Map(group?layoutChildren(group,rect,participants).map(r=>[r.id,r.rect]):[]);
   const childRects=children.map(child=>({child,rect:placed.get(child.id)||resolveUiRect(child.uiRect||{},rect)}));
@@ -124,7 +143,7 @@ export function uiLayoutTree(entities,viewportWidth,viewportHeight,{maxNodes=102
   visiting.delete(entity.id);
  };
  for(const canvas of canvasNodes){
-  const settings=validateUiCanvas(canvas.uiCanvas),world=settings.renderMode==='world';
+  const settings=repairUiCanvas(canvas.uiCanvas),world=settings.renderMode==='world';
   // World Space: the canvas has its own size (its RectTransform) and no Canvas Scaler.
   const worldSize=world?(()=>{const sd=Array.isArray(canvas.uiRect?.sizeDelta)?canvas.uiRect.sizeDelta:[];return sd[0]>0&&sd[1]>0?[sd[0],sd[1]]:settings.referenceResolution})():null;
   const scale=world?1:uiCanvasScale(settings,viewportWidth,viewportHeight);

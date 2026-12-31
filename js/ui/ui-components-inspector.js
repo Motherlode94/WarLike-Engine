@@ -1,4 +1,4 @@
-import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,uiLayoutTree,resolveUiRect} from '../core/ui-canvas-layout.js';
+import {defaultUiCanvas,defaultUiRect,defaultUiElement,validateUiCanvas,validateUiRect,repairUiCanvas,repairUiRect,uiLayoutTree,resolveUiRect} from '../core/ui-canvas-layout.js';
 import {UI_ANCHOR_H,UI_ANCHOR_V,uiAnchorPresetOf,applyUiAnchorPreset,uiRectOffsets,setUiRectOffset} from '../core/ui-rect-edit.js';
 import {childAlignments,readUiFontFile,registerUiFont,uiFontState,uiFontElement} from '../core/ui-layout-components.js';
 import {state,notify} from '../core/state.js';
@@ -71,7 +71,7 @@ export function uiRectPlacement(entity){
  const byId=id=>state.entities.find(e=>e.id===id);let canvas=entity;for(let i=0;canvas&&!canvas.uiCanvas&&i<64;i++)canvas=canvas.parentId!=null?byId(canvas.parentId):null;
  if(!canvas||canvas===entity)return null;
  // The canvas is laid out at the size of the game view (Canvas Scaler), in canvas units.
- const view=globalThis.document?.getElementById?.('viewport'),ref=validateUiCanvas(canvas.uiCanvas).referenceResolution;
+ const view=globalThis.document?.getElementById?.('viewport'),ref=repairUiCanvas(canvas.uiCanvas).referenceResolution;
  // While the Canvas is edited flat, at the screen size chosen there.
  const flat=canvasEditSize(),w=flat?flat[0]:view?.clientWidth>0?view.clientWidth:ref[0],h=flat?flat[1]:view?.clientHeight>0?view.clientHeight:ref[1];
  let item=null;try{item=uiLayoutTree(state.entities,w,h,{all:true}).find(i=>i.id===entity.id)}catch{}
@@ -81,7 +81,7 @@ export function uiRectPlacement(entity){
 }
 const presetGlyph=(h,v)=>{const x={left:'◧',center:'▣',right:'◨',stretch:'⇔',custom:'·'}[h],y={top:'⬒',middle:'▣',bottom:'⬓',stretch:'⇕',custom:'·'}[v];return h==='stretch'&&v==='stretch'?'⤧':h==='custom'||v==='custom'?'⌖':x+y};
 function rectTransformFields(body,entity,{save,disabled}){
- const placement=uiRectPlacement(entity),r=validateUiRect(entity.uiRect),preset=uiAnchorPresetOf(r);
+ const placement=uiRectPlacement(entity),r=repairUiRect(entity.uiRect),preset=uiAnchorPresetOf(r);
  const commit=(next,label)=>{entity.uiRect=validateUiRect(next);record('RectTransform '+label);notify()};
  const head=document.createElement('div');head.className='warlike-rect-head';head.style.cssText='display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px';
  // Anchor presets (Unity's square button): Shift also sets the pivot, Alt also moves the element.
@@ -150,9 +150,10 @@ export function renderUiComponentsInspector(root,entity){
   }body.append(row);
  };
  if(entity.uiCanvas){
-  entity.uiCanvas=validateUiCanvas(entity.uiCanvas);
+  let canvasRepaired=false;try{entity.uiCanvas=validateUiCanvas(entity.uiCanvas)}catch{entity.uiCanvas=repairUiCanvas(entity.uiCanvas);canvasRepaired=true}
   const mode=entity.uiCanvas.renderMode;
   const body=panel(root,mode==='world'?'UI Canvas · World Space':mode==='camera'?'UI Canvas · Screen Space - Camera':'UI Canvas · Overlay');
+  if(canvasRepaired){const note=document.createElement('p');note.className='inspector-note';note.textContent='Valeurs Canvas invalides réparées pour l’affichage (bornées) : vérifie-les puis sauvegarde.';body.append(note)}
   // Unity Render Mode. World Space: the canvas is a plane in the scene, sized by its RectTransform.
   {const row=document.createElement('label');row.className='property-row';const caption=document.createElement('span');caption.textContent='Render Mode';
    const select=document.createElement('select');select.disabled=state.playing;select.setAttribute('aria-label','Render Mode');
@@ -170,8 +171,9 @@ export function renderUiComponentsInspector(root,entity){
  }
  if(entity.uiRect&&entity.uiCanvas&&entity.uiCanvas.renderMode!=='world'){const body=panel(root,'UI RectTransform');const note=document.createElement('p');note.className='inspector-note';note.textContent='Le Canvas occupe tout l’écran : sa taille suit le Canvas Scaler. Place ses enfants, pas lui.';body.append(note)}
  else if(entity.uiRect){
-  entity.uiRect=validateUiRect(entity.uiRect);
+  let rectRepaired=false;try{entity.uiRect=validateUiRect(entity.uiRect)}catch{entity.uiRect=repairUiRect(entity.uiRect);rectRepaired=true}
   const body=panel(root,'UI RectTransform');body.parentElement.open=true; // Unity shows the RectTransform first, unfolded
+  if(rectRepaired){const note=document.createElement('p');note.className='inspector-note';note.textContent='Valeurs RectTransform invalides réparées pour l’affichage (ancres bornées/remises en ordre) : vérifie-les puis sauvegarde.';body.append(note)}
   rectTransformFields(body,entity,{save,disabled:state.playing});
   // What the fields above already say in another way is folded.
   const more=document.createElement('details'),title=document.createElement('summary');more.className='warlike-rect-more';title.textContent='Ancres et pivot (valeurs)';more.append(title);body.append(more);

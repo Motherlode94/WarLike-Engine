@@ -6,6 +6,7 @@ import {gameViewCamera} from './game-view-detached.js';
 import {bindStrategyInput,updateStrategyCamera3d,STRATEGY_MODES_3D} from './strategy-camera.js';
 import {transportMovedPlatforms3d,rememberPlatforms3d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
+import {updateWarAI} from './warai-runtime.js';
 import {CameraTransition3d} from './camera-transition-3d.js';
 import {V,clamp,objectBounds3d,playableActor,record,sceneCamera3d,view3d,EDITOR_MAX_RADIUS_3D,EDITOR_MIN_RADIUS_3D,editorCameraPose3d} from './viewport-3d-shared.js';
 import {getModelGeometry} from '../assets/real-models-3d.js';
@@ -66,6 +67,7 @@ export function createGameFlow3d(vp){
   tickEngineDiagnostics(dt);
   if(gameplayInputBlocked())state.keyPresses?.clear();
   // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
+  profileScope('warai',()=>updateWarAI(state.entities,dt,'3d'));
   updateNavMeshAgents(state.entities,dt,'3d');
   transportMovedPlatforms3d(state.entities);
   if(vp.physicsSession){

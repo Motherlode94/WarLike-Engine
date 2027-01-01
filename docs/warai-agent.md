@@ -1,4 +1,4 @@
-# WarAI — mémoire, perception et décision (WARAI.02)
+# WarAI — mémoire, perception, décision et Play (WARAI.02 + WARAI.03)
 
 Deuxième brique de WarAI, au-dessus du planificateur
 [WARAI.01](warai-cognitive-core.md) qui décide **quand** un agent réfléchit.
@@ -14,14 +14,14 @@ un avantage.
 |---|---|
 | Blackboard, perception, décision par utilité (`js/core/warai-agent.js`) | Disponible, testé |
 | Branchement sur le planificateur WARAI.01 (`registerWarAIAgent`) | Disponible, testé |
-| Appel automatique pendant Play et dans les jeux exportés | **Pas encore** |
-| Composant dans l'Inspector | **Pas encore** |
+| Appel automatique pendant Play et dans les jeux exportés | Disponible (WARAI.03) |
+| Composant dans l'Inspector | Disponible : « WarAI Agent » (WARAI.03) |
 | Accès depuis WarScript, WarNode ou Blueprint | **Pas encore** |
 | Comportements prêts à l'emploi (patrouille, couvert, secours…) | **Pas encore** |
 
-Aujourd'hui, seul du code JavaScript qui importe le module peut l'utiliser,
-et il doit appeler `tick()` du planificateur lui-même. Aucun personnage ne
-devient « intelligent » en installant cette brique.
+Depuis WARAI.03, Hardi pose le composant **WarAI Agent** sur une unité dans
+l'Inspector et Play l'appelle automatiquement. Le code JavaScript peut
+toujours utiliser les briques directement.
 
 ## Les trois pièces
 
@@ -117,8 +117,32 @@ agent.unregister();
 
 Tests : `tests/warai-agent.test.mjs`.
 
+## WARAI.03 — composant Inspector et Play
+
+Ajoute **WarAI Agent** (catégorie Navigation) sur une unité, avec un
+**Nav Mesh Agent** sur le même objet pour le déplacement. Paramètres
+Inspector : faction (vide = lue sur `RTSUnitIdentity`), portée de perception,
+rythmes perception/décision, mémoire des contacts, distance d'engagement
+préférée, distance et seuil de repli, poids Tenir / Engager / Replier, marge
+de bascule et durée minimale d'action.
+
+Pendant Play, la frame appelle WarAI après les scripts et avant le gameplay
+(NavMesh, physique) : perception des unités actives des factions connues dans
+la portée, dernière position connue avec oubli, décision par utilité, puis
+destination NavMesh — recalculée seulement à la bascule d'action ou quand la
+cible a vraiment bougé. À l'arrêt de Play, mémoires et décisions sont
+effacées. La décision courante est lisible sur l'objet (`_waraiAction`,
+`_waraiTargetId`) pour les scripts et le HUD.
+
+Limites honnêtes : pas de ligne de vue (la portée est un rayon, les murs ne
+bloquent pas encore la perception), pas de tir ni de couvert dans WarAI
+(les scripts RTS existants gardent ces règles), repli seulement si la santé
+est exposée (`health01` ou `RTSUnitHealth`), aucun accès WarScript/WarNode
+pour l'instant. Même code pour toutes les factions, aucun avantage.
+
+Tests : `tests/warai-runtime.test.mjs`.
+
 ## Suite prévue
 
-WARAI.03 : composant Inspector et appel automatique pendant Play, pour que
-Hardi pose un agent WarAI sur une unité sans écrire de JavaScript. Ensuite
-seulement, les comportements prêts à l'emploi, un par un, validés en Play.
+Comportements prêts à l'emploi un par un (couvert, secours, patrouille),
+validés en Play par Hardi, puis accès WarScript/WarNode.

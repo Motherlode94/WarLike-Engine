@@ -188,7 +188,8 @@ export const componentDependencies=Object.freeze({
  rigidbody2d:['joint2d','constantForce2d','compositeCollider2d'],
  tilemap2d:['tilemapCollider2d'],
  collider3d:['rigidbody3d','joint3d'],
- rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d']
+ rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d'],
+ navMeshAgent:['waraiAgent']
 });
 export function componentRemovalBlockers(object,id){
  return (Object.hasOwn(componentDependencies,id)?componentDependencies[id]:[]).filter(dependent=>object?.[dependent]!=null);

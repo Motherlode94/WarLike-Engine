@@ -8,7 +8,8 @@ import {
   warAIFactionId,
   warAIHealth01
 } from '../js/core/warai-runtime.js';
-import {agentState, defaultNavMeshAgent} from '../js/core/nav-mesh-agent.js';
+import {defaultNavMeshAgent} from '../js/core/nav-mesh-agent.js';
+const fakeNav = () => createWarAIRuntime({setDestination:(entities,entity,point)=>{entity._testDestination=point},resetPath:(entity)=>{entity._testDestination=null}});
 
 const PX = 64;
 function unit(id, factionId, xM, extra = {}) {
@@ -60,24 +61,23 @@ test('faction and health are read from the scene, never guessed', () => {
 });
 
 test('Play tick perceives a hostile in range and engages via NavMesh', () => {
-  const runtime = createWarAIRuntime();
+  const runtime = fakeNav();
   const self = agentUnit(1, 0, 0);
   const hostile = unit(2, 1, 40);
   const ally = unit(3, 0, 5);
   run(runtime, [self, hostile, ally]);
   assert.equal(self._waraiAction, 'engage');
   assert.equal(self._waraiTargetId, '2');
-  const state = agentState(self);
-  assert.ok(state.destination, 'destination set on the Nav Mesh Agent');
-  assert.ok(state.destination.x > self.x, 'moves toward the hostile');
-  assert.ok(state.destination.x < hostile.x, 'stops at the preferred range, not on the hostile');
+  assert.ok(self._testDestination, 'destination set on the Nav Mesh Agent');
+  assert.ok(self._testDestination.x > self.x, 'moves toward the hostile');
+  assert.ok(self._testDestination.x < hostile.x, 'stops at the preferred range, not on the hostile');
   assert.equal(runtime.snapshot().agents[0].contacts, 2, 'ally and hostile both perceived');
   runtime.reset();
   assert.equal(self._waraiAction, undefined, 'reset clears runtime decision from the object');
 });
 
 test('holds with no hostile in range and ignores allies as targets', () => {
-  const runtime = createWarAIRuntime();
+  const runtime = fakeNav();
   const self = agentUnit(1, 0, 0);
   const ally = unit(2, 0, 5);
   const farHostile = unit(3, 1, 500);
@@ -87,17 +87,16 @@ test('holds with no hostile in range and ignores allies as targets', () => {
 });
 
 test('retreats away from the hostile when health is low', () => {
-  const runtime = createWarAIRuntime();
+  const runtime = fakeNav();
   const self = agentUnit(1, 1, 0, {health01: 0.1});
   const hostile = unit(2, 0, 30);
   run(runtime, [self, hostile]);
   assert.equal(self._waraiAction, 'retreat');
-  const state = agentState(self);
-  assert.ok(state.destination && state.destination.x < self.x, 'destination away from the hostile');
+  assert.ok(self._testDestination && self._testDestination.x < self.x, 'destination away from the hostile');
 });
 
 test('both factions run the same code with no advantage', () => {
-  const runtime = createWarAIRuntime();
+  const runtime = fakeNav();
   const a = agentUnit(1, 0, 0);
   const b = agentUnit(2, 1, 40);
   run(runtime, [a, b]);
@@ -107,7 +106,7 @@ test('both factions run the same code with no advantage', () => {
 });
 
 test('disabled or removed agents are unregistered and cleaned', () => {
-  const runtime = createWarAIRuntime();
+  const runtime = fakeNav();
   const self = agentUnit(1, 0, 0);
   const hostile = unit(2, 1, 40);
   run(runtime, [self, hostile]);

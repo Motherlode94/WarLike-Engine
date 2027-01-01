@@ -152,7 +152,7 @@ function nearestHostile(/** @type {any[]} */ contacts, /** @type {any} */ factio
  * One WarAI runtime for a Play session. tick() is called by the Play frame
  * (runtime-session); outside Play nothing runs and no memory is kept.
  */
-export function createWarAIRuntime({budgetMs = 4} = {}) {
+export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDestination, resetPath = resetAgentPath} = {}) {
   const core = createCognitiveCore({budgetMs});
   /** @type {Map<any, any>} */
   const records = new Map();
@@ -207,7 +207,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
 
     if (decision.id === 'hold' || !hostile) {
       if (decision.switched && record.lastDestinationKey !== null) {
-        resetAgentPath(entity);
+        resetPath(entity);
         record.lastDestinationKey = null;
       }
       return;
@@ -220,7 +220,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
     if (decision.id === 'engage') {
       if (distanceM <= config.preferredRangeM) {
         if (record.lastDestinationKey !== null) {
-          resetAgentPath(entity);
+          resetPath(entity);
           record.lastDestinationKey = null;
         }
         return;
@@ -239,7 +239,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
     const key = `${decision.id}:${hostile.id}:${Math.round(targetM.x / 2)}:${Math.round(targetM.y / 2)}`;
     if (!decision.switched && key === record.lastDestinationKey) return;
     record.lastDestinationKey = key;
-    setAgentDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
+    setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
   }
 
   function register(/** @type {any} */ entity, /** @type {any} */ config, /** @type {any} */ factionId) {

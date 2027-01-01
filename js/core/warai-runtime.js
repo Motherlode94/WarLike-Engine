@@ -55,7 +55,7 @@ export const warAIAgentLabels = Object.freeze({
   minHoldMs: 'Durée minimale d’action (ms)'
 });
 
-function normalizeConfig(component) {
+function normalizeConfig(/** @type {any} */ component) {
   const d = defaultWarAIAgent();
   const c = component && typeof component === 'object' ? component : {};
   return {
@@ -78,7 +78,7 @@ function normalizeConfig(component) {
   };
 }
 
-function scriptValues(entity, name) {
+function scriptValues(/** @type {any} */ entity, /** @type {string} */ name) {
   const scripts = Array.isArray(entity?.warScripts) ? entity.warScripts : [];
   const script = scripts.find(s => s && s.enabled !== false &&
     (s.name === name || s.name === `${name}.wls`));
@@ -86,7 +86,7 @@ function scriptValues(entity, name) {
 }
 
 /** Faction of an entity: explicit component value, then RTSUnitIdentity, then a plain field. */
-export function warAIFactionId(entity, component = entity?.waraiAgent) {
+export function warAIFactionId(/** @type {any} */ entity, /** @type {any} */ component = entity?.waraiAgent) {
   const explicit = component && typeof component === 'object' ? component.factionId : '';
   if (explicit !== '' && explicit !== null && explicit !== undefined && String(explicit).trim() !== '') {
     return String(explicit).trim();
@@ -102,7 +102,7 @@ export function warAIFactionId(entity, component = entity?.waraiAgent) {
 }
 
 /** Health ratio when the scene exposes one; null when unknown (never guessed). */
-export function warAIHealth01(entity) {
+export function warAIHealth01(/** @type {any} */ entity) {
   if (Number.isFinite(Number(entity?.health01))) return clamp01(entity.health01);
   const health = scriptValues(entity, 'RTSUnitHealth');
   if (health) {
@@ -118,7 +118,7 @@ export function warAIHealth01(entity) {
   return null;
 }
 
-function isAlive(entity) {
+function isAlive(/** @type {any} */ entity) {
   const identity = scriptValues(entity, 'RTSUnitIdentity');
   if (identity && identity.alive === false) return false;
   const health = scriptValues(entity, 'RTSUnitHealth');
@@ -126,7 +126,7 @@ function isAlive(entity) {
   return true;
 }
 
-function positionM(entity, mode) {
+function positionM(/** @type {any} */ entity, /** @type {string} */ mode) {
   const point = agentPoint(entity, mode);
   return {
     x: point.x / PX,
@@ -135,7 +135,7 @@ function positionM(entity, mode) {
   };
 }
 
-function nearestHostile(contacts, factionId, selfPosition) {
+function nearestHostile(/** @type {any[]} */ contacts, /** @type {any} */ factionId, /** @type {any} */ selfPosition) {
   if (!factionId || !selfPosition) return null;
   let best = null;
   for (const contact of contacts || []) {
@@ -159,7 +159,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
   const records = new Map();
   let elapsedMs = 0;
 
-  function forget(entity) {
+  function forget(/** @type {any} */ entity) {
     const record = records.get(entity);
     if (!record) return false;
     record.agent?.unregister();
@@ -170,7 +170,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
     return true;
   }
 
-  function sense(record, entities, mode, inactive) {
+  function sense(/** @type {any} */ record, /** @type {any[]} */ entities, /** @type {string} */ mode, /** @type {Set<any>} */ inactive) {
     const self = record.entity;
     const config = record.config;
     const origin = positionM(self, mode);
@@ -193,7 +193,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
     return contacts;
   }
 
-  function apply(record, decision, entities, mode) {
+  function apply(/** @type {any} */ record, /** @type {any} */ decision, /** @type {any[]} */ entities, /** @type {string} */ mode) {
     const entity = record.entity;
     const config = record.config;
     const hostile = nearestHostile(
@@ -243,7 +243,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
     setAgentDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
   }
 
-  function register(entity, config, factionId) {
+  function register(/** @type {any} */ entity, /** @type {any} */ config, /** @type {any} */ factionId) {
     const record = {
       entity,
       config,
@@ -262,14 +262,14 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
         {id: 'hold', score: config.holdWeight},
         {
           id: 'engage',
-          score: ctx => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
+          score: (/** @type {any} */ ctx) => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
             ? config.engageWeight
             : 0
         },
         {
           id: 'retreat',
-          enabled: ctx => ctx.health01 !== null && ctx.health01 <= config.retreatBelowHealth,
-          score: ctx => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
+          enabled: (/** @type {any} */ ctx) => ctx.health01 !== null && ctx.health01 <= config.retreatBelowHealth,
+          score: (/** @type {any} */ ctx) => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
             ? config.retreatWeight
             : 0
         }
@@ -287,13 +287,13 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
         selfPosition: positionM(entity, record.mode),
         health01: warAIHealth01(entity)
       }),
-      apply: decision => apply(record, decision, record.entities, record.mode)
+      apply: (/** @type {any} */ decision) => apply(record, decision, record.entities, record.mode)
     });
     records.set(entity, record);
     return record;
   }
 
-  function tick(entities, dtSeconds, {mode = '3d'} = {}) {
+  function tick(/** @type {any[]} */ entities, /** @type {number} */ dtSeconds, {mode = '3d'} = {}) {
     if (!Array.isArray(entities)) return {agents: 0, processed: 0};
     const dtMs = clamp(finite(dtSeconds, 0) * 1000, 0, 250);
     if (records.size === 0 && !entities.some(entity => entity?.waraiAgent)) {
@@ -353,7 +353,7 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
 const playRuntime = createWarAIRuntime();
 
 /** Called by the Play frame; a scene without WarAI Agent costs one scan. */
-export function updateWarAI(entities, dtSeconds, mode = '3d') {
+export function updateWarAI(/** @type {any[]} */ entities, /** @type {number} */ dtSeconds, mode = '3d') {
   return playRuntime.tick(entities, dtSeconds, {mode});
 }
 

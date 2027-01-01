@@ -1,7 +1,7 @@
 // Native Camera component: mouse yaw/pitch are shared by first- and third-person play.
 // A scene without a Camera continues to use WarLike's existing legacy camera rig.
 import {underInactiveParent} from './active-hierarchy.js';
-import {cameraPose} from './play-camera.js';
+import {cameraPose,cameraDamping,cameraObstacleForEntity,resolveCameraBoom} from './play-camera.js';
 import {STRATEGY_MODES_3D,strategyView3d} from './strategy-camera.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
@@ -134,9 +134,93 @@ export function cameraOwnLook(camera){
  const f=cameraBasis3d(camera).forward;
  return {yaw:Math.atan2(-f[0],-f[2]),pitch:Math.asin(clamp(-f[1],-1,1))};
 }
-export function sceneCameraView(camera,entities,{yaw=0,pitch=0}={}){
+// Cinematic controller. Only the settings belong to a scene. A viewport owns its
+// history and advances it once per Play frame. Inspector reads are stateless.
+export const cinematicRanges3d=Object.freeze({
+ distance:[8,.3,5000,.1],yaw:[0,-360,360,1],pitch:[18,-85,85,1],
+ orbitSpeed:[20,-360,360,1],offsetY:[0,-100,100,.1],
+ damping:[.22,0,5,.01],deadZone:[0,0,50,.05],lookAhead:[0,0,2,.05]
+});
+export function cinematicSettings3d(raw){
+ const s={shot:['orbit','duo','aim'].includes(raw?.shot)?raw.shot:'follow',
+  targetId:Number.isSafeInteger(raw?.targetId)&&raw.targetId>0?raw.targetId:0,
+  collision:raw?.collision!==false};
+ for(const [key,[fallback,min,max]] of Object.entries(cinematicRanges3d))
+  s[key]=clamp(finite(raw?.[key]??fallback,fallback),min,max);
+ return s;
+}
+function subjectBounds(actor){
+ const x=finite(actor.w,0)/128,y=finite(actor.h,0)/128,z=finite(actor.depth3d??actor.h,0)/128;
+ return {center:[finite(actor.x,0)/64+x,finite(actor.elevation3d,0)+y,finite(actor.y,0)/64+z],
+  radius:Math.hypot(x,y,z)};
+}
+const difference=(a,b)=>a.map((v,i)=>v-b[i]);
+function cinematicView(camera,entities,{tracking={},dt=0,aspect=16/9,solid}){
+ const config=camera.sceneCamera3d,s=cinematicSettings3d(config.cinematic),lens=cameraLens3d(config);
+ const valid=e=>e&&e!==camera&&e.enabled!==false&&!e._sequenceDestroyed&&!underInactiveParent(e,entities);
+ const subject=cameraTargetEntity(camera,entities);
+ const origin=[finite(camera.x,0)/64,finite(camera.elevation3d,0),finite(camera.y,0)/64];
+ // A deleted explicit target must never silently select an unrelated Player.
+ if(!valid(subject)||(Number(config.targetId)>0&&subject.id!==Number(config.targetId))){
+  tracking.camera=null;
+  return {eye:origin,...cameraBasis3d(camera),headingYaw:null,...lens};
+ }
+ const other=s.shot==='duo'&&s.targetId?entities.find(e=>e?.id===s.targetId):null;
+ const second=other!==subject&&valid(other)?other:null;
+ const a=subjectBounds(subject),b=second?subjectBounds(second):null;
+ const center=b?a.center.map((v,i)=>(v+b.center[i])/2):a.center.slice();
+ center[1]+=s.offsetY;
+ const h=tracking,t=Math.max(0,finite(dt,0));
+ const reset=h.camera!==camera||h.subject!==subject||h.second!==second||h.shot!==s.shot||
+  Math.hypot(...difference(center,h.previous))>Math.max(20,s.distance*3);
+ if(reset){
+  Object.assign(h,{camera,subject,second,shot:s.shot,anchor:center,previous:center,
+   velocity:[0,0,0],angle:0,boom:null,fit:0});
+ }else if(t>0){
+  // Filter direction changes before prediction, and bound the lead after a hitch.
+  const k=cameraDamping(10,t),movement=difference(center,h.previous);
+  h.velocity=h.velocity.map((v,i)=>v+(movement[i]/t-v)*k);
+  const ahead=Math.min(s.lookAhead,s.distance*.5/Math.max(.001,Math.hypot(...h.velocity)));
+  const delta=difference(center.map((v,i)=>v+h.velocity[i]*ahead),h.anchor);
+  const gain=Math.max(0,1-s.deadZone/Math.max(1e-8,Math.hypot(...delta)))*
+   (s.damping===0?1:cameraDamping(1/s.damping,t));
+  h.anchor=h.anchor.map((v,i)=>v+delta[i]*gain);
+  h.previous=center;
+ }
+ if(s.shot==='orbit')h.angle=(h.angle+t*s.orbitSpeed)%360;
+ const target=h.anchor;
+ let distance=s.distance;
+ if(b){
+  // Bound both subjects around the actual damped pivot, including portrait screens.
+  const radius=Math.max(...[a,b].map(o=>Math.hypot(...difference(o.center,target))+o.radius));
+  const scale=.9*clamp(finite(aspect,16/9),.001,1);
+  const ortho=lens.projection==='orthographic';
+  const fit=ortho?radius/scale:Math.max(radius+lens.nearClip,radius/Math.sin(Math.atan(Math.tan(lens.fieldOfView*rad/2)*scale)));
+  // Zoom out immediately to keep both visible, ease back in as they approach.
+  h.fit=Math.max(fit,h.fit+(fit-h.fit)*(s.damping===0?1:cameraDamping(1/s.damping,t)));
+  if(ortho)lens.orthographicSize=Math.max(lens.orthographicSize,h.fit);
+  distance=Math.max(distance,ortho?radius+lens.nearClip:h.fit);
+ }
+ const yaw=(s.yaw+h.angle)*rad,pitch=s.pitch*rad,horizontal=distance*Math.cos(pitch);
+ let eye=s.shot==='aim'?origin:[target[0]-horizontal*Math.sin(yaw),
+  target[1]+distance*Math.sin(pitch),target[2]-horizontal*Math.cos(yaw)];
+ if(s.shot!=='aim'&&s.collision&&solid){
+  const obstacles=[];
+  for(const e of entities)if(e&&e!==subject&&e!==second&&e!==camera&&!e.sceneCamera3d&&!e.terrainHeightfield&&solid(e))
+   obstacles.push(cameraObstacleForEntity(e));
+  // Filter the obstructed fraction, not the desired zoom of a two-subject shot.
+  const boom=resolveCameraBoom(target,eye,obstacles,{previousDistance:h.boom===null?null:h.boom*distance,
+   dt:t,padding:Math.max(.18,lens.nearClip)});
+  h.boom=boom.distance/distance;
+  eye=boom.eye;
+ }else h.boom=null;
+ return {...cameraPose(target,eye),headingYaw:null,...lens};
+}
+export function sceneCameraView(camera,entities,options={}){
+ const {yaw=0,pitch=0}=options;
  if(!camera?.sceneCamera3d)return null;
  const settings=camera.sceneCamera3d;
+ if(settings.mode==='cinematic')return cinematicView(camera,entities||[],options);
  // Both FPS and TPS share the same look vector and therefore movement heading.
  const safeYaw=finite(yaw,0),safePitch=clamp(finite(pitch,0),-1.48,1.48);
  const forward=[

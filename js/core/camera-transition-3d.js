@@ -1,18 +1,28 @@
 // Native Camera3D blending: a visual transition, never a second camera system.
+import {slerpQuaternion3,quaternionRotate3} from './math-kernel.js';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const vec=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 const norm=a=>{const m=Math.hypot(...a)||1;return a.map(x=>x/m)};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+// Convert [right, up, -forward] to a rotation. Choose the largest quaternion
+// component so opposing shots and 180-degree rolls keep a well-defined basis.
+function shotRotation(pose){
+ const f=norm(pose.forward);
+ const hint=pose.up||(Math.abs(f[1])>.999?[0,0,1]:[0,1,0]);
+ const r=norm(cross(f,hint)),u=cross(r,f),z=f.map(v=>-v);
+ const trace=r[0]+u[1]+z[2];
+ if(trace>0)return [u[2]-z[1],z[0]-r[2],r[1]-u[0],1+trace];
+ if(r[0]>=u[1]&&r[0]>=z[2])return [1+2*r[0]-trace,r[1]+u[0],r[2]+z[0],u[2]-z[1]];
+ if(u[1]>=z[2])return [r[1]+u[0],1+2*u[1]-trace,u[2]+z[1],z[0]-r[2]];
+ return [r[2]+z[0],u[2]+z[1],1+2*z[2]-trace,r[1]-u[0]];
+}
 export const blendCameraPose3d=(from,to,ratio)=>{
  if(!from||!to)return to||from||null;
  const t=clamp(Number.isFinite(ratio)?ratio:1,0,1);
  const eye=vec(from.eye,to.eye,t);
- const forward=norm(vec(from.forward,to.forward,t));
- // Blend the up vector too so rolled cameras (Transform Z) transition smoothly.
- const upHint=from.up&&to.up?norm(vec(from.up,to.up,t)):[0,1,0];
- let right=norm(cross(forward,upHint));
- if(Math.hypot(...cross(forward,upHint))<1e-6)right=norm(vec(from.right,to.right,t));
- const up=norm(cross(right,forward));
+ const q=slerpQuaternion3(shotRotation(from),shotRotation(to),t);
+ const forward=quaternionRotate3(q,[0,0,-1]);
+ const right=quaternionRotate3(q,[1,0,0]),up=quaternionRotate3(q,[0,1,0]);
  return {eye,forward,right,up,
   fieldOfView:(from.fieldOfView||60)+((to.fieldOfView||60)-(from.fieldOfView||60))*t,
   projection:t<.5?from.projection:to.projection,

@@ -98,6 +98,8 @@ export function prefabReferenceSlots(data){
  for(const path of ['joint2d','joint3d','socket3d','socket2d','sceneCamera3d','camera2d','navigationAgent']){
   const value=data?.[path];if(value&&typeof value==='object'&&!Array.isArray(value))slots.push({path,value});
  }
+ const shot=data?.sceneCamera3d?.cinematic;
+ if(shot&&typeof shot==='object'&&!Array.isArray(shot))slots.push({path:'sceneCamera3d.cinematic',value:shot});
  for(const [i,value] of (Array.isArray(data?.animationRig?.ik)?data.animationRig.ik:[]).entries())if(value&&typeof value==='object')slots.push({path:'animationRig.ik.'+i,value});
  return slots;
 }

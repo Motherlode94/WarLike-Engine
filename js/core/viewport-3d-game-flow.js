@@ -54,6 +54,11 @@ export function createGameFlow3d(vp){
  const {canvas,host}=vp;
  vp.tickFrame3d=tickFrame3d;
  const cameraTransition=new CameraTransition3d();
+ let tracking=null;
+ const shotAspect=cam=>{
+  const r=cam?.sceneCamera3d?.viewportRect;
+  return canvas.width*(r?.w||1)/Math.max(1,canvas.height*(r?.h||1));
+ };
  // frameShake: the Timeline shake of this image, the same for every reading of the camera during the image.
  // drawnPose: the camera that drew the previous image of this game (null outside Play and on its first image).
  let transitionPose=null;let frameShake=null;vp.drawnPose=null;
@@ -95,11 +100,14 @@ export function createGameFlow3d(vp){
  const camera=vp.camera=()=>{const pose=gameCamera();return frameShake&&pose?.eye&&pose!==transitionPose?shakeCameraPose3d(pose,frameShake.amplitude,frameShake.seconds):pose};
  function gameCamera(){
   // Separate Game view: the camera chosen in its « Display » list (view only; the game keeps its own).
-  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){const pose=sceneCameraView(shown,state.entities,state.playing?{yaw:view3d.yaw,pitch:view3d.pitch}:cameraOwnLook(shown));if(pose)return pose}
+  const shown=gameViewCamera(state.entities);if(shown?.sceneCamera3d){
+   if(state.playing&&tracking?.camera===shown&&transitionPose)return transitionPose;
+   const pose=sceneCameraView(shown,state.entities,{...(state.playing?{yaw:view3d.yaw,pitch:view3d.pitch}:cameraOwnLook(shown)),aspect:shotAspect(shown)});
+   if(pose)return pose}
   // Scene view during Play: the editor camera, as outside Play (play-view.js).
   if(state.playing&&!scenePlayView()){const sceneCam=currentSceneCameraPose();if(sceneCam)return sceneCam}
   // Game tab outside Play: the scene through its game camera, still.
-  if(gamePreviewActive()){const live=activeSceneCamera(state.entities),preview=sceneCameraView(live,state.entities,live?cameraOwnLook(live):{});if(preview)return preview}
+  if(gamePreviewActive()){const live=activeSceneCamera(state.entities),preview=sceneCameraView(live,state.entities,live?{...cameraOwnLook(live),aspect:shotAspect(live)}:{});if(preview)return preview}
   if(!isFps()){
    const desired=sceneCamera3d(view3d.target,view3d.yaw,view3d.pitch,view3d.radius);
    // Orbit views (Scene View, a game without a player object): draw at least four times the zoom distance.
@@ -188,8 +196,17 @@ export function createGameFlow3d(vp){
 
  // Third-person yaw looks along -Z at 0: yaw = -rotation.
  document.addEventListener('warlike:align-play-camera',event=>{const r=Number(event.detail?.rotation);if(Number.isFinite(r))view3d.yaw=-r*Math.PI/180});
+ function updateCameraPose(selectedCamera,dt){
+  if(selectedCamera?.sceneCamera3d.mode!=='cinematic')tracking=null;
+  else if(!tracking||tracking.sceneId!==gameSession.currentSceneId)tracking={sceneId:gameSession.currentSceneId};
+  const desired=sceneCameraView(selectedCamera,state.entities,tracking?
+   {tracking,dt,aspect:shotAspect(selectedCamera),solid:solidBody3d}:
+   {yaw:view3d.yaw,pitch:view3d.pitch});
+  transitionPose=cameraTransition.update(selectedCamera,desired,dt,{previous:vp.drawnPose});
+ }
  // Frame tick: game flow, cameras and Play state. Returns null when nothing is drawn.
  function tickFrame3d(now){
+  if(!state.playing||workspace.mode!=='3d')tracking=null;
   // A lost WebGL context cannot draw: wait for the page to be reloaded.
   if(view3d.contextLost)return null;
   // Editor at rest: draw only on demand (never in Play nor in a built game).
@@ -235,8 +252,7 @@ export function createGameFlow3d(vp){
   }
   if(state.playing&&workspace.mode==='3d'){
    const selectedCamera=activeSceneCamera(state.entities);
-   const desired=sceneCameraView(selectedCamera,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
-   transitionPose=cameraTransition.update(selectedCamera,desired,dt,{previous:vp.drawnPose});
+   updateCameraPose(selectedCamera,selectedCamera?.sceneCamera3d.mode==='cinematic'?vp.cameraFrame:dt);
    // Timeline shake track: a bounded wobble of the eye, skipped when the player asks for reduced motion
    // and while the game is paused. Without a Scene Camera it is applied to the default camera, in camera().
    frameShake=cinematic.shake>0&&gameIsRunning()&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches)?{amplitude:cinematic.shake,seconds:performance.now()/1000}:null;

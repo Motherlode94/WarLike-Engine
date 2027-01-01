@@ -1,6 +1,6 @@
 // Explicit authoring-only Camera component. This is a scene-view preview,
 // not a replacement for the runtime camera/CameraRig or a virtual Unity Camera.
-import {cameraLens3d,cameraBasis3d} from './scene-camera-3d.js';
+import {cameraLens3d,cameraBasis3d,sceneCameraView} from './scene-camera-3d.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const defaultEditorCamera3d=()=>({projection:'perspective',fieldOfView:60,orthographicSize:5,near:.1,far:1000,previewDistance:16,showFrustum:true});
 export function editorCameraSettings3d(value={}){
@@ -20,11 +20,13 @@ export function nativeCameraFrustumSettings(value={}){
  return {...editorCameraSettings3d({...value,near:lens.nearClip,far:lens.farClip}),projection:lens.projection,fieldOfView:lens.fieldOfView,orthographicSize:lens.orthographicSize,near:lens.nearClip,far:lens.farClip};
 }
 // Frustum of a scene Camera entity, oriented exactly like the Play camera.
-export function sceneCameraFrustum3d(entity,aspect=16/9){
+export function sceneCameraFrustum3d(entity,aspect=16/9,entities=[]){
  if(!entity?.sceneCamera3d)throw Error('Camera requise');
- const origin=[(Number(entity.x)||0)/64,Number(entity.elevation3d)||0,(Number(entity.y)||0)/64];
+ const view=entity.sceneCamera3d.mode==='cinematic'?sceneCameraView(entity,entities,{aspect}):null;
+ const origin=view?.eye||[(Number(entity.x)||0)/64,Number(entity.elevation3d)||0,(Number(entity.y)||0)/64];
  if(origin.some(n=>!Number.isFinite(n))||!Number.isFinite(aspect)||aspect<=0)throw Error('Paramètres de caméra invalides');
- const c=nativeCameraFrustumSettings(entity.sceneCamera3d),{forward,up,right}=cameraBasis3d(entity);
+ const c=nativeCameraFrustumSettings(entity.sceneCamera3d),{forward,up,right}=view||cameraBasis3d(entity);
+ if(view)c.orthographicSize=view.orthographicSize;
  const depth=Math.max(c.near+.01,Math.min(c.far,c.previewDistance));
  const plane=d=>{
   const halfHeight=c.projection==='orthographic'?c.orthographicSize:Math.tan(c.fieldOfView*Math.PI/360)*d,halfWidth=halfHeight*aspect;

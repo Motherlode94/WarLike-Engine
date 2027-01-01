@@ -428,7 +428,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(!preview.hidden&&preview.dataset.liveRenderer!=='webgl'){
    const ctx=preview.getContext('2d'),w=preview.width,h=preview.height;
    ctx.clearRect(0,0,w,h);ctx.fillStyle='#142536';ctx.fillRect(0,0,w,h);
-   const view=sceneCameraView(selectedCam,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch});
+   const view=sceneCameraView(selectedCam,state.entities,{yaw:view3d.yaw,pitch:view3d.pitch,aspect:w/h});
    if(view){
     ctx.strokeStyle='#5b879d';ctx.lineWidth=1;
     ctx.strokeRect(1,1,w-2,h-2);
@@ -472,7 +472,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(showingCamera){
    const b=objectBounds3d(selectedObject);
    try{
-    const bounds=sceneCameraFrustum3d(selectedObject,rect.width/rect.height);
+    const bounds=sceneCameraFrustum3d(selectedObject,rect.width/rect.height,state.entities);
     const vertices=[...bounds.near,...bounds.far].map(v=>project3d(v,cam,rect.width,rect.height));
     for(let i=0;i<4;i++)for(const [a,b] of [[i,(i+1)%4],[i+4,((i+1)%4)+4],[i,i+4]]){
      if(vertices[a]&&vertices[b])frustum.append(el('line',{x1:vertices[a].x,y1:vertices[a].y,x2:vertices[b].x,y2:vertices[b].y}));

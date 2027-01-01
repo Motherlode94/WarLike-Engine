@@ -507,3 +507,128 @@ test('regression: a manual order is never overwritten by a combat destination', 
   run(runtime, [self, hostile], 4);
   assert.equal(self._waraiManualOrder, false);
 });
+
+import {warAIFormationOffset, warAIFiringLaneBlocker} from '../js/core/warai-runtime.js';
+
+test('WARAI.06 formation offsets are deterministic and anchored on the leader', () => {
+  assert.deepEqual(warAIFormationOffset('wedge', 0, 4, 3), {forward: 0, right: 0});
+  assert.deepEqual(warAIFormationOffset('wedge', 1, 4, 3), {forward: -3, right: -3});
+  assert.deepEqual(warAIFormationOffset('wedge', 2, 4, 3), {forward: -3, right: 3});
+  assert.deepEqual(warAIFormationOffset('wedge', 3, 4, 3), {forward: -6, right: -6});
+  assert.deepEqual(warAIFormationOffset('column', 2, 4, 3), {forward: -6, right: 0});
+  assert.deepEqual(warAIFormationOffset('line', 0, 3, 3), {forward: 0, right: -3});
+  assert.deepEqual(warAIFormationOffset('line', 2, 3, 3), {forward: 0, right: 3});
+  assert.deepEqual(warAIFormationOffset('grid', 3, 4, 3), {forward: -3, right: 1.5});
+  assert.deepEqual(warAIFormationOffset('none', 2, 4, 3), {forward: 0, right: 0});
+});
+
+test('WARAI.06 squad forms up on the leader formation, combat still wins', () => {
+  const runtime = fakeNav();
+  const leader = squadUnit(1, 0, 0, 'alpha', {rotation: 90});
+  leader.waraiAgent.squadFormation = 'wedge';
+  leader.waraiAgent.squadFormationSpacingM = 3;
+  const left = squadUnit(2, 0, 6, 'alpha');
+  const right = squadUnit(3, 0, -6, 'alpha');
+  run(runtime, [leader, left, right]);
+  assert.equal(leader._waraiAction, 'hold', 'leader anchors the formation');
+  assert.equal(left._waraiFormation, 'wedge');
+  assert.equal(left._waraiAction, 'formation');
+  assert.equal(right._waraiAction, 'formation');
+  // Leader centre (0.5, 0.5) m, facing +x: wings 3 m back, 3 m aside.
+  assert.ok(Math.abs(left._testDestination.x / PX - -2.5) < 0.01, 'left wing slot x');
+  assert.ok(Math.abs(left._testDestination.y / PX - -2.5) < 0.01, 'left wing slot y');
+  assert.ok(Math.abs(right._testDestination.x / PX - -2.5) < 0.01, 'right wing slot x');
+  assert.ok(Math.abs(right._testDestination.y / PX - 3.5) < 0.01, 'right wing slot y');
+  // Hostile in range: Engage (0.9) beats Formation (0.55).
+  const hostile = unit(9, 1, 15, {health01: 1});
+  run(runtime, [leader, left, right, hostile], 8);
+  assert.equal(left._waraiAction, 'engage', 'combat breaks formation');
+  // No formation configured: WARAI.05 behaviour, members just hold.
+  const runtime2 = fakeNav();
+  const leader2 = squadUnit(1, 0, 0, 'alpha');
+  const member2 = squadUnit(2, 0, 6, 'alpha');
+  run(runtime2, [leader2, member2]);
+  assert.equal(member2._waraiFormation, 'none');
+  assert.equal(member2._waraiAction, 'hold');
+});
+
+test('WARAI.06 firing lane: never shoot through an ally, fire when clear', () => {
+  const runtime = fakeNav();
+  const shooter = agentUnit(1, 0, 0, {health01: 1});
+  const ally = unit(2, 0, 10, {health01: 1});
+  const hostile = unit(3, 1, 20, {health01: 1});
+  run(runtime, [shooter, ally, hostile], 12);
+  assert.equal(shooter._waraiAction, 'engage');
+  assert.equal(shooter._waraiShotsFired ?? 0, 0, 'ally in the lane: shot held');
+  assert.equal(shooter._waraiFiringLaneBlocked, true);
+  assert.equal(shooter._waraiFiringLaneBlockerId, '2');
+  assert.equal(hostile.health01, 1, 'no damage through the ally');
+  // Ally steps aside: the lane clears and fire resumes.
+  ally.y = 5 * PX;
+  run(runtime, [shooter, ally, hostile], 12);
+  assert.equal(shooter._waraiFiringLaneBlocked, false);
+  assert.ok(shooter._waraiShotsFired >= 1, 'fires once the lane is clear');
+  assert.ok(hostile.health01 < 1);
+  // Lane check disabled in the Inspector: old behaviour, shot goes out.
+  const runtime2 = fakeNav();
+  const shooter2 = agentUnit(1, 0, 0, {health01: 1});
+  shooter2.waraiAgent.firingLaneEnabled = false;
+  run(runtime2, [shooter2, unit(2, 0, 10, {health01: 1}), unit(3, 1, 20, {health01: 1})], 12);
+  assert.ok(shooter2._waraiShotsFired >= 1, 'disabled lane check fires');
+  // Geometry helper: hostiles and bystanders off the line never block.
+  const a = unit(1, 0, 0);
+  const b = unit(3, 1, 20);
+  assert.equal(warAIFiringLaneBlocker([a, unit(4, 1, 10), b], a, b, {}), null,
+    'a hostile in the lane is not a blocker');
+  assert.equal(warAIFiringLaneBlocker([a, unit(5, 2, 10, {y: 5 * PX}), b], a, b, {}), null,
+    'a neutral off the line does not block');
+  assert.equal(warAIFiringLaneBlocker([a, unit(6, 2, 10), b], a, b, {})?.id, 6,
+    'a neutral on the line blocks');
+});
+
+test('WARAI.06 WarNode nodes: catalogued, conditions read state, instructions drive the agent', async () => {
+  const {sequenceInstructions, sequenceConditions, conditionPass, updateSequences, resetSequences} =
+    await import('../js/core/logic-sequences.js');
+  const {instructionLabels, conditionLabels, actionGroup, actionFields, conditionFields} =
+    await import('../js/core/blueprint-catalog.js');
+  for (const type of ['waraiSetSquad', 'waraiSetRole', 'waraiSetFormation',
+      'waraiSetEnabled', 'waraiSuppress', 'waraiClearSuppression']) {
+    assert.ok(sequenceInstructions.includes(type), type + ' is a runtime instruction');
+    assert.ok(instructionLabels[type], type + ' has a French label');
+    assert.equal(actionGroup(type), 'WarAI', type + ' has the WarAI group');
+    assert.ok(Array.isArray(actionFields(type)), type + ' exposes fields');
+  }
+  for (const type of ['waraiActionIs', 'waraiSuppressed', 'waraiHasTarget',
+      'waraiLineOfSightClear', 'waraiFiringLaneBlocked']) {
+    assert.ok(sequenceConditions.includes(type), type + ' is a runtime condition');
+    assert.ok(conditionLabels[type], type + ' has a French label');
+    assert.ok(Array.isArray(conditionFields(type)), type + ' exposes fields');
+  }
+  const soldier = agentUnit(1, 0, 0);
+  soldier._waraiAction = 'formation';
+  soldier._waraiSuppressed = true;
+  soldier._waraiTargetId = '9';
+  soldier._waraiLineOfSightClear = true;
+  soldier._waraiFiringLaneBlocked = false;
+  const ctx = {entities: [soldier], player: null};
+  assert.equal(conditionPass({type: 'waraiActionIs', value: 'formation'}, soldier, ctx), true);
+  assert.equal(conditionPass({type: 'waraiActionIs', value: 'engage'}, soldier, ctx), false);
+  assert.equal(conditionPass({type: 'waraiSuppressed'}, soldier, ctx), true);
+  assert.equal(conditionPass({type: 'waraiHasTarget'}, soldier, ctx), true);
+  assert.equal(conditionPass({type: 'waraiLineOfSightClear'}, soldier, ctx), true);
+  assert.equal(conditionPass({type: 'waraiFiringLaneBlocked'}, soldier, ctx), false);
+  // Instructions run in Play through a start sequence on the object.
+  resetSequences();
+  soldier.sequence = {enabled: true, event: 'start', conditions: [], instructions: [
+    {type: 'waraiSetSquad', value: 'bravo', role: 'leader'},
+    {type: 'waraiSetFormation', value: 'wedge'},
+    {type: 'waraiSuppress', value: 0.5}
+  ]};
+  updateSequences(0.016, {playing: true, entities: [soldier], player: null, mode: '3d',
+    keys: new Set(), pressedKeys: new Set()});
+  assert.equal(soldier.waraiAgent.squadId, 'bravo');
+  assert.equal(soldier.waraiAgent.squadRole, 'leader');
+  assert.equal(soldier.waraiAgent.squadFormation, 'wedge');
+  assert.equal(soldier._waraiSuppression, 0.5);
+  resetSequences();
+});

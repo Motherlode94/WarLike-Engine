@@ -16,6 +16,9 @@
 // par radio, tir concentré, cohésion/regroupement, succession du chef) et
 // suppression (monte sous le feu, décroît, ralentit le tir, pousse au
 // couvert). L'API WarScript WarAI.* vit dans war-script-runtime.js.
+// WARAI.06 : formations d'escouade (ligne/colonne/coin/grille, slots
+// déterministes ancrés sur le chef) et couloirs de tir (jamais de tir à
+// travers un allié ou un neutre). Nœuds WarNode dans logic-sequences.js.
 
 import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
@@ -23,8 +26,8 @@ import {agentPoint, agentState, resetAgentPath, setAgentDestination} from './nav
 import {setWarScriptLiveField, warScriptLiveFields} from './war-script-runtime.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
 import {collisionBox3d, segmentBox3d, solidBody3d} from './collision-3d.js';
-import {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles} from './warai-component.js';
-export {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles};
+import {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles,warAIFormations} from './warai-component.js';
+export {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles,warAIFormations};
 
 const PX = 64; // 64 scene pixels = 1 m, as in nav-mesh-agent.js.
 const finite = (/** @type {any} */ value, /** @type {number} */ fallback = 0) =>
@@ -80,7 +83,12 @@ function normalizeConfig(/** @type {any} */ component) {
     suppressionPerHit: clamp01(c.suppressionPerHit ?? d.suppressionPerHit),
     suppressionDecayPerSecond: clamp(finite(c.suppressionDecayPerSecond, d.suppressionDecayPerSecond), 0, 10),
     suppressionThreshold: clamp01(c.suppressionThreshold ?? d.suppressionThreshold),
-    suppressionFireSlowdown: clamp(finite(c.suppressionFireSlowdown, d.suppressionFireSlowdown), 0, 0.95)
+    suppressionFireSlowdown: clamp(finite(c.suppressionFireSlowdown, d.suppressionFireSlowdown), 0, 0.95),
+    squadFormation: warAIFormations.includes(c.squadFormation) ? c.squadFormation : d.squadFormation,
+    squadFormationSpacingM: clamp(finite(c.squadFormationSpacingM, d.squadFormationSpacingM), 0.5, 100),
+    squadFormationWeight: clamp01(c.squadFormationWeight ?? d.squadFormationWeight),
+    firingLaneEnabled: c.firingLaneEnabled !== false,
+    firingLaneRadiusM: clamp(finite(c.firingLaneRadiusM, d.firingLaneRadiusM), 0, 20)
   };
 }
 
@@ -143,6 +151,68 @@ export function warAIRoleModifiers(/** @type {string} */ role) {
     case 'marksman': return {preferredRangeScale: 1.6, fireRangeScale: 1.25, fireIntervalScale: 1.4, fireDamageScale: 1.5, suppressionScale: 1, engageBonus: 0};
     default: return {preferredRangeScale: 1, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0};
   }
+}
+
+/**
+ * Formation slot offset (WARAI.06), in metres, relative to the leader:
+ * `forward` is toward the enemy, `right` is the leader's right hand.
+ * Index 0 is the leader. Deterministic: same index, same slot, every
+ * faction, so slots never swap or cross between two decisions.
+ */
+export function warAIFormationOffset(formation, index, count, spacingM) {
+  const i = Math.max(0, Math.trunc(finite(index, 0)));
+  const n = Math.max(1, Math.trunc(finite(count, 1)));
+  const s = Math.max(0, finite(spacingM, 3));
+  switch (formation) {
+    case 'line': return {forward: 0, right: (i - (n - 1) / 2) * s};
+    case 'column': return {forward: -i * s, right: 0};
+    case 'wedge': {
+      if (i === 0) return {forward: 0, right: 0};
+      const rank = Math.ceil(i / 2);
+      return {forward: -rank * s, right: (i % 2 === 1 ? -1 : 1) * rank * s};
+    }
+    case 'grid': {
+      const columns = Math.ceil(Math.sqrt(n));
+      const row = Math.floor(i / columns);
+      const column = i % columns;
+      const inRow = Math.min(columns, n - row * columns);
+      return {forward: -row * s, right: (column - (inRow - 1) / 2) * s};
+    }
+    default: return {forward: 0, right: 0};
+  }
+}
+
+/**
+ * Firing lane safety (WARAI.06): the ally/neutral unit standing in the
+ * segment shooter -> target, within `radiusM` of the line of fire, or
+ * null when the lane is clear. Hostiles never block: they are the target
+ * area. Units hugging the shooter or the target do not block either.
+ */
+export function warAIFiringLaneBlocker(entities, shooter, target, {
+  mode = '3d', inactive = new Set(), radiusM = 0.7
+} = {}) {
+  if (!Array.isArray(entities) || !shooter || !target) return null;
+  const targetFaction = warAIFactionId(target);
+  const a = positionM(shooter, mode);
+  const b = positionM(target, mode);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  if (lengthSq < 1e-9) return null;
+  for (const other of entities) {
+    if (!other || other === shooter || other === target || other.enabled === false) continue;
+    if (other._sequenceDestroyed || inactive.has(other.id)) continue;
+    const factionId = warAIFactionId(other);
+    if (!factionId || (targetFaction && factionId === targetFaction)) continue;
+    if (!isAlive(other)) continue;
+    const p = positionM(other, mode);
+    const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq;
+    if (t <= 0.05 || t >= 0.95) continue;
+    const closestX = a.x + dx * t;
+    const closestY = a.y + dy * t;
+    if (Math.hypot(p.x - closestX, p.y - closestY) <= Math.max(0, finite(radiusM, 0.7))) return other;
+  }
+  return null;
 }
 
 /** Health ratio when the scene exposes one; null when unknown (never guessed). */
@@ -318,6 +388,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     delete entity._waraiSuppression;
     delete entity._waraiSuppressed;
     delete entity._waraiManualOrder;
+    delete entity._waraiFormation;
+    delete entity._waraiFormationSlot;
+    delete entity._waraiFiringLaneBlocked;
     return true;
   }
 
@@ -415,6 +488,8 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   function tryFire(record, entities, mode, inactive) {
     const entity = record.entity;
     const config = record.config;
+    entity._waraiFiringLaneBlocked = false;
+    entity._waraiFiringLaneBlockerId = null;
     if (!config.fireEnabled || elapsedMs < record.nextShotAtMs) return false;
     const action = entity._waraiAction;
     if (action !== 'hold' && action !== 'engage' && action !== 'cover') return false;
@@ -441,6 +516,17 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       mode, inactive, unitsBlockSight: config.unitsBlockSight,
       eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
     })) return false;
+    // Firing lane (WARAI.06): never shoot through an ally or a neutral.
+    // The shot is held, not redirected: the unit keeps its action and
+    // fires again as soon as the lane clears.
+    const blocker = config.firingLaneEnabled
+      ? warAIFiringLaneBlocker(entities, entity, target.entity, {
+          mode, inactive, radiusM: config.firingLaneRadiusM
+        })
+      : null;
+    entity._waraiFiringLaneBlocked = !!blocker;
+    entity._waraiFiringLaneBlockerId = blocker ? String(blocker.id) : null;
+    if (blocker) return false;
     const suppressed = config.suppressionEnabled &&
       finite(entity._waraiSuppression, 0) >= config.suppressionThreshold;
     const slowdown = suppressed ? 1 / Math.max(0.05, 1 - config.suppressionFireSlowdown) : 1;
@@ -500,6 +586,15 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       record.lastDestinationKey = null;
     }
 
+    if (decision.id === 'formation' && record.formationSlotM) {
+      const targetM = record.formationSlotM;
+      const key = `formation:${record.formation}:${Math.round(targetM.x * 2)}:${Math.round(targetM.y * 2)}`;
+      if (!decision.switched && key === record.lastDestinationKey) return;
+      record.lastDestinationKey = key;
+      record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
+      setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
+      return;
+    }
     if (decision.id === 'regroup' && record.squadLeader && record.squadLeader !== entity) {
       const origin = positionM(entity, mode);
       const leader = positionM(record.squadLeader, mode);
@@ -620,6 +715,15 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           score: () => config.squadWeight
         },
         {
+          // Formation (WARAI.06) sits under Engage/Regroup/Cover/Retreat:
+          // the squad forms up when nothing more urgent claims the unit.
+          id: 'formation',
+          enabled: (/** @type {any} */ ctx) => ctx.inSquad === true && ctx.isLeader !== true &&
+            ctx.formationSlotDistanceM !== null &&
+            ctx.formationSlotDistanceM > Math.max(0.6, config.squadFormationSpacingM * 0.3),
+          score: () => config.squadFormationWeight
+        },
+        {
           id: 'retreat',
           urgent: true,
           enabled: (/** @type {any} */ ctx) => ctx.health01 !== null && ctx.health01 <= config.retreatBelowHealth,
@@ -659,6 +763,10 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           ? Math.hypot(positionM(record.squadLeader, record.mode).x - positionM(entity, record.mode).x,
               positionM(record.squadLeader, record.mode).y - positionM(entity, record.mode).y)
           : null;
+        const formationSlotDistanceM = record.formationSlotM
+          ? Math.hypot(record.formationSlotM.x - positionM(entity, record.mode).x,
+              record.formationSlotM.y - positionM(entity, record.mode).y)
+          : null;
         return {
           selfPosition: positionM(entity, record.mode),
           health01,
@@ -668,6 +776,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           inSquad: !!record.squadId && (record.squadMembers?.length || 0) > 1,
           isLeader: record.role === 'leader',
           distanceToLeaderM: leaderDistanceM,
+          formationSlotDistanceM,
           coverAvailable: !!record.coverPoint && !!hostile &&
             (underFire || suppressed || (health01 !== null && health01 <= config.coverBelowHealth))
         };
@@ -692,6 +801,10 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         record.role = record.config.squadRole === 'auto' ? 'assault' : record.config.squadRole;
         record.entity._waraiRole = record.role;
         record.entity._waraiSquadId = record.squadId;
+        record.formation = 'none';
+        record.formationSlotM = null;
+        record.entity._waraiFormation = 'none';
+        record.entity._waraiFormationSlot = null;
         continue;
       }
       const key = `${record.factionId}\u0000${record.squadId}`;
@@ -739,6 +852,40 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         }
       }
       for (const member of members) member.squadFocusId = focus ? focus.id : null;
+      // Formation (WARAI.06): the leader's Inspector choice drives the
+      // squad. Slots are anchored on the leader (index 0 stays put) and
+      // face the focus hostile when there is one, else the leader's
+      // rotation. Same geometry for every faction.
+      const formation = leader.config.squadFormation;
+      const spacingM = leader.config.squadFormationSpacingM;
+      let forward;
+      if (focus) {
+        const fx = focus.position.x - leaderOrigin.x;
+        const fy = focus.position.y - leaderOrigin.y;
+        const length = Math.hypot(fx, fy) || 1;
+        forward = {x: fx / length, y: fy / length};
+      } else {
+        const rotation = finite(leader.entity.rotation, 0) * Math.PI / 180;
+        forward = {x: Math.sin(rotation), y: -Math.cos(rotation)};
+      }
+      const right = {x: -forward.y, y: forward.x};
+      const ordered = [leader, ...members.filter(member => member !== leader)];
+      const anchor = warAIFormationOffset(formation, 0, ordered.length, spacingM);
+      ordered.forEach((member, index) => {
+        const offset = warAIFormationOffset(formation, index, ordered.length, spacingM);
+        const localForward = offset.forward - anchor.forward;
+        const localRight = offset.right - anchor.right;
+        member.formation = formation;
+        member.formationIndex = index;
+        member.formationSlotM = formation === 'none' ? null : {
+          x: leaderOrigin.x + forward.x * localForward + right.x * localRight,
+          y: leaderOrigin.y + forward.y * localForward + right.y * localRight
+        };
+        member.entity._waraiFormation = formation;
+        member.entity._waraiFormationSlot = member.formationSlotM
+          ? {...member.formationSlotM}
+          : null;
+      });
     }
   }
 
@@ -813,6 +960,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         role: record.role,
         squadSize: record.squadMembers?.length || 1,
         focusTargetId: record.squadFocusId,
+        formation: record.formation || 'none',
+        formationSlot: record.formationSlotM ? {...record.formationSlotM} : null,
+        firingLaneBlocked: record.entity._waraiFiringLaneBlocked === true,
         suppression: clamp01(record.entity._waraiSuppression),
         suppressed: record.entity._waraiSuppressed === true,
         coverPoint: record.coverPoint ? {x: record.coverPoint.x, y: record.coverPoint.y} : null

@@ -41,7 +41,7 @@ import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
 import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
-import {warAISquadRoles} from './warai-component.js';
+import {warAISquadRoles,warAIFormations} from './warai-component.js';
 const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS),socket2dCalls=new Set(SOCKET2D_SCRIPT_CALLS);
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
@@ -202,6 +202,8 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(field==='targetId'){const id=agent._waraiTargetId;return id===null||id===undefined?0:(Number.isFinite(Number(id))?Number(id):String(id));}
    if(field==='shotsFired')return Number(agent._waraiShotsFired)||0;
    if(field==='lineOfSightClear')return agent._waraiLineOfSightClear===true;
+   if(field==='formation')return String(agent._waraiFormation||agent.waraiAgent?.squadFormation||'none');
+   if(field==='firingLaneBlocked')return agent._waraiFiringLaneBlocked===true;
    throw Error('Propriété WarAI inconnue : '+name);
   }
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
@@ -375,6 +377,11 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(method==='IsSuppressed'){arity(0);return read('warai.suppressed')}
    if(method==='HasLineOfSight'){arity(0);return read('warai.lineOfSightClear')}
    if(method==='GetShotsFired'){arity(0);return read('warai.shotsFired')}
+   if(method==='GetFormation'){arity(0);return read('warai.formation')}
+   if(method==='IsFiringLaneBlocked'){arity(0);return read('warai.firingLaneBlocked')}
+   if(method==='SetFormation'){arity(1);const cfg=needComponent();
+    if(!warAIFormations.includes(args[0]))throw Error('Formation WarAI invalide : '+args[0]+' (none, line, column, wedge, grid).');
+    cfg.squadFormation=args[0];return null;}
    if(method==='SetSquad'){arity(1,2);const cfg=needComponent();
     if(typeof args[0]!=='string'&&!Number.isFinite(Number(args[0])))throw Error('WarAI.SetSquad attend un identifiant d’escouade.');
     cfg.squadId=String(args[0]);

@@ -8,7 +8,7 @@ import {
   warAIFactionId,
   warAIHealth01
 } from '../js/core/warai-runtime.js';
-import {defaultNavMeshAgent} from '../js/core/nav-mesh-agent.js';
+import {defaultNavMeshAgent, updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
 const fakeNav = () => createWarAIRuntime({setDestination:(entities,entity,point)=>{entity._testDestination=point},resetPath:(entity)=>{entity._testDestination=null}});
 
 const PX = 64;
@@ -387,6 +387,41 @@ test('regression: preferred range beyond weapon range still closes to shoot', ()
   shooter.waraiAgent.fireRangeM = 24;
   run(runtime2, [shooter, unit(2, 1, 25, {health01: 1})], 8);
   assert.ok(shooter._waraiShotsFired >= 1, 'shoots at 24 m');
+});
+
+test('engagement reaches firing range with real NavMesh stopping distances', () => {
+  for (const stoppingDistance of [0, 0.15, 0.5]) {
+    const runtime = createWarAIRuntime();
+    const self = agentUnit(1, 0, 0);
+    self.navMeshAgent.stoppingDistance = stoppingDistance;
+    self.waraiAgent.preferredRangeM = 25;
+    self.waraiAgent.fireRangeM = 24;
+    const target = unit(2, 1, 40, {health01: 1});
+    const entities = [self, target];
+    for (let frame = 0; frame < 720; frame++) {
+      const shots = self._waraiShotsFired ?? 0;
+      runtime.tick(entities, 1 / 60, {mode: '3d'});
+      if ((self._waraiShotsFired ?? 0) > shots) {
+        assert.ok(Math.hypot(target.x - self.x, target.y - self.y) <= 24 * PX,
+          'never fire outside weapon range');
+      }
+      updateNavMeshAgents(entities, 1 / 60, '3d');
+    }
+    assert.ok(self._waraiShotsFired > 0, 'must fire with stoppingDistance=' + stoppingDistance);
+    assert.equal(self.navMeshAgent.stoppingDistance, stoppingDistance);
+    assert.equal(self.waraiAgent.fireRangeM, 24);
+  }
+});
+
+test('engagement leaves an agent at the weapon limit in place', () => {
+  const runtime = createWarAIRuntime();
+  const self = agentUnit(1, 0, 0);
+  self.navMeshAgent.stoppingDistance = 0.5;
+  self.waraiAgent.preferredRangeM = 25;
+  self.waraiAgent.fireRangeM = 24;
+  run(runtime, [self, unit(2, 1, 24, {health01: 1})]);
+  assert.ok(self._waraiShotsFired > 0);
+  assert.equal(agentState(self).destination, null);
 });
 
 test('regression: live RTSUnitHealth drops per shot, death stops the firing', () => {

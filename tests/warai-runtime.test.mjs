@@ -42,6 +42,9 @@ test('WarAI Agent component is Inspector-ready with a label per field', () => {
   assert.deepEqual(Object.keys(warAIAgentLabels).sort(), Object.keys(defaults).sort());
   const definitions = readFileSync(new URL('../js/core/component-definitions.js', import.meta.url), 'utf8');
   assert.match(definitions, /id:'waraiAgent',name:'WarAI Agent'/);
+  const session = readFileSync(new URL('../js/core/runtime-session.js', import.meta.url), 'utf8');
+  assert.match(session, /updateWarAI\(state\.entities,dt,workspace\.mode\)/);
+  assert.match(session, /resetWarAI/);
 });
 
 test('faction and health are read from the scene, never guessed', () => {

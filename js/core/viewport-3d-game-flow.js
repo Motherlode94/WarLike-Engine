@@ -191,7 +191,7 @@ export function createGameFlow3d(vp){
   // A lost WebGL context cannot draw: wait for the page to be reloaded.
   if(view3d.contextLost)return null;
   // Editor at rest: draw only on demand (never in Play nor in a built game).
-  if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!document.hidden&&!editorPacer.shouldRender(now,{view:'3d',focused:document.hasFocus?.()!==false,animating:!!view3d.drag||editorKeys.size>0||hasAnimationEditorPreviews()||!!view3d.assetPlacementPreview||state.entities.some(o=>o.animationPreview||o.animatorPreview||o.fxEmitter?.preview||o.particleSystem?.preview||o.animationRig?.playOnStart||o.videoPlayer)}))return null;
+  if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!document.hidden&&!editorPacer.shouldRender(now,{view:'3d',focused:document.hasFocus?.()!==false,animating:view3d.animatedWater||!!view3d.drag||editorKeys.size>0||hasAnimationEditorPreviews()||!!view3d.assetPlacementPreview||state.entities.some(o=>o.animationPreview||o.animatorPreview||o.fxEmitter?.preview||o.particleSystem?.preview||o.animationRig?.playOnStart||o.videoPlayer)}))return null;
   const frameMs=now-vp.previousTime;
   const dt=Math.min(.1,Math.max(0,(now-vp.previousTime)/1000));vp.previousTime=now;
   if(document.hidden||globalThis.__WARLIKE_EDITOR_SUSPENDED__)return null;

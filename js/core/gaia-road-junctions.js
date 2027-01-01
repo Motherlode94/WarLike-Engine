@@ -1,7 +1,7 @@
 // WB 2.3 — Native road crossings reuse the authored Gaia road splines.
 // Coordinates are metres, Y-up; the same indexed triangles feed WebGL/Rapier.
-import {sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
-import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {roadHeightAt,sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
+import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 const finite=x=>Number.isFinite(x);
 const clampSignal=(v,a,b)=>Math.min(b,Math.max(a,v));
 const cross=(ax,az,bx,bz)=>ax*bz-az*bx;
@@ -53,16 +53,7 @@ export function junctionPlateau3d(j,roads,terrains,{clearance=.035}={}){
  const pair=j.roadIds.map(id=>roads.find(r=>r.id===id&&r.enabled!==false&&validRoadSpline(r.roadSpline)));
  if(pair.some(r=>!r))throw Error('Junction source road missing');
  // Flat plateau at highest Gaia height across the junction footprint.
- const sample=(x,z)=>{
-  let height=null;
-  for(const entity of terrains){
-   const terrain=entity.terrainHeightfield;
-   if(entity.enabled===false||!validTerrainHeightfield(terrain))continue;
-   const y=heightfieldAt3d(terrain,x,z);
-   if(y!==null)height=height===null?y:Math.max(height,y);
-  }
-  return height;
- };
+ const sample=(x,z)=>roadHeightAt(terrains,x,z);
  const center=sample(j.center.x,j.center.z);
  if(center===null)throw Error('Junction outside Gaia terrain');
  const corners=[];

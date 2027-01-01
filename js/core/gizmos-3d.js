@@ -11,7 +11,7 @@ import {sceneCameraView} from './scene-camera-3d.js';
 import {initializeEditableTerrain,applyTerrainBrush,prepareTerrainForDigging,terrainLayers} from './gaia-terrain-sculpt.js';
 import {initializeRustGizmo,axisRayParameter,gizmoPointerRay} from './rust-gizmo-acceleration.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
-import {createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline,roadSurfaceGeometry3d} from './gaia-road-spline.js';
+import {roadHeightAt,createRoadSpline,sampleRoadSpline,roadSplineEntity,editRoadSpline,setRoadEntitySpline,roadSurfaceGeometry3d} from './gaia-road-spline.js';
 import {previewRoadGrade,applyRoadGradePlan} from './gaia-road-grading.js';
 import {cityBuildingsAlongRoad} from './gaia-city-builder.js';
 import {createGaiaNaturePanel,createGaiaInspectorPanel,registerGaiaInspector} from './gaia-nature-panel.js';
@@ -144,7 +144,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(brushSettings.parentNode!==pages[category])pages[category].prepend(brushSettings);
   brushHint.textContent=terrainMode.value==='off'?'Choisis un outil, puis clique ou glisse sur le terrain dans la scène.':terrainMode.value==='lower'?'Clic gauche ou glisser pour creuser. Échap désactive le pinceau.':'Clic gauche ou glisser sur le terrain. Échap désactive le pinceau.';
  };
- const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>!canEditGaia(),entities:()=>state.entities,pages,status:gaiaUi.status});
+ const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>!canEditGaia(),sceneState:state,pages,status:gaiaUi.status});
  // Rivers and lakes: traced on any Gaia terrain under the pointer.
  const pointerOnGaia=event=>{
   const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());if(!ray)return null;
@@ -222,13 +222,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
  const invalidateGrade=()=>{pendingGrade=null;gradeApply.disabled=true;gradeInfo.textContent=''};
  let roadMode=false,roadDraft=null,roadDrag=null;
  const gaiaTiles=()=>state.entities.filter(o=>validTerrainHeightfield(o.terrainHeightfield)&&o.enabled!==false);
- const terrainAt=(x,z)=>{
-  for(const tile of gaiaTiles()){
-   const y=heightfieldAt3d(tile.terrainHeightfield,x,z);
-   if(y!==null)return y;
-  }
-  return null;
- };
+ const terrainAt=(x,z)=>roadHeightAt(gaiaTiles(),x,z);
  // Road points land where the pointer ray meets the sculpted Gaia surface (as the brush and the water tools do),
  // not the flat y=0 plane: on a slope the point stays under the cursor.
  const roadPointer=event=>{const hit=pointerOnGaia(event);return hit&&terrainAt(hit.x,hit.z)!==null?{x:hit.x,z:hit.z}:null};

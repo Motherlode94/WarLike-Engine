@@ -46,12 +46,12 @@ export function sampleRoadSpline(road,{segmentsPerSpan=12}={}){
  samples.push(clonePoint(source[source.length-1]));
  return samples;
 }
-function roadHeightAt(terrains,x,z){
+export function roadHeightAt(terrains,x,z){
  let height=null;
  for(const entry of terrains){
   const t=entry?.terrainHeightfield||entry;
   if(!validTerrainHeightfield(t)||entry?.enabled===false)continue;
-  const y=heightfieldAt3d(t,x,z);
+  const h=heightfieldAt3d(t,x,z,true),y=h===null?null:h+(Number(entry.elevation3d)||0);
   if(y!==null)height=height===null?y:Math.max(y,height);
  }
  return height;
@@ -73,38 +73,70 @@ export function roadHeightNearJunctions(road,x,z,natural,plateaus=[]){
  }
  return {y,inside,onPlateau};
 }
-export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan=12,plateaus=[]}={}){
+// Explicit sampling retains the two-shoulder mesh contract for external callers.
+// In the editor and Play, sample in both directions so the ribbon follows slopes.
+export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan,plateaus=[],sectionsOnly=false}={}){
  if(!Array.isArray(terrains))throw Error('Gaia terrain list required');
  const samples=sampleRoadSpline(road,{segmentsPerSpan}),crossSections=[];
+ let step=1;
+ for(const entry of terrains){
+  const t=entry?.terrainHeightfield||entry;
+  if(entry?.enabled!==false&&validTerrainHeightfield(t))step=Math.min(step,Math.max(.4,t.size/(t.resolution-1)*.5));
+ }
+ const fixed=segmentsPerSpan!==undefined;
+ const across=fixed?1:Math.min(24,2*Math.ceil(road.width/(2*step)));
+ const vertices=[],triangles=[];
+ const ground=(x,z)=>{
+  const y=roadHeightAt(terrains,x,z);
+  if(y===null)throw Error('Road crosses outside Gaia terrain coverage');
+  return y+road.elevationOffset;
+ };
  for(let i=0;i<samples.length;i++){
   const p=samples[i],prev=samples[Math.max(0,i-1)],next=samples[Math.min(samples.length-1,i+1)];
   const dx=next.x-prev.x,dz=next.z-prev.z,len=Math.hypot(dx,dz);
   if(len<1e-9)continue;
   const nx=-dz/len,nz=dx/len,half=road.width/2;
   const left={x:p.x+nx*half,z:p.z+nz*half},right={x:p.x-nx*half,z:p.z-nz*half};
-  const ly=roadHeightAt(terrains,left.x,left.z),ry=roadHeightAt(terrains,right.x,right.z),cy=roadHeightAt(terrains,p.x,p.z);
-  // Failing explicitly prevents creating floating or invisible sections at
-  // Gaia tile boundaries. Multi-tile roads need actual adjacent Gaia tiles.
-  if(ly===null||ry===null||cy===null)throw Error('Road crosses outside Gaia terrain coverage');
-  // A peaked Gaia ridge can be taller at the centreline than both shoulders.
-  // Keep the drivable triangle above the centre as well as both edges.
-  // Next to a junction the section meets the junction plateau: no step between the road and the crossing.
-  const {y:surfaceHeight,inside,onPlateau}=roadHeightNearJunctions(road,p.x,p.z,Math.max(ly,ry,cy)+road.elevationOffset,plateaus);
-  crossSections.push({left:{...left,y:surfaceHeight},right:{...right,y:surfaceHeight},inJunction:inside,onPlateau});
+  const ly=ground(left.x,left.z),ry=ground(right.x,right.z),cy=ground(p.x,p.z);
+  // A fixed two-vertex section must still clear a ridge under its centre.
+  const lift=fixed?Math.max(0,cy-(ly+ry)/2):0;
+  const blend=y=>roadHeightNearJunctions(road,p.x,p.z,y,plateaus);
+  const a=blend(ly+lift),b=blend(ry+lift);
+  crossSections.push({left:{...left,y:a.y},right:{...right,y:b.y},inJunction:a.inside,onPlateau:a.onPlateau});
  }
  if(crossSections.length<2)throw Error('Road requires two non-degenerate sections');
- const vertices=[],triangles=[];
- for(const {left,right} of crossSections)vertices.push(left,right);
- for(let i=0;i<crossSections.length-1;i++){
-  const a=2*i,b=a+1,c=a+2,d=a+3;
-  // Under a junction plateau the plateau is the surface (no overlapping, flickering triangles).
-  if(crossSections[i].inJunction&&crossSections[i+1].inJunction)continue;
-  // Upward-facing winding in Y-up world coordinates for the road surface.
-  triangles.push([a,c,b],[b,c,d]);
+ const rows=[];
+ for(let i=0;i<crossSections.length;i++){
+  const a=crossSections[i],b=crossSections[i+1];
+  rows.push(a);
+  if(fixed||!b)continue;
+  const count=Math.min(16,Math.ceil(Math.max(distance(a.left,b.left),distance(a.right,b.right))/step));
+  for(let j=1;j<count;j++){
+   const k=j/count,point=(u,v)=>({x:u.x+(v.x-u.x)*k,z:u.z+(v.z-u.z)*k});
+   const left=point(a.left,b.left),right=point(a.right,b.right);
+   const cx=(left.x+right.x)/2,cz=(left.z+right.z)/2;
+   const at=p=>roadHeightNearJunctions(road,cx,cz,ground(p.x,p.z),plateaus);
+   const l=at(left),r=at(right);
+   rows.push({left:{...left,y:l.y},right:{...right,y:r.y},inJunction:l.inside,onPlateau:l.onPlateau});
+  }
  }
- // These very same indexed triangles are the authoritative road-surface
- // geometry for the future renderer AND physics bridge; no fake collider.
- return {vertices,triangles,crossSections};
+ if(sectionsOnly)return {vertices,triangles,crossSections:rows};
+ for(let i=0;i<rows.length;i++){
+  const {left,right,inJunction}=rows[i],first=vertices.length;
+  vertices.push(left);
+  for(let j=1;j<across;j++){
+   const k=j/across,x=left.x+(right.x-left.x)*k,z=left.z+(right.z-left.z)*k;
+   const {y}=roadHeightNearJunctions(road,(left.x+right.x)/2,(left.z+right.z)/2,ground(x,z),plateaus);
+   vertices.push({x,y,z});
+  }
+  vertices.push(right);
+  if(!i||(inJunction&&rows[i-1].inJunction))continue;
+  for(let j=0;j<across;j++){
+   const c=first+j,a=c-across-1;
+   triangles.push([a,c,a+1],[a+1,c,c+1]);
+  }
+ }
+ return {vertices,triangles,crossSections:rows};
 }
 export function roadPolyline2d(road,{segmentsPerSpan=12,unitsPerMeter=64}={}){
  if(!finite(unitsPerMeter)||unitsPerMeter<=0)throw Error('Invalid scene scale');

@@ -86,7 +86,7 @@ const tilesHeight=(tiles,x,z)=>{let h=null;for(const o of tiles){const t=o?.terr
 // The surface never rises downstream: where the ground climbs, the river cuts a gorge; where it
 // drops faster than ~40°, the samples are marked as a waterfall.
 const bankDistance=river=>river.width/2*2.2+2.5;
-export function riverProfile(river,tiles){
+export function riverProfile(river,tiles,{allowOutside=false}={}){
  if(!validRiver(river))throw Error('Rivière invalide');
  const fake={schema:ROAD_SPLINE_SCHEMA,points:river.points,width:1,elevationOffset:0};
  const coarse=sampleRoadSpline(fake,{segmentsPerSpan:16}),step=clamp(river.width/5,.5,2),out=[];
@@ -115,6 +115,7 @@ export function riverProfile(river,tiles){
  }
  // Samples before the first point on terrain take its level.
  const first=out.find(p=>p.surface!==null);
+ if(!first&&allowOutside)return [];
  if(!first)throw Error('La rivière doit être tracée sur un terrain Gaia');
  for(const p of out)if(p.surface===null)p.surface=first.surface;
  // A heightfield cannot go below its base: on ground already at the bottom, the water
@@ -127,31 +128,82 @@ export function riverProfile(river,tiles){
  }
  return out;
 }
+// Read only untouched vertices outside the cut, including on adjacent tiles.
+// This keeps the shoulder stable when the same river is carved more than once.
+function riverRimHeight(grids,x,z){
+ let sum=0,weight=0;
+ for(const {t,n,spacing,x0,z0,base,inside} of grids){
+  const u=(x-x0)/spacing,v=(z-z0)/spacing;
+  if(u< -1.5||v< -1.5||u>n+.5||v>n+.5)continue;
+  for(let j=Math.max(0,Math.round(v)-1);j<=Math.min(n-1,Math.round(v)+1);j++)
+   for(let i=Math.max(0,Math.round(u)-1);i<=Math.min(n-1,Math.round(u)+1);i++){
+    const k=j*n+i;if(inside[k])continue;
+    const w=Math.max(0,2.25-(i-u)**2-(j-v)**2);
+    weight+=w;sum+=w*(base+t.heights[k]*t.height);
+   }
+ }
+ return weight?sum/weight:null;
+}
+// Explicit repair for previously cut rivers. Only lift samples matching the old bank slope.
+export function softenRiverBanks(river,tiles){
+ return shapeRiverBanks(river,tiles,1.2,true);
+}
 // Carve the bed into every Gaia tile under the river: parabolic bed, gentle banks, sand
 // on the bed. Only lowers the ground. Returns the number of height samples changed.
-export function carveRiverBed(river,tiles,{bank=1.2}={}){
- const profile=riverProfile(river,tiles),half=river.width/2,reach=Math.min(half*(1+bank)+2,bankDistance(river)-.3);let changed=0;
- const bankSlope=Math.tan(28*Math.PI/180);
+export function carveRiverBed(river,tiles,{bank=1.2,allowOutside=false}={}){
+ return shapeRiverBanks(river,tiles,bank,false,allowOutside);
+}
+function shapeRiverBanks(river,tiles,bank,repair,allowOutside=false){
+ const profile=riverProfile(river,tiles,{allowOutside});
+ if(!profile.length)return 0;
+ const half=river.width/2,reach=Math.min(half*(1+bank)+2,bankDistance(river)-.3);let changed=0;
+ const bankSlope=Math.tan(28*Math.PI/180),grids=[];
+ let step=0;
  for(const o of tiles){
   const t=o?.terrainHeightfield;if(!validTerrainHeightfield(t)||o.enabled===false)continue;
   const n=t.resolution,spacing=t.size/(n-1),x0=t.offsetX-t.size/2,z0=t.offsetZ-t.size/2,base=Number(o.elevation3d)||0;
-  let tileChanged=0;
   const xs=profile.map(p=>p.x),zs=profile.map(p=>p.z);
   const ix0=Math.max(0,Math.floor((Math.min(...xs)-reach-x0)/spacing)),ix1=Math.min(n-1,Math.ceil((Math.max(...xs)+reach-x0)/spacing));
   const iz0=Math.max(0,Math.floor((Math.min(...zs)-reach-z0)/spacing)),iz1=Math.min(n-1,Math.ceil((Math.max(...zs)+reach-z0)/spacing));
+  if(ix1<ix0||iz1<iz0)continue;
+  const inside=new Uint8Array(n*n),samples=[];
   for(let iz=iz0;iz<=iz1;iz++)for(let ix=ix0;ix<=ix1;ix++){
    const x=x0+ix*spacing,z=z0+iz*spacing;
-   let best=Infinity,surface=0;
+   let best=Infinity,surface=0,dxOut=0,dzOut=0;
    for(let k=0;k<profile.length-1;k++){
     const a=profile[k],b=profile[k+1],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1,s=clamp(((x-a.x)*dx+(z-a.z)*dz)/l2,0,1);
-    const d=Math.hypot(x-(a.x+dx*s),z-(a.z+dz*s));if(d<best){best=d;surface=a.surface+(b.surface-a.surface)*s}
+    const d=Math.hypot(x-(a.x+dx*s),z-(a.z+dz*s));if(d<best){best=d;dxOut=x-(a.x+dx*s);dzOut=z-(a.z+dz*s);surface=a.surface+(b.surface-a.surface)*s}
    }
    if(best>reach)continue;
-   const i=iz*n+ix,current=t.heights[i]*t.height+base;
-   const target=best<=half?surface-river.depth*(1-(best/half)**2)-.05:surface+.15+(best-half)*bankSlope;
-   if(target<current-.01){
-    t.heights[i]=Math.round(clamp((target-base)/t.height,0,1)*1e4)/1e4;tileChanged++;
-    if(Array.isArray(t.paint)&&best<=half+1)t.paint[i]='sand';
+   const i=iz*n+ix;inside[i]=1;
+   samples.push({i,x,z,best,surface,dxOut,dzOut});
+  }
+  if(samples.length){grids.push({o,t,n,spacing,x0,z0,base,inside,samples});step=Math.max(step,spacing)}
+ }
+ // Keep the bed and first metre of shore intact. Spread tall cuts across
+ // about three grid intervals, with a smooth tangent into the plateau.
+ const span=Math.min(reach-half-1,Math.max(2.5,3*step));
+ for(const {o,t,base,samples} of grids){
+  let tileChanged=0;
+  for(const {i,x,z,best,surface,dxOut,dzOut} of samples){
+   const current=t.heights[i]*t.height+base;
+   const raw=best<=half?surface-river.depth*(1-(best/half)**2)-.05:surface+.15+(best-half)*bankSlope;
+   const shoulder=span>0&&best>reach-span;
+   if(repair&&(!shoulder||Math.abs(raw-current)>t.height*.000051))continue;
+   let target=raw;
+   if(shoulder){
+    const shift=(reach-best+.65*step)/best;
+    const rim=riverRimHeight(grids,x+dxOut*shift,z+dzOut*shift);
+    if(rim!==null&&rim>surface+.15+(reach-half)*bankSlope+.5){
+     const u=clamp(1-(reach-best)/span,0,1);
+     target+=(rim-raw)*u*u*(3-2*u);
+    }
+   }
+   if(repair?target>current+.01:target<current-.01){
+    const next=Math.round(clamp((target-base)/t.height,0,1)*1e4)/1e4;
+    if(next===t.heights[i])continue;
+    t.heights[i]=next;tileChanged++;
+    if(!repair&&Array.isArray(t.paint)&&best<=half+1)t.paint[i]='sand';
    }
   }
   if(tileChanged){o.terrainRevision3d=(Number(o.terrainRevision3d)||0)+1;changed+=tileChanged}

@@ -1,8 +1,10 @@
 // WB 2.1 — Create actual city buildings from existing WarLike 3D assets.
 // Roads and Gaia heightfields remain authoritative; this module never
 // creates another terrain or moves the source road.
-import {sampleRoadSpline,validRoadSpline} from './gaia-road-spline.js';
+import {sampleRoadSpline,validRoadSpline,ROAD_SPLINE_SCHEMA} from './gaia-road-spline.js';
 import {heightfieldAt3d,validTerrainHeightfield} from './gaia-terrain-physics.js';
+import {seededRandom} from './gaia-terrain-look.js';
+import {validLake,validRiver} from './gaia-water.js';
 import {prefab3d} from '../assets/catalog-3d.js';
 
 const length=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -97,6 +99,113 @@ export function cityBuildingsAlongRoad(roadEntity,terrainEntities,existingEntiti
    if(occupied.some(o=>overlaps(building,o,64))||crossRoads.some(other=>cityFootprintCrossesRoad(building,other)))continue;
    occupied.push(building);added.push(building);
   }
+ }
+ return added;
+}
+
+// Layout presets use the same editable, collision-enabled catalogue as + Quartier.
+// A settlement creates scenery only. Never write roads or gameplay into the scene.
+export const settlementProfiles=Object.freeze({
+ village:{label:'Village',spacing:14,assets:['house','house','garage','house']},
+ city:{label:'Ville',spacing:7,assets:['house','garage','house','house','tower']},
+ industry:{label:'Zone industrielle',spacing:11,assets:['hangar','garage','hangar']},
+ base:{label:'Base militaire',spacing:10,assets:['tower','hangar','garage','hangar']}
+});
+// Bounding circles also cover the corners when the prefab rotates.
+const footprint=o=>{
+ const w=o.w/64,d=(o.depth3d??o.h??o.w)/64;
+ return {x:o.x/64+w/2,z:o.y/64+d/2,r:Math.hypot(w,d)/2};
+};
+function hitsCorridor(points,x,z,r){
+ for(let i=1;i<points.length;i++){
+  if(segmentHitsBox(points[i-1],points[i],x-r,x+r,z-r,z+r))return true;
+ }
+ return false;
+}
+// Walk a sampled road once. Keep the same spacing even where the path leaves the tile.
+function* roadsideLots({points,padding,id},spacing,t,rand){
+ let next=spacing*(.3+.4*rand());
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],len=length(a,b);
+  if(!finite(len)||len<1e-6)continue;
+  const dx=(b.x-a.x)/len,dz=(b.z-a.z)/len;
+  const radius=t.size/2+padding+5;
+  if(segmentHitsBox(a,b,t.offsetX-radius,t.offsetX+radius,t.offsetZ-radius,t.offsetZ+radius)){
+   const mid=(t.offsetX-a.x)*dx+(t.offsetZ-a.z)*dz;
+   const start=Math.max(0,Math.ceil((mid-radius*2-next)/spacing));
+   const end=Math.min(Math.ceil((len-next)/spacing),start+Math.ceil(radius*4/spacing)+1);
+   for(let j=start;j<end;j++){
+    const s=next+j*spacing;
+    for(const side of [-1,1]){
+     const shift=side*(padding+4);
+     yield {x:a.x+dx*s-dz*shift,z:a.z+dz*s+dx*shift,rotation:Math.atan2(dx,dz)*180/Math.PI,id};
+    }
+   }
+  }
+  next=((next-len)%spacing+spacing)%spacing;
+ }
+}
+// Without a local road, expand out from a seeded centre. Do not create a hidden road.
+function* blockLots(t,profile,rand){
+ const {spacing}=settlementProfiles[profile],jitter=profile==='village' ? .18 : 0;
+ const x=t.offsetX+(rand()-.5)*t.size*.22,z=t.offsetZ+(rand()-.5)*t.size*.22;
+ const rings=Math.min(20,Math.ceil(t.size/spacing));
+ for(let k=0;k<=rings;k++)for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++){
+  if(Math.max(Math.abs(i),Math.abs(j))!==k)continue;
+  yield {x:x+(i+jitter*(rand()*2-1))*spacing,z:z+(j+jitter*(rand()*2-1))*spacing,rotation:j<0?0:180};
+ }
+}
+export function planGaiaBuildings(tile,entities,{profile,seed,limit=20,firstId=1}){
+ firstId=entities.reduce((n,o)=>Number.isSafeInteger(o.id)?Math.max(n,o.id+1):n,firstId);
+ if(!Object.hasOwn(settlementProfiles,profile)||!validTerrainHeightfield(tile?.terrainHeightfield)
+  ||!Number.isInteger(limit)||limit<1||limit>40||!Number.isSafeInteger(firstId)||firstId<1||!Number.isSafeInteger(firstId+limit))
+  throw Error('Vérifier le profil et le nombre de bâtiments (1 à 40)');
+ const t=tile.terrainHeightfield,rand=seededRandom(seed),{assets,spacing}=settlementProfiles[profile];
+ const roads=[],corridors=[],lakes=[],occupied=[],added=[];
+ for(const o of entities){
+  if(o.enabled===false||o.terrainHeightfield||o.lightType||o.sceneCamera3d||o.uiCanvas)continue;
+  if(validRoadSpline(o.roadSpline)){
+   const points=sampleRoadSpline(o.roadSpline,{segmentsPerSpan:16});
+   const padding=o.roadSpline.width/2+(Number(o.roadStreetscape3d?.sidewalkWidth)||1.8)+1;
+   const path={points,padding,id:o.id};
+   corridors.push(path);
+   if(hitsCorridor(points,t.offsetX,t.offsetZ,t.size/2))roads.push(path);
+  }else if(validRiver(o.gaiaRiver3d)){
+   const river=o.gaiaRiver3d;
+   const points=sampleRoadSpline({schema:ROAD_SPLINE_SCHEMA,points:river.points,width:1,elevationOffset:0},{segmentsPerSpan:16});
+   corridors.push({points,padding:river.width*.6+2});
+  }else if(validLake(o.gaiaLake3d))lakes.push(o.gaiaLake3d);
+  else if(finite(o.x)&&finite(o.y)&&o.w>0)occupied.push(footprint(o));
+ }
+ function* lots(){
+  if(roads.length)for(const road of roads)yield* roadsideLots(road,spacing,t,rand);
+  else yield* blockLots(t,profile,rand);
+ }
+ // Test conservative bounds even for rotated buildings. Sample the centre and
+ // edges of each foundation against the same triangles as the road surface.
+ let taken=0,b=null;
+ for(const lot of lots()){
+  b??=prefab3d('building-'+assets[taken%assets.length],firstId+added.length);
+  if(!b?.collision3d)throw Error('Bâtiment du catalogue indisponible');
+  b.x=Math.round(lot.x*64-b.w/2);b.y=Math.round(lot.z*64-b.depth3d/2);
+  const {x,z,r}=footprint(b);
+  if(Math.max(Math.abs(x-t.offsetX),Math.abs(z-t.offsetZ))+r>t.size/2)continue;
+  if(lakes.some(l=>Math.hypot(l.x-x,l.z-z)<=l.radius+r+1)
+   ||corridors.some(c=>hitsCorridor(c.points,x,z,r+c.padding)))continue;
+  const heights=[];
+  for(const dx of [-r,0,r])for(const dz of [-r,0,r])heights.push(heightfieldAt3d(t,x+dx,z+dz,true));
+  if(heights.includes(null)||Math.max(...heights)-Math.min(...heights)>.6)continue;
+  const obstacle=occupied.find(p=>Math.hypot(p.x-x,p.z-z)<p.r+r+1);
+  if(!obstacle){
+   b.rotation=lot.rotation;
+   b.elevation3d=(Number(tile.elevation3d)||0)+Math.max(...heights);
+   if(lot.id!=null)b.citySourceRoadId=lot.id;
+   b.cityGenerator='warlike.city.procedural.v1';
+   added.push(b);occupied.push({x,z,r});
+  }
+  // An unchanged lot already built by the previous Apply consumes its slot.
+  if(!obstacle||Math.hypot(obstacle.x-x,obstacle.z-z)<.02){taken++;b=null}
+  if(taken>=limit)break;
  }
  return added;
 }

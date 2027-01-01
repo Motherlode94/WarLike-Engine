@@ -809,3 +809,32 @@ test('WARAI.07 audit: 300 agents all decide and fire (no scheduler starvation)',
   assert.ok(snap.agents.reduce((sum, agent) => sum + agent.shotsFired, 0) > 0,
     'units actually fire at 300 units');
 });
+
+test('currentHealth agents decide and receive damage through the live script',()=>{
+ const source=`using UnityEngine;
+ public class RTSUnitHealth : MonoBehaviour {
+  public float currentHealth = 20f;
+  public float maxHealth = 40f;
+  public bool dead = false;
+  public void TakeDamage(float amount){ currentHealth -= amount * 0.5f; if(currentHealth <= 0f) dead=true; }
+ }`;
+ const self=agentUnit(1,'blue',0);
+ self.waraiAgent.factionId='blue';
+ self.waraiAgent.fireEnabled=false;
+ self.warScripts=[{scriptId:'h',name:'RTSUnitHealth.wls',enabled:true,values:{}}];
+ const entities=[self,unit(2,'red',40,{factionId:'red',warScripts:[]})],runtime=fakeNav();
+ warScriptRuntime.stop();
+ try{
+  warScriptRuntime.update(.1,{mode:'3d',entities,project:{id:'iron',scripts:[{id:'h',name:'RTSUnitHealth.wls',language:'warscript',source}]},
+   globals:{},keys:new Set(),pressedKeys:new Set(),previousKeys:new Set(),time:{scale:1,frame:0,targetFrameRate:-1},pointer:{},log:()=>{}});
+  assert.equal(warAIHealth01(self),.5);
+  run(runtime,entities);
+  assert.equal(self._waraiAction,'engage');
+  assert.equal(warAIApplyDamage(self,20),true);
+  assert.equal(warAIHealth01(self),.25);
+  assert.equal(warAIApplyDamage(self,20),true);
+  assert.equal(warAIHealth01(self),0);
+  assert.equal(runtime.tick(entities,.1).agents,0);
+  assert.deepEqual(warScriptRuntime.errors,[]);
+ }finally{warScriptRuntime.stop()}
+});

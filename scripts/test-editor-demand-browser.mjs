@@ -1,7 +1,7 @@
 // Run with WARLIKE_CHROMIUM=/path/to/chromium node scripts/test-editor-demand-browser.mjs
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {serve,launch} from './ws-export-browser.mjs';
+import {serve,launch,until} from './ws-export-browser.mjs';
 
 const browser=await launch();
 const {server,origin}=await serve(path.resolve(import.meta.dirname,'..'));
@@ -75,11 +75,11 @@ try{
   await wake(changed);
   if(mode==='3d'){
    await page.click('#play');
-   await page.waitForFunction(async()=> (await import('/js/core/state.js')).state.playing);
+   await until(page,async()=> (await import('/js/core/state.js')).state.playing);
    await page.waitForTimeout(900);
    await wake(await count());
    await page.click('#play');
-   await page.waitForFunction(async()=> !(await import('/js/core/state.js')).state.playing);
+   await until(page,async()=> !(await import('/js/core/state.js')).state.playing);
    await idle();
   }
   await page.click('#hubOpen');

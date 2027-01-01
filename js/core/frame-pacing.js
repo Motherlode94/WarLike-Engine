@@ -27,8 +27,8 @@ export const editorPacer=createFramePacer({activeMs:180,idleIntervalMs:Infinity,
 export function invalidateEditorView(){editorPacer.activity(performance.now())}
 // Switch: `editorPacing.enabled=false` restores continuous rendering.
 export const editorPacing={enabled:true};
-export const activityEvents=Object.freeze(['pointerdown','pointermove','pointerup','wheel','keydown','keyup','touchstart','touchmove','dragover','drop','focus','resize','input','change','warlike:hdri-ready','warlike:hdri-cleared']);
-export const activityDocumentEvents=Object.freeze(['warlike:change','warlike:scene-navigation','warlike:workspace','warlike:scenechanged','visibilitychange','warlike:project','warlike:play-view']);
+export const activityEvents=Object.freeze(['click','pointerdown','pointermove','pointerup','wheel','keydown','keyup','touchstart','touchmove','dragover','drop','focus','resize','input','change','warlike:hdri-ready','warlike:hdri-cleared']);
+export const activityDocumentEvents=Object.freeze(['warlike:capture-frame','warlike:change','warlike:scene-navigation','warlike:workspace','warlike:scenechanged','visibilitychange','warlike:project','warlike:play-view']);
 export function installEditorActivity(win=globalThis.window,doc=globalThis.document,pacer=editorPacer,now=()=>performance.now()){
  if(!win?.addEventListener||!doc?.addEventListener)return false;
  const mark=()=>pacer.activity(now());

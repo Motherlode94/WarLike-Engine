@@ -2,6 +2,7 @@
 // Line Renderer · Trail Renderer · Particle System Force Field · Lens Flare.
 // Positions are scene units (64 = 1 m in 3D). In 3D, a point "x,y,z" maps to
 // X, ground Y (world Z) and height z (scene units), like the rest of the engine.
+import {profileDraw} from './runtime-profiler.js';
 import {markerStrips} from './ground-markers.js';
 import {rotationQuaternion3d} from './collider-3d.js';
 import {quaternionRotate3} from './math-kernel.js';
@@ -174,7 +175,7 @@ export function createEffectRenderer3d(gl){
   gl.uniform1f(u.Aspect,size[0]/Math.max(1,size[1]));gl.uniform1f(u.Projection,1/Math.tan((cam.fieldOfView||60)*Math.PI/360));gl.uniform1f(u.Near,cam.nearClip||.1);gl.uniform1f(u.Far,cam.farClip||300);
   gl.uniform1i(u.Ortho,cam.projection==='orthographic'?1:0);gl.uniform1f(u.OrthoSize,Math.max(.01,Number(cam.orthographicSize)||5));
   // Unity Cloth: opaque, two-sided, written to depth so the rest of the scene sorts against it.
-  if(cloth.length){gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);upload(cloth);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,cloth.length/7);stats.vertices+=cloth.length/7}
+  if(cloth.length){gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);upload(cloth);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,cloth.length/7);profileDraw(cloth.length/7,'triangles','markers-and-effects');stats.vertices+=cloth.length/7}
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthMask(false);
   const data=[];
   for(const strip of strips){
@@ -189,7 +190,7 @@ export function createEffectRenderer3d(gl){
     data.push(...a1,...ca,...a2,...ca,...b1,...cb,...a2,...ca,...b2,...cb,...b1,...cb);
    }
   }
-  if(data.length){upload(data);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,data.length/7);stats.vertices+=data.length/7}
+  if(data.length){upload(data);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,data.length/7);profileDraw(data.length/7,'triangles','markers-and-effects');stats.vertices+=data.length/7}
   // Halos: camera-facing additive discs in the world, hidden by nearer geometry.
   if(halos.length){
    const haloData=[],segs=24;
@@ -198,7 +199,7 @@ export function createEffectRenderer3d(gl){
     const rim=t=>[c[0]+(cam.right[0]*Math.cos(t)+cam.up[0]*Math.sin(t))*r,c[1]+(cam.right[1]*Math.cos(t)+cam.up[1]*Math.sin(t))*r,c[2]+(cam.right[2]*Math.cos(t)+cam.up[2]*Math.sin(t))*r];
     for(let s=0;s<segs;s++)haloData.push(...c,...inner,...rim(s/segs*Math.PI*2),...outer,...rim((s+1)/segs*Math.PI*2),...outer);
    }
-   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);upload(haloData);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,haloData.length/7);stats.vertices+=haloData.length/7;gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);upload(haloData);gl.uniform1i(u.Screen,0);gl.drawArrays(gl.TRIANGLES,0,haloData.length/7);profileDraw(haloData.length/7,'triangles','markers-and-effects');stats.vertices+=haloData.length/7;gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   }
   // Lens flares: additive, no depth, faded in/out like Unity's Fade Speed.
   const flareData=[];const seen=new Set();
@@ -215,7 +216,7 @@ export function createEffectRenderer3d(gl){
    }
   }
   for(const id of flareAlpha.keys())if(!seen.has(id))flareAlpha.delete(id);
-  if(flareData.length){gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);upload(flareData);gl.uniform1i(u.Screen,1);gl.drawArrays(gl.TRIANGLES,0,flareData.length/7);stats.vertices+=flareData.length/7;gl.enable(gl.DEPTH_TEST)}
+  if(flareData.length){gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);upload(flareData);gl.uniform1i(u.Screen,1);gl.drawArrays(gl.TRIANGLES,0,flareData.length/7);profileDraw(flareData.length/7,'triangles','markers-and-effects');stats.vertices+=flareData.length/7;gl.enable(gl.DEPTH_TEST)}
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.disableVertexAttribArray(aPosition);gl.disableVertexAttribArray(aColor);
  }

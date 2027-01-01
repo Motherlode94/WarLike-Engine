@@ -8,7 +8,7 @@ import {
   warAIFactionId,
   warAIHealth01
 } from '../js/core/warai-runtime.js';
-import {defaultNavMeshAgent, updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
+import {defaultNavMeshAgent, setAgentDestination, updateNavMeshAgents} from '../js/core/nav-mesh-agent.js';
 const fakeNav = () => createWarAIRuntime({setDestination:(entities,entity,point)=>{entity._testDestination=point},resetPath:(entity)=>{entity._testDestination=null}});
 
 const PX = 64;
@@ -631,4 +631,181 @@ test('WARAI.06 WarNode nodes: catalogued, conditions read state, instructions dr
   assert.equal(soldier.waraiAgent.squadFormation, 'wedge');
   assert.equal(soldier._waraiSuppression, 0.5);
   resetSequences();
+});
+
+// WARAI.07 audit regressions: every test below reproduced a defect in
+// Play simulation before its fix.
+
+test('WARAI.07 audit: no faction or neutral faction never engages or fires', () => {
+  const runtime = fakeNav();
+  const lost = agentUnit(1, 0, 0, {health01: 1});
+  lost.warScripts = [];
+  lost.waraiAgent.factionId = '';
+  const a = unit(2, 0, 10, {health01: 1});
+  const b = unit(3, 1, 12, {health01: 1});
+  run(runtime, [lost, a, b], 8);
+  assert.equal(lost._waraiShotsFired ?? 0, 0, 'unknown faction shoots nobody');
+  assert.equal(a.health01, 1);
+  assert.equal(b.health01, 1);
+  const runtime2 = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  const neutral = unit(2, 'neutral', 10, {health01: 1});
+  run(runtime2, [self, neutral], 8);
+  assert.notEqual(self._waraiAction, 'engage', 'neutral is never a target');
+  assert.equal(self._waraiShotsFired ?? 0, 0);
+  assert.equal(neutral.health01, 1);
+  // A unit without a faction in the firing lane still blocks the shot.
+  const blocker = unit(4, 0, 5, {health01: 1});
+  blocker.warScripts = [];
+  assert.equal(warAIFiringLaneBlocker([self, unit(5, 1, 20), blocker], self, unit(5, 1, 20))?.id, 4);
+});
+
+test('WARAI.07 audit: dead or removed hostile is forgotten at once', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0);
+  const hostile = unit(2, 1, 40, {health01: 1});
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiAction, 'engage');
+  hostile.health01 = 0;
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiAction, 'hold', 'no engaging a corpse until memory expiry');
+  assert.equal(self._waraiTargetId, null);
+  const runtime2 = fakeNav();
+  const self2 = agentUnit(1, 0, 0);
+  const hostile2 = unit(2, 1, 40);
+  run(runtime2, [self2, hostile2], 4);
+  run(runtime2, [self2], 4);
+  assert.equal(self2._waraiAction, 'hold', 'removed hostile forgotten too');
+  assert.equal(self2._waraiTargetId, null);
+});
+
+test('WARAI.07 audit: cover does not oscillate once posted behind the decor', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 0.5});
+  const hostile = unit(2, 1, 30, {health01: 1});
+  const cover = wall(3, -4, {tag: 'Cover'});
+  const actions = [];
+  for (let i = 0; i < 80; i++) {
+    runtime.tick([self, hostile, cover], 0.25, {mode: '3d'});
+    if (self._testDestination) {
+      const cx = self.x + PX / 2, cy = self.y + PX / 2;
+      const dx = self._testDestination.x - cx, dy = self._testDestination.y - cy;
+      const distance = Math.hypot(dx, dy), step = Math.min(distance, 4 * PX * 0.25);
+      if (distance > 0) { self.x += dx / distance * step; self.y += dy / distance * step; }
+    }
+    actions.push(self._waraiAction);
+  }
+  const switches = actions.filter((action, i) => i > 0 && action !== actions[i - 1]).length;
+  assert.ok(switches <= 2, `cover/engage oscillation: ${switches} switches`);
+  assert.equal(actions[actions.length - 1], 'cover');
+});
+
+test('WARAI.07 audit: retreat is one anchored leg, not a perpetual destination', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 0.1});
+  const hostile = unit(2, 1, 30, {health01: 1});
+  const destinations = [];
+  for (let i = 0; i < 20; i++) {
+    runtime.tick([self, hostile], 0.25, {mode: '3d'});
+    if (self._testDestination) destinations.push(Math.round(self._testDestination.x / PX));
+    self.x -= 4 * PX * 0.25; // simulate the retreat movement
+  }
+  assert.equal(self._waraiAction, 'retreat');
+  assert.equal(new Set(destinations).size, 1, `destination kept moving: ${destinations}`);
+});
+
+test('WARAI.07 audit: dead agent path cancelled, manual order preserved', () => {
+  const runtime = createWarAIRuntime();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  const hostile = unit(2, 1, 40);
+  run(runtime, [self, hostile], 4);
+  assert.ok(agentState(self).destination, 'WarAI destination set');
+  self.health01 = 0;
+  run(runtime, [self, hostile], 2);
+  assert.equal(agentState(self).destination, null, 'corpse does not keep walking');
+  const runtime2 = createWarAIRuntime();
+  const ordered = agentUnit(1, 0, 0, {health01: 1});
+  run(runtime2, [ordered, unit(2, 1, 40)], 4);
+  setAgentDestination([ordered], ordered, {x: -50 * PX, y: 0}, '3d');
+  ordered.waraiAgent.enabled = false;
+  runtime2.tick([ordered], 0.25, {mode: '3d'});
+  assert.ok(agentState(ordered).destination, 'manual order survives WarAI disable');
+});
+
+test('WARAI.07 audit: config change in Play keeps memory and own destination', () => {
+  const runtime = createWarAIRuntime();
+  const self = agentUnit(1, 0, 0);
+  const hostile = unit(2, 1, 40);
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiAction, 'engage');
+  self.waraiAgent.squadFormation = 'wedge'; // WarScript SetFormation path
+  hostile.x = 20 * PX;
+  run(runtime, [self, hostile], 6);
+  assert.equal(self._waraiManualOrder ?? false, false,
+    'own destination is not mistaken for a manual order after config change');
+  assert.equal(self._waraiTargetId, '2', 'perception memory survived the config change');
+});
+
+test('WARAI.07 audit: suppression decays without component, respects opt-out', () => {
+  const runtime = fakeNav();
+  const shooter = agentUnit(1, 0, 0, {health01: 1});
+  const target = unit(2, 1, 10, {health01: 1});
+  run(runtime, [shooter, target], 4);
+  assert.ok(target._waraiSuppression > 0, 'hit suppressed the target');
+  shooter.x = -100 * PX;
+  run(runtime, [shooter, target], 40);
+  assert.equal(target._waraiSuppression, 0, 'suppression decays on a non-WarAI unit');
+  const runtime2 = fakeNav();
+  const shooter2 = agentUnit(1, 0, 0, {health01: 1});
+  const immune = agentUnit(2, 1, 10, {health01: 1});
+  immune.waraiAgent.suppressionEnabled = false;
+  run(runtime2, [shooter2, immune], 8);
+  assert.equal(immune._waraiSuppression ?? 0, 0, 'suppressionEnabled=false is respected');
+});
+
+test('WARAI.07 audit: cover against a shooter never perceived', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  const hostile = unit(2, 1, 20, {health01: 1});
+  const blocker = wall(3, 10);
+  const cover = wall(4, 3, {tag: 'Cover'});
+  cover.y = 2 * PX;
+  run(runtime, [self, hostile, blocker, cover], 4);
+  assert.equal(self._waraiAction, 'hold', 'hostile behind the wall is not perceived');
+  self.health01 = 0.5;
+  self._waraiLastHitAtMs = 1000;
+  self._waraiLastHitById = '2';
+  run(runtime, [self, hostile, blocker, cover], 8);
+  assert.equal(self._waraiAction, 'cover', 'last hit direction is enough to take cover');
+});
+
+test('WARAI.07 audit: formation set on a member drives the squad', () => {
+  const runtime = fakeNav();
+  const members = [1, 2, 3, 4].map(id => {
+    const member = agentUnit(id, 0, id * 2);
+    member.waraiAgent.squadId = 'alpha';
+    return member;
+  });
+  members[2].waraiAgent.squadFormation = 'wedge';
+  run(runtime, members, 8);
+  assert.ok(members.every(member => member._waraiFormation === 'wedge'),
+    'member SetFormation is not silently ignored');
+});
+
+test('WARAI.07 audit: 300 agents all decide and fire (no scheduler starvation)', () => {
+  const runtime = fakeNav();
+  const entities = [];
+  for (let i = 0; i < 300; i++) {
+    const member = agentUnit(i + 1, i % 2, (i % 20) * 8, {health01: 1});
+    member.y = Math.floor(i / 20) * 8 * PX;
+    entities.push(member);
+  }
+  for (let i = 0; i < 50; i++) entities.push(wall(1000 + i, i * 3));
+  for (let i = 0; i < 180; i++) runtime.tick(entities, 1 / 60, {mode: '3d'});
+  const snap = runtime.snapshot();
+  assert.ok(snap.agents.length > 200, `agents alive ${snap.agents.length}`);
+  assert.ok(snap.agents.every(agent => agent.action !== null),
+    'every agent reached a decision at 300 units');
+  assert.ok(snap.agents.reduce((sum, agent) => sum + agent.shotsFired, 0) > 0,
+    'units actually fire at 300 units');
 });

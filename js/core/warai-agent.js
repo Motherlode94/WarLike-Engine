@@ -54,7 +54,7 @@ export function createBlackboard({ maxFacts = 512 } = {}) {
   function set(key, value, { nowMs = 0, ttlMs = null, confidence = 1, source = null } = {}) {
     const name = cleanId(key, 'fact');
     const now = finite(nowMs, 0);
-    prune(now);
+    if (facts.size >= limit) prune(now);
     if (!facts.has(name) && facts.size >= limit) {
       throw new Error('WarAI blackboard fact limit reached');
     }
@@ -113,14 +113,19 @@ export function createPerceptionMemory({ memoryMs = 8000, maxContacts = 256 } = 
   const memory = Math.max(1, finite(memoryMs, 8000) || 8000);
   const limit = Math.max(1, Math.floor(finite(maxContacts, 256)) || 256);
   const contacts = new Map();
+  let oldestSeenMs = Infinity;
 
   function prune(nowMs) {
     const now = finite(nowMs, 0);
+    if (now - oldestSeenMs < memory) return 0;
     let removed = 0;
+    oldestSeenMs = Infinity;
     for (const [id, contact] of contacts) {
       if (now - contact.lastSeenMs >= memory) {
         contacts.delete(id);
         removed++;
+      } else if (contact.lastSeenMs < oldestSeenMs) {
+        oldestSeenMs = contact.lastSeenMs;
       }
     }
     return removed;
@@ -130,11 +135,13 @@ export function createPerceptionMemory({ memoryMs = 8000, maxContacts = 256 } = 
     if (!contact || typeof contact !== 'object') throw new Error('Invalid WarAI contact');
     const id = cleanId(contact.id, 'contact');
     const now = finite(nowMs, 0);
-    prune(now);
+    // Pruning on every observe made perception O(contacts^2) per agent.
+    if (contacts.size >= limit) prune(now);
     if (!contacts.has(id) && contacts.size >= limit) {
       throw new Error('WarAI perception contact limit reached');
     }
     const previous = contacts.get(id);
+    if (now < oldestSeenMs) oldestSeenMs = now;
     contacts.set(id, {
       id,
       kind: typeof contact.kind === 'string' && contact.kind ? contact.kind : (previous?.kind ?? null),
@@ -186,11 +193,18 @@ export function createPerceptionMemory({ memoryMs = 8000, maxContacts = 256 } = 
     return contacts.delete(typeof id === 'string' ? id.trim() : '');
   }
 
-  function clear() {
-    contacts.clear();
+  /** Contact ids without building views (per-frame cleanup at scale). */
+  function ids(nowMs = 0) {
+    prune(nowMs);
+    return [...contacts.keys()];
   }
 
-  return Object.freeze({ observe, list, get, forget, clear, prune, memoryMs: memory });
+  function clear() {
+    contacts.clear();
+    oldestSeenMs = Infinity;
+  }
+
+  return Object.freeze({ observe, list, get, forget, ids, clear, prune, memoryMs: memory });
 }
 
 function normalizeActions(actions) {
@@ -319,12 +333,24 @@ export function registerWarAIAgent(core, {
   }
   const perceptionId = `${agentId}:perception`;
   const decisionId = `${agentId}:decision`;
+  // Deterministic phase stagger (WARAI.07 audit): every agent used to
+  // perceive and decide on the same frame, bursting the frame budget.
+  let hash = 0;
+  for (const char of agentId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  const perceptionIntervalMs = 1000 / Math.max(0.1, finite(perceptionHz, 10));
+  const decisionIntervalMs = 1000 / Math.max(0.1, finite(decisionHz, 5));
+  const perceptionDelayMs = hash % perceptionIntervalMs;
+  const decisionDelayMs = perceptionDelayMs + decisionIntervalMs / 2;
   let lastDecision = null;
 
+  // Same priority for both phases: the scheduler then runs the oldest due
+  // phase first. Perception outranking decision starved every decision at
+  // 300 agents (perception backlog never cleared inside the frame budget).
   core.register({
     id: perceptionId,
     frequencyHz: perceptionHz,
-    priority: 20,
+    initialDelayMs: perceptionDelayMs,
+    priority: 10,
     phase: 'perception',
     tick(ctx) {
       const now = finite(ctx?.elapsedMs, 0);
@@ -340,16 +366,21 @@ export function registerWarAIAgent(core, {
     core.register({
       id: decisionId,
       frequencyHz: decisionHz,
+      initialDelayMs: decisionDelayMs,
       priority: 10,
       phase: 'decision',
       tick(ctx) {
         const now = finite(ctx?.elapsedMs, 0);
-        const extra = typeof context === 'function' ? (context(ctx) ?? {}) : {};
+        // One contact list per decision, shared with the project context:
+        // listing (map + sort) three times per agent per decision was a
+        // top cost at 300 agents (WARAI.07 audit).
+        const contacts = perception.list(now);
+        const extra = typeof context === 'function' ? (context(ctx, contacts) ?? {}) : {};
         const decision = brain.decide({
           ...extra,
           agentId,
           factionId,
-          contacts: perception.list(now),
+          contacts,
           facts: blackboard.snapshot(now)
         }, now);
         lastDecision = decision;

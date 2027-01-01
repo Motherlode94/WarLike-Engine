@@ -59,7 +59,7 @@ export const defaultWarAIAgent = () => ({
 
 export const warAIAgentLabels = Object.freeze({
   enabled: 'Actif',
-  factionId: 'Faction (vide = RTSUnitIdentity)',
+  factionId: 'Faction (vide = RTSUnitIdentity ; neutral/civilian = jamais hostile)',
   perceptionRangeM: 'Portée de perception (m)',
   perceptionHz: 'Perception (Hz)',
   decisionHz: 'Décision (Hz)',

@@ -838,3 +838,13 @@ test('currentHealth agents decide and receive damage through the live script',()
   assert.deepEqual(warScriptRuntime.errors,[]);
  }finally{warScriptRuntime.stop()}
 });
+test('perception picks up a faction assigned to scenery between ticks',()=>{
+ const runtime=fakeNav(),self=agentUnit(1,'blue',0);
+ const target={id:2,x:4*PX,y:0,w:PX,h:PX,depth3d:PX};
+ run(runtime,[self,target]);
+ assert.equal(self._waraiTargetId,null);
+ target.factionId='red';
+ run(runtime,[self,target]);
+ assert.equal(self._waraiAction,'engage');
+ assert.equal(String(self._waraiTargetId),'2');
+});

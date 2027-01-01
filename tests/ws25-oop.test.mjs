@@ -129,3 +129,13 @@ test('compatibility: wrapped scripts, nested classes, this., old scripts and the
  const program=compileWarScript('class A{}\npublic A a = new A();\npublic int n = 2;');assert.equal(program.ok,true,'new in a field initial value');
  assert.match(convertWarScriptToCSharp('class A{}\nStart(){}').diagnostics[0].message,/ne prend pas encore en charge les classes/);
 });
+
+test('flat script fields and cyclic graphs enforce the same reachable object limit',()=>{
+ const fields=Object.assign(Object.create({inherited:{}}),{number:42,label:'OK',optional:null});
+ assert.equal(countReachable(fields,1),1);
+ assert.throws(()=>countReachable(fields,0),/Trop d’objets/);
+ const item={owner:fields};
+ fields.items=[item,item];
+ assert.equal(countReachable(fields,3),3);
+ assert.throws(()=>countReachable(fields,2),/Trop d’objets/);
+});

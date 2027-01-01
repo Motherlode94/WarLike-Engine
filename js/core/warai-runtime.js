@@ -447,7 +447,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     metaOf(entity)?.position || positionM(entity, mode);
   const lineOfSight = (/** @type {any[]} */ entities, /** @type {any} */ from, /** @type {any} */ to,
     /** @type {any} */ options) => frame && frame.entities === entities
-      ? lineOfSightAgainst(frame.blockers, from, to, options)
+      ? lineOfSightAgainst(frame.blockers ??= frameBlockers(entities, frame.mode, frame.inactive), from, to, options)
       : warAIHasLineOfSight(entities, from, to, options);
   // Role modifiers only bite inside a squad: a solo agent keeps the exact
   // WARAI.03/04 behaviour its Inspector values describe.
@@ -495,7 +495,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const config = record.config;
     const origin = positionOf(self, mode);
     const contacts = [];
-    for (const other of entities) {
+    // meta is rebuilt in entity order each tick and includes every possible
+    // faction source (component, explicit faction or RTSUnitIdentity).
+    for (const other of frame?.entities === entities ? frame.meta.keys() : entities) {
       if (!other || other === self || other.enabled === false || other._sequenceDestroyed) continue;
       if (inactive.has(other.id)) continue;
       const cached = metaOf(other);
@@ -1092,7 +1094,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       });
     }
     frame = {entities, mode: playMode, inactive, meta, byId,
-      blockers: frameBlockers(entities, playMode, inactive)};
+      blockers: null};
     const present = new Set();
     for (const entity of entities) {
       if (!entity || !entity.waraiAgent || entity.enabled === false || entity._sequenceDestroyed) continue;

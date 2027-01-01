@@ -1,4 +1,4 @@
-// WarAI Agent component data (WARAI.03 à WARAI.06): defaults,
+// WarAI Agent component data (WARAI.03 à WARAI.08): defaults,
 // Inspector labels and field options. Light module on purpose:
 // component-definitions and war-script-runtime import this without pulling
 // the Play runtime (NavMesh, cognitive core) into the editor catalog.
@@ -54,7 +54,21 @@ export const defaultWarAIAgent = () => ({
   squadFormationSpacingM: 3,
   squadFormationWeight: 0.55,
   firingLaneEnabled: true,
-  firingLaneRadiusM: 0.7
+  firingLaneRadiusM: 0.7,
+  patrolEnabled: true,
+  patrolPoints: '',
+  patrolLoop: true,
+  patrolWaitSeconds: 2,
+  patrolArriveM: 1.5,
+  patrolWeight: 0.45,
+  rescueEnabled: true,
+  rescueBelowHealth: 0.35,
+  rescueRangeM: 40,
+  rescueReachM: 2.2,
+  rescueHealPerSecond: 0.06,
+  rescueWeight: 0.93,
+  fireSpreadDegrees: 1.2,
+  fireTargetRadiusM: 0.35
 });
 
 export const warAIAgentLabels = Object.freeze({
@@ -102,7 +116,21 @@ export const warAIAgentLabels = Object.freeze({
   squadFormationSpacingM: 'Formation : espacement entre soldats (m)',
   squadFormationWeight: 'Poids · Formation',
   firingLaneEnabled: 'Couloir de tir : ne pas tirer à travers un allié',
-  firingLaneRadiusM: 'Couloir de tir : rayon de sécurité autour des alliés (m)'
+  firingLaneRadiusM: 'Couloir de tir : rayon de sécurité autour des alliés (m)',
+  patrolEnabled: 'Patrouille activée (si des points sont définis)',
+  patrolPoints: 'Patrouille : points « x,y ; x,y » en mètres de scène',
+  patrolLoop: 'Patrouille : boucle (sinon aller-retour)',
+  patrolWaitSeconds: 'Patrouille : attente à chaque point (s)',
+  patrolArriveM: 'Patrouille : rayon d’arrivée au point (m)',
+  patrolWeight: 'Poids · Patrouille',
+  rescueEnabled: 'Secours des blessés d’escouade activé',
+  rescueBelowHealth: 'Secours sous santé (0–1)',
+  rescueRangeM: 'Secours : distance max au blessé (m)',
+  rescueReachM: 'Secours : distance de soin (m)',
+  rescueHealPerSecond: 'Secours : soin par seconde (part de santé 0–1)',
+  rescueWeight: 'Poids · Secours',
+  fireSpreadDegrees: 'Dispersion du tir : écart angulaire max (°) — 0 = tir parfait',
+  fireTargetRadiusM: 'Dispersion : rayon de la cible touchée (m)'
 });
 
 export const warAIAgentOptions = Object.freeze({

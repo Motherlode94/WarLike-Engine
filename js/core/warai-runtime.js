@@ -36,6 +36,20 @@ const clamp = (/** @type {number} */ value, /** @type {number} */ min, /** @type
   Math.min(max, Math.max(min, value));
 const clamp01 = (/** @type {any} */ value) => clamp(finite(value, 0), 0, 1);
 
+/** Factions that are never hostile (WARAI.07 audit): civilians/neutrals. */
+const NEUTRAL_FACTIONS = new Set(['neutral', 'civilian', 'none']);
+export function warAIIsNeutralFaction(/** @type {any} */ factionId) {
+  return factionId !== null && factionId !== undefined &&
+    NEUTRAL_FACTIONS.has(String(factionId).trim().toLowerCase());
+}
+
+/** A unit-like entity even without a faction (blocks a firing lane). */
+function isUnitLike(/** @type {any} */ entity) {
+  return !!entity && (!!entity.waraiAgent || !!entity.navMeshAgent ||
+    Number.isFinite(Number(entity.health01)) || Number.isFinite(Number(entity.health)) ||
+    !!scriptValues(entity, 'RTSUnitIdentity') || !!scriptValues(entity, 'RTSUnitHealth'));
+}
+
 function normalizeConfig(/** @type {any} */ component) {
   const d = defaultWarAIAgent();
   const c = component && typeof component === 'object' ? component : {};
@@ -189,7 +203,7 @@ export function warAIFormationOffset(formation, index, count, spacingM) {
  * area. Units hugging the shooter or the target do not block either.
  */
 export function warAIFiringLaneBlocker(entities, shooter, target, {
-  mode = '3d', inactive = new Set(), radiusM = 0.7
+  mode = '3d', inactive = new Set(), radiusM = 0.7, meta = null
 } = {}) {
   if (!Array.isArray(entities) || !shooter || !target) return null;
   const targetFaction = warAIFactionId(target);
@@ -202,10 +216,14 @@ export function warAIFiringLaneBlocker(entities, shooter, target, {
   for (const other of entities) {
     if (!other || other === shooter || other === target || other.enabled === false) continue;
     if (other._sequenceDestroyed || inactive.has(other.id)) continue;
-    const factionId = warAIFactionId(other);
-    if (!factionId || (targetFaction && factionId === targetFaction)) continue;
-    if (!isAlive(other)) continue;
-    const p = positionM(other, mode);
+    const cached = meta?.get(other);
+    const factionId = cached ? cached.factionId : warAIFactionId(other);
+    if (factionId && targetFaction && factionId === targetFaction) continue;
+    // No faction at all: a unit in the lane still blocks the shot, a decor
+    // does not (walls are the line-of-sight test's job).
+    if (!factionId && !isUnitLike(other)) continue;
+    if (cached ? !cached.alive : !isAlive(other)) continue;
+    const p = cached ? cached.position : positionM(other, mode);
     const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq;
     if (t <= 0.05 || t >= 0.95) continue;
     const closestX = a.x + dx * t;
@@ -259,10 +277,11 @@ function positionM(/** @type {any} */ entity, /** @type {string} */ mode) {
 }
 
 function nearestHostile(/** @type {any[]} */ contacts, /** @type {any} */ factionId, /** @type {any} */ selfPosition) {
-  if (!factionId || !selfPosition) return null;
+  if (!factionId || warAIIsNeutralFaction(factionId) || !selfPosition) return null;
   let best = null;
   for (const contact of contacts || []) {
-    if (!contact?.position || !contact.factionId || contact.factionId === factionId) continue;
+    if (!contact?.position || !contact.factionId || contact.factionId === factionId ||
+        warAIIsNeutralFaction(contact.factionId)) continue;
     const distanceM = Math.hypot(
       contact.position.x - selfPosition.x,
       contact.position.y - selfPosition.y
@@ -278,6 +297,54 @@ function centerPx(entity, mode) {
 }
 
 /**
+ * Solid blockers of a frame, computed once (WARAI.07 audit): at 300 agents
+ * the old per-contact scan of every entity (faction + collider per check)
+ * saturated the scheduler budget and starved every decision.
+ */
+function frameBlockers(entities, mode, inactive) {
+  const blockers = [];
+  for (const other of entities) {
+    if (!other || other.enabled === false || other._sequenceDestroyed) continue;
+    if (inactive.has(other.id)) continue;
+    const unit = !!other.waraiAgent || other.factionId !== undefined ||
+      Number.isFinite(Number(other.health01)) ||
+      (Array.isArray(other.warScripts) && other.warScripts.some(script =>
+        script && (script.name === 'RTSUnitIdentity' || script.name === 'RTSUnitIdentity.wls')));
+    if (mode === '3d') {
+      if (other.terrainHeightfield || !solidBody3d(other)) continue;
+      blockers.push({entity: other, box: collisionBox3d(other), unit});
+    } else {
+      if (other.solid2d !== true) continue;
+      blockers.push({entity: other, unit,
+        box: {x: finite(other.x), y: finite(other.y), z: -1e9,
+          w: Math.max(1, finite(other.w, 32)), d: Math.max(1, finite(other.h, 32)), h: 2e9}});
+    }
+  }
+  return blockers;
+}
+
+function lineOfSightAgainst(blockers, from, to, {mode = '3d', unitsBlockSight = false,
+  eyeHeightM = 1.5, aimHeightM = 1.4} = {}) {
+  const a = centerPx(from, mode);
+  const b = centerPx(to, mode);
+  const eye = {x: a.x, y: a.y, z: (finite(from.elevation3d, 0) + eyeHeightM) * PX};
+  const chest = {x: b.x, y: b.y, z: (finite(to.elevation3d, 0) + aimHeightM) * PX};
+  const minX = Math.min(eye.x, chest.x), maxX = Math.max(eye.x, chest.x);
+  const minY = Math.min(eye.y, chest.y), maxY = Math.max(eye.y, chest.y);
+  const minZ = Math.min(eye.z, chest.z), maxZ = Math.max(eye.z, chest.z);
+  for (const blocker of blockers) {
+    if (blocker.entity === from || blocker.entity === to) continue;
+    if (!unitsBlockSight && blocker.unit) continue;
+    const box = blocker.box;
+    if (box.x > maxX || box.x + box.w < minX || box.y > maxY || box.y + box.d < minY ||
+        box.z > maxZ || box.z + box.h < minZ) continue;
+    const t = segmentBox3d(eye, chest, box);
+    if (t !== null && t > 0.01 && t < 0.999) return false;
+  }
+  return true;
+}
+
+/**
  * Line of sight eye -> chest against solid colliders (WARAI.04), reusing
  * the engine AABB segment test. Units do not block unless asked; terrain
  * heightfields are ground, not walls, and never block. A blocker the eye
@@ -288,27 +355,8 @@ export function warAIHasLineOfSight(entities, from, to, {
   eyeHeightM = 1.5, aimHeightM = 1.4
 } = {}) {
   if (!Array.isArray(entities) || !from || !to) return false;
-  const a = centerPx(from, mode);
-  const b = centerPx(to, mode);
-  const eye = {x: a.x, y: a.y, z: (finite(from.elevation3d, 0) + eyeHeightM) * PX};
-  const chest = {x: b.x, y: b.y, z: (finite(to.elevation3d, 0) + aimHeightM) * PX};
-  for (const other of entities) {
-    if (!other || other === from || other === to || other.enabled === false) continue;
-    if (other._sequenceDestroyed || inactive.has(other.id)) continue;
-    if (!unitsBlockSight && warAIFactionId(other)) continue;
-    if (mode === '3d') {
-      if (other.terrainHeightfield || !solidBody3d(other)) continue;
-      const t = segmentBox3d(eye, chest, collisionBox3d(other));
-      if (t !== null && t > 0.01 && t < 0.999) return false;
-    } else {
-      if (other.solid2d !== true) continue;
-      const box = {x: finite(other.x), y: finite(other.y), z: -1e9,
-        w: Math.max(1, finite(other.w, 32)), d: Math.max(1, finite(other.h, 32)), h: 2e9};
-      const t = segmentBox3d(eye, chest, box);
-      if (t !== null && t > 0.01 && t < 0.999) return false;
-    }
-  }
-  return true;
+  return lineOfSightAgainst(frameBlockers(entities, mode, inactive), from, to,
+    {mode, unitsBlockSight, eyeHeightM, aimHeightM});
 }
 
 /**
@@ -366,6 +414,18 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   /** @type {Map<any, any>} */
   const records = new Map();
   let elapsedMs = 0;
+  // Per-frame caches (WARAI.07 audit): faction/alive/position/blockers are
+  // computed once per tick and shared by every agent, instead of rescanning
+  // the whole scene for every contact of every agent.
+  let frame = null;
+  let previousEntityState = null;
+  const metaOf = (/** @type {any} */ entity) => frame?.meta.get(entity) || null;
+  const positionOf = (/** @type {any} */ entity, /** @type {string} */ mode) =>
+    metaOf(entity)?.position || positionM(entity, mode);
+  const lineOfSight = (/** @type {any[]} */ entities, /** @type {any} */ from, /** @type {any} */ to,
+    /** @type {any} */ options) => frame && frame.entities === entities
+      ? lineOfSightAgainst(frame.blockers, from, to, options)
+      : warAIHasLineOfSight(entities, from, to, options);
   // Role modifiers only bite inside a squad: a solo agent keeps the exact
   // WARAI.03/04 behaviour its Inspector values describe.
   const roleMods = (/** @type {any} */ record) =>
@@ -373,9 +433,19 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       ? warAIRoleModifiers(record.role)
       : warAIRoleModifiers('leader');
 
-  function forget(/** @type {any} */ entity) {
+  function forget(/** @type {any} */ entity, {stopOwnPath = false} = {}) {
     const record = records.get(entity);
     if (!record) return false;
+    // Dead/disabled/removed: cancel the destination WarAI itself set, so a
+    // corpse does not keep walking its combat path. A manual order (a
+    // destination WarAI did not set) is never touched.
+    if (stopOwnPath && record.ownDestinationPx && entity.navMeshAgent) {
+      const destination = agentState(entity).destination;
+      if (!destination || Math.hypot(destination.x - record.ownDestinationPx.x,
+          destination.y - record.ownDestinationPx.y) <= 0.7 * PX) {
+        resetPath(entity);
+      }
+    }
     record.agent?.unregister();
     records.delete(entity);
     delete entity._waraiAction;
@@ -391,29 +461,38 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     delete entity._waraiFormation;
     delete entity._waraiFormationSlot;
     delete entity._waraiFiringLaneBlocked;
+    delete entity._waraiFiringLaneBlockerId;
+    delete entity._waraiLastHitAtMs;
+    delete entity._waraiLastHitById;
     return true;
   }
 
   function sense(/** @type {any} */ record, /** @type {any[]} */ entities, /** @type {string} */ mode, /** @type {Set<any>} */ inactive) {
     const self = record.entity;
     const config = record.config;
-    const origin = positionM(self, mode);
+    const origin = positionOf(self, mode);
     const contacts = [];
     for (const other of entities) {
       if (!other || other === self || other.enabled === false || other._sequenceDestroyed) continue;
       if (inactive.has(other.id)) continue;
-      const factionId = warAIFactionId(other);
-      if (!factionId || !isAlive(other)) continue;
-      const position = positionM(other, mode);
+      const cached = metaOf(other);
+      const factionId = cached ? cached.factionId : warAIFactionId(other);
+      if (!factionId || (cached ? !cached.alive : !isAlive(other))) continue;
+      const position = cached ? cached.position : positionM(other, mode);
       const distanceM = Math.hypot(position.x - origin.x, position.y - origin.y);
       if (distanceM > config.perceptionRangeM) continue;
-      const visible = !config.requireLineOfSight || warAIHasLineOfSight(entities, self, other, {
+      const visible = !config.requireLineOfSight || lineOfSight(entities, self, other, {
         mode, inactive, unitsBlockSight: config.unitsBlockSight,
         eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
       });
+      // No faction, or a neutral faction on either side, is never hostile:
+      // a unit whose faction is unknown must not shoot everybody (audit).
+      const kind = factionId === record.factionId ? 'ally'
+        : record.factionId && !warAIIsNeutralFaction(record.factionId) &&
+            !warAIIsNeutralFaction(factionId) ? 'hostile' : 'neutral';
       contacts.push({
         id: String(other.id),
-        kind: factionId === record.factionId ? 'ally' : 'hostile',
+        kind,
         factionId,
         position,
         visible,
@@ -433,7 +512,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       const known = new Set(own.map(c => c.id));
       for (const mate of record.squadMembers) {
         if (mate === record || !mate.config.squadShareContacts) continue;
-        const mateOrigin = positionM(mate.entity, mode);
+        const mateOrigin = positionOf(mate.entity, mode);
         if (Math.hypot(mateOrigin.x - origin.x, mateOrigin.y - origin.y) > config.squadRadioRangeM) continue;
         for (const contact of mate.currentContacts || []) {
           if (contact.kind !== 'hostile' || !contact.visible || known.has(contact.id)) continue;
@@ -452,13 +531,29 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   function findCoverPoint(record, hostile, entities, mode, inactive) {
     const config = record.config;
     if (!config.coverEnabled || !hostile) return null;
-    const origin = positionM(record.entity, mode);
+    const origin = positionOf(record.entity, mode);
     let best = null;
+    const hostileEntity = hostile.entity ||
+      (frame?.byId.get(String(hostile.id)) || entities.find(e => e && String(e.id) === String(hostile.id)));
+    // Already hidden from the hostile near a tagged cover: stay put. The
+    // old search excluded the stand point the unit was already on, so it
+    // left cover, got seen, came back, forever (audit oscillation).
+    if (hostileEntity && !lineOfSight(entities, hostileEntity, record.entity, {
+      mode, inactive, unitsBlockSight: config.unitsBlockSight,
+      eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
+    })) {
+      const nearCover = entities.some(cover => cover && cover !== record.entity &&
+        cover.enabled !== false && !cover._sequenceDestroyed && !inactive.has(cover.id) &&
+        cover.tag === config.coverTag &&
+        Math.hypot(positionOf(cover, mode).x - origin.x, positionOf(cover, mode).y - origin.y) <=
+          config.coverSearchRangeM);
+      if (nearCover) return {x: origin.x, y: origin.y, score: -10, hidden: true, coverId: 'current'};
+    }
     for (const cover of entities) {
       if (!cover || cover === record.entity || cover.enabled === false) continue;
       if (cover._sequenceDestroyed || inactive.has(cover.id)) continue;
       if (cover.tag !== config.coverTag) continue;
-      const center = positionM(cover, mode);
+      const center = positionOf(cover, mode);
       const dx = center.x - hostile.position.x;
       const dy = center.y - hostile.position.y;
       const length = Math.hypot(dx, dy);
@@ -468,18 +563,19 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         y: center.y + dy / length * config.coverStandOffM
       };
       const travelM = Math.hypot(stand.x - origin.x, stand.y - origin.y);
-      if (travelM > config.coverSearchRangeM || travelM < 0.8) continue;
+      if (travelM > config.coverSearchRangeM) continue;
       const halfW = Math.max(1, finite(cover.w, 32)) / PX / 2 + 0.2;
       const halfD = Math.max(1, finite(mode === '3d' ? cover.depth3d : cover.h, finite(cover.h, 32))) / PX / 2 + 0.2;
       if (Math.abs(stand.x - center.x) < halfW && Math.abs(stand.y - center.y) < halfD) continue;
-      const hostileEntity = hostile.entity || entities.find(e => e && String(e.id) === String(hostile.id));
       const probe = {id: '__warai_cover_probe__', x: stand.x * PX - PX / 2, y: stand.y * PX - PX / 2,
         w: PX, h: PX, depth3d: PX, elevation3d: finite(record.entity.elevation3d, 0)};
-      const hidden = !!hostileEntity && !warAIHasLineOfSight(entities, probe, hostileEntity, {
+      const hidden = !!hostileEntity && !lineOfSight(entities, probe, hostileEntity, {
         mode, inactive, unitsBlockSight: config.unitsBlockSight,
         eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
       });
-      const score = travelM + (hidden ? 0 : 4);
+      // A hidden stand point the unit already occupies wins over every
+      // other cover: staying in cover beats crossing open ground.
+      const score = travelM + (hidden ? 0 : 4) - (hidden && travelM < 0.8 ? 10 : 0);
       if (!best || score < best.score) best = {...stand, score, hidden, coverId: String(cover.id)};
     }
     return best;
@@ -490,10 +586,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const config = record.config;
     entity._waraiFiringLaneBlocked = false;
     entity._waraiFiringLaneBlockerId = null;
-    if (!config.fireEnabled || elapsedMs < record.nextShotAtMs) return false;
+    if (!config.fireEnabled || elapsedMs < record.nextShotAtMs ||
+        elapsedMs < (record.nextFireCheckMs || 0)) return false;
+    if (!record.factionId || warAIIsNeutralFaction(record.factionId)) return false;
     const action = entity._waraiAction;
     if (action !== 'hold' && action !== 'engage' && action !== 'cover') return false;
-    const origin = positionM(entity, mode);
+    const origin = positionOf(entity, mode);
     const mods = roleMods(record);
     let target = null;
     for (const contact of record.currentContacts || []) {
@@ -501,7 +599,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       const other = contact.entity;
       if (other.enabled === false || other._sequenceDestroyed || inactive.has(other.id)) continue;
       if (!isAlive(other)) continue;
-      const position = positionM(other, mode);
+      const position = positionOf(other, mode);
       const distanceM = Math.hypot(position.x - origin.x, position.y - origin.y);
       if (distanceM > config.fireRangeM * mods.fireRangeScale) continue;
       // Focus fire (WARAI.05): the squad target wins over the nearest one,
@@ -510,9 +608,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       const rank = distanceM - (focus ? 1e6 : 0);
       if (!target || rank < target.rank) target = {entity: other, distanceM, rank};
     }
-    if (!target) return false;
+    if (!target) { record.nextFireCheckMs = elapsedMs + 100; return false; }
     // Line of sight is rechecked at the shot, never from memory.
-    if (config.requireLineOfSight && !warAIHasLineOfSight(entities, entity, target.entity, {
+    if (config.requireLineOfSight && !lineOfSight(entities, entity, target.entity, {
       mode, inactive, unitsBlockSight: config.unitsBlockSight,
       eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
     })) return false;
@@ -521,12 +619,13 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     // fires again as soon as the lane clears.
     const blocker = config.firingLaneEnabled
       ? warAIFiringLaneBlocker(entities, entity, target.entity, {
-          mode, inactive, radiusM: config.firingLaneRadiusM
+          mode, inactive, radiusM: config.firingLaneRadiusM,
+          meta: frame && frame.entities === entities ? frame.meta : null
         })
       : null;
     entity._waraiFiringLaneBlocked = !!blocker;
     entity._waraiFiringLaneBlockerId = blocker ? String(blocker.id) : null;
-    if (blocker) return false;
+    if (blocker) { record.nextFireCheckMs = elapsedMs + 100; return false; }
     const suppressed = config.suppressionEnabled &&
       finite(entity._waraiSuppression, 0) >= config.suppressionThreshold;
     const slowdown = suppressed ? 1 / Math.max(0.05, 1 - config.suppressionFireSlowdown) : 1;
@@ -535,7 +634,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     entity._waraiLastShotAtMs = elapsedMs;
     target.entity._waraiLastHitAtMs = elapsedMs;
     target.entity._waraiLastHitById = String(entity.id);
-    if (config.suppressionEnabled) {
+    if (config.suppressionEnabled && target.entity.waraiAgent?.suppressionEnabled !== false) {
       target.entity._waraiSuppression = clamp01(
         finite(target.entity._waraiSuppression, 0) + config.suppressionPerHit * mods.suppressionScale);
     }
@@ -546,14 +645,15 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   function apply(/** @type {any} */ record, /** @type {any} */ decision, /** @type {any[]} */ entities, /** @type {string} */ mode) {
     const entity = record.entity;
     const config = record.config;
-    const contacts = record.agent ? record.agent.perception.list(elapsedMs) : [];
+    const contacts = record.decisionContacts || (record.agent ? record.agent.perception.list(elapsedMs) : []);
     const focused = record.squadFocusId !== null
-      ? contacts.find(c => String(c.id) === String(record.squadFocusId) && c.factionId !== record.factionId)
+      ? contacts.find(c => String(c.id) === String(record.squadFocusId) && c.factionId !== record.factionId &&
+          !warAIIsNeutralFaction(c.factionId))
       : null;
     const hostile = focused
-      ? {...focused, distanceM: Math.hypot(focused.position.x - positionM(entity, mode).x,
-          focused.position.y - positionM(entity, mode).y)}
-      : nearestHostile(contacts, record.factionId, positionM(entity, mode));
+      ? {...focused, distanceM: Math.hypot(focused.position.x - positionOf(entity, mode).x,
+          focused.position.y - positionOf(entity, mode).y)}
+      : nearestHostile(contacts, record.factionId, positionOf(entity, mode));
     entity._waraiAction = decision.id;
     entity._waraiScore = decision.score;
     entity._waraiTargetId = hostile ? hostile.id : null;
@@ -596,14 +696,29 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       return;
     }
     if (decision.id === 'regroup' && record.squadLeader && record.squadLeader !== entity) {
-      const origin = positionM(entity, mode);
-      const leader = positionM(record.squadLeader, mode);
+      const origin = positionOf(entity, mode);
+      const leader = positionOf(record.squadLeader, mode);
       const dx = leader.x - origin.x;
       const dy = leader.y - origin.y;
       const distanceM = Math.hypot(dx, dy) || 1;
       const stopM = Math.max(0, distanceM - config.squadCohesionM * 0.6);
       const targetM = {x: origin.x + dx / distanceM * stopM, y: origin.y + dy / distanceM * stopM};
       const key = `regroup:${record.squadLeader.id}:${Math.round(targetM.x)}:${Math.round(targetM.y)}`;
+      if (!decision.switched && key === record.lastDestinationKey) return;
+      record.lastDestinationKey = key;
+      record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
+      setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
+      return;
+    }
+    if (decision.id !== 'retreat') {
+      record.retreatPointM = null;
+      record.retreatForId = null;
+    }
+    // Cover also works against a shooter the unit never perceived (last
+    // hit direction): no known hostile is required to take cover.
+    if (decision.id === 'cover' && record.coverPoint) {
+      const targetM = {x: record.coverPoint.x, y: record.coverPoint.y};
+      const key = `cover:${record.coverPoint.coverId}:${Math.round(targetM.x)}:${Math.round(targetM.y)}`;
       if (!decision.switched && key === record.lastDestinationKey) return;
       record.lastDestinationKey = key;
       record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
@@ -618,7 +733,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       }
       return;
     }
-    const origin = positionM(entity, mode);
+    const origin = positionOf(entity, mode);
     const dx = hostile.position.x - origin.x;
     const dy = hostile.position.y - origin.y;
     const distanceM = Math.hypot(dx, dy) || 1;
@@ -648,10 +763,20 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     } else if (decision.id === 'cover' && record.coverPoint) {
       targetM = {x: record.coverPoint.x, y: record.coverPoint.y};
     } else if (decision.id === 'retreat') {
-      targetM = {
-        x: origin.x - dx / distanceM * config.retreatDistanceM,
-        y: origin.y - dy / distanceM * config.retreatDistanceM
-      };
+      // Anchored leg (audit): the old destination was recomputed 20 m
+      // behind the unit at every decision, so retreat never ended and
+      // replanned constantly. One leg, then reassess.
+      const anchor = record.retreatPointM;
+      const anchorReached = !anchor ||
+        Math.hypot(anchor.x - origin.x, anchor.y - origin.y) < 1;
+      if (anchorReached || record.retreatForId !== hostile.id) {
+        record.retreatPointM = {
+          x: origin.x - dx / distanceM * config.retreatDistanceM,
+          y: origin.y - dy / distanceM * config.retreatDistanceM
+        };
+        record.retreatForId = hostile.id;
+      }
+      targetM = {...record.retreatPointM};
     }
     if (!targetM) return;
     // Replan only on a switch or a real target move: A* every decision tick
@@ -663,19 +788,21 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
   }
 
-  function register(/** @type {any} */ entity, /** @type {any} */ config, /** @type {any} */ factionId) {
+  function register(/** @type {any} */ entity, /** @type {any} */ config, /** @type {any} */ factionId, carry = null) {
     const record = {
       entity,
       config,
       factionId,
       signature: JSON.stringify({...config, factionId}),
       agent: null,
-      currentContacts: [],
-      coverPoint: null,
-      nextShotAtMs: 0,
-      lastHealth01: null,
-      lastDamagedAtMs: -Infinity,
-      lastDestinationKey: null,
+      currentContacts: carry?.currentContacts || [],
+      coverPoint: carry?.coverPoint || null,
+      nextShotAtMs: carry?.nextShotAtMs || 0,
+      lastHealth01: carry?.lastHealth01 ?? null,
+      lastDamagedAtMs: carry?.lastDamagedAtMs ?? -Infinity,
+      lastDestinationKey: carry?.lastDestinationKey || null,
+      retreatPointM: carry?.retreatPointM || null,
+      retreatForId: carry?.retreatForId || null,
       entities: [],
       mode: '3d',
       inactive: new Set(),
@@ -684,8 +811,8 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       squadMembers: [],
       squadLeader: null,
       squadFocusId: null,
-      ownDestinationPx: null,
-      manualOrder: false
+      ownDestinationPx: carry?.ownDestinationPx || null,
+      manualOrder: carry?.manualOrder === true
     };
     const brain = createUtilityBrain({
       switchMargin: config.switchMargin,
@@ -736,12 +863,17 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     record.agent = registerWarAIAgent(core, {
       id: `warai:${entity.id}`,
       factionId,
-      perception: createPerceptionMemory({memoryMs: config.memorySeconds * 1000}),
+      // A config change in Play (WarScript SetSquad/SetFormation) keeps
+      // the perception memory: re-registering used to erase it and to
+      // mistake WarAI's own destination for a manual order (audit).
+      perception: carry?.perception || createPerceptionMemory({memoryMs: config.memorySeconds * 1000}),
+      blackboard: carry?.blackboard,
       brain,
       perceptionHz: config.perceptionHz,
       decisionHz: config.decisionHz,
       sense: () => sense(record, record.entities, record.mode, record.inactive),
-      context: () => {
+      context: (_ctx, decisionContacts) => {
+        record.decisionContacts = decisionContacts || null;
         const health01 = warAIHealth01(entity);
         if (health01 !== null && record.lastHealth01 !== null && health01 < record.lastHealth01 - 1e-9) {
           record.lastDamagedAtMs = elapsedMs;
@@ -753,22 +885,35 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         const suppressed = config.suppressionEnabled && suppression >= config.suppressionThreshold;
         entity._waraiSuppression = suppression;
         entity._waraiSuppressed = suppressed;
+        const origin = positionOf(entity, record.mode);
         const hostile = nearestHostile(
-          record.agent ? record.agent.perception.list(elapsedMs) : [],
+          decisionContacts || (record.agent ? record.agent.perception.list(elapsedMs) : []),
           record.factionId,
-          positionM(entity, record.mode)
+          origin
         );
-        record.coverPoint = findCoverPoint(record, hostile, record.entities, record.mode, record.inactive);
+        // Shooter never perceived (behind a wall, out of range): the last
+        // hit still gives a direction to take cover from (audit).
+        let coverThreat = hostile;
+        if (!coverThreat && (underFire || suppressed ||
+            (health01 !== null && health01 <= config.coverBelowHealth)) &&
+            entity._waraiLastHitById !== undefined && entity._waraiLastHitById !== null) {
+          const shooter = frame?.byId.get(String(entity._waraiLastHitById)) ||
+            record.entities.find(e => e && String(e.id) === String(entity._waraiLastHitById));
+          if (shooter && shooter !== entity && isAlive(shooter)) {
+            coverThreat = {id: String(shooter.id), position: positionOf(shooter, record.mode), entity: shooter};
+          }
+        }
+        record.coverPoint = findCoverPoint(record, coverThreat, record.entities, record.mode, record.inactive);
         const leaderDistanceM = record.squadLeader && record.squadLeader !== entity
-          ? Math.hypot(positionM(record.squadLeader, record.mode).x - positionM(entity, record.mode).x,
-              positionM(record.squadLeader, record.mode).y - positionM(entity, record.mode).y)
+          ? Math.hypot(positionOf(record.squadLeader, record.mode).x - origin.x,
+              positionOf(record.squadLeader, record.mode).y - origin.y)
           : null;
         const formationSlotDistanceM = record.formationSlotM
-          ? Math.hypot(record.formationSlotM.x - positionM(entity, record.mode).x,
-              record.formationSlotM.y - positionM(entity, record.mode).y)
+          ? Math.hypot(record.formationSlotM.x - origin.x,
+              record.formationSlotM.y - origin.y)
           : null;
         return {
-          selfPosition: positionM(entity, record.mode),
+          selfPosition: origin,
           health01,
           underFire,
           suppression,
@@ -777,7 +922,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           isLeader: record.role === 'leader',
           distanceToLeaderM: leaderDistanceM,
           formationSlotDistanceM,
-          coverAvailable: !!record.coverPoint && !!hostile &&
+          coverAvailable: !!record.coverPoint && !!coverThreat &&
             (underFire || suppressed || (health01 !== null && health01 <= config.coverBelowHealth))
         };
       },
@@ -793,6 +938,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   // one focus target per squad (most perceivers, then nearest the leader).
   function coordinateSquads(/** @type {string} */ mode) {
     const squads = new Map();
+    let hasSquads = false;
     for (const record of records.values()) {
       record.squadMembers = [record];
       record.squadLeader = null;
@@ -807,6 +953,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         record.entity._waraiFormationSlot = null;
         continue;
       }
+      hasSquads = true;
       const key = `${record.factionId}\u0000${record.squadId}`;
       if (!squads.has(key)) squads.set(key, []);
       squads.get(key).push(record);
@@ -841,7 +988,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         }
       }
       let focus = null;
-      const leaderOrigin = positionM(leader.entity, mode);
+      const leaderOrigin = positionOf(leader.entity, mode);
       for (const entry of seen.values()) {
         const distanceM = Math.hypot(entry.position.x - leaderOrigin.x, entry.position.y - leaderOrigin.y);
         const rank = [-entry.perceivers, distanceM, String(entry.id)];
@@ -856,8 +1003,13 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       // squad. Slots are anchored on the leader (index 0 stays put) and
       // face the focus hostile when there is one, else the leader's
       // rotation. Same geometry for every faction.
-      const formation = leader.config.squadFormation;
-      const spacingM = leader.config.squadFormationSpacingM;
+      // Leader's formation wins; if the leader has none, the first member
+      // who set one (Inspector, WarScript SetFormation, WarNode) drives
+      // the squad instead of being silently ignored (audit).
+      const formationOwner = leader.config.squadFormation !== 'none' ? leader
+        : members.find(member => member.config.squadFormation !== 'none') || leader;
+      const formation = formationOwner.config.squadFormation;
+      const spacingM = formationOwner.config.squadFormationSpacingM;
       let forward;
       if (focus) {
         const fx = focus.position.x - leaderOrigin.x;
@@ -887,59 +1039,154 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           : null;
       });
     }
+    return hasSquads;
   }
 
   function tick(/** @type {any[]} */ entities, /** @type {number} */ dtSeconds, {mode = '3d'} = {}) {
     if (!Array.isArray(entities)) return {agents: 0, processed: 0};
     const dtMs = clamp(finite(dtSeconds, 0) * 1000, 0, 250);
-    if (records.size === 0 && !entities.some(entity => entity?.waraiAgent)) {
+    const playMode = mode === '2d' ? '2d' : '3d';
+    if (records.size === 0 && !entities.some(entity => entity?.waraiAgent ||
+        finite(entity?._waraiSuppression, 0) > 0)) {
       return {agents: 0, processed: 0};
     }
     const inactive = inheritedInactiveIds(entities);
+    // Frame caches, built once and shared by every agent this tick.
+    const meta = new Map();
+    const byId = new Map();
+    for (const entity of entities) {
+      if (!entity) continue;
+      byId.set(String(entity.id), entity);
+      // Decor without faction/health/scripts needs no meta: sense and the
+      // lane test fall back to computing on the rare entity that needs it.
+      if (!entity.waraiAgent && entity.factionId === undefined &&
+          entity.health01 === undefined && entity.health === undefined &&
+          !(Array.isArray(entity.warScripts) && entity.warScripts.length)) continue;
+      meta.set(entity, {
+        factionId: warAIFactionId(entity),
+        alive: isAlive(entity),
+        position: positionM(entity, playMode)
+      });
+    }
+    frame = {entities, mode: playMode, inactive, meta, byId,
+      blockers: frameBlockers(entities, playMode, inactive)};
     const present = new Set();
     for (const entity of entities) {
       if (!entity || !entity.waraiAgent || entity.enabled === false || entity._sequenceDestroyed) continue;
-      if (!isAlive(entity)) continue;
+      if (!meta.get(entity).alive) continue;
       if (inactive.has(entity.id)) continue;
-      const config = normalizeConfig(entity.waraiAgent);
-      if (!config.enabled) continue;
-      const factionId = warAIFactionId(entity, config);
-      const signature = JSON.stringify({...config, factionId});
       let record = records.get(entity);
+      // Config cache: normalize + JSON signature for every agent every
+      // frame was a top tick cost at 300 agents. Shallow-compare the raw
+      // component instead; WarScript mutations are seen the same frame.
+      const raw = entity.waraiAgent;
+      const factionId = meta.get(entity).factionId;
+      if (record && record.componentRef === raw && record.factionId === factionId &&
+          record.rawSnapshot && record.rawKeys &&
+          record.rawKeys.every(key => raw[key] === record.rawSnapshot[key]) &&
+          Object.keys(raw).length === record.rawKeys.length) {
+        record.entities = entities;
+        record.mode = playMode;
+        record.inactive = inactive;
+        present.add(entity);
+        continue;
+      }
+      const config = normalizeConfig(raw);
+      if (!config.enabled) continue;
+      const signature = JSON.stringify({...config, factionId});
       if (record && record.signature !== signature) {
+        const carry = {
+          perception: record.agent?.perception,
+          blackboard: record.agent?.blackboard,
+          currentContacts: record.currentContacts,
+          coverPoint: record.coverPoint,
+          nextShotAtMs: record.nextShotAtMs,
+          lastHealth01: record.lastHealth01,
+          lastDamagedAtMs: record.lastDamagedAtMs,
+          lastDestinationKey: record.lastDestinationKey,
+          retreatPointM: record.retreatPointM,
+          retreatForId: record.retreatForId,
+          ownDestinationPx: record.ownDestinationPx,
+          manualOrder: record.manualOrder
+        };
         forget(entity);
-        record = null;
+        record = register(entity, config, factionId, carry);
       }
       if (!record) record = register(entity, config, factionId);
+      record.componentRef = raw;
+      record.rawSnapshot = {...raw};
+      record.rawKeys = Object.keys(raw);
       record.entities = entities;
-      record.mode = mode === '2d' ? '2d' : '3d';
+      record.mode = playMode;
       record.inactive = inactive;
       present.add(entity);
     }
     for (const entity of [...records.keys()]) {
-      if (!present.has(entity)) forget(entity);
+      if (!present.has(entity)) forget(entity, {stopOwnPath: true});
     }
-    if (dtMs <= 0 || records.size === 0) return {agents: records.size, processed: 0};
+    if (dtMs <= 0) return {agents: records.size, processed: 0};
     elapsedMs += dtMs;
-    coordinateSquads(mode === '2d' ? '2d' : '3d');
-    for (const record of records.values()) {
-      if (!record.config.suppressionEnabled) continue;
-      const current = clamp01(record.entity._waraiSuppression);
-      record.entity._waraiSuppression = Math.max(0,
-        current - record.config.suppressionDecayPerSecond * dtMs / 1000);
-      record.entity._waraiSuppressed =
-        record.entity._waraiSuppression >= record.config.suppressionThreshold;
+    // Suppression decays on every entity that carries it, WarAI component
+    // or not: a player unit hit by WarAI must not stay suppressed forever.
+    const defaults = defaultWarAIAgent();
+    for (const entity of entities) {
+      if (!entity || !(entity._waraiSuppression > 0)) continue;
+      const decay = clamp(finite(entity.waraiAgent?.suppressionDecayPerSecond,
+        defaults.suppressionDecayPerSecond), 0, 10);
+      const threshold = clamp01(entity.waraiAgent?.suppressionThreshold ??
+        defaults.suppressionThreshold);
+      entity._waraiSuppression = Math.max(0,
+        clamp01(entity._waraiSuppression) - decay * dtMs / 1000);
+      entity._waraiSuppressed = entity._waraiSuppression >= threshold;
     }
-    const result = core.tick(dtMs, {entities, mode});
+    if (records.size === 0) return {agents: 0, processed: 0, elapsedMs};
+    // A contact known dead, disabled or removed is forgotten at once, not
+    // at memory expiry: no engaging a corpse for eight seconds (audit).
+    // The sweep only runs when something actually died or left the scene.
+    let contactsStale = previousEntityState === null;
+    if (previousEntityState) {
+      for (const [id, was] of previousEntityState) {
+        const other = byId.get(id);
+        if (!other || (was.alive && !meta.get(other)?.alive) ||
+            (was.enabled && other.enabled === false) ||
+            (!was.inactive && inactive.has(other.id))) { contactsStale = true; break; }
+      }
+    }
+    previousEntityState = new Map([...meta].map(([entity, cached]) => [String(entity.id), {
+      alive: cached.alive !== false,
+      enabled: entity.enabled !== false,
+      inactive: inactive.has(entity.id)
+    }]));
+    for (const record of contactsStale ? records.values() : []) {
+      const perception = record.agent?.perception;
+      if (perception) {
+        for (const contactId of perception.ids(elapsedMs)) {
+          const other = byId.get(String(contactId));
+          if (!other || other.enabled === false || other._sequenceDestroyed ||
+              inactive.has(other.id) || !meta.get(other)?.alive) {
+            perception.forget(contactId);
+          }
+        }
+      }
+      record.currentContacts = (record.currentContacts || []).filter(contact => {
+        const other = contact.entity || byId.get(String(contact.id));
+        return other && other.enabled !== false && !other._sequenceDestroyed &&
+          !inactive.has(other.id) && meta.get(other)?.alive;
+      });
+    }
+    const hasSquads = coordinateSquads(playMode);
+    const result = core.tick(dtMs, {entities, mode: playMode});
     // Fresh contacts from this frame's perception decide the focus target
     // before anyone fires, not one frame later.
-    coordinateSquads(mode === '2d' ? '2d' : '3d');
+    if (hasSquads) coordinateSquads(playMode);
     for (const record of records.values()) tryFire(record, entities, record.mode, inactive);
     return {agents: records.size, processed: result.processed, elapsedMs};
   }
 
   function reset() {
     for (const entity of [...records.keys()]) forget(entity);
+    previousEntityState = null;
+    frame = null;
     core.reset();
     elapsedMs = 0;
   }

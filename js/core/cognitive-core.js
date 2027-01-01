@@ -49,7 +49,9 @@ export function createCognitiveCore({
       budgetMs: definition.budgetMs === undefined ? finiteNumber(budgetMs, 4) : finiteNumber(definition.budgetMs, 0),
       phase: typeof definition.phase === 'string' && definition.phase ? definition.phase : 'update',
       enabled: definition.enabled !== false,
-      nextTickMs: elapsed + normalizeInterval(definition),
+      nextTickMs: elapsed + (Number.isFinite(Number(definition.initialDelayMs))
+        ? Math.max(0, Number(definition.initialDelayMs))
+        : normalizeInterval(definition)),
       lastTickMs: null,
       lastDurationMs: 0,
       executions: 0,

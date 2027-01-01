@@ -292,3 +292,49 @@ Play par Hardi.
   posée (ordre joueur ou script) n'est jamais écrasée ni annulée par une
   destination de combat ; WarAI reprend le mouvement à l'arrivée ou à
   l'effacement de l'ordre (`_waraiManualOrder`).
+
+## WARAI.07 — audit fonctionnel (simulations Play)
+
+Audit complet par simulations au-delà des tests existants : chaque ligne
+« corrigé » a été reproduite avant correctif et a un test de régression
+dans `tests/warai-runtime.test.mjs`.
+
+### Ce qui fonctionne (vérifié en simulation)
+
+| Fonction | État |
+|---|---|
+| Perception portée + ligne de vue AABB, mémoire dernière position, oubli | Fonctionne |
+| Décision utilité Tenir/Engager/Couvert/Replier/Regrouper/Formation, anti-oscillation, urgences couvert/repli | Fonctionne |
+| Tir hitscan à vue dégagée, cadence, dégâts RTSUnitHealth/health01/health, pas de tir sur un mort, pas de tir en repli | Fonctionne |
+| Couvert tagué, tenu après impact, repli santé basse, ordre manuel prioritaire | Fonctionne |
+| Escouades : rôles, succession, radio sans tir aveugle, tir concentré, cohésion | Fonctionne |
+| Suppression : monte, décroît, ralentit le tir, pousse au couvert | Fonctionne |
+| Formations ligne/colonne/coin/grille, couloir de tir allié/neutre | Fonctionne |
+| WarScript `WarAI.*` / `warai.*`, WarNode groupe WarAI | Fonctionne |
+| Play 2D et 3D, reset à l'arrêt, même code toutes factions | Fonctionne |
+| 300 agents denses (Node, simulation) | Tous décident et tirent ; médiane ≈5 ms/frame WarAI seul, p95 ≈11 ms — pas une certification FPS navigateur |
+
+### Défauts trouvés et corrigés
+
+| Défaut reproduit | Correctif |
+|---|---|
+| Agent sans faction tire sur tout le monde ; faction `neutral` engagée et tirée | Sans faction ou faction `neutral`/`civilian`/`none` : jamais hostile, jamais de tir ; unité sans faction dans le couloir bloque le tir |
+| Hostile mort ou retiré engagé jusqu'à expiration mémoire (8 s) | Oubli immédiat dès mort/désactivation/retrait connus |
+| Oscillation couvert ↔ engager infinie une fois derrière le décor | Le point de couvert déjà occupé et caché gagne : l'unité reste en couvert |
+| Repli perpétuel, destination prolongée et replanifiée à chaque décision | Repli en une jambe ancrée (`retreatDistanceM`), puis réévaluation |
+| Agent mort/désactivé garde sa destination WarAI | Destination propre annulée ; un ordre manuel n'est jamais touché |
+| Changement de config en Play (`SetFormation`…) : mémoire effacée, destination propre prise pour un ordre manuel | Mémoire, cadence et destination conservées à la ré-inscription |
+| Suppression jamais décroissante sur une cible sans composant ; `suppressionEnabled=false` ignoré par le tireur | Décroissance sur toute entité porteuse ; opt-out de la cible respecté |
+| Tireur non perçu (mur, hors portée) : aucun couvert malgré les impacts | Direction du dernier impact utilisée pour chercher un couvert |
+| Formation posée sur un membre sans effet | Si le chef n'a pas de formation, celle d'un membre pilote l'escouade |
+| 300 agents : aucune décision, aucun tir (famine du planificateur), rafales synchronisées | Priorités de phase égales (plus ancien d'abord), étalement déterministe des phases, caches par frame (faction/santé/position/bloqueurs), perception sans prune quadratique |
+
+### Ce qui ne fonctionne pas encore (limites honnêtes)
+
+- Pas de dispersion, pas d'animation de tir/suppression inventée.
+- Pas d'évitement latéral quand le couloir de tir est bloqué : le tir attend.
+- Ligne de vue AABB, pas la géométrie exacte ; terrain jamais bloquant.
+- Slots de formation et points de couvert/repli sans validation NavMesh propre : le NavMesh décide du chemin, un point inaccessible peut échouer.
+- Pas de patrouille, secours, reddition ni intentions partagées par radio (positions seulement).
+- Couvert seulement sur décors tagués ; repli seulement si la santé est exposée.
+- Checks verts ≠ gameplay certifié : recette Play de Hardi sur ses scénarios.

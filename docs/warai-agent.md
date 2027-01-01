@@ -164,15 +164,92 @@ Tests : `tests/warai-runtime.test.mjs`.
   deux camps tirent à la même cadence et choisissent la même action.
 
 Limites honnêtes : ligne de vue AABB (pas la géométrie exacte des modèles),
-pas de dispersion ni de suppression, couvert seulement sur décors tagués,
-repli seulement si la santé est exposée, aucun accès WarScript/WarNode pour
-l'instant. Les checks verts ne certifient pas le gameplay : recette Play de
-Hardi sur une unité de chaque camp, un mur et un couvert tagué.
+pas de dispersion, couvert seulement sur décors tagués, repli seulement si
+la santé est exposée. Les checks verts ne certifient pas le gameplay :
+recette Play de Hardi sur une unité de chaque camp, un mur et un couvert
+tagué.
 
 Tests : `tests/warai-runtime.test.mjs` (LOS mur, tir cadence/deux camps,
 dégâts RTSUnitHealth, couvert sous le feu).
 
+## WARAI.05 — escouades, suppression, WarScript
+
+- **Escouade** : `squadId` dans l'Inspector, ou lu sur `RTSUnitIdentity`
+  (`squadKey` d'abord, sinon `squadId` non nul ; les valeurs par défaut
+  `squadId: 0` / `squadName: "Alpha"` ne créent aucune escouade). Vide =
+  solo, comportement WARAI.03/04 inchangé.
+- **Rôles** : `squadRole` = `auto` (chef, assaut, soutien, tireur assignés
+  par identifiant croissant), `leader`, `assault` (engage de plus près),
+  `support` (suppression renforcée, cadence plus rapide, dégâts moindres),
+  `marksman` (plus loin, plus fort, plus lent). Si le chef disparaît, le
+  membre suivant prend le commandement (succession). Rôle lisible :
+  `_waraiRole`, escouade : `_waraiSquadId`.
+- **Radio** : `squadShareContacts` partage les hostiles vus par les
+  coéquipiers dans `squadRadioRangeM`. Un contact partagé alimente la
+  mémoire et l'engagement, **jamais le tir** : on ne tire que sur ce qu'on
+  voit soi-même, ligne de vue dégagée.
+- **Tir concentré** : la cible d'escouade est l'hostile vu par le plus de
+  membres (égalité : le plus proche du chef). Chaque membre qui la voit et
+  peut l'atteindre la vise en priorité.
+- **Cohésion** : un membre à plus de `squadCohesionM` du chef choisit
+  **Regrouper** (`squadWeight`) et revient dans le rayon, sauf si Engager,
+  Couvert ou Replier pèsent plus lourd.
+- **Suppression** : chaque impact ajoute `suppressionPerHit` (×1,6 pour un
+  soutien) à `_waraiSuppression` (0–1), qui décroît de
+  `suppressionDecayPerSecond`. Au-dessus de `suppressionThreshold`
+  (`_waraiSuppressed`), l'unité tire plus lentement
+  (`suppressionFireSlowdown`), engage beaucoup moins volontiers et cherche
+  un couvert même en pleine santé. Aucune dispersion inventée.
+- **WarScript** : lectures `warai.action`, `warai.role`, `warai.squadId`,
+  `warai.suppression`, `warai.suppressed`, `warai.targetId`,
+  `warai.shotsFired`, `warai.lineOfSightClear` ; appels `WarAI.GetAction()`,
+  `GetRole()`, `GetSquadId()`, `GetTargetId()`, `GetSuppression()`,
+  `IsSuppressed()`, `HasLineOfSight()`, `GetShotsFired()`,
+  `SetSquad("bravo", "support")`, `SetRole("assault")`, `SetEnabled(false)`,
+  `Suppress(0.5f)`, `ClearSuppression()`. Exemple :
+
+```csharp
+using UnityEngine;
+public class Ordres : MonoBehaviour {
+  void Update(){
+    if (WarAI.IsSuppressed()) WarAI.SetRole("support");
+    if (warai.action == "regroup") Debug.Log("Je rejoins le chef");
+  }
+}
+```
+
+Même code pour toutes les factions, aucun avantage : rôles, radio, tir
+concentré et suppression suivent les mêmes règles des deux camps.
+
+Limites honnêtes : pas de formation ni de couloirs de tir, pas de
+dispersion, la radio partage des positions (pas des intentions), WarNode
+pas encore branché. Recette Play de Hardi : une escouade de 4 par camp,
+un membre aveugle qui engage sur contact radio sans tirer, tir concentré,
+un traînard qui se regroupe, une unité supprimée qui ralentit et se couvre.
+
+Tests : `tests/warai-runtime.test.mjs` (rôles/succession, radio, tir
+concentré, cohésion, suppression, API WarScript compilée et exécutée).
+
 ## Suite prévue
 
 Comportements prêts à l'emploi un par un (secours, patrouille), validés en
-Play par Hardi, puis accès WarScript/WarNode.
+Play par Hardi, puis accès WarNode.
+
+## Correctifs reproduits en Play (avant WARAI.05)
+
+- **Portée préférée > portée d'arme** (25 m / 24 m) : l'engagement se
+  borne à la portée de tir effective, l'unité ne se gare plus là où elle
+  ne peut pas tirer.
+- **Santé WarScript vivante** : WarAI lit et écrit les champs de
+  l'instance `RTSUnitHealth` en cours, pas la copie publiée
+  `runtime.fields` (les dégâts écrits dans la copie étaient perdus à la
+  republication, et la santé auteur à 0 faussait lecture et mort). Santé
+  à zéro = mort : on ne tire plus sur un cadavre, `health01` mirroir suit.
+- **Couvert/repli urgents** : ces actions contournent la marge de bascule
+  et la durée minimale ; à 20 % de santé, l'unité quitte Engager tout de
+  suite au lieu de rester suicidaire parce que Couvert ne dépassait
+  Engager que de 0,02 sous une marge de 0,08.
+- **Ordre manuel prioritaire** : une destination NavMesh que WarAI n'a pas
+  posée (ordre joueur ou script) n'est jamais écrasée ni annulée par une
+  destination de combat ; WarAI reprend le mouvement à l'arrivée ou à
+  l'effacement de l'ordre (`_waraiManualOrder`).

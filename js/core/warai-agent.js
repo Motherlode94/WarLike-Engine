@@ -206,7 +206,7 @@ function normalizeActions(actions) {
     if (typeof action.score !== 'function' && !Number.isFinite(Number(action.score))) {
       throw new Error(`WarAI action ${id} has no score`);
     }
-    return { id, score: action.score, enabled: action.enabled };
+    return { id, score: action.score, enabled: action.enabled, urgent: action.urgent === true };
   });
 }
 
@@ -218,7 +218,7 @@ function scoreActions(actions, context) {
     const raw = enabled
       ? (typeof action.score === 'function' ? action.score(context) : action.score)
       : 0;
-    return { id: action.id, score: clamp01(raw), enabled };
+    return { id: action.id, score: clamp01(raw), enabled, urgent: action.urgent === true };
   });
 }
 
@@ -254,7 +254,11 @@ export function createUtilityBrain({ actions, switchMargin = 0.08, minHoldMs = 0
     if (current && best.id !== current.id) {
       const heldLongEnough = now - sinceMs >= hold;
       const clearlyBetter = best.score > current.score + margin;
-      if (!heldLongEnough || !clearlyBetter) chosen = current;
+      // Urgent actions (cover, retreat) never wait out the hysteresis:
+      // a margin meant to stop oscillation must not keep a dying unit
+      // engaging because cover only beats engage by 0.02.
+      const urgent = best.urgent === true && best.score > current.score;
+      if (!urgent && (!heldLongEnough || !clearlyBetter)) chosen = current;
     }
     const switched = chosen.id !== currentId;
     if (switched) {

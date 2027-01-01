@@ -125,7 +125,7 @@ test('disabled or removed agents are unregistered and cleaned', () => {
   assert.equal(runtime.snapshot().agents.length, 0, 'removed entity leaves no orphan agent');
 });
 
-import {warAIApplyDamage, warAIHasLineOfSight} from '../js/core/warai-runtime.js';
+import {warAIApplyDamage, warAIHasLineOfSight, warAISquadId} from '../js/core/warai-runtime.js';
 
 function wall(id, xM, extra = {}) {
   return {id, name: `wall-${id}`, x: xM * PX - PX / 2, y: -2 * PX, w: PX, h: 3 * PX,
@@ -198,4 +198,277 @@ test('WARAI.04 cover: under fire, the unit posts behind tagged cover', () => {
   const healthy = agentUnit(1, 0, 0, {health01: 1});
   run(runtime2, [healthy, unit(2, 1, 30), wall(3, -4, {tag: 'Cover'})]);
   assert.equal(healthy._waraiAction, 'engage');
+});
+
+function squadUnit(id, factionId, xM, squadId, extra = {}) {
+  const entity = agentUnit(id, factionId, xM, extra);
+  entity.waraiAgent.squadId = squadId;
+  return entity;
+}
+
+test('WARAI.05 squad roles are deterministic and the leader is succeeded', () => {
+  const runtime = fakeNav();
+  const members = [1, 2, 3, 4].map(id => squadUnit(id, 0, id * 2, 'alpha'));
+  members[2].waraiAgent.squadRole = 'marksman';
+  run(runtime, members);
+  assert.deepEqual(members.map(m => m._waraiRole), ['leader', 'assault', 'marksman', 'support']);
+  assert.ok(members.every(m => m._waraiSquadId === 'alpha'));
+  // Leader gone: the next member takes over, explicit roles are kept.
+  run(runtime, members.slice(1));
+  assert.deepEqual(members.slice(1).map(m => m._waraiRole), ['leader', 'marksman', 'assault']);
+  const snap = runtime.snapshot().agents;
+  assert.ok(snap.every(a => a.squadSize === 3 && a.squadId === 'alpha'));
+});
+
+test('WARAI.05 radio shares contacts: a blind member engages, never fires blind', () => {
+  const runtime = fakeNav();
+  const leader = squadUnit(1, 0, 0, 'alpha');
+  const member = squadUnit(2, 0, -50, 'alpha');
+  member.waraiAgent.perceptionRangeM = 10;
+  member.waraiAgent.preferredRangeM = 10;
+  const hostile = unit(3, 1, 40, {health01: 1});
+  run(runtime, [leader, member, hostile]);
+  assert.equal(member._waraiAction, 'engage', 'shared contact feeds the decision');
+  assert.equal(member._waraiTargetId, '3');
+  assert.equal(member._waraiLineOfSightClear, false, 'own eyes still see nothing');
+  assert.equal(member._waraiShotsFired ?? 0, 0, 'no firing on a shared contact');
+  assert.ok(member._testDestination && member._testDestination.x > member.x);
+  // Radio off: the same member knows nothing of the hostile.
+  const runtime2 = fakeNav();
+  const leader2 = squadUnit(1, 0, 0, 'alpha');
+  const member2 = squadUnit(2, 0, -10, 'alpha');
+  member2.waraiAgent.perceptionRangeM = 10;
+  member2.waraiAgent.squadShareContacts = false;
+  run(runtime2, [leader2, member2, unit(3, 1, 40)]);
+  assert.notEqual(member2._waraiAction, 'engage');
+  assert.equal(member2._waraiTargetId, null);
+});
+
+test('WARAI.05 focus fire: the squad shoots the leader-nearest shared target', () => {
+  const runtime = fakeNav();
+  const leader = squadUnit(1, 0, 0, 'alpha', {health01: 1});
+  const member = squadUnit(2, 0, 20, 'alpha', {health01: 1});
+  leader.waraiAgent.preferredRangeM = 30;
+  member.waraiAgent.preferredRangeM = 30;
+  const focus = unit(10, 1, 8, {health01: 1});
+  const nearer = unit(11, 1, 24, {health01: 1});
+  run(runtime, [leader, member, focus, nearer], 12);
+  assert.equal(member._waraiTargetId, '10', 'focus beats the nearer hostile');
+  assert.ok(focus.health01 < 1, 'focus target took squad fire');
+  assert.equal(nearer.health01, 1, 'the nearer hostile was not shot by the squad');
+});
+
+test('WARAI.05 cohesion: a stray member regroups on the leader', () => {
+  const runtime = fakeNav();
+  const leader = squadUnit(1, 0, 0, 'alpha');
+  const stray = squadUnit(2, 0, 40, 'alpha');
+  run(runtime, [leader, stray]);
+  assert.equal(leader._waraiAction, 'hold');
+  assert.equal(stray._waraiAction, 'regroup');
+  assert.ok(stray._testDestination && stray._testDestination.x < stray.x,
+    'destination back toward the leader');
+  assert.ok(stray._testDestination.x > leader.x, 'stops inside cohesion, not on the leader');
+});
+
+test('WARAI.05 suppression rises under fire, decays, slows fire and pushes to cover', () => {
+  const runtime = fakeNav();
+  const shooter = agentUnit(1, 0, 0, {health01: 1});
+  const target = agentUnit(2, 1, 15, {health01: 1});
+  shooter.waraiAgent.preferredRangeM = 20;
+  shooter.waraiAgent.suppressionPerHit = 0.5;
+  target.waraiAgent.preferredRangeM = 20;
+  run(runtime, [shooter, target], 12);
+  assert.ok(target._waraiSuppression >= 0.6, `suppression ${target._waraiSuppression}`);
+  assert.equal(target._waraiSuppressed, true);
+  const peak = target._waraiSuppression;
+  run(runtime, [target], 8);
+  assert.ok(target._waraiSuppression < peak, 'suppression decays out of contact');
+  // Suppressed fire is slower, same Inspector cadence.
+  const countShots = suppressed => {
+    const rt = fakeNav();
+    const a = agentUnit(1, 0, 0, {health01: 1});
+    a.waraiAgent.preferredRangeM = 20;
+    a.waraiAgent.suppressionDecayPerSecond = 0;
+    if (suppressed) a._waraiSuppression = 1;
+    run(rt, [a, unit(2, 1, 15, {health01: 1})], 12);
+    return a._waraiShotsFired ?? 0;
+  };
+  assert.ok(countShots(true) < countShots(false), 'suppressed unit fires slower');
+  // Suppressed and healthy: cover beats engage when a tagged cover exists.
+  const runtime2 = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  self.waraiAgent.suppressionDecayPerSecond = 0;
+  self._waraiSuppression = 0.9;
+  run(runtime2, [self, unit(2, 1, 30), wall(3, -4, {tag: 'Cover'})]);
+  assert.equal(self._waraiAction, 'cover');
+});
+
+test('WARAI.05 squad id: RTSUnitIdentity defaults mean solo, squadKey wins', () => {
+  assert.equal(warAISquadId(unit(1, 0, 0)), null, 'no squad fields: solo');
+  const authored = unit(2, 0, 0, {warScripts: [{name: 'RTSUnitIdentity.wls', enabled: true,
+    values: {factionId: 0, squadId: 0, squadName: 'Alpha', squadKey: ''}}]});
+  assert.equal(warAISquadId(authored), null, 'authored defaults are not a squad');
+  authored.warScripts[0].values.squadKey = 'RDC-INF-01';
+  assert.equal(warAISquadId(authored), 'RDC-INF-01');
+  authored.warScripts[0].values.squadKey = '';
+  authored.warScripts[0].values.squadId = 3;
+  assert.equal(warAISquadId(authored), '3');
+  assert.equal(warAISquadId(authored, {squadId: 'bravo'}), 'bravo', 'component wins');
+});
+
+import {compileWarScript} from '../script-editor/warscript.js';
+import {WarScriptRuntime, createScriptApi, warScriptRuntime} from '../js/core/war-script-runtime.js';
+
+test('WARAI.05 WarScript API: WarAI.* calls and warai.* reads in Play', () => {
+  const source = `using UnityEngine;
+public class Probe : MonoBehaviour {
+  public string action; public float suppression; public bool suppressed; public string role;
+  void Start(){
+    action = WarAI.GetAction();
+    WarAI.Suppress(0.8f);
+    suppression = WarAI.GetSuppression();
+    suppressed = WarAI.IsSuppressed();
+    WarAI.SetSquad("bravo", "support");
+    role = warai.role;
+  }
+}`;
+  const program = compileWarScript(source);
+  assert.equal(program.ok, true, JSON.stringify(program.diagnostics));
+  const host = agentUnit(1, 0, 0);
+  host.waraiAgent.factionId = '0';
+  host.warScripts = [];
+  host._waraiAction = 'engage';
+  host._waraiRole = 'assault';
+  host.warScripts.push({scriptId: 'probe', name: 'probe.wls', enabled: true, values: {}, unityAxes: true});
+  const runtime = new WarScriptRuntime();
+  const ctx = {mode: '3d', entities: [host],
+    project: {id: 'p', scripts: [{id: 'probe', name: 'probe.wls', language: 'warscript', source}]},
+    globals: {}, keys: new Set(), pressedKeys: new Set(), previousKeys: new Set(),
+    time: {scale: 1, frame: 0, targetFrameRate: -1}, pointer: {}, log: () => {}};
+  runtime.update(0.02, ctx);
+  runtime.late();
+  assert.deepEqual(runtime.errors, []);
+  const fields = host.warScripts.at(-1).runtime.fields;
+  assert.equal(fields.action, 'engage');
+  assert.equal(fields.suppression, 0.8);
+  assert.equal(fields.suppressed, true);
+  assert.equal(fields.role, 'assault');
+  assert.equal(host.waraiAgent.squadId, 'bravo');
+  assert.equal(host.waraiAgent.squadRole, 'support');
+  // Invalid role and unknown method fail with a clear French error.
+  const api = createScriptApi(host, ctx, {delta: 0.02, elapsed: 0},
+    {name: 'probe.wls', enabled: true, values: {}});
+  assert.throws(() => api.call('WarAI.SetRole', ['sniper']), /Rôle WarAI invalide/);
+  assert.throws(() => api.call('WarAI.Fly', []), /Méthode WarAI inconnue/);
+  const bare = unit(9, 0, 0);
+  const bareApi = createScriptApi(bare, {...ctx, entities: [bare]}, {delta: 0.02, elapsed: 0},
+    {name: 'probe.wls', enabled: true, values: {}});
+  assert.throws(() => bareApi.call('WarAI.SetRole', ['assault']), /Composant WarAI Agent absent/);
+  assert.equal(bareApi.call('WarAI.GetAction', []), '', 'reads stay neutral without the component');
+});
+
+import {agentState} from '../js/core/nav-mesh-agent.js';
+
+test('regression: preferred range beyond weapon range still closes to shoot', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  self.waraiAgent.preferredRangeM = 25;
+  self.waraiAgent.fireRangeM = 24;
+  const hostile = unit(2, 1, 25, {health01: 1});
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiAction, 'engage');
+  assert.ok(self._testDestination, 'moves instead of parking at 25 m');
+  const destinationM = self._testDestination.x / PX;
+  assert.ok(25 - destinationM <= 24, `stops within weapon range, destination ${destinationM} m`);
+  // Already inside weapon range: fires.
+  const runtime2 = fakeNav();
+  const shooter = agentUnit(1, 0, 1, {health01: 1});
+  shooter.waraiAgent.preferredRangeM = 25;
+  shooter.waraiAgent.fireRangeM = 24;
+  run(runtime2, [shooter, unit(2, 1, 25, {health01: 1})], 8);
+  assert.ok(shooter._waraiShotsFired >= 1, 'shoots at 24 m');
+});
+
+test('regression: live RTSUnitHealth drops per shot, death stops the firing', () => {
+  const source = `using UnityEngine;
+public class RTSUnitHealth : MonoBehaviour {
+  public int maxHealth = 100;
+  public int health;
+  public bool defeated;
+  void Start(){ health = maxHealth; }
+}`;
+  const shooter = agentUnit(1, 0, 0, {health01: 1});
+  shooter.waraiAgent.factionId = '0';
+  shooter.waraiAgent.preferredRangeM = 20;
+  shooter.warScripts = [];
+  const target = unit(2, 1, 15, {
+    factionId: 1,
+    health01: 1,
+    warScripts: [{scriptId: 'health', name: 'RTSUnitHealth.wls', enabled: true,
+      values: {maxHealth: 16}, unityAxes: true}]
+  });
+  const scripts = warScriptRuntime;
+  scripts.stop();
+  const ctx = {mode: '3d', entities: [shooter, target],
+    project: {id: 'p', scripts: [{id: 'health', name: 'RTSUnitHealth.wls', language: 'warscript', source}]},
+    globals: {}, keys: new Set(), pressedKeys: new Set(), previousKeys: new Set(),
+    time: {scale: 1, frame: 0, targetFrameRate: -1}, pointer: {}, log: () => {}};
+  const runtime = fakeNav();
+  const healthOf = () => target.warScripts[0].runtime.fields.health;
+  let firstShotHealth = null;
+  for (let frame = 0; frame < 20; frame++) {
+    scripts.update(0.25, ctx);
+    runtime.tick([shooter, target], 0.25, {mode: '3d'});
+    if (firstShotHealth === null && shooter._waraiShotsFired === 1) firstShotHealth = healthOf();
+  }
+  assert.equal(firstShotHealth, 8, 'first shot: live health 16 -> 8, not zero, not lost');
+  scripts.late();
+  assert.deepEqual(scripts.errors, []);
+  assert.equal(healthOf(), 0);
+  assert.equal(target.warScripts[0].runtime.fields.defeated, true);
+  assert.equal(target.health01, 0, 'mirrored health01 follows the script');
+  assert.equal(shooter._waraiShotsFired, 2, 'no extra shots into the corpse');
+  scripts.stop();
+});
+
+test('regression: at 20% health the unit leaves engage for cover/retreat at once', () => {
+  for (const [retreatBelowHealth, expected] of [[0.25, 'retreat'], [0.1, 'cover']]) {
+    const runtime = fakeNav();
+    const self = agentUnit(1, 0, 0, {health01: 1});
+    self.waraiAgent.minHoldMs = 1000;
+    self.waraiAgent.switchMargin = 0.08;
+    self.waraiAgent.retreatBelowHealth = retreatBelowHealth;
+    const hostile = unit(2, 1, 30);
+    const cover = wall(3, -4, {tag: 'Cover'});
+    run(runtime, [self, hostile, cover], 4);
+    assert.equal(self._waraiAction, 'engage', 'healthy: engage first');
+    self.health01 = 0.2;
+    run(runtime, [self, hostile, cover], 4);
+    assert.equal(self._waraiAction, expected,
+      `20% health must not stay suicidal in engage (retreatBelow=${retreatBelowHealth})`);
+  }
+});
+
+test('regression: a manual order is never overwritten by a combat destination', () => {
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0, {health01: 1});
+  self.waraiAgent.preferredRangeM = 10;
+  const hostile = unit(2, 1, 15, {health01: 1});
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiAction, 'engage');
+  const combatDestination = self._testDestination;
+  assert.ok(combatDestination, 'combat destination was set first');
+  // Manual order: advance 100 m, far from the old combat destination.
+  agentState(self).destination = {x: 100 * PX, y: PX / 2};
+  hostile.x = 20 * PX;
+  run(runtime, [self, hostile], 8);
+  assert.deepEqual(agentState(self).destination, {x: 100 * PX, y: PX / 2},
+    'manual destination untouched');
+  assert.equal(self._testDestination, combatDestination,
+    'WarAI issued no new destination over the manual order');
+  assert.equal(self._waraiManualOrder, true);
+  // Order reached: WarAI movement resumes.
+  self.x = 100 * PX - PX / 2;
+  run(runtime, [self, hostile], 4);
+  assert.equal(self._waraiManualOrder, false);
 });

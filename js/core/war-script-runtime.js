@@ -41,6 +41,7 @@ import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './
 import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
 import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
+import {warAISquadRoles} from './warai-component.js';
 const physicsCalls=new Set(PHYSICS3D_SCRIPT_CALLS),physicsReads=new Set(PHYSICS3D_SCRIPT_READS),socket2dCalls=new Set(SOCKET2D_SCRIPT_CALLS);
 const eventCalls=new Set(EVENT_SCRIPT_CALLS);
 /**
@@ -191,6 +192,18 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
   if(name==='Time.deltaTime')return clock.delta;if(name==='Time.fixedDeltaTime')return .02;if(name==='Time.time')return clock.elapsed;
   if(name==='transform.position')return position();if(name.startsWith('transform.position.'))return position()[/** @type {'x'|'y'|'z'} */(name.at(-1))];
   if(name.startsWith('transform.rotation.'))return Number(entity[{x:'rotationX3d',y:three?'rotation':'rotationY3d',z:three?'rotationZ3d':'rotation'}[/** @type {'x'|'y'|'z'} */(name.at(-1))]]||0);
+  if(name.startsWith('warai.')){
+   const field=name.slice(6),agent=/** @type {any} */(entity);
+   if(field==='action')return String(agent._waraiAction||'');
+   if(field==='role')return String(agent._waraiRole||'');
+   if(field==='squadId')return String(agent._waraiSquadId??agent.waraiAgent?.squadId??'');
+   if(field==='suppression')return Math.max(0,Math.min(1,Number(agent._waraiSuppression)||0));
+   if(field==='suppressed')return agent._waraiSuppressed===true;
+   if(field==='targetId'){const id=agent._waraiTargetId;return id===null||id===undefined?0:(Number.isFinite(Number(id))?Number(id):String(id));}
+   if(field==='shotsFired')return Number(agent._waraiShotsFired)||0;
+   if(field==='lineOfSightClear')return agent._waraiLineOfSightClear===true;
+   throw Error('Propriété WarAI inconnue : '+name);
+  }
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
   if(name==='gameObject.activeSelf')return activeSelf(entity);if(name==='gameObject.activeInHierarchy')return entity.enabled!==false;
   if(name==='gameObject.name')return String(entity.name||'');if(name==='gameObject.id')return entity.id;if(name==='gameObject.active')return activeSelf(entity);
@@ -349,6 +362,34 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(args.length!==1)throw Error('Un argument attendu.');
    if(name==='Audio.SetVolume'){entity.audioGain=bounded(args[0],0,1);return null;}
    if(name==='Audio.SetSpatial'){warScriptValue('bool',args[0]);entity.audioSpatial=args[0];delete entity.audioSpatialBlend;return null;}
+  }
+  if(name.startsWith('WarAI.')){
+   const method=name.slice(6),agent=/** @type {any} */(entity);
+   const arity=(/** @type {number} */min,/** @type {number} */max=min)=>{if(args.length<min||args.length>max)throw Error('Arguments WarAI invalides : '+name)};
+   const needComponent=()=>{if(!agent.waraiAgent||typeof agent.waraiAgent!=='object')throw Error('Composant WarAI Agent absent.');return agent.waraiAgent};
+   if(method==='GetAction'){arity(0);return read('warai.action')}
+   if(method==='GetRole'){arity(0);return read('warai.role')}
+   if(method==='GetSquadId'){arity(0);return read('warai.squadId')}
+   if(method==='GetTargetId'){arity(0);return read('warai.targetId')}
+   if(method==='GetSuppression'){arity(0);return read('warai.suppression')}
+   if(method==='IsSuppressed'){arity(0);return read('warai.suppressed')}
+   if(method==='HasLineOfSight'){arity(0);return read('warai.lineOfSightClear')}
+   if(method==='GetShotsFired'){arity(0);return read('warai.shotsFired')}
+   if(method==='SetSquad'){arity(1,2);const cfg=needComponent();
+    if(typeof args[0]!=='string'&&!Number.isFinite(Number(args[0])))throw Error('WarAI.SetSquad attend un identifiant d’escouade.');
+    cfg.squadId=String(args[0]);
+    if(args.length===2){if(!warAISquadRoles.includes(args[1]))throw Error('Rôle WarAI invalide : '+args[1]+' (auto, leader, assault, support, marksman).');cfg.squadRole=args[1];}
+    return null;}
+   if(method==='SetRole'){arity(1);const cfg=needComponent();
+    if(!warAISquadRoles.includes(args[0]))throw Error('Rôle WarAI invalide : '+args[0]+' (auto, leader, assault, support, marksman).');
+    cfg.squadRole=args[0];return null;}
+   if(method==='SetEnabled'){arity(1);warScriptValue('bool',args[0]);needComponent().enabled=args[0];return null;}
+   if(method==='Suppress'){arity(1);const amount=bounded(args[0],0,1);
+    agent._waraiSuppression=Math.max(0,Math.min(1,(Number(agent._waraiSuppression)||0)+amount));
+    agent._waraiSuppressed=agent._waraiSuppression>=Number(agent.waraiAgent?.suppressionThreshold??0.6);
+    return agent._waraiSuppression;}
+   if(method==='ClearSuppression'){arity(0);agent._waraiSuppression=0;agent._waraiSuppressed=false;return null;}
+   throw Error('Méthode WarAI inconnue : '+name);
   }
   if(name.startsWith('Animator.')){const method=name.slice(9);if(!entity.animatorGraph)throw Error('Composant Animator absent.');
    // One dispatcher for WarScript, JavaScript and C# (animator-api.js): same calls, same meaning, same errors.
@@ -682,3 +723,34 @@ export class WarScriptRuntime {
  stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();
+/**
+ * Live public fields of a running script on an entity, or null when the
+ * script does not run. Unlike component.runtime.fields (a published copy),
+ * these are the instance values the script itself reads next frame: engine
+ * systems that write health/identity must write here, not into the copy.
+ * @param {any} entity @param {string} className @returns {Record<string,any>|null}
+ */
+export function warScriptLiveFields(entity,className){
+ for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[]){
+  const entry=warScriptRuntime.instances.get(component);
+  if(entry&&!entry.failed&&entry.instance&&entry.entity===entity&&entry.program?.className===className)return entry.instance.fields;
+ }
+ return null;
+}
+/**
+ * Write one live field and republish the public copy. False when the
+ * script does not run or declares no such public field.
+ * @param {any} entity @param {string} className @param {string} name @param {any} value
+ */
+export function setWarScriptLiveField(entity,className,name,value){
+ for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[]){
+  const entry=warScriptRuntime.instances.get(component);
+  if(!entry||entry.failed||!entry.instance||entry.entity!==entity||entry.program?.className!==className)continue;
+  const field=(entry.program.fields||[]).find((/** @type {any} */f)=>f.name===name&&f.public&&!f.static);
+  if(!field)return false;
+  entry.instance.fields[name]=value;
+  publishFields(entry);
+  return true;
+ }
+ return false;
+}

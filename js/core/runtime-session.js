@@ -21,6 +21,7 @@ import {playSound} from './audio.js';
 import {webScriptRuntime} from './web-script-runtime.js';
 import {nativeScriptEntities,nativeScriptSources} from './csharp-sources.js';
 import {warScriptRuntime} from './war-script-runtime.js';
+import {resetWarAI,updateWarAI} from './warai-runtime.js';
 import {gameTime,advanceGameTime,resetGameTime} from './game-time.js';
 import {pointerState,endPointerFrame,resetPointerState,resetGameCursor} from './pointer-state.js';
 import {physicsContactEvents2d} from './physics-contact-events-2d.js';
@@ -64,7 +65,7 @@ export function stopRuntimeSession(){resetTransformHierarchy();clearAllGhosts();
  const errors=cleanupPlay([
   ()=>physicsContactEvents2d.reset(),()=>physicsContactEvents3d.reset(),resetAnimationRuntime,()=>webScriptRuntime.stop(),
   ()=>{if(stopNative)Promise.resolve(requestNative('/stop',{revision:stoppedRevision})).catch(()=>{})},
-  ()=>warScriptRuntime.stop(),resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
+  ()=>warScriptRuntime.stop(),resetWarAI,resetGameTime,resetPointerState,()=>resetGameCursor(),resetScriptSaves,resetPrefabRuntime,()=>resetScriptEvents(),announce
  ]);
  resetGamepadInput(state);
  if(errors.length)throw new AggregateError(errors,'Nettoyage du runtime incomplet');
@@ -119,7 +120,7 @@ function finishBrowserFrame(dt,update,run,isolated=false){
  try{return finishSampledBrowserFrame(dt,update,run,isolated)}
  finally{state.keys=liveKeys;state.keyPresses=livePresses;if(!state.playing||!gameIsRunning()||gameplayInputBlocked()||actor&&!state.entities.includes(actor)){liveKeys.clear();livePresses.clear();}}
 }
-function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));if(gameIsRunning()){tickPrefabRuntime(dt,state.entities);purgeDestroyedCopies(state.entities,keepEntities)}if(gameIsRunning())try{tickScriptAutoSave(dt,saveScriptGame,{project:gameProject})}catch(error){console.warn('[WarLike] Sauvegarde automatique impossible :',error instanceof Error?error.message:error)}}}profileScope('gameplay',()=>update?.(dt));
+function finishSampledBrowserFrame(dt,update,run,isolated=false){if(run){if(!isLanGuest()){if(!isolated)profileScope('javascript',()=>webScriptRuntime.update(dt,scriptContext()));profileScope('warscript',()=>warScriptRuntime.update(dt,scriptContext()));if(gameIsRunning()){tickPrefabRuntime(dt,state.entities);purgeDestroyedCopies(state.entities,keepEntities)}if(gameIsRunning())try{tickScriptAutoSave(dt,saveScriptGame,{project:gameProject})}catch(error){console.warn('[WarLike] Sauvegarde automatique impossible :',error instanceof Error?error.message:error)}if(gameIsRunning())profileScope('warai',()=>updateWarAI(state.entities,dt,workspace.mode));}}profileScope('gameplay',()=>update?.(dt));
  if(run&&!isLanGuest()&&workspace.mode==='2d'&&gameIsRunning()){
   for(const event of physicsContactEvents2d.update(state.entities)){
    warScriptRuntime.contact(event);

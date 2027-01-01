@@ -1,5 +1,6 @@
 import {durableStorage} from '../core/durable-storage.js';
 import {hub,saveProject,createProject,openProject,setHubIdentity,unownedProjectCount,recoverUnownedProjects} from '../core/project-hub.js';
+import {encodeCloudProject,decodeCloudProject} from '../core/cloud-project-codec.js';
 const PAIR_KEY='warlike-engine-pkce';
 const SIGNED_OUT='warlike.engine.explicit-logout.v1';
 const PREFIX='warlike.hub.project.';
@@ -11,7 +12,7 @@ function hydrate(id){remoteMap.clear();try{const saved=JSON.parse(durableStorage
 const idRegex=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
 let account=null,remoteMap=new Map(),busy=false,saveFingerprint='',lastAccount='',verified=false;
 // Invalidate outstanding responses whenever another tab changes the session.
-let sessionEpoch=0,recheckPending=false;
+let sessionEpoch=0,recheckPending=false,listPending=false;
 function assertCurrent(epoch){if(epoch!==sessionEpoch)throw Error('Session modifiée pendant la requête. Réessaie après vérification.');}
 const encode=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const sha=async input=>encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input))));
@@ -82,23 +83,27 @@ async function list(){
  const data=await send('projects'),region=$('[data-account-projects]');region.replaceChildren();
  for(const p of data.projects||[]){
   const row=document.createElement('div');row.className='engine-cloud-row';
-  const label=document.createElement('span');label.textContent=p.name;
-  const button=document.createElement('button');button.type='button';button.textContent='Télécharger une copie';
+  const label=document.createElement('span');label.textContent=p.name+' · révision '+p.revision;
+  const button=document.createElement('button');button.type='button';button.textContent='Ouvrir une copie locale';
   button.onclick=()=>run(async()=>{
-   const expected=listedAccount;
+   const expected=listedAccount,previous=hub.projectId,epoch=sessionEpoch;
    await identity();
    if(!expected||expected!==account.userId)throw Error('Compte modifié : actualise la liste des jeux.');
    const item=await send('projects/'+encodeURIComponent(p.id));
-   const source=item.project;
-   if(!source||!['2d','3d'].includes(source.type)||!source.workspaces||!['2d','3d'].every(m=>Array.isArray(source.workspaces[m]?.entities)&&Array.isArray(source.workspaces[m]?.selected)))throw Error('Sauvegarde cloud invalide.');
+   const source=await decodeCloudProject(item.project);
+   assertCurrent(epoch);
+   if(previous!==hub.projectId||item.id!==p.id||!Number.isSafeInteger(item.revision)||item.revision<1)throw Error('Projet modifié. Actualise la liste.');
+   if(previous&&!saveProject())throw Error('Sauvegarde locale impossible. Projet actuel conservé.');
    const id=createProject(source.name||p.name,source.type);
    // Create a new local slot; never overwrite a user's existing scene.
    const cloned=structuredClone(source);cloned.name=source.name||p.name;
-   for(const slot of Object.values(cloned.workspaces))if(slot.game)slot.game.id=id;
+   for(const mode of ['2d','3d']){const slot=cloned.workspaces[mode];if(slot.game)slot.game.id=id}
    durableStorage.setItem(PREFIX+id,JSON.stringify(cloned));
    durableStorage.removeItem(PREFIX+id+'.backup.v1');
    if(!openProject(id))throw Error('Impossible de rouvrir la copie cloud.');
-   remoteMap.set(id,{id:p.id,revision:item.revision});remember();saveFingerprint='';setMessage('Copie cloud ouverte. Les changements devront être sauvegardés.');
+   remoteMap.set(id,{id:p.id,revision:item.revision});remember();saveFingerprint=durableStorage.getItem(PREFIX+id);
+   document.getElementById('hubClose')?.click?.();
+   showSaveStatus('Copie cloud ouverte · révision '+item.revision);
   });
   const publish=document.createElement('button');publish.type='button';publish.textContent='Publier la fiche';publish.title='Publier uniquement le titre et la description, pas les sources du jeu';
   publish.onclick=()=>run(async()=>{
@@ -114,17 +119,42 @@ async function list(){
  if(!data.projects?.length)region.textContent='Aucun jeu privé dans ce compte.';
 }
 const setMessage=text=>$('[data-account-error]').textContent=text;
-async function run(fn){if(busy)return;busy=true;render();setMessage('');try{await fn();}catch(e){setMessage(e.message||String(e));}finally{busy=false;render();if(recheckPending){recheckPending=false;queueMicrotask(recheckSession);}}}
+async function run(fn){if(busy)return;busy=true;render();setMessage('');try{await fn();}catch(e){setMessage(e.message||String(e));}finally{busy=false;render();if(recheckPending){recheckPending=false;queueMicrotask(recheckSession);}else if(listPending){listPending=false;queueMicrotask(()=>void run(list));}}}
+function showSaveStatus(message){
+ setMessage(message);
+ const status=document.getElementById('saveStatus');
+ if(status)status.textContent=message;
+}
 async function save(){
- const expected=account?.userId;
- await identity();
- if(!expected||expected!==account.userId)throw Error('Compte modifié : confirme à nouveau la sauvegarde cloud.');
- const project=capture(),local=hub.projectId,entry=remoteMap.get(local);
- let result;
- if(entry)result=await send('projects/'+encodeURIComponent(entry.id),{method:'PUT',body:{project,expectedRevision:entry.revision}});
- else result=await send('projects',{method:'POST',body:{project}});
- remoteMap.set(local,{id:result.id,revision:result.revision});remember();
- saveFingerprint=JSON.stringify(project);setMessage('Jeu sauvegardé dans ton espace privé.');
+ const expected=account?.userId,local=hub.projectId,epoch=sessionEpoch;
+ try{
+  if(!local)throw Error('Ouvre un projet.');
+  await identity();
+  if(!expected||expected!==account.userId)throw Error('Compte modifié : confirme à nouveau la sauvegarde cloud.');
+  assertCurrent(epoch);
+  if(local!==hub.projectId)throw Error('Projet actif modifié.');
+  const snapshot=capture(),entry=remoteMap.get(local);
+  const project=await encodeCloudProject(snapshot);
+  assertCurrent(epoch);
+  if(local!==hub.projectId)throw Error('Projet actif modifié.');
+  let result;
+  if(entry)result=await send('projects/'+encodeURIComponent(entry.id),{method:'PUT',body:{project,expectedRevision:entry.revision}});
+  else result=await send('projects',{method:'POST',body:{project}});
+  assertCurrent(epoch);
+  if(!/^[0-9a-f-]{36}$/i.test(result.id)||result.revision!==(entry?.revision||0)+1||(entry&&result.id!==entry.id))throw Error('Confirmation du serveur invalide.');
+  remoteMap.set(local,{id:result.id,revision:result.revision});remember();
+  if(hub.projectId===local){
+   saveFingerprint=JSON.stringify(snapshot);
+   showSaveStatus('Enregistré dans le Cloud privé · révision '+result.revision);
+  }
+ }catch(error){
+  if(hub.projectId!==local)return;
+  if(epoch!==sessionEpoch){showSaveStatus('Session modifiée · sauvegarde cloud non confirmée.');return}
+  if(error.status===409){
+   saveFingerprint=durableStorage.getItem(PREFIX+local);
+   showSaveStatus('Conflit · copie locale conservée. Ouvre la dernière révision dans Hub → Cloud.');
+  }else showSaveStatus('Cloud non confirmé · '+error.message);
+ }
 }
 async function disconnect(){
  if(hub.projectId&&!saveProject()&&!globalThis.__WARLIKE_BUILD__)throw Error('Arrête Play et enregistre ton projet avant la déconnexion.');
@@ -146,6 +176,16 @@ export async function mountPrivateWorkspace(){
  workspaceMounted=true;
  document.head.append(style);
  target.append(box);
+ document.addEventListener('warlike:project-saved-manually',()=>{
+  if(!account||!verified||!hub.projectId)return;
+  if(busy){showSaveStatus('Copie locale · Cloud occupé, réessaie.');return}
+  if(!remoteMap.has(hub.projectId)&&!confirm('Enregistrer aussi « '+hub.projectName+' » dans le Cloud privé de '+(account.displayName||account.userId)+' et synchroniser ses prochaines modifications ?'))return;
+  void run(save);
+ });
+ document.addEventListener('warlike:cloud-opened',()=>{
+  if(location.protocol!=='https:')return;
+  if(busy)listPending=true;else void run(list);
+ });
  $('[data-account-connect]').onclick=()=>run(connect);
  $('[data-account-check]').onclick=()=>run(restoreIdentity);
  $('[data-account-save]').onclick=()=>run(save);

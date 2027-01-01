@@ -111,6 +111,12 @@ try{
  const anchorBefore=await box(page,made.button);
  await page.evaluate(()=>{const d=document.querySelector('.warlike-anchor-preset')?.closest('details');if(d)d.open=true});
  const preset=page.locator('.warlike-anchor-preset').first();await preset.scrollIntoViewIfNeeded();await preset.click();
+ const diagrams=await page.locator('.warlike-anchor-preset:visible,.warlike-anchor-popup:visible [data-anchor-h]').evaluateAll(buttons=>buttons.map(button=>{
+  const bounds=button.getBoundingClientRect(),icon=button.querySelector('svg')?.getBoundingClientRect();
+  return !!icon&&icon.width>0&&icon.height>0&&icon.left>=bounds.left&&icon.top>=bounds.top&&icon.right<=bounds.right&&icon.bottom<=bounds.bottom;
+ }));
+ assert.equal(diagrams.length,17);
+ assert.ok(diagrams.every(Boolean),'All anchor icons fit inside their buttons');
  await page.locator('.warlike-anchor-popup [data-anchor-h="left"][data-anchor-v="top"]').first().click();await page.waitForTimeout(300);
  const anchored=await page.evaluate(new Function('id',`return (async()=>structuredClone((await ${load('state.js')}).state.entities.find(o=>o.id===id).uiRect))()`),made.button);
  const anchorAfter=await box(page,made.button);

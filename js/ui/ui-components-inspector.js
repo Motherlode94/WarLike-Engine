@@ -79,14 +79,35 @@ export function uiRectPlacement(entity){
  // Inactive objects are not laid out: place them against the canvas.
  const parent={x:0,y:0,width:ref[0],height:ref[1]};return {rect:resolveUiRect(entity.uiRect,parent),parent,driven:false};
 }
-const presetGlyph=(h,v)=>{const x={left:'◧',center:'▣',right:'◨',stretch:'⇔',custom:'·'}[h],y={top:'⬒',middle:'▣',bottom:'⬓',stretch:'⇕',custom:'·'}[v];return h==='stretch'&&v==='stretch'?'⤧':h==='custom'||v==='custom'?'⌖':x+y};
+// A single diagram encodes both axes without depending on font metrics.
+function anchorIcon(h,v){
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ icon.setAttribute('viewBox','0 0 24 24');
+ icon.setAttribute('aria-hidden','true');
+ icon.style.cssText='display:block;width:22px;height:22px;max-width:100%;max-height:100%;pointer-events:none';
+ const rect=(x,y,w,height,fill)=>{
+  const shape=document.createElementNS(icon.namespaceURI,'rect');
+  for(const [key,value] of Object.entries({x,y,width:w,height,fill,stroke:'currentColor'}))shape.setAttribute(key,String(value));
+  icon.append(shape);
+ };
+ rect(1.5,1.5,21,21,'none');
+ if(h==='custom'||v==='custom'){
+  rect(6,6,12,12,'none');
+  icon.lastElementChild.setAttribute('stroke-dasharray','2 2');
+ }else{
+  const x={left:4,center:9,right:14,stretch:4}[h],y={top:4,middle:9,bottom:14,stretch:4}[v];
+  rect(x,y,h==='stretch'?16:6,v==='stretch'?16:6,'currentColor');
+ }
+ return icon;
+}
+const anchorStyle='display:grid;place-items:center;box-sizing:border-box;padding:2px;flex:none;';
 function rectTransformFields(body,entity,{save,disabled}){
  const placement=uiRectPlacement(entity),r=repairUiRect(entity.uiRect),preset=uiAnchorPresetOf(r);
  const commit=(next,label)=>{entity.uiRect=validateUiRect(next);record('RectTransform '+label);notify()};
  const head=document.createElement('div');head.className='warlike-rect-head';head.style.cssText='display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px';
  // Anchor presets (Unity's square button): Shift also sets the pivot, Alt also moves the element.
  const button=document.createElement('button');button.type='button';button.className='warlike-anchor-preset';button.disabled=disabled||!placement;
- button.style.cssText='width:44px;height:44px;font-size:20px;flex:none';button.textContent=presetGlyph(preset.h,preset.v);
+ button.style.cssText=anchorStyle+'width:44px;height:44px';button.append(anchorIcon(preset.h,preset.v));
  button.title='Préréglages d’ancrage : '+preset.h+' / '+preset.v+(placement?'':' (place l’objet sous un Canvas)');button.setAttribute('aria-label','Anchor Presets');
  const pop=document.createElement('div');pop.className='warlike-anchor-popup';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Anchor Presets');
  pop.style.cssText='position:absolute;z-index:40;background:#1f2328;border:1px solid #3c4450;border-radius:6px;padding:8px;box-shadow:0 8px 24px #0008';
@@ -95,8 +116,8 @@ function rectTransformFields(body,entity,{save,disabled}){
  const shiftBox=flagBox('Shift : pivot'),altBox=flagBox('Alt : position');
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(4,34px);gap:4px';
  for(const v of Object.keys(UI_ANCHOR_V))for(const h of Object.keys(UI_ANCHOR_H)){
-  const cell=document.createElement('button');cell.type='button';cell.dataset.anchorH=h;cell.dataset.anchorV=v;cell.textContent=presetGlyph(h,v);cell.title=h+' / '+v;
-  cell.setAttribute('aria-label','Ancrage '+h+' '+v);cell.style.cssText='width:34px;height:34px'+(h===preset.h&&v===preset.v?';outline:2px solid #5fb0ff':'');
+  const cell=document.createElement('button');cell.type='button';cell.dataset.anchorH=h;cell.dataset.anchorV=v;cell.append(anchorIcon(h,v));cell.title=h+' / '+v;
+  cell.setAttribute('aria-label','Ancrage '+h+' '+v);cell.style.cssText=anchorStyle+'width:34px;height:34px'+(h===preset.h&&v===preset.v?';outline:2px solid #5fb0ff':'');
   cell.onclick=event=>{if(!placement)return;const now=uiRectPlacement(entity)||placement;commit(applyUiAnchorPreset(entity.uiRect,now.parent,now.rect,h,v,{pivot:event.shiftKey||shiftBox.checked,position:event.altKey||altBox.checked}),'ancrage '+h+' '+v);pop.hidden=true};
   grid.append(cell)}
  pop.append(mods,grid);
@@ -112,7 +133,7 @@ function rectTransformFields(body,entity,{save,disabled}){
  field('Pos Z',0,()=>entity.uiRect);fields.lastChild.querySelector('input').disabled=true;
  if(stretchX)field('Right',o.right,v=>setUiRectOffset(entity.uiRect,'right',v));else field('Width',r.sizeDelta[0],v=>({...entity.uiRect,sizeDelta:[v,entity.uiRect.sizeDelta[1]]}));
  if(sy)field('Bottom',o.bottom,v=>setUiRectOffset(entity.uiRect,'bottom',v));else field('Height',r.sizeDelta[1],v=>({...entity.uiRect,sizeDelta:[entity.uiRect.sizeDelta[0],v]}));
- const wrap=document.createElement('div');wrap.style.position='relative';wrap.append(button,pop);head.append(wrap,fields);body.append(head);
+ const wrap=document.createElement('div');wrap.style.cssText='position:relative;flex:none';wrap.append(button,pop);head.append(wrap,fields);body.append(head);
  if(placement?.driven){const note=document.createElement('p');note.className='inspector-note';note.textContent='Certaines valeurs sont pilotées par le Layout Group du parent.';body.append(note)}
 }
 export function renderUiComponentsInspector(root,entity){

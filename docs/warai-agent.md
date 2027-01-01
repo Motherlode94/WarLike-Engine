@@ -1,4 +1,4 @@
-# WarAI — mémoire, perception, décision et Play (WARAI.02 à WARAI.04)
+# WarAI — mémoire, perception, décision et Play (WARAI.02 à WARAI.06)
 
 Deuxième brique de WarAI, au-dessus du planificateur
 [WARAI.01](warai-cognitive-core.md) qui décide **quand** un agent réfléchit.
@@ -16,7 +16,9 @@ un avantage.
 | Branchement sur le planificateur WARAI.01 (`registerWarAIAgent`) | Disponible, testé |
 | Appel automatique pendant Play et dans les jeux exportés | Disponible (WARAI.03) |
 | Composant dans l'Inspector | Disponible : « WarAI Agent » (WARAI.03) |
-| Accès depuis WarScript, WarNode ou Blueprint | **Pas encore** |
+| Accès depuis WarScript | Disponible (WARAI.05) |
+| Accès depuis WarNode / Blueprint | Disponible (WARAI.06) |
+| Formations d'escouade, couloirs de tir | Disponible, testé (WARAI.06) |
 | Ligne de vue, tir à vue, couvert (WARAI.04) | Disponible, testé |
 | Autres comportements (patrouille, secours…) | **Pas encore** |
 
@@ -221,19 +223,56 @@ public class Ordres : MonoBehaviour {
 Même code pour toutes les factions, aucun avantage : rôles, radio, tir
 concentré et suppression suivent les mêmes règles des deux camps.
 
-Limites honnêtes : pas de formation ni de couloirs de tir, pas de
-dispersion, la radio partage des positions (pas des intentions), WarNode
-pas encore branché. Recette Play de Hardi : une escouade de 4 par camp,
+Limites honnêtes (à WARAI.05) : pas de formation ni de couloirs de tir
+(livrés en WARAI.06), pas de dispersion, la radio partage des positions
+(pas des intentions), WarNode pas encore branché (livré en WARAI.06). Recette Play de Hardi : une escouade de 4 par camp,
 un membre aveugle qui engage sur contact radio sans tirer, tir concentré,
 un traînard qui se regroupe, une unité supprimée qui ralentit et se couvre.
 
 Tests : `tests/warai-runtime.test.mjs` (rôles/succession, radio, tir
 concentré, cohésion, suppression, API WarScript compilée et exécutée).
 
+## WARAI.06 — WarNode, formations, couloirs de tir
+
+- **Formation** : `squadFormation` dans l'Inspector du chef (`none`,
+  `line`, `column`, `wedge`, `grid`), espacement
+  `squadFormationSpacingM`, poids `squadFormationWeight`. Les slots sont
+  déterministes (index stable, chef ancré à l'index 0), orientés vers
+  l'hostile de tir concentré quand il y en a un, sinon selon la rotation
+  du chef. L'action **Formation** est sous Engager/Regrouper/Couvert/
+  Replier : l'escouade se forme au calme, le combat casse la formation.
+  État lisible : `_waraiFormation`, `_waraiFormationSlot` (mètres).
+- **Couloir de tir** : `firingLaneEnabled` + `firingLaneRadiusM`. Avant
+  chaque tir, le segment tireur → cible est testé : un allié ou un neutre
+  dans le rayon de sécurité retient le tir (`_waraiFiringLaneBlocked`,
+  `_waraiFiringLaneBlockerId`), sans changer d'action ; le feu reprend
+  dès que le couloir se dégage. Les hostiles ne bloquent jamais.
+- **WarNode** : groupe **WarAI** dans le catalogue de nœuds. Instructions
+  `waraiSetSquad`, `waraiSetRole`, `waraiSetFormation`, `waraiSetEnabled`,
+  `waraiSuppress`, `waraiClearSuppression` (cible = objet portant le
+  composant, erreur claire sinon) ; conditions `waraiActionIs`,
+  `waraiSuppressed`, `waraiHasTarget`, `waraiLineOfSightClear`,
+  `waraiFiringLaneBlocked`. Labels français et champs dans l'éditeur.
+- **WarScript** : lectures `warai.formation`, `warai.firingLaneBlocked` ;
+  appels `WarAI.GetFormation()`, `WarAI.SetFormation("wedge")`,
+  `WarAI.IsFiringLaneBlocked()`.
+
+Même code pour toutes les factions, aucun avantage : formation et
+couloir suivent les mêmes règles des deux camps.
+
+Limites honnêtes : pas d'évitement latéral quand le couloir est bloqué
+(le tir attend), slots sans pathfinding propre (NavMesh décide du
+chemin), formation lue sur le chef seulement. Recette Play de Hardi :
+escouade de 4 en coin au calme puis au contact, un allié qui traverse
+le couloir de tir, un graphe WarNode qui change la formation.
+
+Tests : `tests/warai-runtime.test.mjs` (offsets, formation au calme et
+au combat, couloir allié/neutre/désactivé, nœuds WarNode exécutés).
+
 ## Suite prévue
 
 Comportements prêts à l'emploi un par un (secours, patrouille), validés en
-Play par Hardi, puis accès WarNode.
+Play par Hardi.
 
 ## Correctifs reproduits en Play (avant WARAI.05)
 

@@ -42,9 +42,13 @@ sequenceEvents.push("update","keyUp","becameVisible","becameInvisible","director
 export const sequenceConditions=['dataBoolean','animatorStateIs','always','variable','localVariable','distanceLess','distanceGreater','objectEnabled','hasTag','tagCountAtLeast','tagNoneLeft','randomChance','tagMissing','distanceToPointLess','distanceToPointGreater','gameTimeAbove','objectType','entityExists','timerRunning','timerExpired','saveExists'];
 // Game Creator–style conditions (Has Component, Is Player, Is Key Pressed, Compare Distance…).
 sequenceConditions.push('hasComponent','isVisible','isPlayer','keyHeld','distanceToObjectLess','distanceToObjectGreater','directorPlaying','aboveElevation');
+// WARAI.06 conditions: read the WarAI Agent state of the target object.
+sequenceConditions.push('waraiActionIs','waraiSuppressed','waraiHasTarget','waraiLineOfSightClear','waraiFiringLaneBlocked');
 export const sequenceInstructions=['skipDirector','callFunction','returnFunction','playAnimatorState','setAnimatorParameter','gripEnabled','gripOffset','gripRotation','gripWeight','gripRotationWeight','emitOwnedFx','emitFx','message','setVariable','addVariable','setLocal','addLocal','wait','moveObject','teleportObject','setColor','enableObject','setAnimation','emitSignal','destroyObject','setTag','removeTag','setPosition','setRotation','setScale','setVisibility','setCollision','setLight','setAudio','branch','startTimer','stopTimer','saveGame','loadGame','loadScene','unloadScene','pauseGame','resumeGame','spawnObject'];
 // Game Creator–style instructions (Transform, Physics, Debug, Flow) and Timeline control.
 sequenceInstructions.push('environmentSet','environmentSwitch','hazeColorSet','proceduralSet');
+// WARAI.06 instructions: drive the WarAI Agent of the target object.
+sequenceInstructions.push('waraiSetSquad','waraiSetRole','waraiSetFormation','waraiSetEnabled','waraiSuppress','waraiClearSuppression');
 sequenceInstructions.push('previewPlacementAtPointer','confirmPlacement','cancelPlacement','selectInDragRect','previewGroupAtPointer','confirmGroupDestination','cancelGroupDestination','socketAttach','socketDetach','socketRead','openLink','playSound','playVideo','pauseVideo','stopVideo','lookAtObject','rotateBy','translateBy','toggleVisibility','toggleActive','addForce','setVelocity','debugLog','waitRandom','restartSequence','stopSequence','playDirector','pauseDirector','stopDirector','playParticles','stopParticles','emitParticles','volumeWeight','weatherSet','timeSet');
 // Unreal-style flow control (blueprint-flow.js) and the bridge to WarScript (blueprint-script-bridge.js).
 sequenceInstructions.push(...FLOW_TYPES,'setScriptField','callScriptMethod','callCustomEvent','arrayAdd','arrayRemoveAt','arraySetAt','arrayClear');
@@ -151,6 +155,11 @@ export function conditionPass(c,o,ctx){
  case 'distanceToObjectLess':case 'distanceToObjectGreater':{const other=c.otherRole==='player'||!(number(c.otherId)>0)?ctx.player:(ctx.entities||[]).find(e=>e.id===number(c.otherId));const d=other&&target?distance(target,other):Infinity;pass=!!other&&!!target&&(c.type==='distanceToObjectLess'?d<number(c.value,96):d>number(c.value,96));break}
  case 'directorPlaying':pass=!!target?.playableDirector&&directorState(target).playing===true;break;
  case 'aboveElevation':pass=!!target&&number(target.elevation3d)>number(c.value,0);break;
+ case 'waraiActionIs':pass=!!target&&String(target._waraiAction||'')===String(c.value||'engage');break;
+ case 'waraiSuppressed':pass=!!target&&target._waraiSuppressed===true;break;
+ case 'waraiHasTarget':pass=!!target&&target._waraiTargetId!==null&&target._waraiTargetId!==undefined;break;
+ case 'waraiLineOfSightClear':pass=!!target&&target._waraiLineOfSightClear===true;break;
+ case 'waraiFiringLaneBlocked':pass=!!target&&target._waraiFiringLaneBlocked===true;break;
  case 'entityExists':pass=(ctx.entities||[]).some(entity=>entity.id===number(c.value)||entity.name===String(c.value));break;
  default:pass=false;
  }
@@ -358,6 +367,18 @@ function execute(job,ctx,actionsLeft){
  case 'environmentSwitch':setEnvironmentSwitch(ctx.entities,String(a.key),val===true||val==='true'||number(val)===1);break;
  case 'hazeColorSet':setHazeColor(ctx.entities,String(val));break;
  case 'proceduralSet':setProceduralValue(targetObject,String(a.key),number(val));break;
+ case 'waraiSetSquad':case 'waraiSetRole':case 'waraiSetFormation':case 'waraiSetEnabled':case 'waraiSuppress':case 'waraiClearSuppression':{
+  const cfg=targetObject.waraiAgent;
+  if(!cfg||typeof cfg!=='object')throw Error('Composant WarAI Agent requis sur la cible');
+  const roles=['auto','leader','assault','support','marksman'],formations=['none','line','column','wedge','grid'];
+  if(a.type==='waraiSetSquad'){cfg.squadId=String(val??'').trim();const role=String(a.role||'auto');if(!roles.includes(role))throw Error('Rôle WarAI invalide : '+role);cfg.squadRole=role}
+  if(a.type==='waraiSetRole'){const role=String(val||'auto');if(!roles.includes(role))throw Error('Rôle WarAI invalide : '+role);cfg.squadRole=role}
+  if(a.type==='waraiSetFormation'){const formation=String(val||'none');if(!formations.includes(formation))throw Error('Formation WarAI invalide : '+formation);cfg.squadFormation=formation}
+  if(a.type==='waraiSetEnabled')cfg.enabled=val!==false&&String(val)!=='false';
+  if(a.type==='waraiSuppress'){targetObject._waraiSuppression=Math.max(0,Math.min(1,number(targetObject._waraiSuppression)+Math.max(0,Math.min(1,number(val,.5)))));targetObject._waraiSuppressed=targetObject._waraiSuppression>=number(cfg.suppressionThreshold,.6)}
+  if(a.type==='waraiClearSuppression'){targetObject._waraiSuppression=0;targetObject._waraiSuppressed=false}
+  break;
+ }
  case 'playParticles':case 'stopParticles':case 'emitParticles':if(!targetObject.particleSystem)throw Error('Particle System requis sur la cible');if(a.type==='playParticles')playParticleSystem(targetObject);else if(a.type==='stopParticles')stopParticleSystem(targetObject);else emitParticles(targetObject,Math.max(1,Math.min(1600,Math.round(Number.isFinite(Number(val))?Number(val):10))));break;
  case 'playVideo':case 'pauseVideo':case 'stopVideo':if(!targetObject.videoPlayer)throw Error('Video Player requis sur la cible');targetObject._videoCommand=a.type==='playVideo'?'play':a.type==='pauseVideo'?'pause':'stop';break;
  case 'skipDirector':if(!skipDirector(targetObject,emitSequenceSignal))break;break;

@@ -7,6 +7,7 @@ const groups={
  'Flux · Unreal':['sequenceFlow','forLoop','whileLoop','forEachWithTag','forEachArray','doOnce','flipFlop','gate','castTo','callCustomEvent'],
  'Arrays':['arrayAdd','arrayRemoveAt','arraySetAt','arrayClear'],
  'WarScript':['setScriptField','callScriptMethod'],
+ 'WarAI':['waraiSetSquad','waraiSetRole','waraiSetFormation','waraiSetEnabled','waraiSuppress','waraiClearSuppression'],
  'Logique':['branch','wait','waitRandom','restartSequence','stopSequence','emitSignal','enableObject','toggleActive'],
  'Transform':['lookAtObject','rotateBy','translateBy'],
  'Sockets 2D':['socketAttach','socketDetach','socketRead'],
@@ -31,6 +32,7 @@ export const instructionLabels={
  gate:'Gate · laisser passer ou bloquer',forEachArray:'For Each Loop · chaque élément d’un array',castTo:'Cast To · tag, script ou composant',callCustomEvent:'Appeler un événement · Custom Event',
  arrayAdd:'Array · Add (ajouter à la fin)',arrayRemoveAt:'Array · Remove Index',arraySetAt:'Array · Set Array Elem',arrayClear:'Array · Clear',
  setScriptField:'WarScript · Modifier un champ',callScriptMethod:'WarScript · Appeler une méthode',
+ waraiSetSquad:'WarAI · Rejoindre une escouade',waraiSetRole:'WarAI · Rôle dans l’escouade',waraiSetFormation:'WarAI · Formation de l’escouade (chef)',waraiSetEnabled:'WarAI · Activer / désactiver l’agent',waraiSuppress:'WarAI · Supprimer (ajouter de la suppression)',waraiClearSuppression:'WarAI · Lever la suppression',
  lookAtObject:'Regarder un objet · Look At',rotateBy:'Tourner de… · Rotate',translateBy:'Déplacer en local · Translate',toggleVisibility:'Basculer la visibilité',toggleActive:'Basculer actif / inactif',
  addForce:'Ajouter une force · Add Force',setVelocity:'Définir la vélocité · Change Velocity',debugLog:'Journal de débogage · Debug Log',waitRandom:'Attendre un délai aléatoire',
  
@@ -52,7 +54,7 @@ export const instructionLabels={
  
  setLight:'Allumer / éteindre la lumière',setAudio:'Activer / couper le son',
 };
-export const conditionLabels={hasComponent:'Possède un composant · Has Component',isVisible:'Est visible',isPlayer:'Est le joueur · Is Player',keyHeld:'Touche maintenue · Is Key Pressed',distanceToObjectLess:'Distance à un objet inférieure à',distanceToObjectGreater:'Distance à un objet supérieure à',directorPlaying:'Timeline en lecture',aboveElevation:'Hauteur supérieure à · 3D',dataBoolean:'Résultat booléen du graphe',animatorStateIs:'État Animator actif',always:'Toujours vrai',variable:'Variable globale',localVariable:'Variable locale',distanceLess:'Joueur à proximité',distanceGreater:'Joueur éloigné',hasTag:'Possède un tag',tagMissing:'Tag absent',tagCountAtLeast:'Groupe · au moins N objets portent le tag',tagNoneLeft:'Groupe · plus aucun objet ne porte le tag',objectEnabled:'Objet activé',randomChance:'Probabilité',entityExists:'Objet présent',timerRunning:'Compte à rebours actif',timerExpired:'Temps écoulé',saveExists:'Sauvegarde disponible',distanceToPointLess:'Proche d’un point',distanceToPointGreater:'Éloigné d’un point',gameTimeAbove:'Temps de jeu supérieur à',objectType:'Type d’objet',};
+export const conditionLabels={waraiActionIs:'WarAI · Action en cours (hold, engage, cover, regroup, formation, retreat)',waraiSuppressed:'WarAI · Sous suppression',waraiHasTarget:'WarAI · A une cible',waraiLineOfSightClear:'WarAI · Ligne de vue dégagée',waraiFiringLaneBlocked:'WarAI · Couloir de tir bloqué par un allié',hasComponent:'Possède un composant · Has Component',isVisible:'Est visible',isPlayer:'Est le joueur · Is Player',keyHeld:'Touche maintenue · Is Key Pressed',distanceToObjectLess:'Distance à un objet inférieure à',distanceToObjectGreater:'Distance à un objet supérieure à',directorPlaying:'Timeline en lecture',aboveElevation:'Hauteur supérieure à · 3D',dataBoolean:'Résultat booléen du graphe',animatorStateIs:'État Animator actif',always:'Toujours vrai',variable:'Variable globale',localVariable:'Variable locale',distanceLess:'Joueur à proximité',distanceGreater:'Joueur éloigné',hasTag:'Possède un tag',tagMissing:'Tag absent',tagCountAtLeast:'Groupe · au moins N objets portent le tag',tagNoneLeft:'Groupe · plus aucun objet ne porte le tag',objectEnabled:'Objet activé',randomChance:'Probabilité',entityExists:'Objet présent',timerRunning:'Compte à rebours actif',timerExpired:'Temps écoulé',saveExists:'Sauvegarde disponible',distanceToPointLess:'Proche d’un point',distanceToPointGreater:'Éloigné d’un point',gameTimeAbove:'Temps de jeu supérieur à',objectType:'Type d’objet',};
 export const eventLabels={mouseDown:'Bouton de souris pressé · GetMouseButtonDown',mouseHeld:'Bouton de souris maintenu · GetMouseButton',mouseUp:'Bouton de souris relâché · GetMouseButtonUp',customEvent:'Événement personnalisé · Custom Event',update:'À chaque image · On Update',keyUp:'Au relâchement d’une touche',becameVisible:'Quand l’objet devient visible',becameInvisible:'Quand l’objet devient invisible',directorStopped:'À la fin de la Timeline',start:'Au démarrage',interact:'À l’interaction',enter:'À l’entrée dans la zone',exit:'À la sortie de la zone',keyDown:'À l’appui d’une touche',actionDown:'À l’appui d’une action',actionHeld:'Pendant une action maintenue',actionUp:'Au relâchement d’une action',interval:'À intervalle régulier',signal:'À la réception d’un signal',variableChanged:'Quand une variable change',timerExpired:'Quand le temps est écoulé',triggerEnter2d:'Trigger 2D · entrée',triggerStay2d:'Trigger 2D · maintien',triggerExit2d:'Trigger 2D · sortie',collisionEnter2d:'Collision 2D · contact',collisionStay2d:'Collision 2D · maintien',collisionExit2d:'Collision 2D · séparation'};
 const words=value=>String(value).replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
 // A node removed from WarLike keeps a readable name in old graphs, marked as removed.
@@ -85,6 +87,12 @@ export function actionFields(type){
  if(type==='castTo')return [{key:'castKind',label:'Vérifier',type:'select',choices:['tag','script','component']},{key:'value',label:'Nom · tag, classe WarScript ou composant',type:'text',default:'Ennemi'}];
  if(type==='callCustomEvent')return [{key:'value',label:'Nom de l’événement',type:'text',default:'Toucher'},{key:'payload',label:'Valeur envoyée · optionnelle',type:'text',default:''}];
  if(type==='arrayAdd'||type==='arraySetAt'||type==='arrayRemoveAt'||type==='arrayClear')return [{key:'key',label:'Nom de la variable array',type:'text',default:'liste'},{key:'scope',label:'Portée',type:'select',choices:['local','global']},...(type==='arrayRemoveAt'||type==='arraySetAt'?[{key:'index',label:'Index (0 = premier)',type:'number',default:0}]:[]),...(type==='arrayAdd'||type==='arraySetAt'?[{key:'value',label:'Valeur · nombre, true / false ou texte',type:'text',default:''}]:[])];
+ if(type==='waraiSetSquad')return [{key:'value',label:'Escouade (vide = solo)',type:'text',default:'alpha'},{key:'role',label:'Rôle',type:'select',choices:['auto','leader','assault','support','marksman']}];
+ if(type==='waraiSetRole')return [{key:'value',label:'Rôle',type:'select',choices:['auto','leader','assault','support','marksman']}];
+ if(type==='waraiSetFormation')return [{key:'value',label:'Formation (réglée sur le chef)',type:'select',choices:['none','line','column','wedge','grid']}];
+ if(type==='waraiSetEnabled')return [{key:'value',label:'Agent actif',type:'boolean',default:true}];
+ if(type==='waraiSuppress')return [{key:'value',label:'Suppression ajoutée (0–1)',type:'number',default:.5}];
+ if(type==='waraiClearSuppression')return [];
  if(type==='setScriptField')return [{key:'script',label:'Script · nom de la classe',type:'text',default:'Player'},{key:'field',label:'Champ public',type:'text',default:'health'},{key:'valueType',label:'Type de la valeur',type:'select',choices:['number','boolean','string','vector3']},{key:'value',label:'Valeur',type:'text',default:'0'}];
  if(type==='callScriptMethod')return [{key:'script',label:'Script · nom de la classe',type:'text',default:'Player'},{key:'method',label:'Méthode',type:'text',default:'Jump'},{key:'value',label:'Argument · optionnel',type:'text',default:''},{key:'resultKey',label:'Résultat dans la variable locale · optionnel',type:'text',default:''}];
  if(type==='lookAtObject')return [{key:'otherId',label:'ID de l’objet à regarder · 0 = joueur',type:'number',default:0},{key:'value',label:'Décalage · degrés',type:'number',default:0}];
@@ -124,6 +132,8 @@ export function actionFields(type){
  return fields;
 }
 export function conditionFields(type){
+ if(type==='waraiActionIs')return [{key:'value',label:'Action WarAI',type:'select',choices:['hold','engage','cover','regroup','formation','retreat']}];
+ if(['waraiSuppressed','waraiHasTarget','waraiLineOfSightClear','waraiFiringLaneBlocked'].includes(type))return [];
  if(type==='hasComponent')return [{key:'value',label:'ID du composant (ex. rigidbody3d, lookAtConstraint)',type:'text',default:'rigidbody3d'}];
  if(['isVisible','isPlayer','directorPlaying'].includes(type))return [];
  if(type==='keyHeld')return [{key:'key',label:'Touche (space = espace)',type:'text',default:'space'}];

@@ -461,6 +461,7 @@ export function gdSceneOrder(entities){
  * @returns {ScriptEntry[]}
  */
 function orderGdEntries(entries,ids){
+ if(!ids.length&&!entries.some(e=>e.gd))return entries;
  const rank=new Map(ids.map((id,i)=>[id,i])),gd=entries.filter(e=>e.gd).sort((a,b)=>(rank.get(a.entity.id)??Infinity)-(rank.get(b.entity.id)??Infinity));let i=0;
  return entries.map(e=>e.gd?gd[i++]:e);
 }
@@ -492,7 +493,17 @@ export class WarScriptRuntime {
   const runtime=this,entries=()=>[...this.instances.values()].filter(e=>!e.failed&&e.instance&&e.attached());
   // The running scripts of one object, read from the object itself (not by walking every script of the scene).
   const entriesOn=(/** @type {number} */id)=>{const entity=entityById(runtime.context?.entities||[],id),out=/** @type {ScriptEntry[]} */([]);if(!entity||entity._sequenceDestroyed)return out;for(const component of entity.warScripts||[]){const e=runtime.instances.get(component);if(e&&!e.failed&&e.instance&&e.entity===entity)out.push(e)}return out};
-  const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entriesOn(id).find(e=>e.program?.className===script)||null;
+  // GetComponent and field reads need only the first matching live component.
+  // Keep entriesOn's snapshot semantics for SendMessage callbacks that mutate the list.
+  const entryOf=(/** @type {number} */id,/** @type {string} */script)=>{
+   const entity=entityById(runtime.context?.entities||[],id);
+   if(!entity||entity._sequenceDestroyed)return null;
+   for(const component of entity.warScripts||[]){
+    const e=runtime.instances.get(component);
+    if(e&&!e.failed&&e.instance&&e.entity===entity&&e.program?.className===script)return e;
+   }
+   return null;
+  };
   // While the scene starts, a field may name a script further down the hierarchy that is not created yet: it is there all the same.
   const upcoming=(/** @type {number} */id,/** @type {string} */script)=>{const entity=entityById(runtime.context?.entities||[],id);return !!entity&&!entity._sequenceDestroyed&&(entity.warScripts||[]).some((/** @type {any} */c)=>{if(runtime.instances.has(c))return false;try{const p=compileAttachedScript(c,runtime.context?.project);return p.ok&&p.className===script}catch{return false}})};
   const need=(/** @type {number} */id,/** @type {string} */script)=>{const e=entryOf(id,script);if(!e)throw Error('MissingReferenceException : le script '+script+' n’est plus sur l’objet.');return e};
@@ -556,7 +567,15 @@ export class WarScriptRuntime {
   * @param {ScriptEntry} entry
   * @param {string} [method]
   */
- phase(entry,method){try{if(method==='activation')entry.lifecycle.refresh();else if(method)entry.lifecycle.run(method);else entry.lifecycle.start()}catch(error){this.report(entry,error)}}
+ phase(entry,method){
+  try{
+   if(method==='activation')entry.lifecycle.refresh();
+   // Even absent hooks must observe activation, removal and Start. Only skip
+   // the empty invocation and its second refresh after fields are published.
+   else if(!method||entry.published&&entry.published===entry.component.runtime&&entry.program&&!Object.hasOwn(entry.program.methods,method))entry.lifecycle.start();
+   else entry.lifecycle.run(method);
+  }catch(error){this.report(entry,error)}
+ }
  /** Creates the instance of a script of an object (its fields, not its Awake: the next phase runs it).
   * @param {any} entity @param {WarScriptComponent} component @param {ScriptContext} ctx */
  adopt(entity,component,ctx){

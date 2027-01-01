@@ -862,7 +862,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  const settleOuts=(outs,locals)=>{for(const slot of outs){const n=slot.node;
    if(n.declare){const v=slot.value===undefined?null:slot.value;locals[n.name]={type:n.type,value:n.type==='var'?v:typed(n.type,v)}}
    else assignName(n.name,slot.value,locals)}};
- const callUnity=(fn,nodes,locals)=>{const {args,outs}=unityArgs(nodes,locals);const r=fn(args);settleOuts(outs,locals);return unityResult(r)};
+ const callUnity=(fn,nodes,locals)=>{if(!nodes.length)return unityResult(fn([]));const {args,outs}=unityArgs(nodes,locals);const r=fn(args);settleOuts(outs,locals);return unityResult(r)};
  const assignName=(name,value,locals)=>{if(Object.hasOwn(locals,name))locals[name].value=typed(locals[name].type,value);else if(staticFields.has(name))sharedStatics[name]=typed(fieldTypes[name],value);else if(Object.hasOwn(fields,name))fields[name]=typed(fieldTypes[name],value);else api.write(name,value)};
  const readName=(name,locals)=>Object.hasOwn(locals,name)?locals[name].value:staticFields.has(name)?sharedStatics[name]:Object.hasOwn(fields,name)?fields[name]:api.read(name);
  const unityNative=v=>isNative(v)||isVector(v)||isQuaternion(v)||isColor(v)||isEnum(v);
@@ -1065,8 +1065,8 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  return {fields,program,run,
   /** Advances Invoke timers and coroutines by dt seconds (scaled time); `real` is the unscaled time. */
   tick(dt,real=dt){
-   for(const v of invokes.slice()){if(!invokes.includes(v))continue;v.left-=dt;let guard=0;while(v.left<=1e-9&&invokes.includes(v)&&guard++<16){if(v.rate===null)invokes.splice(invokes.indexOf(v),1);else v.left+=v.rate;run(v.name)}}
-   for(const co of coroutines.slice()){if(co.done)continue;if(ready(co,dt,real))resume(co)}
+   if(invokes.length)for(const v of invokes.slice()){if(!invokes.includes(v))continue;v.left-=dt;let guard=0;while(v.left<=1e-9&&invokes.includes(v)&&guard++<16){if(v.rate===null)invokes.splice(invokes.indexOf(v),1);else v.left+=v.rate;run(v.name)}}
+   if(coroutines.length)for(const co of coroutines.slice()){if(co.done)continue;if(ready(co,dt,real))resume(co)}
    for(let i=coroutines.length-1;i>=0;i--)if(coroutines[i].done)coroutines.splice(i,1);
    tickCount++;
    countReachable(fields)},

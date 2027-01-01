@@ -89,7 +89,15 @@ export function countReachable(root,limit=MAX_REACHABLE_OBJECTS){
  }
  const seen=new Set(),stack=[root];
  while(stack.length){const v=stack.pop();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);if(seen.size>limit)throw Error('Trop d’objets en mémoire ('+limit+' maximum) : libère des références (= null).');
-  for(const child of Array.isArray(v)?v:Object.values(v))if(child&&typeof child==='object')stack.push(child)}
+  // Keep the same own enumerable edges without materialising Object.values
+  // for every vector, native handle and nested field in every invocation.
+  if(Array.isArray(v)){
+   for(const child of v)if(child&&typeof child==='object')stack.push(child);
+  }else for(const key in v){
+   if(!Object.hasOwn(v,key))continue;
+   const child=v[key];if(child&&typeof child==='object')stack.push(child);
+  }
+ }
  return seen.size;
 }
 

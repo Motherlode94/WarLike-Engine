@@ -14,3 +14,27 @@ test('GPU profiler never waits for a result and rejects disjoint timings',()=>{
  let available=false,disjoint=false,deletes=0;const ext={GPU_DISJOINT_EXT:1,TIME_ELAPSED_EXT:2,QUERY_RESULT_AVAILABLE_EXT:3,QUERY_RESULT_EXT:4,createQueryEXT:()=>({}),deleteQueryEXT:()=>deletes++,beginQueryEXT(){},endQueryEXT(){},getQueryObjectEXT:(q,p)=>p===3?available:9000000};const gl={getExtension:n=>n==='EXT_disjoint_timer_query'?ext:null,getParameter:()=>disjoint};const timer=createGpuProfiler(gl);startProfiler();let finish=runtimeProfiler.frame(10);timer.begin()();finish();assert.equal(runtimeProfiler.report().gpu.samples,0);available=true;finish=runtimeProfiler.frame(20);timer.begin()();finish();assert.equal(runtimeProfiler.report().gpu.p95Ms,9);disjoint=true;timer.begin();assert.equal(runtimeProfiler.gpuStatus,'disjoint');assert.ok(deletes>=2);stopProfiler();
  const noGpu=createGpuProfiler({getExtension:()=>null});assert.equal(runtimeProfiler.gpuStatus,'unsupported');noGpu.begin()();
 });
+test('timer polling is isolated, asynchronous and idle outside captures',()=>{
+ let reads=0,deleted=0,ready=false;
+ const ext={GPU_DISJOINT_EXT:1,TIME_ELAPSED_EXT:2};
+ const gl={getExtension:n=>n.endsWith('webgl2')?ext:null,getParameter(){reads++;return false},
+  createQuery:()=>({}),beginQuery(){},endQuery(){},deleteQuery(){deleted++},
+  QUERY_RESULT_AVAILABLE:3,QUERY_RESULT:4,getQueryParameter(q,key){
+   if(key===3)return ready;
+   assert.ok(ready,'never fetch an unavailable result');return 5000000;
+  }};
+ const timer=createGpuProfiler(gl);
+ function frame(t){const finish=runtimeProfiler.frame(t);timer.begin()();finish()}
+ frame(0);assert.equal(reads,0);
+ startProfiler();
+ try{
+  frame(10);frame(20);ready=true;frame(30);
+  const a=runtimeProfiler.report().samples;
+  assert.equal(a[0].gpuMs,5);
+  assert.equal(a[0].gpuLatencyFrames,2);
+  assert.equal(a[1].gpuLatencyFrames,1);
+  assert.equal(a[2].stages['webgl.timerPoll'].calls,1);
+ }finally{stopProfiler()}
+ frame(40);frame(50);
+ assert.equal(reads,3);assert.equal(deleted,3);
+});

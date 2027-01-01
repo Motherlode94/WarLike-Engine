@@ -29,9 +29,34 @@ export function createGpuProfiler(gl){
  const v1=typeof ext.createQueryEXT==='function',create=()=>v1?ext.createQueryEXT():gl.createQuery(),remove=q=>v1?ext.deleteQueryEXT(q):gl.deleteQuery(q),get=(q,p)=>v1?ext.getQueryObjectEXT(q,p):gl.getQueryParameter(q,p),pending=[];
  runtimeProfiler.gpuStatus='available';
  return {begin(){
-  if(gl.getParameter(ext.GPU_DISJOINT_EXT)){for(const item of pending)remove(item.q);pending.length=0;runtimeProfiler.gpuStatus='disjoint';return ()=>{}}
-  for(let i=pending.length-1;i>=0;i--){const item=pending[i];if(!get(item.q,v1?ext.QUERY_RESULT_AVAILABLE_EXT:gl.QUERY_RESULT_AVAILABLE))continue;const ns=get(item.q,v1?ext.QUERY_RESULT_EXT:gl.QUERY_RESULT);if(Number.isFinite(ns)&&item.generation===generationOfCapture){item.frame.gpuMs=ns/1e6;runtimeProfiler.gpuStatus='sampled'}remove(item.q);pending.splice(i,1)}
-  if(!runtimeProfiler.enabled||!runtimeProfiler.currentFrame||pending.length>=4)return ()=>{};
+  // Never query driver state on ordinary frames. Drop outstanding timers once
+  // after a capture, without polling the GPU or waiting for their results.
+  if(!runtimeProfiler.enabled){
+   if(pending.length){for(const item of pending)remove(item.q);pending.length=0}
+   return ()=>{};
+  }
+  const frameNow=runtimeProfiler.currentFrame;
+  const endPoll=frameNow?profileStart('webgl.timerPoll'):()=>{};
+  try{
+   if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
+    for(const item of pending)remove(item.q);
+    pending.length=0;runtimeProfiler.gpuStatus='disjoint';return ()=>{};
+   }
+   for(let i=pending.length-1;i>=0;i--){
+    const item=pending[i];
+    if(item.generation===generationOfCapture){
+     if(!get(item.q,v1?ext.QUERY_RESULT_AVAILABLE_EXT:gl.QUERY_RESULT_AVAILABLE))continue;
+     const ns=get(item.q,v1?ext.QUERY_RESULT_EXT:gl.QUERY_RESULT);
+     if(Number.isFinite(ns)){
+      item.frame.gpuMs=ns/1e6;
+      if(frameNow)item.frame.gpuLatencyFrames=frameNow.id-item.frame.id;
+      runtimeProfiler.gpuStatus='sampled';
+     }
+    }
+    remove(item.q);pending.splice(i,1);
+   }
+  }finally{endPoll()}
+  if(!frameNow||pending.length>=4)return ()=>{};
   const q=create(),frame=runtimeProfiler.currentFrame,capture=generationOfCapture;v1?ext.beginQueryEXT(ext.TIME_ELAPSED_EXT,q):gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
   return ()=>{v1?ext.endQueryEXT(ext.TIME_ELAPSED_EXT):gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push({q,frame,generation:capture});if(runtimeProfiler.gpuStatus!=='sampled')runtimeProfiler.gpuStatus='pending'};
  }};

@@ -57,6 +57,20 @@ try{
  await page.goto(url,{waitUntil:'load'});
  await page.locator('body.reference-engine').waitFor();
 
+ // Browser mode renders with the original canvases, including when a detached view is open.
+ const browserSize=async(selector,width,height)=>{
+  await page.setViewportSize({width,height});
+  await until(page,`const c=document.querySelector('#gameBrowserView>#viewport>'+arg);
+   if(!c||!c.getClientRects().length)return false;
+   const r=c.getBoundingClientRect();
+   return Math.abs(r.left)<1&&Math.abs(r.top)<1&&Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<1
+    &&c.width>1&&c.height>1&&Math.abs(c.width/c.height-innerWidth/innerHeight)<.005`,selector,20000);
+ };
+ const viewAction=async id=>{
+  await page.locator('#gameDockMenu > summary').click();
+  await page.locator('#'+id).click();
+ };
+
  // ---- Off by default ------------------------------------------------------------------------------------------------
  const button=page.locator('#gameViewDetach');
  // The Game tab's « ⋮ » menu (Unity's tab menu): opened, then the item.
@@ -146,6 +160,19 @@ try{
   const wx=(pointerState.screenX-c.x)/c.zoom,wy=(pointerState.screenY-c.y)/c.zoom;return {inside:wx>=p.x-2&&wx<=p.x+p.w+2&&wy>=p.y-2&&wy<=p.y+p.h+2,world:[wx,wy],player:[p.x,p.y]}`);
  assert.ok(hit2d.inside,'2D: the Game view click maps onto the player in the game: '+JSON.stringify(hit2d));
  await page.locator('#gameViewWindow input[data-setting="fit"]').check();
+ const savedDock=await page.evaluate(()=>localStorage.getItem('warlike.gameView.detached.v1'));
+ await viewAction('gameBrowserOpen');
+ await browserSize('#canvas',1280,720);
+ await browserSize('#canvas',1200,900);
+ await page.mouse.click(900,225);
+ const click=await run(page,`const {pointerState:p}=await L('core/pointer-state.js');return [p.screenX,p.screenY,p.screenWidth,p.screenHeight]`);
+ assert.deepEqual(click,[900,225,1200,900],'resized canvas receives the actual game click');
+ await browserSize('#canvas',1440,960);
+ await page.keyboard.press('Escape');
+ await page.locator('#scenePanel #viewport').waitFor({state:'visible'});
+ assert.equal(await page.evaluate(()=>localStorage.getItem('warlike.gameView.detached.v1')),savedDock);
+ assert.equal(await run(page,`const {state}=await L('core/state.js');return state.playing`),true);
+ checks.push('Browser view: live 2D resize, game click, Escape restores the previous dock without stopping Play');
  // Docked: Scene on the left, Game on the right; the Scene viewport really shrinks (its canvas follows).
  const before=await page.locator('#viewport').evaluate(v=>v.getBoundingClientRect().width);
  await page.locator('#gameDockMenu > summary').click();await page.locator('#gameDockMenu [data-dock-edge="right"]').click();
@@ -164,6 +191,15 @@ try{
  await stopPlay(page);
  assert.equal(await snapshot(page),authored2d,'Stop gives back the authored 2D scene');
  checks.push(`2D: Game window shows the player through the game camera (${img2d.gamePlayer} px, no crate), the Scene view the crate through the editor camera (${img2d.sceneCrate} px, no player), the game runs with either view focused, click moves the focus; docked beside the Scene (viewport ${Math.round(before)} → ${Math.round(docked.view)} px, Game ${Math.round(docked.game)} px) then floating again; Stop restores the scene`);
+
+ await viewAction('gameBrowserAuto');
+ await startPlay(page);
+ await browserSize('#canvas',1440,960);
+ await page.locator('#gameBrowserView button',{hasText:'Arrêter'}).click();
+ await until(page,`const {state}=await L('core/state.js');return !state.playing&&!document.getElementById('gameBrowserView')`);
+ await viewAction('gameBrowserAuto');
+ assert.equal(await snapshot(page),authored2d,'Browser Play/Stop preserves the legacy scene');
+ checks.push('Browser on Play can be enabled and disabled without changing the saved scene');
 
  // ---- 2.5D isometric: same two views; the editor selection diamond only in the Scene view ------------------------
  const cells={};for(let c=0;c<10;c++)for(let r=0;r<10;r++)cells[c+','+r]='grass';
@@ -331,6 +367,12 @@ try{
  await page.locator('#gameTab').click();
  const controlGap=await until(page,`const {view3d}=await L('core/viewport-3d.js');const e=view3d.lastCamera.eye;const d=Math.hypot(...e.map((v,i)=>v-arg[i]));return d>1&&d`,editorEye,20000).catch(()=>0);
  assert.ok(controlGap>1,'control: the Game tab alone shows the game camera');
+ await viewAction('gameBrowserOpen');
+ await browserSize('#canvas3d',1280,720);
+ await browserSize('#canvas3d',1440,960);
+ await page.locator('#gameBrowserView button',{hasText:'Retour à l’éditeur'}).click();
+ await page.locator('#scenePanel #viewport').waitFor({state:'visible'});
+ checks.push('Browser view: WebGL drawing buffer follows the browser aspect and returns to the editor');
  await toggle();
  await page.screenshot({path:path.join(output,'game-view-3d.png')});
  await stopPlay(page);

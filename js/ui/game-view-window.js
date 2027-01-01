@@ -6,6 +6,7 @@
 // Maximize on Play enlarges it over the workspace during Play only.
 // Clicking a view gives it the focus, as in Unity: the Game view receives the keyboard and the game input,
 // the main viewport the editor input. Editor preference only (open, layout, sizes): no project data.
+import {browserViewStyle,createGameBrowserView} from './game-browser-view.js';
 import {state} from '../core/state.js';
 import {playView,setPlayView} from '../core/play-view.js';
 import {detachedGameView,detachedGameViewActive,GAME_VIEW_ASPECTS,gameViewPointToScreen} from '../core/game-view-detached.js';
@@ -22,13 +23,13 @@ import {openDockWindow,closeDockWindow,focusDockWindow,floatDockWindow,dockDockW
 export const GAME_VIEW_PREF_KEY=GAME_DOCK_PREF_KEY;
 export const GAME_VIEW_LAYOUTS=Object.freeze(['floating','docked']);
 const ASPECTS=[...Object.keys(GAME_VIEW_ASPECTS),'custom'];
-const toolbarDefaults={aspect:'free',width:1920,height:1080,scale:1,fit:true,maximizeOnPlay:false,mute:false,stats:false,gizmos:false};
+const toolbarDefaults={aspect:'free',width:1920,height:1080,scale:1,fit:true,maximizeOnPlay:false,browserOnPlay:false,mute:false,stats:false,gizmos:false};
 const readPref=()=>{
  const v=readGameDockPreference(globalThis.localStorage);
  const view={...toolbarDefaults,...(v.view&&typeof v.view==='object'?v.view:{})};
  if(!ASPECTS.includes(view.aspect))view.aspect='free';
  view.width=Math.max(16,Math.min(8192,Math.round(Number(view.width)||1920)));view.height=Math.max(16,Math.min(8192,Math.round(Number(view.height)||1080)));
- view.scale=Math.max(1,Math.min(5,Number(view.scale)||1));for(const k of ['fit','maximizeOnPlay','mute','stats','gizmos'])view[k]=view[k]===true||(k==='fit'&&view[k]!==false);
+ view.scale=Math.max(1,Math.min(5,Number(view.scale)||1));for(const k of ['fit','maximizeOnPlay','browserOnPlay','mute','stats','gizmos'])view[k]=view[k]===true||(k==='fit'&&view[k]!==false);
  // A separate browser window (older « window » layout) is no longer offered: it opens docked.
  return {version:2,open:v.open===true,layout:GAME_VIEW_LAYOUTS.includes(v.layout)?v.layout:'docked',edge:DOCK_EDGES.includes(v.edge)?v.edge:'right',split:Number.isFinite(v.split)?Math.min(.8,Math.max(.2,v.split)):.5,view};
 };
@@ -87,7 +88,7 @@ const STYLE='.game-view-window{left:auto;right:24px;top:96px;width:min(560px,46v
 export function initGameViewWindow({viewport=document.getElementById('viewport'),anchor=document.getElementById('gameTab')}={}){
  if(document.getElementById('gameViewWindow'))return null;
  const pref=readPref();
- const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE+GAME_WINDOW_CSS;document.head.append(style);
+ const style=document.createElement('style');style.id='gameViewWindowStyle';style.textContent=STYLE+GAME_WINDOW_CSS+browserViewStyle;document.head.append(style);
  const panel=document.createElement('section');panel.id='gameViewWindow';panel.className='creative-window game-view-window';panel.hidden=true;
  panel.setAttribute('role','region');panel.setAttribute('aria-label','Vue Jeu');
  // Unity: the Game view is a tab in its own area. Its strip holds the « Jeu » tab (dragged to dock it elsewhere,
@@ -130,6 +131,13 @@ const actions=document.createElement('span');actions.className='dock-title-actio
  const button=document.createElement('button');button.type='button';button.id='gameViewDetach';
  button.textContent='Afficher les deux vues';button.title='Ancrer ou réunir les vues Scène et Jeu';menuBody.append(button);
  const addAction=(label,action)=>{const item=document.createElement('button');item.type='button';item.textContent=label;item.addEventListener('click',()=>{action();menu.open=false});menuBody.append(item);return item};
+ const browserView=createGameBrowserView(viewport,summary,sync);
+ addAction('Jeu dans le navigateur',()=>browserView.open()).id='gameBrowserOpen';
+ addAction('Jeu en plein écran',()=>browserView.open(true)).id='gameBrowserFullscreen';
+ const autoBrowser=addAction('Ajuster au navigateur à Play',()=>{
+  view.browserOnPlay=!view.browserOnPlay;save();
+ });
+ autoBrowser.id='gameBrowserAuto';
  addAction('Réunir les onglets',()=>setOpen(false));
  for(const [edge,label] of [['left','Jeu à gauche'],['right','Jeu à droite'],['bottom','Jeu en bas']]){
   const item=addAction(label,()=>dockAt(edge));item.dataset.dockEdge=edge;
@@ -157,6 +165,7 @@ const actions=document.createElement('span');actions.className='dock-title-actio
  // ---- Control bar ------------------------------------------------------------------------------------------------
  const view=pref.view,settings=detachedGameView.settings;
  const applyView=()=>{
+  autoBrowser.setAttribute('aria-pressed',String(view.browserOnPlay));
   Object.assign(settings,{aspect:view.aspect,width:view.width,height:view.height,scale:view.scale,fit:view.fit,gizmos:view.gizmos});
   setEditorAudioMuted(view.mute&&pref.open);
   aspect.value=view.aspect;resW.value=String(view.width);resH.value=String(view.height);res.hidden=view.aspect!=='custom';
@@ -239,6 +248,7 @@ const actions=document.createElement('span');actions.className='dock-title-actio
  const target=()=>canvas;
  let pendingPlace=null,playTabs=null,wasPlaying=state.playing===true;
  function sync(){
+  const enterBrowser=state.playing&&!wasPlaying&&view.browserOnPlay;
   const open=pref.open;detachedGameView.canvas=open?target():null;const live=detachedGameViewActive();
   button.setAttribute('aria-pressed',String(open));button.classList.toggle('active',open);button.textContent=open?'Réunir Scène et Jeu':'Afficher les deux vues';
   document.body.classList.toggle('detached-game-view',open);
@@ -259,6 +269,8 @@ const actions=document.createElement('span');actions.className='dock-title-actio
   const missing=open&&noCamera();warning.hidden=!missing;
   warning.textContent=missing?NO_CAMERA_MESSAGE+' : ajoutez une caméra de scène (ou activez-en une).':'';
   syncMaximize();
+  browserView.sync();
+  if(enterBrowser)browserView.open();
  }
  function setLayout(layout){
   if(!GAME_VIEW_LAYOUTS.includes(layout))return false;
@@ -270,6 +282,7 @@ const actions=document.createElement('span');actions.className='dock-title-actio
   sync();return true;
  }
  function setOpen(open){
+  browserView.close();
   pref.open=!!open;detachedGameView.enabled=pref.open;
   writePref(pref);sync();
  }

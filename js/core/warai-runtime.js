@@ -12,6 +12,8 @@ import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
 import {agentPoint, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
+import {defaultWarAIAgent,warAIAgentLabels} from './warai-component.js';
+export {defaultWarAIAgent,warAIAgentLabels};
 
 const PX = 64; // 64 scene pixels = 1 m, as in nav-mesh-agent.js.
 const finite = (/** @type {any} */ value, /** @type {number} */ fallback = 0) =>
@@ -19,40 +21,6 @@ const finite = (/** @type {any} */ value, /** @type {number} */ fallback = 0) =>
 const clamp = (/** @type {number} */ value, /** @type {number} */ min, /** @type {number} */ max) =>
   Math.min(max, Math.max(min, value));
 const clamp01 = (/** @type {any} */ value) => clamp(finite(value, 0), 0, 1);
-
-export const defaultWarAIAgent = () => ({
-  enabled: true,
-  factionId: '',
-  perceptionRangeM: 60,
-  perceptionHz: 10,
-  decisionHz: 5,
-  memorySeconds: 8,
-  preferredRangeM: 25,
-  retreatDistanceM: 20,
-  retreatBelowHealth: 0.25,
-  holdWeight: 0.3,
-  engageWeight: 0.9,
-  retreatWeight: 0.95,
-  switchMargin: 0.08,
-  minHoldMs: 1000
-});
-
-export const warAIAgentLabels = Object.freeze({
-  enabled: 'Actif',
-  factionId: 'Faction (vide = RTSUnitIdentity)',
-  perceptionRangeM: 'Portée de perception (m)',
-  perceptionHz: 'Perception (Hz)',
-  decisionHz: 'Décision (Hz)',
-  memorySeconds: 'Mémoire des contacts (s)',
-  preferredRangeM: 'Distance d’engagement préférée (m)',
-  retreatDistanceM: 'Distance de repli (m)',
-  retreatBelowHealth: 'Repli sous santé (0–1)',
-  holdWeight: 'Poids · Tenir',
-  engageWeight: 'Poids · Engager',
-  retreatWeight: 'Poids · Replier',
-  switchMargin: 'Marge de bascule (0–1)',
-  minHoldMs: 'Durée minimale d’action (ms)'
-});
 
 function normalizeConfig(/** @type {any} */ component) {
   const d = defaultWarAIAgent();

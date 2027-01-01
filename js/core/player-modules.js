@@ -306,6 +306,7 @@ export const playerModules=[
   "js/core/volume.js",
   "js/core/war-script-runtime.js",
   "js/core/warai-agent.js",
+  "js/core/warai-component.js",
   "js/core/warai-runtime.js",
   "js/core/web-script-runtime.js",
   "js/core/web-script-sandbox.js",

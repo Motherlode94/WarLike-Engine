@@ -16,7 +16,7 @@ import * as uphys from './unity-physics-3d.js';
 import {defaultEnvironmentProbe3d} from './environment-probes-3d.js';
 import {newSequence} from './logic-sequences.js';
 import {defaultNavMeshAgent,navMeshAgentLabels} from './nav-mesh-agent.js';
-import {defaultWarAIAgent,warAIAgentLabels} from './warai-runtime.js';
+import {defaultWarAIAgent,warAIAgentLabels} from './warai-component.js';
 import {defaultInputActions} from './input-actions.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
 import * as uiKit from './ui-layout-components.js';

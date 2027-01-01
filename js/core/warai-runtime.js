@@ -543,7 +543,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         }
         return;
       }
-      const stopM = distanceM - preferredRangeM;
+      // NavMesh can finish short of its goal by stoppingDistance. Offset only
+      // the approach waypoint, leaving the firing check and manual orders alone.
+      // Keep 10 cm inside the limit for braking and position tolerances.
+      const stoppingM = Math.max(0, finite(entity.navMeshAgent.stoppingDistance, 0));
+      const approachRangeM = Math.min(preferredRangeM, Math.max(0, fireRangeM - stoppingM - 0.1));
+      const stopM = distanceM - approachRangeM;
       targetM = {x: origin.x + dx / distanceM * stopM, y: origin.y + dy / distanceM * stopM};
     } else if (decision.id === 'cover' && record.coverPoint) {
       targetM = {x: record.coverPoint.x, y: record.coverPoint.y};

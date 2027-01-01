@@ -35,7 +35,7 @@ const overrides={
  spriteRenderer2d:['Rendering','Sprites'],tilemap2d:['Tilemap','Tilemaps'],
  uiCanvas:['Layout','Canvas'],uiRect:['Layout','Rect Transform'],uiElement:['Layout','Elements'],uiTextPro:['Layout','WarTextMesh'],
  webScripts:['Scripts','Web'],warScripts:['Scripts','WarScript'],
- navMeshSurface:['Navigation','NavMesh'],navMeshObstacle:['Navigation','NavMesh'],navMeshLink:['Navigation','NavMesh'],waraiAgent:['Navigation']
+ navMeshSurface:['Navigation','NavMesh'],navMeshObstacle:['Navigation','NavMesh'],navMeshLink:['Navigation','NavMesh']
 };
 export function componentMenuPath(option,category){
  if(!option||typeof option.id!=='string')throw new TypeError('Component entry required');

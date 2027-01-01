@@ -1,7 +1,10 @@
-// WarAI Agent component data (WARAI.03 + WARAI.04): defaults and Inspector
-// labels. Light module on purpose: component-definitions imports this
-// without pulling the Play runtime (NavMesh, cognitive core) into the
-// editor catalog.
+// WarAI Agent component data (WARAI.03 + WARAI.04 + WARAI.05): defaults,
+// Inspector labels and field options. Light module on purpose:
+// component-definitions and war-script-runtime import this without pulling
+// the Play runtime (NavMesh, cognitive core) into the editor catalog.
+
+/** Squad roles (WARAI.05). 'auto' is assigned deterministically in Play. */
+export const warAISquadRoles = Object.freeze(['auto', 'leader', 'assault', 'support', 'marksman']);
 
 export const defaultWarAIAgent = () => ({
   enabled: true,
@@ -32,7 +35,18 @@ export const defaultWarAIAgent = () => ({
   coverStandOffM: 1.4,
   coverBelowHealth: 0.6,
   coverHoldSeconds: 4,
-  coverWeight: 0.92
+  coverWeight: 0.92,
+  squadId: '',
+  squadRole: 'auto',
+  squadShareContacts: true,
+  squadRadioRangeM: 80,
+  squadCohesionM: 18,
+  squadWeight: 0.85,
+  suppressionEnabled: true,
+  suppressionPerHit: 0.34,
+  suppressionDecayPerSecond: 0.18,
+  suppressionThreshold: 0.6,
+  suppressionFireSlowdown: 0.5
 });
 
 export const warAIAgentLabels = Object.freeze({
@@ -64,5 +78,26 @@ export const warAIAgentLabels = Object.freeze({
   coverStandOffM: 'Distance derrière le couvert (m)',
   coverBelowHealth: 'Couvert sous santé (0–1)',
   coverHoldSeconds: 'Tenir le couvert après un impact (s)',
-  coverWeight: 'Poids · Couvert'
+  coverWeight: 'Poids · Couvert',
+  squadId: 'Escouade (vide = RTSUnitIdentity, sinon solo)',
+  squadRole: 'Rôle dans l’escouade',
+  squadShareContacts: 'Partager les contacts par radio',
+  squadRadioRangeM: 'Portée radio de l’escouade (m)',
+  squadCohesionM: 'Cohésion : distance max au chef (m)',
+  squadWeight: 'Poids · Regrouper',
+  suppressionEnabled: 'Suppression activée',
+  suppressionPerHit: 'Suppression infligée par impact (0–1)',
+  suppressionDecayPerSecond: 'Décroissance de la suppression (/s)',
+  suppressionThreshold: 'Seuil « sous suppression » (0–1)',
+  suppressionFireSlowdown: 'Ralentissement du tir sous suppression (0–0,95)'
+});
+
+export const warAIAgentOptions = Object.freeze({
+  squadRole: Object.freeze([
+    ['auto', 'Automatique (chef, assaut, soutien, tireur…)'],
+    ['leader', 'Chef d’escouade'],
+    ['assault', 'Assaut (engage de plus près)'],
+    ['support', 'Soutien (suppression renforcée)'],
+    ['marksman', 'Tireur (plus loin, plus fort, plus lent)']
+  ])
 });

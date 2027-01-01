@@ -1,5 +1,5 @@
 // @ts-nocheck
-// WarAI — branchement Inspector + Play (WARAI.03 + WARAI.04).
+// WarAI — branchement Inspector + Play (WARAI.03 + WARAI.04 + WARAI.05).
 //
 // Pose un composant « WarAI Agent » sur une unité : pendant Play, le runtime
 // perçoit les unités actives dans la portée ET en ligne de vue (segment
@@ -12,14 +12,18 @@
 // faction ne sert qu'à classer allié/hostile, jamais à donner un avantage.
 // Sans Nav Mesh Agent, la décision reste lisible sur l'objet (_waraiAction)
 // pour les scripts, mais rien ne bouge tout seul.
+// WARAI.05 : escouades (rôles chef/assaut/soutien/tireur, contacts partagés
+// par radio, tir concentré, cohésion/regroupement, succession du chef) et
+// suppression (monte sous le feu, décroît, ralentit le tir, pousse au
+// couvert). L'API WarScript WarAI.* vit dans war-script-runtime.js.
 
 import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
 import {agentPoint, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
 import {collisionBox3d, segmentBox3d, solidBody3d} from './collision-3d.js';
-import {defaultWarAIAgent,warAIAgentLabels} from './warai-component.js';
-export {defaultWarAIAgent,warAIAgentLabels};
+import {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles} from './warai-component.js';
+export {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles};
 
 const PX = 64; // 64 scene pixels = 1 m, as in nav-mesh-agent.js.
 const finite = (/** @type {any} */ value, /** @type {number} */ fallback = 0) =>
@@ -62,7 +66,20 @@ function normalizeConfig(/** @type {any} */ component) {
     coverStandOffM: clamp(finite(c.coverStandOffM, d.coverStandOffM), 0, 100),
     coverBelowHealth: clamp01(c.coverBelowHealth ?? d.coverBelowHealth),
     coverHoldSeconds: clamp(finite(c.coverHoldSeconds, d.coverHoldSeconds), 0, 600),
-    coverWeight: clamp01(c.coverWeight ?? d.coverWeight)
+    coverWeight: clamp01(c.coverWeight ?? d.coverWeight),
+    squadId: typeof c.squadId === 'string' || Number.isFinite(Number(c.squadId)) && c.squadId !== ''
+      ? String(c.squadId).trim()
+      : '',
+    squadRole: warAISquadRoles.includes(c.squadRole) ? c.squadRole : d.squadRole,
+    squadShareContacts: c.squadShareContacts !== false,
+    squadRadioRangeM: clamp(finite(c.squadRadioRangeM, d.squadRadioRangeM), 0, 2000),
+    squadCohesionM: clamp(finite(c.squadCohesionM, d.squadCohesionM), 0, 2000),
+    squadWeight: clamp01(c.squadWeight ?? d.squadWeight),
+    suppressionEnabled: c.suppressionEnabled !== false,
+    suppressionPerHit: clamp01(c.suppressionPerHit ?? d.suppressionPerHit),
+    suppressionDecayPerSecond: clamp(finite(c.suppressionDecayPerSecond, d.suppressionDecayPerSecond), 0, 10),
+    suppressionThreshold: clamp01(c.suppressionThreshold ?? d.suppressionThreshold),
+    suppressionFireSlowdown: clamp(finite(c.suppressionFireSlowdown, d.suppressionFireSlowdown), 0, 0.95)
   };
 }
 
@@ -87,6 +104,37 @@ export function warAIFactionId(/** @type {any} */ entity, /** @type {any} */ com
     return String(entity.factionId).trim();
   }
   return null;
+}
+
+/** Squad of an entity: explicit component value, then RTSUnitIdentity. Null = solo. */
+export function warAISquadId(/** @type {any} */ entity, /** @type {any} */ component = entity?.waraiAgent) {
+  const explicit = component && typeof component === 'object' ? component.squadId : '';
+  if (explicit !== '' && explicit !== null && explicit !== undefined && String(explicit).trim() !== '') {
+    return String(explicit).trim();
+  }
+  const identity = scriptValues(entity, 'RTSUnitIdentity');
+  // RTSUnitIdentity defaults squadId to 0 and squadName to "Alpha": only a
+  // real squadKey, or a non-zero squad id, means the unit belongs to one.
+  if (identity && typeof identity.squadKey === 'string' && identity.squadKey.trim() !== '') {
+    return identity.squadKey.trim();
+  }
+  for (const key of ['squadId', 'squad']) {
+    const value = identity?.[key];
+    if (value !== undefined && value !== null && value !== '' && value !== 0 && value !== '0') {
+      return String(value).trim();
+    }
+  }
+  return null;
+}
+
+/** Deterministic role modifiers: same table for every faction (WARAI.05). */
+export function warAIRoleModifiers(/** @type {string} */ role) {
+  switch (role) {
+    case 'assault': return {preferredRangeScale: 0.7, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0.05};
+    case 'support': return {preferredRangeScale: 1.3, fireRangeScale: 1, fireIntervalScale: 0.85, fireDamageScale: 0.8, suppressionScale: 1.6, engageBonus: 0};
+    case 'marksman': return {preferredRangeScale: 1.6, fireRangeScale: 1.25, fireIntervalScale: 1.4, fireDamageScale: 1.5, suppressionScale: 1, engageBonus: 0};
+    default: return {preferredRangeScale: 1, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0};
+  }
 }
 
 /** Health ratio when the scene exposes one; null when unknown (never guessed). */
@@ -224,6 +272,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
   /** @type {Map<any, any>} */
   const records = new Map();
   let elapsedMs = 0;
+  // Role modifiers only bite inside a squad: a solo agent keeps the exact
+  // WARAI.03/04 behaviour its Inspector values describe.
+  const roleMods = (/** @type {any} */ record) =>
+    (record.squadMembers?.length || 0) > 1
+      ? warAIRoleModifiers(record.role)
+      : warAIRoleModifiers('leader');
 
   function forget(/** @type {any} */ entity) {
     const record = records.get(entity);
@@ -235,6 +289,10 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     delete entity._waraiTargetId;
     delete entity._waraiLineOfSightClear;
     delete entity._waraiShotsFired;
+    delete entity._waraiRole;
+    delete entity._waraiSquadId;
+    delete entity._waraiSuppression;
+    delete entity._waraiSuppressed;
     return true;
   }
 
@@ -269,7 +327,25 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     self._waraiLineOfSightClear = seenHostile;
     // Only what is actually seen feeds the memory: a wall stops perception,
     // the last known position then ages and is forgotten (WARAI.02).
-    return contacts.filter(c => c.visible).map(({entity: _entity, ...contact}) => contact);
+    const own = contacts.filter(c => c.visible).map(({entity: _entity, ...contact}) => contact);
+    // WARAI.05 radio: squadmates share the hostiles THEY see, within radio
+    // range. A shared contact feeds memory and engagement, never firing:
+    // tryFire only ever uses this unit's own visible contacts.
+    if (config.squadShareContacts && record.squadMembers?.length > 1) {
+      const known = new Set(own.map(c => c.id));
+      for (const mate of record.squadMembers) {
+        if (mate === record || !mate.config.squadShareContacts) continue;
+        const mateOrigin = positionM(mate.entity, mode);
+        if (Math.hypot(mateOrigin.x - origin.x, mateOrigin.y - origin.y) > config.squadRadioRangeM) continue;
+        for (const contact of mate.currentContacts || []) {
+          if (contact.kind !== 'hostile' || !contact.visible || known.has(contact.id)) continue;
+          known.add(contact.id);
+          own.push({id: contact.id, kind: 'hostile', factionId: contact.factionId,
+            position: {...contact.position}, visible: true, shared: true});
+        }
+      }
+    }
+    return own;
   }
 
   // Best stand point behind a tagged cover decor: near, not inside the
@@ -318,6 +394,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const action = entity._waraiAction;
     if (action !== 'hold' && action !== 'engage' && action !== 'cover') return false;
     const origin = positionM(entity, mode);
+    const mods = roleMods(record);
     let target = null;
     for (const contact of record.currentContacts || []) {
       if (contact.kind !== 'hostile' || !contact.visible || !contact.entity) continue;
@@ -326,8 +403,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       if (!isAlive(other)) continue;
       const position = positionM(other, mode);
       const distanceM = Math.hypot(position.x - origin.x, position.y - origin.y);
-      if (distanceM > config.fireRangeM) continue;
-      if (!target || distanceM < target.distanceM) target = {entity: other, distanceM};
+      if (distanceM > config.fireRangeM * mods.fireRangeScale) continue;
+      // Focus fire (WARAI.05): the squad target wins over the nearest one,
+      // but only when this unit sees it itself and can reach it.
+      const focus = record.squadFocusId !== null && String(contact.id) === String(record.squadFocusId);
+      const rank = distanceM - (focus ? 1e6 : 0);
+      if (!target || rank < target.rank) target = {entity: other, distanceM, rank};
     }
     if (!target) return false;
     // Line of sight is rechecked at the shot, never from memory.
@@ -335,28 +416,52 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       mode, inactive, unitsBlockSight: config.unitsBlockSight,
       eyeHeightM: config.eyeHeightM, aimHeightM: config.aimHeightM
     })) return false;
-    record.nextShotAtMs = elapsedMs + config.fireIntervalSeconds * 1000;
+    const suppressed = config.suppressionEnabled &&
+      finite(entity._waraiSuppression, 0) >= config.suppressionThreshold;
+    const slowdown = suppressed ? 1 / Math.max(0.05, 1 - config.suppressionFireSlowdown) : 1;
+    record.nextShotAtMs = elapsedMs + config.fireIntervalSeconds * mods.fireIntervalScale * slowdown * 1000;
     entity._waraiShotsFired = finite(entity._waraiShotsFired, 0) + 1;
     entity._waraiLastShotAtMs = elapsedMs;
     target.entity._waraiLastHitAtMs = elapsedMs;
     target.entity._waraiLastHitById = String(entity.id);
-    warAIApplyDamage(target.entity, config.fireDamage);
+    if (config.suppressionEnabled) {
+      target.entity._waraiSuppression = clamp01(
+        finite(target.entity._waraiSuppression, 0) + config.suppressionPerHit * mods.suppressionScale);
+    }
+    warAIApplyDamage(target.entity, config.fireDamage * mods.fireDamageScale);
     return true;
   }
 
   function apply(/** @type {any} */ record, /** @type {any} */ decision, /** @type {any[]} */ entities, /** @type {string} */ mode) {
     const entity = record.entity;
     const config = record.config;
-    const hostile = nearestHostile(
-      record.agent ? record.agent.perception.list(elapsedMs) : [],
-      record.factionId,
-      positionM(entity, mode)
-    );
+    const contacts = record.agent ? record.agent.perception.list(elapsedMs) : [];
+    const focused = record.squadFocusId !== null
+      ? contacts.find(c => String(c.id) === String(record.squadFocusId) && c.factionId !== record.factionId)
+      : null;
+    const hostile = focused
+      ? {...focused, distanceM: Math.hypot(focused.position.x - positionM(entity, mode).x,
+          focused.position.y - positionM(entity, mode).y)}
+      : nearestHostile(contacts, record.factionId, positionM(entity, mode));
     entity._waraiAction = decision.id;
     entity._waraiScore = decision.score;
     entity._waraiTargetId = hostile ? hostile.id : null;
     if (!entity.navMeshAgent || entity.navMeshAgent.enabled === false) return;
 
+    if (decision.id === 'regroup' && record.squadLeader && record.squadLeader !== entity) {
+      const origin = positionM(entity, mode);
+      const leader = positionM(record.squadLeader, mode);
+      const dx = leader.x - origin.x;
+      const dy = leader.y - origin.y;
+      const distanceM = Math.hypot(dx, dy) || 1;
+      const stopM = Math.max(0, distanceM - config.squadCohesionM * 0.6);
+      const targetM = {x: origin.x + dx / distanceM * stopM, y: origin.y + dy / distanceM * stopM};
+      const key = `regroup:${record.squadLeader.id}:${Math.round(targetM.x)}:${Math.round(targetM.y)}`;
+      if (!decision.switched && key === record.lastDestinationKey) return;
+      record.lastDestinationKey = key;
+      setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
+      return;
+    }
     if (decision.id === 'hold' || !hostile) {
       if (decision.switched && record.lastDestinationKey !== null) {
         resetPath(entity);
@@ -370,14 +475,15 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const distanceM = Math.hypot(dx, dy) || 1;
     let targetM = null;
     if (decision.id === 'engage') {
-      if (distanceM <= config.preferredRangeM) {
+      const preferredRangeM = config.preferredRangeM * roleMods(record).preferredRangeScale;
+      if (distanceM <= preferredRangeM) {
         if (record.lastDestinationKey !== null) {
           resetPath(entity);
           record.lastDestinationKey = null;
         }
         return;
       }
-      const stopM = distanceM - config.preferredRangeM;
+      const stopM = distanceM - preferredRangeM;
       targetM = {x: origin.x + dx / distanceM * stopM, y: origin.y + dy / distanceM * stopM};
     } else if (decision.id === 'cover' && record.coverPoint) {
       targetM = {x: record.coverPoint.x, y: record.coverPoint.y};
@@ -411,7 +517,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       lastDestinationKey: null,
       entities: [],
       mode: '3d',
-      inactive: new Set()
+      inactive: new Set(),
+      squadId: warAISquadId(entity, config),
+      role: config.squadRole === 'auto' ? 'assault' : config.squadRole,
+      squadMembers: [],
+      squadLeader: null,
+      squadFocusId: null
     };
     const brain = createUtilityBrain({
       switchMargin: config.switchMargin,
@@ -421,15 +532,23 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         {
           id: 'engage',
           score: (/** @type {any} */ ctx) => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
-            ? config.engageWeight
+            ? clamp01((config.engageWeight + (ctx.inSquad ? warAIRoleModifiers(record.role).engageBonus : 0)) *
+                (ctx.suppressed ? 0.35 : 1))
             : 0
         },
         {
           id: 'cover',
           enabled: (/** @type {any} */ ctx) => ctx.coverAvailable === true,
-          score: (/** @type {any} */ ctx) => ctx.underFire || (ctx.health01 !== null && ctx.health01 <= config.coverBelowHealth)
+          score: (/** @type {any} */ ctx) => ctx.underFire || ctx.suppressed ||
+              (ctx.health01 !== null && ctx.health01 <= config.coverBelowHealth)
             ? config.coverWeight
             : 0
+        },
+        {
+          id: 'regroup',
+          enabled: (/** @type {any} */ ctx) => ctx.inSquad === true && ctx.isLeader !== true &&
+            ctx.distanceToLeaderM !== null && ctx.distanceToLeaderM > config.squadCohesionM,
+          score: () => config.squadWeight
         },
         {
           id: 'retreat',
@@ -456,24 +575,101 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         if (health01 !== null) record.lastHealth01 = health01;
         const lastHitAtMs = finite(entity._waraiLastHitAtMs, -Infinity);
         const underFire = elapsedMs - Math.max(record.lastDamagedAtMs, lastHitAtMs) <= config.coverHoldSeconds * 1000;
+        const suppression = config.suppressionEnabled ? clamp01(entity._waraiSuppression) : 0;
+        const suppressed = config.suppressionEnabled && suppression >= config.suppressionThreshold;
+        entity._waraiSuppression = suppression;
+        entity._waraiSuppressed = suppressed;
         const hostile = nearestHostile(
           record.agent ? record.agent.perception.list(elapsedMs) : [],
           record.factionId,
           positionM(entity, record.mode)
         );
         record.coverPoint = findCoverPoint(record, hostile, record.entities, record.mode, record.inactive);
+        const leaderDistanceM = record.squadLeader && record.squadLeader !== entity
+          ? Math.hypot(positionM(record.squadLeader, record.mode).x - positionM(entity, record.mode).x,
+              positionM(record.squadLeader, record.mode).y - positionM(entity, record.mode).y)
+          : null;
         return {
           selfPosition: positionM(entity, record.mode),
           health01,
           underFire,
+          suppression,
+          suppressed,
+          inSquad: !!record.squadId && (record.squadMembers?.length || 0) > 1,
+          isLeader: record.role === 'leader',
+          distanceToLeaderM: leaderDistanceM,
           coverAvailable: !!record.coverPoint && !!hostile &&
-            (underFire || (health01 !== null && health01 <= config.coverBelowHealth))
+            (underFire || suppressed || (health01 !== null && health01 <= config.coverBelowHealth))
         };
       },
       apply: (/** @type {any} */ decision) => apply(record, decision, record.entities, record.mode)
     });
     records.set(entity, record);
     return record;
+  }
+
+  // WARAI.05 squad pass, once per frame before perception/decision:
+  // deterministic roles (explicit wins, auto fills leader/assault/support/
+  // marksman by entity id), leader succession when the leader is gone, and
+  // one focus target per squad (most perceivers, then nearest the leader).
+  function coordinateSquads(/** @type {string} */ mode) {
+    const squads = new Map();
+    for (const record of records.values()) {
+      record.squadMembers = [record];
+      record.squadLeader = null;
+      record.squadFocusId = null;
+      if (!record.squadId || !record.factionId) {
+        record.role = record.config.squadRole === 'auto' ? 'assault' : record.config.squadRole;
+        record.entity._waraiRole = record.role;
+        record.entity._waraiSquadId = record.squadId;
+        continue;
+      }
+      const key = `${record.factionId}\u0000${record.squadId}`;
+      if (!squads.has(key)) squads.set(key, []);
+      squads.get(key).push(record);
+    }
+    const autoCycle = ['assault', 'support', 'marksman', 'assault'];
+    for (const members of squads.values()) {
+      members.sort((a, b) => String(a.entity.id).localeCompare(String(b.entity.id), undefined, {numeric: true}));
+      let leader = members.find(m => m.config.squadRole === 'leader') || null;
+      if (!leader) leader = members[0];
+      let autoIndex = 0;
+      for (const member of members) {
+        member.squadMembers = members;
+        member.squadLeader = leader.entity;
+        member.role = member === leader
+          ? 'leader'
+          : member.config.squadRole !== 'auto' && member.config.squadRole !== 'leader'
+            ? member.config.squadRole
+            : autoCycle[autoIndex++ % autoCycle.length];
+        member.entity._waraiRole = member.role;
+        member.entity._waraiSquadId = member.squadId;
+      }
+      // Focus fire: hostile seen by the most members wins; ties go to the
+      // one nearest the leader, then to the lowest id. Deterministic.
+      const seen = new Map();
+      for (const member of members) {
+        for (const contact of member.currentContacts || []) {
+          if (contact.kind !== 'hostile' || !contact.visible) continue;
+          const entry = seen.get(contact.id) || {id: contact.id, perceivers: 0, position: contact.position};
+          entry.perceivers++;
+          entry.position = contact.position;
+          seen.set(contact.id, entry);
+        }
+      }
+      let focus = null;
+      const leaderOrigin = positionM(leader.entity, mode);
+      for (const entry of seen.values()) {
+        const distanceM = Math.hypot(entry.position.x - leaderOrigin.x, entry.position.y - leaderOrigin.y);
+        const rank = [-entry.perceivers, distanceM, String(entry.id)];
+        if (!focus || rank[0] < focus.rank[0] ||
+            rank[0] === focus.rank[0] && (rank[1] < focus.rank[1] ||
+              rank[1] === focus.rank[1] && rank[2] < focus.rank[2])) {
+          focus = {...entry, rank};
+        }
+      }
+      for (const member of members) member.squadFocusId = focus ? focus.id : null;
+    }
   }
 
   function tick(/** @type {any[]} */ entities, /** @type {number} */ dtSeconds, {mode = '3d'} = {}) {
@@ -507,7 +703,19 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     }
     if (dtMs <= 0 || records.size === 0) return {agents: records.size, processed: 0};
     elapsedMs += dtMs;
+    coordinateSquads(mode === '2d' ? '2d' : '3d');
+    for (const record of records.values()) {
+      if (!record.config.suppressionEnabled) continue;
+      const current = clamp01(record.entity._waraiSuppression);
+      record.entity._waraiSuppression = Math.max(0,
+        current - record.config.suppressionDecayPerSecond * dtMs / 1000);
+      record.entity._waraiSuppressed =
+        record.entity._waraiSuppression >= record.config.suppressionThreshold;
+    }
     const result = core.tick(dtMs, {entities, mode});
+    // Fresh contacts from this frame's perception decide the focus target
+    // before anyone fires, not one frame later.
+    coordinateSquads(mode === '2d' ? '2d' : '3d');
     for (const record of records.values()) tryFire(record, entities, record.mode, inactive);
     return {agents: records.size, processed: result.processed, elapsedMs};
   }
@@ -530,6 +738,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         visibleContacts: (record.currentContacts || []).filter(c => c.visible).length,
         lineOfSightClear: record.entity._waraiLineOfSightClear === true,
         shotsFired: finite(record.entity._waraiShotsFired, 0),
+        squadId: record.squadId,
+        role: record.role,
+        squadSize: record.squadMembers?.length || 1,
+        focusTargetId: record.squadFocusId,
+        suppression: clamp01(record.entity._waraiSuppression),
+        suppressed: record.entity._waraiSuppressed === true,
         coverPoint: record.coverPoint ? {x: record.coverPoint.x, y: record.coverPoint.y} : null
       }))
     };

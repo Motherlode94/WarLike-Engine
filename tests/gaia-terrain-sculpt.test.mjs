@@ -51,3 +51,26 @@ test('sculpted Gaia terrain builds a real Rapier triangle mesh collider',async()
   assert(hit!==null&&hit>=0&&hit<12,'Ray from above must intersect sculpted hill');
  }finally{disposeRapierScene(scene)}
 });
+
+test('terrain tiles preserve every authored triangle, normal and colour, including uneven edges',()=>{
+ const t=initializeEditableTerrain(sample(),{resolution:51,maxHeight:12});
+ t.heights[18*t.resolution+22]=.9;
+ t.paint[4]='rock';
+ const original=terrainSurfaceMesh3d(t),packed=terrainSurfaceMesh3d(t,null,true);
+ const triangles=m=>{
+  const rows=[];
+  for(let i=0;i<m.vertices.length/6;i+=3)rows.push([...m.vertices.subarray(i*6,i*6+18),...m.colors.subarray(i*4,i*4+12)].join(','));
+  return rows.sort();
+ };
+ assert.deepEqual(triangles(packed),triangles(original));
+ let next=0;
+ for(const tile of packed.tiles){
+  assert.equal(tile.first,next);
+  for(let i=tile.first;i<tile.first+tile.count;i++){
+   const [x,y,z]=packed.vertices.subarray(i*6,i*6+3);
+   assert.ok(Math.hypot(x-tile.x,y-tile.y,z-tile.z)<=tile.radius);
+  }
+  next+=tile.count;
+ }
+ assert.equal(next,original.vertices.length/6);
+});

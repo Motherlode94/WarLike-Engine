@@ -120,3 +120,52 @@ test('far or tiny characters are re-posed less often, near ones every image',()=
  assert.equal(skinUpdateInterval3d(Infinity),1);
  assert.equal(screenRadiusPixels3d(null,{center:[0,0,0],radius:1},720),Infinity);
 });
+
+test('terrain draws merge contiguous ranges and keep offscreen casters in the sun pass',async()=>{
+ const {terrainDrawRanges3d}=await import('../js/core/frustum-culling-3d.js');
+ const tiles=[-1,0,20,1].map((x,i)=>({x,y:0,z:0,radius:.5,first:i*6,count:6}));
+ const ranges=visible=>{
+  const result=[];
+  terrainDrawRanges3d(tiles,[0,0,-10],visible,(first,count)=>result.push([first,count]));
+  return result;
+ };
+ assert.deepEqual(ranges(s=>sphereInFrustum3d(cam,1,s)),[[0,12],[18,6]]);
+ assert.deepEqual(ranges(s=>sphereInShadowFrame3d({...cam,extent:25,near:0,far:30},s)),[[0,24]]);
+ assert.deepEqual(ranges(()=>false),[]);
+});
+
+test('road batches keep whole triangles and conservative bounds across tile edges',async()=>{
+ const {roadDrawTiles3d,terrainDrawRanges3d}=await import('../js/core/frustum-culling-3d.js');
+ const data=new Float32Array(771*6);
+ for(let i=0;i<771;i++)data.set([i,-i,i*2],i*6);
+ const tiles=roadDrawTiles3d(data);
+ assert.deepEqual(tiles.map(t=>[t.first,t.count]),[[0,768],[768,3]]);
+ for(const t of tiles)for(let i=t.first;i<t.first+t.count;i++)
+  assert.ok(Math.hypot(i-t.x,-i-t.y,2*i-t.z)<=t.radius);
+ const ranges=[];
+ terrainDrawRanges3d(tiles,[0,0,0],s=>s.center[0]>700,(...args)=>ranges.push(args));
+ assert.deepEqual(ranges,[[768,3]]);
+});
+
+test('one opaque palette retains per-corner colours and excludes special materials',async()=>{
+ const {palettePlan3d,packPose3d}=await import('../js/core/instancing-3d.js');
+ const a={vertices:new Float32Array(18).fill(1),color:[1,0,0,1],alphaMode:'OPAQUE'};
+ const b={...a,vertices:new Float32Array(36).fill(2),color:[0,1,0,1]};
+ const group=palettePlan3d([a,b]);
+ assert.equal(group.colors.length,36);
+ assert.deepEqual([...group.colors.slice(8,16)],[1,0,0,1,0,1,0,1]);
+ assert.deepEqual([...packPose3d(group,[a.vertices,b.vertices],[])],[...a.vertices,...b.vertices]);
+ for(const extra of [{alphaMode:'BLEND'},{texture:{}},{emissive:[0,0,.1]},{vertexColors:new Float32Array(24)}])
+  assert.equal(palettePlan3d([a,{...b,...extra}]),null);
+});
+
+test('tile index streams rebuild only on changes and support large road meshes',async()=>{
+ const {updateTileIndices3d}=await import('../js/core/frustum-culling-3d.js');
+ const stream={indices:new Uint32Array(9)};
+ assert.equal(updateTileIndices3d(stream,[0,3,75000,6]),true);
+ assert.deepEqual([...stream.indices],[0,1,2,75000,75001,75002,75003,75004,75005]);
+ assert.equal(updateTileIndices3d(stream,[0,3,75000,6]),false);
+ assert.equal(updateTileIndices3d(stream,[6,3,75000,3]),true);
+ assert.equal(stream.count,6);
+ assert.deepEqual([...stream.indices.slice(0,6)],[6,7,8,75000,75001,75002]);
+});

@@ -130,8 +130,8 @@ export function applyWindZones(particles,entities,dt,mode='2d'){
 }
 
 // Unity Mesh Renderer › Lighting: Cast Shadows (On / Off / Shadows Only) and Receive Shadows.
-export const defaultMeshShadows=()=>({enabled:true,castShadows:'on',receiveShadows:true});
-export const meshShadowsLabels=Object.freeze({enabled:'Actif',castShadows:'Cast Shadows',receiveShadows:'Receive Shadows'});
+export const defaultMeshShadows=()=>({enabled:true,castShadows:'on',receiveShadows:true,offscreenCasters:true});
+export const meshShadowsLabels=Object.freeze({enabled:'Actif',castShadows:'Cast Shadows',offscreenCasters:'Ombres hors champ',receiveShadows:'Receive Shadows'});
 export const meshShadowsOptions=Object.freeze({castShadows:[['on','On'],['off','Off'],['shadowsOnly','Shadows Only · invisible, ombre seule']]});
 // The older per-object flag `castShadows:false` keeps its meaning.
 export function shadowCasting(o){

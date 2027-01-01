@@ -307,3 +307,15 @@ export function posedSphere3d(pose,position,scale){
  }
  return Number.isFinite(max)?{c:position,r:Math.sqrt(max)*1.0001+.001}:null;
 }
+
+// Opt-in distant LOD. Bake opaque base colours once, keep animated positions separate.
+export function palettePlan3d(parts){
+ if(parts.length<2||!parts.every(p=>p.alphaMode==='OPAQUE'&&p.vertices instanceof Float32Array&&
+    p.color?.length===4&&p.color[3]===1&&!p.texture&&!p.texcoords&&!p.vertexColors&&!p.unlit&&
+    !p.emissive?.some(Boolean)&&!Object.keys(p.materialMaps||{}).length))return null;
+ const length=parts.reduce((sum,p)=>sum+p.vertices.length,0);
+ const colors=new Float32Array(length/6*4);
+ let at=0;
+ for(const part of parts)for(let i=0;i<part.vertices.length;i+=6){colors.set(part.color,at);at+=4}
+ return {index:0,indices:parts.map((_,i)=>i),length,colors};
+}

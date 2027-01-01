@@ -96,12 +96,26 @@ export function chooseAnimatedLod3d(levels,pixels,previous=null){
 export function compatibleAnimatedLod3d(master,lod){
  const a=master?.rig,b=lod?.rig;
  if(!a||!b||!Array.isArray(a.nodes)||!Array.isArray(b.nodes)||a.nodes.length!==b.nodes.length)return false;
- if(!Array.isArray(a.parents)||!Array.isArray(b.parents)||a.parents.length!==b.parents.length)return false;
+ const parents=p=>Array.isArray(p)||p instanceof Int32Array;
+ if(!parents(a.parents)||!parents(b.parents)||a.parents.length!==b.parents.length||
+    !a.parents.every((parent,i)=>parent===b.parents[i]))return false;
  // Exact normalized model space and rest skeleton, including inverse bind data.
  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
  if(!same(master.normalizationCenter,lod.normalizationCenter)||master.normalizationScale!==lod.normalizationScale||!same(master.normalizedSize,lod.normalizedSize))return false;
- if(!same(a.parents,b.parents)||!same(a.nodes,b.nodes)||!same(a.skins,b.skins))return false;
+ if(!same(a.nodes,b.nodes)||!same(a.skins,b.skins))return false;
  return Number(lod.triangleCount)>0&&Number(lod.triangleCount)<Number(master.triangleCount);
+}
+
+// Only catalog variants with source-space motion on every part can be
+// re-normalized. Decimation may remove extrema, changing the derived box.
+// Reuse the master transform during deformation, never mutate the shared LOD.
+export function catalogPoseGeometry3d(master,lod){
+ if(!master?.rig||!lod?.rig||!lod.parts?.length||
+    !lod.parts.every(p=>p.motion)||!(master.normalizationScale>0)||
+    !master.normalizationCenter?.every(Number.isFinite))return null;
+ const geometry={...lod,normalizationCenter:master.normalizationCenter,
+  normalizationScale:master.normalizationScale,normalizedSize:master.normalizedSize};
+ return compatibleAnimatedLod3d(master,geometry)?geometry:null;
 }
 
 // Catalog LODs (299 models, LOD1 59% / LOD2 27% of master triangles) carry
@@ -252,4 +266,44 @@ export function createHeldRestPoseCache3d(limit=16){
    return value;
   }
  };
+}
+
+// Plan once per geometry. Only combine untextured opaque draws *after* each
+// node has been posed. Sockets, picking, animation and material names stay intact.
+export function planPosedDraws3d(parts){
+ const draws=[],groups=new Map();
+ for(const [index,p] of parts.entries()){
+  let group;
+  if(p.alphaMode==='OPAQUE'&&p.vertices instanceof Float32Array&&p.motion&&!p.motion.joints&&p.motion.skinIndex==null&&
+     !p.texture&&!p.texcoords&&!p.vertexColors&&!Object.keys(p.materialMaps||{}).length){
+   const key=JSON.stringify([p.materialName,p.color,p.roughness,p.metallic,p.exportDefaultMetal,p.unlit,p.emissive]);
+   group=groups.get(key);
+   if(!group){group={index,indices:[],length:0};groups.set(key,group);draws.push(group)}
+  }else{group={index,indices:[],length:0};draws.push(group)}
+  group.indices.push(index);
+  group.length+=p.vertices.length;
+ }
+ return draws.length<parts.length?draws:null;
+}
+
+// Targets belong to one object and one geometry, never to the shared GLB.
+export function packPose3d(group,pose,buffers){
+ const out=buffers[group.index]??=new Float32Array(group.length);
+ let offset=0;
+ for(const i of group.indices){out.set(pose[i],offset);offset+=pose[i].length}
+ return out;
+}
+
+// Bound the actual scaled vertex positions before the shader rotates them.
+// A sphere about the pivot remains valid for any unit quaternion, including
+// a rotating wheel outside the rest box. Invalid bounds disable face culling.
+export function posedSphere3d(pose,position,scale){
+ let max=0;
+ for(const v of pose){
+  for(let i=0;i<v.length;i+=6){
+   const x=v[i]*scale[0],y=v[i+1]*scale[1],z=v[i+2]*scale[2];
+   max=Math.max(max,x*x+y*y+z*z);
+  }
+ }
+ return Number.isFinite(max)?{c:position,r:Math.sqrt(max)*1.0001+.001}:null;
 }

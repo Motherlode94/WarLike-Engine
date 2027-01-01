@@ -24,7 +24,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw as profileDrawRaw,profileStart,runtimeProfiler} from './runtime-profiler.js';
-import {createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,chooseCatalogLod3d,compatibleStaticLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
+import {planPosedDraws3d,packPose3d,posedSphere3d,catalogPoseGeometry3d,createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,chooseCatalogLod3d,compatibleStaticLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -747,6 +747,9 @@ export function createRenderer3d(vp){
  // Bounded renderer-local pose buffers: one upload per distinct vertex array per
  // render frame, shared by shadow, colour and camera preview passes. The old
  // shared GLB upload path remains available when the pool is full.
+ const posePlans=new WeakMap(),packedPoses=new WeakMap(),catalogPoses=new WeakMap();
+ // One streaming fallback for packed geometry when the pose pool is full.
+ let packedOverflow=null;
  const POSE_UPLOAD_BUDGET=32*1024*1024;
  const poseUploadPool=new Map();let poseUploadBytes=0,poseUploadFrame=0;
  // Resting poses of the Scene view, kept between images (one per model and clip); dropped with the model.
@@ -789,6 +792,11 @@ export function createRenderer3d(vp){
    }
    // Overflow: the shared buffer can contain another object's pose, so always
    // restore the captured vertices immediately before drawing.
+   if(mesh.packed){
+    packedOverflow??=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,packedOverflow);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
+    return packedOverflow;
+   }
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
    return mesh.buffer;
   };
@@ -1167,6 +1175,8 @@ view3d.lastViewport={width:w,height:h};
    }
    view3d.lastScatterStats={total:cached.total,drawn,limited:cached.limited};
   };
+  const posedBounds=new WeakMap();
+  let catalogSwaps=0,packedSavings=0;
   const submit=(position,draw,transparent=false,object=null)=>{
    if(transparent){
     if(shadowOnly)return;
@@ -1581,13 +1591,53 @@ view3d.lastViewport={width:w,height:h};
        if(level>0){
         const lodId=id+'-lod'+level;ensureModel(lodId);const lower=realGlbBuffers.get(lodId);
         if(lower?.status==='ready'&&lower.textureStatus==='complete'){
-         if(rig&&posed&&socketPose&&compatibleAnimatedLod3d(cached.geometry,lower.geometry)){
-          let track=animatedLodBuffers.get(o);
-          if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
-          renderModel=lower;renderPose=deformGlbParts(lower.geometry,socketPose,{buffers:track.buffers});
+         if(rig&&posed&&socketPose){
+          // Rig comparisons are expensive. Invalidate on either asset reload.
+          let pair=catalogPoses.get(lower.geometry);
+          if(!pair||pair.master!==cached.geometry){
+           pair={master:cached.geometry,geometry:catalogPoseGeometry3d(cached.geometry,lower.geometry)};
+           catalogPoses.set(lower.geometry,pair);
+          }
+          if(pair.geometry){
+           let track=animatedLodBuffers.get(o);
+           if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
+           renderModel=lower;renderPose=deformGlbParts(pair.geometry,socketPose,{buffers:track.buffers});
+           catalogSwaps++;
+          }
          }else if(!posed&&compatibleStaticLod3d(cached.geometry,lower.geometry)){renderModel=lower;renderPose=null}
         }
        }
+      }
+     }
+     if(renderPose&&localShadowSpheres.length&&!ghost&&!o.socket3d&&!o.cloth&&!o.textMesh&&!o.textMeshPro&&!helper){
+      try{
+       const correction=affineCorrection3d(o);
+       if((!Array.isArray(o.worldMatrix3d)||correction!=null)&&identityAffineForInstancing3d(correction))
+        posedBounds.set(o,posedSphere3d(renderPose,position,scale));
+      }catch{ /* Keep the conservative path for unresolved transforms. */ }
+     }
+     // Do not reorder transparency or displace existing GPU instance batches.
+     if(state.playing&&renderPose&&!ghost&&!o._survivalPreview&&!occlusionFade?.get(o.id)&&
+        !(instancingActive&&sharedPoseParts.has(renderPose[0]))){
+      const geometry=renderModel.geometry;
+      if(!posePlans.has(geometry))posePlans.set(geometry,planPosedDraws3d(geometry.parts));
+      const plan=posePlans.get(geometry);
+      if(plan){
+       let target=packedPoses.get(o);
+       if(!target||target.geometry!==geometry){
+        target={geometry,buffers:[]};packedPoses.set(o,target);
+       }
+       for(const group of plan){
+        const i=group.index,part=renderModel.parts[i],combined=group.indices.length>1;
+        const vertices=combined?packPose3d(group,renderPose,target.buffers):renderPose[i];
+        const mesh=combined?{...part.mesh,packed:true,indexBuffer:null,indexCount:null,indexCorners:null,count:vertices.length/6}:part.mesh;
+        const material=materialColorOverride(o,geometry.parts[i])||(o.colorCustomized?color:part.color);
+        drawShape(mesh,position,scale,material,{
+         roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices
+        });
+       }
+       packedSavings+=renderModel.parts.length-plan.length;
+       continue;
       }
      }
      for(const [partIndex,part] of renderModel.parts.entries()){
@@ -1773,6 +1823,10 @@ view3d.lastViewport={width:w,height:h};
       shadowBounds.set(object,sphere);
      }
      sphere=shadowBounds.get(object);
+    }
+    if(object&&posedBounds.has(object)){
+     const bound=posedBounds.get(object);
+     return {entry,sphere:bound,faceSphere:bound};
     }
     // Only rigid, root-level primitives have a guaranteed authored-box bound.
     // Animated, parented, custom and batched geometry keeps the existing path.
@@ -1978,7 +2032,7 @@ view3d.lastViewport={width:w,height:h};
    }
   }
   currentPass='main-opaque';
-  view3d.lastPassStats={passes:runtimeProfiler.currentFrame?structuredClone(runtimeProfiler.currentFrame.passes||{}):{},opaqueEntries:opaqueDraws.length,transparentEntries:transparentDraws.length,secondaryDue,cameraStack:cameraStack.length,localShadowViews:localTiles.filter(t=>t>=0).length};
+  view3d.lastPassStats={catalogSwaps,packedSavings,passes:runtimeProfiler.currentFrame?structuredClone(runtimeProfiler.currentFrame.passes||{}):{},opaqueEntries:opaqueDraws.length,transparentEntries:transparentDraws.length,secondaryDue,cameraStack:cameraStack.length,localShadowViews:localTiles.filter(t=>t>=0).length};
   endGpuProfile();endRenderProfile();finishProfile();
   if(captureFrame){const resolve=captureFrame;captureFrame=null;try{resolve(canvas.toDataURL('image/png'))}catch{resolve(null)}}
  }

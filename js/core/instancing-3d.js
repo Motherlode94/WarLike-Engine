@@ -41,7 +41,7 @@ export function mergeOpaqueParts3d(parts){
   const mergeable=part.alphaMode==='OPAQUE'&&!motion?.joints&&part.vertices instanceof Float32Array;
   if(!mergeable){out.push(part);continue}
   const maps=part.materialMaps||{};
-  const key=[motion?motion.nodeIndex:'static',motion?motion.skinIndex??'':'',part.materialName??'',part.roughness,part.metallic,part.exportDefaultMetal?1:0,part.unlit?1:0,part.normalScale,part.occlusionStrength,part.alphaCutoff,(part.color||[]).join(','),(part.emissive||[]).join(','),part.vertexColors?1:0,part.texcoords?1:0,Object.keys(maps).sort().join(','),textureId(part.texture),Object.keys(maps).sort().map(k=>textureId(maps[k]?.texture)).join(',')].join('|');
+  const key=[motion?motion.nodeIndex:'static',motion?motion.skinIndex??'':'',part.materialName??'',part.roughness,part.metallic,part.exportDefaultMetal?1:0,part.unlit?1:0,part.normalScale,part.occlusionStrength,part.alphaCutoff,part.doubleSided?1:0,part.windingFlipped?1:0,(part.color||[]).join(','),(part.emissive||[]).join(','),part.vertexColors?1:0,part.texcoords?1:0,Object.keys(maps).sort().join(','),textureId(part.texture),Object.keys(maps).sort().map(k=>textureId(maps[k]?.texture)).join(',')].join('|');
   let target=byKey.get(key);
   if(target&&(target.texture!==part.texture||Object.keys(maps).some(k=>target.materialMaps?.[k]?.texture!==maps[k]?.texture||!!target.materialMaps?.[k]?.texcoords!==!!maps[k]?.texcoords)||!!target.motion?.normals!==!!motion?.normals))target=null;
   if(!target){target={...part,materialMaps:{...maps}};byKey.set(key,target);out.push(target);continue}

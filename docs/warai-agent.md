@@ -234,3 +234,22 @@ concentré, cohésion, suppression, API WarScript compilée et exécutée).
 
 Comportements prêts à l'emploi un par un (secours, patrouille), validés en
 Play par Hardi, puis accès WarNode.
+
+## Correctifs reproduits en Play (avant WARAI.05)
+
+- **Portée préférée > portée d'arme** (25 m / 24 m) : l'engagement se
+  borne à la portée de tir effective, l'unité ne se gare plus là où elle
+  ne peut pas tirer.
+- **Santé WarScript vivante** : WarAI lit et écrit les champs de
+  l'instance `RTSUnitHealth` en cours, pas la copie publiée
+  `runtime.fields` (les dégâts écrits dans la copie étaient perdus à la
+  republication, et la santé auteur à 0 faussait lecture et mort). Santé
+  à zéro = mort : on ne tire plus sur un cadavre, `health01` mirroir suit.
+- **Couvert/repli urgents** : ces actions contournent la marge de bascule
+  et la durée minimale ; à 20 % de santé, l'unité quitte Engager tout de
+  suite au lieu de rester suicidaire parce que Couvert ne dépassait
+  Engager que de 0,02 sous une marge de 0,08.
+- **Ordre manuel prioritaire** : une destination NavMesh que WarAI n'a pas
+  posée (ordre joueur ou script) n'est jamais écrasée ni annulée par une
+  destination de combat ; WarAI reprend le mouvement à l'arrivée ou à
+  l'effacement de l'ordre (`_waraiManualOrder`).

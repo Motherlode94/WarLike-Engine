@@ -723,3 +723,34 @@ export class WarScriptRuntime {
  stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();
+/**
+ * Live public fields of a running script on an entity, or null when the
+ * script does not run. Unlike component.runtime.fields (a published copy),
+ * these are the instance values the script itself reads next frame: engine
+ * systems that write health/identity must write here, not into the copy.
+ * @param {any} entity @param {string} className @returns {Record<string,any>|null}
+ */
+export function warScriptLiveFields(entity,className){
+ for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[]){
+  const entry=warScriptRuntime.instances.get(component);
+  if(entry&&!entry.failed&&entry.instance&&entry.entity===entity&&entry.program?.className===className)return entry.instance.fields;
+ }
+ return null;
+}
+/**
+ * Write one live field and republish the public copy. False when the
+ * script does not run or declares no such public field.
+ * @param {any} entity @param {string} className @param {string} name @param {any} value
+ */
+export function setWarScriptLiveField(entity,className,name,value){
+ for(const component of Array.isArray(entity?.warScripts)?entity.warScripts:[]){
+  const entry=warScriptRuntime.instances.get(component);
+  if(!entry||entry.failed||!entry.instance||entry.entity!==entity||entry.program?.className!==className)continue;
+  const field=(entry.program.fields||[]).find((/** @type {any} */f)=>f.name===name&&f.public&&!f.static);
+  if(!field)return false;
+  entry.instance.fields[name]=value;
+  publishFields(entry);
+  return true;
+ }
+ return false;
+}

@@ -19,7 +19,8 @@
 
 import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
-import {agentPoint, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
+import {agentPoint, agentState, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
+import {setWarScriptLiveField, warScriptLiveFields} from './war-script-runtime.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
 import {collisionBox3d, segmentBox3d, solidBody3d} from './collision-3d.js';
 import {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles} from './warai-component.js';
@@ -87,7 +88,14 @@ function scriptValues(/** @type {any} */ entity, /** @type {string} */ name) {
   const scripts = Array.isArray(entity?.warScripts) ? entity.warScripts : [];
   const script = scripts.find(s => s && s.enabled !== false &&
     (s.name === name || s.name === `${name}.wls`));
-  return script && script.values && typeof script.values === 'object' ? script.values : null;
+  if (!script) return null;
+  // Live instance fields first: authored values keep health at 0 and
+  // alive at its Inspector state, which made WarAI read a corpse at full
+  // health (or a healthy unit at zero) for the whole Play session.
+  const live = warScriptLiveFields(entity, name);
+  if (live && typeof live === 'object') return live;
+  if (script.runtime?.fields && typeof script.runtime.fields === 'object') return script.runtime.fields;
+  return script.values && typeof script.values === 'object' ? script.values : null;
 }
 
 /** Faction of an entity: explicit component value, then RTSUnitIdentity, then a plain field. */
@@ -139,16 +147,22 @@ export function warAIRoleModifiers(/** @type {string} */ role) {
 
 /** Health ratio when the scene exposes one; null when unknown (never guessed). */
 export function warAIHealth01(/** @type {any} */ entity) {
-  if (Number.isFinite(Number(entity?.health01))) return clamp01(entity.health01);
   const health = scriptValues(entity, 'RTSUnitHealth');
   if (health) {
     if (health.defeated === true) return 0;
     const max = finite(health.maxHealth, 0);
     const current = finite(health.health, 0);
-    // health stays 0 in authored values until Start fills it: unknown, not dead.
+    // Authored health stays 0 until Start fills it (live fields carry the
+    // real value): unknown, not dead. A live zero after damage is defeated
+    // above, or health01 below when the scene mirrors it.
     if (max > 0 && current > 0) return clamp01(current / max);
-    return null;
+    const script = (Array.isArray(entity?.warScripts) ? entity.warScripts : [])
+      .find(item => item && (item.name === 'RTSUnitHealth' || item.name === 'RTSUnitHealth.wls'));
+    if (max > 0 && warScriptLiveFields(entity, 'RTSUnitHealth') &&
+        (script?.runtime?.started || script?.runtime?.awakened)) return 0;
+    if (!Number.isFinite(Number(entity?.health01))) return null;
   }
+  if (Number.isFinite(Number(entity?.health01))) return clamp01(entity.health01);
   const max = finite(entity?.maxHealth, 0);
   if (max > 0 && Number.isFinite(Number(entity?.health))) return clamp01(Number(entity.health) / max);
   return null;
@@ -159,6 +173,9 @@ function isAlive(/** @type {any} */ entity) {
   if (identity && identity.alive === false) return false;
   const health = scriptValues(entity, 'RTSUnitHealth');
   if (health && health.defeated === true) return false;
+  // Zero health is dead, whatever system exposes it: never keep firing
+  // seven shots into a corpse whose health hit zero on the first.
+  if (warAIHealth01(entity) === 0) return false;
   return true;
 }
 
@@ -237,17 +254,24 @@ export function warAIApplyDamage(target, damage) {
   const script = scripts.find(s => s && s.enabled !== false &&
     (s.name === 'RTSUnitHealth' || s.name === 'RTSUnitHealth.wls'));
   if (script) {
-    const fields = script.runtime && script.runtime.fields && typeof script.runtime.fields === 'object'
-      ? script.runtime.fields
-      : (script.values && typeof script.values === 'object' ? script.values : null);
+    // Live instance fields, never the published copy: damage written into
+    // component.runtime.fields was silently discarded at the next publish,
+    // so script health never actually dropped in Play.
+    const fields = scriptValues(target, 'RTSUnitHealth');
     if (fields) {
       if (fields.defeated === true) return false;
       const max = Math.max(1, finite(fields.maxHealth, 100));
       // Authored health stays 0 until Start fills it: start from full.
       const current = finite(fields.health, 0) > 0 ? finite(fields.health, 0) : max;
-      fields.health = Math.max(0, current - amount);
+      const next = Math.max(0, current - amount);
+      const defeated = next <= 0;
+      fields.health = next;
       fields.totalDamageReceived = finite(fields.totalDamageReceived, 0) + amount;
-      if (fields.health <= 0) fields.defeated = true;
+      if (defeated) fields.defeated = true;
+      setWarScriptLiveField(target, 'RTSUnitHealth', 'health', next);
+      setWarScriptLiveField(target, 'RTSUnitHealth', 'totalDamageReceived', fields.totalDamageReceived);
+      if (defeated) setWarScriptLiveField(target, 'RTSUnitHealth', 'defeated', true);
+      if (Number.isFinite(Number(target.health01))) target.health01 = clamp01(next / max);
       return true;
     }
   }
@@ -293,6 +317,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     delete entity._waraiSquadId;
     delete entity._waraiSuppression;
     delete entity._waraiSuppressed;
+    delete entity._waraiManualOrder;
     return true;
   }
 
@@ -447,6 +472,33 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     entity._waraiScore = decision.score;
     entity._waraiTargetId = hostile ? hostile.id : null;
     if (!entity.navMeshAgent || entity.navMeshAgent.enabled === false) return;
+    // A destination WarAI did not set is a manual/external order: never
+    // overwrite or cancel it with a combat destination. WarAI resumes
+    // movement only once that order is reached or cleared.
+    const navDestination = agentState(entity).destination;
+    if (navDestination) {
+      const own = record.ownDestinationPx;
+      const external = !own ||
+        Math.hypot(navDestination.x - own.x, navDestination.y - own.y) > 0.7 * PX;
+      if (external) {
+        const here = agentPoint(entity, mode);
+        const remainingM = Math.hypot(navDestination.x - here.x, navDestination.y - here.y) / PX;
+        const stoppingM = Math.max(0.7, finite(entity.navMeshAgent.stoppingDistance, 0));
+        if (remainingM > stoppingM) {
+          record.manualOrder = true;
+          entity._waraiManualOrder = true;
+          return;
+        }
+        record.manualOrder = false;
+        entity._waraiManualOrder = false;
+        record.ownDestinationPx = null;
+        record.lastDestinationKey = null;
+      }
+    } else if (record.manualOrder) {
+      record.manualOrder = false;
+      entity._waraiManualOrder = false;
+      record.lastDestinationKey = null;
+    }
 
     if (decision.id === 'regroup' && record.squadLeader && record.squadLeader !== entity) {
       const origin = positionM(entity, mode);
@@ -459,12 +511,14 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       const key = `regroup:${record.squadLeader.id}:${Math.round(targetM.x)}:${Math.round(targetM.y)}`;
       if (!decision.switched && key === record.lastDestinationKey) return;
       record.lastDestinationKey = key;
+      record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
       setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
       return;
     }
     if (decision.id === 'hold' || !hostile) {
       if (decision.switched && record.lastDestinationKey !== null) {
         resetPath(entity);
+        record.ownDestinationPx = null;
         record.lastDestinationKey = null;
       }
       return;
@@ -475,7 +529,13 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const distanceM = Math.hypot(dx, dy) || 1;
     let targetM = null;
     if (decision.id === 'engage') {
-      const preferredRangeM = config.preferredRangeM * roleMods(record).preferredRangeScale;
+      // Never stop outside weapon range: preferred 25 m with a 24 m weapon
+      // parked the unit where it could not shoot at all.
+      const fireRangeM = config.fireEnabled
+        ? config.fireRangeM * roleMods(record).fireRangeScale
+        : Infinity;
+      const preferredRangeM = Math.min(
+        config.preferredRangeM * roleMods(record).preferredRangeScale, fireRangeM);
       if (distanceM <= preferredRangeM) {
         if (record.lastDestinationKey !== null) {
           resetPath(entity);
@@ -499,6 +559,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const key = `${decision.id}:${hostile.id}:${Math.round(targetM.x)}:${Math.round(targetM.y)}`;
     if (!decision.switched && key === record.lastDestinationKey) return;
     record.lastDestinationKey = key;
+    record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
     setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
   }
 
@@ -522,7 +583,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       role: config.squadRole === 'auto' ? 'assault' : config.squadRole,
       squadMembers: [],
       squadLeader: null,
-      squadFocusId: null
+      squadFocusId: null,
+      ownDestinationPx: null,
+      manualOrder: false
     };
     const brain = createUtilityBrain({
       switchMargin: config.switchMargin,
@@ -538,6 +601,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         },
         {
           id: 'cover',
+          urgent: true,
           enabled: (/** @type {any} */ ctx) => ctx.coverAvailable === true,
           score: (/** @type {any} */ ctx) => ctx.underFire || ctx.suppressed ||
               (ctx.health01 !== null && ctx.health01 <= config.coverBelowHealth)
@@ -552,6 +616,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         },
         {
           id: 'retreat',
+          urgent: true,
           enabled: (/** @type {any} */ ctx) => ctx.health01 !== null && ctx.health01 <= config.retreatBelowHealth,
           score: (/** @type {any} */ ctx) => nearestHostile(ctx.contacts, ctx.factionId, ctx.selfPosition)
             ? config.retreatWeight
@@ -682,6 +747,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const present = new Set();
     for (const entity of entities) {
       if (!entity || !entity.waraiAgent || entity.enabled === false || entity._sequenceDestroyed) continue;
+      if (!isAlive(entity)) continue;
       if (inactive.has(entity.id)) continue;
       const config = normalizeConfig(entity.waraiAgent);
       if (!config.enabled) continue;

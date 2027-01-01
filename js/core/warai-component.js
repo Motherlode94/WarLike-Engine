@@ -1,6 +1,7 @@
-// WarAI Agent component data (WARAI.03): defaults and Inspector labels.
-// Light module on purpose: component-definitions imports this without pulling
-// the Play runtime (NavMesh, cognitive core) into the editor catalog.
+// WarAI Agent component data (WARAI.03 + WARAI.04): defaults and Inspector
+// labels. Light module on purpose: component-definitions imports this
+// without pulling the Play runtime (NavMesh, cognitive core) into the
+// editor catalog.
 
 export const defaultWarAIAgent = () => ({
   enabled: true,
@@ -16,7 +17,22 @@ export const defaultWarAIAgent = () => ({
   engageWeight: 0.9,
   retreatWeight: 0.95,
   switchMargin: 0.08,
-  minHoldMs: 1000
+  minHoldMs: 1000,
+  requireLineOfSight: true,
+  eyeHeightM: 1.5,
+  aimHeightM: 1.4,
+  unitsBlockSight: false,
+  fireEnabled: true,
+  fireRangeM: 24,
+  fireIntervalSeconds: 0.9,
+  fireDamage: 8,
+  coverEnabled: true,
+  coverTag: 'Cover',
+  coverSearchRangeM: 12,
+  coverStandOffM: 1.4,
+  coverBelowHealth: 0.6,
+  coverHoldSeconds: 4,
+  coverWeight: 0.92
 });
 
 export const warAIAgentLabels = Object.freeze({
@@ -33,6 +49,20 @@ export const warAIAgentLabels = Object.freeze({
   engageWeight: 'Poids · Engager',
   retreatWeight: 'Poids · Replier',
   switchMargin: 'Marge de bascule (0–1)',
-  minHoldMs: 'Durée minimale d’action (ms)'
+  minHoldMs: 'Durée minimale d’action (ms)',
+  requireLineOfSight: 'Exiger la ligne de vue',
+  eyeHeightM: 'Hauteur de l’œil (m)',
+  aimHeightM: 'Hauteur visée (m)',
+  unitsBlockSight: 'Les unités bloquent la vue',
+  fireEnabled: 'Tir activé',
+  fireRangeM: 'Portée de tir (m)',
+  fireIntervalSeconds: 'Cadence de tir (s)',
+  fireDamage: 'Dégâts par tir',
+  coverEnabled: 'Couvert activé',
+  coverTag: 'Tag des décors de couvert',
+  coverSearchRangeM: 'Recherche de couvert (m)',
+  coverStandOffM: 'Distance derrière le couvert (m)',
+  coverBelowHealth: 'Couvert sous santé (0–1)',
+  coverHoldSeconds: 'Tenir le couvert après un impact (s)',
+  coverWeight: 'Poids · Couvert'
 });
-

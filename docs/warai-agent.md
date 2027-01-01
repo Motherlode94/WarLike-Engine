@@ -1,4 +1,4 @@
-# WarAI — mémoire, perception, décision et Play (WARAI.02 + WARAI.03)
+# WarAI — mémoire, perception, décision et Play (WARAI.02 à WARAI.04)
 
 Deuxième brique de WarAI, au-dessus du planificateur
 [WARAI.01](warai-cognitive-core.md) qui décide **quand** un agent réfléchit.
@@ -17,7 +17,8 @@ un avantage.
 | Appel automatique pendant Play et dans les jeux exportés | Disponible (WARAI.03) |
 | Composant dans l'Inspector | Disponible : « WarAI Agent » (WARAI.03) |
 | Accès depuis WarScript, WarNode ou Blueprint | **Pas encore** |
-| Comportements prêts à l'emploi (patrouille, couvert, secours…) | **Pas encore** |
+| Ligne de vue, tir à vue, couvert (WARAI.04) | Disponible, testé |
+| Autres comportements (patrouille, secours…) | **Pas encore** |
 
 Depuis WARAI.03, Hardi pose le composant **WarAI Agent** sur une unité dans
 l'Inspector et Play l'appelle automatiquement. Le code JavaScript peut
@@ -134,15 +135,44 @@ cible a vraiment bougé. À l'arrêt de Play, mémoires et décisions sont
 effacées. La décision courante est lisible sur l'objet (`_waraiAction`,
 `_waraiTargetId`) pour les scripts et le HUD.
 
-Limites honnêtes : pas de ligne de vue (la portée est un rayon, les murs ne
-bloquent pas encore la perception), pas de tir ni de couvert dans WarAI
-(les scripts RTS existants gardent ces règles), repli seulement si la santé
-est exposée (`health01` ou `RTSUnitHealth`), aucun accès WarScript/WarNode
-pour l'instant. Même code pour toutes les factions, aucun avantage.
-
 Tests : `tests/warai-runtime.test.mjs`.
+
+## WARAI.04 — ligne de vue, tir, couvert
+
+- **Ligne de vue** : la perception teste le segment œil → torse contre les
+  colliders solides (AABB moteur, `segmentBox3d`/`solidBody3d` réutilisés).
+  Un hostile derrière un mur n'est pas perçu ; sa dernière position connue
+  vieillit puis est oubliée. Les unités ne bloquent pas la vue par défaut
+  (`unitsBlockSight`), le terrain non plus. `requireLineOfSight` peut
+  revenir à l'ancien rayon. État lisible : `_waraiLineOfSightClear`.
+- **Tir** : hitscan, seulement si la ligne de vue est dégagée **au moment du
+  tir** (jamais depuis la mémoire), à `fireRangeM`, toutes les
+  `fireIntervalSeconds`, pour `fireDamage` dégâts. Les dégâts vont à
+  `RTSUnitHealth` si présent, sinon `health01`, sinon `health/maxHealth` ;
+  sans système de santé, l'impact est seulement enregistré
+  (`_waraiDamageTaken`, `_waraiLastHitById`). Compteur : `_waraiShotsFired`.
+  Aucune animation ni projectile n'est inventé : les scripts/HUD lisent ces
+  champs. Pas de tir en repli.
+- **Couvert** : sous le feu (santé qui baisse ou impact récent) ou sous
+  `coverBelowHealth`, l'action **Couvert** poste l'unité derrière un décor
+  tagué `coverTag` (défaut `Cover`, comme `RTSUnitCombat`), au point le plus
+  proche invisible depuis l'hostile, tenu `coverHoldSeconds` après le
+  dernier impact avant de ressortir. Sans décor tagué à portée, pas de
+  couvert inventé : Engager/Replier reprennent la main.
+- Tous ces réglages sont dans l'Inspector du composant **WarAI Agent**.
+  Même code pour toutes les factions, aucun avantage : à situation égale,
+  deux camps tirent à la même cadence et choisissent la même action.
+
+Limites honnêtes : ligne de vue AABB (pas la géométrie exacte des modèles),
+pas de dispersion ni de suppression, couvert seulement sur décors tagués,
+repli seulement si la santé est exposée, aucun accès WarScript/WarNode pour
+l'instant. Les checks verts ne certifient pas le gameplay : recette Play de
+Hardi sur une unité de chaque camp, un mur et un couvert tagué.
+
+Tests : `tests/warai-runtime.test.mjs` (LOS mur, tir cadence/deux camps,
+dégâts RTSUnitHealth, couvert sous le feu).
 
 ## Suite prévue
 
-Comportements prêts à l'emploi un par un (couvert, secours, patrouille),
-validés en Play par Hardi, puis accès WarScript/WarNode.
+Comportements prêts à l'emploi un par un (secours, patrouille), validés en
+Play par Hardi, puis accès WarScript/WarNode.

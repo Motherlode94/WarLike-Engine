@@ -11,6 +11,7 @@ import {gameplayInputBlocked,gameplayKeys} from './gameplay-input.js';
 import {stepPhysics2d} from './physics-2d.js';
 import {transportMovedPlatforms2d,rememberPlatforms2d} from './platform-transport.js';
 import {updateNavMeshAgents} from './nav-mesh-agent.js';
+import {resetWarAI,updateWarAI} from './warai-runtime.js';
 import {loadRapier2d,createRapierScene2d,disposeRapierScene2d,synchronizeRapierScene2d,stepRapierScene2d,activateRapierQueries2d} from './rapier-physics-2d.js';
 import {gameProject,implicitPlayerBehaviors} from './game-project.js';
 import {faceMovement2d} from './character-facing.js';
@@ -29,7 +30,7 @@ import {state,notify} from './state.js';
 /** Camera follow without a Camera 2D object: on by default in Play (C toggles it in the editor). */
 export const motion={cameraFollow:true,cameraInitialized:false,lastCameraId:null,cameraFraming:null};
 const playerEntity=()=>findPlayerActor(state.entities,{mode:'2d'});
-export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;motion.cameraFraming=null;stopPhysics2d()}
+export function resetGame(){motion.cameraInitialized=false;motion.lastCameraId=null;motion.cameraFraming=null;resetWarAI();stopPhysics2d()}
 
 // The strategy camera stays over the tilemaps (their drawn rectangles), or is free when there is none.
 function strategyBounds2d(entities){let b=null;for(const t of entities){if(!t?.tilemap2d||t.enabled===false)continue;const m=mapBounds2d(t.tilemap2d),x=Number(t.x)||0,y=Number(t.y)||0;b=b?{minX:Math.min(b.minX,x),maxX:Math.max(b.maxX,x+m.w),minY:Math.min(b.minY,y),maxY:Math.max(b.maxY,y+m.h)}:{minX:x,maxX:x+m.w,minY:y,maxY:y+m.h}}return b}
@@ -82,6 +83,7 @@ const rapier2dWanted=()=>gameProject.physics2d==='rapier';
 export function rapierScene2d(){return physics2d.scene}
 function stepPhysics2dFrame(dt){
  // Nav Mesh Agents walk their paths (set by SetDestination in the scripts' Update).
+ profileScope('warai',()=>updateWarAI(state.entities,dt,'2d'));
  updateNavMeshAgents(state.entities,dt,'2d');
  // PHY.02: platforms moved by scripts or animations carry what rests on them, whatever the solver.
  transportMovedPlatforms2d(state.entities);

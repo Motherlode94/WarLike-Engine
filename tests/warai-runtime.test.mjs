@@ -42,8 +42,11 @@ test('WarAI Agent component is Inspector-ready with a label per field', () => {
   assert.deepEqual(Object.keys(warAIAgentLabels).sort(), Object.keys(defaults).sort());
   const definitions = readFileSync(new URL('../js/core/component-definitions.js', import.meta.url), 'utf8');
   assert.match(definitions, /id:'waraiAgent',name:'WarAI Agent'/);
-  const session = readFileSync(new URL('../js/core/runtime-session.js', import.meta.url), 'utf8');
-  assert.match(session, /updateWarAI\(state\.entities,dt,workspace\.mode\)/);
+  const play2d = readFileSync(new URL('../js/core/play-2d.js', import.meta.url), 'utf8');
+  assert.match(play2d, /updateWarAI\(state\.entities,dt,'2d'\)/);
+  const play3d = readFileSync(new URL('../js/core/viewport-3d-game-flow.js', import.meta.url), 'utf8');
+  assert.match(play3d, /updateWarAI\(state\.entities,dt,'3d'\)/);
+  const session = readFileSync(new URL('../js/core/play-session.js', import.meta.url), 'utf8');
   assert.match(session, /resetWarAI/);
 });
 

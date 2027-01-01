@@ -1,4 +1,5 @@
 // @ts-check
+import {invalidateEditorView} from './frame-pacing.js';
 import {animatorDrivesPose} from './animator-api.js';
 import {beginVisibilityFrame,markRendered} from './render-visibility.js';
 import {hasObjectMesh3d} from './object-visual.js';
@@ -863,6 +864,7 @@ export function createRenderer3d(vp){
     for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
    }
    Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
+   invalidateEditorView();
    // The mesh is already drawable with its material factors. UV buffers are
    // ready before any texture becomes visible. Uploads are shared within
    // this model, and external (URL) textures across every model through the
@@ -903,7 +905,7 @@ export function createRenderer3d(vp){
      const texture=await textureFor(descriptor,key==='base'?0:1);
      if(!alive()||!texture)return;
      if(key==='base')mesh.texture=texture;else mesh.materialMaps[key]=texture;
-     entry.texturesLoaded++;
+     entry.texturesLoaded++;invalidateEditorView();
     }catch(/** @type {any} */error){if(alive())textureWarnings.push('Texture '+key+' : '+String(error?.message||error))}
    }));
    if(!alive())return;
@@ -915,7 +917,7 @@ export function createRenderer3d(vp){
    }
   }).catch(error=>{
    if(!alive())return;
-   disposeModel(entry);
+   disposeModel(entry);invalidateEditorView();
    const message=String(error.message||error);
    realGlbBuffers.set(id,{status:'error',message,lastUsedFrame:nativeFrame});
    console.warn('[WarLike GLB]',id,error);

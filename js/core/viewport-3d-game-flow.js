@@ -174,7 +174,7 @@ export function createGameFlow3d(vp){
  };
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
  const zoomSmoother=createZoomSmoother3d(),zoomAnchorBuffer=[0,0,0],zoomLimits=[EDITOR_MIN_RADIUS_3D,EDITOR_MAX_RADIUS_3D];let zoomLoop=0,zoomLast=0;
- const zoomFrame=now=>{zoomLoop=0;const dt=Math.min(.1,(now-zoomLast)/1000);zoomLast=now;
+ const zoomFrame=now=>{zoomLoop=0;const dt=Math.min(.1,(now-zoomLast)/1000);zoomLast=now;editorPacer.activity(now);
   if(view3d.drag||!view3d.enabled||state.playing&&!scenePlayView()){zoomSmoother.cancel();return}
   if(zoomSmoother.advance(dt,(factor,anchor)=>zoomAboutAnchor3d(view3d,anchor,factor,zoomLimits[0],zoomLimits[1])))zoomLoop=requestAnimationFrame(zoomFrame)};
  canvas.addEventListener('wheel',e=>{if(!view3d.enabled||e.defaultPrevented)return;e.preventDefault();const gameView=state.playing&&!scenePlayView();if(gameView&&(isFps()||!gameIsRunning()||!implicitPlayerBehaviors()&&!activeSceneCamera(state.entities)))return;if(gameView&&STRATEGY_MODES_3D.includes(activeSceneCamera(state.entities)?.sceneCamera3d?.mode))return;if(!gameView&&!globalThis.__WARLIKE_BUILD__&&editorViewActive()){ // ED.SC.02: zoom toward the pointer, smoothed over a few frames
@@ -190,7 +190,7 @@ export function createGameFlow3d(vp){
  function tickFrame3d(now){
   // A lost WebGL context cannot draw: wait for the page to be reloaded.
   if(view3d.contextLost)return null;
-  // Editor at rest: a few images per second are enough (never in Play nor in a built game).
+  // Editor at rest: draw only on demand (never in Play nor in a built game).
   if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!document.hidden&&!editorPacer.shouldRender(now,{view:'3d',focused:document.hasFocus?.()!==false,animating:!!view3d.drag||editorKeys.size>0||hasAnimationEditorPreviews()||!!view3d.assetPlacementPreview||state.entities.some(o=>o.animationPreview||o.animatorPreview||o.fxEmitter?.preview||o.particleSystem?.preview||o.animationRig?.playOnStart||o.videoPlayer)}))return null;
   const frameMs=now-vp.previousTime;
   const dt=Math.min(.1,Math.max(0,(now-vp.previousTime)/1000));vp.previousTime=now;

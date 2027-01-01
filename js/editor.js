@@ -90,6 +90,7 @@ import {mountProjectCreateBrowser} from './ui/project-create-browser.js';
 import {installAnimatorControllerSceneDrop} from './ui/project-animator-assets.js';
 import {renderUI} from './ui/inspector.js';
 import {attachInput} from './core/input.js';
+import {editorCovered,invalidateEditorView} from './core/frame-pacing.js';
 import {startRenderer} from './core/renderer.js';
 import {createGameUiOverlay} from './core/ui-game-overlay.js';
 import {createUiRectTool,sceneUiVisible,setSceneUiVisible} from './ui/ui-rect-tool.js';
@@ -189,6 +190,7 @@ function audioFrame(timestamp){
  if(wasPlaying&&!state.playing)stopSources();
  wasPlaying=state.playing;
  updateAudioSources(timestamp/1000);
+ if(!state.playing&&editorCovered())return;
  updateUiFrame();
  unityMedia.update(state.entities,{playing:state.playing});
  if(timestamp-lastClock>300){clockText();lastClock=timestamp}
@@ -316,6 +318,7 @@ initWorkspace();
 // After initWorkspace: it creates the TileMap / TileSet tabs the Tile Palette docks into (Unity-style window, not a bar over the scene).
 initTilemapEditor2d(canvas);
 renderUI();
+new ResizeObserver(invalidateEditorView).observe(host);
 startRenderer(canvas,host);
 startGameSimulation();
 const viewport3d=init3d($('#canvas3d'),host,{toggle:$('#view3dToggle'),focus:$('#view3dFocus'),status:$('#view3dStatus')});

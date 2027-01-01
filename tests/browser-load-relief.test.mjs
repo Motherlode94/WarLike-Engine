@@ -105,3 +105,21 @@ test('undo history: oldest steps are dropped beyond the memory budget, never the
  assert.deepEqual(prefabs.map(e=>e.snapshot),['b','c','d']);
  assert.match(read('js/core/history.js'),/entries\.push\(\{label,snapshot,removedPrefabs,librarySize:removedPrefabs\?JSON\.stringify\(removedPrefabs\)\.length:0\}\);if\(entries\.length>limit\)entries\.shift\(\);trimHistory\(entries\);history\(\)\.cursor=entries\.length-1/);
 });
+
+test('opaque Hub blocks previews and demand rendering wakes each view independently',()=>{
+ let covered=true;
+ const pacer=createFramePacer({activeMs:180,idleIntervalMs:Infinity,covered:()=>covered});
+ pacer.activity(0);
+ for(const view of ['2d','3d'])assert.equal(pacer.shouldRender(10,{view,animating:true}),false);
+ covered=false;
+ for(const view of ['2d','3d']){
+  assert.equal(pacer.shouldRender(500,{view}),true);
+  assert.equal(pacer.shouldRender(60000,{view}),false);
+  assert.equal(pacer.shouldRender(60001,{view,animating:true}),true);
+ }
+ pacer.activity(61000);
+ for(const view of ['2d','3d']){
+  assert.equal(pacer.shouldRender(61001,{view,focused:false}),true);
+  assert.equal(pacer.shouldRender(61300,{view}),false);
+ }
+});

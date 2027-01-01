@@ -1,4 +1,3 @@
-// @ts-check
 
 const MAX_AGENTS = 4096;
 

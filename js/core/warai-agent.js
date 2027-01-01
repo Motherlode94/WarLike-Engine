@@ -1,4 +1,3 @@
-// @ts-check
 // WarAI — mémoire, perception et décision (WARAI.02).
 //
 // Deuxième brique de WarAI, au-dessus du planificateur WARAI.01

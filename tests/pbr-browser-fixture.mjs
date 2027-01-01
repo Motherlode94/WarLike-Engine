@@ -29,14 +29,14 @@ export function checkPbrPixels(){
  uniform('uEnvironmentSharp','uniform1i',6);
  uniform('uEnvironmentDiffuse','uniform1i',7);
  gl.activeTexture(gl.TEXTURE0);
- const sample=({metal=0,rough=.5,sun=[1,1,1],direction=[0,0,1],unlit=false,point=false,spot=false,flash=false,ambient=0,eye=[0,0,2],ibl=false}={})=>{
+ const sample=({metal=0,rough=.5,sun=[1,1,1],direction=[0,0,1],unlit=false,point=false,range=10,spot=false,flash=false,ambient=0,eye=[0,0,2],ibl=false}={})=>{
   vector('uEye',eye);uniform('uAmbient','uniform1f',ambient);
   uniform('uEnvironmentEnabled','uniform1i',ibl?1:0);
   uniform('uColor','uniform4fv',[.7,.2,.05,1]);uniform('uMetallic','uniform1f',metal);uniform('uRoughness','uniform1f',rough);
   vector('uSunColor',sun);vector('uSunDir',direction);uniform('uSunIntensity','uniform1f',point||flash?0:1);
   uniform('uUnlit','uniform1i',unlit?1:0);uniform('uLightCount','uniform1i',point?1:0);
   vector('uLightPos[0]',[0,0,2]);vector('uLightColor[0]',sun);vector('uLightDir[0]',[0,0,-1]);
-  uniform('uLightPower[0]','uniform1f',2);uniform('uLightRange[0]','uniform1f',10);uniform('uLightCone[0]','uniform1f',.9);uniform('uLightSpot[0]','uniform1f',spot?1:0);
+  uniform('uLightPower[0]','uniform1f',2);uniform('uLightRange[0]','uniform1f',range);uniform('uLightCone[0]','uniform1f',.9);uniform('uLightSpot[0]','uniform1f',spot?1:0);
   vector('uFlashPos',[0,0,2]);uniform('uFlashPower','uniform1f',flash?2:0);
   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
   const pixel=new Uint8Array(4);gl.readPixels(32,32,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);return Array.from(pixel);
@@ -55,6 +55,12 @@ export function checkPbrPixels(){
  require(pixels.ambientDielectric[0]>pixels.ambientRough[0],'Dielectric must retain indirect diffuse under ambient lighting');
  require(pixels.iblSmooth[0]>pixels.iblRough[0]+3,'HDR IBL metallic highlight must react to roughness');
  require(JSON.stringify(pixels.iblUnlit)===JSON.stringify(pixels.iblDisabledUnlit),'Unlit PBR must ignore IBL');
+ const outOfRange=sample({point:true,range:.5,ambient:0,ibl:true});
+ require(outOfRange.slice(0,3).every(v=>v===0),'No ambient or direct light beyond the point light radius');
+ vector('uEmissive',[0,.4,0]);
+ const glowing=sample({unlit:true,ibl:true,ambient:1,point:true});
+ require(glowing[1]>pixels.unlitBright[1]&&glowing[0]===pixels.unlitBright[0],'Unlit surfaces retain emission without direct or environment light');
+ vector('uEmissive',[0,0,0]);
  // A real imported panorama (not procedural sky) must change the same shader pixels.
  const hdrData=new Float32Array(8*4*3);
  for(let i=0;i<hdrData.length;i+=3){hdrData[i]=4.5;hdrData[i+1]=.05;hdrData[i+2]=.05}

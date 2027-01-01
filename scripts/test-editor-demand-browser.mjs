@@ -48,10 +48,27 @@ try{
   await page.click('#hubClose');
   await wake(closed);
   await idle();
-  const resting=await count();
   await page.locator('#'+id).hover();
+  await idle();
+  const resting=await count();
+  const radius=()=>page.evaluate(async()=> (await import('/js/core/viewport-3d-shared.js')).view3d.radius);
+  const initial=mode==='3d'?await radius():null;
   await page.mouse.wheel(0,-120);
   await wake(resting);
+  if(mode==='3d'){
+   // Zoom integrates over several frames with a capped dt on software GPUs.
+   await page.evaluate(async initial=>{
+    const {view3d}=await import('/js/core/viewport-3d-shared.js');
+    const start=performance.now();
+    let stable=0;
+    while(stable<4){
+     const previous=view3d.radius;
+     await new Promise(requestAnimationFrame);
+     stable=view3d.radius!==initial&&view3d.radius===previous?stable+1:0;
+     if(performance.now()-start>15000)throw Error('Zoom did not settle');
+    }
+   },initial);
+  }
   await idle();
   const changed=await count();
   await page.evaluate(async()=> (await import('/js/core/state.js')).notify());

@@ -32,7 +32,7 @@ export function workspacePayload(){
  captureWorkspace();
  return {workspaceMode:workspace.mode,workspaces:clone(workspace.scenes)};
 }
-export function restoreWorkspaces(data,retainCurrent=false){
+export function prepareWorkspaces(data){
  if(!data?.workspaces?.['2d']||!data.workspaces?.['3d'])return false;
  // Validate both scenes *before* changing live editor state.
  const next={};
@@ -57,6 +57,11 @@ export function restoreWorkspaces(data,retainCurrent=false){
    next[key]={entities,selected:clone(selected),nextId:Math.max(nextId,Number.isSafeInteger(slot.nextId)?slot.nextId:1),camera:clone(camera),game:clone(slot.game||null)};
   }
  }catch{return false}
+ return next;
+}
+export function restoreWorkspaces(data,retainCurrent=false){
+ const next=prepareWorkspaces(data);
+ if(!next)return false;
  const mode=retainCurrent?workspace.mode:(data.workspaceMode==='3d'?'3d':'2d');
  stopAnimationEditorPreviews();
  workspace.scenes=next;workspace.mode=mode;

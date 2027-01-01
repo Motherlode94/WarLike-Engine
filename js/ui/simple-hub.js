@@ -1,7 +1,7 @@
 import {ENGINE_VERSION} from '../core/engine-version.js';
 import {survivalSprites2d} from '../assets/survival-sprites-2d.js';
 import {nativeStatus,nativeDiagnostics} from '../core/native-3d.js';
-import {listProjects,hub,projectSummary,duplicateProject} from '../core/project-hub.js';
+import {listProjects,importHubFile,hub,projectSummary,duplicateProject} from '../core/project-hub.js';
 import {editorThemePresets,readableText} from './editor-palette.js';
 import {freeModels3d,freeSprites2d,freeAudioAssets,freeUiAssets} from '../assets/free-game-assets.js';
 import {quaterniusModels3d} from '../assets/quaternius-game-assets.js';
@@ -12,7 +12,23 @@ export function initSimpleHub(){
  const modal=document.getElementById('hubOverlay'),windowEl=modal?.querySelector('.hub-window');if(!windowEl||windowEl.dataset.simpleHub)return;windowEl.dataset.simpleHub='true';
  const create=modal.querySelector('.hub-create'),appearance=modal.querySelector('.hub-appearance'),projects=document.getElementById('hubProjects'),diagnostics=document.getElementById('hubDiagnostics'),message=document.getElementById('hubMessage'),search=document.getElementById('hubProjectSearch'),filter=document.getElementById('hubProjectFilter'),count=document.getElementById('hubProjectCount'),backup=document.getElementById('hubBackupAll'),close=document.getElementById('hubClose');
  const old=[...windowEl.children],header=make('header','simple-hub-heading'),brand=make('div','simple-hub-brand'),mark=make('span','simple-hub-mark','W');brand.append(mark,make('strong','','WarLike Hub'));
- const heading=make('h1','','Projets'),tools=make('div','simple-hub-toolbar'),newProject=make('button','hub-primary-button','＋ Nouveau projet');newProject.type='button';newProject.id='hubNewProject';tools.append(search,filter,newProject,close);header.append(heading,tools);
+ const importButton=make('button','hub-import-button','Importer un projet'),file=make('input');
+ importButton.type='button';importButton.id='hubImportProject';importButton.title='Ouvrir un projet ou une sauvegarde du Hub au format JSON';
+ file.type='file';file.accept='.json,application/json';file.hidden=true;file.id='hubImportFile';
+ importButton.onclick=()=>file.click();
+ file.onchange=async()=>{
+  const selected=file.files?.[0];file.value='';
+  if(!selected)return;
+  importButton.disabled=true;message.textContent='Import en cours…';
+  windowEl.inert=true;
+  try{
+   const ids=await importHubFile(selected);
+   message.textContent='';
+   document.dispatchEvent(new CustomEvent('warlike:hub-imported',{detail:ids}));
+  }catch(error){message.textContent='Import impossible · '+error.message}
+  finally{windowEl.inert=false;importButton.disabled=false}
+ };
+ const heading=make('h1','','Projets'),tools=make('div','simple-hub-toolbar'),newProject=make('button','hub-primary-button','＋ Nouveau projet');newProject.type='button';newProject.id='hubNewProject';tools.append(search,filter,importButton,newProject,close,file);header.append(heading,tools);
  const nav=make('nav','simple-hub-nav'),main=make('main','simple-hub-main');nav.setAttribute('aria-label','Navigation du Hub');nav.append(brand);
  const projectPanel=make('section','simple-hub-projects'),tableHead=make('div','hub-project-table-heading');tableHead.append(make('span','','☆'),make('span','','Nom du projet'),make('span','','Modifié'),make('span','','Éditeur'),make('span','',''));
  const browserTools=make('div','hub-browser-tools'),view=make('div','hub-view-switch');view.setAttribute('aria-label','Présentation des projets');let projectView='list',projectSort='recent';try{projectView=localStorage.getItem('warlike.hub.view.v2')||'list'}catch{}if(!['grid','list'].includes(projectView))projectView='list';
@@ -54,7 +70,7 @@ export function initSimpleHub(){
  cloud.append(make('h2','','Mon espace WarLike Cloud'),make('p','','Chaque compte retrouve ses projets Engine privés. Un jeu n’est publié que sur demande.'));
  const panels={projects:projectPanel,create,cloud,appearance,about,diagnostics};
  const titles={projects:'Mes projets',create:'Créer un jeu',cloud:'Cloud',appearance:'Apparence',about:'À propos / Sources',diagnostics:'Diagnostic du projet'};
- function show(tab){updateRuntimeStatus();for(const [name,panel] of Object.entries(panels))if(panel)panel.hidden=name!==tab;main.dataset.hubTab=tab;heading.textContent=titles[tab];search.hidden=filter.hidden=tab!=='projects';newProject.hidden=tab==='create'||tab==='cloud';nav.querySelectorAll('button[data-hub-tab]').forEach(b=>{const active=b.dataset.hubTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});if(tab==='cloud')document.dispatchEvent(new Event('warlike:cloud-opened'));if(tab==='create'){drawTemplates();document.getElementById('hubProjectName').focus()}}
+ function show(tab){updateRuntimeStatus();for(const [name,panel] of Object.entries(panels))if(panel)panel.hidden=name!==tab;main.dataset.hubTab=tab;heading.textContent=titles[tab];search.hidden=filter.hidden=importButton.hidden=tab!=='projects';newProject.hidden=tab==='create'||tab==='cloud';nav.querySelectorAll('button[data-hub-tab]').forEach(b=>{const active=b.dataset.hubTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});if(tab==='cloud')document.dispatchEvent(new Event('warlike:cloud-opened'));if(tab==='create'){drawTemplates();document.getElementById('hubProjectName').focus()}}
  for(const [tab,label] of [['projects','▱ Mes projets'],['create','＋ Créer'],['cloud','☁ Cloud'],['about','ⓘ À propos / Sources']]){const button=make('button','simple-hub-nav-item',label);button.type='button';button.dataset.hubTab=tab;button.onclick=()=>show(tab);nav.append(button)}
  const diagnosticLauncher=modal.querySelector('[data-hub-app="diagnostics"]');const diagnosticButton=make('button','simple-hub-nav-item','◉ Diagnostic du projet');diagnosticButton.type='button';diagnosticButton.onclick=()=>{diagnosticLauncher?.click();show('diagnostics')};nav.append(diagnosticButton);document.getElementById('hubDiagnosticsClose').addEventListener('click',()=>show('projects'));
  const settings=make('button','simple-hub-nav-item hub-settings-item','⚙ Paramètres');settings.type='button';settings.dataset.hubTab='appearance';settings.onclick=()=>show('appearance');nav.append(settings);

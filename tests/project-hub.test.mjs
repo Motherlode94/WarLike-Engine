@@ -134,3 +134,42 @@ test('new empty projects keep editor view metadata independent from scene conten
  openProject(id);if(workspace.mode!=='2d')switchWorkspace('2d');
  assert.deepEqual(state.camera,{x:0,y:0,zoom:1.5});
 });
+
+test('Hub imports a portable project under a new ID, preserves both workspaces and does not overwrite',async()=>{
+ const {importHubFile}=await import('../js/core/project-hub.js');
+ const source=createProject('Village','3d');
+ const snapshot=JSON.parse(elements.get('warlike.hub.project.'+source));
+ const original=structuredClone(snapshot);
+ snapshot.workspaces['2d'].entities.push({id:42,name:'Background',type:'object'});
+ const file={name:'Village.json',text:async()=>JSON.stringify(snapshot)};
+ const [id]=await importHubFile(file);
+ assert.notEqual(source,id);
+ assert.equal(hub.projectId,source);
+ assert.deepEqual(JSON.parse(elements.get('warlike.hub.project.'+source)),original);
+ assert.equal(listProjects().find(p=>p.id===id).name,'Village (2)');
+ openProject(id);
+ assert.equal(workspace.mode,'3d');
+ assert.equal(gameProject.id,id);
+ switchWorkspace('2d');
+ assert.equal(state.entities[0].name,'Background');
+ assert.equal(gameProject.id,id);
+});
+
+test('Hub restores a backup as separate projects and rejects partial, malformed or invalid model archives',async()=>{
+ const {importHubFile}=await import('../js/core/project-hub.js');
+ const first=createProject('Origine','2d');
+ const scene=JSON.parse(elements.get('warlike.hub.project.'+first));
+ const row={scene,meta:{id:first,name:'Copie locale',ownerId:'another-account'}};
+ const backup={format:'warlike.hub.backup.v1',projects:[row,row],importedModels:[]};
+ const load=value=>importHubFile({name:'archive.json',text:async()=>JSON.stringify(value)});
+ const previous=listProjects().length;
+ for(const invalid of [{},null,{...backup,projects:[row,{}]},{...backup,importedModels:[{}]}]){
+  await assert.rejects(load(invalid));
+  assert.equal(listProjects().length,previous);
+  assert.equal(hub.projectId,first);
+ }
+ const ids=await load(backup);
+ assert.equal(new Set([first,...ids]).size,3);
+ assert.equal(listProjects().length,previous+2);
+ for(const id of ids)assert.equal(listProjects().find(p=>p.id===id).ownerId,undefined);
+});

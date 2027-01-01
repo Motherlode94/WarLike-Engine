@@ -15,7 +15,7 @@ export const EDITOR_MIN_RADIUS_3D=.05;
 // Near plane follows precision zoom, keeps the normal depth precision at scene scale and moves away with a very
 // distant view (a thousandth of it), where 10 cm would leave no depth precision.
 export const editorNearClip3d=radius=>Math.max(.002,Math.min(.1,radius*.1),radius*.001);
-export const view3d={enabled:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
+export const view3d={enabled:false,animatedWater:false,yaw:-.68,pitch:.62,radius:25,target:[9,0,6],drag:null,gl:null,error:null,followPlayer:true};
 export const playableActor=entities=>lanActor(entities,findPlayerActor(entities,{mode:'3d'}));
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const V={

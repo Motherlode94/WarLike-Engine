@@ -828,7 +828,7 @@ body:not(.hub-open) .side-splitter:hover,body:not(.hub-open) .project-splitter:h
 body:not(.hub-open) .warlike-component-card{background:#292c30}
 body:not(.hub-open) .warlike-component-card>summary{background:#373a40}
 /* Hub uses a project-manager shell, not an editor popover */
-#hubOverlay{background:#15171bed;backdrop-filter:blur(3px);padding:clamp(10px,2vw,26px)}
+#hubOverlay{background:#15171b;backdrop-filter:none;padding:clamp(10px,2vw,26px)}
 #hubOverlay .hub-window{width:min(1280px,98vw);max-height:96dvh;background:#25282d;border:1px solid #4a4e55;border-radius:7px;box-shadow:0 25px 70px #000b}
 #hubOverlay .hub-heading{background:#30343a;padding:18px 26px;border-bottom:1px solid #17191d}
 #hubOverlay .hub-heading h2{font-size:22px;margin:5px 0}

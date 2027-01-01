@@ -1,4 +1,5 @@
 // @ts-check
+import {invalidateEditorView} from './frame-pacing.js';
 import {animatorDrivesPose} from './animator-api.js';
 import {beginVisibilityFrame,markRendered} from './render-visibility.js';
 import {hasObjectMesh3d} from './object-visual.js';
@@ -863,6 +864,7 @@ export function createRenderer3d(vp){
     for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
    }
    Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
+   invalidateEditorView();
    // The mesh is already drawable with its material factors. UV buffers are
    // ready before any texture becomes visible. Uploads are shared within
    // this model, and external (URL) textures across every model through the
@@ -903,7 +905,7 @@ export function createRenderer3d(vp){
      const texture=await textureFor(descriptor,key==='base'?0:1);
      if(!alive()||!texture)return;
      if(key==='base')mesh.texture=texture;else mesh.materialMaps[key]=texture;
-     entry.texturesLoaded++;
+     entry.texturesLoaded++;invalidateEditorView();
     }catch(/** @type {any} */error){if(alive())textureWarnings.push('Texture '+key+' : '+String(error?.message||error))}
    }));
    if(!alive())return;
@@ -915,7 +917,7 @@ export function createRenderer3d(vp){
    }
   }).catch(error=>{
    if(!alive())return;
-   disposeModel(entry);
+   disposeModel(entry);invalidateEditorView();
    const message=String(error.message||error);
    realGlbBuffers.set(id,{status:'error',message,lastUsedFrame:nativeFrame});
    console.warn('[WarLike GLB]',id,error);
@@ -993,6 +995,7 @@ export function createRenderer3d(vp){
   // EXPORT.STATUS.01 — in an exported game this line is for players, not for the author: only a message the game itself
   // shows (« 3D PLAY • texte ») is kept, without the editor's prefix; the mode and physics-engine label is not shown.
   if(/** @type {any} */(globalThis).__WARLIKE_BUILD__===true){const latest=state.playing&&sequenceRuntime.messages.length?sequenceRuntime.messages.at(-1).text:'';buttons.status.textContent=latest;buttons.status.hidden=!latest}
+  view3d.animatedWater=false;
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   // Scene visibility and active hierarchy affect global render contributions too,
   // not just meshes. A Game view (including export) ignores the editor eye.
@@ -1151,6 +1154,8 @@ view3d.lastViewport={width:w,height:h};
     // The camera of the pass being drawn (main view, camera stack or preview) is read back from the main program.
     const get=uniform=>gl.getUniform(program,uniform);
     const camera={eye:get(u.eye),right:get(u.right),up:get(u.up),forward:get(u.forward),aspect:get(u.aspect),projectionFactor:get(u.projectionFactor),near:get(u.nearClip),far:get(u.farClip),orthographic:u.orthographic?get(u.orthographic):false,orthoSize:u.orthoSize?get(u.orthoSize):5};
+    // Liquid surfaces use the clock for flow, ripples and steam. Only submitted surfaces keep the view awake.
+    if(!phase.frozen)view3d.animatedWater=true;
     waterPass.draw(cached.mesh,look,{camera,sunDir:solar.direction,sunColor:solar.color,sunIntensity:solar.intensity,ambient:solar.ambient,sky:solar.sky.map(v=>Math.pow(v,2.2)),exposure:renderQuality.exposure3d,fogDensity:fogFrame.legacyDensity,toneMapping:graphicsProfile3d().toneMapping,time:now/1000,ripples:waterRipples});
    },true,null);
   };

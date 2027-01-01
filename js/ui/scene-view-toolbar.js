@@ -55,7 +55,7 @@ export function initSceneViewToolbar(){
   const id=(sign>0?'+':'-')+axis,group=svg('g',{'data-view':id,cursor:'pointer'}),line=svg('line',{x1:c,y1:c,stroke:color,'stroke-width':sign>0?3:1.5}),head=svg('circle',{r:sign>0?7:5,fill:sign>0?color:'#2a313b',stroke:color,'stroke-width':1.5});
   const text=svg('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':9,'font-weight':700,fill:'#0f141a'});text.textContent=sign>0?axis.toUpperCase():'';
   const title=svg('title');title.textContent='Vue depuis '+id.toUpperCase();
-  group.append(title,line,head,text);group.addEventListener('click',()=>{const v=AXIS_VIEWS[id];view3d.followPlayer=false;view3d.yaw=v.yaw;view3d.pitch=v.pitch});
+  group.append(title,line,head,text);group.addEventListener('click',()=>{const v=AXIS_VIEWS[id];view3d.followPlayer=false;view3d.yaw=v.yaw;view3d.pitch=v.pitch;document.dispatchEvent(new Event('warlike:scene-navigation'))});
   parts.push({vector:vector.map(n=>n*sign),line,head,text,group});layer.append(group);
  }
  // Perspective / orthographic (Unity: the text under the scene gizmo). A display preference, like the grid.

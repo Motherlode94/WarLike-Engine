@@ -105,3 +105,44 @@ test('undo history: oldest steps are dropped beyond the memory budget, never the
  assert.deepEqual(prefabs.map(e=>e.snapshot),['b','c','d']);
  assert.match(read('js/core/history.js'),/entries\.push\(\{label,snapshot,removedPrefabs,librarySize:removedPrefabs\?JSON\.stringify\(removedPrefabs\)\.length:0\}\);if\(entries\.length>limit\)entries\.shift\(\);trimHistory\(entries\);history\(\)\.cursor=entries\.length-1/);
 });
+
+test('opaque Hub blocks previews and demand rendering wakes each view independently',()=>{
+ let covered=true;
+ const pacer=createFramePacer({activeMs:180,idleIntervalMs:Infinity,covered:()=>covered});
+ pacer.activity(0);
+ for(const view of ['2d','3d'])assert.equal(pacer.shouldRender(10,{view,animating:true}),false);
+ covered=false;
+ for(const view of ['2d','3d']){
+  assert.equal(pacer.shouldRender(500,{view}),true);
+  assert.equal(pacer.shouldRender(60000,{view}),false);
+  assert.equal(pacer.shouldRender(60001,{view,animating:true}),true);
+ }
+ pacer.activity(61000);
+ for(const view of ['2d','3d']){
+  assert.equal(pacer.shouldRender(61001,{view,focused:false}),true);
+  assert.equal(pacer.shouldRender(61300,{view}),false);
+ }
+});
+
+test('late catalog images and animation frames wake a resting editor',async()=>{
+ const {catalog,imageFor,spriteFrameFor}=await import('../js/assets/catalog.js');
+ const {editorPacer}=await import('../js/core/frame-pacing.js');
+ const previous=globalThis.Image,images=[];
+ globalThis.Image=class{set src(value){assert.equal(typeof this.onload,'function');images.push(this)}};
+ const asset={id:'late-image-test',spriteUrl:'base.png',frames:{walk:['frame.png']}};
+ catalog.push(asset);
+ try{
+  imageFor(asset.id);
+  spriteFrameFor(asset.id,'walk',0,true);
+  assert.equal(images.length,2);
+  for(const image of images){
+   editorPacer.shouldRender(performance.now()+1000);
+   assert.equal(editorPacer.shouldRender(performance.now()+2000),false);
+   image.onload();
+   assert.equal(editorPacer.shouldRender(performance.now()+3000),true);
+  }
+ }finally{
+  catalog.pop();
+  if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;
+ }
+});

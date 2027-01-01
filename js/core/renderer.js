@@ -14,7 +14,7 @@ function lightLayer2d(name,canvas){let c=lightLayers2d[name];if(!c){const el=doc
 // Rapier 2D turns colliders with the sprite about its pivot; the native solver keeps them axis-aligned.
 function turnCollider2d(ctx,o){if(gameProject.physics2d!=='rapier'||!Number(o.rotation))return;const p=spritePivot2d(o);ctx.translate(p.x,p.y);ctx.rotate(Number(o.rotation)*Math.PI/180);ctx.translate(-p.x,-p.y)}
 import {editedCollider,drawColliderHandles} from './collider-editor-2d.js';
-import {editorPacer,editorPacing} from './frame-pacing.js';import {hasAnimationEditorPreviews} from './animation-clips.js';
+import {editorPacer,editorPacing,invalidateEditorView} from './frame-pacing.js';import {hasAnimationEditorPreviews} from './animation-clips.js';
 import {editorHiddenIds,editorHiddenInactiveIds,effectEntitiesForView,effectOwnerVisible} from './active-hierarchy.js';
 import {spriteFlipX2d} from './animator-graph.js';
 import {findPlayerActor} from './player-actor.js';
@@ -47,11 +47,11 @@ import {worldCanvasCenter2d} from './ui-world-canvas.js';
 /** @param {CanvasRenderingContext2D} ctx @param {{canvas:any,raster:any,size:number[]}} w */
 function drawWorldCanvas2d(ctx,{canvas,raster,size}){const k=(Number(canvas.uiCanvas?.worldScale)||.01)*64,c=worldCanvasCenter2d(canvas);ctx.save();ctx.translate(c.x,c.y);ctx.rotate((Number(canvas.rotation)||0)*Math.PI/180);ctx.drawImage(raster.canvas,-size[0]*k/2,-size[1]*k/2,size[0]*k,size[1]*k);ctx.restore()}
 import clamp from '../../src/math/clamp.js';
-const skins={};for(const name of ['scout','soldier']){const img=new Image();img.src='./assets/characters/'+name+'.svg';skins[name]=img}
+const skins={};for(const name of ['scout','soldier']){const img=new Image();img.onload=invalidateEditorView;img.src='./assets/characters/'+name+'.svg';skins[name]=img}
 const importedSprites=new Map();
 function resolveImportedSprite(source){
  if(!source||!source.startsWith('data:image/png;base64,'))return null;
- if(!importedSprites.has(source)){const img=new Image();img.src=source;importedSprites.set(source,img);
+ if(!importedSprites.has(source)){const img=new Image();img.onload=invalidateEditorView;img.src=source;importedSprites.set(source,img);
  if(importedSprites.size>120)importedSprites.delete(importedSprites.keys().next().value)}
  return importedSprites.get(source);
 }
@@ -60,7 +60,7 @@ export function startRenderer(canvas,host){const screen=canvas.getContext('2d');
 const built=globalThis.__WARLIKE_BUILD__===true,live=state.playing||built,young=canvasYoung2d(built,now);if(!live)hidePostLayers2d(canvas);
 // Editor overlays (grid, selection, gizmos): outside Play, or in the Scene view during Play.
 let editorOverlay2d=!built&&editorViewActive();
-// Editor at rest: a few images per second are enough (never in Play nor in a built game).
+// Editor at rest: draw only on demand (never in Play nor in a built game).
 if(editorPacing.enabled&&!state.playing&&!globalThis.__WARLIKE_BUILD__&&!editorPacer.shouldRender(now,{view:'2d',focused:document.hasFocus?.()!==false,animating:hasAnimationEditorPreviews()||state.entities.some(o=>o.fxEmitter?.preview||o.particleSystem?.preview||o.animationPreview||o.videoPlayer)})){requestAnimationFrame(loop);return}const finishProfile=runtimeProfiler.frame(now,{mode:'2d',phase:state.playing?gameSession.phase:'editor',entities:state.entities.length}),endRenderProfile=profileStart('render2d');const dt=Math.min((now-last)/1000,.05);last=now;if(!state.playing){const hidden=editorHiddenIds(state.entities);tickFxRuntime(state.entities.filter(o=>!hidden.has(o.id)&&(o.fxEmitter?.preview||o.particleSystem?.preview)),dt,'2d')}const w=host.clientWidth,h=host.clientHeight;
 // One image of the view. With the detached Game view (game-view-detached.js) it is drawn twice: through
 // the game camera (copied into the Game window), then through the editor camera (this canvas).

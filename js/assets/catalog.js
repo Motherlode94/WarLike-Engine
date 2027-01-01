@@ -1,3 +1,4 @@
+import {invalidateEditorView} from '../core/frame-pacing.js';
 import {demoMaps} from './demo-maps.js';
 import {lifeTownSprites} from './life-sprites-2d.js';
 import {survivalSprites2d} from './survival-sprites-2d.js';
@@ -56,7 +57,7 @@ else if(asset.id==='medkit')art='<rect x="10" y="32" width="44" height="42" rx="
 return '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="96" viewBox="0 0 64 96"><title>'+esc(asset.name)+'</title>'+art+'</svg>'}
 export const animationClips=['idle','walk','run','attack','hurt','death','move','pulse','loop'];
 const cache=new Map();
-export function imageFor(id){if(cache.has(id))return cache.get(id);const asset=getAsset(id);if(!asset)return null;const img=new Image();img.src=asset.spriteUrl||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(asset));cache.set(id,img);return img}
+export function imageFor(id){if(cache.has(id))return cache.get(id);const asset=getAsset(id);if(!asset)return null;const img=new Image();img.onload=invalidateEditorView;img.src=asset.spriteUrl||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(asset));cache.set(id,img);return img}
 // Sprite pictures asked for and not loaded yet (the renderer waits for them before drawing the atmosphere of a built game).
 export function spritesLoading(){let n=0;for(const img of cache.values())if(!img.complete)n++;for(const img of frameCache.values())if(!img.complete)n++;return n}
 export function urlFor(id){const asset=getAsset(id);return asset?(asset.spriteUrl||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(asset))):''}
@@ -67,6 +68,6 @@ export function spriteFrameFor(id,animation,now,playing){
  const frames=asset.frames?.[animation==='run'?'walk':animation];
  if(!playing||!frames?.length)return imageFor(id);
  const url=frames[Math.floor(now/100)%frames.length];
- if(!frameCache.has(url)){const image=new Image();image.src=url;frameCache.set(url,image)}
+ if(!frameCache.has(url)){const image=new Image();image.onload=invalidateEditorView;image.src=url;frameCache.set(url,image)}
  const image=frameCache.get(url);return image.complete&&image.naturalWidth?image:imageFor(id);
 }

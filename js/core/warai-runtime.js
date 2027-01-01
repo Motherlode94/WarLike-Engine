@@ -19,6 +19,11 @@
 // WARAI.06 : formations d'escouade (ligne/colonne/coin/grille, slots
 // déterministes ancrés sur le chef) et couloirs de tir (jamais de tir à
 // travers un allié ou un neutre). Nœuds WarNode dans logic-sequences.js.
+// WARAI.08 : patrouille sur points Inspector (boucle ou aller-retour,
+// attente à chaque point, interrompue par le combat), secours des blessés
+// d'escouade (aller au blessé, soigner à portée, jamais ressusciter) et
+// dispersion de tir (écart angulaire déterministe, croît avec la distance
+// et la suppression ; 0° = ancien tir parfait).
 
 import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
@@ -102,7 +107,21 @@ function normalizeConfig(/** @type {any} */ component) {
     squadFormationSpacingM: clamp(finite(c.squadFormationSpacingM, d.squadFormationSpacingM), 0.5, 100),
     squadFormationWeight: clamp01(c.squadFormationWeight ?? d.squadFormationWeight),
     firingLaneEnabled: c.firingLaneEnabled !== false,
-    firingLaneRadiusM: clamp(finite(c.firingLaneRadiusM, d.firingLaneRadiusM), 0, 20)
+    firingLaneRadiusM: clamp(finite(c.firingLaneRadiusM, d.firingLaneRadiusM), 0, 20),
+    patrolEnabled: c.patrolEnabled !== false,
+    patrolPoints: typeof c.patrolPoints === 'string' ? c.patrolPoints : '',
+    patrolLoop: c.patrolLoop !== false,
+    patrolWaitSeconds: clamp(finite(c.patrolWaitSeconds, d.patrolWaitSeconds), 0, 600),
+    patrolArriveM: clamp(finite(c.patrolArriveM, d.patrolArriveM), 0.1, 100),
+    patrolWeight: clamp01(c.patrolWeight ?? d.patrolWeight),
+    rescueEnabled: c.rescueEnabled !== false,
+    rescueBelowHealth: clamp01(c.rescueBelowHealth ?? d.rescueBelowHealth),
+    rescueRangeM: clamp(finite(c.rescueRangeM, d.rescueRangeM), 0, 2000),
+    rescueReachM: clamp(finite(c.rescueReachM, d.rescueReachM), 0.1, 100),
+    rescueHealPerSecond: clamp(finite(c.rescueHealPerSecond, d.rescueHealPerSecond), 0, 10),
+    rescueWeight: clamp01(c.rescueWeight ?? d.rescueWeight),
+    fireSpreadDegrees: clamp(finite(c.fireSpreadDegrees, d.fireSpreadDegrees), 0, 45),
+    fireTargetRadiusM: clamp(finite(c.fireTargetRadiusM, d.fireTargetRadiusM), 0.01, 10)
   };
 }
 
@@ -160,10 +179,10 @@ export function warAISquadId(/** @type {any} */ entity, /** @type {any} */ compo
 /** Deterministic role modifiers: same table for every faction (WARAI.05). */
 export function warAIRoleModifiers(/** @type {string} */ role) {
   switch (role) {
-    case 'assault': return {preferredRangeScale: 0.7, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0.05};
-    case 'support': return {preferredRangeScale: 1.3, fireRangeScale: 1, fireIntervalScale: 0.85, fireDamageScale: 0.8, suppressionScale: 1.6, engageBonus: 0};
-    case 'marksman': return {preferredRangeScale: 1.6, fireRangeScale: 1.25, fireIntervalScale: 1.4, fireDamageScale: 1.5, suppressionScale: 1, engageBonus: 0};
-    default: return {preferredRangeScale: 1, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0};
+    case 'assault': return {preferredRangeScale: 0.7, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0.05, spreadScale: 1.15};
+    case 'support': return {preferredRangeScale: 1.3, fireRangeScale: 1, fireIntervalScale: 0.85, fireDamageScale: 0.8, suppressionScale: 1.6, engageBonus: 0, spreadScale: 1.3};
+    case 'marksman': return {preferredRangeScale: 1.6, fireRangeScale: 1.25, fireIntervalScale: 1.4, fireDamageScale: 1.5, suppressionScale: 1, engageBonus: 0, spreadScale: 0.45};
+    default: return {preferredRangeScale: 1, fireRangeScale: 1, fireIntervalScale: 1, fireDamageScale: 1, suppressionScale: 1, engageBonus: 0, spreadScale: 1};
   }
 }
 
@@ -231,6 +250,42 @@ export function warAIFiringLaneBlocker(entities, shooter, target, {
     if (Math.hypot(p.x - closestX, p.y - closestY) <= Math.max(0, finite(radiusM, 0.7))) return other;
   }
   return null;
+}
+
+/** Patrol points (WARAI.08): Inspector text "x,y ; x,y" in scene metres.
+ * Invalid entries are skipped, never guessed; empty text = no patrol. */
+export function warAIParsePatrolPoints(text) {
+  if (typeof text !== 'string') return [];
+  const points = [];
+  for (const part of text.split(';')) {
+    // A point needs exactly two finite coordinates separated by a comma.
+    const raw = part.split(',');
+    if (raw.length !== 2) continue;
+    const x = Number(raw[0].trim());
+    const y = Number(raw[1].trim());
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    points.push({x, y});
+    if (points.length >= 64) break;
+  }
+  return points;
+}
+
+/**
+ * Shot dispersion (WARAI.08): deterministic angular deviation in metres
+ * at the target. Same shot number, same deviation, every faction — no
+ * Math.random, so Play replays and tests are reproducible, and two units
+ * firing their nth shot get the same luck. 0 degrees = the old perfect
+ * hitscan. Suppression and role widen/narrow the cone.
+ */
+export function warAIShotDeviationM(shotIndex, distanceM, spreadDegrees, scale = 1) {
+  const spread = Math.max(0, finite(spreadDegrees, 0)) * Math.max(0, finite(scale, 1));
+  if (spread <= 0 || !(distanceM > 0)) return 0;
+  // Deterministic hash of the shot number -> uniform in [-1, 1].
+  let hash = (Math.trunc(finite(shotIndex, 0)) + 1) * 2654435761 >>> 0;
+  hash ^= hash >> 13;
+  hash = hash * 1274126177 >>> 0;
+  const uniform = (hash / 4294967295) * 2 - 1;
+  return Math.tan(spread * Math.PI / 180) * distanceM * uniform;
 }
 
 /** Health ratio when the scene exposes one; null when unknown (never guessed). */
@@ -429,6 +484,43 @@ export function warAIApplyDamage(target, damage) {
 }
 
 /**
+ * Rescue heal (WARAI.08): inverse of warAIApplyDamage on the same health
+ * systems, capped at full. A dead unit is never revived: health at zero
+ * or defeated stays dead, the rescuer only stabilises the living.
+ */
+export function warAIHeal(target, health01Amount) {
+  const amount = Math.max(0, finite(health01Amount, 0));
+  if (!target || amount <= 0 || !isAlive(target)) return false;
+  const before = warAIHealth01(target);
+  if (before === null || before <= 0 || before >= 1) return false;
+  const next01 = clamp01(before + amount);
+  const scripts = Array.isArray(target.warScripts) ? target.warScripts : [];
+  const script = scripts.find(item => item && item.enabled !== false &&
+    (item.name === 'RTSUnitHealth' || item.name === 'RTSUnitHealth.wls'));
+  if (script) {
+    const fields = scriptValues(target, 'RTSUnitHealth');
+    if (fields) {
+      const max = Math.max(1, finite(fields.maxHealth, 100));
+      if (fields.health === undefined && fields.currentHealth !== undefined) {
+        fields.currentHealth = Math.min(max, finite(fields.currentHealth, 0) + amount * max);
+        setWarScriptLiveField(target, 'RTSUnitHealth', 'currentHealth', fields.currentHealth);
+      } else {
+        fields.health = Math.min(max, finite(fields.health, 0) + amount * max);
+        setWarScriptLiveField(target, 'RTSUnitHealth', 'health', fields.health);
+      }
+      if (Number.isFinite(Number(target.health01))) target.health01 = next01;
+      return true;
+    }
+  }
+  if (Number.isFinite(Number(target.health01))) { target.health01 = next01; return true; }
+  if (Number.isFinite(Number(target.health)) && finite(target.maxHealth, 0) > 0) {
+    target.health = Math.min(finite(target.maxHealth, 0), Number(target.health) + amount * finite(target.maxHealth, 0));
+    return true;
+  }
+  return false;
+}
+
+/**
  * One WarAI runtime for a Play session. tick() is called by the Play frame
  * (runtime-session); outside Play nothing runs and no memory is kept.
  */
@@ -487,6 +579,12 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     delete entity._waraiFiringLaneBlockerId;
     delete entity._waraiLastHitAtMs;
     delete entity._waraiLastHitById;
+    delete entity._waraiPatrolIndex;
+    delete entity._waraiPatrolPoint;
+    delete entity._waraiRescueTargetId;
+    delete entity._waraiRescuing;
+    delete entity._waraiShotsHit;
+    delete entity._waraiLastShotHit;
     return true;
   }
 
@@ -655,15 +753,29 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       finite(entity._waraiSuppression, 0) >= config.suppressionThreshold;
     const slowdown = suppressed ? 1 / Math.max(0.05, 1 - config.suppressionFireSlowdown) : 1;
     record.nextShotAtMs = elapsedMs + config.fireIntervalSeconds * mods.fireIntervalScale * slowdown * 1000;
-    entity._waraiShotsFired = finite(entity._waraiShotsFired, 0) + 1;
+    const shotIndex = finite(entity._waraiShotsFired, 0);
+    entity._waraiShotsFired = shotIndex + 1;
     entity._waraiLastShotAtMs = elapsedMs;
-    target.entity._waraiLastHitAtMs = elapsedMs;
-    target.entity._waraiLastHitById = String(entity.id);
+    // Dispersion (WARAI.08): angular deviation grows with distance, doubles
+    // under suppression, narrows for a marksman. A miss still suppresses at
+    // half rate (rounds cracking past) but deals no damage and does not
+    // count as a hit for cover direction.
+    const deviationM = Math.abs(warAIShotDeviationM(shotIndex, target.distanceM,
+      config.fireSpreadDegrees, (mods.spreadScale || 1) * (suppressed ? 2 : 1)));
+    const hit = deviationM <= config.fireTargetRadiusM;
+    entity._waraiLastShotHit = hit;
+    entity._waraiLastShotDeviationM = deviationM;
+    if (hit) {
+      entity._waraiShotsHit = finite(entity._waraiShotsHit, 0) + 1;
+      target.entity._waraiLastHitAtMs = elapsedMs;
+      target.entity._waraiLastHitById = String(entity.id);
+      warAIApplyDamage(target.entity, config.fireDamage * mods.fireDamageScale);
+    }
     if (config.suppressionEnabled && target.entity.waraiAgent?.suppressionEnabled !== false) {
       target.entity._waraiSuppression = clamp01(
-        finite(target.entity._waraiSuppression, 0) + config.suppressionPerHit * mods.suppressionScale);
+        finite(target.entity._waraiSuppression, 0) +
+        config.suppressionPerHit * mods.suppressionScale * (hit ? 1 : 0.5));
     }
-    warAIApplyDamage(target.entity, config.fireDamage * mods.fireDamageScale);
     return true;
   }
 
@@ -711,6 +823,52 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       record.lastDestinationKey = null;
     }
 
+    if (decision.id === 'patrol' && record.patrolPointM) {
+      const targetM = record.patrolPointM;
+      entity._waraiPatrolIndex = record.patrolIndex;
+      entity._waraiPatrolPoint = {...targetM};
+      const origin = positionOf(entity, mode);
+      const distanceM = Math.hypot(targetM.x - origin.x, targetM.y - origin.y);
+      if (distanceM <= config.patrolArriveM) {
+        // Arrived: wait at the point, then the context advances the index.
+        if (record.lastDestinationKey !== null) {
+          resetPath(entity);
+          record.ownDestinationPx = null;
+          record.lastDestinationKey = null;
+        }
+        return;
+      }
+      const key = `patrol:${record.patrolIndex}:${Math.round(targetM.x * 2)}:${Math.round(targetM.y * 2)}`;
+      if (!decision.switched && key === record.lastDestinationKey) return;
+      record.lastDestinationKey = key;
+      record.ownDestinationPx = {x: targetM.x * PX, y: targetM.y * PX};
+      setDestination(entities, entity, {x: targetM.x * PX, y: targetM.y * PX}, mode);
+      return;
+    }
+    if (decision.id === 'rescue' && record.rescueTarget) {
+      const wounded = record.rescueTarget;
+      entity._waraiRescueTargetId = String(wounded.id);
+      const origin = positionOf(entity, mode);
+      const targetPos = positionOf(wounded, mode);
+      const distanceM = Math.hypot(targetPos.x - origin.x, targetPos.y - origin.y);
+      entity._waraiRescuing = distanceM <= config.rescueReachM;
+      if (entity._waraiRescuing) {
+        if (record.lastDestinationKey !== null) {
+          resetPath(entity);
+          record.ownDestinationPx = null;
+          record.lastDestinationKey = null;
+        }
+        return;
+      }
+      const key = `rescue:${wounded.id}:${Math.round(targetPos.x)}:${Math.round(targetPos.y)}`;
+      if (!decision.switched && key === record.lastDestinationKey) return;
+      record.lastDestinationKey = key;
+      record.ownDestinationPx = {x: targetPos.x * PX, y: targetPos.y * PX};
+      setDestination(entities, entity, {x: targetPos.x * PX, y: targetPos.y * PX}, mode);
+      return;
+    }
+    entity._waraiRescuing = false;
+    if (decision.id !== 'rescue') entity._waraiRescueTargetId = null;
     if (decision.id === 'formation' && record.formationSlotM) {
       const targetM = record.formationSlotM;
       const key = `formation:${record.formation}:${Math.round(targetM.x * 2)}:${Math.round(targetM.y * 2)}`;
@@ -837,7 +995,13 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       squadLeader: null,
       squadFocusId: null,
       ownDestinationPx: carry?.ownDestinationPx || null,
-      manualOrder: carry?.manualOrder === true
+      manualOrder: carry?.manualOrder === true,
+      patrolPoints: config.patrolEnabled ? warAIParsePatrolPoints(config.patrolPoints) : [],
+      patrolIndex: carry?.patrolIndex || 0,
+      patrolDirection: carry?.patrolDirection || 1,
+      patrolWaitUntilMs: carry?.patrolWaitUntilMs || 0,
+      patrolPointM: null,
+      rescueTarget: null
     };
     const brain = createUtilityBrain({
       switchMargin: config.switchMargin,
@@ -874,6 +1038,25 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
             ctx.formationSlotDistanceM !== null &&
             ctx.formationSlotDistanceM > Math.max(0.6, config.squadFormationSpacingM * 0.3),
           score: () => config.squadFormationWeight
+        },
+        {
+          // Patrol (WARAI.08) sits above Hold, below Formation/Regroup:
+          // combat, cover and retreat all interrupt it, and the unit
+          // resumes the route once the area is quiet again.
+          id: 'patrol',
+          enabled: (/** @type {any} */ ctx) => ctx.patrolAvailable === true,
+          score: () => config.patrolWeight
+        },
+        {
+          // Rescue (WARAI.08) is urgent so it beats Engage, but a rescuer
+          // under fire or suppressed takes cover first (score halved),
+          // and Retreat (0.95) still wins over a dying rescuer.
+          id: 'rescue',
+          urgent: true,
+          enabled: (/** @type {any} */ ctx) => ctx.rescueAvailable === true,
+          score: (/** @type {any} */ ctx) => ctx.underFire || ctx.suppressed
+            ? config.rescueWeight * 0.5
+            : config.rescueWeight
         },
         {
           id: 'retreat',
@@ -937,6 +1120,59 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           ? Math.hypot(record.formationSlotM.x - origin.x,
               record.formationSlotM.y - origin.y)
           : null;
+        // Patrol (WARAI.08): advance the point index after arrival + wait.
+        record.patrolPointM = null;
+        if (record.patrolPoints.length) {
+          if (record.patrolIndex >= record.patrolPoints.length) record.patrolIndex = 0;
+          let point = record.patrolPoints[record.patrolIndex];
+          const atPoint = Math.hypot(point.x - origin.x, point.y - origin.y) <= config.patrolArriveM;
+          if (atPoint && record.patrolPoints.length > 1) {
+            if (!record.patrolWaitUntilMs) {
+              record.patrolWaitUntilMs = elapsedMs + config.patrolWaitSeconds * 1000;
+            } else if (elapsedMs >= record.patrolWaitUntilMs) {
+              record.patrolWaitUntilMs = 0;
+              if (config.patrolLoop) {
+                record.patrolIndex = (record.patrolIndex + 1) % record.patrolPoints.length;
+              } else {
+                let next = record.patrolIndex + record.patrolDirection;
+                if (next < 0 || next >= record.patrolPoints.length) {
+                  record.patrolDirection = -record.patrolDirection;
+                  next = record.patrolIndex + record.patrolDirection;
+                }
+                record.patrolIndex = clamp(next, 0, record.patrolPoints.length - 1);
+              }
+              point = record.patrolPoints[record.patrolIndex];
+            }
+          } else if (!atPoint) {
+            record.patrolWaitUntilMs = 0;
+          }
+          record.patrolPointM = point;
+          entity._waraiPatrolIndex = record.patrolIndex;
+          entity._waraiPatrolPoint = {...point};
+        }
+        // Rescue (WARAI.08): most wounded living squadmate in range.
+        record.rescueTarget = null;
+        if (config.rescueEnabled && record.squadMembers?.length > 1 &&
+            !(health01 !== null && health01 <= config.retreatBelowHealth)) {
+          let best = null;
+          for (const mate of record.squadMembers) {
+            if (mate === record) continue;
+            const wounded = mate.entity;
+            if (wounded.enabled === false || wounded._sequenceDestroyed) continue;
+            if (record.inactive.has(wounded.id) || !isAlive(wounded)) continue;
+            const mateHealth = warAIHealth01(wounded);
+            if (mateHealth === null || mateHealth <= 0 || mateHealth > config.rescueBelowHealth) continue;
+            const matePos = positionOf(wounded, record.mode);
+            const distanceM = Math.hypot(matePos.x - origin.x, matePos.y - origin.y);
+            if (distanceM > config.rescueRangeM) continue;
+            if (!best || mateHealth < best.health ||
+                mateHealth === best.health && distanceM < best.distanceM) {
+              best = {entity: wounded, health: mateHealth, distanceM};
+            }
+          }
+          record.rescueTarget = best ? best.entity : null;
+        }
+        entity._waraiRescueTargetId = record.rescueTarget ? String(record.rescueTarget.id) : null;
         return {
           selfPosition: origin,
           health01,
@@ -947,6 +1183,8 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           isLeader: record.role === 'leader',
           distanceToLeaderM: leaderDistanceM,
           formationSlotDistanceM,
+          patrolAvailable: !!record.patrolPointM,
+          rescueAvailable: !!record.rescueTarget,
           coverAvailable: !!record.coverPoint && !!coverThreat &&
             (underFire || suppressed || (health01 !== null && health01 <= config.coverBelowHealth))
         };
@@ -1132,7 +1370,10 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
           retreatPointM: record.retreatPointM,
           retreatForId: record.retreatForId,
           ownDestinationPx: record.ownDestinationPx,
-          manualOrder: record.manualOrder
+          manualOrder: record.manualOrder,
+          patrolIndex: record.patrolIndex,
+          patrolDirection: record.patrolDirection,
+          patrolWaitUntilMs: record.patrolWaitUntilMs
         };
         forget(entity);
         record = register(entity, config, factionId, carry);
@@ -1205,6 +1446,19 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     // before anyone fires, not one frame later.
     if (hasSquads) coordinateSquads(playMode);
     for (const record of records.values()) tryFire(record, entities, record.mode, inactive);
+    // Rescue healing (WARAI.08): only while actually at the wounded
+    // squadmate, hands busy — no firing from the rescue action.
+    for (const record of records.values()) {
+      if (record.entity._waraiAction !== 'rescue' || !record.rescueTarget) continue;
+      const origin = positionOf(record.entity, record.mode);
+      const targetPos = positionOf(record.rescueTarget, record.mode);
+      const inReach = Math.hypot(targetPos.x - origin.x, targetPos.y - origin.y) <=
+        record.config.rescueReachM;
+      record.entity._waraiRescuing = inReach;
+      if (inReach) {
+        warAIHeal(record.rescueTarget, record.config.rescueHealPerSecond * dtMs / 1000);
+      }
+    }
     return {agents: records.size, processed: result.processed, elapsedMs};
   }
 
@@ -1235,6 +1489,11 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
         formation: record.formation || 'none',
         formationSlot: record.formationSlotM ? {...record.formationSlotM} : null,
         firingLaneBlocked: record.entity._waraiFiringLaneBlocked === true,
+        patrolIndex: record.patrolPoints.length ? record.patrolIndex : null,
+        patrolPoint: record.patrolPointM ? {...record.patrolPointM} : null,
+        rescueTargetId: record.rescueTarget ? String(record.rescueTarget.id) : null,
+        rescuing: record.entity._waraiRescuing === true,
+        shotsHit: finite(record.entity._waraiShotsHit, 0),
         suppression: clamp01(record.entity._waraiSuppression),
         suppressed: record.entity._waraiSuppressed === true,
         coverPoint: record.coverPoint ? {x: record.coverPoint.x, y: record.coverPoint.y} : null

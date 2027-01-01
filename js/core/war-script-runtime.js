@@ -204,6 +204,10 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(field==='lineOfSightClear')return agent._waraiLineOfSightClear===true;
    if(field==='formation')return String(agent._waraiFormation||agent.waraiAgent?.squadFormation||'none');
    if(field==='firingLaneBlocked')return agent._waraiFiringLaneBlocked===true;
+   if(field==='patrolIndex')return Number(agent._waraiPatrolIndex)||0;
+   if(field==='rescueTargetId'){const id=agent._waraiRescueTargetId;return id===null||id===undefined?0:(Number.isFinite(Number(id))?Number(id):String(id));}
+   if(field==='rescuing')return agent._waraiRescuing===true;
+   if(field==='shotsHit')return Number(agent._waraiShotsHit)||0;
    throw Error('Propriété WarAI inconnue : '+name);
   }
   if(name==='enabled')return component?.enabled!==false;if(name==='isActiveAndEnabled')return component?.enabled!==false&&entity.enabled!==false;
@@ -379,6 +383,13 @@ export function createScriptApi(entity,ctx,clock,component,scripts=null){
    if(method==='GetShotsFired'){arity(0);return read('warai.shotsFired')}
    if(method==='GetFormation'){arity(0);return read('warai.formation')}
    if(method==='IsFiringLaneBlocked'){arity(0);return read('warai.firingLaneBlocked')}
+   if(method==='GetPatrolIndex'){arity(0);return read('warai.patrolIndex')}
+   if(method==='GetRescueTargetId'){arity(0);return read('warai.rescueTargetId')}
+   if(method==='IsRescuing'){arity(0);return read('warai.rescuing')}
+   if(method==='GetShotsHit'){arity(0);return read('warai.shotsHit')}
+   if(method==='SetPatrol'){arity(1);const cfg=needComponent();
+    if(typeof args[0]!=='string')throw Error('WarAI.SetPatrol attend les points « x,y ; x,y » en mètres.');
+    cfg.patrolPoints=args[0];cfg.patrolEnabled=args[0].trim()!=='';return null;}
    if(method==='SetFormation'){arity(1);const cfg=needComponent();
     if(!warAIFormations.includes(args[0]))throw Error('Formation WarAI invalide : '+args[0]+' (none, line, column, wedge, grid).');
     cfg.squadFormation=args[0];return null;}

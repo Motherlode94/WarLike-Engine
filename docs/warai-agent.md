@@ -1,4 +1,4 @@
-# WarAI — mémoire, perception, décision et Play (WARAI.02 à WARAI.06)
+# WarAI — mémoire, perception, décision et Play (WARAI.02 à WARAI.08)
 
 Deuxième brique de WarAI, au-dessus du planificateur
 [WARAI.01](warai-cognitive-core.md) qui décide **quand** un agent réfléchit.
@@ -20,7 +20,8 @@ un avantage.
 | Accès depuis WarNode / Blueprint | Disponible (WARAI.06) |
 | Formations d'escouade, couloirs de tir | Disponible, testé (WARAI.06) |
 | Ligne de vue, tir à vue, couvert (WARAI.04) | Disponible, testé |
-| Autres comportements (patrouille, secours…) | **Pas encore** |
+| Patrouille, secours d'escouade, dispersion (WARAI.08) | Disponible, testé |
+| Reddition, intentions partagées | **Pas encore** |
 
 Depuis WARAI.03, Hardi pose le composant **WarAI Agent** sur une unité dans
 l'Inspector et Play l'appelle automatiquement. Le code JavaScript peut
@@ -331,10 +332,48 @@ dans `tests/warai-runtime.test.mjs`.
 
 ### Ce qui ne fonctionne pas encore (limites honnêtes)
 
-- Pas de dispersion, pas d'animation de tir/suppression inventée.
+- Pas d'animation de tir/suppression inventée (la dispersion WARAI.08 est un écart angulaire, pas une animation).
 - Pas d'évitement latéral quand le couloir de tir est bloqué : le tir attend.
 - Ligne de vue AABB, pas la géométrie exacte ; terrain jamais bloquant.
 - Slots de formation et points de couvert/repli sans validation NavMesh propre : le NavMesh décide du chemin, un point inaccessible peut échouer.
-- Pas de patrouille, secours, reddition ni intentions partagées par radio (positions seulement).
+- Pas de reddition ni intentions partagées par radio (positions seulement).
 - Couvert seulement sur décors tagués ; repli seulement si la santé est exposée.
 - Checks verts ≠ gameplay certifié : recette Play de Hardi sur ses scénarios.
+
+
+## WARAI.08 — patrouille, secours, dispersion
+
+- **Patrouille** : points Inspector `patrolPoints` au format
+  `x,y ; x,y` en mètres de scène (entrées invalides ignorées, jamais
+  devinées), boucle ou aller-retour (`patrolLoop`), attente à chaque
+  point (`patrolWaitSeconds`), rayon d'arrivée (`patrolArriveM`). Poids
+  0,45 : au-dessus de Tenir, sous Formation/Regrouper — le combat, le
+  couvert et le repli interrompent la patrouille, elle reprend ensuite.
+  Lisible : `_waraiPatrolIndex`, `_waraiPatrolPoint` ; WarScript
+  `WarAI.SetPatrol("10,0 ; 20,0")` / `GetPatrolIndex()`, WarNode
+  `waraiSetPatrol`. Un ordre manuel reste prioritaire.
+- **Secours** : le membre d'escouade vivant le plus blessé sous
+  `rescueBelowHealth` (0,35) et dans `rescueRangeM` (40 m) attire un
+  secouriste ; à `rescueReachM` (2,2 m) il soigne
+  `rescueHealPerSecond` (0,06 de santé/s, plafonné à pleine santé, mêmes
+  systèmes de santé que les dégâts). Jamais de résurrection : santé zéro
+  ou vaincu reste mort. Poids urgent 0,93 (bat Engager), divisé par deux
+  sous le feu ou sous suppression (le couvert passe d'abord), repli du
+  secouriste toujours prioritaire. Pas de tir pendant le secours.
+  Lisible : `_waraiRescueTargetId`, `_waraiRescuing` ; WarScript
+  `GetRescueTargetId()` / `IsRescuing()`, condition WarNode
+  `waraiRescuing`. Solo : aucun secours.
+- **Dispersion** : écart angulaire max `fireSpreadDegrees` (1,2° par
+  défaut, 0 = ancien tir parfait), déviation en mètres à la cible
+  croissante avec la distance, doublée sous suppression, réduite pour le
+  tireur d'élite (×0,45), élargie pour le soutien (×1,3). Déterministe
+  par numéro de tir : même tir, même écart, toutes factions, aucun
+  hasard — les replays Play sont reproductibles. Touché si la déviation
+  reste dans `fireTargetRadiusM` (0,35 m) ; un raté ne fait aucun dégât
+  mais supprime à mi-taux. Lisible : `_waraiShotsHit`,
+  `_waraiLastShotHit`, WarScript `GetShotsHit()`.
+- Preuves : `tests/warai-runtime.test.mjs` 43/43 (patrouille
+  boucle/aller-retour/attente/interruption combat, secours
+  déplacement+soin+plafond+non-résurrection, dispersion
+  déterminisme/distance/ratés à longue portée). Checks verts ≠ gameplay
+  certifié : recette Play de Hardi restante.

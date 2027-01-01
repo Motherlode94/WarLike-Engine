@@ -125,7 +125,7 @@ test('disabled or removed agents are unregistered and cleaned', () => {
   assert.equal(runtime.snapshot().agents.length, 0, 'removed entity leaves no orphan agent');
 });
 
-import {warAIApplyDamage, warAIHasLineOfSight, warAISquadId} from '../js/core/warai-runtime.js';
+import {warAIApplyDamage, warAIHasLineOfSight, warAISquadId, warAIParsePatrolPoints, warAIShotDeviationM, warAIHeal} from '../js/core/warai-runtime.js';
 
 function wall(id, xM, extra = {}) {
   return {id, name: `wall-${id}`, x: xM * PX - PX / 2, y: -2 * PX, w: PX, h: 3 * PX,
@@ -156,6 +156,10 @@ test('WARAI.04 fire: hitscan only with clear line of sight, at cadence, same for
   const b = agentUnit(2, 1, 15, {health01: 1});
   a.waraiAgent.preferredRangeM = 20;
   b.waraiAgent.preferredRangeM = 20;
+  // Cadence/health equality is measured without dispersion (WARAI.08
+  // covers spread separately): suppression timing alone must not differ.
+  a.waraiAgent.fireSpreadDegrees = 0;
+  b.waraiAgent.fireSpreadDegrees = 0;
   run(runtime, [a, b], 12); // 3 s of Play
   assert.ok(a._waraiShotsFired >= 2, `a fired ${a._waraiShotsFired}`);
   assert.equal(a._waraiShotsFired, b._waraiShotsFired, 'same cadence, no faction advantage');
@@ -847,4 +851,108 @@ test('perception picks up a faction assigned to scenery between ticks',()=>{
  run(runtime,[self,target]);
  assert.equal(self._waraiAction,'engage');
  assert.equal(String(self._waraiTargetId),'2');
+});
+
+
+test('WARAI.08 patrol: Inspector points, wait, loop and ping-pong', () => {
+  assert.deepEqual(warAIParsePatrolPoints('10,0 ; 20,5; bad; 1,2,3 ; -3, 4'),
+    [{x: 10, y: 0}, {x: 20, y: 5}, {x: -3, y: 4}]);
+  assert.deepEqual(warAIParsePatrolPoints(''), []);
+  const runtime = fakeNav();
+  const self = agentUnit(1, 0, 0);
+  self.waraiAgent.patrolPoints = '10,0 ; 20,0';
+  self.waraiAgent.patrolWaitSeconds = 1;
+  run(runtime, [self]);
+  assert.equal(self._waraiAction, 'patrol');
+  assert.equal(self._waraiPatrolIndex, 0);
+  assert.ok(self._testDestination && self._testDestination.x === 10 * PX,
+    'destination is the first patrol point');
+  // Arrive at point 0, wait, then head to point 1.
+  self.x = 10 * PX;
+  run(runtime, [self], 2);
+  assert.equal(self._waraiPatrolIndex, 0, 'waiting at the point');
+  run(runtime, [self], 6);
+  assert.equal(self._waraiPatrolIndex, 1, 'advanced after the wait');
+  assert.ok(self._testDestination && self._testDestination.x === 20 * PX);
+  // Loop back to point 0 after the last point.
+  self.x = 20 * PX;
+  run(runtime, [self], 10);
+  assert.equal(self._waraiPatrolIndex, 0, 'loop wraps to the first point');
+  // Combat interrupts the patrol.
+  const hostile = unit(2, 1, 45, {health01: 1});
+  run(runtime, [self, hostile]);
+  assert.equal(self._waraiAction, 'engage', 'hostile interrupts patrol');
+  // Ping-pong without loop.
+  const rt2 = fakeNav();
+  const walker = agentUnit(1, 0, 20);
+  walker.waraiAgent.patrolPoints = '0,0 ; 10,0 ; 20,0';
+  walker.waraiAgent.patrolLoop = false;
+  walker.waraiAgent.patrolWaitSeconds = 0;
+  run(rt2, [walker], 4);
+  assert.equal(walker._waraiPatrolIndex, 0);
+  walker.x = 0;
+  run(rt2, [walker], 4);
+  assert.equal(walker._waraiPatrolIndex, 1, 'ping-pong heads back instead of wrapping');
+});
+
+test('WARAI.08 rescue: goes to the wounded squadmate, heals, never revives', () => {
+  const runtime = fakeNav();
+  const rescuer = squadUnit(1, 0, 0, 'alpha', {health01: 1});
+  const wounded = squadUnit(2, 0, 10, 'alpha', {health01: 0.2});
+  wounded.waraiAgent.fireEnabled = false;
+  run(runtime, [rescuer, wounded]);
+  assert.equal(rescuer._waraiAction, 'rescue');
+  assert.equal(rescuer._waraiRescueTargetId, '2');
+  assert.ok(rescuer._testDestination && rescuer._testDestination.x > rescuer.x,
+    'moves toward the wounded squadmate');
+  // In reach: healing over time, capped at full.
+  rescuer.x = 9 * PX;
+  const before = wounded.health01;
+  run(runtime, [rescuer, wounded], 8); // 2 s at 0.06/s
+  assert.equal(rescuer._waraiRescuing, true);
+  assert.ok(wounded.health01 > before + 0.08, `healed ${before} -> ${wounded.health01}`);
+  run(runtime, [rescuer, wounded], 80);
+  assert.ok(wounded.health01 <= 1, 'heal capped at full health');
+  // Dead is dead: no rescue, no revive.
+  const rt2 = fakeNav();
+  const medic = squadUnit(1, 0, 0, 'alpha', {health01: 1});
+  const dead = squadUnit(2, 0, 5, 'alpha', {health01: 0});
+  run(rt2, [medic, dead]);
+  assert.notEqual(medic._waraiAction, 'rescue');
+  assert.equal(warAIHeal(dead, 0.5), false);
+  assert.equal(dead.health01, 0);
+  // Solo unit has nobody to rescue; healthy squadmate needs none.
+  const rt3 = fakeNav();
+  const solo = agentUnit(1, 0, 0, {health01: 1});
+  run(rt3, [solo, unit(2, 0, 5, {health01: 0.2})]);
+  assert.notEqual(solo._waraiAction, 'rescue');
+});
+
+test('WARAI.08 dispersion: deterministic, grows with distance, 0 degrees is perfect', () => {
+  assert.equal(warAIShotDeviationM(3, 24, 0), 0);
+  assert.equal(warAIShotDeviationM(3, 24, 1.2), warAIShotDeviationM(3, 24, 1.2),
+    'same shot number, same deviation, every faction');
+  const near = Math.abs(warAIShotDeviationM(5, 6, 2));
+  const far = Math.abs(warAIShotDeviationM(5, 24, 2));
+  assert.ok(far > near * 3.9, 'deviation scales with distance');
+  // Long range with wide spread: some shots miss, no damage on a miss.
+  const runtime = fakeNav();
+  const shooter = agentUnit(1, 0, 0, {health01: 1});
+  shooter.waraiAgent.preferredRangeM = 30;
+  shooter.waraiAgent.fireRangeM = 30;
+  shooter.waraiAgent.fireSpreadDegrees = 3;
+  shooter.waraiAgent.fireIntervalSeconds = 0.25;
+  const target = unit(2, 1, 24, {health01: 1});
+  run(runtime, [shooter, target], 40);
+  assert.ok(shooter._waraiShotsFired >= 8, `fired ${shooter._waraiShotsFired}`);
+  assert.ok(shooter._waraiShotsHit < shooter._waraiShotsFired, 'some shots miss at range');
+  assert.ok(shooter._waraiShotsHit > 0, 'some shots still hit');
+  assert.ok(Math.abs((1 - target.health01) - shooter._waraiShotsHit * 0.08) < 1e-9,
+    'damage only from hits');
+  // Close range, default spread: every shot lands inside the target radius.
+  const rt2 = fakeNav();
+  const close = agentUnit(1, 0, 0, {health01: 1});
+  close.waraiAgent.preferredRangeM = 20;
+  run(rt2, [close, unit(2, 1, 10, {health01: 1})], 12);
+  assert.equal(close._waraiShotsHit, close._waraiShotsFired);
 });

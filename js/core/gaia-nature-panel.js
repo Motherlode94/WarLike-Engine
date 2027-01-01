@@ -3,6 +3,7 @@
 // Every action edits the selected terrain entity and is one Undo step.
 import {terrainBiomePresets,terrainBiomeSettings,terrainReliefPresets,terrainReliefLabels,generateTerrainRelief,autoPaintTerrain,terrainNatureLook,keepObjectsOnTerrain} from './gaia-terrain-generator.js';
 import {scatterInstances,ensureTerrainScatter,scatterKinds,scatterKindIds,fillTerrainScatter,validTerrainScatter} from './gaia-scatter.js';
+import {planGaiaBuildings,settlementProfiles} from './gaia-city-builder.js';
 import {validRiver,carveRiverBed} from './gaia-water.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 
@@ -56,7 +57,7 @@ export function createGaiaInspectorPanel({onCategoryChange}){
 }
 
 const suggestedHeight={hills:.08,mountains:.28,cliffs:.18,valley:.22,plateau:.14,island:.12};
-// The preview owns only terrain data. No editor state, scene objects or history
+// The preview owns its terrain and proposed buildings. No editor state, scene objects or history
 // are written until Apply. The result uses the existing portable Gaia schemas.
 const biomeCover={
  temperate:{grass:6,bush:4,tree:3,rock:2},savanna:{grass:5,bush:2,tree:1,rock:2},
@@ -64,7 +65,7 @@ const biomeCover={
  alpine:{pine:6,rock:5,grass:2},tundra:{pine:1,rock:4},wetland:{grass:8,bush:6,tree:2},
  coast:{grass:5,tree:2,rock:4},volcanic:{rock:8},wasteland:{rock:6,bush:1},farmland:{grass:8,tree:1}
 };
-export function planGaiaTerrain(terrain,{biome='temperate',cover=1,...options}={},entities=[]){
+export function planGaiaTerrain(terrain,{biome='temperate',cover=1,profile='',limit=20,firstId,...options}={},entities=[]){
  if(!terrain||!Object.hasOwn(biomeCover,biome))throw Error('Choisir un biome');
  if(terrain.terrainScatter3d!=null&&!validTerrainScatter(terrain.terrainScatter3d))throw Error('Végétation existante illisible');
  const {x,y,w,depth3d,elevation3d,id,terrainRevision3d}=terrain;
@@ -90,10 +91,11 @@ export function planGaiaTerrain(terrain,{biome='temperate',cover=1,...options}={
   if(count>0)fillTerrainScatter(draft,{kind,density:count});
  }
  const scene=entities.map(o=>o===terrain?draft:o);
- return {draft,instances:scatterInstances(draft,scene)};
+ const buildings=profile?planGaiaBuildings(draft,scene,{profile,limit,seed,firstId}):[];
+ return {draft,buildings,instances:scatterInstances(draft,scene.concat(buildings))};
 }
 
-function drawGaiaPlan(canvas,{draft,instances}){
+function drawGaiaPlan(canvas,{draft,instances,buildings}){
  const t=draft.terrainHeightfield,n=t.resolution,ctx=canvas.getContext('2d');
  const colors={grass:[121,158,78],soil:[157,120,87],sand:[222,198,144],rock:[137,139,145],snow:[234,243,250]};
  const px=canvas.width/n;
@@ -112,9 +114,18 @@ function drawGaiaPlan(canvas,{draft,instances}){
    ctx.fillRect(((data[i]-t.offsetX)/t.size+.5)*canvas.width,((data[i+2]-t.offsetZ)/t.size+.5)*canvas.height,d,d);
   }
  }
+ for(const b of buildings){
+  const scale=canvas.width/t.size;
+  const x=((b.x+b.w/2)/64-t.offsetX+t.size/2)*scale;
+  const z=((b.y+b.depth3d/2)/64-t.offsetZ+t.size/2)*scale;
+  const w=Math.max(3,b.w/64*scale),d=Math.max(3,b.depth3d/64*scale);
+  ctx.save();ctx.translate(x,z);ctx.rotate(-b.rotation*Math.PI/180);
+  ctx.fillStyle='#372719';ctx.fillRect(-w/2-1,-d/2-1,w+2,d+2);
+  ctx.fillStyle='#ffcb70';ctx.fillRect(-w/2,-d/2,w,d);ctx.restore();
+ }
 }
 
-export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,entities=()=>[],pages,status}){
+export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,sceneState,entities=()=>sceneState?.entities??[],pages,status}){
  let section=pages.relief;
  const heading=text=>{const h=make('h4',{textContent:text});section.append(h)};
  const row=(caption,control,key)=>{const label=make('label',{className:'gaia-field'});label.append(make('span',{textContent:caption}),control);control.dataset.gaiaNature=key;control.setAttribute('aria-label',caption);section.append(label);return control};
@@ -161,10 +172,20 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  section.append(procedural);
  section=procedural;
  const cover=range('Densité du décor','cover',.8);
+ heading('Construction');
+ const profile=row('Bâtiments',make('select'),'profile');
+ profile.append(make('option',{value:'',textContent:'Aucun ajout'}));
+ for(const [id,p] of Object.entries(settlementProfiles))profile.append(make('option',{value:id,textContent:p.label}));
+ const limit=number('Maximum de bâtiments','limit',1,40,1,20);
+ const cityHint=make('p',{className:'gaia-hint',textContent:'Les bâtiments en jaune suivent les routes ou forment un groupe si le terrain n’en a pas. Les bâtiments existants sont conservés.'});
+ section.append(cityHint);
+ profile.onchange=()=>{limit.parentNode.hidden=cityHint.hidden=!profile.value};
+ profile.onchange();
+ heading('Aperçu du terrain');
  const shuffle=button('Nouvelle graine','shuffle','Proposer un autre terrain sans modifier la scène');
  const preview=button('Aperçu','preview','Calculer une vue du dessus sans modifier la scène');
  const map=make('canvas',{width:256,height:256,hidden:true});
- map.setAttribute('aria-label','Aperçu du terrain et du décor, vue du dessus');
+ map.setAttribute('aria-label','Aperçu du terrain, du décor et des bâtiments, vue du dessus');
  map.setAttribute('style','width:100%;max-width:256px;height:auto;aspect-ratio:1;border-radius:6px;align-self:center');
  const summary=make('p',{className:'gaia-hint'});
  section.append(map,summary);
@@ -173,10 +194,12 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  let plan=null;
  const discard=()=>{plan=null;map.hidden=true;summary.textContent='';apply.disabled=true};
  const settings=()=>({biome:biome.value||'temperate',preset:preset.value,size:Number(size.value),height:Number(height.value),
-  seed:Number(seed.value),detail:Number(detail.value),erosion:Number(erosion.value),terraces:Number(terraces.value),cover:Number(cover.value)});
+  seed:Number(seed.value),detail:Number(detail.value),erosion:Number(erosion.value),terraces:Number(terraces.value),cover:Number(cover.value),
+  profile:profile.value,limit:Number(limit.value),firstId:sceneState?.nextId});
  const version=t=>JSON.stringify([t.terrainRevision3d,t.terrainScatter3d?.revision,t.x,t.y,t.w,t.depth3d,t.elevation3d,
-  entities().filter(o=>o?.gaiaRiver3d).map(o=>[o.enabled,o.gaiaRiver3d]),settings()]);
- for(const control of [biome,preset,size,height,seed,detail,erosion,terraces,cover]){
+  entities().map(o=>[o.id,o.enabled,o.x,o.y,o.w,o.depth3d,o.h,o.rotation,o.collision3d,o.roadSpline,
+   o.roadStreetscape3d?.sidewalkWidth,o.gaiaRiver3d,o.gaiaLake3d]),settings()]);
+ for(const control of [biome,preset,size,height,seed,detail,erosion,terraces,cover,profile,limit]){
   control.addEventListener?.('input',discard);control.addEventListener?.('change',discard);
  }
  mode.onchange=()=>{
@@ -198,7 +221,8 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
    drawGaiaPlan(map,result);
    const t=result.draft.terrainHeightfield;
    map.hidden=false;summary.textContent=t.size+' × '+t.size+' m · '+result.instances.total+' éléments · graine '+seed.value;
-   plan={terrain,version:version(terrain),draft:result.draft};apply.disabled=false;
+   if(profile.value)summary.textContent+=result.buildings.length?' · '+result.buildings.length+(result.buildings.length===1?' bâtiment à ajouter':' bâtiments à ajouter'):' · Aucun emplacement libre compatible';
+   plan={terrain,version:version(terrain),draft:result.draft,buildings:result.buildings};apply.disabled=false;
    status.textContent='Aperçu uniquement. La scène est inchangée.';
   }catch(error){status.textContent=String(error.message||error)}
  };
@@ -206,11 +230,16 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  shuffle.onclick=()=>{seed.value=String(1+Math.floor(Math.random()*999999));propose()};
  apply.onclick=()=>run('terrain procédural',terrain=>{
   if(!plan||terrain!==plan.terrain||version(terrain)!==plan.version){discard();throw Error('Actualiser l’aperçu')}
-  const before=terrain.terrainHeightfield,{draft}=plan;
+  const before=terrain.terrainHeightfield,{draft,buildings}=plan;
+  if(buildings.length&&(!sceneState||sceneState.entities!==entities()))throw Error('Scène indisponible');
   for(const key of ['x','y','w','depth3d','terrainHeightfield','terrainRevision3d','terrainNature3d','terrainScatter3d','visible'])terrain[key]=draft[key];
   const moved=follow.checked?keepObjectsOnTerrain(terrain,entities().filter(o=>!o.gaiaRiver3d&&!o.gaiaLake3d),before):0;
+  if(buildings.length){
+   sceneState.entities.push(...buildings);
+   sceneState.nextId=buildings.at(-1).id+1;
+  }
   discard();sync(true);
-  return 'Terrain appliqué · graine '+seed.value+' · '+moved+' objets ajustés';
+  return 'Terrain appliqué · graine '+seed.value+' · '+moved+' objets ajustés'+(buildings.length?' · '+buildings.length+(buildings.length===1?' bâtiment ajouté':' bâtiments ajoutés'):'');
  });
 
  section=pages.surface;

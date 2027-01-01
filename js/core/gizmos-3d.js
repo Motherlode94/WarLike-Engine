@@ -144,7 +144,7 @@ export function initSceneGizmo3d({canvas,host,state,view3d,project3d,objectBound
   if(brushSettings.parentNode!==pages[category])pages[category].prepend(brushSettings);
   brushHint.textContent=terrainMode.value==='off'?'Choisis un outil, puis clique ou glisse sur le terrain dans la scène.':terrainMode.value==='lower'?'Clic gauche ou glisser pour creuser. Échap désactive le pinceau.':'Clic gauche ou glisser sur le terrain. Échap désactive le pinceau.';
  };
- const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>!canEditGaia(),entities:()=>state.entities,pages,status:gaiaUi.status});
+ const nature=createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying:()=>!canEditGaia(),sceneState:state,pages,status:gaiaUi.status});
  // Rivers and lakes: traced on any Gaia terrain under the pointer.
  const pointerOnGaia=event=>{
   const rect=canvas.getBoundingClientRect(),ray=gizmoPointerRay(event.clientX,event.clientY,rect,getCamera());if(!ray)return null;

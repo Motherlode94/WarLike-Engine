@@ -10,11 +10,7 @@
 // (_waraiAction) pour les scripts, mais rien ne bouge tout seul.
 
 import {createCognitiveCore} from './cognitive-core.js';
-import {
-  createPerceptionMemory,
-  createUtilityBrain,
-  registerWarAIAgent
-} from './warai-agent.js';
+import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
 import {agentPoint, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
 
@@ -300,6 +296,9 @@ export function createWarAIRuntime({budgetMs = 4} = {}) {
   function tick(entities, dtSeconds, {mode = '3d'} = {}) {
     if (!Array.isArray(entities)) return {agents: 0, processed: 0};
     const dtMs = clamp(finite(dtSeconds, 0) * 1000, 0, 250);
+    if (records.size === 0 && !entities.some(entity => entity?.waraiAgent)) {
+      return {agents: 0, processed: 0};
+    }
     const inactive = inheritedInactiveIds(entities);
     const present = new Set();
     for (const entity of entities) {

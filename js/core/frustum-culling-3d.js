@@ -86,10 +86,11 @@ export function terrainDrawRanges3d(tiles,offset,visible,draw){
 }
 
 // Road vertices are ordered along the spline. Keep complete triangles together.
-export function roadDrawTiles3d(data){
+export function roadDrawTiles3d(data,compact=false){
+ const size=compact?24:768;
  const tiles=[];
- for(let first=0;first<data.length/6;first+=768){
-  const count=Math.min(768,data.length/6-first);
+ for(let first=0;first<data.length/6;first+=size){
+  const count=Math.min(size,data.length/6-first);
   let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
   for(let i=first*6;i<(first+count)*6;i+=6){
    x0=Math.min(x0,data[i]);x1=Math.max(x1,data[i]);

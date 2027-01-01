@@ -74,3 +74,18 @@ test('terrain tiles preserve every authored triangle, normal and colour, includi
  }
  assert.equal(next,original.vertices.length/6);
 });
+
+test('compact rendering preserves height samples, slopes, and painted terrain',()=>{
+ const t=initializeEditableTerrain(sample(),{resolution:65,maxHeight:8});
+ const flat=terrainSurfaceMesh3d(t,null,true,true);
+ assert.equal(flat.vertices.length/18,16*16*2);
+ t.heights[65*2+2]=.75;
+ t.paint[65*2+6]='rock';
+ const copy=structuredClone(t),result=terrainSurfaceMesh3d(t,null,true,true);
+ assert.equal(result.tiles[0].count,4*4*6);
+ assert.equal(result.tiles[1].count,4*4*6);
+ assert.equal(result.tiles[2].count,6);
+ assert.ok(result.vertices.some((v,i)=>i%6===1&&v===6));
+ assert.deepEqual(t,copy);
+ assert.equal(terrainSurfaceMesh3d(t).vertices.length/18,64*64*2);
+});

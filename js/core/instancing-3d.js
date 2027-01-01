@@ -224,6 +224,7 @@ export function unusedModelBuffers3d(cache,entities,frame,grace=300){
   if(o.model3dId)active.add(o.model3dId);
   if(o.assetId)active.add(o.assetId);
   for(const level of Array.isArray(o.lodGroup?.animatedLevels)?o.lodGroup.animatedLevels:[])if(level?.modelId)active.add(level.modelId);
+  for(const level of Array.isArray(o.lodGroup?.staticLevels)?o.lodGroup.staticLevels:[])if(level?.modelId)active.add(level.modelId);
   // Catalog LOD buffers of a referenced master stay resident with it.
   for(const id of [o.model3dId,o.assetId])if(id){active.add(id+'-lod1');active.add(id+'-lod2')}
  }

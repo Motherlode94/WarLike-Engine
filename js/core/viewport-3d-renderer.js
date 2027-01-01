@@ -584,7 +584,7 @@ export function createRenderer3d(vp){
   .catch(error=>announceHdri('warlike:hdri-error',{message:error.message}));
  if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)>=8)try{environmentIbl=createEnvironmentIbl3d(gl,{initial:false})}
  catch(/** @type {any} */error){console.warn('[WarLike IBL]',error)}
- let shadowMap=null;
+ let shadowMap=null,requestedShadowSize=graphicsProfile3d().shadowSize;
  // Shadow resolution follows the 3D graphics level (fallback to 1024 if the GPU refuses).
  try{const info=gl.getExtension('WEBGL_debug_renderer_info');setSoftwareRenderer3d(isSoftwareRendererName(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));}catch{}
  try{shadowMap=createSunShadowMap3d(gl,{size:graphicsProfile3d().shadowSize});}catch{try{shadowMap=createSunShadowMap3d(gl,{size:1024});}catch{}}
@@ -771,6 +771,7 @@ export function createRenderer3d(vp){
   profileDraw(stream.count,'triangles');gl.drawElements(gl.TRIANGLES,stream.count,large?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,0);
  };
  const releaseTileStreams=entry=>{for(const stream of entry?.streams?.values()||[])gl.deleteBuffer(stream.buffer)};
+ const staticLodChoices=new WeakMap();
  const terrainMeshes=new Map(),roadBatches=new Map(),lodPairs=new WeakMap();
  // Bounded renderer-local pose buffers: one upload per distinct vertex array per
  // render frame, shared by shadow, colour and camera preview passes. The old
@@ -1030,6 +1031,17 @@ export function createRenderer3d(vp){
   const sceneVisibility=globalThis.__WARLIKE_BUILD__!==true&&editorViewActive();
   const hiddenInView=sceneVisibility?editorHiddenIds(state.entities):editorHiddenInactiveIds(state.entities);
   const effectEntities=effectEntitiesForView(state.entities,hiddenInView);
+  // A terrain may cap the directional shadow atlas for large outdoor scenes.
+  let sunSize=graphicsProfile3d().shadowSize;
+  for(const o of effectEntities)if(o.enabled!==false&&o.terrainHeightfield&&o.meshShadows?.enabled!==false&&[512,1024,2048].includes(o.meshShadows?.sunMapSize))
+   sunSize=Math.min(sunSize,o.meshShadows.sunMapSize);
+  if(sunSize!==requestedShadowSize){
+   requestedShadowSize=sunSize;
+   try{
+    const next=createSunShadowMap3d(gl,{size:sunSize});
+    shadowMap?.destroy();shadowMap=next;
+   }catch{ /* Keep the last working framebuffer. */ }
+  }
   // Sky and Weather components adjust the sun the scene already has (clouds dim it, lightning
   // lights everything up); Volume components and the weather decide the fog and the post-processing.
   // Without any of them, everything below is exactly what it was.
@@ -1200,7 +1212,14 @@ view3d.lastViewport={width:w,height:h};
     const instances=scatterInstances(o,state.entities),chunks=[];
     for(const [kind,list] of Object.entries(instances.kinds))for(const chunk of list){
      const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,chunk.data,gl.STATIC_DRAW);
-     chunks.push({kind,center:chunk.center,radius:chunk.radius,count:chunk.count,buffer});
+     // Scatter data contains world-space instance origins and scale.
+     let low=Infinity,high=-Infinity,margin=0;
+     for(let i=0;i<chunk.data.length;i+=instanceStride3d){
+      low=Math.min(low,chunk.data[i+1]);high=Math.max(high,chunk.data[i+1]);
+      margin=Math.max(margin,chunk.data[i+3],chunk.data[i+4],chunk.data[i+5]);
+     }
+     const sphere={center:[chunk.center[0],(low+high)/2,chunk.center[1]],radius:chunk.radius+(high-low)/2+margin*10};
+     chunks.push({sphere,kind,center:chunk.center,radius:chunk.radius,count:chunk.count,buffer});
     }
     cached={signature,chunks,total:instances.total,limited:instances.limited};scatterCache.set(o.id,cached);
    }
@@ -1208,6 +1227,8 @@ view3d.lastViewport={width:w,height:h};
    for(const chunk of cached.chunks){
     const kind=scatterKinds[chunk.kind],distance=Math.hypot(chunk.center[0]-cam.eye[0],chunk.center[1]-cam.eye[2])-chunk.radius;
     if(distance>kind.draw*reach)continue;
+    if(cullActive&&o.meshShadows?.enabled!==false&&o.meshShadows?.offscreenCasters===false&&
+       !sphereInFrustum3d(cam,cullAspect,chunk.sphere))continue;
     const mesh=scatterMeshBuffer(chunk.kind);drawn+=chunk.count;
     opaqueDraws.push({draw:()=>drawInstanceBuffer(mesh,chunk.buffer,chunk.count,chunk.kind==='rock'?.85:.75,kind.sway,time,chunk.kind!=='rock'),object:kind.shadows?null:{castShadows:false},shadowOnly:false,inShadow:kind.shadows,castShadow:!!kind.shadows,boundsSphere:{c:[chunk.center[0],0,chunk.center[1]],r:chunk.radius}});
    }
@@ -1347,7 +1368,8 @@ view3d.lastViewport={width:w,height:h};
     // The road ramps into its junction plateaus: the plateau height depends on both roads, so both are in the key.
     const plateaus=roadJunctionPlateaus3d(o,state.entities);
     const batchRoad=o.isStatic===true&&casting==='off'&&!o._ghost&&cullActive;
-    const signature=JSON.stringify([batchRoad,o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0]),junctions,plateaus]);
+    const compact=batchRoad&&o.compactGeometry3d===true;
+    const signature=JSON.stringify([batchRoad,compact,o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0]),junctions,plateaus]);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      if(cached){
@@ -1356,9 +1378,9 @@ view3d.lastViewport={width:w,height:h};
       if(cached.mesh?.colorBuffer)gl.deleteBuffer(cached.mesh.colorBuffer);
      }
      try{
-      const road=roadSurfaceBuffers3d(o.roadSpline,tiles,{plateaus}),mesh=batchRoad?null:makeBuffer(road.renderVertices),
-       street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,{...o.roadStreetscape3d,plateaus});
-      cached={mesh,signature,surfaces:batchRoad?[road.renderVertices,street.sidewalks.renderVertices,street.curbs.renderVertices,street.crosswalks.renderVertices]:null,streetMeshes:batchRoad?[]:[
+      const road=roadSurfaceBuffers3d(o.roadSpline,tiles,{plateaus,compact}),mesh=batchRoad?null:makeBuffer(road.renderVertices),
+       street=roadStreetscapeBuffers3d(o.roadSpline,tiles,junctions,{...o.roadStreetscape3d,plateaus,compact});
+      cached={mesh,signature,compact,surfaces:batchRoad?[road.renderVertices,street.sidewalks.renderVertices,street.curbs.renderVertices,street.crosswalks.renderVertices]:null,streetMeshes:batchRoad?[]:[
        makeBuffer(street.sidewalks.renderVertices),makeBuffer(street.curbs.renderVertices),
        makeBuffer(street.crosswalks.renderVertices)]};
       terrainMeshes.set(o.id,cached);
@@ -1381,12 +1403,12 @@ view3d.lastViewport={width:w,height:h};
     continue;
    }
    if(o.terrainHeightfield&&validTerrainHeightfield(o.terrainHeightfield)){
-    const terrain=o.terrainHeightfield,signature=(o.terrainRevision3d||0)+'|'+terrain.resolution+'|'+terrain.size+'|'+JSON.stringify(o.terrainNature3d||null);
+    const terrain=o.terrainHeightfield,compact=o.compactGeometry3d===true,signature=compact+'|'+(o.terrainRevision3d||0)+'|'+terrain.resolution+'|'+terrain.size+'|'+JSON.stringify(o.terrainNature3d||null);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      releaseTileStreams(cached);
      if(cached?.mesh){gl.deleteBuffer(cached.mesh.buffer);gl.deleteBuffer(cached.mesh.colorBuffer)}
-     const surface=terrainSurfaceMesh3d(terrain,o.terrainNature3d||null,true);
+     const surface=terrainSurfaceMesh3d(terrain,o.terrainNature3d||null,true,compact);
      const mesh=makeBuffer(surface.vertices);
      mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);
      gl.bufferData(gl.ARRAY_BUFFER,surface.colors,gl.STATIC_DRAW);
@@ -1617,6 +1639,16 @@ view3d.lastViewport={width:w,height:h};
      // fall back to the full mesh, never to an unrelated proxy.
      let renderModel=cached,renderPose=posed;
      const useLods=state.playing||o.lodGroup?.editorLods===true;
+     // Static distance meshes keep master placement, selection and collision geometry.
+     if(useLods&&!rig&&!ghost&&cullActive&&o.lodGroup?.enabled!==false&&Array.isArray(o.lodGroup?.staticLevels)){
+      const choice=chooseAnimatedLod3d(o.lodGroup.staticLevels,skinPixels,staticLodChoices.get(o));
+      staticLodChoices.set(o,choice);
+      if(choice&&choice!==id){
+       ensureModel(choice);
+       const lower=realGlbBuffers.get(choice);
+       if(lower?.status==='ready'&&lower.textureStatus==='complete'&&!lower.geometry.rig&&compatibleStaticLod3d(cached.geometry,lower.geometry))renderModel=lower;
+      }
+     }else staticLodChoices.delete(o);
      if(useLods&&rig&&(!posed||socketPose)&&!ghost&&cullActive&&Array.isArray(o.lodGroup?.animatedLevels)&&o.lodGroup.enabled!==false){
       const choice=chooseAnimatedLod3d(o.lodGroup.animatedLevels,skinPixels,animatedLodChoices.get(o));
       animatedLodChoices.set(o,choice);
@@ -1858,7 +1890,7 @@ view3d.lastViewport={width:w,height:h};
     if(!length)continue;
     const data=new Float32Array(length);let offset=0;
     for(const road of staticRoads){const a=road.surfaces[i];data.set(a,offset);offset+=a.length}
-    batch={mesh:makeBuffer(data),tiles:roadDrawTiles3d(data),roads:staticRoads};roadBatches.set(i,batch);
+    batch={mesh:makeBuffer(data),tiles:roadDrawTiles3d(data,staticRoads.some(r=>r.compact)),roads:staticRoads};roadBatches.set(i,batch);
    }
    const mesh=batch.mesh;
    opaqueDraws.push({shadowOnly:false,inShadow:false,castShadow:false,object:null,draw:()=>{

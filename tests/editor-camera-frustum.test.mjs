@@ -31,3 +31,16 @@ test('PR59 UI is merged into current Inspector and Scene without losing native c
  assert.ok(read('index.html').includes('editor-camera-frustum.css'));
  for(const name of ['css/editor-camera-frustum.css','js/core/editor-camera-frustum-3d.js','js/ui/editor-camera-inspector.js'])assert.ok(manifest.files.includes(name),name);
 });
+
+test('opening a framed scene validates the editor pose and copies only navigation fields',async()=>{
+ const {restoreEditorView3d}=await import('../js/core/viewport-3d-shared.js');
+ const pose={target:[3,0,-12],yaw:.2,pitch:.8,radius:100,enabled:false};
+ const view={enabled:true};
+ for(const invalid of [{},{...pose,pitch:4},{...pose,radius:0},{...pose,target:[1,NaN,0]}]){
+  assert.equal(restoreEditorView3d(view,invalid),false);
+  assert.deepEqual(view,{enabled:true});
+ }
+ assert.equal(restoreEditorView3d(view,pose),true);
+ pose.target[0]=4;
+ assert.deepEqual(view,{target:[3,0,-12],yaw:.2,pitch:.8,radius:100,enabled:true,orthographic:false});
+});

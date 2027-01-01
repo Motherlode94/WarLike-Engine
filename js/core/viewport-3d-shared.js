@@ -43,6 +43,14 @@ export const isOrtho=cam=>cam?.projection==='orthographic';
 const EDITOR_LENS=Math.tan(Math.PI/6);// half the 60° field of view of the Scene view
 /** Distance at which a perspective view shows things at the size `cam` shows them (pointer tolerances). */
 export const viewScaleDistance3d=(cam,distance)=>isOrtho(cam)?Math.max(.01,Number(cam.orthographicSize)||5)/EDITOR_LENS:distance;
+// Optional author-supplied opening view, independent of the runtime camera.
+export function restoreEditorView3d(view,pose){
+ if(!Array.isArray(pose?.target)||pose.target.length!==3||!pose.target.every(Number.isFinite)||
+    ![pose.radius,pose.pitch,pose.yaw].every(Number.isFinite)||
+    pose.radius<EDITOR_MIN_RADIUS_3D||pose.radius>EDITOR_MAX_RADIUS_3D||Math.abs(pose.pitch)>Math.PI/2)return false;
+ Object.assign(view,{target:pose.target.slice(),radius:pose.radius,pitch:pose.pitch,yaw:pose.yaw,orthographic:pose.orthographic===true});
+ return true;
+}
 /**
  * The camera of the Scene view. Orthographic (view.orthographic): what is at the target keeps its size on screen, and
  * nothing is cut in front of the eye — an orthographic view has no viewpoint, its near plane is behind the eye.

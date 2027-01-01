@@ -76,8 +76,12 @@
  max-width:400px!important;padding:5px 10px!important;
 }
 #hubOverlay .simple-hub-toolbar #hubProjectFilter{flex:0 0 112px!important;max-width:112px!important}
+#hubOverlay .simple-hub-toolbar :is(#hubImportProject,#hubNewProject){
+ flex:0 0 auto!important;padding:5px 12px!important;
+}
+#hubOverlay .simple-hub-toolbar #hubImportProject{white-space:nowrap!important}
 #hubOverlay .simple-hub-toolbar #hubNewProject{
- flex:0 0 auto!important;min-width:130px!important;padding:5px 12px!important;
+ min-width:130px!important;
  background:var(--wl-accent,#4a8ad8)!important;border-color:var(--wl-accent,#4a8ad8)!important;color:var(--wl-accent-contrast,#fff)!important;
  font-weight:600!important;
 }
@@ -166,7 +170,7 @@
  padding:0!important;background:transparent!important;border:0!important;
 }
 @media(max-width:830px){
- #hubOverlay{padding:0!important}
+ #hubOverlay:not([hidden]){padding:0!important}
  #hubOverlay>.hub-window[data-simple-hub]{
   width:100vw!important;height:100dvh!important;max-height:100dvh!important;
   grid-template-columns:minmax(0,1fr)!important;
@@ -221,9 +225,6 @@
 @media(max-width:600px){
  #hubOverlay #hubAboutSources .hub-source-pack{grid-template-columns:minmax(75px,1fr) minmax(0,2fr);gap:4px 10px}
  #hubOverlay #hubAboutSources .hub-source-pack small{grid-column:2}
-}
-#hubOverlay .simple-hub-toolbar #hubImportProject{
- flex:0 0 auto!important;white-space:nowrap!important;padding:5px 12px!important;
 }
 @media (max-width:950px){
  #hubOverlay .simple-hub-toolbar{flex-wrap:wrap!important}

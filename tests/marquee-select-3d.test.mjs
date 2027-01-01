@@ -51,11 +51,32 @@ test('the editor marquee uses the shared pick index (ED.SC.06) and returns a fre
 test('marquee cost scales without recomputing bounds (timing, informational bound)',()=>{
  const entities=scene(10000),index=createPickIndex3d(objectBounds3d),buffer=[];
  const rect={left:0,top:0,right:W,bottom:H},project=p=>project3d(p,cam,W,H);
- marqueeIds3d(index,entities,rect,project,buffer);
- let t=performance.now();for(let i=0;i<20;i++)marqueeIds3d(index,entities,rect,project,buffer);
- const cached=(performance.now()-t)/20;
- t=performance.now();for(let i=0;i<5;i++)legacy(entities,rect,cam);
- const old=(performance.now()-t)/5;
+ // Warm both implementations and alternate order to limit JIT and GC bias on busy runners.
+ const paths=[()=>marqueeIds3d(index,entities,rect,project,buffer),()=>legacy(entities,rect,cam)];
+ const samples=[[],[]];
+ for(let round=0;round<6;round++)for(const k of round%2?[1,0]:[0,1]){
+  const start=performance.now();
+  for(let i=0;i<5;i++)paths[k]();
+  if(round)samples[k].push((performance.now()-start)/5);
+ }
+ const [cached,old]=samples.map(times=>times.sort((a,b)=>a-b)[2]);
  console.log(`# 10000 entities per mouse move: cached ${cached.toFixed(2)} ms, former ${old.toFixed(2)} ms`);
  assert.ok(cached<old,'cached path is faster');
+});
+
+test('marquee observes inherited visibility after reparenting without rebuilding bounds',()=>{
+ const entities=scene(3),[child,parent,root]=entities;
+ for(const o of entities)o.editorHidden=false;
+ const index=createPickIndex3d(objectBounds3d);
+ const select=()=>marqueeIds3d(index,entities,{left:0,top:0,right:2,bottom:2},()=>({x:1,y:1}));
+ root.enabled=false;
+ assert.deepEqual(select(),[child.id,parent.id]);
+ child.parentId=parent.id;parent.parentId=root.id;
+ assert.deepEqual(select(),[]);
+ root.enabled=true;root.editorHidden=true;
+ assert.deepEqual(select(),[]);
+ child.parentId=null;
+ assert.deepEqual(select(),[child.id]);
+ root.editorHidden=false;
+ assert.deepEqual(select(),entities.map(o=>o.id));
 });

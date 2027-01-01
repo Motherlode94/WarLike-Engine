@@ -51,3 +51,41 @@ test('sculpted Gaia terrain builds a real Rapier triangle mesh collider',async()
   assert(hit!==null&&hit>=0&&hit<12,'Ray from above must intersect sculpted hill');
  }finally{disposeRapierScene(scene)}
 });
+
+test('terrain tiles preserve every authored triangle, normal and colour, including uneven edges',()=>{
+ const t=initializeEditableTerrain(sample(),{resolution:51,maxHeight:12});
+ t.heights[18*t.resolution+22]=.9;
+ t.paint[4]='rock';
+ const original=terrainSurfaceMesh3d(t),packed=terrainSurfaceMesh3d(t,null,true);
+ const triangles=m=>{
+  const rows=[];
+  for(let i=0;i<m.vertices.length/6;i+=3)rows.push([...m.vertices.subarray(i*6,i*6+18),...m.colors.subarray(i*4,i*4+12)].join(','));
+  return rows.sort();
+ };
+ assert.deepEqual(triangles(packed),triangles(original));
+ let next=0;
+ for(const tile of packed.tiles){
+  assert.equal(tile.first,next);
+  for(let i=tile.first;i<tile.first+tile.count;i++){
+   const [x,y,z]=packed.vertices.subarray(i*6,i*6+3);
+   assert.ok(Math.hypot(x-tile.x,y-tile.y,z-tile.z)<=tile.radius);
+  }
+  next+=tile.count;
+ }
+ assert.equal(next,original.vertices.length/6);
+});
+
+test('compact rendering preserves height samples, slopes, and painted terrain',()=>{
+ const t=initializeEditableTerrain(sample(),{resolution:65,maxHeight:8});
+ const flat=terrainSurfaceMesh3d(t,null,true,true);
+ assert.equal(flat.vertices.length/18,16*16*2);
+ t.heights[65*2+2]=.75;
+ t.paint[65*2+6]='rock';
+ const copy=structuredClone(t),result=terrainSurfaceMesh3d(t,null,true,true);
+ assert.equal(result.tiles[0].count,4*4*6);
+ assert.equal(result.tiles[1].count,4*4*6);
+ assert.equal(result.tiles[2].count,6);
+ assert.ok(result.vertices.some((v,i)=>i%6===1&&v===6));
+ assert.deepEqual(t,copy);
+ assert.equal(terrainSurfaceMesh3d(t).vertices.length/18,64*64*2);
+});

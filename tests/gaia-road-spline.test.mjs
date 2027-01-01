@@ -60,3 +60,17 @@ test('invalid road widths and non-finite control points are rejected',()=>{
  assert.throws(()=>createRoadSpline([{x:0,z:0},{x:0,z:0}]),/Invalid/);
  assert.throws(()=>sampleRoadSpline(createRoadSpline([{x:0,z:0},{x:1,z:0}]),{segmentsPerSpan:0}),/density/);
 });
+
+test('compact roads preserve turns, plateau boundaries and grade changes',async()=>{
+ const {compactRoadRows3d}=await import('../js/core/gaia-road-spline.js');
+ const rows=Array.from({length:11},(_,x)=>({left:{x,y:0,z:-2},right:{x,y:0,z:2}}));
+ assert.deepEqual(compactRoadRows3d(rows),[rows[0],rows[10]]);
+ rows[2].left.y=.5;rows[5].onPlateau=true;rows[8].right.z=3;
+ const kept=compactRoadRows3d(rows);
+ for(const i of [0,2,4,5,6,8,10])assert.ok(kept.includes(rows[i]));
+ const road=createRoadSpline([{x:-7,z:0},{x:7,z:0}],{width:4}),tiles=[terrain()];
+ const original=roadSurfaceGeometry3d(road,tiles);
+ const reduced=roadSurfaceGeometry3d(road,tiles,{compact:true});
+ assert.ok(reduced.triangles.length<original.triangles.length);
+ assert.deepEqual(roadSurfaceGeometry3d(road,tiles),original);
+});

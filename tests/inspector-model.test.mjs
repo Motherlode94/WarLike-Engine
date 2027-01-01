@@ -57,3 +57,9 @@ test('E03.4 rejects uncloneable clipboard payloads before changing any field',()
  assert.equal(pasteInspectorComponent(target,['a','constructor'],{a:3}),false);assert.deepEqual(target,{a:1,b:2});
  const inherited={speed:3},entity=Object.create({config:inherited});assert.equal(setInspectorValue([entity],['config','speed'],9),false);assert.equal(inherited.speed,3);
 });
+
+test('portable scene metadata preserves explicit batching and shadow booleans',async()=>{
+ const {inspectorMetadata}=await import('../js/core/inspector-model.js');
+ assert.deepEqual(inspectorMetadata({isStatic:true,castShadows:false}),{isStatic:true,castShadows:false});
+ assert.deepEqual(inspectorMetadata({isStatic:'true',castShadows:0}),{});
+});

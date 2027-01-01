@@ -18,3 +18,10 @@ test('reject incompatible skeleton and non-reduced mesh',()=>{
  assert.equal(compatibleAnimatedLod3d(master,lod),false);
  assert.equal(compatibleAnimatedLod3d(master,master),false);
 });
+
+test('static LOD stays resident when only its master is in the scene',async()=>{
+ const {unusedModelBuffers3d}=await import('../js/core/instancing-3d.js');
+ const cache=new Map([['building',{lastUsedFrame:0}],['far',{lastUsedFrame:0}],['other',{lastUsedFrame:0}]]);
+ const object={model3dId:'building',lodGroup:{staticLevels:[{modelId:'far',maxRadiusPixels:48}]}};
+ assert.deepEqual(unusedModelBuffers3d(cache,[object],400),['other']);
+});

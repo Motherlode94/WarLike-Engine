@@ -76,7 +76,7 @@ export function applyTerrainBrush(entity,{mode='raise',x,z,radius=2,strength=.8,
 }
 // `look` (optional, entity.terrainNature3d): smooth shading and nature colours.
 // Without it the mesh is exactly the historical one (flat faces, one colour per layer).
-export function terrainSurfaceMesh3d(t,lookInput=null){
+export function terrainSurfaceMesh3d(t,lookInput=null,tiled=false,compact=false){
  if(!validTerrainHeightfield(t))throw Error('Invalid terrain heightfield');
  const look=terrainNatureLook(lookInput);
  const n=t.resolution,points=[],colors=[],layerColors={
@@ -105,9 +105,35 @@ export function terrainSurfaceMesh3d(t,lookInput=null){
    colors.push(...(look?vertexColors[i]:layerColors[t.paint?.[i]]||layerColors.grass));
   }
  };
- for(let z=0;z<n-1;z++)for(let x=0;x<n-1;x++){
-  const i=z*n+x,a=get(x,z),b=get(x+1,z),c=get(x+1,z+1),d=get(x,z+1);
-  addTriangle(a,c,b,i,i+n+1,i+1);addTriangle(a,d,c,i,i+n,i+n+1);
+ // Keep the original triangle order for authoring and small meshes.
+ // In the renderer each tile occupies one contiguous range in the same VBO.
+ const tiles=[],stride=tiled&&n>33?(compact?4:16):n-1;
+ for(let z0=0;z0<n-1;z0+=stride)for(let x0=0;x0<n-1;x0+=stride){
+  const x1=Math.min(n-1,x0+stride),z1=Math.min(n-1,z0+stride),first=points.length/6;
+  let low=Infinity,high=-Infinity;
+  // Compact only flat, uniformly painted patches. Keep the original heightfield,
+  // physics, brush samples and all shoreline / slope triangles intact.
+  let flat=compact&&tiled;
+  const start=z0*n+x0;
+  for(let z=z0;flat&&z<=z1;z++)for(let x=x0;x<=x1;x++){
+   const j=z*n+x;
+   if(t.heights[j]!==t.heights[start]||t.paint?.[j]!==t.paint?.[start]){flat=false;break}
+  }
+  if(flat){
+   const a=get(x0,z0),b=get(x1,z0),c=get(x1,z1),d=get(x0,z1);
+   addTriangle(a,c,b,start,z1*n+x1,z0*n+x1);addTriangle(a,d,c,start,z1*n+x0,z1*n+x1);
+   low=high=a[1];
+  }else for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){
+   const i=z*n+x,a=get(x,z),b=get(x+1,z),c=get(x+1,z+1),d=get(x,z+1);
+   addTriangle(a,c,b,i,i+n+1,i+1);addTriangle(a,d,c,i,i+n,i+n+1);
+   low=Math.min(low,a[1],b[1],c[1],d[1]);high=Math.max(high,a[1],b[1],c[1],d[1]);
+  }
+  if(stride<n-1){
+   const a=get(x0,z0),b=get(x1,z1);
+   tiles.push({first,count:points.length/6-first,x:(a[0]+b[0])/2,y:(low+high)/2,z:(a[2]+b[2])/2,
+    radius:Math.hypot(b[0]-a[0],high-low,b[2]-a[2])/2+.01});
+  }
  }
- return {vertices:new Float32Array(points),colors:new Float32Array(colors)};
+ const mesh={vertices:new Float32Array(points),colors:new Float32Array(colors)};
+ return tiled?{...mesh,tiles}:mesh;
 }

@@ -72,3 +72,45 @@ export function screenRadiusPixels3d(camera,sphere,pixelHeight){
 }
 // A character that covers few pixels does not need a new skeleton pose every image: 1 image in N is enough.
 export function skinUpdateInterval3d(radiusPixels){return radiusPixels<24?4:radiusPixels<60?2:1}
+
+// Coalesce neighbouring visible tiles. Other camera and light passes keep the full buffer.
+export function terrainDrawRanges3d(tiles,offset,visible,draw){
+ let first=0,count=0;
+ for(const t of tiles){
+  if(!visible({center:[t.x+offset[0],t.y+offset[1],t.z+offset[2]],radius:t.radius}))continue;
+  if(count&&t.first!==first+count){draw(first,count);count=0}
+  if(!count)first=t.first;
+  count+=t.count;
+ }
+ if(count)draw(first,count);
+}
+
+// Road vertices are ordered along the spline. Keep complete triangles together.
+export function roadDrawTiles3d(data,compact=false){
+ const size=compact?24:768;
+ const tiles=[];
+ for(let first=0;first<data.length/6;first+=size){
+  const count=Math.min(size,data.length/6-first);
+  let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+  for(let i=first*6;i<(first+count)*6;i+=6){
+   x0=Math.min(x0,data[i]);x1=Math.max(x1,data[i]);
+   y0=Math.min(y0,data[i+1]);y1=Math.max(y1,data[i+1]);
+   z0=Math.min(z0,data[i+2]);z1=Math.max(z1,data[i+2]);
+  }
+  tiles.push({first,count,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,radius:Math.hypot(x1-x0,y1-y0,z1-z0)/2+.01});
+ }
+ return tiles;
+}
+
+// Reuse the index stream until a tile enters or leaves the view.
+export function updateTileIndices3d(stream,ranges){
+ if(stream.ranges?.length===ranges.length&&ranges.every((n,i)=>n===stream.ranges[i]))return false;
+ stream.ranges=ranges;
+ let count=0;
+ for(let i=0;i<ranges.length;i+=2){
+  const first=ranges[i],end=first+ranges[i+1];
+  for(let n=first;n<end;n++)stream.indices[count++]=n;
+ }
+ stream.count=count;
+ return true;
+}

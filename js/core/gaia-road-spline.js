@@ -75,7 +75,36 @@ export function roadHeightNearJunctions(road,x,z,natural,plateaus=[]){
 }
 // Explicit sampling retains the two-shoulder mesh contract for external callers.
 // In the editor and Play, sample in both directions so the ribbon follows slopes.
-export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan,plateaus=[],sectionsOnly=false}={}){
+// Render-only simplification. Both edges must be straight in 3D within 1 cm.
+// Keep junction transitions and cap each merged span to retain spatial culling.
+export function compactRoadRows3d(rows,centres=null){
+ const out=[];
+ for(let i=0;i<rows.length;){
+  const first=rows[i];out.push(first);
+  let end=i+1;
+  for(let j=i+2;j<rows.length;j++){
+   const last=rows[j];
+   if(first.inJunction||first.onPlateau||last.inJunction||last.onPlateau||
+      rows[j-1].inJunction||rows[j-1].onPlateau||distance(first.left,last.left)>24||j-i>48)break;
+   let ok=true;
+   for(const side of ['left','right']){
+    const a=first[side],b=last[side],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+    const len=dx*dx+dz*dz;
+    if(len<1e-8){ok=false;break}
+    for(let k=i+1;k<j;k++){
+     const v=rows[k][side],t=((v.x-a.x)*dx+(v.z-a.z)*dz)/len;
+     if(t<=0||t>=1||(centres&&Math.abs(centres[k]-centres[i]-t*(centres[j]-centres[i]))>.01)||Math.hypot(v.x-a.x-t*dx,v.y-a.y-t*dy,v.z-a.z-t*dz)>.01){ok=false;break}
+    }
+    if(!ok)break;
+   }
+   if(!ok)break;
+   end=j;
+  }
+  i=end;
+ }
+ return out;
+}
+export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan,plateaus=[],sectionsOnly=false,compact=false}={}){
  if(!Array.isArray(terrains))throw Error('Gaia terrain list required');
  const samples=sampleRoadSpline(road,{segmentsPerSpan}),crossSections=[];
  let step=1;
@@ -105,7 +134,7 @@ export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan,plateaus=[]
   crossSections.push({left:{...left,y:a.y},right:{...right,y:b.y},inJunction:a.inside,onPlateau:a.onPlateau});
  }
  if(crossSections.length<2)throw Error('Road requires two non-degenerate sections');
- const rows=[];
+ let rows=[];
  for(let i=0;i<crossSections.length;i++){
   const a=crossSections[i],b=crossSections[i+1];
   rows.push(a);
@@ -119,6 +148,15 @@ export function roadSurfaceGeometry3d(road,terrains,{segmentsPerSpan,plateaus=[]
    const l=at(left),r=at(right);
    rows.push({left:{...left,y:l.y},right:{...right,y:r.y},inJunction:l.inside,onPlateau:l.onPlateau});
   }
+ }
+ if(compact){
+  // A ridge may lie between two level edges. Include the centreline in
+  // the simplification test and keep the original density across the road.
+  const centres=rows.map(({left,right})=>{
+   const x=(left.x+right.x)/2,z=(left.z+right.z)/2;
+   return roadHeightNearJunctions(road,x,z,ground(x,z),plateaus).y;
+  });
+  rows=compactRoadRows3d(rows,centres);
  }
  if(sectionsOnly)return {vertices,triangles,crossSections:rows};
  for(let i=0;i<rows.length;i++){

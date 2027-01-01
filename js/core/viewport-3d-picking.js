@@ -221,7 +221,8 @@ export function createPicking3d(vp){
     if(correction){out[0]=correction[0]*w0+correction[4]*w1+correction[8]*w2+correction[12];out[1]=correction[1]*w0+correction[5]*w1+correction[9]*w2+correction[13];out[2]=correction[2]*w0+correction[6]*w1+correction[10]*w2+correction[14]}
     else{out[0]=w0;out[1]=w1;out[2]=w2}
    };
-   const deformed=vp.animatedHitVertices.get(entity);
+   const master=vp.animatedHitVertices.get(entity);
+   const deformed=typeof master==="function"?master():master;
    contexts.push({entity,loaded,deformed,transform,correction});
    // ED.SC.06: a rest-pose model whose bounding sphere the ray misses cannot be hit.
    if(!deformed&&rayMissesModelSphere3d(ray,transform,loaded.geometry,glbScale,correction,nearest?.distance??1e4))continue;

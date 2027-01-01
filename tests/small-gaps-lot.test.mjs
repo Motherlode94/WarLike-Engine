@@ -24,7 +24,9 @@ test('Scene view hides inactive objects and their children, including selected o
  const before=JSON.stringify(scene);editorHiddenInactiveIds(scene,[1]);assert.equal(JSON.stringify(scene),before,'scene data untouched');
  const renderer=viewport3dSource();
  assert.match(renderer,/hiddenInView=sceneVisibility\?editorHiddenIds\(state\.entities\):editorHiddenInactiveIds\(state\.entities\)/);
- assert.match(renderer,/const objects=\[\.\.\.state\.entities\]\.filter\(o=>!hiddenInView\.has\(o\.id\)&&/);
+ // Resolve the first-person actor once, then apply both visibility exclusions.
+ assert.match(renderer,/const hiddenActor=vp\.isFps\(\)\?playableActor\(state\.entities\):null/);
+ assert.match(renderer,/const objects=state\.entities\.filter\(o=>o!==hiddenActor&&!hiddenInView\.has\(o\.id\)&&/);
  assert.match(read('js/core/renderer.js'),/if\(inactiveHidden\?\.has\(o\.id\)\)continue;/);
 });
 

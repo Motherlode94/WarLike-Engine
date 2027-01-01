@@ -320,3 +320,16 @@ export function palettePlan3d(parts){
  for(const part of parts)for(let i=0;i<part.vertices.length;i+=6){colors.set(part.color,at);at+=4}
  return {index:0,indices:parts.map((_,i)=>i),length,colors};
 }
+
+// A shared skeleton is sufficient to animate a lower mesh and attach sockets.
+// Defer master vertices until a full-detail draw, ghost or precise pick needs them.
+export function deferredSharedPose3d(geometry,pose,deform,sharedParts){
+ let parts;
+ return ()=>{
+  if(!parts){
+   parts=deform(geometry,pose);
+   for(const part of parts)if(part)sharedParts.add(part);
+  }
+  return parts;
+ };
+}

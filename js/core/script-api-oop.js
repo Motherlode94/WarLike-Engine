@@ -75,6 +75,18 @@ export const accessError=(member,owner,access)=>member+' est '+(accessLabel[/** 
  * Counts the objects reachable from a script's fields (guards memory). @param {any} root
  */
 export function countReachable(root,limit=MAX_REACHABLE_OBJECTS){
+ if(!root||typeof root!=='object')return 0;
+ // The common case is a flat field table of scalars. Avoid allocating a
+ // stack, a Set and Object.values for each such lifecycle call.
+ if(!Array.isArray(root)&&limit>=1){
+  let nested=false;
+  for(const key in root){
+   if(!Object.hasOwn(root,key))continue;
+   const child=root[key];
+   if(child&&typeof child==='object'){nested=true;break}
+  }
+  if(!nested)return 1;
+ }
  const seen=new Set(),stack=[root];
  while(stack.length){const v=stack.pop();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);if(seen.size>limit)throw Error('Trop d’objets en mémoire ('+limit+' maximum) : libère des références (= null).');
   for(const child of Array.isArray(v)?v:Object.values(v))if(child&&typeof child==='object')stack.push(child)}

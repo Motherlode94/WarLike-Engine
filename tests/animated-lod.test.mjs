@@ -25,3 +25,17 @@ test('static LOD stays resident when only its master is in the scene',async()=>{
  const object={model3dId:'building',lodGroup:{staticLevels:[{modelId:'far',maxRadiusPixels:48}]}};
  assert.deepEqual(unusedModelBuffers3d(cache,[object],400),['other']);
 });
+
+import {deferredSharedPose3d} from '../js/core/instancing-3d.js';
+test('an LOD only needs the skeleton until the first master draw or pick',()=>{
+ const geometry={},pose={},parts=[new Float32Array(6),null],shared=new WeakSet();
+ let calls=0;
+ const resolve=deferredSharedPose3d(geometry,pose,(g,p)=>{
+  assert.equal(g,geometry);assert.equal(p,pose);calls++;return parts;
+ },shared);
+ assert.equal(calls,0);
+ assert.equal(resolve(),parts);
+ assert.equal(resolve(),parts);
+ assert.ok(shared.has(parts[0]));
+ assert.equal(calls,1);
+});

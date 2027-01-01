@@ -23,7 +23,7 @@
 import {createCognitiveCore} from './cognitive-core.js';
 import {createPerceptionMemory,createUtilityBrain,registerWarAIAgent} from './warai-agent.js';
 import {agentPoint, agentState, resetAgentPath, setAgentDestination} from './nav-mesh-agent.js';
-import {setWarScriptLiveField, warScriptLiveFields} from './war-script-runtime.js';
+import {setWarScriptLiveField, warScriptLiveFields, warScriptRuntime} from './war-script-runtime.js';
 import {inheritedInactiveIds} from './active-hierarchy.js';
 import {collisionBox3d, segmentBox3d, solidBody3d} from './collision-3d.js';
 import {defaultWarAIAgent,warAIAgentLabels,warAIAgentOptions,warAISquadRoles,warAIFormations} from './warai-component.js';
@@ -239,6 +239,11 @@ export function warAIHealth01(/** @type {any} */ entity) {
   if (health) {
     if (health.defeated === true) return 0;
     const max = finite(health.maxHealth, 0);
+    // RTSUnitHealth variants using currentHealth own their death flag.
+    if (health.health === undefined && health.currentHealth !== undefined) {
+      if (health.dead === true) return 0;
+      return max > 0 ? clamp01(finite(health.currentHealth, 0) / max) : null;
+    }
     const current = finite(health.health, 0);
     // Authored health stays 0 until Start fills it (live fields carry the
     // real value): unknown, not dead. A live zero after damage is defeated
@@ -379,6 +384,24 @@ export function warAIApplyDamage(target, damage) {
     if (fields) {
       if (fields.defeated === true) return false;
       const max = Math.max(1, finite(fields.maxHealth, 100));
+      if (fields.health === undefined && fields.currentHealth !== undefined) {
+        const before = finite(fields.currentHealth, 0);
+        if (fields.dead || fields.invulnerable || before <= 0) return false;
+        // Let the running script handle armor, death events and HUD state.
+        const entry = warScriptRuntime.instances.get(script);
+        if (entry?.entity === target && entry.instance?.fields === fields &&
+            Object.hasOwn(entry.program?.methods || {}, 'TakeDamage')) {
+          warScriptRuntime.invoke(entry, 'TakeDamage', false, [amount]);
+        } else {
+          const next = Math.max(0, before - amount);
+          fields.currentHealth = next;
+          if (!next) fields.dead = true;
+          setWarScriptLiveField(target, 'RTSUnitHealth', 'currentHealth', next);
+          if (!next) setWarScriptLiveField(target, 'RTSUnitHealth', 'dead', true);
+        }
+        if (Number.isFinite(Number(target.health01))) target.health01 = clamp01(fields.currentHealth / max);
+        return fields.currentHealth < before;
+      }
       // Authored health stays 0 until Start fills it: start from full.
       const current = finite(fields.health, 0) > 0 ? finite(fields.health, 0) : max;
       const next = Math.max(0, current - amount);
@@ -424,7 +447,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     metaOf(entity)?.position || positionM(entity, mode);
   const lineOfSight = (/** @type {any[]} */ entities, /** @type {any} */ from, /** @type {any} */ to,
     /** @type {any} */ options) => frame && frame.entities === entities
-      ? lineOfSightAgainst(frame.blockers, from, to, options)
+      ? lineOfSightAgainst(frame.blockers ??= frameBlockers(entities, frame.mode, frame.inactive), from, to, options)
       : warAIHasLineOfSight(entities, from, to, options);
   // Role modifiers only bite inside a squad: a solo agent keeps the exact
   // WARAI.03/04 behaviour its Inspector values describe.
@@ -472,7 +495,9 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
     const config = record.config;
     const origin = positionOf(self, mode);
     const contacts = [];
-    for (const other of entities) {
+    // meta is rebuilt in entity order each tick and includes every possible
+    // faction source (component, explicit faction or RTSUnitIdentity).
+    for (const other of frame?.entities === entities ? frame.meta.keys() : entities) {
       if (!other || other === self || other.enabled === false || other._sequenceDestroyed) continue;
       if (inactive.has(other.id)) continue;
       const cached = metaOf(other);
@@ -1069,7 +1094,7 @@ export function createWarAIRuntime({budgetMs = 4, setDestination = setAgentDesti
       });
     }
     frame = {entities, mode: playMode, inactive, meta, byId,
-      blockers: frameBlockers(entities, playMode, inactive)};
+      blockers: null};
     const present = new Set();
     for (const entity of entities) {
       if (!entity || !entity.waraiAgent || entity.enabled === false || entity._sequenceDestroyed) continue;

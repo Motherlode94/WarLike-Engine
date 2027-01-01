@@ -25,7 +25,7 @@ import {editorServices} from './editor-services.js';
 import {createEnvironmentIbl3d} from './environment-ibl-3d.js';
 import {createFxRenderer3d} from './fx-renderer-3d.js';
 import {createGpuProfiler,profileDraw as profileDrawRaw,profileStart,runtimeProfiler} from './runtime-profiler.js';
-import {palettePlan3d,planPosedDraws3d,packPose3d,posedSphere3d,catalogPoseGeometry3d,createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,chooseCatalogLod3d,compatibleStaticLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
+import {deferredSharedPose3d,palettePlan3d,planPosedDraws3d,packPose3d,posedSphere3d,catalogPoseGeometry3d,createInstanceBatches3d,instanceStride3d,indexedAnimatedCorners3d,indexedStaticCorners3d,compactAnimatedStream3d,chooseAnimatedLod3d,compatibleAnimatedLod3d,chooseCatalogLod3d,compatibleStaticLod3d,createExactPoseCache3d,drawMeshTriangles3d,identityAffineForInstancing3d,unusedModelBuffers3d,simpleSharedPoseSample3d,createHeldRestPoseCache3d} from './instancing-3d.js';
 import {createPostStack3d} from './post-process-3d.js';
 import {createSkyPass3d,editorBackdropSky} from './sky-pass-3d.js';
 import {createSunShadowMap3d,sunShadowFrame3d,planLocalShadows3d,localShadowViews3d,shadowFaceContainsSphere3d,LOCAL_SHADOW_COLUMNS,LOCAL_SHADOW_ROWS} from './shadow-map-3d.js';
@@ -1019,11 +1019,15 @@ export function createRenderer3d(vp){
    const entry=realGlbBuffers.get(id);realGlbBuffers.delete(id);disposeModel(entry);modelBuffersReclaimed++;
   }
   const endRenderProfile=profileStart('render3d'),endGpuProfile=gpuProfiler.begin();vp.updateGizmos();vp.renderSceneCameraMarkers();
-  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);buttons.status.textContent='3D PLAY • '+latest.text}else if(state.playing){buttons.status.textContent='3D PLAY'+(implicitPlayerBehaviors()&&playableActor(state.entities)&&!activeSceneCamera(state.entities)?' • Souris : regarder':'')}else{buttons.status.textContent='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
-  if(state.playing)buttons.status.textContent+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
+  // Keep the text node intact on steady frames. Replacing it invalidates layout
+  // immediately before resize() reads the viewport dimensions.
+  let statusText;
+  if(state.playing&&sequenceRuntime.messages.length){const latest=sequenceRuntime.messages.at(-1);statusText='3D PLAY • '+latest.text}else if(state.playing){statusText='3D PLAY'+(implicitPlayerBehaviors()&&playableActor(state.entities)&&!activeSceneCamera(state.entities)?' • Souris : regarder':'')}else{statusText='SCÈNE 3D • Alt+gauche : orbite • Molette centrale : déplacer • Clic droit + ZQSD : naviguer • F : cadrer'}
+  if(state.playing)statusText+=' · Physique : '+(vp.physicsSession?'Rapier'+(vp.physicsSession.skipped?.size?' · '+vp.physicsSession.skipped.size+' collider(s) incompatible(s)':''):gameProject.physics3d==='builtin'?'interne':rapierStatus().error?(typeof WebAssembly==='undefined'?'interne (WebAssembly désactivé par le navigateur · Edge : mode Sécurité renforcée)':'interne (Rapier indisponible)'):'chargement Rapier');
   // EXPORT.STATUS.01 — in an exported game this line is for players, not for the author: only a message the game itself
   // shows (« 3D PLAY • texte ») is kept, without the editor's prefix; the mode and physics-engine label is not shown.
-  if(/** @type {any} */(globalThis).__WARLIKE_BUILD__===true){const latest=state.playing&&sequenceRuntime.messages.length?sequenceRuntime.messages.at(-1).text:'';buttons.status.textContent=latest;buttons.status.hidden=!latest}
+  if(/** @type {any} */(globalThis).__WARLIKE_BUILD__===true){const latest=state.playing&&sequenceRuntime.messages.length?sequenceRuntime.messages.at(-1).text:'';statusText=latest;if(buttons.status.hidden!==!latest)buttons.status.hidden=!latest}
+  if(buttons.status.textContent!==statusText)buttons.status.textContent=statusText;
   view3d.animatedWater=false;
   resize();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   // Scene visibility and active hierarchy affect global render contributions too,
@@ -1135,7 +1139,9 @@ view3d.lastViewport={width:w,height:h};
   // Update attached child world matrices after gizmos, scripts and physics.
   if(state.entities.some(o=>o.parentId!==null&&o.parentId!==undefined||Array.isArray(o.worldMatrix3d)))try{hierarchySync3d.run(state.entities,{physicsOwnsDynamics:state.playing})}catch(/** @type {any} */error){if(!view3d._hierarchyWarned){console.warn('[WarLike] Hiérarchie 3D',error);view3d._hierarchyWarned=true}}
   // Scene view: inactive GameObjects, those hidden with the eye and all their children stay hidden even when selected.
-  const objects=[...state.entities].filter(o=>!hiddenInView.has(o.id)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden)&&(!vp.isFps()||o!==playableActor(state.entities)));
+  // Camera mode and actor are invariant for this synchronous visibility pass.
+  const hiddenActor=vp.isFps()?playableActor(state.entities):null;
+  const objects=state.entities.filter(o=>o!==hiddenActor&&!hiddenInView.has(o.id)&&(!state.playing||!((o.audioEnabled||o.lightType)&&!o.assetId)&&o.enabled!==false&&o.visible!==false&&o.sequenceEnabled!==false&&!o._hiddenInVehicle&&!o._hiddenInHouse&&!o._modeEliminated&&!o._fogHidden));
   if(objects.some(o=>o.socket3d?.targetId!==undefined)){
    const order=new Map(objects.map((o,i)=>[o.id,i]));
    const depth=o=>{let count=0,p=o.socket3d?.targetId,seen=new Set([o.id]);while(order.has(p)&&!seen.has(p)&&count<64){seen.add(p);count++;p=objects[order.get(p)].socket3d?.targetId}return count};
@@ -1150,11 +1156,11 @@ view3d.lastViewport={width:w,height:h};
   /** @type {{draw:()=>void,object?:any,shadowOnly?:any,inShadow?:boolean,castShadow?:boolean,boundsSphere?:any,ghostShadow?:boolean,[key:string]:any}[]} */
   const opaqueDraws=[];
   const uploadPose=beginPoseUploads(),compactPoses=new WeakMap(),exactPoses=createExactPoseCache3d();
-  const markSharedPose=vertices=>{for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
+  const markSharedPose=vertices=>{if(typeof vertices==="function")return;for(const part of vertices||[])if(part)sharedPoseParts.add(part)};
   const sharedSimplePose=(owner,geometry,options)=>{
    if(hasSkeletalPreview(owner)||skeletalFrame(owner)?.clip||usesAdaptiveMotion(owner,options))return null;
    const sample=simpleSharedPoseSample3d(owner,options);if(!sample)return null;
-   const build=()=>{const pose=sampleRigPose(geometry.rig,null,0,options);return {pose,vertices:deformGlbParts(geometry,pose)}};
+   const build=()=>{const pose=sampleRigPose(geometry.rig,null,0,options);return {pose,vertices:state.playing&&owner.lodGroup?.animatedLevels?.length?deferredSharedPose3d(geometry,pose,deformGlbParts,sharedPoseParts):deformGlbParts(geometry,pose)}};
    // Outside Play a character stands still: its pose is computed once, not for every image of the Scene view.
    const shared=state.playing?exactPoses.get(geometry,sample.clip,sample.time,sample.loop,null,1,build):restingPose(geometry,sample,build);
    markSharedPose(shared.vertices);if(!state.playing)for(const part of shared.vertices||[])if(part)immutableRestParts.add(part);return shared;
@@ -1545,7 +1551,8 @@ view3d.lastViewport={width:w,height:h};
         if(state.playing&&!holds(o)&&!o.animationRig&&!o.animationPreview&&!o.animatorPreview&&!hasSkeletalPreview(o)&&!skeletalFrame(o)?.clip){
          const shared=exactPoses.get(cached.geometry,clip,track.time,loop,track.previous,track.transition,()=>{
           const pose=sampleRigPose(rig,null,0,options);
-          return {pose,vertices:deformGlbParts(cached.geometry,pose)};
+          return {pose,vertices:o.lodGroup?.animatedLevels?.length
+           ?deferredSharedPose3d(cached.geometry,pose,deformGlbParts,sharedPoseParts):deformGlbParts(cached.geometry,pose)};
          });
          posed=shared.vertices;socketPose=shared.pose;markSharedPose(posed);
         }else posed=deformGlbParts(cached.geometry,sampleForSockets(o,cached.geometry,options,state.entities),{buffers:track.buffers});
@@ -1666,7 +1673,13 @@ view3d.lastViewport={width:w,height:h};
         let track=animatedLodBuffers.get(o);
         if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
         renderModel=lower;animatedSwaps++;
-        renderPose=deformGlbParts(pair.geometry,socketPose||sampleRigPose(rig,null,0),{buffers:track.buffers});
+        // An unchanged socket pose (rest or a skipped animation frame) also
+        // has unchanged low-detail vertices. Never share mutable GPU streams.
+        if(!socketPose||track.pose!==socketPose||track.source!==pair.geometry){
+         track.parts=deformGlbParts(pair.geometry,socketPose||sampleRigPose(rig,null,0),{buffers:track.buffers});
+         track.pose=socketPose;track.source=pair.geometry;
+        }
+        renderPose=track.parts;
         }
        }
       }
@@ -1694,7 +1707,7 @@ view3d.lastViewport={width:w,height:h};
           if(pair.geometry){
            let track=animatedLodBuffers.get(o);
            if(!track||track.geometry!==lower.geometry){track={geometry:lower.geometry,buffers:[]};animatedLodBuffers.set(o,track)}
-           renderModel=lower;renderPose=deformGlbParts(pair.geometry,socketPose,{buffers:track.buffers});
+           track.pose=null;renderModel=lower;renderPose=deformGlbParts(pair.geometry,socketPose,{buffers:track.buffers});
            catalogSwaps++;
           }
          }else if(!posed&&compatibleStaticLod3d(cached.geometry,lower.geometry)){renderModel=lower;renderPose=null}
@@ -1702,6 +1715,7 @@ view3d.lastViewport={width:w,height:h};
        }
       }
      }
+     if(typeof renderPose==="function")renderPose=renderPose();
      if(renderPose&&localShadowSpheres.length&&!ghost&&!o.socket3d&&!o.cloth&&!o.textMesh&&!o.textMeshPro&&!helper){
       try{
        const correction=affineCorrection3d(o);

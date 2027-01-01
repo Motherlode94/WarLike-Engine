@@ -4,25 +4,47 @@
 
 > Version Engine et Editor : `3.0.0-beta.12` · 23 décembre 2026 · préversion de développement.
 
-## Intégré à `main` depuis la beta.12 (27 décembre 2026)
+## Nouveautés intégrées à `main` depuis la beta.12
 
-Ces changements sont dans `main` ; le numéro de version reste `3.0.0-beta.12` jusqu'à la prochaine préparation de version.
+### Gaia — créer un terrain et y placer un village
 
-**WarAI — première brique ([#920](https://github.com/Motherlode94/WarLike-Engine/pull/920))**
+Dans une scène 3D, sélectionne un terrain. L’Inspector regroupe les outils **Terrain**, **Sculpture**, **Textures**, **Végétation**, **Eau** et **Routes**.
 
-- `js/core/cognitive-core.js` est un planificateur générique d'agents : fréquence, priorité, budget de temps, pause, isolation des erreurs. Il ne contient aucune règle de jeu.
-- **État réel : cette brique est seule pour l'instant.** Ni Play, ni l'Inspector, ni WarScript, ni WarNode ne l'utilisent encore. Aucun personnage ne devient « intelligent » en l'installant. Voir [WarAI](docs/warai-cognitive-core.md).
+1. Dans **Terrain**, choisis le mode **Procédural**, un **Biome** et un profil de **Bâtiments**. Les bâtiments proposés suivent les routes existantes ou se regroupent si le terrain n’a pas de route.
+2. Clique sur **Aperçu**. La vue de dessus montre le relief, le décor et les bâtiments proposés en jaune. Tu peux modifier les réglages et recalculer l’aperçu sans toucher à la scène.
+3. Clique sur **Appliquer le terrain** pour remplacer le relief, les textures et le décor du terrain sélectionné. Gaia conserve les bâtiments existants et recreuse les rivières. **Annuler** rétablit l’état précédent en une opération.
+
+Pour affiner le résultat, sculpte le relief, peins les surfaces selon la pente et l’altitude, puis règle les [transitions entre textures](docs/gaia-terrain-blending.md). La [végétation procédurale](docs/gaia-nature.md) laisse les routes dégagées. Dans **Eau**, trace une [rivière](docs/gaia-water.md) de l’amont vers l’aval ou clique dans un creux pour remplir un bassin. Dans **Routes**, ajuste le tracé et les carrefours.
+
+- **Importer un monde 3D** — Dans **Gaia Terrain**, prévisualise un fichier `warlike.gaia.world.v1` de 1 à 16 tuiles (24 Mo maximum). **Importer dans la scène** ajoute les terrains aux objets déjà présents.
+- **Créer un monde 2D** — Dans **TileMap → Monde 2D…**, génère une [carte de côté ou de dessus](docs/gaia-2d.md), ou choisis la [vue isométrique](docs/gaia-isometric.md). Sur une Tilemap existante, la génération remplace la couche de base.
+
+### WarAI — piloter une escouade en Play et dans le jeu exporté
+
+1. Dans **Inspector → Navigation**, ajoute **WarAI Agent** à chaque unité et **Nav Mesh Agent** sur le même objet pour les déplacements. Règle la faction et donne aux membres d’une même escouade le même identifiant dans **Escouade** (`squadId`).
+2. Donne le rôle `leader` à une unité. Sur ce chef, règle **Formation d’escouade** sur une ligne (`line`), colonne (`column`), coin (`wedge`) ou grille (`grid`). Le réglage `none` désactive la formation.
+3. Lance **Play** avec une faction adverse à proximité. Au calme, les membres rejoignent leur place. Au contact, ils partagent les positions par radio et peuvent concentrer leurs tirs. L’engagement, le regroupement, la recherche d’un couvert et le repli priment sur la formation.
+
+Un agent mémorise la dernière position connue d’un adversaire et vérifie sa ligne de vue avant de tirer. Sous le feu, la suppression ralentit ses tirs et favorise la recherche d’un abri marqué `Cover`. Un ordre de déplacement manuel reste prioritaire jusqu’à l’arrivée ou à l’annulation de l’ordre.
+
+| Action | WarScript | WarNode · groupe WarAI |
+|---|---|---|
+| Passer en coin sur le chef | `WarAI.SetFormation("wedge")` | `waraiSetFormation` |
+| Détecter la suppression | `WarAI.IsSuppressed()` | `waraiSuppressed` |
+| Vérifier si le couloir de tir est bloqué | `WarAI.IsFiringLaneBlocked()` | `waraiFiringLaneBlocked` |
+
+Le [guide WarAI Agent](docs/warai-agent.md) détaille les réglages de perception, de combat et d’escouade. Le [planificateur](docs/warai-cognitive-core.md) répartit les calculs de perception et de décision dans le temps.
 
 **Éditeur**
 
 - **Écrans étroits** — La Scène est de nouveau visible sous 1100 px de large ; elle faisait 0 px de haut ([#918](https://github.com/Motherlode94/WarLike-Engine/pull/918)).
-- **Gaia** — Les outils de terrain sont dans l'Inspector (Terrain, Sculpture, Textures, Végétation, Eau, Routes) et ne couvrent plus la Scène ([#897](https://github.com/Motherlode94/WarLike-Engine/pull/897)).
 - **Script Studio** — Explorateur redimensionnable, sous-dossiers conservés ([#896](https://github.com/Motherlode94/WarLike-Engine/pull/896)). Enregistrer un script ne l'attache plus à l'objet depuis lequel l'éditeur a été ouvert ([#895](https://github.com/Motherlode94/WarLike-Engine/pull/895)).
 - **Manipulation** — Sélection multiple d'assets et de dossiers, aimantation aux sommets, arêtes et surfaces, vue orthographique, Inspector modifiable pendant Play ([#895](https://github.com/Motherlode94/WarLike-Engine/pull/895)).
 - **Projets et ressources** — Les projets locaux s'ouvrent sans compte ([#891](https://github.com/Motherlode94/WarLike-Engine/pull/891)). Project affiche tous les dossiers par défaut ; la vue compacte reste disponible ([#890](https://github.com/Motherlode94/WarLike-Engine/pull/890)).
 
 **Moteur et performances**
 
+- **Rendu Gaia** — Le moteur réduit le nombre de triangles sur les zones planes de couleur uniforme et les tronçons de route rectilignes. Il conserve les virages, les changements de pente et les données de terrain éditables ([#1015](https://github.com/Motherlode94/WarLike-Engine/pull/1015)).
 - Sur une scène de test d'une cinquantaine d'unités, sélectionner un objet passe de 2 600 à 80 ms, et les scripts d'environ 660 à 30 ms par image ([#898](https://github.com/Motherlode94/WarLike-Engine/pull/898)). La hiérarchie ne recalcule que les branches déplacées ([#921](https://github.com/Motherlode94/WarLike-Engine/pull/921)). Mesuré sans carte graphique : **60 images/s n'est pas certifié**.
 - Les modèles GLB identiques sont regroupés à l'affichage pour les scènes denses ([#893](https://github.com/Motherlode94/WarLike-Engine/pull/893)).
 - Les clics et les scripts reconnaissent le Box Collider 3D des anciennes scènes ([#892](https://github.com/Motherlode94/WarLike-Engine/pull/892)).
@@ -439,7 +461,9 @@ Le site est statique, déployable sur Cloudflare Pages depuis `main` avec le dé
 
 ## Limites actuelles
 
-WarLike reste un moteur expérimental. Les déplacements automatiques passent par le composant Nav Mesh Agent, dont les trajets sont calculés par A* sur une grille, sans maillage de navigation précalculé. WarAI n’en est qu’à son planificateur, pas encore relié au moteur. Le rendu principal prend en charge une partie de glTF, avec animations squelettiques et textures, mais pas tous ses matériaux et extensions. L’Animator inclut un studio de poses, des courbes, le mélange 2D, l’IK de chaînes/regard, un transfert par correspondance d’os et le root motion de translation ; les avatars humanoïdes automatiques et l’IK de corps entier restent hors périmètre. La coop LAN est limitée à quatre joueurs et 256 objets, avec simulation dans le navigateur hôte ; elle n’est pas un serveur dédié ni un multijoueur Internet. La physique et les interactions demandent des tests dans le jeu construit. Les imports GLB temporaires doivent être rendus durables avant l’export ; les modèles externes non intégrés nécessitent Internet. C# s’exécute dans le processus .NET, indépendamment du Play Web.
+WarLike reste un moteur expérimental. Les déplacements automatiques passent par le composant Nav Mesh Agent, dont les trajets sont calculés par A* sur une grille, sans maillage de navigation précalculé. WarAI utilise cette navigation pour rejoindre les positions de formation. Lorsque la protection du couloir de tir est activée, un allié ou un neutre dans l’axe suspend le tir. Le tireur attend que le passage se libère, sans se décaler automatiquement.
+
+Le rendu principal prend en charge une partie de glTF, avec animations squelettiques et textures, mais pas tous ses matériaux et extensions. L’Animator inclut un studio de poses, des courbes, le mélange 2D, l’IK de chaînes/regard, un transfert par correspondance d’os et le root motion de translation ; les avatars humanoïdes automatiques et l’IK de corps entier restent hors périmètre. La coop LAN est limitée à quatre joueurs et 256 objets, avec simulation dans le navigateur hôte ; elle n’est pas un serveur dédié ni un multijoueur Internet. La physique et les interactions demandent des tests dans le jeu construit. Les imports GLB temporaires doivent être rendus durables avant l’export ; les modèles externes non intégrés nécessitent Internet. C# s’exécute dans le processus .NET, indépendamment du Play Web.
 
 Les références Unity, Game Creator, Emerald AI ou Opsive décrivent des inspirations d’ergonomie et de fonctionnalités. Leurs plugins commerciaux ne sont pas inclus dans WarLike.
 

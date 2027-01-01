@@ -1,5 +1,5 @@
 import {nativeCameraFrustumSettings} from '../core/editor-camera-frustum-3d.js';
-import {cameraLens3d,cameraLensLimits3d} from '../core/scene-camera-3d.js';
+import {cameraLens3d,cameraLensLimits3d,cinematicSettings3d,cinematicRanges3d} from '../core/scene-camera-3d.js';
 import {sceneCameraTargets3d} from '../core/camera-transition-3d.js';
 import {state,notify} from '../core/state.js';
 import {record} from '../core/history.js';
@@ -15,34 +15,35 @@ export function renderEditorCameraInspector(parent,object){
  const fields=document.createElement('div');fields.className='component-content editor-camera-fields';
  const hint=document.createElement('p');hint.className='editor-camera-hint';hint.textContent='Caméra de jeu active en Play et dans l’export Web. Le volume (frustum) n’est visible que dans la Scene View.';fields.append(hint);
  const commit=(key,value)=>{object.sceneCamera3d={...object.sceneCamera3d,[key]:value};record('Camera 3D : '+key);notify()};
- const field=(key,label,min,max,step)=>{
+ const field=(key,label,min,max,step,source=camera,write=commit)=>{
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent=label;
   const input=document.createElement('input');input.type='number';input.step=String(step);input.min=String(min);input.max=String(max);
-  input.value=String(camera[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:key==='renderTextureWidth'?320:key==='renderTextureHeight'?180:key==='renderTextureFps'?5:0));
+  input.value=String(source[key]??(key==='nearClip'?config.near:key==='farClip'?config.far:key==='renderTextureWidth'?320:key==='renderTextureHeight'?180:key==='renderTextureFps'?5:0));
   input.setAttribute('aria-label','Camera · '+label);
   input.onchange=()=>{
    const value=Number(input.value);
    if(!input.value.trim()||!Number.isFinite(value)||value<min||value>max||(key==='farClip'&&value<=Number(object.sceneCamera3d.nearClip??.1))||(key==='nearClip'&&value>=Number(object.sceneCamera3d.farClip??1000))){
     input.setCustomValidity('Valeur invalide. Vérifie les limites et Near < Far.');input.reportValidity();return;
    }
-   input.setCustomValidity('');commit(key,value);
+   input.setCustomValidity('');write(key,value);
   };
   input.oninput=()=>input.setCustomValidity('');
   row.append(caption,input);fields.append(row);
  };
- const choice=(key,label,options)=>{
+ const choice=(key,label,options,source=camera,write=commit)=>{
   const row=document.createElement('label');row.className='editor-camera-property';
   const caption=document.createElement('span');caption.textContent=label;
   const select=document.createElement('select');select.setAttribute('aria-label','Camera · '+label);
   for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option)}
-  select.value=camera[key]==='follow'?'thirdPerson':options.some(o=>o[0]===camera[key])?camera[key]:options[0][0];
-  select.onchange=()=>commit(key,select.value);row.append(caption,select);fields.append(row);
+  const value=key==='mode'&&source[key]==='follow'?'thirdPerson':String(source[key]);
+  select.value=options.some(o=>o[0]===value)?value:options[0][0];
+  select.onchange=()=>write(key,select.value);row.append(caption,select);fields.append(row);
  };
- const toggle=(key,label,defaultValue=true)=>{
+ const toggle=(key,label,defaultValue=true,source=camera,write=commit)=>{
   const row=document.createElement('label');row.className='editor-camera-flag';
-  const box=document.createElement('input');box.type='checkbox';box.checked=camera[key]===undefined?defaultValue:camera[key]!==false;
-  box.onchange=()=>commit(key,box.checked);row.append(box,document.createTextNode(label));fields.append(row);
+  const box=document.createElement('input');box.type='checkbox';box.checked=source[key]===undefined?defaultValue:source[key]!==false;
+  box.onchange=()=>write(key,box.checked);row.append(box,document.createTextNode(label));fields.append(row);
  };
  // Viewport Rect: X, Y, W, H normalized like Unity (origin bottom-left).
  const viewportRectEditor=()=>{
@@ -100,7 +101,7 @@ export function renderEditorCameraInspector(parent,object){
  toggle('enabled','Camera active');
  // Cinemachine-like controller: which camera is live and how it moves.
  section('Contrôleur virtuel','Comme une Cinemachine Camera : la priorité la plus haute pilote l’image.');
- choice('mode','Mode',[['fixed','Fixed · Transform'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris'],['isometric','Isométrique · orthographique'],['strategy','Stratégie (RTS) · perspective']]);
+ choice('mode','Mode',[['fixed','Fixed · Transform'],['thirdPerson','Third Person · souris'],['firstPerson','First Person · souris'],['isometric','Isométrique · orthographique'],['strategy','Stratégie (RTS) · perspective'],['cinematic','Cinématique']]);
  field('priority','Priority',-100,100,1);
  const targets=sceneCameraTargets3d(state.entities,object);
  const targetRow=document.createElement('label');targetRow.className='editor-camera-property';
@@ -116,6 +117,33 @@ export function renderEditorCameraInspector(parent,object){
  if(['thirdPerson','follow'].includes(camera.mode)){
   field('distance','Distance (m)',.3,40,.1);field('height','Hauteur (m)',-5,12,.1);
   field('shoulderOffset','Épaule (m)',-3,3,.1);
+ }
+ if(camera.mode==='cinematic'){
+  const s=cinematicSettings3d(camera.cinematic);
+  const put=(key,value)=>commit('cinematic',{...object.sceneCamera3d.cinematic,[key]:key==='targetId'?Number(value):value});
+  const number=(key,label)=>{
+   const [,min,max,step]=cinematicRanges3d[key];
+   field(key,label,min,max,step,s,put);
+  };
+  section('Cinématique',s.shot==='aim'?'Anime la position du Transform dans la Timeline. La caméra garde la cible en vue.':
+   'La vue Scene montre le cadrage initial. Lance Play avec cette caméra active pour voir le mouvement.');
+  choice('shot','Plan',[['follow','Suivi amorti'],['orbit','Orbite'],['duo','Deux sujets'],['aim','Visée depuis le Transform']],s,put);
+  if(s.shot==='duo'){
+   const choices=targets.filter(t=>t.id&&t.id!==saved).map(t=>[String(t.id),t.name+' · #'+t.id]);
+   if(s.targetId&&!choices.some(([id])=>id===String(s.targetId)))choices.push([String(s.targetId),'Cible indisponible · #'+s.targetId]);
+   choice('targetId','Seconde cible',[['0','Aucune'],...choices],s,put);
+  }
+  if(s.shot!=='aim'){
+   number('distance',s.shot==='duo'?'Distance min. (m)':'Distance (m)');
+   number('yaw','Azimut (°)');
+   number('pitch','Inclinaison (°)');
+   if(s.shot==='orbit')number('orbitSpeed','Vitesse (°/s)');
+   toggle('collision','Éviter les obstacles solides en Play',true,s,put);
+  }
+  number('offsetY','Décalage vertical (m)');
+  number('damping','Amortissement (s)');
+  number('deadZone','Zone morte (m)');
+  number('lookAhead','Anticipation (s)');
  }
  if(STRATEGY_MODES_3D.includes(camera.mode))strategyEditor();
  section('Scene View');

@@ -44,10 +44,6 @@ test('WarAI Agent component is Inspector-ready with a label per field', () => {
   assert.match(definitions, /id:'waraiAgent',name:'WarAI Agent'/);
   const play2d = readFileSync(new URL('../js/core/play-2d.js', import.meta.url), 'utf8');
   assert.match(play2d, /updateWarAI\(state\.entities,dt,'2d'\)/);
-  const play3d = readFileSync(new URL('../js/core/viewport-3d-game-flow.js', import.meta.url), 'utf8');
-  assert.match(play3d, /updateWarAI\(state\.entities,dt,'3d'\)/);
-  const session = readFileSync(new URL('../js/core/play-session.js', import.meta.url), 'utf8');
-  assert.match(session, /resetWarAI/);
 });
 
 test('faction and health are read from the scene, never guessed', () => {

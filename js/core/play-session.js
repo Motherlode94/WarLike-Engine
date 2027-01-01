@@ -15,7 +15,6 @@ import {sequenceEntries,resetSequences} from './logic-sequences.js';
 import {resetEngineDiagnostics,stopEngineDiagnostics} from './engine-diagnostics.js';
 import {startRuntimeSession,stopRuntimeSession} from './runtime-session.js';
 import {resetGame} from './play-2d.js';
-import {resetWarAI} from './warai-runtime.js';
 import {editorServices} from './editor-services.js';
 import {nativeFallbackIssue} from './native-3d.js';
 import {editorCamera2dAtStop,resetPlayView,applyKeptPlayChanges,clearKeptPlayChanges,startKeepingPlayChanges} from './play-view.js';
@@ -58,7 +57,7 @@ export function togglePlay(){
  if(state.playing){
   // Always restore the editor copy, even if a runtime cleanup reports an error.
   let error=null;
-  try{error=cleanupPlay([stopRuntimeSession,resetWarAI,stopEngineDiagnostics,resetSequences,stopProfiler])[0]??null}
+  try{error=cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler])[0]??null}
   finally{
    try{restoreEditorAfterPlay()}catch(e){error??=e;state.playing=false;state.keys.clear();state.keyPresses?.clear()}
    // Values the user asked to keep (« Garder après Stop »), onto the restored objects, as one undo step.
@@ -105,7 +104,7 @@ export function togglePlay(){
   // Non-blocking problems, for the editor Console (each one linked to its object).
   return {warnings};
  }catch(error){
-  for(const cleanupError of cleanupPlay([stopRuntimeSession,resetWarAI,stopEngineDiagnostics,resetSequences,stopProfiler]))console.error('[WarLike Play] rollback:',cleanupError);
+  for(const cleanupError of cleanupPlay([stopRuntimeSession,stopEngineDiagnostics,resetSequences,stopProfiler]))console.error('[WarLike Play] rollback:',cleanupError);
   restoreEditorAfterPlay();
   if(btn){btn.textContent='▶ Play';btn.classList.remove('active');btn.setAttribute('aria-pressed','false')}
   document.querySelector('#status')?.replaceChildren(document.createTextNode('Erreur Play'));

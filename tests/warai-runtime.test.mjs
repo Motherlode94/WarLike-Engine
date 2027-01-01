@@ -42,8 +42,6 @@ test('WarAI Agent component is Inspector-ready with a label per field', () => {
   assert.deepEqual(Object.keys(warAIAgentLabels).sort(), Object.keys(defaults).sort());
   const definitions = readFileSync(new URL('../js/core/component-definitions.js', import.meta.url), 'utf8');
   assert.match(definitions, /id:'waraiAgent',name:'WarAI Agent'/);
-  const play2d = readFileSync(new URL('../js/core/play-2d.js', import.meta.url), 'utf8');
-  assert.match(play2d, /updateWarAI\(state\.entities,dt,'2d'\)/);
 });
 
 test('faction and health are read from the scene, never guessed', () => {

@@ -1,6 +1,6 @@
 // WB 2.4 — Streetscape geometry from the same Gaia road surface as Rapier.
 // No new terrain and no duplicate road spline source. World coordinates: metres.
-import {roadSurfaceGeometry3d,validRoadSpline} from './gaia-road-spline.js';
+import {roadHeightAt,roadHeightNearJunctions,roadSurfaceGeometry3d,validRoadSpline} from './gaia-road-spline.js';
 import {validRoadJunction} from './gaia-road-junctions.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -67,13 +67,15 @@ export function roadStreetscapeBuffers3d(road,terrains,junctions=[],{sidewalkWid
  if(!Number.isFinite(sidewalkWidth)||sidewalkWidth<.6||sidewalkWidth>6||
     !Number.isFinite(curbHeight)||curbHeight<.04||curbHeight>.35||
     !Number.isFinite(stripeWidth)||stripeWidth<.15||stripeWidth>.7)throw Error('Invalid streetscape geometry settings');
- const sections=roadSurfaceGeometry3d(road,terrains,{plateaus}).crossSections,sidewalk=accumulator(),crosswalk=accumulator();
+ const sections=roadSurfaceGeometry3d(road,terrains,{plateaus,sectionsOnly:true}).crossSections,sidewalk=accumulator(),crosswalk=accumulator();
  const curbPanels=accumulator(),distances=arclength(sections);
  for(const side of ['left','right']){
   const crossSections=sections.map(section=>{
    const inside=section[side],opposite=section[side==='left'?'right':'left'];
    const delta={x:inside.x-opposite.x,z:inside.z-opposite.z},n=Math.hypot(delta.x,delta.z)||1;
    const outside={x:inside.x+delta.x/n*sidewalkWidth,y:inside.y+curbHeight,z:inside.z+delta.z/n*sidewalkWidth};
+   const surface=roadHeightAt(terrains,outside.x,outside.z);
+   if(surface!==null)outside.y=roadHeightNearJunctions(road,(inside.x+opposite.x)/2,(inside.z+opposite.z)/2,surface+road.elevationOffset,plateaus).y+curbHeight;
    return {foot:{...inside},inner:{...inside,y:inside.y+curbHeight},outside};
   });
   for(let i=1;i<crossSections.length;i++){

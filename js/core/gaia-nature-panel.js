@@ -2,7 +2,8 @@
 // altitude, the stylised look, and filling the vegetation and rock scatter.
 // Every action edits the selected terrain entity and is one Undo step.
 import {terrainBiomePresets,terrainBiomeSettings,terrainReliefPresets,terrainReliefLabels,generateTerrainRelief,autoPaintTerrain,terrainNatureLook,keepObjectsOnTerrain} from './gaia-terrain-generator.js';
-import {scatterKinds,scatterKindIds,fillTerrainScatter,validTerrainScatter} from './gaia-scatter.js';
+import {scatterInstances,ensureTerrainScatter,scatterKinds,scatterKindIds,fillTerrainScatter,validTerrainScatter} from './gaia-scatter.js';
+import {validRiver,carveRiverBed} from './gaia-water.js';
 import {validTerrainHeightfield} from './gaia-terrain-physics.js';
 
 // The Inspector is rebuilt by renderInspector on notifications. Keep one live set of
@@ -55,6 +56,64 @@ export function createGaiaInspectorPanel({onCategoryChange}){
 }
 
 const suggestedHeight={hills:.08,mountains:.28,cliffs:.18,valley:.22,plateau:.14,island:.12};
+// The preview owns only terrain data. No editor state, scene objects or history
+// are written until Apply. The result uses the existing portable Gaia schemas.
+const biomeCover={
+ temperate:{grass:6,bush:4,tree:3,rock:2},savanna:{grass:5,bush:2,tree:1,rock:2},
+ tropical:{grass:6,bush:8,tree:9,rock:2},desert:{rock:4},canyon:{rock:7,bush:1},
+ alpine:{pine:6,rock:5,grass:2},tundra:{pine:1,rock:4},wetland:{grass:8,bush:6,tree:2},
+ coast:{grass:5,tree:2,rock:4},volcanic:{rock:8},wasteland:{rock:6,bush:1},farmland:{grass:8,tree:1}
+};
+export function planGaiaTerrain(terrain,{biome='temperate',cover=1,...options}={},entities=[]){
+ if(!terrain||!Object.hasOwn(biomeCover,biome))throw Error('Choisir un biome');
+ if(terrain.terrainScatter3d!=null&&!validTerrainScatter(terrain.terrainScatter3d))throw Error('Végétation existante illisible');
+ const {x,y,w,depth3d,elevation3d,id,terrainRevision3d}=terrain;
+ const draft={x,y,w,depth3d,elevation3d,id,terrainRevision3d};
+ if(validTerrainHeightfield(terrain.terrainHeightfield)){
+  const t=terrain.terrainHeightfield;
+  draft.w=draft.depth3d=t.size*64;
+  draft.x=(t.offsetX-t.size/2)*64;draft.y=(t.offsetZ-t.size/2)*64;
+ }
+ const preset=terrainBiomeSettings(biome,{size:options.size});
+ const result=generateTerrainRelief(draft,{...preset.relief,...options});
+ const seed=result.settings.seed;
+ draft.terrainNature3d=terrainNatureLook({seed,blendRadius:1});
+ autoPaintTerrain(draft,preset.paint);
+ // Re-cut rivers that run across this tile. Never edit neighbouring tiles.
+ for(const o of entities){
+  if(o?.enabled!==false&&validRiver(o?.gaiaRiver3d))carveRiverBed(o.gaiaRiver3d,[draft],{allowOutside:true});
+ }
+ const scatter=ensureTerrainScatter(draft);
+ scatter.seed=seed;
+ for(const [kind,density] of Object.entries(biomeCover[biome])){
+  const count=Math.round(density*cover);
+  if(count>0)fillTerrainScatter(draft,{kind,density:count});
+ }
+ const scene=entities.map(o=>o===terrain?draft:o);
+ return {draft,instances:scatterInstances(draft,scene)};
+}
+
+function drawGaiaPlan(canvas,{draft,instances}){
+ const t=draft.terrainHeightfield,n=t.resolution,ctx=canvas.getContext('2d');
+ const colors={grass:[121,158,78],soil:[157,120,87],sand:[222,198,144],rock:[137,139,145],snow:[234,243,250]};
+ const px=canvas.width/n;
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+  const i=z*n+x,h=t.heights[i];
+  const slope=(t.heights[i-(x?1:0)]+t.heights[i-(z?n:0)]-2*h)*t.height*(n-1)/t.size;
+  const light=Math.max(.5,Math.min(1.3,.85+h*.25+slope*.4));
+  ctx.fillStyle='rgb('+colors[t.paint[i]].map(c=>Math.round(c*light)).join(',')+')';
+  ctx.fillRect(x*px,z*px,Math.ceil(px),Math.ceil(px));
+ }
+ for(const [kind,chunks] of Object.entries(instances.kinds)){
+  if(kind==='grass')continue;
+  ctx.fillStyle=kind==='rock'?'#514c46':kind==='bush'?'#476535':'#173e2c';
+  const d=kind==='tree'||kind==='pine'?2:1;
+  for(const {data} of chunks)for(let i=0;i<data.length;i+=14){
+   ctx.fillRect(((data[i]-t.offsetX)/t.size+.5)*canvas.width,((data[i+2]-t.offsetZ)/t.size+.5)*canvas.height,d,d);
+  }
+ }
+}
+
 export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,entities=()=>[],pages,status}){
  let section=pages.relief;
  const heading=text=>{const h=make('h4',{textContent:text});section.append(h)};
@@ -79,7 +138,10 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  };
  const button=(text,key,title)=>{const b=make('button',{type:'button',textContent:text,title});b.dataset.gaiaNatureAction=key;section.append(b);return b};
  heading('Génération du relief');
- section.append(make('p',{className:'gaia-hint',textContent:'Choisis un biome et la forme du terrain. Générer remplace le relief ; Annuler permet de revenir en arrière.'}));
+ const mode=row('Mode',make('select'),'mode');
+ mode.append(make('option',{value:'manual',textContent:'Manuel'}),make('option',{value:'procedural',textContent:'Procédural'}));
+ const manualHint='Choisis un biome et la forme du terrain. Générer remplace le relief. Annuler permet de revenir en arrière.';
+ const hintMode=make('p',{className:'gaia-hint',textContent:manualHint});section.append(hintMode);
  const biome=row('Biome',make('select'),'biome');
  biome.append(make('option',{value:'',textContent:'Personnalisé'}));
  for(const [id,b] of Object.entries(terrainBiomePresets))biome.append(make('option',{value:id,textContent:b.label}));
@@ -94,6 +156,62 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  const follow=row('Garder les objets sur le sol',make('input',{type:'checkbox',checked:true}),'follow');
  const generate=button('Générer le relief','generate','Remplace le relief du terrain sélectionné (Annuler pour revenir)');
  preset.onchange=()=>{snow.checked=preset.value==='mountains'||preset.value==='valley';height.value=String(Math.round(Math.min(320,Math.max(4,(Number(size.value)||200)*suggestedHeight[preset.value]))))};
+
+ const procedural=make('div',{hidden:true,className:'gaia-fields'});
+ section.append(procedural);
+ section=procedural;
+ const cover=range('Densité du décor','cover',.8);
+ const shuffle=button('Nouvelle graine','shuffle','Proposer un autre terrain sans modifier la scène');
+ const preview=button('Aperçu','preview','Calculer une vue du dessus sans modifier la scène');
+ const map=make('canvas',{width:256,height:256,hidden:true});
+ map.setAttribute('aria-label','Aperçu du terrain et du décor, vue du dessus');
+ map.setAttribute('style','width:100%;max-width:256px;height:auto;aspect-ratio:1;border-radius:6px;align-self:center');
+ const summary=make('p',{className:'gaia-hint'});
+ section.append(map,summary);
+ const apply=button('Appliquer le terrain','applyProcedural','Remplacer le relief, les textures et le décor du terrain sélectionné en une seule opération annulable');
+ apply.disabled=true;
+ let plan=null;
+ const discard=()=>{plan=null;map.hidden=true;summary.textContent='';apply.disabled=true};
+ const settings=()=>({biome:biome.value||'temperate',preset:preset.value,size:Number(size.value),height:Number(height.value),
+  seed:Number(seed.value),detail:Number(detail.value),erosion:Number(erosion.value),terraces:Number(terraces.value),cover:Number(cover.value)});
+ const version=t=>JSON.stringify([t.terrainRevision3d,t.terrainScatter3d?.revision,t.x,t.y,t.w,t.depth3d,t.elevation3d,
+  entities().filter(o=>o?.gaiaRiver3d).map(o=>[o.enabled,o.gaiaRiver3d]),settings()]);
+ for(const control of [biome,preset,size,height,seed,detail,erosion,terraces,cover]){
+  control.addEventListener?.('input',discard);control.addEventListener?.('change',discard);
+ }
+ mode.onchange=()=>{
+  discard();
+  const active=mode.value==='procedural';
+  procedural.hidden=!active;generate.hidden=active;
+  hintMode.textContent=active?'Vérifie l’aperçu avant de remplacer le relief, les textures et le décor. Les rivières existantes seront recreusées.':manualHint;
+  if(active&&!biome.value){biome.value='temperate';biome.onchange()}
+ };
+ const propose=()=>{
+  discard();
+  const terrain=selectedTerrain();
+  if(!terrain||isPlaying()||mode.value!=='procedural')return;
+  try{
+   if(!Number.isInteger(Number(seed.value))||Number(seed.value)<1||Number(seed.value)>999999)throw Error('Graine attendue entre 1 et 999999');
+   if(!(Number(size.value)>=10&&Number(size.value)<=1000&&Number(height.value)>=1&&Number(height.value)<=320))throw Error('Vérifier la taille et la hauteur');
+   if(!biome.value)throw Error('Choisir un biome pour la génération procédurale');
+   const result=planGaiaTerrain(terrain,settings(),entities());
+   drawGaiaPlan(map,result);
+   const t=result.draft.terrainHeightfield;
+   map.hidden=false;summary.textContent=t.size+' × '+t.size+' m · '+result.instances.total+' éléments · graine '+seed.value;
+   plan={terrain,version:version(terrain),draft:result.draft};apply.disabled=false;
+   status.textContent='Aperçu uniquement. La scène est inchangée.';
+  }catch(error){status.textContent=String(error.message||error)}
+ };
+ preview.onclick=propose;
+ shuffle.onclick=()=>{seed.value=String(1+Math.floor(Math.random()*999999));propose()};
+ apply.onclick=()=>run('terrain procédural',terrain=>{
+  if(!plan||terrain!==plan.terrain||version(terrain)!==plan.version){discard();throw Error('Actualiser l’aperçu')}
+  const before=terrain.terrainHeightfield,{draft}=plan;
+  for(const key of ['x','y','w','depth3d','terrainHeightfield','terrainRevision3d','terrainNature3d','terrainScatter3d','visible'])terrain[key]=draft[key];
+  const moved=follow.checked?keepObjectsOnTerrain(terrain,entities().filter(o=>!o.gaiaRiver3d&&!o.gaiaLake3d),before):0;
+  discard();sync(true);
+  return 'Terrain appliqué · graine '+seed.value+' · '+moved+' objets ajustés';
+ });
 
  section=pages.surface;
  heading('Couleurs selon pente et altitude');
@@ -151,7 +269,9 @@ export function createGaiaNaturePanel({selectedTerrain,record,notify,isPlaying,e
  function sync(initial=false){
   const terrain=selectedTerrain();
   if(!terrain||isPlaying())return;
+  if(plan&&(terrain!==plan.terrain||version(terrain)!==plan.version))discard();
   const t=terrain.terrainHeightfield,lookData=terrain.terrainNature3d;
+  if(initial&&lookData?.seed)seed.value=String(lookData.seed);
   if(initial&&t?.size){size.value=String(Math.round(t.size));height.value=String(Math.round(t.height));}
   else if(initial&&!t)size.value=String(Math.max(10,Math.round((Number(terrain.w)||1280)/64)));
   if(!initial)return;

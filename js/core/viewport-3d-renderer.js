@@ -1269,7 +1269,7 @@ view3d.lastViewport={width:w,height:h};
    const angle=(o.rotation||0)*Math.PI/180;
    if(o.roadJunction3d&&validRoadJunction(o.roadJunction3d)){
     const roads=state.entities.filter(r=>r.roadSpline),tiles=state.entities.filter(t=>validTerrainHeightfield(t.terrainHeightfield)&&t.enabled!==false);
-    const signature=JSON.stringify([o.roadJunction3d,roads.filter(r=>o.roadJunction3d.roadIds.includes(r.id)).map(r=>r.roadSpline),tiles.map(t=>[t.id,t.terrainRevision3d||0])]);
+    const signature=JSON.stringify([o.roadJunction3d,roads.filter(r=>o.roadJunction3d.roadIds.includes(r.id)).map(r=>r.roadSpline),tiles.map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0])]);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      if(cached){gl.deleteBuffer(cached.mesh.buffer);if(cached.mesh.colorBuffer)gl.deleteBuffer(cached.mesh.colorBuffer)}
@@ -1306,7 +1306,7 @@ view3d.lastViewport={width:w,height:h};
     const junctions=state.entities.filter(e=>e.enabled!==false&&e.roadJunction3d?.roadIds?.includes(o.id)).map(e=>e.roadJunction3d);
     // The road ramps into its junction plateaus: the plateau height depends on both roads, so both are in the key.
     const plateaus=roadJunctionPlateaus3d(o,state.entities);
-    const signature=JSON.stringify([o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0]),junctions,plateaus]);
+    const signature=JSON.stringify([o.roadSpline,o.roadStreetscape3d,tiles.map(t=>[t.id,t.terrainRevision3d||0,Number(t.elevation3d)||0]),junctions,plateaus]);
     let cached=terrainMeshes.get(o.id);
     if(!cached||cached.signature!==signature){
      if(cached){

@@ -12,13 +12,16 @@ export function validTerrainHeightfield(t){
  if(valid)validated.add(t);
  return valid;
 }
-export function heightfieldAt3d(t,x,z){
+export function heightfieldAt3d(t,x,z,triangulated=false){
  if(!validTerrainHeightfield(t))return null;
  const u=(x-t.offsetX)/t.size+.5,v=(z-t.offsetZ)/t.size+.5;
  if(u<0||u>1||v<0||v>1)return null;
  const n=t.resolution,fx=u*(n-1),fz=v*(n-1);
  const ix=Math.min(n-2,Math.floor(fx)),iz=Math.min(n-2,Math.floor(fz)),a=fx-ix,b=fz-iz;
  const heights=t.heights,i=iz*n+ix;
+ // Match terrainSurfaceMesh3d's top-left to bottom-right diagonal for draped meshes.
+ if(triangulated)return (heights[i]*(1-Math.max(a,b))+heights[i+n+1]*Math.min(a,b)
+  +(a>b?heights[i+1]*(a-b):heights[i+n]*(b-a)))*t.height;
  return ((heights[i]*(1-a)+heights[i+1]*a)*(1-b)+(heights[i+n]*(1-a)+heights[i+n+1]*a)*b)*t.height;
 }
 export function terrainFloorAt3d(body,terrains){

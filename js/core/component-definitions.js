@@ -16,6 +16,7 @@ import * as uphys from './unity-physics-3d.js';
 import {defaultEnvironmentProbe3d} from './environment-probes-3d.js';
 import {newSequence} from './logic-sequences.js';
 import {defaultNavMeshAgent,navMeshAgentLabels} from './nav-mesh-agent.js';
+import {defaultWarAIAgent,warAIAgentLabels} from './warai-runtime.js';
 import {defaultInputActions} from './input-actions.js';
 import {registeredComponentChoices,registerComponentManifest} from './component-registry.js';
 import * as uiKit from './ui-layout-components.js';
@@ -149,6 +150,7 @@ export const webComponentDefinitions=[
  {id:'configurableJoint3d',name:'Configurable Joint',category:'Physique',description:'Unity · Physics : axes Locked / Free → fixe, rotule, charnière ou glissière (Rapier).',modes:['3d'],fieldLabels:misc.miscComponentLabels.configurableJoint3d,fieldOptions:misc.miscComponentOptions.configurableJoint3d,create:misc.defaultConfigurableJoint3d},
  {id:'navMeshObstacle',name:'Nav Mesh Obstacle',category:'Navigation',description:'Unity · Navigation : zone que les agents IA contournent (Carve), même sans collision.',fieldLabels:misc.miscComponentLabels.navMeshObstacle,fieldOptions:misc.miscComponentOptions.navMeshObstacle,create:misc.defaultNavMeshObstacle},
  {id:'navMeshAgent',name:'Nav Mesh Agent',category:'Navigation',description:'Unity · Navigation : un script appelle agent.SetDestination(point) et l’objet y marche en contournant les obstacles (Speed, Acceleration, Stopping Distance, Auto Braking).',fieldLabels:navMeshAgentLabels,fieldOptions:{travelMode:[['land','Terrestre'],['amphibious','Amphibie'],['aquatic','Aquatique']]},create:defaultNavMeshAgent},
+ {id:'waraiAgent',name:'WarAI Agent',category:'Navigation',description:'WarAI · Perception, mémoire et décision pendant Play : perçoit les unités des autres factions dans la portée, choisit Tenir / Engager / Replier par utilité et se déplace via le Nav Mesh Agent du même objet. Même code pour toutes les factions, aucun avantage. Faction vide = lue sur RTSUnitIdentity.',fieldLabels:warAIAgentLabels,create:defaultWarAIAgent},
  {id:'navMeshSurface',name:'Nav Mesh Surface',category:'Navigation',description:'Unity · Navigation : zone marchable ; hors des surfaces, les agents IA ne passent pas.',fieldLabels:misc.miscComponentLabels.navMeshSurface,fieldOptions:misc.miscComponentOptions.navMeshSurface,create:misc.defaultNavMeshSurface},
  {id:'navMeshLink',name:'Nav Mesh Link',category:'Navigation',description:'Unity · Navigation : passage entre deux points (saut, échelle, téléporteur) utilisé quand aucun chemin au sol n’existe.',fieldLabels:misc.miscComponentLabels.navMeshLink,fieldOptions:misc.miscComponentOptions.navMeshLink,create:misc.defaultNavMeshLink},
  {id:'lodGroup',name:'LOD Group',category:'Rendu',description:'Unity · Rendering : masque l’objet quand il devient trop petit à l’écran (Culled), en Play.',modes:['3d'],fieldLabels:misc.miscComponentLabels.lodGroup,fieldOptions:misc.miscComponentOptions.lodGroup,create:misc.defaultLodGroup},
@@ -186,7 +188,8 @@ export const componentDependencies=Object.freeze({
  rigidbody2d:['joint2d','constantForce2d','compositeCollider2d'],
  tilemap2d:['tilemapCollider2d'],
  collider3d:['rigidbody3d','joint3d'],
- rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d']
+ rigidbody3d:['joint3d','constantForce','hingeJoint3d','fixedJoint3d'],
+ navMeshAgent:['waraiAgent']
 });
 export function componentRemovalBlockers(object,id){
  return (Object.hasOwn(componentDependencies,id)?componentDependencies[id]:[]).filter(dependent=>object?.[dependent]!=null);

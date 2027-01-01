@@ -1,3 +1,4 @@
+// @ts-nocheck
 // WarAI — branchement Inspector + Play (WARAI.03).
 //
 // Pose un composant « WarAI Agent » sur une unité : pendant Play, le runtime

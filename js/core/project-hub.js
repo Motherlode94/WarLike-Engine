@@ -328,7 +328,12 @@ export function initHub(){
  document.querySelector('#hubLegacy').onclick=()=>run(importLegacyProject);
  document.querySelector('#hubOpen').onclick=show;
  document.querySelector('#hubClose').onclick=hide;
- document.querySelector('#hubSave').onclick=()=>{saveProject();updateTitle()};
+ document.querySelector('#hubSave').onclick=()=>{
+  const saved=saveProject();updateTitle();
+  const status=document.getElementById('saveStatus');
+  if(status)status.textContent=saved?'Enregistré dans ce navigateur':'Échec local · ouvre un projet et arrête Play';
+  if(saved)document.dispatchEvent(new Event('warlike:project-saved-manually'));
+ };
  document.addEventListener('warlike:change',()=>{if(hub.projectId)updateTitle()});
  // The autosave writes the whole project: only after a change or something the author did (mouse, keyboard), never in
  // the middle of a drag, and once in a while anyway. An idle editor used to serialize the project every 2.6 seconds.

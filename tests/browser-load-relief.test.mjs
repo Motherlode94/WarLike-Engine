@@ -68,7 +68,7 @@ test('dynamic resolution: gives up when fewer pixels do not help (30 Hz display,
  assert.equal(e.update(-5,1),1);assert.equal(e.update(16,NaN),1);
  e.update(40,1);e.reset();assert.deepEqual([e.scale,e.locked],[1,false]);
  const view=viewport3dSource();
- assert.match(view,/if\(state\.playing&&workspace\.mode==='3d'&&view3d\.dynamicResolution!==false&&gameIsRunning\(\)\)\{view3d\.renderScale=(?:vp\.)?dynamicResolution\.update\(frameMs,now\)\}/,'Play only, with a switch');
+ assert.match(view,/workspace\.mode==='3d'&&view3d\.dynamicResolution!==false&&\(state\.playing\?gameIsRunning\(\):true\)/,'Play and editor, with a switch');
  assert.match(view,/\(window\.devicePixelRatio\|\|1\)\*\(view3d\.renderScale\|\|1\)/);
 });
 

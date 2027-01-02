@@ -19,6 +19,7 @@ import {cacheAnimationGeometry,usesAdaptiveMotion,hasSkeletalPreview,guidesArms,
 import {cameraObstacleForEntity,cameraRigFor,resolveCameraBoom} from './play-camera.js';
 import {cinematic} from './cinematics.js';
 import {createDynamicResolution} from './dynamic-resolution.js';
+import {createFrameGovernor3d,screenLodLevel3d,shadowCasterWorth3d,sortDrawEntries3d} from './render-server-3d.js';
 import {createEffectRenderer3d} from './effect-renderers.js';
 import {ghostObjects,ghostShade} from './ghost-preview.js';
 import {editorServices} from './editor-services.js';
@@ -776,7 +777,7 @@ export function createRenderer3d(vp){
  // Bounded renderer-local pose buffers: one upload per distinct vertex array per
  // render frame, shared by shadow, colour and camera preview passes. The old
  // shared GLB upload path remains available when the pool is full.
- const posePlans=new WeakMap(),packedPoses=new WeakMap(),catalogPoses=new WeakMap();
+ const posePlans=new WeakMap(),packedPoses=new WeakMap(),catalogPoses=new WeakMap(),packedMeshTemplates=new WeakMap();
  // One streaming fallback for packed geometry when the pose pool is full.
  let packedOverflow=null;
  const POSE_UPLOAD_BUDGET=32*1024*1024;
@@ -889,7 +890,7 @@ export function createRenderer3d(vp){
     });
     mesh.normalScale=part.normalScale??1;mesh.occlusionStrength=part.occlusionStrength??1;
     if(part.vertexColors){mesh.colorBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.colorBuffer);gl.bufferData(gl.ARRAY_BUFFER,compact(part.vertexColors,4),gl.STATIC_DRAW);}
-    Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive});
+    Object.assign(mesh,{alphaMode:part.alphaMode,alphaCutoff:part.alphaCutoff,unlit:part.unlit,emissive:part.emissive,doubleSided:part.doubleSided===true,windingFlipped:part.windingFlipped===true});
     for(const [key,map] of Object.entries(maps))if(map)jobs.push({mesh,key,descriptor:map.texture});
    }
    Object.assign(entry,{status:'ready',geometry:data,normalizedSize:data.normalizedSize,triangles:data.triangleCount,textureStatus:'streaming',texturesTotal:jobs.length});
@@ -1000,7 +1001,9 @@ export function createRenderer3d(vp){
  const model=(pos,scale,color,angle=0,object=null)=>{gl.uniform1i(viewModelUniform,0);let correction=null;try{if(object)correction=affineCorrection3d(object)}catch(/** @type {any} */error){if(!object._affineWarning){console.warn('[WarLike] Affine 3D '+object.name,error);object._affineWarning=true}}gl.uniform1i(useAffineUniform,correction?1:0);if(correction){gl.uniformMatrix4fv(affineMatrixUniform,false,new Float32Array(correction));gl.uniformMatrix3fv(affineNormalUniform,false,new Float32Array(normalMatrix3d(correction)))}const q=object?rotationQuaternion3d(object):{x:0,y:-Math.sin(angle/2),z:0,w:Math.cos(angle/2)};gl.uniform3fv(u.pos,pos);gl.uniform3fv(u.scale,scale);gl.uniform4fv(u.rotation,[q.x,q.y,q.z,q.w]);gl.uniform4fv(u.color,color)};
  view3d.enabled=workspace.mode==='3d';
  installContextRecovery(canvas,{build:!!globalThis.__WARLIKE_BUILD__,onLost(){view3d.contextLost=true;document.dispatchEvent(new Event('warlike:webgl-context-lost'))}});
- const dynamicResolution=vp.dynamicResolution=createDynamicResolution();view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
+ const dynamicResolution=vp.dynamicResolution=createDynamicResolution();
+ const frameGovernor=vp.frameGovernor=createFrameGovernor3d();let lastRenderNow=null,governorPolicy=frameGovernor.policy;
+ const meshSortIds=new WeakMap();let nextMeshSortId=1;const meshSortKey=mesh=>{let id=meshSortIds.get(mesh);if(!id){id=nextMeshSortId++;meshSortIds.set(mesh,id)}return String(id).padStart(8,'0')};view3d.renderScale=1;view3d.dynamicResolutionStats=()=>dynamicResolution.stats();
  const resize=vp.resize=()=>{const {width:w,height:h}=viewportPixelSize(host.clientWidth,host.clientHeight,(window.devicePixelRatio||1)*(view3d.renderScale||1)*qualityRenderScale3d());if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h)};
  const fxRenderer=createFxRenderer3d(gl);view3d.fxStats=fxRenderer.stats;
  // Line / Trail Renderer ribbons and Lens Flares (Unity Effects).
@@ -1011,6 +1014,8 @@ export function createRenderer3d(vp){
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
+  if(view3d.frameGovernor===false){if(frameGovernor.step!==0){frameGovernor.reset();governorPolicy=frameGovernor.policy}}
+  else if(lastRenderNow!==null)governorPolicy=frameGovernor.update(now-lastRenderNow,now);lastRenderNow=now;
   beginVisibilityFrame(now);
   nativeFrame++;
   // Reclaim stale resources after project changes/removals; keep everything
@@ -1036,7 +1041,7 @@ export function createRenderer3d(vp){
   const hiddenInView=sceneVisibility?editorHiddenIds(state.entities):editorHiddenInactiveIds(state.entities);
   const effectEntities=effectEntitiesForView(state.entities,hiddenInView);
   // A terrain may cap the directional shadow atlas for large outdoor scenes.
-  let sunSize=graphicsProfile3d().shadowSize;
+  let sunSize=Math.max(512,Math.round(graphicsProfile3d().shadowSize*governorPolicy.shadowScale));
   for(const o of effectEntities)if(o.enabled!==false&&o.terrainHeightfield&&o.meshShadows?.enabled!==false&&[512,1024,2048].includes(o.meshShadows?.sunMapSize))
    sunSize=Math.min(sunSize,o.meshShadows.sunMapSize);
   if(sunSize!==requestedShadowSize){
@@ -1053,7 +1058,7 @@ export function createRenderer3d(vp){
   // Shared with ice colliders. Only visual passes may use the editor visibility mask.
   view3d.globalTemperature=setGlobalWaterTemperature(environmentTemperature(state.entities,lighting.hour,{playing:state.playing}));
   const atmosphere=atmosphereFrame(effectEntities,sunAt(undefined,effectEntities,{sunSource:sunSourceId(gameProject.lighting)}),lighting.hour,{playing:state.playing,manualSun:effectEntities.some(o=>o?.lightType==='directional'&&o.lightDirectionMode==='transform'&&o.enabled!==false&&o.lightEnabled!==false)}),solar=atmosphere.solar;
-  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(effectEntities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);const fogFrame=fogForView(underwaterFog(volumeFrame.fog,viewCamera),sceneVisibility,toolsState.sceneFog3d),sceneFog=fogFrame.fog;const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
+  const viewCamera=vp.camera();view3d.lastCamera=viewCamera;const volumeFrame=resolveVolumes(effectEntities,viewCamera.eye,{sceneFog:renderSettingsFog(gameProject.lighting),post:graphicsProfile3d().post,weatherFog:atmosphere.fog});volumeFrame.post=levelPost3d(volumeFrame.post);if(!governorPolicy.bloom&&volumeFrame.post)volumeFrame.post={...volumeFrame.post,bloom:false,bloomIntensity:0};const fogFrame=fogForView(underwaterFog(volumeFrame.fog,viewCamera),sceneVisibility,toolsState.sceneFog3d),sceneFog=fogFrame.fog;const waterRipples=updateWaterRipples(now/1000);view3d.waterRipples=waterRipples.length;view3d.volumes=volumeFrame.count;
   // The share of the sky taken by the fog; with a Sky component the sky pass does it per pixel.
   const skyHaze=sceneFog.blend*sceneFog.sky,clearSolar=skyHaze>0&&!atmosphere.sky?{...solar,sky:solar.sky.map((v,i)=>v+(sceneFog.color[i]-v)*skyHaze)}:solar;
   // Unity camera output: Viewport Rect, Clear Flags, Background, Depth order.
@@ -1096,7 +1101,7 @@ view3d.lastViewport={width:w,height:h};
    gl.uniform3fv(u.hazeColor,hz.color);gl.uniform1f(u.hazeDensity,fogFrame.hazeEnabled?hz.density:0);gl.uniform1f(u.hazeStart,hz.start);gl.uniform1f(u.hazeHeight,hz.height);
    gl.uniform4f(u.clouds,cl?cl.cover:0,cl?cl.scale:1,cl&&cl.shadows?1:0,0);gl.uniform2f(u.cloudDrift,drift[0],drift[1]);}
   gl.uniform1f(u.fogBlend,sceneFog.blend);if(sceneFog.blend>0){gl.uniform1i(u.fogMode,sceneFog.mode);gl.uniform3fv(u.fogColor,sceneFog.color);gl.uniform1f(u.fogVolumeDensity,sceneFog.density);gl.uniform1f(u.fogStart,sceneFog.start);gl.uniform1f(u.fogEnd,sceneFog.end);gl.uniform1f(u.fogBase,sceneFog.base);gl.uniform1f(u.fogFalloff,sceneFog.falloff);gl.uniform1f(u.fogSun,sceneFog.sun)}
-  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1f(u.ambientNeutral,level.ambientNeutral||0);gl.uniform1f(u.ambientBoost,level.ambientBoost||1);gl.uniform1i(u.softShadows,level.softShadows&&solar.shadows!=='hard'?1:0);}
+  {const level=graphicsProfile3d();gl.uniform1i(u.toneMapping,level.toneMapping);gl.uniform1f(u.ambientNeutral,level.ambientNeutral||0);gl.uniform1f(u.ambientBoost,level.ambientBoost||1);gl.uniform1i(u.softShadows,level.softShadows&&governorPolicy.softShadows&&solar.shadows!=='hard'?1:0);}
   gl.uniform1f(u.sunIntensity,solar.intensity);gl.uniform1f(u.ambient,solar.ambient);
   if(environmentIbl){
    const signature=[...solar.direction,...solar.color,solar.intensity].map(v=>Math.round(v*12)/12).join(',');
@@ -1128,7 +1133,7 @@ view3d.lastViewport={width:w,height:h};
   gl.uniform1fv(u.lightSpot,new Float32Array(lamps.map(l=>l.spot?1:0).concat(Array(8-lamps.length).fill(0))));
   gl.uniform1fv(u.lightInner,new Float32Array(padded('inner',-2)));
   // Shadowed Point / Spot lights of this frame (only with the 3D shadows quality option).
-  const localTiles=localShadowAtlas&&shadows3dEnabled()?planLocalShadows3d(lamps):lamps.map(()=>-1);
+  const localTiles=localShadowAtlas&&shadows3dEnabled()&&governorPolicy.localShadows?planLocalShadows3d(lamps):lamps.map(()=>-1);
   gl.uniform4fv(u.lightShadow,new Float32Array(Array.from({length:8},(_,i)=>{const l=lamps[i],t=localTiles[i]??-1;return t<0?[-1,0,0,1]:[t,l.shadowStrength,l.shadows==='soft'?1:0,l.spot?localShadowViews3d(l,t)[0].factor:1]}).flat()));
   gl.uniform1i(u.localShadows,0);
   {const ambient=ambientColors3d(gameProject.lighting);gl.uniform3fv(u.ambientSky,ambient.sky.map(v=>v*ambient.intensity));gl.uniform3fv(u.ambientGround,ambient.ground.map(v=>v*ambient.intensity));gl.uniform1i(u.ambientCustom,ambient.custom?1:0);gl.uniform1f(u.ambientScale,ambient.intensity)}
@@ -1243,7 +1248,7 @@ view3d.lastViewport={width:w,height:h};
   const posedBounds=new WeakMap();
   let catalogSwaps=0,packedSavings=0,animatedSwaps=0;
   const staticRoads=[];
-  const submit=(position,draw,transparent=false,object=null)=>{
+  const submit=(position,draw,transparent=false,object=null,sortKey='')=>{
    if(transparent){
     if(shadowOnly)return;
     // Use the same affine correction as the vertex shader for parented meshes.
@@ -1258,7 +1263,7 @@ view3d.lastViewport={width:w,height:h};
     if(object&&object.id!==undefined&&!object.socket3d&&object.parentId==null&&!Array.isArray(object.worldMatrix3d)){
      try{const b=objectBounds3d(object);boundsSphere={c:[b.x,b.y,b.z],r:Math.hypot(b.w,b.h,b.d)/2*1.5+.5}}catch{}
     }
-    opaqueDraws.push({draw,object,shadowOnly,inShadow,castShadow,boundsSphere});
+    opaqueDraws.push({draw,object,shadowOnly,inShadow,castShadow,boundsSphere,sortKey});
    }
   };
   // Frustum culling (Unity): objects outside the camera are not posed nor drawn.
@@ -1477,6 +1482,7 @@ view3d.lastViewport={width:w,height:h};
      if(visibility==='shadow'){cullStats.shadowOnly++;shadowOnly=true}
     }
     if(cullShadowFrame&&sphere&&!shadowOnly&&inShadow&&!sphereInShadowFrame3d(cullShadowFrame,sphere)){inShadow=false;cullStats.outsideShadow++}
+    if(inShadow&&!shadowCasterWorth3d(skinPixels))inShadow=false;
    }
    // Past culling: drawn (or casting a shadow into the view) — what Animator.cullingMode reads.
    if(!o._ghost)markRendered(o);
@@ -1497,9 +1503,9 @@ view3d.lastViewport={width:w,height:h};
      bind(mesh,vertexBuffer,shadowDrawing&&!fade);if(fade){gl.uniform1f(alphaCutoff,.01);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
      // Receive Shadows off: this mesh is lit as if nothing stood between it and the sun.
      const lit=unshadowed&&shadowsLive;if(lit)gl.uniform1i(u.shadowEnabled,0);
-     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');drawMeshTriangles3d(gl,mesh);
+     model(p,scale,fade?[...shade.slice(0,3),(shade[3]??1)*fade]:shade,angle,o);profileDraw(mesh.indexCount??mesh.count,'triangles');const cullBack=mesh.doubleSided===false&&mesh.alphaMode==='OPAQUE'&&view3d.backfaceCulling!==false;if(cullBack){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace((scale[0]*scale[1]*scale[2]<0)!==!!mesh.windingFlipped?gl.CW:gl.CCW)}drawMeshTriangles3d(gl,mesh);if(cullBack){gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW)}
      if(lit)gl.uniform1i(u.shadowEnabled,1);
-    },mesh.alphaMode==='BLEND'||!!fade,o)}
+    },mesh.alphaMode==='BLEND'||!!fade,o,meshSortKey(mesh))}
     // A ghost drawn translucent still casts a solid shadow when asked: an entry for the shadow passes only.
     if(o._ghost?.castShadows&&inShadow)opaqueDraws.push({object:o,shadowOnly:true,inShadow:true,ghostShadow:true,castShadow:true,draw:()=>{
      const vertexBuffer=poseBufferFor(mesh,vertices);
@@ -1531,7 +1537,7 @@ view3d.lastViewport={width:w,height:h};
      let posed=null,socketPose=null;const rig=cached.geometry.rig;if(rig)cacheAnimationGeometry(id,cached.geometry);
      const sampleForSockets=(...args)=>{socketPose=sampleEntityRigPose(...args);return socketPose};
      // Far or tiny characters re-pose 1 image in N (pose and socket pose are reused in between).
-     const skinStale=track=>{const n=skinUpdateInterval3d(skinPixels);if(n<=1||!track?.lastPosed||(skinFrame3d+(Number(o.id)||0))%n===0)return false;posed=track.lastPosed;socketPose=track.lastSocket;return true};
+     const skinStale=track=>{const n=skinUpdateInterval3d(skinPixels)*governorPolicy.skinDivisor;if(n<=1||!track?.lastPosed||(skinFrame3d+(Number(o.id)||0))%n===0)return false;posed=track.lastPosed;socketPose=track.lastSocket;return true};
      const skinKeep=track=>{if(track){track.lastPosed=posed;track.lastSocket=socketPose}};
      const ghost=o._ghost;
      if(!ghost&&rig&&(rig.animations.length||o.animationRig?.clips?.length)&&(state.playing||o.animationPreview||o.animatorPreview||o.animationRig?.playOnStart||hasSkeletalPreview(o))){
@@ -1692,7 +1698,8 @@ view3d.lastViewport={width:w,height:h};
       if(Array.isArray(asset?.lods)&&asset.lods.length){
        const scale=Math.max(.1,Number(o.lodGroup?.lodDistanceScale)||1);
        const distance=Math.hypot(position[0]-cam.eye[0],position[1]-cam.eye[1],position[2]-cam.eye[2])/scale;
-       const level=chooseCatalogLod3d(asset.lods,distance,catalogLodChoices.get(o)||0);
+       const maxLevel=Math.max(...asset.lods.map(l=>l.level||0));
+       const level=Math.min(maxLevel,Math.max(chooseCatalogLod3d(asset.lods,distance,catalogLodChoices.get(o)||0),screenLodLevel3d(skinPixels,catalogLodChoices.get(o)||0)+governorPolicy.lodBias));
        catalogLodChoices.set(o,level);
        if(level>0){
         const lodId=id+'-lod'+level;ensureModel(lodId);const lower=realGlbBuffers.get(lodId);
@@ -1743,7 +1750,7 @@ view3d.lastViewport={width:w,height:h};
       }
      }
      // Do not reorder transparency or displace existing GPU instance batches.
-     if(state.playing&&renderPose&&!ghost&&!o._survivalPreview&&!occlusionFade?.get(o.id)&&
+     if(renderPose&&!ghost&&!o._survivalPreview&&!occlusionFade?.get(o.id)&&!o.materialColors&&
         !(instancingActive&&sharedPoseParts.has(renderPose[0]))){
       const geometry=renderModel.geometry;
       if(!posePlans.has(geometry))posePlans.set(geometry,planPosedDraws3d(geometry.parts));
@@ -1756,7 +1763,34 @@ view3d.lastViewport={width:w,height:h};
        for(const group of plan){
         const i=group.index,part=renderModel.parts[i],combined=group.indices.length>1;
         const vertices=combined?packPose3d(group,renderPose,target.buffers):renderPose[i];
-        const mesh=combined?{...part.mesh,packed:true,indexBuffer:null,indexCount:null,indexCorners:null,count:vertices.length/6}:part.mesh;
+        let mesh=part.mesh;
+        if(combined){
+         let templates=packedMeshTemplates.get(geometry);
+         if(!templates){templates=new Map();packedMeshTemplates.set(geometry,templates)}
+         let template=templates.get(group.index);
+         if(!template){
+          const concat=(pick,stride)=>{
+           if(!group.indices.some(i=>pick(geometry.parts[i])))return null;
+           const out=new Float32Array(group.length/6*stride);let at=0;
+           for(const i of group.indices){const src=pick(geometry.parts[i]),count=geometry.parts[i].vertices.length/6;
+            if(src)out.set(src.subarray(0,count*stride),at);at+=count*stride}
+           const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,out,gl.STATIC_DRAW);return buffer;
+          };
+          const materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>concat(part=>{
+           if(!keys.some(k=>part.materialMaps?.[k]?.texcoords))return null;
+           const values=new Float32Array(part.vertices.length/6*4);
+           for(let i=0;i<part.vertices.length/6;i++)for(let j=0;j<2;j++){
+            const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
+           }return values;
+          },4));
+          template={packed:true,indexBuffer:null,indexCount:null,indexCorners:null,count:group.length/6,
+           uvBuffer:concat(part=>part.texcoords,2),colorBuffer:concat(part=>part.vertexColors,4),materialUVBuffers};
+          templates.set(group.index,template);
+         }
+         // Texture objects finish loading after the template exists: always
+         // take the live bindings from the group's first part.
+         mesh={...part.mesh,...template,texture:part.mesh.texture,materialMaps:part.mesh.materialMaps};
+        }
         const material=materialColorOverride(o,geometry.parts[i])||(o.colorCustomized?color:part.color);
         drawShape(mesh,position,scale,material,{
          roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices
@@ -1926,6 +1960,7 @@ view3d.lastViewport={width:w,height:h};
   // Render all opaque geometry from the sun before drawing its lit version.
   // Reusing the exact draw commands ensures GLB animation, scale and affine
   // transforms cast in the same places that their meshes appear.
+  const sortedOpaque=sortDrawEntries3d(opaqueDraws);opaqueDraws.length=0;opaqueDraws.push(...sortedOpaque);
   const lightFrame=shadowMap&&shadows3dEnabled()&&solar.intensity>.035&&solar.shadows!=='none'&&opaqueDraws.length
    ?sunShadowFrame3d(cam,solar.direction,sunShadowOptions):null;
   if(lightFrame){
@@ -2170,6 +2205,7 @@ view3d.lastViewport={width:w,height:h};
    }
   }
   currentPass='main-opaque';
+  view3d.lastRenderServerStats={governor:frameGovernor.stats(),policy:governorPolicy};
   view3d.lastPassStats={catalogSwaps,animatedSwaps,packedSavings,passes:runtimeProfiler.currentFrame?structuredClone(runtimeProfiler.currentFrame.passes||{}):{},opaqueEntries:opaqueDraws.length,transparentEntries:transparentDraws.length,secondaryDue,cameraStack:cameraStack.length,localShadowViews:localTiles.filter(t=>t>=0).length};
   endGpuProfile();endRenderProfile();finishProfile();
   if(captureFrame){const resolve=captureFrame;captureFrame=null;try{resolve(canvas.toDataURL('image/png'))}catch{resolve(null)}}

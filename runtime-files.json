@@ -14427,6 +14427,7 @@
     "js/core/removed-blueprint-nodes.js",
     "js/core/removed-components.js",
     "js/core/render-quality.js",
+    "js/core/render-server-3d.js",
     "js/core/render-settings.js",
     "js/core/render-visibility.js",
     "js/core/renderer.js",

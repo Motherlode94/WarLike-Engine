@@ -93,7 +93,10 @@ export function countReachable(root,limit=MAX_REACHABLE_OBJECTS){
 function countWith(root,limit,seen,stack){
  stack.push(root);
  while(stack.length){const v=stack.pop();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);if(seen.size>limit)throw Error('Trop d’objets en mémoire ('+limit+' maximum) : libère des références (= null).');
-  for(const child of Array.isArray(v)?v:Object.values(v))if(child&&typeof child==='object')stack.push(child)}
+  // for..in guarded by hasOwn visits exactly the values Object.values would
+  // (own enumerable string keys, array indices included) without allocating
+  // an array per visited object: this walk runs ~150 times per frame.
+  for(const key in v){if(!Object.hasOwn(v,key))continue;const child=v[key];if(child&&typeof child==='object')stack.push(child)}}
  return seen.size;
 }
 // This guard runs after every method call of every script: allocating a Set and a stack per call

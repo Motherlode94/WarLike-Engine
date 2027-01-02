@@ -736,7 +736,7 @@ export function createUnityApi(env){
   const byTag=new Map(),firstByTag=new Map();
   for(const e of list){
    if(!e||e._sequenceDestroyed||!Array.isArray(e.tags)||!e.tags.length||!activeInHierarchy(e))continue;
-   for(const t of e.tags){if(typeof t!=='string')continue;const arr=byTag.get(t);if(arr)arr.push(e);else{byTag.set(t,[e]);firstByTag.set(t,e)}}
+   for(const t of e.tags){if(typeof t!=='string')continue;const arr=byTag.get(t);if(arr){if(arr[arr.length-1]!==e)arr.push(e)}else{byTag.set(t,[e]);firstByTag.set(t,e)}}
   }
   const built={version,frame,byTag,firstByTag};tagRegistries.set(list,built);return built;
  };
@@ -1282,7 +1282,7 @@ export function createUnityApi(env){
    case 'GameObject':{
     if(m==='Find'){const o=entities().find(e=>e.name===String(a[0])&&!e._sequenceDestroyed&&activeInHierarchy(e));return ref('GameObject',o)}
     if(m==='FindWithTag'||m==='FindGameObjectWithTag')return ref('GameObject',tagGroups().firstByTag.get(String(a[0])));
-    if(m==='FindGameObjectsWithTag')return {$array:'GameObject',items:(tagGroups().byTag.get(String(a[0]))||[]).map(e=>ref('GameObject',e))};
+    if(m==='FindGameObjectsWithTag')return {$array:'GameObject',items:(tagGroups().byTag.get(String(a[0]))||[]).map((/** @type {any} */ e)=>ref('GameObject',e))};
     if(m==='CreatePrimitive'){if(!env.scripts?.createPrimitive)throw Error('CreatePrimitive indisponible ici.');return ref('GameObject',env.scripts.createPrimitive(a[0]))}
     break}
    case 'SceneManager':{

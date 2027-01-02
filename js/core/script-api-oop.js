@@ -100,7 +100,11 @@ function countWith(root,limit,seen,stack){
 // made it one of the hottest functions of a frame. The traversal itself runs no script code, so a
 // shared scratch pair is safe; a re-entrant call (a getter reached through Object.values) falls
 // back to fresh allocations, and the scratch is always emptied, even on the limit error.
-/** @type {Set<any>} */const scratchSeen=new Set();/** @type {any[]} */const scratchStack=[];let scratchBusy=false;
+/** @type {Set<any>} */
+const scratchSeen=new Set();
+/** @type {any[]} */
+const scratchStack=[];
+let scratchBusy=false;
 /** @param {any} root @param {number} limit */
 function countWithScratch(root,limit){
  if(scratchBusy)return countWith(root,limit,new Set(),[]);

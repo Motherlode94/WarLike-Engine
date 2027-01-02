@@ -947,49 +947,57 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  const spend=token=>{if(--budget<0)throw failure(token,'Budget d’exécution dépassé ('+BUDGET+' opérations).')};
  function evaluate(node,locals){spend(node.token);try{
   if(node.nullSafe&&node.object){const o=evaluate(node.object,locals);if(o===null||o===undefined)return null;return evaluate({...node,nullSafe:false,object:{kind:'value',value:o,token:node.token}},locals)}
+   // Branch order follows the measured node mix of a real scene (reads and binary operators first):
+   // kinds are mutually exclusive, so the order changes nothing but the number of comparisons.
   if(node.kind==='value')return node.value;
   if(node.kind==='literal')return node.value!==null&&typeof node.value==='object'?structuredClone(node.value):node.value;
   if(node.kind==='read')return readName(node.name,locals);
-  if(node.kind==='unitySelf'||node.kind==='unityStatic')return unityResult(U.read(node.name));
-  if(node.kind==='scriptStatic'){const store=otherStatics(node.script);if(!Object.hasOwn(store,node.name))throw Error(node.script+'.'+node.name+' n’est pas un champ static.');return store[node.name]}
+  if(node.kind==='binary'){const a=evaluate(node.left,locals);if(node.op==='is'||node.op==='as'){const ok=isScriptObject(a)&&Object.hasOwn(classes,a.$class)&&isSubclassOf(classes,a.$class,node.type);if(node.bind&&ok)locals[node.bind]={type:node.type,value:a};else if(node.bind)locals[node.bind]={type:node.type,value:null};return node.op==='is'?ok:ok?a:null}if(node.op==='&&')return truthy(a)&&truthy(evaluate(node.right,locals));if(node.op==='||')return truthy(a)||truthy(evaluate(node.right,locals));if(node.op==='??')return a??evaluate(node.right,locals);const b=evaluate(node.right,locals);if(['&','|','^'].includes(node.op)&&isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&Object.hasOwn(enumDefs,a.$enum)){const x=enumNumber(a),y=enumNumber(b);return userEnumValue(a.$enum,enumDefs[a.$enum],node.op==='&'?x&y:node.op==='|'?x|y:x^y)}return clean(binary(node.op,a,b))}
+  if(node.kind==='unary'){const v=evaluate(node.value,locals);return node.op==='!'?!truthy(v):node.op==='~'?~integer(v):node.op==='-'?(isVector(v)||isColor(v)?unityBinary('*',v,-1):-number(v)):number(v)}
   if(node.kind==='unityMember')return unityResult(U.get(evaluate(node.object,locals),node.name));
   if(node.kind==='unityInvoke'){const obj=evaluate(node.object,locals);if(isScriptObject(obj)||isCollectionValue(obj))return callOn(obj,node,node.args.map(a=>evaluate(a,locals)));return callUnity(args=>U.invoke(obj,node.name,args,node.generic,args),node.args,locals)}
-  if(node.kind==='unityCall')return callUnity(args=>{if(node.floats!==undefined)args.floats=node.floats;return U.call(node.name,args,node.generic,args)},node.args,locals);
-  if(node.kind==='vmCall')return vmCall(node.name,node.args.map(a=>evaluate(a,locals)));
-  if(node.kind==='newNative'){if(node.type==='WaitUntil'||node.type==='WaitWhile'){const l=evaluate(node.args[0],locals);return {$native:node.type,fn:()=>truthy(l.call([]))}}return U.construct(node.type,node.args.map(a=>evaluate(a,locals)))}
-  // A lambda keeps its surrounding variables (by reference, like C#).
-  if(node.kind==='lambda'){const captured=locals;return {$native:'Lambda',params:(node.params||[]).length,call:(args=[])=>{const scoped=Object.assign(Object.create(null),captured);(node.params||[]).forEach((p,i)=>{scoped[p.name]={type:p.type,value:typed(p.type,clean(args[i]??null))}});if(node.block)return execute(node.block,scoped)?.value??null;return evaluate(node.body,scoped)}}}
-  if(node.kind==='methodRef'){const count=program.methodSignatures[node.name].parameters.length;return {$native:'Lambda',name:node.name,params:count,call:(args=[])=>invoke(node.name,args.slice(0,count))}}
-  if(node.kind==='cast'){const v=evaluate(node.value,locals);if(node.char&&typeof v==='number')return String.fromCharCode(Math.trunc(v));if(typeof v==='string'&&(node.type==='int'||node.type==='float')){if(v.length!==1)throw Error('InvalidCastException : ('+node.type+') convertit un char ; pour un texte utilise '+node.type+'.Parse(…).');return v.charCodeAt(0)}if(Object.hasOwn(classes,node.type)){if(v===null||isScriptObject(v)&&Object.hasOwn(classes,v.$class)&&isSubclassOf(classes,v.$class,node.type))return v;throw Error('InvalidCastException : impossible de convertir '+(isScriptObject(v)?v.$class:text(v))+' en '+node.type+'.')}if(isEnum(v)&&(node.type==='int'||node.type==='float'))return enumNumber(v);if(Object.hasOwn(enumDefs,node.type)&&typeof v==='number')return userEnumValue(node.type,enumDefs[node.type],Math.trunc(v));if(Object.hasOwn(UNITY_ENUMS,node.type)&&typeof v==='number')return enumFromNumber(node.type,Math.trunc(v));if(node.type==='int')return Math.trunc(number(v));if(node.type==='float')return number(v);if(node.type==='string')return text(v);if(node.type==='bool'){if(typeof v!=='boolean')throw Error('InvalidCastException : bool attendu.');return v}try{return unityValue(node.type,v)}catch{throw Error('InvalidCastException : impossible de convertir en '+node.type+'.')}}
-  if(node.kind==='interp')return clean(node.parts.map(part=>typeof part==='string'?part:part.kind==='formatted'?formatValue(evaluate(part.value,locals),part.format,text):text(evaluate(part,locals))).join(''));
-  if(node.kind==='ternary')return truthy(evaluate(node.condition,locals))?evaluate(node.yes,locals):evaluate(node.no,locals);
-  if(node.kind==='out')throw Error('out s’utilise dans l’appel d’une méthode Unity.');
-  if(node.kind==='this')return locals.$this.value;
+  if(node.kind==='call'){const args=node.args.map(arg=>evaluate(arg,locals));if(Object.hasOwn(program.methods,node.name)){return invoke(node.name,args)}return unityResult(clean(api.call(node.name,args)))}
+  if(node.kind==='index')return readIndex(evaluate(node.object,locals),evaluate(node.index,locals));
   if(node.kind==='member')return getMember(evaluate(node.object,locals),node);
   if(node.kind==='invoke'){const obj=evaluate(node.object,locals);return callOn(obj,node,node.args.map(arg=>evaluate(arg,locals)))}
+  if(node.kind==='ternary')return truthy(evaluate(node.condition,locals))?evaluate(node.yes,locals):evaluate(node.no,locals);
+  if(node.kind==='this')return locals.$this.value;
+  if(node.kind==='unitySelf'||node.kind==='unityStatic')return unityResult(U.read(node.name));
+  if(node.kind==='unityCall')return callUnity(args=>{if(node.floats!==undefined)args.floats=node.floats;return U.call(node.name,args,node.generic,args)},node.args,locals);
   if(node.kind==='enumValue')return {...node.value};
-  if(node.kind==='exceptionMember'){const e=evaluate(node.object,locals);if(!e)throw Error('Référence nulle : exception null.');return node.name==='ToString'?text(e):e[node.name]??''}
-  if(node.kind==='classStatic')return classStatic(node.cls,node.name);
-  if(node.kind==='staticInvoke')return runMethod(classes[node.cls].methods[node.method],null,node.args.map(a=>evaluate(a,locals)));
-  if(node.kind==='delegateInvoke'){const d=evaluate(node.object,locals);if(d===null||d===undefined)throw Error('NullReferenceException : le délégué est null (aucune méthode abonnée ; utilise ?.Invoke).');const args=node.args.map(a=>evaluate(a,locals));let r=null;for(const fn of d.$native==='Delegate'?d.list.slice():[d]){if(typeof fn?.call!=='function')throw Error('Délégué invalide.');r=fn.call(args)}return r}
-  if(node.kind==='localCall'){const fn=readName(node.name,locals);return fn.call(node.args.map(a=>evaluate(a,locals)))}
-  if(node.kind==='switchExpr'){const v=evaluate(node.value,locals);for(const arm of node.arms){let ok=true;if(arm.pattern){const p=evaluate(arm.pattern.value,locals);if(arm.pattern.op==='=='){const u=unityBinary('==',v,p);ok=u!==undefined?u:v===p}else ok=binary(arm.pattern.op,v,p)}if(ok&&arm.guard)ok=truthy(evaluate(arm.guard,locals));if(ok)return evaluate(arm.result,locals)}throw Error('SwitchExpressionException : aucune branche ne correspond à '+text(v)+' (ajoute _ => …).')}
-  if(node.kind==='textInvoke'){const obj=evaluate(node.object,locals),args=node.args.map(arg=>evaluate(arg,locals));if(isEnum(obj)&&Object.hasOwn(enumDefs,obj.$enum)){const n=enumNumber(obj),o=isEnum(args[0])?enumNumber(args[0]):args[0];switch(node.name){case 'ToString':return obj.value;case 'Equals':return isEnum(args[0])&&args[0].$enum===obj.$enum&&n===o;case 'CompareTo':return n<o?-1:n>o?1:0;case 'HasFlag':return (n&o)===o;case 'GetHashCode':return n}}if(obj===null||obj===undefined)throw Error('NullReferenceException : '+node.name+' sur une chaîne null.');return unityResult(typeof obj==='string'?callString(obj,node.name,args):callNumber(obj,node.name,args))}
-  if(node.kind==='linqInvoke'){const obj=evaluate(node.object,locals),args=node.args.map(arg=>evaluate(arg,locals));return clean(callLinq(obj,node.name,args,{spend:charge,truthy,fallback:defaultValue,selected:node.selected}))}
-  if(node.kind==='tryGetValue'){const obj=evaluate(node.object,locals);if(obj===null||obj===undefined)throw Error('Référence nulle : le dictionnaire est null.');return callUnity(args=>tryGetValue(obj,args),node.args,locals)}
-  if(node.kind==='sysCall')return callUnity(args=>callSystemStatic(node.cls,node.method,args,[],text),node.args,locals);
-  if(node.kind==='sysStatic')return readSystemStatic(node.cls,node.name);
-  if(node.kind==='baseInvoke')return runMethod(classes[node.cls].methods[node.name],locals.$this.value,node.args.map(arg=>evaluate(arg,locals)));
   if(node.kind==='new'&&node.collection){const element=arrayElement(node.collection);if(node.size)return createArray(element,evaluate(node.size,locals),defaultValue(element));return literal(node.collection,node.items,locals)}
   if(node.kind==='new')return construct(node.className,node.args.map(arg=>evaluate(arg,locals)));
   if(node.kind==='collection')return literal(node.type,node.items,locals);
-  if(node.kind==='index')return readIndex(evaluate(node.object,locals),evaluate(node.index,locals));
-  if(node.kind==='unary'){const v=evaluate(node.value,locals);return node.op==='!'?!truthy(v):node.op==='~'?~integer(v):node.op==='-'?(isVector(v)||isColor(v)?unityBinary('*',v,-1):-number(v)):number(v)}
-  if(node.kind==='binary'){const a=evaluate(node.left,locals);if(node.op==='is'||node.op==='as'){const ok=isScriptObject(a)&&Object.hasOwn(classes,a.$class)&&isSubclassOf(classes,a.$class,node.type);if(node.bind&&ok)locals[node.bind]={type:node.type,value:a};else if(node.bind)locals[node.bind]={type:node.type,value:null};return node.op==='is'?ok:ok?a:null}if(node.op==='&&')return truthy(a)&&truthy(evaluate(node.right,locals));if(node.op==='||')return truthy(a)||truthy(evaluate(node.right,locals));if(node.op==='??')return a??evaluate(node.right,locals);const b=evaluate(node.right,locals);if(['&','|','^'].includes(node.op)&&isEnum(a)&&isEnum(b)&&a.$enum===b.$enum&&Object.hasOwn(enumDefs,a.$enum)){const x=enumNumber(a),y=enumNumber(b);return userEnumValue(a.$enum,enumDefs[a.$enum],node.op==='&'?x&y:node.op==='|'?x|y:x^y)}return clean(binary(node.op,a,b))}
-  if(node.kind==='call'){const args=node.args.map(arg=>evaluate(arg,locals));if(Object.hasOwn(program.methods,node.name)){return invoke(node.name,args)}return unityResult(clean(api.call(node.name,args)))}
+  if(node.kind==='cast'){const v=evaluate(node.value,locals);if(node.char&&typeof v==='number')return String.fromCharCode(Math.trunc(v));if(typeof v==='string'&&(node.type==='int'||node.type==='float')){if(v.length!==1)throw Error('InvalidCastException : ('+node.type+') convertit un char ; pour un texte utilise '+node.type+'.Parse(…).');return v.charCodeAt(0)}if(Object.hasOwn(classes,node.type)){if(v===null||isScriptObject(v)&&Object.hasOwn(classes,v.$class)&&isSubclassOf(classes,v.$class,node.type))return v;throw Error('InvalidCastException : impossible de convertir '+(isScriptObject(v)?v.$class:text(v))+' en '+node.type+'.')}if(isEnum(v)&&(node.type==='int'||node.type==='float'))return enumNumber(v);if(Object.hasOwn(enumDefs,node.type)&&typeof v==='number')return userEnumValue(node.type,enumDefs[node.type],Math.trunc(v));if(Object.hasOwn(UNITY_ENUMS,node.type)&&typeof v==='number')return enumFromNumber(node.type,Math.trunc(v));if(node.type==='int')return Math.trunc(number(v));if(node.type==='float')return number(v);if(node.type==='string')return text(v);if(node.type==='bool'){if(typeof v!=='boolean')throw Error('InvalidCastException : bool attendu.');return v}try{return unityValue(node.type,v)}catch{throw Error('InvalidCastException : impossible de convertir en '+node.type+'.')}}
+  if(node.kind==='interp')return clean(node.parts.map(part=>typeof part==='string'?part:part.kind==='formatted'?formatValue(evaluate(part.value,locals),part.format,text):text(evaluate(part,locals))).join(''));
+  // A lambda keeps its surrounding variables (by reference, like C#).
+  if(node.kind==='lambda'){const captured=locals;return {$native:'Lambda',params:(node.params||[]).length,call:(args=[])=>{const scoped=Object.assign(Object.create(null),captured);(node.params||[]).forEach((p,i)=>{scoped[p.name]={type:p.type,value:typed(p.type,clean(args[i]??null))}});if(node.block)return execute(node.block,scoped)?.value??null;return evaluate(node.body,scoped)}}}
+  if(node.kind==='methodRef'){const count=program.methodSignatures[node.name].parameters.length;return {$native:'Lambda',name:node.name,params:count,call:(args=[])=>invoke(node.name,args.slice(0,count))}}
+  if(node.kind==='localCall'){const fn=readName(node.name,locals);return fn.call(node.args.map(a=>evaluate(a,locals)))}
+  if(node.kind==='scriptStatic'){const store=otherStatics(node.script);if(!Object.hasOwn(store,node.name))throw Error(node.script+'.'+node.name+' n’est pas un champ static.');return store[node.name]}
+  if(node.kind==='classStatic')return classStatic(node.cls,node.name);
+  if(node.kind==='staticInvoke')return runMethod(classes[node.cls].methods[node.method],null,node.args.map(a=>evaluate(a,locals)));
+  if(node.kind==='baseInvoke')return runMethod(classes[node.cls].methods[node.name],locals.$this.value,node.args.map(arg=>evaluate(arg,locals)));
+  if(node.kind==='textInvoke'){const obj=evaluate(node.object,locals),args=node.args.map(arg=>evaluate(arg,locals));if(isEnum(obj)&&Object.hasOwn(enumDefs,obj.$enum)){const n=enumNumber(obj),o=isEnum(args[0])?enumNumber(args[0]):args[0];switch(node.name){case 'ToString':return obj.value;case 'Equals':return isEnum(args[0])&&args[0].$enum===obj.$enum&&n===o;case 'CompareTo':return n<o?-1:n>o?1:0;case 'HasFlag':return (n&o)===o;case 'GetHashCode':return n}}if(obj===null||obj===undefined)throw Error('NullReferenceException : '+node.name+' sur une chaîne null.');return unityResult(typeof obj==='string'?callString(obj,node.name,args):callNumber(obj,node.name,args))}
+  if(node.kind==='linqInvoke'){const obj=evaluate(node.object,locals),args=node.args.map(arg=>evaluate(arg,locals));return clean(callLinq(obj,node.name,args,{spend:charge,truthy,fallback:defaultValue,selected:node.selected}))}
+  if(node.kind==='delegateInvoke'){const d=evaluate(node.object,locals);if(d===null||d===undefined)throw Error('NullReferenceException : le délégué est null (aucune méthode abonnée ; utilise ?.Invoke).');const args=node.args.map(a=>evaluate(a,locals));let r=null;for(const fn of d.$native==='Delegate'?d.list.slice():[d]){if(typeof fn?.call!=='function')throw Error('Délégué invalide.');r=fn.call(args)}return r}
+  if(node.kind==='switchExpr'){const v=evaluate(node.value,locals);for(const arm of node.arms){let ok=true;if(arm.pattern){const p=evaluate(arm.pattern.value,locals);if(arm.pattern.op==='=='){const u=unityBinary('==',v,p);ok=u!==undefined?u:v===p}else ok=binary(arm.pattern.op,v,p)}if(ok&&arm.guard)ok=truthy(evaluate(arm.guard,locals));if(ok)return evaluate(arm.result,locals)}throw Error('SwitchExpressionException : aucune branche ne correspond à '+text(v)+' (ajoute _ => …).')}
+  if(node.kind==='tryGetValue'){const obj=evaluate(node.object,locals);if(obj===null||obj===undefined)throw Error('Référence nulle : le dictionnaire est null.');return callUnity(args=>tryGetValue(obj,args),node.args,locals)}
+  if(node.kind==='sysCall')return callUnity(args=>callSystemStatic(node.cls,node.method,args,[],text),node.args,locals);
+  if(node.kind==='sysStatic')return readSystemStatic(node.cls,node.name);
+  if(node.kind==='vmCall')return vmCall(node.name,node.args.map(a=>evaluate(a,locals)));
+  if(node.kind==='newNative'){if(node.type==='WaitUntil'||node.type==='WaitWhile'){const l=evaluate(node.args[0],locals);return {$native:node.type,fn:()=>truthy(l.call([]))}}return U.construct(node.type,node.args.map(a=>evaluate(a,locals)))}
+  if(node.kind==='exceptionMember'){const e=evaluate(node.object,locals);if(!e)throw Error('Référence nulle : exception null.');return node.name==='ToString'?text(e):e[node.name]??''}
+  if(node.kind==='out')throw Error('out s’utilise dans l’appel d’une méthode Unity.');
  }catch(error){throw error.line?error:failure(node.token,error.message)}}
  // Statements run as a generator so a coroutine can stop at yield return; other methods drain it at once.
- function execute(body,locals){const g=exec(body,locals),r=g.next();if(!r.done)throw Error('yield return s’utilise dans une coroutine (IEnumerator).');return r.value}
+ function execute(body,locals){if(!bodyHasYield(body))return execSync(body,locals);const g=exec(body,locals),r=g.next();if(!r.done)throw Error('yield return s’utilise dans une coroutine (IEnumerator).');return r.value}
+ // Conservative scan, cached per body array (an AST is shared by every instance of a script):
+ // any yield / yieldBreak anywhere in the body tree — nested lambda bodies included, although
+ // those run through their own execute() — keeps the generator path. Only a false positive is
+ // possible (a lost fast path), never a missed yield.
+ const yieldScan=new WeakMap();
+ function bodyHasYield(body){let found=yieldScan.get(body);if(found!==undefined)return found;found=false;const seen=new WeakSet(),stack=[body];while(stack.length&&!found){const v=stack.pop();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);if(v.kind==='yield'||v.kind==='yieldBreak'){found=true;break}for(const k in v){const c=v[k];if(c&&typeof c==='object')stack.push(c)}}yieldScan.set(body,found);return found}
  function* exec(body,locals){for(const node of body){spend(node.token);try{
   if(node.kind==='declare')locals[node.name]={type:node.type,value:typed(node.type,evaluate(node.value,locals))};
   else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);writeIndex(coll,key,clean(node.op==='='?v:binary(node.op.slice(0,-1),readIndex(coll,key),v)),(t,val)=>{const stored=typed(t,val);if(stored&&typeof stored==='object')guardDirty=true;return stored})}
@@ -1023,6 +1031,47 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
      try{result=yield* exec(c.body,scoped)}catch(inner){pending=inner}break}
     if(!handled)pending=error}
    if(node.fin){const r=yield* exec(node.fin,Object.assign(Object.create(null),locals));if(r){if(pending&&uncatchable(pending))throw pending;return r}}
+   if(pending)throw pending;if(result)return result}
+  else if(node.kind==='return')return {value:node.value?evaluate(node.value,locals):null};
+  else evaluate(node.value,locals);
+ }catch(error){throw error.line?error:failure(node.token,error.message)}}return null}
+ // The same statements without the generator: a body that contains no yield (see bodyHasYield)
+ // never suspends, so it runs as plain recursion instead of creating a generator per method
+ // call and a sub-generator per nested block. Statement order, budget charges (spend) and
+ // result objects are identical to exec, branch for branch.
+ function execSync(body,locals){for(const node of body){spend(node.token);try{
+  if(node.kind==='declare')locals[node.name]={type:node.type,value:typed(node.type,evaluate(node.value,locals))};
+  else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);writeIndex(coll,key,clean(node.op==='='?v:binary(node.op.slice(0,-1),readIndex(coll,key),v)),(t,val)=>{const stored=typed(t,val);if(stored&&typeof stored==='object')guardDirty=true;return stored})}
+  else if(node.kind==='foreach'){const source=evaluate(node.source,locals),items=foreachItems(source),tracked=source&&typeof source==='object',version=tracked?collectionVersion(source):0;
+   for(const item of items){spend(node.token);const scoped=Object.assign(Object.create(null),locals);scoped[node.name]={type:node.type,value:typed(node.type,item)};const result=execSync(node.body,scoped);
+    if(tracked&&collectionVersion(source)!==version)throw Error('La collection a changé pendant foreach : parcours une copie (ToArray) ou utilise for.');
+    if(result?.control==='break')break;if(result&&!result.control)return result}}
+  else if(node.kind==='assign'&&node.target?.kind==='unityMember'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);U.set(obj,node.target.name,clean(node.op==='='?v:binary(node.op.slice(0,-1),U.get(obj,node.target.name),v)))}
+  else if(node.kind==='assign'&&(node.target?.kind==='unityStatic'||node.target?.kind==='unitySelf')){const v=evaluate(node.value,locals);U.write(node.target.name,clean(node.op==='='?v:binary(node.op.slice(0,-1),U.read(node.target.name),v)))}
+  else if(node.kind==='assign'&&node.target?.kind==='classStatic'){const {cls,name}=node.target,f=classes[cls].fields.find(x=>x.name===name),old=classStatic(cls,name),v=evaluate(node.value,locals);sharedStatics[cls+'.'+name]=typed(f.type,clean(node.op==='='?v:binary(node.op.slice(0,-1),old,v)))}
+  else if(node.kind==='assign'&&node.target?.kind==='scriptStatic'){const store=otherStatics(node.target.script);if(!Object.hasOwn(store,node.target.name))throw Error(node.target.script+'.'+node.target.name+' n’est pas un champ static.');const v=evaluate(node.value,locals);store[node.target.name]=clean(node.op==='='?v:binary(node.op.slice(0,-1),store[node.target.name],v))}
+  else if(node.kind==='assign'&&node.target?.kind==='member'){const obj=evaluate(node.target.object,locals),v=evaluate(node.value,locals);setMember(obj,node.target,clean(node.op==='='?v:binary(node.op.slice(0,-1),getMember(obj,node.target),v)))}
+  else if(node.kind==='assign'){const v=evaluate(node.value,locals),value=clean(node.op==='='?v:binary(node.op.slice(0,-1),readName(node.name,locals),v));assignName(node.name,value,locals)}
+  else if(node.kind==='if'){const block=truthy(evaluate(node.condition,locals))?node.yes:node.no;if(block?.length){const result=execSync(block,scopeFor(block,locals));if(result)return result}}
+  else if(node.kind==='yield'){evaluate(node.value,locals);throw Error('yield return s’utilise dans une coroutine (IEnumerator).')}
+  else if(node.kind==='yieldBreak')return {value:null};
+  else if(node.kind==='switch'){const v=evaluate(node.value,locals);let chosen=node.fallback;
+   for(const section of node.sections){if(section.labels.some(label=>{const l=evaluate(label,locals),u=unityBinary('==',v,l);return u!==undefined?u:v===l})){chosen=section;break}}
+   if(chosen){const result=execSync(chosen.body,Object.assign(Object.create(null),locals));if(result&&result.control!=='break')return result}}
+  else if(node.kind==='doWhile'){do{spend(node.token);const result=execSync(node.body,Object.assign(Object.create(null),locals));if(result?.control==='break')break;if(result&&!result.control)return result}while(truthy(evaluate(node.condition,locals)))}
+  else if(node.kind==='while'||node.kind==='for'){const scoped=Object.assign(Object.create(null),locals);if(node.init)execSync([node.init],scoped);while(!node.condition||truthy(evaluate(node.condition,scoped))){spend(node.token);const result=execSync(node.body,scopeFor(node.body,scoped));if(result?.control==='break')break;if(result&&!result.control)return result;if(node.update)execSync([node.update],scoped)}}
+  else if(node.kind==='break'||node.kind==='continue')return {control:node.kind};
+  else if(node.kind==='multi')execSync(node.list,locals);
+  else if(node.kind==='localFn'){const fn=node,scope=locals;locals[node.name]={type:'var',value:{$native:'Lambda',params:fn.parameters.length,call:(args=[])=>{if(++callDepth>16){callDepth--;throw Error('Profondeur de méthodes dépassée (16 appels).')}try{const scoped=Object.assign(Object.create(null),scope);fn.parameters.forEach((p,i)=>{scoped[p.name]={type:p.type,value:typed(p.type,clean(args[i]??null))}});const r=execute(fn.body,scoped)?.value??null;return fn.returnType==='void'?null:typed(fn.returnType,r)}finally{callDepth--}}}}}
+  else if(node.kind==='throw'){const ex=node.value.kind==='newException'?{$exception:node.value.type,Message:node.value.args.length?text(evaluate(node.value.args[0],locals)):'Exception of type \''+node.value.type+'\' was thrown.',StackTrace:''}:evaluate(node.value,locals);if(!ex||!ex.$exception)throw Error('throw attend une exception : throw new Exception("message");');throw scriptException(ex,node.token)}
+  else if(node.kind==='rethrow'){const ex=locals.$exception?.value;if(!ex)throw Error('throw; s’utilise dans un catch.');throw scriptException(ex,node.token)}
+  else if(node.kind==='try'){let result=null,pending=null;
+   try{result=execSync(node.body,Object.assign(Object.create(null),locals))}
+   catch(error){if(uncatchable(error))throw error;const ex=asException(error);let handled=false;
+    for(const c of node.catches){if(!exceptionMatches(c.type,ex.$exception))continue;const scoped=Object.assign(Object.create(null),locals);scoped.$exception={type:'Exception',value:ex};if(c.name)scoped[c.name]={type:'var',value:ex};if(c.when&&!truthy(evaluate(c.when,scoped)))continue;handled=true;
+     try{result=execSync(c.body,scoped)}catch(inner){pending=inner}break}
+    if(!handled)pending=error}
+   if(node.fin){const r=execSync(node.fin,Object.assign(Object.create(null),locals));if(r){if(pending&&uncatchable(pending))throw pending;return r}}
    if(pending)throw pending;if(result)return result}
   else if(node.kind==='return')return {value:node.value?evaluate(node.value,locals):null};
   else evaluate(node.value,locals);

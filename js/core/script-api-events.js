@@ -143,3 +143,7 @@ export function deliverScriptEvents(listeners,invoke,missing,bus=scriptEvents){
 }
 /** Opens a new frame for the per-frame event budget. @param {EventBus} [bus] */
 export function beginEventFrame(bus=scriptEvents){bus.delivered=0}
+/** Events still waiting for delivery: deliverScriptEvents walks an empty queue without
+ * touching a single listener, so callers can skip building the listener list entirely.
+ * @param {EventBus} [bus] @returns {number} */
+export function pendingScriptEvents(bus=scriptEvents){return bus.queue.length}

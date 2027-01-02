@@ -38,7 +38,7 @@ import {PREFAB_SCRIPT_CALLS,callPrefabScript} from './script-api-prefab.js';
 const prefabCalls=new Set(PREFAB_SCRIPT_CALLS);
 import {setBlueprintScriptApi} from './blueprint-script-bridge.js';
 import {snapshotWarScriptFields,snapshotScriptValue,restoreScriptValue} from './script-api-oop.js';
-import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame} from './script-api-events.js';
+import {EVENT_SCRIPT_CALLS,callEventsScript,deliverScriptEvents,beginEventFrame,pendingScriptEvents} from './script-api-events.js';
 import {PHYSICS3D_SCRIPT_CALLS,PHYSICS3D_SCRIPT_READS,callPhysics3dScript,readPhysics3dScript} from './script-api-physics-3d.js';
 import {SOCKET2D_SCRIPT_CALLS,callSocket2dScript} from './script-api-sockets-2d.js';
 import {warAISquadRoles,warAIFormations} from './warai-component.js';
@@ -707,6 +707,9 @@ export class WarScriptRuntime {
   */
  deliverEvents(entries){
   beginEventFrame();
+  // No event queued: deliverScriptEvents would return without reading a listener, so the
+  // per-frame listener list (one descriptor per running script) is not built at all.
+  if(!pendingScriptEvents())return;
   const listeners=entries.filter(e=>e.lifecycle&&e.program).map(entry=>({entry,entity:entry.entity,component:entry.component,get active(){return !entry.failed&&!!entry.lifecycle?.active&&entry.attached()},parameters:(/** @type {string} */m)=>Object.hasOwn(entry.program.methods,m)?entry.program.methodSignatures[m].parameters.length:null}));
   deliverScriptEvents(listeners,(listener,method,args)=>this.invoke(/** @type {any} */(listener).entry,method,false,args),(listener,message)=>this.report(/** @type {any} */(listener).entry,Error(message)));
  }

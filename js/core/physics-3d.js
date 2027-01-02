@@ -37,7 +37,12 @@ export const overlap3d=(a,b)=>{
  */
 export function stepPhysics3d(entities,dt){
  const frame=Math.min(.1,Math.max(0,finite(dt)));if(!frame)return;
- const bodies=entities.filter(o=>activeBody3d(o)&&o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic&&!o.playable3d&&o.type!=='player'&&!o.ai?.enabled),steps=Math.max(1,Math.ceil(frame/(1/120))),t=frame/steps;
+ const bodies=entities.filter(o=>activeBody3d(o)&&o.rigidbody3d?.enabled&&!o.rigidbody3d.kinematic&&!o.playable3d&&o.type!=='player'&&!o.ai?.enabled);
+ // No dynamic body: nothing can move, so the static broadphase index would be
+ // built and discarded unused. Scenes driven by NavMesh agents and scripts
+ // (no rigidbody at all) paid the full index build on every frame.
+ if(!bodies.length)return;
+ const steps=Math.max(1,Math.ceil(frame/(1/120))),t=frame/steps;
  const dynamicSet=new Set(bodies),index=createSpatialIndex3d(entities,{filter:o=>!dynamicSet.has(o)&&solidBody3d(o)});
  for(let i=0;i<steps;i++){
   for(let j=0;j<bodies.length;j++){

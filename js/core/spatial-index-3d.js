@@ -18,8 +18,13 @@ export function createSpatialIndex3d(entities,{cellSize=128,filter=()=>true}={})
  const add=o=>{
   if(!filter(o))return;
   const [x0,z0,x1,z1]=coords(o);
-  // Extremely large scenery should not produce unbounded allocations.
-  if((x1-x0+1)*(z1-z0+1)>4096){overflow.add(o);return;}
+  // Extremely large scenery should not produce unbounded allocations. The cap
+  // stays low: a shape spanning more cells than this (long rivers and roads,
+  // terrain) joins the overflow set instead of being expanded cell by cell —
+  // queries always return the overflow set, so results stay a conservative
+  // superset and callers keep doing their exact tests. Expanding a few
+  // thousand cells per shape on every rebuild cost milliseconds per frame.
+  if((x1-x0+1)*(z1-z0+1)>256){overflow.add(o);return;}
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
    const k=key(x,z);if(!cells.has(k))cells.set(k,new Set());cells.get(k).add(o);
   }

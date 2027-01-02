@@ -14,8 +14,9 @@ import {prepareGameDefinition} from './core/game-build.js';
 const notice=globalThis.document?.getElementById('playerNotice')??null;
 const say=(text,detail='')=>{if(!notice)return;notice.hidden=false;notice.replaceChildren(document.createTextNode(text));if(detail){const small=document.createElement('small');small.textContent=detail;notice.append(small)}};
 
-// No built-in game: the player runs the scene the editor hands over (…&live=1).
-export const playableGames=Object.freeze({});
+export const playableGames=Object.freeze({
+ 'warlike-one':async()=> (await import('./core/warlike-one-scene.js')).oneDefinition()
+});
 
 export function gameDefinitionFor({mode,title,genre,entities,camera},id){
  const project={...freshGameProject(),id,title,genre};
@@ -56,15 +57,15 @@ async function main(){
  if(!data&&!Object.hasOwn(playableGames,id))throw Error('Jeu inconnu : '+id);
  // 3D model catalogs on demand: a live game from the editor names the models it uses;
  // a built-in game is built here and needs the full libraries.
- if(data&&Array.isArray(data.bundledModels))registerBundledModels(data.bundledModels);else await ensureBundledModels();
- if(!data){say('Chargement du jeu…');data=gameDefinitionFor(await playableGames[id](),id)}
+ if(live){if(Array.isArray(data.bundledModels))registerBundledModels(data.bundledModels);else await ensureBundledModels();}
+ if(!data){say('Chargement du jeu…');data=await playableGames[id]()}
  document.title=String(data.project?.title||'WarLike Engine');
  registerBuildModels(data.importedModels);
  // Storage refused to the embedded game: ask the embedding page to keep the saves.
  {const {connectHostStorage}=await import('./core/host-storage.js');globalThis.__WARLIKE_STORAGE__={...globalThis.__WARLIKE_STORAGE__,saves:await connectHostStorage({trusted:trustedGameOrigin})}}
  // In-game benchmark, only when the address asks for it: it prepares the scene before the first image.
  const bench=params.get('bench')==='1'?await import('../play-bench.js'):null,handle=bench?.prepareBench(data,{clean:params.get('start')==='clean',matrix:params.get('start')==='matrix'?Math.max(0,Number.parseInt(params.get('step')||'0',10)||0):null});
- const {startPlayer}=await import('./runtime/bootstrap.js');
+ const {startPlayer}=live?await import('./runtime/bootstrap.js'):await globalThis.__WARLIKE_IMPORT__('js/runtime/bootstrap.js');
  startPlayer(data);
  if(notice)notice.hidden=true;
  globalThis.__WARLIKE_PLAYER__={game:id,live,entities:data.project.scenes.find(s=>s.id===data.project.startupSceneId)?.entities.length??0};

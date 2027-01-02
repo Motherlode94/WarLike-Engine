@@ -846,7 +846,12 @@ const BUDGET=65536;
 /** @param {any} program @param {any} api @param {{values?:Record<string,any>,saved?:any,statics?:Record<string,any>|null,staticsOf?:((name:string)=>Record<string,any>|null)|null}} [options] */
 export function createWarScriptInstance(program,api,{values={},saved=null,statics=null,staticsOf=null}={}){
  if(!program.ok)throw Error(program.diagnostics[0]?.message||'Script invalide.');
- const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=BUDGET,callDepth=0,created=0,guardDirty=true;
+ const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=BUDGET,callDepth=0,created=0;
+ // The reachable-objects guard only re-walks the field graph when a call could have changed it:
+ // guardDirty is set by every write that can reshape the graph (field/member/index assignment,
+ // collection mutation, native invoke). tick() still runs the check unconditionally once per
+ // frame, so growth caused by another script or from outside is caught in the same frame.
+ let guardDirty=true;
  const genericNames=new Set(program.genericParams||[]);
  const generic=type=>genericNames.size>0&&typeof type==='string'&&type.split(/[^A-Za-z0-9_]+/).some(w=>genericNames.has(w));
  const typed=(type,value)=>{if(type==='Delegate'){if(value===null||value===undefined||delegate(value))return value??null;throw Error('Un délégué reçoit une lambda ou une méthode.')}if(classes[type]?.struct&&Object.hasOwn(classes,type)){if(value===null||value===undefined)return construct(type,[],null,true);if(isScriptObject(value)&&value.$class===type)return copyStruct(value)}if(Object.hasOwn(enumDefs,type)){const def=enumDefs[type];if(value===null||value===undefined)return userEnumValue(type,def,def.values.includes(0)?0:def.values[0]);if(isEnum(value)&&value.$enum===type){const i=def.members.indexOf(value.value);return i>=0?{$enum:type,value:value.value,index:def.values[i]}:value}if(typeof value==='string'&&def.members.includes(value))return userEnumValue(type,def,def.values[def.members.indexOf(value)]);throw Error(type+' attendu.')}if(generic(type)){clean(value);if(isCollectionType(type)&&value!==null&&!isCollectionValue(value))throw Error('Valeur incompatible avec '+type+'.');return value}return warScriptValue(type,value,classes)};

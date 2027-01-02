@@ -17,6 +17,28 @@ test('spatial hash includes oversized scenery even when it spans many cells',()=
  const huge=body(-10000,-10000,{w:50000,depth3d:50000});
  assert.ok(createSpatialIndex3d([huge],{cellSize:64}).query(body(400,400)).includes(huge));
 });
+test('long scenery over the cell cap is returned by queries without cell expansion',()=>{
+ // 40 x 40 cells at the default size: over the 256-cell expansion cap, so the
+ // shape must come back through the overflow set, and exact radius filtering
+ // must still be able to exclude it.
+ const river=body(0,0,{w:5000,depth3d:5000});
+ const index=createSpatialIndex3d([river]);
+ assert.ok(index.query(body(2500,2500)).includes(river));
+ assert.deepEqual(index.queryRadius({x:20000,y:20000},100),[]);
+ assert.equal(index.queryRadius({x:2500,y:2500},100).length,1);
+});
+test('moving body cannot pass through an oversized overflow wall',()=>{
+ const mover=body(0,2490,{rigidbody3d:{...defaultRigidbody3d(),vx:1000,gravity:0,restitution:0}});
+ const wall=body(400,0,{w:5000,depth3d:5000,solid3d:true});
+ stepPhysics3d([mover,wall],.05);
+ assert.ok(mover.x+32<=wall.x);
+});
+test('stepPhysics3d without dynamic bodies leaves the scene untouched',()=>{
+ const still=body(10,10,{solid3d:true});
+ const kinematic=body(50,50,{rigidbody3d:{...defaultRigidbody3d(),kinematic:true,vy:-5}});
+ stepPhysics3d([still,kinematic],.05);
+ assert.equal(still.x,10);assert.equal(kinematic.x,50);assert.equal(kinematic.elevation3d,0);
+});
 test('moving body cannot pass through static wall after broadphase integration',()=>{
  const mover=body(0,0,{rigidbody3d:{...defaultRigidbody3d(),vx:1000,gravity:0,restitution:0}});
  const wall=body(37,0,{solid3d:true});

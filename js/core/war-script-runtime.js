@@ -489,6 +489,7 @@ const settleFields=entry=>{const {runtime}=entry.component;if(entry.published&&e
 export class WarScriptRuntime {
  constructor(){
   /** @type {Map<WarScriptComponent,ScriptEntry>} */this.instances=new Map();this.elapsed=0;this.fixed=0;
+  /** Cache of scriptsApi's entriesOn, per entity id; cleared on adopt / dispose / failure. @type {Map<number,{entity:any,entries:ScriptEntry[]}>} */this.entriesCache=new Map();
   /** @type {ScriptContext|null} */this.context=null;
   /** @type {string[]} */this.errors=[];
   /** @type {GdOrder} */this.gdOrder={enter:[],ready:[],exit:[]};
@@ -497,12 +498,17 @@ export class WarScriptRuntime {
   /** Something other than a script may have moved objects since the last run. */this.outside=true;
   /** @type {Array<{id:number,event:string,fn:any,owner:ScriptEntry}>} */this.uiListeners=[];
   /** @type {any} */this.blueprintApi=null}
+ /** A component was adopted, disposed or failed: cached entriesOn lists may have changed. */
+ bumpEntriesCache(){this.entriesCache.clear()}
  /** The other scripts of the scene, for GetComponent<OtherScript>() and SendMessage. */
  /** @param {ScriptEntry|null} [owner] the script that uses the API (UI listeners belong to it) */
  scriptsApi(owner=null){
   const runtime=this,entries=()=>[...this.instances.values()].filter(e=>!e.failed&&e.instance&&e.attached());
   // The running scripts of one object, read from the object itself (not by walking every script of the scene).
-  const entriesOn=(/** @type {number} */id)=>{const entity=entityById(runtime.context?.entities||[],id),out=/** @type {ScriptEntry[]} */([]);if(!entity||entity._sequenceDestroyed)return out;for(const component of entity.warScripts||[]){const e=runtime.instances.get(component);if(e&&!e.failed&&e.instance&&e.entity===entity)out.push(e)}return out};
+  // Cached per object: a perception scan resolves GetComponent on dozens of candidates per tick,
+  // and this list only changes when a component is adopted, disposed or fails — the runtime clears
+  // the cache at exactly those points (see bumpEntriesCache).
+  const entriesOn=(/** @type {number} */id)=>{const entity=entityById(runtime.context?.entities||[],id);if(!entity||entity._sequenceDestroyed)return [];const cached=runtime.entriesCache.get(id);if(cached&&cached.entity===entity)return cached.entries;const out=/** @type {ScriptEntry[]} */([]);for(const component of entity.warScripts||[]){const e=runtime.instances.get(component);if(e&&!e.failed&&e.instance&&e.entity===entity)out.push(e)}runtime.entriesCache.set(id,{entity,entries:out});return out};
   const entryOf=(/** @type {number} */id,/** @type {string} */script)=>entriesOn(id).find(e=>e.program?.className===script)||null;
   // While the scene starts, a field may name a script further down the hierarchy that is not created yet: it is there all the same.
   const upcoming=(/** @type {number} */id,/** @type {string} */script)=>{const entity=entityById(runtime.context?.entities||[],id);return !!entity&&!entity._sequenceDestroyed&&(entity.warScripts||[]).some((/** @type {any} */c)=>{if(runtime.instances.has(c))return false;try{const p=compileAttachedScript(c,runtime.context?.project);return p.ok&&p.className===script}catch{return false}})};
@@ -524,7 +530,7 @@ export class WarScriptRuntime {
    instantiate(/** @type {any} */source,/** @type {number|undefined} */parentId){const ctx=runtime.context;if(!ctx)throw Error('Instantiate indisponible hors Play.');const id=instantiateObject(ctx,source.id,{parentId});const copy=ctx.entities.find(o=>o.id===id);if(!copy)throw Error('Instantiate a échoué.');runtime.adoptAll(ctx.entities.filter(o=>o._spawned));return copy},
    prefab(/** @type {string} */id){const ctx=runtime.context;const asset=ctx?prefabAsset(ctx.entities,ctx.project,id):null;if(ctx&&asset)runtime.adoptAll(ctx.entities.filter(o=>o._prefabPart));return asset},
    destroy(/** @type {any} */o,/** @type {number} */delay){const ctx=runtime.context;if(delay>0){prefabRuntime.timers.push({id:o.id,remaining:Math.min(3600,delay)});return}destroyObject(/** @type {any} */(ctx?.entities||[]),o.id)},
-   destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts))o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component)},
+   destroyScript(/** @type {any} */o,/** @type {string} */script){const e=entries().find(e=>e.entity===o&&e.program?.className===script);if(e&&Array.isArray(o.warScripts)){o.warScripts=o.warScripts.filter((/** @type {any} */c)=>c!==e.component);runtime.bumpEntriesCache()}},
    legacy(/** @type {any} */o,/** @type {string} */legacyName,/** @type {any[]} */args){const ctx=runtime.context;if(!ctx)throw Error('Indisponible hors Play.');return createScriptApi(o,ctx,{delta:Number(runtime.frameDelta)||0,elapsed:runtime.elapsed},/** @type {any} */(null)).call(legacyName,args)},
    createPrimitive(/** @type {any} */type){throw Error('GameObject.CreatePrimitive n’est pas encore disponible : duplique un objet de la scène avec Instantiate.')},
    // Unity UI events: button.onClick.AddListener(…), slider.onValueChanged…
@@ -552,7 +558,7 @@ export class WarScriptRuntime {
   * @param {ScriptEntry} entry
   * @param {any} error
   */
- report(entry,error){entry.failed=true;entry.component.runtime.error=(entry.component.name||'WarScript')+':'+(error.line||1)+':'+(error.column||1)+' · '+error.message;this.errors.push(entry.component.runtime.error);if(this.errors.length>64)this.errors.shift();this.context?.log?.(entry.component.runtime.error,'error',entry.entity)}
+ report(entry,error){entry.failed=true;this.bumpEntriesCache();entry.component.runtime.error=(entry.component.name||'WarScript')+':'+(error.line||1)+':'+(error.column||1)+' · '+error.message;this.errors.push(entry.component.runtime.error);if(this.errors.length>64)this.errors.shift();this.context?.log?.(entry.component.runtime.error,'error',entry.entity)}
  /**
   * @param {ScriptEntry} entry
   * @param {string} method
@@ -574,6 +580,7 @@ export class WarScriptRuntime {
    const clock={delta:0,elapsed:this.elapsed};const created=/** @type {ScriptEntry} */({entity,component,clock,context:{...ctx},failed:false,attached:()=>entityById(created.context.entities,entity.id)===entity&&!entity._sequenceDestroyed&&!!entity.warScripts?.includes(component)});const entry=created;component.runtime??={started:false,fields:{},error:''};component.runtime.error='';
    try{const program=compileAttachedScript(component,ctx.project);if(!program.ok)throw Error('WarScript invalide : '+program.diagnostics.map((/** @type {any} */d)=>d.line+':'+d.column+' '+d.message).join(' ; '));if(program.gdBase&&program.gdBase!=='Node'&&(program.gdBase==='Node3D')!==(ctx.mode==='3d'))throw Error('Type '+program.gdBase+' incompatible avec la scène '+ctx.mode+'.');created.gd=!!program.gdBase;created.program=program;const statics=program.className?(this.statics.get(program.className)||(this.statics.set(program.className,{}),this.statics.get(program.className))):null;created.instance=createWarScriptInstance(program,createScriptApi(entity,created.context,clock,component,this.scriptsApi(created)),{values:component.values||{},saved:component.runtime.started||component.runtime.awakened?component.runtime.fields:null,...(statics?{statics,staticsOf:(/** @type {string} */name)=>this.staticsOf(name)}:{})});this.restorePersisted(created,program);created.lifecycle=new ScriptLifecycle(created,(/** @type {string} */hook,/** @type {boolean} */cleanup)=>this.invoke(created,hook,cleanup));this.instances.set(component,created);
    }catch(error){this.instances.set(component,created);this.report(created,error)}
+   this.bumpEntriesCache();
  }
  /** Objects made by a script have their components at once: `Instantiate(soldier).GetComponent<Health>()`. @param {any[]} objects */
  adoptAll(objects){const ctx=this.context;if(ctx)for(const entity of objects)for(const component of entity.warScripts||[])if(!this.instances.has(component))this.adopt(entity,component,ctx)}
@@ -596,6 +603,7 @@ export class WarScriptRuntime {
   */
  disposeDetached(ctx,detached=entry=>!entry.attached()){
   const removed=[...this.instances.values()].filter(detached);
+  if(removed.length)this.bumpEntriesCache();
   for(const entry of orderGdEntries(removed,this.gdOrder.exit)){
    if(ctx)Object.assign(entry.context,ctx);entry.lifecycle?.dispose();settleFields(entry);this.instances.delete(entry.component);
   }
@@ -738,7 +746,7 @@ export class WarScriptRuntime {
   for(const o of this.animatorMovers||[])if(!movers.has(o))animatorApi.setAnimatorMoveHandler(o,'warscript',false);
   for(const o of movers)animatorApi.setAnimatorMoveHandler(o,'warscript',true);this.animatorMovers=movers;
  }
- stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
+ stop(){for(const o of this.animatorMovers||[])animatorApi.setAnimatorMoveHandler(o,'warscript',false);this.animatorMovers=new Set();this.flushPersisted(this.context);for(const entry of orderGdEntries([...this.instances.values()],this.gdOrder.exit)){entry.lifecycle?.dispose();settleFields(entry)}this.instances.clear();this.entriesCache.clear();this.elapsed=0;this.fixed=0;this.context=null;this.errors=[];this.gdOrder={enter:[],ready:[],exit:[]};this.statics=new Map();this.crossDepth=0;this.uiListeners=[];resetUiEvents()}
 }
 export const warScriptRuntime=new WarScriptRuntime();
 /**

@@ -15,3 +15,12 @@ export function entityById(entities,id){
  index=new Map();for(let i=0;i<entities.length;i++){const o=entities[i];if(o&&!index.has(o.id))index.set(o.id,i)}
  indexes.set(entities,index);const at=index.get(id);return at===undefined?undefined:entities[at];
 }
+/**
+ * Version of the world for cached scene queries (the tag groups of script-api-unity.js).
+ * Every mutation that can change which objects carry a tag or are active — SetActive,
+ * Tags.Add/Remove, Instantiate, Destroy, a sequence destroying an object — bumps it, so a
+ * cached group is rebuilt only when the world actually changed, never on a timer.
+ */
+let sceneVersionValue=0;
+export const sceneVersion=()=>sceneVersionValue;
+export const bumpSceneVersion=()=>{sceneVersionValue++};

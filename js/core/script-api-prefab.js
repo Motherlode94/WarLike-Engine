@@ -15,6 +15,7 @@
 // objects authored in the scene are only marked destroyed, as the Blueprint action does, and
 // Stop restores them.
 import {activeSelf,setActiveSelf} from './active-hierarchy.js';
+import {bumpSceneVersion} from './entity-lookup.js';
 import {remapEntityReferences} from './scene-instance.js';
 import {getAsset} from '../assets/catalog.js';
 import {prefab3dHierarchy} from '../assets/catalog-3d.js';
@@ -118,6 +119,7 @@ export function instantiateObject(ctx,source,{position,rotationY,parentId,fresh=
  if(parentId)root.parentId=parentId;
  if(position!==undefined)moveTree(entities,root,vector(position),mode);
  if(rotationY!==undefined){if(!Number.isFinite(rotationY))throw Error('Rotation en degrés attendue.');root.rotation=rotationY}
+ bumpSceneVersion();
  return root.id;
 }
 
@@ -129,6 +131,7 @@ export function instantiateObject(ctx,source,{position,rotationY,parentId,fresh=
 export function destroyObject(entities,id){
  const root=byId(entities,idArg(id));if(!root||root._sequenceDestroyed)return false;
  for(const o of subtree(entities,root))o._sequenceDestroyed=true;
+ bumpSceneVersion();
  prefabRuntime.timers=prefabRuntime.timers.filter(t=>t.id!==id);return true;
 }
 /** Removes destroyed copies made while playing. Returns how many objects were removed. @param {SceneObject[]} entities @param {(keep:(o:SceneObject)=>boolean)=>number} keep */

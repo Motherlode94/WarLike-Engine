@@ -146,3 +146,15 @@ test('late catalog images and animation frames wake a resting editor',async()=>{
   if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;
  }
 });
+
+test('severe GPU pressure, recovery on a 60 Hz display, and CPU-bound rollback',()=>{
+ const d=createDynamicResolution();let now=0;
+ const run=(ms,count)=>{for(let i=0;i<count;i++){now+=ms;d.update(ms,now)}return d.scale};
+ assert.equal(run(70,21),.7);
+ assert.equal(run(25,75),.7);
+ assert.equal(run(1000/60,750),.85);
+ d.reset();
+ assert.equal(run(70,21),.7);
+ assert.equal(run(70,30),1);
+ assert.equal(d.locked,true);
+});

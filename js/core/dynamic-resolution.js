@@ -4,7 +4,7 @@
 // If lowering the resolution does not help (the slowness is not the pixels, or
 // the display itself runs at 30 Hz), the change is undone and the scaler stops.
 export const resolutionSteps=Object.freeze([1,.85,.7,.55]);
-export function createDynamicResolution({slowMs=26,fastMs=15,downAfterMs=1200,upAfterMs=5000,settleMs=1500,minGain=.1}={}){
+export function createDynamicResolution({slowMs=26,fastMs=18,downAfterMs=1200,upAfterMs=5000,settleMs=1500,minGain=.1}={}){
  let step=0,ema=null,slowSince=null,fastSince=null,settleUntil=-Infinity,locked=false,check=null,upDelay=upAfterMs,changes=0,longFrames=0;
  const api={
   get scale(){return resolutionSteps[step]},
@@ -23,7 +23,14 @@ export function createDynamicResolution({slowMs=26,fastMs=15,downAfterMs=1200,up
     check=null;
    }
    if(ema>slowMs){fastSince=null;slowSince??=now;
-    if(now-slowSince>=downAfterMs&&step<resolutionSteps.length-1){check={before:ema,previous:step};step++;changes++;slowSince=null;settleUntil=now+settleMs;ema=null;upDelay=Math.min(upDelay*2,60000)}
+    // Under sustained GPU pressure, test a larger reduction at once.
+    // Keep the gain check and the original scale for a CPU-bound rollback.
+    const severe=ema>=55&&ema<=500;
+    if(now-slowSince>=downAfterMs&&step<resolutionSteps.length-1){
+     check={before:ema,previous:step};
+     step=Math.min(resolutionSteps.length-1,step+(severe?2:1));
+     changes++;slowSince=null;settleUntil=now+settleMs;ema=null;upDelay=Math.min(upDelay*2,60000)
+    }
    }else if(ema<fastMs){slowSince=null;fastSince??=now;
     if(now-fastSince>=upDelay&&step>0){step--;changes++;fastSince=null;settleUntil=now+settleMs;ema=null}
    }else{slowSince=null;fastSince=null}

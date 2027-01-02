@@ -87,10 +87,26 @@ export function countReachable(root,limit=MAX_REACHABLE_OBJECTS){
   }
   if(!nested)return 1;
  }
- const seen=new Set(),stack=[root];
+ return countWithScratch(root,limit);
+}
+/** Traversal with a given seen-set and stack. @param {any} root @param {number} limit @param {Set<any>} seen @param {any[]} stack */
+function countWith(root,limit,seen,stack){
+ stack.push(root);
  while(stack.length){const v=stack.pop();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);if(seen.size>limit)throw Error('Trop d’objets en mémoire ('+limit+' maximum) : libère des références (= null).');
   for(const child of Array.isArray(v)?v:Object.values(v))if(child&&typeof child==='object')stack.push(child)}
  return seen.size;
+}
+// This guard runs after every method call of every script: allocating a Set and a stack per call
+// made it one of the hottest functions of a frame. The traversal itself runs no script code, so a
+// shared scratch pair is safe; a re-entrant call (a getter reached through Object.values) falls
+// back to fresh allocations, and the scratch is always emptied, even on the limit error.
+/** @type {Set<any>} */const scratchSeen=new Set();/** @type {any[]} */const scratchStack=[];let scratchBusy=false;
+/** @param {any} root @param {number} limit */
+function countWithScratch(root,limit){
+ if(scratchBusy)return countWith(root,limit,new Set(),[]);
+ scratchBusy=true;
+ try{return countWith(root,limit,scratchSeen,scratchStack)}
+ finally{scratchSeen.clear();scratchStack.length=0;scratchBusy=false}
 }
 
 /**

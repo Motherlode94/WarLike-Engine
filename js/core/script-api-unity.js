@@ -4,7 +4,7 @@ import {audioSpatialBlend} from './audio.js';
 import {applyGripCommand} from './skeletal-animation.js';
 import * as animatorApi from './animator-api.js';
 import {transformBefore3d,transformAfter3d,touchHierarchy3d,flushTouchedTransforms3d} from './transform-hierarchy.js';
-import {entityById} from './entity-lookup.js';
+import {entityById,sceneVersion,bumpSceneVersion} from './entity-lookup.js';
 import {setActiveSelf} from './active-hierarchy.js';
 import {pivotFrame3d,hasAffinePose,legacyReferenceMatrix3d} from './scene-graph-v2.js';
 import {inputActionPressed} from './input-actions.js';
@@ -347,6 +347,9 @@ function environmentQuery(entities){
  environmentQueries.set(entities,{signature,query});
  return query;
 }
+/** Shared tag-group indexes, one per entities list (see tagGroups in createUnityApi).
+ * @type {WeakMap<any[],{version:number,frame:number,byTag:Map<string,any[]>,firstByTag:Map<string,any>}>} */
+const tagRegistries=new WeakMap();
 /**
  * The Unity API of one script. `env` gives the object, the frame context and the clock; `env.scripts`
  * (from the runtime) reaches the other scripts of the scene.
@@ -722,6 +725,21 @@ export function createUnityApi(env){
   throw Error(t+' n’a pas de propriété '+name+'.');
  }
  const activeInHierarchy=(/** @type {any} */o)=>{let p=o;while(p){if(p.enabled===false)return false;p=p.parentId!=null?byId(p.parentId):null}return true};
+ // Tag groups (Godot groups, Unity FindWithTag): the index of the whole scene is built in ONE
+ // pass and shared by every script of the frame — a perception scan no longer walks the scene
+ // per scanner. It is rebuilt at most once per frame, and within a frame only when the world
+ // version changed (SetActive, Tags, Instantiate, Destroy… bump it, see entity-lookup.js).
+ const tagGroups=()=>{
+  const list=entities(),frame=Number.isFinite(env.ctx?.time?.frame)?Number(env.ctx.time.frame):-1,version=sceneVersion();
+  const cached=tagRegistries.get(list);
+  if(cached&&cached.version===version&&(frame<0||cached.frame===frame))return cached;
+  const byTag=new Map(),firstByTag=new Map();
+  for(const e of list){
+   if(!e||e._sequenceDestroyed||!Array.isArray(e.tags)||!e.tags.length||!activeInHierarchy(e))continue;
+   for(const t of e.tags){if(typeof t!=='string')continue;const arr=byTag.get(t);if(arr)arr.push(e);else{byTag.set(t,[e]);firstByTag.set(t,e)}}
+  }
+  const built={version,frame,byTag,firstByTag};tagRegistries.set(list,built);return built;
+ };
  /** @param {any} obj @param {string} name @param {any} value */
  function set(obj,name,value){return acting(obj,()=>writeMember(obj,name,value))}
  /** @param {any} obj @param {string} name @param {any} value */
@@ -730,7 +748,7 @@ export function createUnityApi(env){
   if(!isNative(obj))throw Error('Pas de membre '+name+' sur cette valeur.');
   const r=obj,t=r.$native,o=live(r);
   if(name==='name'){o.name=String(value).slice(0,120);return}
-  if(name==='tag'){if(typeof value!=='string')throw Error('Tag : texte attendu.');o.tags=[value,...(Array.isArray(o.tags)?o.tags.slice(1):[])];return}
+  if(name==='tag'){if(typeof value!=='string')throw Error('Tag : texte attendu.');o.tags=[value,...(Array.isArray(o.tags)?o.tags.slice(1):[])];bumpSceneVersion();return}
   if(t==='Script'){env.scripts.setField(o.id,r.script,name,value);return}
   if(t==='RectTransform'&&!RECT_MEMBERS.has(name)&&name!=='enabled'){set({...r,$native:'Transform'},name,value);return}
   if(uiSet(t,o,name,value))return;
@@ -1263,8 +1281,8 @@ export function createUnityApi(env){
     break}
    case 'GameObject':{
     if(m==='Find'){const o=entities().find(e=>e.name===String(a[0])&&!e._sequenceDestroyed&&activeInHierarchy(e));return ref('GameObject',o)}
-    if(m==='FindWithTag'||m==='FindGameObjectWithTag'){const o=entities().find(e=>Array.isArray(e.tags)&&e.tags.includes(String(a[0]))&&!e._sequenceDestroyed&&activeInHierarchy(e));return ref('GameObject',o)}
-    if(m==='FindGameObjectsWithTag')return {$array:'GameObject',items:entities().filter(e=>Array.isArray(e.tags)&&e.tags.includes(String(a[0]))&&!e._sequenceDestroyed&&activeInHierarchy(e)).map(e=>ref('GameObject',e))};
+    if(m==='FindWithTag'||m==='FindGameObjectWithTag')return ref('GameObject',tagGroups().firstByTag.get(String(a[0])));
+    if(m==='FindGameObjectsWithTag')return {$array:'GameObject',items:(tagGroups().byTag.get(String(a[0]))||[]).map(e=>ref('GameObject',e))};
     if(m==='CreatePrimitive'){if(!env.scripts?.createPrimitive)throw Error('CreatePrimitive indisponible ici.');return ref('GameObject',env.scripts.createPrimitive(a[0]))}
     break}
    case 'SceneManager':{

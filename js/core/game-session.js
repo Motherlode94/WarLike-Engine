@@ -1,4 +1,5 @@
 import {annotationState} from './annotations.js';
+import {bumpSceneVersion} from './entity-lookup.js';
 import {blueprintDebugger} from './blueprint-debugger.js';
 import {makeGameDialogue,validGameDialogue} from './game-dialogue.js';
 import {gameProject,safeKey,validEntities,sceneDefinition} from './game-project.js';
@@ -152,6 +153,7 @@ function unloadSceneNow(ctx,key){
  // Project-level sun source: reported when its object leaves. The id is never reused and the sun falls back to the automatic one.
  {const sun=Number(gameProject.lighting?.sunSourceId);if(sun>0&&removedIds.has(sun))dangling.push({ownerId:0,path:'lighting.sunSourceId',targetId:sun})}
  for(const o of removed)o._sequenceDestroyed=true;
+ bumpSceneVersion();
  gameSession.revision++;
  return {kind:'unload',scene:inst.sceneId,instance:key,removed:[...removedIds],kept:[...travelling],dangling,active:heir?.key??null,fired:[]};
 }

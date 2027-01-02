@@ -1,3 +1,4 @@
+import {bumpSceneVersion} from './entity-lookup.js';
 // GameObject.activeInHierarchy on top of the existing `enabled` flag (Unity:
 // activeSelf). Every runtime system already tests `entity.enabled===false`, so
 // during Play an object below an inactive parent is switched off through that
@@ -51,6 +52,7 @@ export function setActiveSelf(entity,value){
  if(!entity)return;
  if(value){if(!byParent(entity))delete entity.enabled}
  else{entity.enabled=false;delete entity._inactiveByParent}
+ bumpSceneVersion();
 }
 
 // One object: does an inactive ancestor switch it off? For the few owners of a scene-wide effect (lights, sky,

@@ -1,3 +1,4 @@
+import {bumpSceneVersion} from './entity-lookup.js';
 // Tags work as groups (Godot's groups, Unity's tags): free labels on an object, several per object,
 // that Blueprints and WarScript can test, count and target all at once. They are stored in the
 // `tags` array objects have always had, so scenes saved before this module need no migration.
@@ -14,16 +15,16 @@ export const hasTag=(object,tag)=>tagsOf(object).includes(tag);
 export function addTag(object,value){
  const tag=cleanTag(value);if(!object||!tag||hasTag(object,tag))return false;
  const tags=tagsOf(object);if(tags.length>=MAX_TAGS_PER_OBJECT)return false;
- object.tags=[...tags,tag];return true;
+ object.tags=[...tags,tag];bumpSceneVersion();return true;
 }
 export function removeTag(object,value){
  const tag=cleanTag(value);if(!object||!tag||!hasTag(object,tag))return false;
- object.tags=tagsOf(object).filter(existing=>existing!==tag);return true;
+ object.tags=tagsOf(object).filter(existing=>existing!==tag);bumpSceneVersion();return true;
 }
 /** Replaces the tags of an object with a cleaned, de-duplicated list, in the order given. */
 export function setTags(object,values){
  const tags=[...new Set((Array.isArray(values)?values:[]).map(cleanTag).filter(Boolean))].slice(0,MAX_TAGS_PER_OBJECT);
- object.tags=tags;return tags;
+ object.tags=tags;bumpSceneVersion();return tags;
 }
 const alive=object=>!!object&&object.enabled!==false&&!object._sequenceDestroyed;
 /** Objects carrying the tag, in scene order. With activeOnly, disabled and destroyed objects are left out. */

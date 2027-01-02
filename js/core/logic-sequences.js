@@ -1,4 +1,5 @@
 import {pointerState} from './pointer-state.js';
+import {bumpSceneVersion} from './entity-lookup.js';
 import {pointerSnapshot,screenPositionOf,callPreviewFromJs,scriptPointerContext} from './script-pointer-snapshot.js';
 import {callSocket2dScript,socketPose2d} from './script-api-sockets-2d.js';
 import {applyGripCommand} from './skeletal-animation.js';
@@ -292,9 +293,9 @@ function execute(job,ctx,actionsLeft){
   case 'setColor':if(/^#[a-f0-9]{6}$/i.test(String(val))){entity.color=val;entity.colorCustomized=true}break;
   case 'enableObject':{const target=targetObject;target.sequenceEnabled=val!==false&&String(val)!=='false';break}
   case 'emitSignal':emitSequenceSignal(val||key,ctx.player?.id);break;
-  case 'destroyObject':targetObject._sequenceDestroyed=true;break;
-  case 'setTag':targetObject.tags=Array.from(new Set([...(Array.isArray(targetObject.tags)?targetObject.tags:[]),String(val??key).slice(0,60)]));break;
-  case 'removeTag':targetObject.tags=(targetObject.tags||[]).filter(tag=>tag!==String(val??key));break;
+  case 'destroyObject':targetObject._sequenceDestroyed=true;bumpSceneVersion();break;
+  case 'setTag':targetObject.tags=Array.from(new Set([...(Array.isArray(targetObject.tags)?targetObject.tags:[]),String(val??key).slice(0,60)]));bumpSceneVersion();break;
+  case 'removeTag':targetObject.tags=(targetObject.tags||[]).filter(tag=>tag!==String(val??key));bumpSceneVersion();break;
   case 'setPosition':targetObject.x=number(a.x,targetObject.x);targetObject.y=number(a.y,targetObject.y);break;
   case 'setRotation':targetObject.rotation=number(val);break;
   case 'setScale':targetObject.scale=Math.max(.01,number(val,1));break;

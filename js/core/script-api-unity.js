@@ -348,7 +348,7 @@ function environmentQuery(entities){
  return query;
 }
 /** Shared tag-group indexes, one per entities list (see tagGroups in createUnityApi).
- * @type {WeakMap<any[],{version:number,frame:number,byTag:Map<string,any[]>,firstByTag:Map<string,any>}>} */
+ * @type {WeakMap<any[],{version:number,frame:number,tick:number,byTag:Map<string,any[]>,firstByTag:Map<string,any>}>} */
 const tagRegistries=new WeakMap();
 /**
  * The Unity API of one script. `env` gives the object, the frame context and the clock; `env.scripts`
@@ -731,14 +731,18 @@ export function createUnityApi(env){
  // version changed (SetActive, Tags, Instantiate, Destroy… bump it, see entity-lookup.js).
  const tagGroups=()=>{
   const list=entities(),frame=Number.isFinite(env.ctx?.time?.frame)?Number(env.ctx.time.frame):-1,version=sceneVersion();
+  // The runtime clock advances at every update tick even when ctx.time.frame is a plain
+  // snapshot object that nothing increments: keying on it too keeps direct tag writes
+  // visible at the next tick, exactly like the old per-call scene walk.
+  const tick=Number.isFinite(env.clock?.elapsed)?Number(env.clock.elapsed):-1;
   const cached=tagRegistries.get(list);
-  if(cached&&cached.version===version&&(frame<0||cached.frame===frame))return cached;
+  if(cached&&cached.version===version&&(frame<0||cached.frame===frame)&&(tick<0||cached.tick===tick))return cached;
   const byTag=new Map(),firstByTag=new Map();
   for(const e of list){
    if(!e||e._sequenceDestroyed||!Array.isArray(e.tags)||!e.tags.length||!activeInHierarchy(e))continue;
    for(const t of e.tags){if(typeof t!=='string')continue;const arr=byTag.get(t);if(arr){if(arr[arr.length-1]!==e)arr.push(e)}else{byTag.set(t,[e]);firstByTag.set(t,e)}}
   }
-  const built={version,frame,byTag,firstByTag};tagRegistries.set(list,built);return built;
+  const built={version,frame,tick,byTag,firstByTag};tagRegistries.set(list,built);return built;
  };
  /** @param {any} obj @param {string} name @param {any} value */
  function set(obj,name,value){return acting(obj,()=>writeMember(obj,name,value))}

@@ -269,15 +269,23 @@ export function createHeldRestPoseCache3d(limit=16){
  };
 }
 
-// Plan once per geometry. Only combine untextured opaque draws *after* each
-// node has been posed. Sockets, picking, animation and material names stay intact.
+// Plan once per geometry. After posing, skinning no longer matters: every
+// opaque/MASK part with the same full material signature (texture and maps
+// by identity, colour, PBR factors, alpha, winding) packs into one draw.
+// This is the main submission lever for units: dozens of primitives become
+// a handful of draws in colour AND in every shadow pass that replays them.
+// BLEND stays separate (sorting), material-name overrides are excluded by
+// the caller, sockets/picking keep the original per-part pose.
 export function planPosedDraws3d(parts){
- const draws=[],groups=new Map();
+ const draws=[],groups=new Map(),ids=new WeakMap();let nextId=1;
+ const idOf=value=>{if(!value||typeof value!=='object')return 0;let id=ids.get(value);if(!id){id=nextId++;ids.set(value,id)}return id};
  for(const [index,p] of parts.entries()){
   let group;
-  if(p.alphaMode==='OPAQUE'&&p.vertices instanceof Float32Array&&p.motion&&!p.motion.joints&&p.motion.skinIndex==null&&
-     !p.texture&&!p.texcoords&&!p.vertexColors&&!Object.keys(p.materialMaps||{}).length){
-   const key=JSON.stringify([p.materialName,p.color,p.roughness,p.metallic,p.exportDefaultMetal,p.unlit,p.emissive]);
+  if((p.alphaMode==='OPAQUE'||p.alphaMode==='MASK')&&p.vertices instanceof Float32Array){
+   const maps=p.materialMaps||{};
+   const key=JSON.stringify([p.alphaMode,p.alphaCutoff,p.color,p.roughness,p.metallic,p.exportDefaultMetal,p.unlit,p.emissive,
+    p.normalScale,p.occlusionStrength,p.doubleSided?1:0,p.windingFlipped?1:0,idOf(p.texture),p.texcoords?1:0,p.vertexColors?1:0,
+    Object.keys(maps).sort().map(k=>[k,idOf(maps[k]?.texture),maps[k]?.texcoords?1:0])]);
    group=groups.get(key);
    if(!group){group={index,indices:[],length:0};groups.set(key,group);draws.push(group)}
   }else{group={index,indices:[],length:0};draws.push(group)}

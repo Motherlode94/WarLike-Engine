@@ -13,7 +13,10 @@ const run=(page,code,arg=null)=>page.evaluate(new Function('arg',`return (async(
 const mark=message=>{report.checks.push(message);console.log(message)};
 let browser,editorServer,gameServer,folder,page,player;
 const cases=['dark','emissive','directional','point','point-far','point-shadow','spot','spot-away','spot-shadow','directional-shadow'];
-const quality=page=>run(page,`const {setRenderQuality}=await ${L('core/render-quality.js')};setRenderQuality({graphics3d:'legacy',shadows3d:true,exposure3d:1,fog3d:0});`);
+// Parity measures authored lighting, so pin the adaptive frame governor off:
+// on a slow (software-rendered) runner it would step quality down and disable
+// local shadows mid-test, making the verdict depend on the machine's speed.
+const quality=page=>run(page,`const {setRenderQuality}=await ${L('core/render-quality.js')};setRenderQuality({graphics3d:'legacy',shadows3d:true,exposure3d:1,fog3d:0});const {view3d}=await ${L('core/viewport-3d-shared.js')};view3d.frameGovernor=false;`);
 const snapshot=page=>run(page,`const {state}=await ${L('core/state.js')},{gameProject}=await ${L('core/game-project.js')};return {entities:JSON.parse(JSON.stringify(state.entities)),lighting:JSON.parse(JSON.stringify(gameProject.lighting))};`);
 const fingerprint=(page,ids)=>run(page,`const {getModelGeometry}=await ${L('assets/real-models-3d.js')};const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');return Object.fromEntries(await Promise.all(arg.map(async id=>{const g=await getModelGeometry(id);return [id,await Promise.all(g.parts.map(async p=>({name:p.materialName,color:p.color,emissive:p.emissive,alpha:p.alphaMode,base:p.texture?await hash(p.texture.bytes):null,uv:p.texture?await hash(p.texcoords):null,emissiveMap:p.materialMaps.emissive?await hash(p.materialMaps.emissive.texture.bytes):null})))];}))); `,ids);
 async function ready(page,ids){

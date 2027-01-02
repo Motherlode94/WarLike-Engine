@@ -777,7 +777,7 @@ export function createRenderer3d(vp){
  // Bounded renderer-local pose buffers: one upload per distinct vertex array per
  // render frame, shared by shadow, colour and camera preview passes. The old
  // shared GLB upload path remains available when the pool is full.
- const posePlans=new WeakMap(),packedPoses=new WeakMap(),catalogPoses=new WeakMap();
+ const posePlans=new WeakMap(),packedPoses=new WeakMap(),catalogPoses=new WeakMap(),packedMeshTemplates=new WeakMap();
  // One streaming fallback for packed geometry when the pose pool is full.
  let packedOverflow=null;
  const POSE_UPLOAD_BUDGET=32*1024*1024;
@@ -1014,7 +1014,8 @@ export function createRenderer3d(vp){
  const gpuProfiler=createGpuProfiler(gl);vp.previousTime=performance.now();
  // Frame render: HUD and WebGL drawing of one image.
  function renderFrame3d({now,dt,finishProfile}){
-  if(lastRenderNow!==null&&view3d.frameGovernor!==false)governorPolicy=frameGovernor.update(now-lastRenderNow,now);lastRenderNow=now;
+  if(view3d.frameGovernor===false){if(frameGovernor.step!==0){frameGovernor.reset();governorPolicy=frameGovernor.policy}}
+  else if(lastRenderNow!==null)governorPolicy=frameGovernor.update(now-lastRenderNow,now);lastRenderNow=now;
   beginVisibilityFrame(now);
   nativeFrame++;
   // Reclaim stale resources after project changes/removals; keep everything
@@ -1749,7 +1750,7 @@ view3d.lastViewport={width:w,height:h};
       }
      }
      // Do not reorder transparency or displace existing GPU instance batches.
-     if(state.playing&&renderPose&&!ghost&&!o._survivalPreview&&!occlusionFade?.get(o.id)&&
+     if(renderPose&&!ghost&&!o._survivalPreview&&!occlusionFade?.get(o.id)&&!o.materialColors&&
         !(instancingActive&&sharedPoseParts.has(renderPose[0]))){
       const geometry=renderModel.geometry;
       if(!posePlans.has(geometry))posePlans.set(geometry,planPosedDraws3d(geometry.parts));
@@ -1762,7 +1763,34 @@ view3d.lastViewport={width:w,height:h};
        for(const group of plan){
         const i=group.index,part=renderModel.parts[i],combined=group.indices.length>1;
         const vertices=combined?packPose3d(group,renderPose,target.buffers):renderPose[i];
-        const mesh=combined?{...part.mesh,packed:true,indexBuffer:null,indexCount:null,indexCorners:null,count:vertices.length/6}:part.mesh;
+        let mesh=part.mesh;
+        if(combined){
+         let templates=packedMeshTemplates.get(geometry);
+         if(!templates){templates=new Map();packedMeshTemplates.set(geometry,templates)}
+         let template=templates.get(group.index);
+         if(!template){
+          const concat=(pick,stride)=>{
+           if(!group.indices.some(i=>pick(geometry.parts[i])))return null;
+           const out=new Float32Array(group.length/6*stride);let at=0;
+           for(const i of group.indices){const src=pick(geometry.parts[i]),count=geometry.parts[i].vertices.length/6;
+            if(src)out.set(src.subarray(0,count*stride),at);at+=count*stride}
+           const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,out,gl.STATIC_DRAW);return buffer;
+          };
+          const materialUVBuffers=[['metallicRoughness','normal'],['occlusion','emissive']].map(keys=>concat(part=>{
+           if(!keys.some(k=>part.materialMaps?.[k]?.texcoords))return null;
+           const values=new Float32Array(part.vertices.length/6*4);
+           for(let i=0;i<part.vertices.length/6;i++)for(let j=0;j<2;j++){
+            const uv=part.materialMaps?.[keys[j]]?.texcoords;values[i*4+j*2]=uv?.[i*2]||0;values[i*4+j*2+1]=uv?.[i*2+1]||0;
+           }return values;
+          },4));
+          template={packed:true,indexBuffer:null,indexCount:null,indexCorners:null,count:group.length/6,
+           uvBuffer:concat(part=>part.texcoords,2),colorBuffer:concat(part=>part.vertexColors,4),materialUVBuffers};
+          templates.set(group.index,template);
+         }
+         // Texture objects finish loading after the template exists: always
+         // take the live bindings from the group's first part.
+         mesh={...part.mesh,...template,texture:part.mesh.texture,materialMaps:part.mesh.materialMaps};
+        }
         const material=materialColorOverride(o,geometry.parts[i])||(o.colorCustomized?color:part.color);
         drawShape(mesh,position,scale,material,{
          roughness:o.materialRoughness??part.roughness??1,metallic:o.materialMetallic??(part.exportDefaultMetal&&exportMetalAsPlastic?0:part.metallic)??0,vertices

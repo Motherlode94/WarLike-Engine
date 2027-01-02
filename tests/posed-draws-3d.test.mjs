@@ -31,10 +31,19 @@ test('rigid pieces pack only after posing and have separate object buffers',()=>
  assert.equal(first[18],3);assert.equal(second[18],42);
  assert.equal(packPose3d(group,pose,buffers),first);assert.equal(first[18],42);
 });
-test('alpha, skin, textures, material overrides and vertex colours stay independent',()=>{
- for(const patch of [{alphaMode:'MASK'},{alphaMode:'BLEND'},{motion:{joints:[]}},{motion:{skinIndex:0}},
-   {materialName:'other'},{texture:{}},{texcoords:[]},{vertexColors:[]},{materialMaps:{base:{}}},{roughness:.5},{metallic:1}])
-  assert.equal(planPosedDraws3d([part(1),part(2,patch)]),null);
+test('posed packing groups by full material signature, textured and skinned included',()=>{
+ const texture={};
+ // Same signature packs even when skinned, textured, or differently named:
+ // after posing, only the material decides the draw.
+ const plan=planPosedDraws3d([
+  part(1,{texture,texcoords:new Float32Array(6),motion:{joints:[]}}),
+  part(2,{texture,texcoords:new Float32Array(6),materialName:'other',motion:{skinIndex:0}}),
+  part(3,{texture,texcoords:new Float32Array(6)})]);
+ assert.deepEqual(plan.map(g=>g.indices),[[0,1,2]]);
+ // Any material difference keeps draws separate; BLEND never packs.
+ for(const patch of [{alphaMode:'MASK'},{alphaMode:'BLEND'},{texture:{}},{texcoords:new Float32Array(6)},
+   {vertexColors:new Float32Array(12)},{materialMaps:{normal:{texture:{}}}},{roughness:.5},{metallic:1},{color:[1,0,0,1]}])
+  assert.equal(planPosedDraws3d([part(1),part(2,patch)]),null,JSON.stringify(Object.keys(patch)));
 });
 test('shadow bound includes scaled animated vertices, excluding normals',()=>{
  const sphere=posedSphere3d([[1,0,0,99,0,0],[-3,4,0,0,1,0]],[2,3,4],[2,2,1]);

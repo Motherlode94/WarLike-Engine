@@ -76,7 +76,9 @@ export function sortDrawEntries3d(entries){
 // ---- Frame budget governor --------------------------------------------------
 // Holds a 60 FPS budget by stepping quality down only while frames are slow
 // and back up when there is headroom. Steps are deliberately coarse and
-// hysteresis-guarded: quality must never oscillate frame to frame.
+// hysteresis-guarded: quality must never oscillate frame to frame. Step-down
+// needs 700 ms of sustained slowness; recovery needs 250 ms of sustained
+// headroom per step, so a hitch never leaves quality stuck low for seconds.
 //  0 full        : authored quality
 //  1 trim        : local (point/spot) shadows off, skin updates halved
 //  2 lean        : sun shadow map halved, soft shadows off, LOD one step earlier
@@ -88,7 +90,7 @@ export const GOVERNOR_STEPS_3D=Object.freeze([
  Object.freeze({localShadows:false,shadowScale:.5,softShadows:false,bloom:true,skinDivisor:2,lodBias:1}),
  Object.freeze({localShadows:false,shadowScale:.5,softShadows:false,bloom:false,skinDivisor:4,lodBias:1}),
 ]);
-export function createFrameGovernor3d({budgetMs=FRAME_BUDGET_MS_3D,downAfterMs=700,upAfterMs=4000}={}){
+export function createFrameGovernor3d({budgetMs=FRAME_BUDGET_MS_3D,downAfterMs=700,upAfterMs=250}={}){
  let step=0,ema=null,slowSince=null,fastSince=null,changes=0;
  return {
   get step(){return step},

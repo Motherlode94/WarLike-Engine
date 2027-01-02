@@ -22,6 +22,20 @@ export function defaultAnimatorGraph(){
 }
 const safeParameter=name=>typeof name==='string'&&/^[-a-zA-Z0-9_]{1,40}$/.test(name)&&!['__proto__','constructor','prototype'].includes(name);
 const layerMachine=layer=>layer?.stateMachine??(Array.isArray(layer?.states)?layer:null);
+// Validation is a full graph walk with regex/Set allocations; running it for
+// every soldier every frame was pure hot-loop cost. Cache by graph identity
+// plus a structural fingerprint so editor edits still revalidate.
+const inspectCache=new WeakMap();
+export function inspectAnimatorGraphCached(graph){
+ if(!graph||typeof graph!=='object')return inspectAnimatorGraph(graph);
+ const fingerprint=[graph.entry,graph.states?.length,graph.transitions?.length,graph.parameters?.length,graph.layers?.length,graph.masks?.length,
+  graph.states?.map(state=>state?.id).join(','),graph.transitions?.map(t=>t?.from+'>'+t?.to).join(',')].join('|');
+ const hit=inspectCache.get(graph);
+ if(hit&&hit.fingerprint===fingerprint)return hit.errors;
+ const errors=inspectAnimatorGraph(graph);
+ inspectCache.set(graph,{fingerprint,errors});
+ return errors;
+}
 export function inspectAnimatorGraph(graph,allowLayers=true){
  if(!graph||!Array.isArray(graph.states)||!Array.isArray(graph.transitions))return ['Graphe Animator invalide.'];if(!graph.states.length||graph.states.length>32||graph.transitions.length>96)return ['Limite : 32 états et 96 transitions.'];
  const ids=new Set(),errors=[];
@@ -119,7 +133,7 @@ export function findAnimatorTransition(graph,stateId,sourceIds,accept){
  return undefined;
 }
 function stepSingleAnimator(owner,dt,{mode='3d',preview=false,parameters={},onEvent=()=>{},clockScale=1,signalPrefix='animation:'}={}){
- const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraph(graph).length)return null;const frame=clamp(n(dt),0,.1),stores=preview?previewTracks:tracks;let track=stores.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};stores.set(owner,track)}
+ const graph=owner.animatorGraph;if(owner.enabled===false||!graph||graph.enabled===false||inspectAnimatorGraphCached(graph).length)return null;const frame=clamp(n(dt),0,.1),stores=preview?previewTracks:tracks;let track=stores.get(owner);const initializing=!track||track.graph!==graph||!graph.states.some(s=>s.id===track.id);if(initializing){track={graph,id:resolveMachineState(graph,graph.entry),time:0,elapsed:0,blend:1,lastX:n(owner.x),lastY:n(owner.y),lastZ:n(owner.elevation3d),previous:null,serial:0};stores.set(owner,track)}
  const action=owner._animatorAction;const speed=frame?Math.hypot(n(owner.x)-track.lastX,n(owner.y)-track.lastY)/(64*frame):0,vertical=frame?(n(owner.elevation3d)-track.lastZ)/frame:0;
  const declared=Object.fromEntries((graph.parameters||[]).map(p=>[p.name,p.default]));
  const localYaw=n(owner.rotation)*Math.PI/180,vx=frame?(n(owner.x)-track.lastX)/(64*frame):0,vz=frame?(n(owner.y)-track.lastY)/(64*frame):0;

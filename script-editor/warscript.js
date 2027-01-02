@@ -847,6 +847,11 @@ const BUDGET=65536;
 export function createWarScriptInstance(program,api,{values={},saved=null,statics=null,staticsOf=null}={}){
  if(!program.ok)throw Error(program.diagnostics[0]?.message||'Script invalide.');
  const fields=Object.create(null),fieldTypes=Object.fromEntries(program.fields.map(f=>[f.name,f.type])),classes=program.classes||{};let budget=BUDGET,callDepth=0,created=0;
+ // The reachable-objects guard only re-walks the field graph when a call could have changed it:
+ // guardDirty is set by every write that can reshape the graph (field/member/index assignment,
+ // collection mutation, native invoke). tick() still runs the check unconditionally once per
+ // frame, so growth caused by another script or from outside is caught in the same frame.
+ let guardDirty=true;
  const genericNames=new Set(program.genericParams||[]);
  const generic=type=>genericNames.size>0&&typeof type==='string'&&type.split(/[^A-Za-z0-9_]+/).some(w=>genericNames.has(w));
  const typed=(type,value)=>{if(type==='Delegate'){if(value===null||value===undefined||delegate(value))return value??null;throw Error('Un délégué reçoit une lambda ou une méthode.')}if(classes[type]?.struct&&Object.hasOwn(classes,type)){if(value===null||value===undefined)return construct(type,[],null,true);if(isScriptObject(value)&&value.$class===type)return copyStruct(value)}if(Object.hasOwn(enumDefs,type)){const def=enumDefs[type];if(value===null||value===undefined)return userEnumValue(type,def,def.values.includes(0)?0:def.values[0]);if(isEnum(value)&&value.$enum===type){const i=def.members.indexOf(value.value);return i>=0?{$enum:type,value:value.value,index:def.values[i]}:value}if(typeof value==='string'&&def.members.includes(value))return userEnumValue(type,def,def.values[def.members.indexOf(value)]);throw Error(type+' attendu.')}if(generic(type)){clean(value);if(isCollectionType(type)&&value!==null&&!isCollectionValue(value))throw Error('Valeur incompatible avec '+type+'.');return value}return warScriptValue(type,value,classes)};
@@ -863,7 +868,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
    if(n.declare){const v=slot.value===undefined?null:slot.value;locals[n.name]={type:n.type,value:n.type==='var'?v:typed(n.type,v)}}
    else assignName(n.name,slot.value,locals)}};
  const callUnity=(fn,nodes,locals)=>{const {args,outs}=unityArgs(nodes,locals);const r=fn(args);settleOuts(outs,locals);return unityResult(r)};
- const assignName=(name,value,locals)=>{if(Object.hasOwn(locals,name))locals[name].value=typed(locals[name].type,value);else if(staticFields.has(name))sharedStatics[name]=typed(fieldTypes[name],value);else if(Object.hasOwn(fields,name))fields[name]=typed(fieldTypes[name],value);else api.write(name,value)};
+ const assignName=(name,value,locals)=>{if(Object.hasOwn(locals,name))locals[name].value=typed(locals[name].type,value);else if(staticFields.has(name))sharedStatics[name]=typed(fieldTypes[name],value);else if(Object.hasOwn(fields,name)){fields[name]=typed(fieldTypes[name],value);guardDirty=true}else api.write(name,value)};
  const readName=(name,locals)=>Object.hasOwn(locals,name)?locals[name].value:staticFields.has(name)?sharedStatics[name]:Object.hasOwn(fields,name)?fields[name]:api.read(name);
  const unityNative=v=>isNative(v)||isVector(v)||isQuaternion(v)||isColor(v)||isEnum(v);
  const otherStatics=name=>{const store=staticsOf?.(name);if(!store)throw Error(name+' : script introuvable dans la scène (ou sans champ static).');return store};
@@ -899,7 +904,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   return obj[node.name];
  }
 
- function setMember(obj,node,value){
+ function setMember(obj,node,value){guardDirty=true;
   if(unityNative(obj)){U.set(obj,node.name,value);return}
   const found=memberInfo(obj,node,true);if(found.method)throw Error(node.name+' est une méthode.');
   const setter=found.field.property?.setter;if(setter){runMethod(classes[found.owner].methods[setter],obj,[value]);return}
@@ -910,8 +915,8 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(typeof obj==='string')return unityResult(callString(obj,node.name,args));
   if(typeof obj==='number'||typeof obj==='boolean')return callNumber(obj,node.name,args);
   if(isCollectionValue(obj)&&!collectionMethod(collectionTypeOf(obj)||'',node.name)&&linqMethod(collectionTypeOf(obj),node.name))return clean(callLinq(obj,node.name,args,{spend:charge,truthy,fallback:defaultValue}));
-  if(isCollectionValue(obj))return callCollection(obj,node.name,args,typed,charge);
-  if(unityNative(obj))return unityResult(U.invoke(obj,node.name,args,node.generic));
+  if(isCollectionValue(obj)){guardDirty=true;return callCollection(obj,node.name,args,typed,charge)}
+  if(unityNative(obj)){guardDirty=true;return unityResult(U.invoke(obj,node.name,args,node.generic))}
   const found=memberInfo(obj,node,false);if(!found.method)throw Error(node.name+' est un champ, pas une méthode.');
   const method=dispatchMethod(classes,obj.$class,node.name);if(!method)throw Error(node.name+' est abstract dans '+obj.$class+'.');
   return runMethod(method,obj,args);
@@ -983,7 +988,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
  function execute(body,locals){const g=exec(body,locals),r=g.next();if(!r.done)throw Error('yield return s’utilise dans une coroutine (IEnumerator).');return r.value}
  function* exec(body,locals){for(const node of body){spend(node.token);try{
   if(node.kind==='declare')locals[node.name]={type:node.type,value:typed(node.type,evaluate(node.value,locals))};
-  else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);writeIndex(coll,key,clean(node.op==='='?v:binary(node.op.slice(0,-1),readIndex(coll,key),v)),typed)}
+  else if(node.kind==='assign'&&node.target?.kind==='index'){const coll=evaluate(node.target.object,locals),key=evaluate(node.target.index,locals),v=evaluate(node.value,locals);(guardDirty=true,writeIndex(coll,key,clean(node.op==='='?v:binary(node.op.slice(0,-1),readIndex(coll,key),v)),typed))}
   else if(node.kind==='foreach'){const source=evaluate(node.source,locals),items=foreachItems(source),tracked=source&&typeof source==='object',version=tracked?collectionVersion(source):0;
    for(const item of items){spend(node.token);const scoped=Object.assign(Object.create(null),locals);scoped[node.name]={type:node.type,value:typed(node.type,item)};const result=yield* exec(node.body,scoped);
     if(tracked&&collectionVersion(source)!==version)throw Error('La collection a changé pendant foreach : parcours une copie (ToArray) ou utilise for.');
@@ -1061,7 +1066,7 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
   if(name==='CancelInvoke'){for(let i=invokes.length-1;i>=0;i--)if(!args.length||invokes[i].name===args[0])invokes.splice(i,1);return null}
   if(name==='IsInvoking')return invokes.some(v=>!args.length||v.name===args[0]);
   throw Error(name+' inconnu.')}
- function run(name,args=[]){budget=BUDGET;created=0;const result=invoke(name,args);countReachable(fields);if(result&&result.$native==='IEnumerator'&&!result.started)return startCoroutine(result);return result}
+ function run(name,args=[]){budget=BUDGET;created=0;const result=invoke(name,args);if(guardDirty||created>0){countReachable(fields);guardDirty=false}if(result&&result.$native==='IEnumerator'&&!result.started)return startCoroutine(result);return result}
  return {fields,program,run,
   /** Advances Invoke timers and coroutines by dt seconds (scaled time); `real` is the unscaled time. */
   tick(dt,real=dt){
@@ -1069,10 +1074,10 @@ export function createWarScriptInstance(program,api,{values={},saved=null,static
    for(const co of coroutines.slice()){if(co.done)continue;if(ready(co,dt,real))resume(co)}
    for(let i=coroutines.length-1;i>=0;i--)if(coroutines[i].done)coroutines.splice(i,1);
    tickCount++;
-   countReachable(fields)},
+   countReachable(fields);guardDirty=false},
   stopCoroutines(){for(const c of coroutines)c.done=true;coroutines.length=0;invokes.length=0},
   /** Runs a lambda or method this script gave to AddListener, with a fresh budget. */
-  callLambda(fn,args=[]){budget=BUDGET;created=0;const r=fn.call(args.slice(0,fn.params??args.length));countReachable(fields);return r},
+  callLambda(fn,args=[]){budget=BUDGET;created=0;const r=fn.call(args.slice(0,fn.params??args.length));if(guardDirty||created>0){countReachable(fields);guardDirty=false}return r},
   get pending(){return coroutines.filter(c=>!c.done).length+invokes.length}};
 }
 /** A new script is a Unity MonoBehaviour (same shape as in Unity; the class name is the file name). @param {string} [name] */
